@@ -1,0 +1,446 @@
+{
+ "slug": "cedar-garden-bench",
+ "title": "The Cedar Bench",
+ "gradedAt": "2026-12-26",
+ "fingerprint": "ea8bc75716228e9f",
+ "watchedAt": "2026-12-26T01:22:18.722Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7
+ },
+ "mean": 7.06,
+ "pass": false,
+ "notes": {
+  "accuracy": "The cut list checks out: 6×48 + 5×18 + 12×14½ + 5×3½ = 28 parts, 95 of 96 in per board, about 102 in left over (ch1 1:13–1:35). The screw-bite arithmetic (ch3 0:54–1:10) and 1¾ as half of 3½ (ch4 1:46–2:01) are right, and the spruce, stop-block, Titebond and Japanese-saw lines are backed by their quotes. It is held back by the build not matching the cut list or the course count (ch1 1:11, ch3 1:43, ch4 2:14), by 'as strong as the wood itself' (ch3 1:38) dropping the qualifiers in a source that limits the claim to three loads, and by the unsourced stage label 'spruce recommended indoors' (ch1 0:12).",
+  "depth": "The mechanisms are real: bite arithmetic, stop-block repeatability, the 24-hour clamp, the pull-saw and sanding order, and the 3/8 in socket maths. An expert would still ask about the leg-to-rail glue joint, which is end grain on long grain and carries the load (ch 3, 0:28). Seasonal movement of glued cedar layers and saw kerf in the 95-of-96 cut list (ch 1, 0:28) are also missing.",
+  "clarity": "Most lines are short, speakable beats, and the stage shows what the words describe (ch1 0:28, ch2 0:09). The main gap is structure: the book calls the bench 'a stack' with 'eight courses', but no frame shows which pieces make up a course or where the five 18-inch pieces and twelve 14½-inch pieces go (ch1 1:11, ch3 0:00–1:57). Terms used before they are defined include 'proud' (ch2 0:24) and 'fence' (ch1 0:43).",
+  "story": "There is a clear arc: dry run before glue (ch2), a stack that is the joint (ch3), and the screw-hole question planted at ch3 1:57 and answered with dowels in ch4. The ch1 'design decision' line (1:33) pays off as 'contemporary rather than rustic' (ch4 2:12). The spruce and pressure-treated alternatives from ch1 (0:00–0:14) are never returned to, and the closing line, 'the joinery gets a great deal more ambitious', is vague rather than a sharp image.",
+  "visual": "The bite diagrams (ch 3, 0:54 to 1:20) and the cut-list layout (ch 1, 0:28 to 1:35) carry the idea, and the stage labels match the numbers. Weaker frames: ch 4 at 0:16 to 0:22 is a bare board with a tiny X for about six seconds; ch 4 at 1:48 draws the '1¾ in' bracket above the rail instead of from the edge to the dowel; the sander icon (a blue dome, ch 2 at 1:07 and ch 4 at 1:27) reads as a bell or sack.",
+  "sync": "Labels appear 0.2–0.7 s after the word and none is early: the glue and screw crosses come up at ch2 0:14–0:15 with 'no glue, no screws', the screw heads at ch2 1:30 with the screws line, and the dowel at ch4 0:51 with the dowel line. The picture keeps pace with the voice and no chapter has a still stretch. Only a brief transitional scatter at ch1 1:36 holds this back.",
+  "sound": "Chapter pace is 151–156 wpm, inside the band. Numbers and fractions are spoken as words ('two-by-fours', 'three-eighths'), and there are no slips in any chapter. Line-level pace ranges from 138 to 190 wpm, with four to six lines per chapter hurried and then time-stretched to 168, so some lines may sound processed. Loudness at -17 LUFS is a little quiet, and pauses up to 2 s are fine. There is no music to compete with the voice.",
+  "curiosity": "The hooks work: 'Notice there is no joinery here at all' (ch3 0:28), 'a schedule this tight is a design decision' (ch1 1:24), and the teaser that the wood moves indoors (ch4 2:14). But the book leaves no sharp question about how a laminated outdoor stack handles moisture, and the teaser promises a sequel instead of leaving a model in the viewer's head."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "The cut list (six 48s, five 18s, twelve 14½s, five 3½ blocks) is never connected to the build. Course 1 uses one 18-inch leg at each end (ch2 0:06, ch3 0:00), the finished bench shows two legs (ch4 2:14), and the three spare 18s and the 14½ and block parts are never placed.",
+   "fix": "After the count, show each part going into the bench (legs per end, where the 14½s and blocks sit), or name the spares.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:41",
+   "severity": "major",
+   "problem": "The 24-hour dial reads 0 h while 'twenty-four hours' is spoken, then climbs to 24 h only during 'nowhere near strong yet' (about 1:48-1:51) and vanishes as the next line starts. The number the sentence names lands after the sentence has moved on, so the picture and voice disagree. The title still says '24 hours', which softens but does not fix it.",
+   "fix": "Show the 24 h reading on 'twenty-four hours' and hold it for about 2 seconds; keep the 1 h dry-to-touch mark on 'in an hour' (1:46), which already matches.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:43",
+   "severity": "major",
+   "problem": "'7 glue faces between 8 courses' (repeated as 'eight glued courses' at ch4 2:17) is never shown as eight courses. The stack at ch3 1:29–1:45 shows about four layers, and the cut list has six 48-inch rails.",
+   "fix": "Number the courses on screen as they are glued, or define what a course is before the count.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:38",
+   "severity": "major",
+   "problem": "'Glued along the grain, a good joint can be as strong as the wood itself' overstates the USDA source, which limits this to shear parallel to the grain, tension across the grain and cleavage. The book's central joinery claim ('that is the joinery') drops those qualifiers.",
+   "fix": "Keep the qualifier: 'can be as strong as the wood in shear along the grain, tension across it, and cleavage.'",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:35",
+   "severity": "major",
+   "problem": "For an outdoor cedar bench built from face-glued layers, nothing covers wood movement across the grain or sealing the exposed end grain. The ch4 2:14 teaser ('the wood moves indoors') then promises a mechanism the book never introduces.",
+   "fix": "Add one beat on cross-grain movement between glued layers and on sealing the end grain, or cut the teaser.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "Says 'there is no joinery here at all', but the second rail is glued and screwed to the legs, which is end grain on long grain and the load path. The stack's 'as strong as the wood' claim (1:35) is sourced to glue faces parallel to the grain, and the video generalises it to the whole bench.",
+   "fix": "Name the leg-to-rail connection, explain why it is end grain and how the screws and layers carry it, and limit 'as strong as the wood' to the glue faces.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:43",
+   "severity": "major",
+   "problem": "'7 glue faces between 8 courses' is on screen and ch 4 repeats 'eight glued courses', but six 48-in rails and the final frames show roughly three full courses. The count is never derived.",
+   "fix": "Label each course in the final frames, or state the count together with the parts that make it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The chapter says a 2 in screw bites only ½ in, then specifies 2 in screws for the 'first layers'. The only reason given is 'which only hold while the glue works', which does not say the screws are temporary or why that is acceptable.",
+   "fix": "Say in narration that first-layer screws are temporary holders while the glue cures, show their bite, or specify longer screws there.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:35",
+   "severity": "major",
+   "problem": "The stack is built on glue and screws, and the book never mentions cedar moving across the grain over eight glued courses. A woodworker would expect that, and the only nod is ch4's closing line about indoor wood moving.",
+   "fix": "Add one beat in ch3 (after 'That is the joinery') on seasonal movement and how the screw pattern and layered grain allow for it, or say plainly that it is left for the next book.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "major",
+   "problem": "For about six seconds the stage is a bare board with a tiny X and a faint 'in from the edge' label, so the mark that starts the chapter is about 1% of the frame.",
+   "fix": "Zoom to the end of a board with a dimensioned edge line, and draw the mark and the 3/8 in hole at a readable scale.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:48",
+   "severity": "major",
+   "problem": "The '1¾ in' bracket is drawn as a tick above the rail, not as the distance from the rail's edge to the dowel, so the number and the mark do not match. The centre line that makes it 'dead centre' only appears at 2:00.",
+   "fix": "Draw a dimension from the rail's edge to the dowel centre across the 3½ in width, show 1¾ on it, then say 'half'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The stage label 'spruce recommended indoors' is unsourced and stronger than the cited 12–18 months outdoors.",
+   "fix": "Drop the label or cite a source for it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "The '4 lengths' explode scatters the pieces into a cluttered pile for about three seconds, so the four lengths are hard to read.",
+   "fix": "Animate the pieces sliding into four separate rows instead of a scatter.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The 95-of-96 cut list ignores saw kerf. Three cuts of 1/8 in per board eat about 0.4 in of the one-inch margin on boards 1 to 5, which the narration never mentions.",
+   "fix": "Add one line on kerf, or show the margin with kerf included.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "'Spruce: recommended indoors' is on screen but neither narrated nor in any source. It is a plausible inference, but the stage makes an unsourced recommendation.",
+   "fix": "Say it in the narration with the spruce source quote, or remove the label and keep 'spruce left outside may not last two years'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The ⅛ in end cut is a pink sliver of a few pixels next to the board ends, so a viewer sees a label with almost no picture behind it.",
+   "fix": "Exaggerate the wedge at the board ends for the first second so the eighth reads as a visible cut, then reduce it to scale.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'Fence' is used with no definition (ch1 0:50, 'clamp it to the fence once'), and 'proud' is used with none in ch2 (0:27, '⅛ in proud'). A newcomer learns neither word from the picture.",
+   "fix": "Define each on first use in a short aside: 'the fence, the straight guide your saw runs against' and 'proud, sticking out above the surface'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Across the four chapters, 19 lines were recorded at up to 185 wpm and slowed to 168 before measuring. The even result is good, but a time-stretched voice can sound slightly off, and the evidence does not say whether it is audible.",
+   "fix": "Re-record the hurried lines at a natural pace near 168 wpm, so no time-stretch is needed.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:55",
+   "severity": "minor",
+   "problem": "The 'sand' icon is a blue dome that reads as a bell, and the same shape is the orbital sander at ch4 1:27.",
+   "fix": "Draw a sanding block with a sheet of abrasive, or label the icon.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "'Dry to the touch in an hour' is unsourced. The USDA source only gives hours to days for full strength.",
+   "fix": "Add a source for the one-hour figure or soften the claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Proud' is used without a definition, and 'fence' at ch1 0:43 is undefined too.",
+   "fix": "Define each on first use ('sticking out', 'the guide the board runs against').",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The sander is a blue dome that reads as a bell or sack; the same icon is used for the orbital sander in ch 4 at 1:27. The red and green sanded state is never explained.",
+   "fix": "Draw a recognisable sander and add a legend: red for not yet sanded, green for done.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "'About 10 min' for the dry assembly and 'dry to the touch in an hour' (1:45) are not in the cited Woodsmith or Titebond quotes, yet are stated as fact.",
+   "fix": "Cite a source for each drying or assembly time, or soften them to 'roughly'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Raw line delivery ran from 138 to 190 wpm; several lines were time-stretched to 168, so the even pace depends on processing a listener may hear as slight artefacts.",
+   "fix": "Re-record the fastest lines at a steadier rate instead of stretching them.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "'Stainless or galvanized' is shown with no reason, and the cited CED source is about preservative-treated wood. The bench is built from untreated cedar, whose tannins are the usual reason to avoid plain steel screws, so the cited mechanism does not fit the material.",
+   "fix": "Give one sentence on the bench's wood (cedar reacts with iron and stains and corrodes plain steel) and cite a source on that, or drop the source and keep the claim generic.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The one-hour 'dry to the touch' figure (stage '1 h', narration 'in an hour') has no source, and the ten-minute dry-assembly estimate (ch2 0:09, '~10 min' label) is also unsourced. The sources cover only the 24-hour clamp time and that full strength takes hours to days.",
+   "fix": "Cite a product datasheet for the one-hour and ten-minute figures, or mark them as typical estimates in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The sanding icon is a blue dome that reads as a bell, and the same dome stands for the orbital sander in ch4 (1:20-1:31). A viewer cannot tell what the tool is.",
+   "fix": "Draw a recognisable sander: a belt-sander body on the rail for the belt, and a round pad with a motor for the orbital.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'Glued: a new board' is on screen for about one second, which is too short to read the contrast with 'clamped: a shrug' that it is meant to make.",
+   "fix": "Hold the two labels together for 2-3 seconds, so the clamped-versus-glued contrast reads.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "Clamp handles sit over the label 'the outside 48 closes the stack'.",
+   "fix": "Move the label above the clamps.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The bow demonstration that explains why the spacer is needed is on screen for about one second.",
+   "fix": "Hold it for the length of 'so the clamps can't bow them inward' and show the 'without the block' label before it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The glued layers are face-to-face across full faces, but seasonal movement of outdoor cedar is never mentioned, so the viewer is not told that the glue lines will be loaded as the wood moves.",
+   "fix": "Add a sentence on seasonal movement and why the layers are fastened rather than only glued.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "'A good joint can be as strong as the wood itself' and the stage text 'can be as strong as the wood' drop the USDA qualifier: 'in shear parallel to the grain, tension across the grain, and cleavage'. The claim is hedged with 'can be' but the qualifier is gone.",
+   "fix": "Say 'as strong as the wood in shear along the grain', matching the source.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "'7 glue faces between 8 courses' cannot be counted on the drawing. In the 1:38 frame I count about three full-length rails, and the book's parts are six 48-inch rails, so the eight courses are never shown.",
+   "fix": "Number the courses on screen as they are added, or draw each glue face as a labelled layer so the count can be checked.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The no-spacer comparison ('without the block', the rail bowing) is on screen for about one second, and the label for half a second. The point the narration makes ('so the clamps can't bow them inward') is asserted rather than shown.",
+   "fix": "Hold the without-block comparison for 2-3 seconds with the label, and show which way the faces bow under the clamps.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The hole is made by a spiral shape that looks like a screw, labelled '3/8 in wide', so the drill and the screw look the same.",
+   "fix": "Draw a twist bit in a chuck with a depth stop.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:01",
+   "severity": "minor",
+   "problem": "'A row of evenly spaced dots ... is exactly what makes this bench read as contemporary rather than rustic' is an aesthetic opinion stated as fact, with no source.",
+   "fix": "Present it as a design choice ('I chose evenly spaced dots because...') rather than as a rule.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:19",
+   "severity": "minor",
+   "problem": "The summary 'a grid of dowels' icon is a 3x3 grid, while the bench face shows eight holes in a single row pattern (four on the rail, two on each leg).",
+   "fix": "Show the summary icon as the actual hole layout from the bench face.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "Most of the chapter (0:14-1:31) is close-up on a plain board surface, and the bench is out of frame until the pattern at 0:14 and the pull-back at 1:31. The drill bit at 0:22-0:25 is a helix that looks like the screw that follows at 0:38, so the two are easy to confuse.",
+   "fix": "Show a small inset of the bench in one corner during the close-ups, and draw the drill bit with a chuck and flutes that differ from the screw's head and threads.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "The '1¾ in' bracket sits above the rail at a point about a third of the way along it, not on the dowel, so the viewer must infer that it measures from the top edge to the dowel's centre line.",
+   "fix": "Draw the dimension line from the top edge straight down to the dowel's centre, and put the dowel on that line.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4, 1:46 to 2:01. 'The marks go one and three quarter inches in... one and three quarters is half of it. The dowels sit dead centre.' One number from the board's width places every dowel on the centre line, and it pays off the book's first idea from ch1 0:28, that the design was drawn around the lumber.",
+ "confidence": "Medium-high. High on pacing, sync, frame-level visuals, and the arithmetic, which I checked by hand. Medium on accuracy: I checked the quotes only as given in the brief, not the full sources, and I can't settle the stainless-fastener and wood-movement points from this evidence alone. I could not hear the audio, only its measures. The frames are reduced, so label sizes are judged from the measured figures. I did not open the grader-*.jsonl files in the folder.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6,
+   "depth": 6,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 6,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 7,
+   "sound": 7.5,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The cut list checks out: 6×48 + 5×18 + 12×14½ + 5×3½ = 28 parts, 95 of 96 in per board, about 102 in left over (ch1 1:13–1:35). The screw-bite arithmetic (ch3 0:54–1:10) and 1¾ as half of 3½ (ch4 1:46–2:01) are right, and the spruce, stop-block, Titebond and Japanese-saw lines are backed by their quotes. It is held back by the build not matching the cut list or the course count (ch1 1:11, ch3 1:43, ch4 2:14), by 'as strong as the wood itself' (ch3 1:38) dropping the qualifiers in a source that limits the claim to three loads, and by the unsourced stage label 'spruce recommended indoors' (ch1 0:12).",
+   "depth": "The mechanisms are real: bite is shown at three screw lengths (ch3 0:54), the socket offset and pull-stroke saw are explained (ch4 0:35, 1:02), and clamp-first and sand-first reasoning is given (ch2 0:09, 0:52). It stops short of what an outdoor cedar stack needs. Nothing covers wood movement across the grain in face-glued layers or sealing the exposed end grain (ch3 1:35), and the screw and glue choices are never weighed against alternatives. The ch4 2:14 teaser that 'the wood moves indoors' promises a mechanism the book never sets up.",
+   "clarity": "Most lines are short, speakable beats, and the stage shows what the words describe (ch1 0:28, ch2 0:09). The main gap is structure: the book calls the bench 'a stack' with 'eight courses', but no frame shows which pieces make up a course or where the five 18-inch pieces and twelve 14½-inch pieces go (ch1 1:11, ch3 0:00–1:57). Terms used before they are defined include 'proud' (ch2 0:24) and 'fence' (ch1 0:43).",
+   "story": "There is a clear arc: dry run before glue (ch2), a stack that is the joint (ch3), and the screw-hole question planted at ch3 1:57 and answered with dowels in ch4. The ch1 'design decision' line (1:33) pays off as 'contemporary rather than rustic' (ch4 2:12). The spruce and pressure-treated alternatives from ch1 (0:00–0:14) are never returned to, and the closing line, 'the joinery gets a great deal more ambitious', is vague rather than a sharp image.",
+   "visual": "The strongest pictures are the stop block and cut bars (ch1 0:43–1:24), the clamp-only dry run with glue and screw crossed out (ch2 0:11–0:23), the screw cross-section where each bite matches its number (ch3 0:54–1:10), and the socket cut-away with the pull-stroke saw (ch4 0:35–1:17). Frames are legible at stage size and the last frames settle. Weak points: the sand icon (ch2 1:55) and the orbital sander (ch4 1:27) are the same blue dome that reads as a bell; the explode at ch1 1:36 is a cluttered pile; and clamp handles cover the label 'closes' at ch3 1:31.",
+   "sync": "Labels appear 0.2–0.7 s after the word and none is early: the glue and screw crosses come up at ch2 0:14–0:15 with 'no glue, no screws', the screw heads at ch2 1:30 with the screws line, and the dowel at ch4 0:51 with the dowel line. The picture keeps pace with the voice and no chapter has a still stretch. Only a brief transitional scatter at ch1 1:36 holds this back.",
+   "sound": "Chapter pace is 151–156 wpm, inside the band. Numbers and fractions are spoken as words ('two-by-fours', 'three-eighths'), and there are no slips in any chapter. Line-level pace ranges from 138 to 190 wpm, with four to six lines per chapter hurried and then time-stretched to 168, so some lines may sound processed. Loudness at -17 LUFS is a little quiet, and pauses up to 2 s are fine. There is no music to compete with the voice.",
+   "curiosity": "The hooks work: 'Notice there is no joinery here at all' (ch3 0:28), 'a schedule this tight is a design decision' (ch1 1:24), and the teaser that the wood moves indoors (ch4 2:14). But the book leaves no sharp question about how a laminated outdoor stack handles moisture, and the teaser promises a sequel instead of leaving a model in the viewer's head."
+  },
+  {
+   "accuracy": "The arithmetic holds: 95 of 96 in, 28 parts, about 100 in left (ch 1, 0:28 to 1:35), and the bite figures in ch 3 (2 in bites ½ in, 2½ in bites 1 in, 3 in bites 1½ in) are right. Ch 3 at 0:28 says there is 'no joinery' while the legs are glued and screwed to the rails, and 1:35 generalises the glue-face source ('as strong as the wood') to the whole bench. 'Seven glue faces between 8 courses' (ch 3, 1:43), repeated as 'eight glued courses' (ch 4, 2:17), is never derived from six 48-in rails. 'About 10 min' (ch 2, 0:18) and 'dry to the touch in an hour' (ch 2, 1:45) are not in the cited quotes.",
+   "depth": "The mechanisms are real: bite arithmetic, stop-block repeatability, the 24-hour clamp, the pull-saw and sanding order, and the 3/8 in socket maths. An expert would still ask about the leg-to-rail glue joint, which is end grain on long grain and carries the load (ch 3, 0:28). Seasonal movement of glued cedar layers and saw kerf in the 95-of-96 cut list (ch 1, 0:28) are also missing.",
+   "clarity": "Terms are defined on screen before use (course, bite, proud, plug, stop block), and the narration is short and speakable. The hardest passage is ch 3 at 1:03 to 1:20: 'first layers: 2 in' sits beside a rule that a 2 in screw is too short, and the only explanation is the clause 'which only hold while the glue works'. A newcomer would have to guess why.",
+   "story": "Good arc: ch 1 opens on 'this entire bench is seven boards', the cut list becomes the stack in ch 2 and 3, and ch 3 ends on 'exactly one problem worth solving' which ch 4 pays off with dowels and a grid. Ch 2 is the softest chapter, mostly general practice, but its 'dry run, level, sand, glue, wait' rhythm returns as the recap. The ch 4 closing tease ('the wood moves indoors') is a clean hook.",
+   "visual": "The bite diagrams (ch 3, 0:54 to 1:20) and the cut-list layout (ch 1, 0:28 to 1:35) carry the idea, and the stage labels match the numbers. Weaker frames: ch 4 at 0:16 to 0:22 is a bare board with a tiny X for about six seconds; ch 4 at 1:48 draws the '1¾ in' bracket above the rail instead of from the edge to the dowel; the sander icon (a blue dome, ch 2 at 1:07 and ch 4 at 1:27) reads as a bell or sack.",
+   "sync": "The picture was never more than 30 ms from the sound. Labels appear 0.2 to 0.7 s after their word and none early. The permanent lock (ch 2, 1:24), the clamps (ch 3, 1:48), and the '1 h' mark (ch 2, 1:46) all land on their words. The only long quiet stretch is the first 15 s of ch 4, a flat board while the narrator talks about screws.",
+   "sound": "Pace is 150 to 168 wpm across the four chapters, with no slips, and the script is written for the ear: repeated framing, spelled-out fractions, short sentences. Raw line rates ran from 138 to 190 wpm and several lines were time-stretched to 168, so evenness depends on that processing. Voice only, with no music, suits the book.",
+   "curiosity": "The bite rule (screw length minus the top piece's thickness) and the socket depth rule are models a viewer can reuse on any project. The closing tease leaves a clear next question. Asking about the leg joint or the 'eight courses' would have made a viewer want to look harder at the design."
+  },
+  {
+   "accuracy": "The quotes hold up as given: the Spruce 12-18 month figure matches 'may not last two years' (ch1 0:00), the Titebond 24-hour clamp line matches ch2 1:36, and the kugihiki 'cuts on the pull' matches ch4 1:02. The arithmetic checks by hand: 48+18+14.5+14.5 = 95 of 96 (ch1 0:28), 28 parts, and 1¾ is half of 3½ (ch4 1:46). Weaker: the one-hour dry-to-touch figure (ch2 1:46) and the ten minutes (ch2 0:09) have no source, 'spruce: recommended indoors' (ch1 0:12) is on screen but unsourced, and ch3 1:35 drops the USDA qualifier ('in shear parallel to the grain').",
+   "depth": "Ch3 0:54-1:20 works the screw bite (2 in through 1½ in leaves ½ in; 2½ leaves 1 in) and ch4 0:35-0:50 gets the socket geometry right, which is real mechanism. The book stops short of what a woodworker would ask: wood movement across eight glued cedar courses (ch3 1:35-1:45 says 'the joinery' with no mention of movement), and why the bench needs stainless or galvanized screws (ch2 1:31) is never explained.",
+   "clarity": "Most terms are taught on screen: 'course 1 = the first layer' (ch3 0:00), 'bite' by its ½ in and 1 in bars (ch3 1:03-1:20), and 'stop block' by its narration (ch1 0:43). Two words are used without definition: 'fence' (ch1 0:50) and 'proud' (ch2 0:27). Sentences are short and speakable, though two labels ('surfaces about to vanish', ch2 0:55; 'glued: a new board', ch2 0:36) last about one second.",
+   "story": "Four chapters with a clean arc: cut the parts (ch1), dry-assemble and glue (ch2), stack and fasten (ch3), hide the screws (ch4). The question planted at ch3 2:00 ('what to do about the screw holes') is answered in ch4 at 0:00. Ch1's 'the design was drawn around the lumber' (0:28) pays off in ch4's dowel line at 1:46, and the closing 'next time, the wood moves indoors' (ch4 2:14) points forward.",
+   "visual": "Most frames carry the idea: the 95-of-96 bar (ch1 0:28), the 28-part count assembling into a stack (ch1 1:24-1:47), the tilted level (ch2 0:39-0:52), and the screw-bite cut-aways (ch3 1:03-1:20). Weak frames: chapter 4 spends 0:14-1:31 on close-ups of plain board where the bench is out of frame, the 'sand' and orbital icon is a blue dome that reads as a bell (ch2 1:07, ch4 1:20), the ⅛ in end cut is a sliver (ch1 0:17), and 'without the block' is up for about one second (ch3 0:27).",
+   "sync": "Labels land 0.2-0.7 s after their words (median), no number appears early, and motion follows the action: dry run, clamp, saw pull, screw bite. The exception is the 24-hour dial in ch2 (1:40-1:52): it reads 0 h while 'twenty-four hours' is spoken, climbs to 24 h only while the voice talks about strength (1:48-1:51), and vanishes as the next line starts.",
+   "sound": "Pace is 151-156 wpm per chapter, inside the band, with every word heard, no slips, and numbers spoken as words. Pauses are reasonable (longest 2.0 s, ch2). Against it, 19 lines were recorded at up to 185 wpm and slowed to 168 before timing, which may be audible. The book has no music or effects, which the brief does not require.",
+   "curiosity": "The ch3 question and ch4 answer give real pull, and the 'next time, the wood moves indoors' hook makes the next book wanted. The viewer leaves with a usable rule (add half an inch to the screw length for a half-inch socket), but nothing that sharpens a question about why the stainless or galvanized choice matters for cedar."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.25,
+   "scores": {
+    "accuracy": 6,
+    "depth": 6,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.06,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

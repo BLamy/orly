@@ -1,489 +1,605 @@
-// The Read Path
-//
-// Backing files: solutions/system_design/pastebin/README.md (read path:
-// Client → Web Server → Read API → SQL Database → Object Store; Step 4:
-// Memory Cache for popular content, uneven traffic, SQL Read Replicas absorb
-// cache misses, CDN; memory 250 µs vs SSD 4x vs disk 80x),
-// solutions/system_design/query_cache/README.md (Redis/Memcached, LRU) and
-// solutions/object_oriented_design/lru_cache/lru_cache.py (move_to_front,
-// remove_from_tail, lookup dict).
-//
-// Centerpiece: the read funnel — a rain of requests from a client crowd is
-// absorbed layer by layer (CDN edge, memory cache, read replicas), and only
-// a trickle ever reaches the disk. Supporting machines: a hot-link histogram
-// (traffic is never uniform), a three-lane latency race (memory vs SSD vs
-// disk), and the LRU shelf where hits slide to the front and the tail falls.
+// The URL Shortener, chapter 4: requests rain down a funnel. It starts as a plain column (read service, database,
+// object store) and gains a memory cache, read replicas and a CDN edge; each request is caught at the first layer
+// that has its paste.
+import type { ReactElement } from 'react';
+import { curveCatmullRom, geoGraticule10, geoOrthographic, geoPath, line } from 'd3';
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-  mulberry32,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { ParticleCloud, ServiceNode } from '../../primitives';
+  AMBER,
+  BLUE_LIT,
+  CastDefs,
+  Drum,
+  GREEN_LIT,
+  Glow,
+  Label,
+  LinkPlate,
+  Machine,
+  ObjectStore,
+  PasteCard,
+  RED,
+  SOFT,
+  Stopwatch,
+  TEAL,
+  Tick,
+  bump,
+  clamp01,
+  frac,
+  lerp,
+  mix,
+  mono,
+  run,
+  smooth,
+  vis,
+} from './cast';
+import recording from './chapter-4.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const UID = 'url-shortener-4';
+const D = voice.duration;
 
-// ---------------------------------------------------------------------------
-// The funnel — layer x-positions and per-request absorb depths (seeded).
-// Distribution: CDN 40% · memory cache 35% · read replicas 18% · disk 7%.
-// ---------------------------------------------------------------------------
+const MEM = '#b69cff'; // the memory cache
+const EDGE = '#7dd3fc'; // the CDN edge
 
-const LAYERS = [
-  { x: 400, label: 'CDN', sub: 'edge', kind: 'cdn' as const, share: '40%' },
-  { x: 640, label: 'Memory Cache', sub: 'Redis / Memcached', kind: 'cache' as const, share: '35%' },
-  { x: 880, label: 'Read Replicas', sub: 'SQL · ×3', kind: 'db' as const, share: '18%' },
-  { x: 1120, label: 'Object Store', sub: 'disk', kind: 'storage' as const, share: '7%' },
-] as const;
-const LANE_Y0 = 190;
-const LANE_Y1 = 430;
-const CROWD_X = 150;
+// ── the funnel ──
+const FX = 400;
+const Y_EDGE = 128;
+const Y_SVC = 206;
+const Y_MEM = 290;
+const Y_DB = 388;
+const Y_STORE = 516;
+const TOP_Y = 92;
 
-interface Req {
-  phase: number;
-  y: number;
-  depth: number; // which layer index absorbs it
-  speed: number;
-}
+const rnd = (k: number) => frac(Math.sin(k * 12.9898 + 78.233) * 43758.5453);
+const RATE = 40; // reads a second, on average
+const FALL = 230; // px a second
 
-const rand = mulberry32(40404);
-const pickDepth = (r: number): number => (r < 0.4 ? 0 : r < 0.75 ? 1 : r < 0.93 ? 2 : 3);
-const REQS: Req[] = Array.from({ length: 64 }, () => ({
-  phase: rand(),
-  y: LANE_Y0 + rand() * (LANE_Y1 - LANE_Y0),
-  depth: pickDepth(rand()),
-  speed: 0.8 + rand() * 0.4,
-}));
+// ── line 2: reads per link, an example ──
+const BARS = [0.95, 0.12, 0.55, 0.08, 0.2, 1.0, 0.1, 0.06, 0.3, 0.15, 0.72, 0.05, 0.1, 0.18];
+const BAR_X0 = 760;
+const BAR_W = 30;
+const BAR_GAP = 4;
+const BAR_BASE = 470;
+const BAR_H = 250;
 
-// hot-link histogram — zipf-ish popularity, precomputed
-const BARS = Array.from({ length: 14 }, (_, i) => 1 / (1 + i * 0.9));
+// ── line 4: reading 1 MB, to scale: 250 µs = 40 px ──
+const LAT_X0 = 760;
+const PX_PER_US = 40 / 250;
+const LANES = [
+  { name: 'memory', us: 250, label: 'memory  250 µs', y: 250 },
+  { name: 'ssd', us: 1000, label: 'SSD  1 ms · 4× memory', y: 360 },
+  { name: 'disk', us: 30000, label: 'spinning disk  30 ms · 120× memory', y: 470 },
+];
+const GROW = 250; // px a second, the same for every lane
 
-// LRU shelf — a deterministic little story in shelf states over lruU 0..1:
-//   phase A (0..0.4): hit on slot 3 → moves to front
-//   phase B (0.4..1): new entry at capacity → tail falls off
-const SHELF_A0 = ['x7Rq2Lp', 'dSUUsvo', 'aB93kQz', 'M4nv0Yt', 'pE6sW1c'];
-const SHELF_A1 = ['M4nv0Yt', 'x7Rq2Lp', 'dSUUsvo', 'aB93kQz', 'pE6sW1c']; // M4nv0Yt hit → front
-const SHELF_B1 = ['Zk82hFw', 'M4nv0Yt', 'x7Rq2Lp', 'dSUUsvo', 'aB93kQz']; // insert; pE6sW1c evicted
-const SHELF = { x0: 420, y: 150, cell: 118, gap: 10, h: 40 } as const;
-const shelfX = (i: number): number => SHELF.x0 + i * (SHELF.cell + SHELF.gap);
+// ── line 5: the LRU shelf (made-up names) ──
+const SH_X0 = 690;
+const SH_W = 98;
+const SH_G = 6;
+const SH_Y = 300;
+const shX = (i: number) => SH_X0 + i * (SH_W + SH_G) + SH_W / 2;
+const NAMES = ['x7Rq2Lp', 'dSUUsvo', 'aB93kQz', 'M4nv0Yt', 'pE6sW1c', 'Zk82hFw'];
+// slot of each name: before, after the hit on M4nv0Yt, after inserting Zk82hFw
+const SLOT0 = [0, 1, 2, 3, 4, -1];
+const SLOT1 = [1, 2, 3, 0, 4, -1];
+const SLOT2 = [2, 3, 4, 1, 4.35, 0];
 
-// latency race — memory 250 µs, SSD ×4, disk ×80 (log-ish lane speeds)
-const RACE = { x0: 680, x1: 1150, y0: 462, dy: 36 } as const;
-const RACE_LANES = [
-  { label: 'memory', time: '250 µs', speed: 1, color: colors.POSITIVE },
-  { label: 'SSD', time: '×4', speed: 1 / 4, color: colors.WARM },
-  { label: 'disk', time: '×80', speed: 1 / 80, color: colors.NEGATIVE },
-] as const;
+// ── line 7: the globe of edge servers ──
+const GLOBE = { x: 1040, y: 190, r: 100 };
+const EDGE_SITES: [number, number][] = [
+  [-74, 40.7],
+  [-122, 37.6],
+  [-46.6, -23.5],
+  [2.3, 48.9],
+  [28, -26],
+  [77, 28.6],
+  [139.7, 35.7],
+  [151, -33.9],
+  [103.8, 1.3],
+];
+const GRATICULE = geoGraticule10();
 
-// Frames keep the readers node and the plain-path nodes in view, and keep
-// everything above the caption band (screen y < 632).
-const CAM_FUNNEL: CameraState = { x: 640, y: 300, k: 1.0 };
-const CAM_HIST: CameraState = { x: 640, y: 400, k: 1.1 };
-const CAM_RACE: CameraState = { x: 640, y: 400, k: 1.1 };
-const CAM_SHELF: CameraState = { x: 640, y: 150, k: 1.1 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  crowdU: ChannelRef<number>;
-  baseU: ChannelRef<number>;
-  flow: ChannelRef<number>;
-  histU: ChannelRef<number>;
-  layerU: ChannelRef<number>;
-  raceU: ChannelRef<number>;
-  raceGo: ChannelRef<number>;
-  lruU: ChannelRef<number>;
-  lruGo: ChannelRef<number>;
-  repliU: ChannelRef<number>;
-  cdnU: ChannelRef<number>;
-  countsU: ChannelRef<number>;
-  panelDim: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_FUNNEL, cameraInterp);
-  const crowdU = tl.channel('crowdU', 0);
-  const baseU = tl.channel('baseU', 0);
-  const flow = tl.channel('flow', 0);
-  const histU = tl.channel('histU', 0);
-  const layerU = tl.channel('layerU', 0);
-  const raceU = tl.channel('raceU', 0);
-  const raceGo = tl.channel('raceGo', 0);
-  const lruU = tl.channel('lruU', 0);
-  const lruGo = tl.channel('lruGo', 0);
-  const repliU = tl.channel('repliU', 0);
-  const cdnU = tl.channel('cdnU', 0);
-  const countsU = tl.channel('countsU', 0);
-  const panelDim = tl.channel('panelDim', 1);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
 
-  // the rain never stops once it starts
-  tl.tween(flow, 10, { at: 7.0, dur: 58, ease: ease.linear });
+  // line 0: someone clicks
+  const plate = vis(tl, 'plate', 0.05, voice.at(2) - 0.4, 0.5, 0.6);
+  const plateBack = vis(tl, 'plateBack', voice.on(9, 'Fast') - 0.1, undefined, 0.7);
+  const click = run(tl, 'click', voice.on(0, 'clicks') - 0.1, 0.6, ease.linear);
+  const rain = vis(tl, 'rain', voice.on(0, 'link') - 0.1, undefined, 0.8);
+  const rate = vis(tl, 'rate', voice.on(0, 'forty') - 0.1, voice.at(2) - 0.3);
+  const burst = tl.channel('burst', 0);
+  tl.tween(burst, 1, { at: voice.on(0, 'spikes') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(burst, 0, { at: voice.end(0) + 0.6, dur: 1.2, ease: ease.move });
+  const peak = vis(tl, 'peak', voice.on(0, 'spikes') - 0.05, voice.at(2) - 0.3);
 
-  // — Beat 1 · the moment —
-  tl.caption({
-    at: 0.5,
-    dur: 6,
-    text: 'Someone clicks our link. This is the moment the whole design exists for — and it happens forty times every second on average, with spikes far above that.',
-  });
-  tl.tween(crowdU, 1, { at: 0.6, dur: 1.2, ease: ease.enter });
+  // line 1: the plain path
+  const svc = vis(tl, 'svc', voice.on(1, 'read service') - 0.2, undefined, 0.6);
+  const db = vis(tl, 'db', voice.on(1, 'database') - 0.5, undefined, 0.6);
+  const store = vis(tl, 'store', voice.on(1, 'object store') - 0.6, undefined, 0.6);
+  const walls = run(tl, 'walls', voice.on(1, 'plain') - 0.1, 1.2, ease.draw);
+  const walk = tl.channel('walk', 0); // 0 top, 1 service, 2 db, 3 store, 4 back at top
+  tl.tween(walk, 1, { at: voice.on(1, 'plain'), dur: voice.on(1, 'read service') - voice.on(1, 'plain') + 0.3, ease: ease.move });
+  tl.tween(walk, 2, { at: voice.on(1, 'looks'), dur: voice.on(1, 'database') - voice.on(1, 'looks') + 0.2, ease: ease.move });
+  tl.tween(walk, 3, { at: voice.on(1, 'follows'), dur: voice.on(1, 'object store') - voice.on(1, 'follows') + 0.3, ease: ease.move });
+  tl.tween(walk, 4, { at: voice.on(1, 'returns') - 0.1, dur: 1.2, ease: ease.move });
+  const svcLab = vis(tl, 'svcLab', voice.on(1, 'read service') - 0.1);
+  const dbLab = vis(tl, 'dbLab', voice.on(1, 'database') - 0.1);
+  const storeLab = vis(tl, 'storeLab', voice.on(1, 'object store') - 0.1);
+  const rainDim = tl.channel('rainDim', 0);
+  tl.tween(rainDim, 0.75, { at: voice.at(1), dur: 0.6, ease: ease.move });
+  tl.tween(rainDim, 0, { at: voice.end(1) + 0.3, dur: 0.6, ease: ease.move });
 
-  // — Beat 2 · the plain path —
-  tl.caption({
-    at: 6.9,
-    dur: 5.7,
-    text: 'The plain path works: the read service looks the link up in the database, follows the stored path to the object store, and returns the contents.',
-  });
-  tl.tween(baseU, 1, { at: 7.2, dur: 1.6, ease: ease.draw });
+  // line 2: which links people follow
+  const bars = run(tl, 'bars', voice.on(2, 'which links') - 0.1, voice.on(2, 'some pastes') - voice.on(2, 'which links') + 0.6, ease.linear);
+  const barsLab = vis(tl, 'barsLab', voice.on(2, 'which links') - 0.1, voice.on(3, 'memory') + 0.4);
+  const hot = vis(tl, 'hot', voice.on(2, 'some pastes') - 0.1);
+  const toCache = run(tl, 'toCache', voice.on(3, 'memory') - 0.1, 1.2, ease.move);
 
-  // — Beat 3 · traffic is lumpy —
-  tl.caption({
-    at: 13.2,
-    dur: 5.8,
-    text: 'But look at which links people actually follow. Traffic is never evenly distributed — a handful of hot pastes soak up most of the reads.',
-  });
-  tl.tween(cam, CAM_HIST, { at: 13.4, dur: 1.4, ease: ease.move });
-  tl.tween(histU, 1, { at: 14.2, dur: 2.2, ease: ease.move });
-  tl.hold(19.4, 0.5);
+  // line 3: the memory cache
+  const mem = vis(tl, 'mem', voice.on(3, 'memory') + 0.3, undefined, 0.8);
+  const memLab = vis(tl, 'memLab', voice.on(3, 'memory') - 0.05, voice.end(3) + 0.4);
+  const redis = vis(tl, 'redis', voice.on(3, 'Redis') - 0.1, voice.at(4) - 0.2);
+  const CACHE_ON = voice.on(3, 'sit in memory');
+  const missLab = vis(tl, 'missLab', voice.on(3, 'While') - 0.1, voice.at(4) - 0.2);
+  const hitLab = vis(tl, 'hitLab', voice.on(3, 'never reach') - 0.1, voice.at(4) - 0.2);
 
-  // — Beat 4 · the memory cache —
-  tl.caption({
-    at: 20.0,
-    dur: 6.2,
-    text: 'That skew is what a memory cache is for. The popular pastes sit in memory — in something like Redis or Memcached — and reads for them never reach the database at all.',
-  });
-  tl.tween(cam, CAM_FUNNEL, { at: 20.2, dur: 1.4, ease: ease.move });
-  tl.tween(layerU, 1, { at: 21.0, dur: 1.6, ease: ease.enter });
-  tl.hold(26.6, 0.5);
+  // line 4: the latency race
+  const latLab = vis(tl, 'latLab', voice.on(4, 'Reading') - 0.1, voice.end(4) + 0.4);
+  const lane0 = vis(tl, 'lane0', voice.on(4, 'memory') - 0.1, voice.end(4) + 0.4);
+  const lane1 = vis(tl, 'lane1', voice.on(4, 'solid') - 0.1, voice.end(4) + 0.4);
+  const lane2 = vis(tl, 'lane2', voice.on(4, 'spinning') - 0.1, voice.end(4) + 0.4);
+  const L_START = [voice.on(4, 'memory'), voice.on(4, 'solid'), voice.on(4, 'spinning')];
+  const lab0 = vis(tl, 'lab0', voice.on(4, 'two hundred') - 0.1, voice.end(4) + 0.4);
+  const lab1 = vis(tl, 'lab1', voice.on(4, 'four times') - 0.1, voice.end(4) + 0.4);
+  const lab2 = vis(tl, 'lab2', voice.on(4, 'hundred and twenty') - 0.1, voice.end(4) + 0.4);
 
-  // — Beat 5 · the latency race —
-  tl.caption({
-    at: 27.2,
-    dur: 6.6,
-    text: 'The speed gap is not subtle. Reading a megabyte from memory takes about two hundred fifty microseconds. A solid state drive takes four times longer — and a spinning disk, eighty times.',
-  });
-  tl.tween(cam, CAM_RACE, { at: 27.4, dur: 1.4, ease: ease.move });
-  tl.tween(raceU, 1, { at: 28.0, dur: 1.0, ease: ease.enter });
-  tl.tween(raceGo, 1, { at: 29.2, dur: 4.2, ease: ease.linear });
-  tl.hold(33.8, 0.5);
+  // line 5: LRU
+  const shelf = vis(tl, 'shelf', voice.on(5, 'Memory is small') - 0.1, voice.end(5) + 0.5, 0.7, 0.6);
+  const lruLab = vis(tl, 'lruLab', voice.on(5, 'least') - 0.1, voice.end(5) + 0.5);
+  const hit = run(tl, 'hit', voice.on(5, 'every hit') - 0.1, 0.7, ease.linear);
+  const front = run(tl, 'front', voice.on(5, 'moves') - 0.1, 1.0, ease.move);
+  const insert = run(tl, 'insert', voice.on(5, 'space runs') - 0.1, 1.0, ease.move);
+  const fall = run(tl, 'fall', voice.on(5, 'tail falls') - 0.05, 0.9, ease.linear);
 
-  // — Beat 6 · LRU —
-  tl.caption({
-    at: 34.4,
-    dur: 7,
-    text: 'Memory is small, so the cache must forget. The primer evicts the least recently used entry: every hit moves an entry to the front of a linked list, and when space runs out, the tail falls off.',
-  });
-  tl.tween(cam, CAM_SHELF, { at: 34.6, dur: 1.4, ease: ease.move });
-  tl.tween(lruU, 1, { at: 35.4, dur: 0.8, ease: ease.enter });
-  tl.tween(lruGo, 1, { at: 36.6, dur: 4.4, ease: ease.linear });
-  tl.hold(41.8, 0.5);
+  // line 6: read replicas
+  const reps = run(tl, 'reps', voice.on(6, 'read replicas') - 0.2, 1.1, ease.move);
+  const REPS_ON = voice.on(6, 'read replicas') + 0.6;
+  const repLab = vis(tl, 'repLab', voice.on(6, 'read replicas') - 0.1);
+  const masterLab = vis(tl, 'masterLab', voice.on(6, 'write master') - 0.1, voice.end(6) + 0.5);
+  const lag = vis(tl, 'lag', voice.on(6, 'replication') - 0.1, voice.end(6) + 0.5, 0.4);
+  const masterOff = run(tl, 'masterOff', voice.end(6) + 0.5, 0.6);
 
-  // — Beat 7 · misses → replicas —
-  tl.caption({
-    at: 42.4,
-    dur: 6.2,
-    text: "Cache misses fall through to read replicas — copies of the database that answer lookups so the write master doesn't have to, as long as replication lag doesn't bog them down.",
-  });
-  tl.tween(cam, CAM_FUNNEL, { at: 42.6, dur: 1.4, ease: ease.move });
-  tl.tween(repliU, 1, { at: 43.4, dur: 1.0, ease: ease.pop });
+  // line 7: the edge
+  const edge = vis(tl, 'edge', voice.on(7, 'content delivery') - 0.2, undefined, 0.8);
+  const globe = vis(tl, 'globe', voice.on(7, 'content delivery') - 0.1, voice.end(7) + 0.5, 0.8, 0.6);
+  const reader = vis(tl, 'reader', voice.on(7, 'close') - 0.1, voice.end(7) + 0.5);
+  const EDGE_ON = voice.on(7, 'serve') - 0.1;
+  const atEdge = vis(tl, 'atEdge', voice.on(7, 'never') - 0.1, voice.end(7) + 0.5);
 
-  // — Beat 8 · the CDN —
-  tl.caption({
-    at: 49.0,
-    dur: 6,
-    text: 'And in front of everything, a content delivery network can serve the hottest pastes from the edge, close to the reader — those requests never even reach our servers.',
-  });
-  tl.tween(cdnU, 1, { at: 49.8, dur: 1.0, ease: ease.pop });
+  // line 8: the funnel
+  const b0 = vis(tl, 'b0', voice.on(8, 'edge serves') - 0.1, voice.at(9) - 0.2);
+  const b1 = vis(tl, 'b1', voice.on(8, 'memory takes') - 0.1, voice.at(9) - 0.2);
+  const b2 = vis(tl, 'b2', voice.on(8, 'read replicas') - 0.1, voice.at(9) - 0.2);
 
-  // — Beat 9 · the funnel counts —
-  tl.caption({
-    at: 55.4,
-    dur: 6.4,
-    text: 'Stack the layers and the read path becomes a funnel: the edge absorbs the hottest, memory absorbs the popular, replicas absorb the misses — and the disk sees almost nothing.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 55.6, dur: 1.6, ease: ease.move });
-  tl.tween(countsU, 1, { at: 56.6, dur: 2.0, ease: ease.move });
-  tl.hold(61.8, 0.5);
-
-  // — Beat 10 · promise kept —
-  tl.caption({
-    at: 62.4,
-    dur: 5.4,
-    text: 'Fast follows, cheap reads. That was the promise in the envelope math — and this funnel is how the design keeps it.',
-  });
-  tl.tween(panelDim, 0.13, { at: 62.6, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 63.8, dur: 0.9, ease: ease.enter });
-  tl.hold(67.4, 1.5);
+  // line 9: the promise
+  const watch = vis(tl, 'watch', voice.on(9, 'Fast') - 0.15, undefined, 0.7);
+  const tick = run(tl, 'tick', voice.on(9, 'cheap') - 0.05, 0.6, ease.draw);
+  const promise = vis(tl, 'promise', voice.on(9, 'promise') - 0.1);
+  const shine = vis(tl, 'shine', voice.on(9, 'funnel') - 0.1, undefined, 0.9);
 
   return {
-    tl,
-    cam,
-    crowdU,
-    baseU,
-    flow,
-    histU,
-    layerU,
-    raceU,
-    raceGo,
-    lruU,
-    lruGo,
-    repliU,
-    cdnU,
-    countsU,
-    panelDim,
-    closeU,
+    tl, cam, clock, plate, plateBack, click, rain, rate, burst, peak, svc, db, store, walls, walk, svcLab, dbLab, storeLab, rainDim,
+    bars, barsLab, hot, toCache, mem, memLab, redis, CACHE_ON, missLab, hitLab, latLab, lane0, lane1, lane2, L_START,
+    lab0, lab1, lab2, shelf, lruLab, hit, front, insert, fall, reps, REPS_ON, repLab, masterLab, lag, masterOff, edge,
+    globe, reader, EDGE_ON, atEdge, b0, b1, b2, watch, tick, promise, shine,
   };
 }
-
 const scene = buildScene();
+const BURST_AT = voice.on(0, 'spikes') - 0.1;
+const RAIN_AT = voice.on(0, 'link');
+const SVC_ON = voice.on(1, 'plain');
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
-
-function reqParticles(s: SceneState) {
-  const flow = s.get(scene.flow);
-  const crowdU = s.get(scene.crowdU);
-  const layerU = s.get(scene.layerU);
-  const repliU = s.get(scene.repliU);
-  const cdnU = s.get(scene.cdnU);
-  const panelDim = s.get(scene.panelDim);
-  if (crowdU <= 0) return [];
-  const pts = [];
-  for (const q of REQS) {
-    // before the layers exist, everything flies to the last layer (plain path)
-    const cdnOn = cdnU > 0.5;
-    const cacheOn = layerU > 0.5;
-    const repliOn = repliU > 0.5;
-    let stopAt: number;
-    if (q.depth === 0) stopAt = cdnOn ? 0 : cacheOn ? 1 : 3;
-    else if (q.depth === 1) stopAt = cacheOn ? 1 : 3;
-    else if (q.depth === 2) stopAt = repliOn ? 2 : 3;
-    else stopAt = 3;
-    const xEnd = LAYERS[stopAt].x - 52;
-    const u = (q.phase + flow * 0.14 * q.speed) % 1;
-    const x = CROWD_X + 40 + u * (xEnd - CROWD_X - 40);
-    pts.push({
-      x,
-      y: q.y,
-      r: 2.6,
-      alpha: panelDim * crowdU * 0.85 * Math.min(1, u * 10, (1 - u) * 6),
-      color: stopAt === 0 ? colors.TEAL : stopAt === 1 ? colors.ACCENT : stopAt === 2 ? colors.WARM : colors.NEGATIVE,
-    });
-  }
-  return pts;
-}
+const wallLine = line<[number, number]>()
+  .x((d) => d[0])
+  .y((d) => d[1])
+  .curve(curveCatmullRom.alpha(0.5));
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const crowdU = s.get(scene.crowdU);
-  const baseU = s.get(scene.baseU);
-  const histU = s.get(scene.histU);
-  const layerU = s.get(scene.layerU);
-  const raceU = s.get(scene.raceU);
-  const raceGo = s.get(scene.raceGo);
-  const lruU = s.get(scene.lruU);
-  const lruGo = s.get(scene.lruGo);
-  const repliU = s.get(scene.repliU);
-  const cdnU = s.get(scene.cdnU);
-  const countsU = s.get(scene.countsU);
-  const panelDim = s.get(scene.panelDim);
-  const closeU = s.get(scene.closeU);
+  const S = scene;
+  const clock = s.get(S.clock);
+  const mem = s.get(S.mem);
+  const reps = smooth(s.get(S.reps));
+  const edge = s.get(S.edge);
+  const walls = s.get(S.walls);
+  const shine = s.get(S.shine);
+  const masterOff = s.get(S.masterOff);
 
-  // LRU shelf interpolation
-  const hitU = clamp01(lruGo / 0.4); // phase A progress
-  const insU = clamp01((lruGo - 0.5) / 0.5); // phase B progress
-  const shelfNow = insU > 0 ? SHELF_B1 : hitU >= 1 ? SHELF_A1 : SHELF_A0;
-  const posOf = (link: string, arr: string[]): number => arr.indexOf(link);
+  // the funnel's half-width at each level, growing as layers arrive
+  const hwTop = lerp(110, 270, edge);
+  const hwSvc = lerp(110, 210, Math.max(edge * 0.9, mem * 0.85));
+  const hwMem = lerp(110, 215, mem);
+  const hwDb = lerp(110, 185, reps);
+  const pts: [number, number][] = [
+    [hwTop, TOP_Y],
+    [hwSvc, Y_SVC],
+    [hwMem, Y_MEM],
+    [hwDb, Y_DB],
+    [150, Y_STORE - 30],
+    [150, Y_STORE + 50],
+  ];
+  const left = wallLine(pts.map(([w, y]) => [FX - w - 8, y] as [number, number])) ?? '';
+  const right = wallLine(pts.map(([w, y]) => [FX + w + 8, y] as [number, number])) ?? '';
+  const wallCol = mix('#5b6f94', GREEN_LIT, shine);
+
+  // ── the rain of requests ──
+  const rainOp = s.get(S.rain) * (1 - s.get(S.rainDim));
+  const burst = s.get(S.burst);
+  const dots: ReactElement[] = [];
+  if (rainOp > 0.01) {
+    const emit = (k: number, t0: number, seed: number, hot: boolean) => {
+      const age = clock - t0;
+      if (age < 0) return;
+      const r = rnd(k * 3 + seed);
+      // where it's caught: the first layer, at its spawn time, that has its paste
+      const hasSvc = t0 >= SVC_ON;
+      let catchY = Y_DB;
+      let col = AMBER;
+      if (t0 >= S.EDGE_ON && r < 0.35) {
+        catchY = Y_EDGE;
+        col = EDGE;
+      } else if (t0 >= S.CACHE_ON && r < 0.75) {
+        catchY = Y_MEM;
+        col = MEM;
+      } else if (t0 >= S.REPS_ON) {
+        catchY = Y_DB + 16;
+        col = TEAL;
+      } else if (!hasSvc) {
+        catchY = 600;
+      }
+      const startY = 70;
+      const fallT = (catchY - startY) / FALL;
+      const xr = (rnd(k * 7 + seed + 1) - 0.5) * 2;
+      if (age < fallT) {
+        const y = startY + age * FALL;
+        const hw = y < Y_SVC ? lerp(hwTop, hwSvc, (y - TOP_Y) / (Y_SVC - TOP_Y)) : y < Y_MEM ? lerp(hwSvc, hwMem, (y - Y_SVC) / (Y_MEM - Y_SVC)) : lerp(hwMem, hwDb, clamp01((y - Y_MEM) / (Y_DB - Y_MEM)));
+        const x = FX + xr * Math.max(20, hw - 22) * (catchY === 600 ? 0.5 : 1);
+        dots.push(<circle key={`${seed}-${k}`} cx={x} cy={y} r={hot ? 5.5 : 4.6} fill={AMBER} opacity={clamp01(age * 4) * (catchY === 600 ? clamp01((600 - y) / 60) : 1)} />);
+      } else if (catchY !== 600) {
+        // caught: answered, it flies back up and out
+        const u = (age - fallT) / 0.7;
+        if (u > 1) return;
+        const hw = catchY === Y_EDGE ? hwTop - 30 : catchY === Y_MEM ? hwMem - 22 : hwDb - 22;
+        const x = FX + xr * hw;
+        dots.push(<circle key={`${seed}-${k}`} cx={x + xr * u * 30} cy={catchY - u * 40} r={4.6} fill={col === AMBER ? AMBER : col} opacity={(1 - u) * 0.95} />);
+      }
+    };
+    const kMax = Math.floor((clock - RAIN_AT) * RATE);
+    const kMin = Math.max(0, Math.floor((clock - RAIN_AT - 2.6) * RATE));
+    for (let k = kMin; k <= kMax; k++) emit(k, RAIN_AT + k / RATE, 0, false);
+    if (clock > BURST_AT) {
+      const bMax = Math.floor((clock - BURST_AT) * 90);
+      const bMin = Math.max(0, Math.floor((clock - BURST_AT - 2.6) * 90));
+      for (let k = bMin; k <= bMax; k++) {
+        const t0 = BURST_AT + k / 90;
+        const strength = t0 < voice.end(0) + 0.6 ? 1 : clamp01(1 - (t0 - voice.end(0) - 0.6) / 1.2);
+        if (rnd(k * 11 + 5) < strength) emit(k, t0, 9000, true);
+      }
+    }
+  }
+
+  // ── line 1: the walkthrough dot ──
+  const walk = s.get(S.walk);
+  let wpt: { x: number; y: number } | null = null;
+  let carrying = false;
+  if (walk > 0.001 && walk < 3.999) {
+    if (walk <= 1) wpt = { x: FX, y: lerp(70, Y_SVC, smooth(walk)) };
+    else if (walk <= 2) wpt = { x: FX, y: lerp(Y_SVC, Y_DB - 20, smooth(walk - 1)) };
+    else if (walk <= 3) wpt = { x: FX + 60 * bump(walk - 2), y: lerp(Y_DB - 20, Y_STORE - 20, smooth(walk - 2)) };
+    else {
+      wpt = { x: FX, y: lerp(Y_STORE - 20, 70, smooth(walk - 3)) };
+      carrying = true;
+    }
+  }
+
+  // ── the LRU shelf ──
+  const front = smooth(s.get(S.front));
+  const insert = smooth(s.get(S.insert));
+  const fall = s.get(S.fall);
+  const shelf = s.get(S.shelf);
+
+  // ── the globe ──
+  const globeOp = s.get(S.globe);
+  const proj = geoOrthographic()
+    .scale(GLOBE.r)
+    .translate([GLOBE.x, GLOBE.y])
+    .rotate([-clock * 6, -18]);
+  const gpath = geoPath(proj);
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* requests fly beneath the nodes and labels, so no dot ever sits on a word */}
-        <ParticleCloud state={s} compute={reqParticles} />
+    <Camera {...s.get(S.cam)}>
+      <CastDefs uid={UID}>
+        <radialGradient id={`${UID}-globe`} cx="0.38" cy="0.32" r="0.8">
+          <stop offset="0" stopColor="#1e3a5f" />
+          <stop offset="1" stopColor="#081321" />
+        </radialGradient>
+      </CastDefs>
+      <Glow uid={UID} kind="gWhite" x={FX} y={330} r={520} />
 
-        {/* ---- client crowd ---- */}
-        <g opacity={crowdU * panelDim}>
-          <ServiceNode x={CROWD_X} y={310} kind="client" label="readers" sublabel="40 / s avg" u={crowdU} replicas={10} />
+      {/* ── the funnel walls ── */}
+      {walls > 0.01 ? (
+        <g opacity={walls}>
+          <path d={left} fill="none" stroke={wallCol} strokeWidth={3 + 2 * shine} strokeOpacity={0.75} pathLength={1} strokeDasharray={`${walls} 1`} />
+          <path d={right} fill="none" stroke={wallCol} strokeWidth={3 + 2 * shine} strokeOpacity={0.75} pathLength={1} strokeDasharray={`${walls} 1`} />
+          {shine > 0.01 ? <Glow uid={UID} kind="gGreen" x={FX} y={300} r={330} opacity={shine * 0.5} /> : null}
         </g>
+      ) : null}
 
-        {/* ---- the funnel layers ---- */}
-        <g opacity={panelDim}>
-          {/* base path nodes (replica + store) are always the far layers */}
-          <ServiceNode x={LAYERS[3].x} y={310} kind="storage" label="Object Store" sublabel="the disk" u={baseU} />
-          <ServiceNode
-            x={LAYERS[2].x}
-            y={310}
-            kind="db"
-            label={repliU > 0.5 ? 'Read Replicas' : 'SQL Database'}
-            sublabel={repliU > 0.5 ? 'no write load' : 'lookup shortlink'}
-            u={baseU}
-            replicas={repliU > 0.5 ? 3 : undefined}
-            glow={repliU * 0.7 * (1 - countsU)}
-          />
-          <ServiceNode
-            x={LAYERS[1].x}
-            y={310}
-            kind="cache"
-            label="Memory Cache"
-            sublabel="Redis / Memcached"
-            u={layerU}
-            glow={layerU * 0.8 * (1 - raceU)}
-          />
-          <ServiceNode x={LAYERS[0].x} y={310} kind="cdn" label="CDN" sublabel="the edge" u={cdnU} glow={cdnU * 0.7 * (1 - countsU)} />
+      {/* ── layers ── */}
+      {/* the edge */}
+      {edge > 0.01 ? (
+        <g opacity={edge}>
+          <rect x={FX - hwTop} y={Y_EDGE - 24} width={hwTop * 2} height={48} rx={24} fill={EDGE} fillOpacity={0.16} stroke={EDGE} strokeWidth={2.5 + 2 * s.get(S.b0)} />
+          {Array.from({ length: 7 }, (_, i) => (
+            <circle key={i} cx={FX - hwTop + 40 + (i * (hwTop * 2 - 80)) / 6} cy={Y_EDGE} r={6} fill={EDGE} opacity={0.6 + 0.4 * Math.sin(clock * 3 + i)} />
+          ))}
+          <Label x={FX} y={Y_EDGE - 1} text="edge" size={28} weight={800} color="#e0f4ff" />
         </g>
+      ) : null}
+      {/* the read service */}
+      <Machine uid={UID} x={FX} y={Y_SVC} w={200} h={52} opacity={s.get(S.svc)} label="read service" labelSize={26} />
+      {/* the memory cache */}
+      {mem > 0.01 ? (
+        <g opacity={mem}>
+          <rect x={FX - hwMem} y={Y_MEM - 26} width={hwMem * 2} height={52} rx={14} fill={MEM} fillOpacity={0.18} stroke={MEM} strokeWidth={2.5 + 2 * s.get(S.b1)} />
+          <Label x={FX} y={Y_MEM} text="memory" size={28} weight={800} color="#efe8ff" />
+        </g>
+      ) : null}
+      {/* the database: one drum, then a master and three read replicas */}
+      {s.get(S.db) > 0.01
+        ? (() => {
+            const op = s.get(S.db);
+            const els: ReactElement[] = [];
+            // the master moves out of the funnel
+            const mx = lerp(FX, 790, reps);
+            const my = lerp(Y_DB, Y_DB + 10, reps);
+            els.push(
+              <Drum key="m" uid={UID} x={mx} y={my} rx={lerp(70, 56, reps)} h={lerp(64, 56, reps)} opacity={op * (1 - masterOff)}>
+                {reps < 0.5 ? <rect x={mx - 46} y={my - 2} width={92} height={14} rx={3} fill={TEAL} opacity={0.85 * (1 - reps * 2)} /> : null}
+              </Drum>,
+            );
+            if (reps > 0.01) {
+              [-110, 0, 110].forEach((dx, i) => {
+                const x = lerp(FX, FX + dx, reps);
+                els.push(<Drum key={`r${i}`} uid={UID} x={x} y={Y_DB + 4} rx={44} h={44} opacity={reps} glow={0.15} />);
+              });
+              // copies of writes: master → replicas
+              els.push(
+                <path key="copy" d={`M${mx - 60},${my} L${FX + 160},${Y_DB + 4}`} stroke={s.get(S.lag) > 0.5 ? mix(TEAL, AMBER, 0.5 + 0.5 * Math.sin(clock * 8)) : TEAL} strokeWidth={3} strokeDasharray="8 7" strokeDashoffset={clock * 20} opacity={reps * (1 - masterOff)} />,
+              );
+            }
+            return <g>{els}</g>;
+          })()
+        : null}
+      <Label x={FX + 140} y={Y_DB - 4} text="database" size={28} color={TEAL} weight={700} anchor="start" opacity={s.get(S.dbLab) * (1 - reps)} />
+      <Label x={FX} y={Y_DB + 44} text="read replicas" size={28} color={TEAL} weight={700} opacity={s.get(S.repLab)} />
+      <Label x={790} y={Y_DB + 74} text="write master" size={28} color={TEAL} weight={700} opacity={s.get(S.masterLab)} />
+      {s.get(S.lag) > 0.01 ? (
+        <g opacity={s.get(S.lag)}>
+          <path d="M680,300 L700,266 L720,300 Z" fill="none" stroke={AMBER} strokeWidth={3} strokeLinejoin="round" />
+          <Label x={700} y={290} text="!" size={22} color={AMBER} weight={800} />
+          <Label x={734} y={284} text="replication lag" size={28} color={AMBER} weight={700} anchor="start" />
+        </g>
+      ) : null}
+      {/* the object store, with the path down to it */}
+      {s.get(S.store) > 0.01 ? (
+        <g>
+          <line x1={FX} y1={Y_DB + 30} x2={FX} y2={Y_STORE - 40} stroke={TEAL} strokeWidth={3} opacity={s.get(S.store) * 0.7 * (1 - reps)} />
+          <ObjectStore uid={UID} x={FX} y={Y_STORE} w={240} h={86} cards={5} opacity={s.get(S.store)} glow={0.3} />
+          <Label x={FX + 160} y={Y_STORE + 4} text="object store" size={28} color={BLUE_LIT} weight={700} anchor="start" opacity={s.get(S.storeLab)} />
+        </g>
+      ) : null}
 
-        {/* absorb shares — they leave with the closing panel so no stray figures peek out below it */}
-        {countsU > 0 && (
-          <g opacity={countsU * panelDim * (1 - closeU)}>
-            {LAYERS.map((l) => (
-              <g key={l.label}>
-                <text x={l.x} y={392} textAnchor="middle" fill={colors.TEXT} fontSize={18} fontWeight={700}>
-                  {l.share}
-                </text>
-                <text x={l.x} y={412} textAnchor="middle" fill={colors.TEXT} opacity={0.8} fontSize={14}>
-                  absorbed here
+      {/* the requests */}
+      <g>{dots}</g>
+
+      {/* the walkthrough request */}
+      {wpt ? (
+        <g>
+          <Glow uid={UID} kind="gAmber" x={wpt.x} y={wpt.y} r={34} />
+          <circle cx={wpt.x} cy={wpt.y} r={11} fill={AMBER} />
+          {carrying ? <PasteCard uid={UID} x={wpt.x + 34} y={wpt.y} w={36} h={46} tag={false} lines={3} /> : null}
+        </g>
+      ) : null}
+
+      {/* ── the link at the top ── */}
+      <LinkPlate uid={UID} x={FX} y={58} slot={28} opacity={Math.max(s.get(S.plate), s.get(S.plateBack))} glow={0.6 + 0.6 * bump(s.get(S.click))} />
+      {s.get(S.click) > 0.01 && s.get(S.click) < 0.999 ? <circle cx={FX + 60} cy={58} r={lerp(8, 50, s.get(S.click))} fill="none" stroke={AMBER} strokeWidth={3} opacity={1 - s.get(S.click)} /> : null}
+
+      {/* ── line 0: the rate ── */}
+      <Label x={980} y={150} text="40 reads / second" size={44} weight={800} opacity={s.get(S.rate)} />
+      <Label x={980} y={196} text="on average" size={28} color={SOFT} opacity={s.get(S.rate)} />
+      <Label x={980} y={262} text="peak: higher" size={34} color={RED} weight={800} opacity={s.get(S.peak)} />
+
+      {/* ── line 2: reads per link ── */}
+      {s.get(S.bars) > 0.001
+        ? (() => {
+            const toCache = smooth(s.get(S.toCache));
+            const els: ReactElement[] = [];
+            BARS.forEach((h, i) => {
+              const u = clamp01(s.get(S.bars) * (BARS.length + 4) - i * 1);
+              if (u <= 0) return;
+              const tall = h > 0.5;
+              const bh = h * BAR_H * smooth(u);
+              let x = BAR_X0 + i * (BAR_W + BAR_GAP);
+              let y = BAR_BASE - bh;
+              let w = BAR_W;
+              let hh = bh;
+              let op = 1;
+              if (toCache > 0) {
+                if (tall) {
+                  const slot = [0, 2, 5, 10].indexOf(i);
+                  x = lerp(x, FX - 90 + slot * 50, toCache);
+                  y = lerp(y, Y_MEM - 14, toCache);
+                  w = lerp(BAR_W, 28, toCache);
+                  hh = lerp(bh, 28, toCache);
+                  op = 1 - clamp01((toCache - 0.8) * 5);
+                } else op = 1 - toCache;
+              }
+              const glow = tall ? s.get(S.hot) : 0;
+              els.push(<rect key={i} x={x} y={y} width={w} height={hh} rx={4} fill={mix('#6b7a95', AMBER, glow)} opacity={op} />);
+            });
+            return (
+              <g>
+                <line x1={BAR_X0 - 10} y1={BAR_BASE} x2={BAR_X0 + BARS.length * (BAR_W + BAR_GAP) + 4} y2={BAR_BASE} stroke={SOFT} strokeWidth={2} opacity={s.get(S.barsLab)} />
+                {els}
+              </g>
+            );
+          })()
+        : null}
+      <Label x={BAR_X0} y={196} text="reads per link" size={32} weight={700} anchor="start" opacity={s.get(S.barsLab)} />
+      <Label x={BAR_X0} y={504} text="an example, not measured" size={24} color={SOFT} weight={500} anchor="start" opacity={s.get(S.barsLab)} />
+
+      {/* ── line 3: the cache's names ── */}
+      <Label x={FX + hwMem + 30} y={Y_MEM - 14} text="memory cache" size={30} color={MEM} weight={800} anchor="start" opacity={s.get(S.memLab) * (1 - s.get(S.shelf))} />
+      <Label x={FX + hwMem + 30} y={Y_MEM + 20} text="Redis / Memcached" size={26} color={SOFT} anchor="start" opacity={s.get(S.redis)} />
+      <Label x={FX - hwMem - 30} y={Y_MEM} text="hit" size={30} color={GREEN_LIT} weight={800} anchor="end" opacity={s.get(S.hitLab)} />
+      <Label x={FX - 160} y={Y_DB} text="miss" size={30} color={AMBER} weight={800} anchor="end" opacity={s.get(S.missLab)} />
+
+      {/* ── line 4: reading 1 MB ── */}
+      <Label x={LAT_X0} y={176} text="reading 1 MB" size={32} weight={700} anchor="start" opacity={s.get(S.latLab)} />
+      {LANES.map((ln, i) => {
+        const op = [s.get(S.lane0), s.get(S.lane1), s.get(S.lane2)][i];
+        if (op <= 0.01) return null;
+        const full = ln.us * PX_PER_US;
+        const grown = Math.min(full, Math.max(0, (clock - S.L_START[i]) * GROW));
+        const maxW = 1240 - LAT_X0;
+        const w = Math.min(grown, maxW);
+        const off = grown > maxW;
+        const lab = [s.get(S.lab0), s.get(S.lab1), s.get(S.lab2)][i];
+        const col = i === 0 ? MEM : i === 1 ? '#9fb3d1' : '#6b7a95';
+        return (
+          <g key={ln.name} opacity={op}>
+            <rect x={LAT_X0} y={ln.y - 14} width={maxW} height={28} rx={6} fill="#141c2c" opacity={0.6} />
+            <rect x={LAT_X0} y={ln.y - 14} width={Math.max(4, w)} height={28} rx={6} fill={col} />
+            {off ? <path d={`M${1218},${ln.y - 22} L${1240},${ln.y} L${1218},${ln.y + 22} Z`} fill={col} /> : null}
+            <Label x={LAT_X0} y={ln.y - 40} text={ln.label} size={28} weight={700} anchor="start" opacity={lab > 0.01 ? lab : 0} />
+            <Label x={LAT_X0} y={ln.y - 40} text={i === 0 ? 'memory' : i === 1 ? 'SSD' : 'spinning disk'} size={28} weight={700} anchor="start" opacity={1 - lab} />
+          </g>
+        );
+      })}
+
+      {/* ── line 5: the LRU shelf ── */}
+      {shelf > 0.01 ? (
+        <g opacity={shelf}>
+          <path d={`M${FX + hwMem + 8},${Y_MEM} L${SH_X0 - 10},${SH_Y}`} stroke={MEM} strokeWidth={2.5} strokeDasharray="6 6" opacity={0.7} />
+          {Array.from({ length: 5 }, (_, i) => (
+            <rect key={i} x={shX(i) - SH_W / 2} y={SH_Y - 26} width={SH_W} height={52} rx={8} fill="#1a1530" stroke={MEM} strokeOpacity={0.5} strokeWidth={1.5} />
+          ))}
+          {Array.from({ length: 4 }, (_, i) => (
+            <path key={i} d={`M${shX(i) + SH_W / 2 - 2},${SH_Y + 38} l6,-5 l-6,-5`} fill="none" stroke={MEM} strokeWidth={2} opacity={0.6} />
+          ))}
+          {NAMES.map((n, i) => {
+            const s0 = SLOT0[i];
+            const s1 = SLOT1[i];
+            const s2 = SLOT2[i];
+            let slot = s0;
+            let lift = 0;
+            if (front > 0) {
+              slot = lerp(s0, s1, front);
+              if (i === 3) lift = bump(front) * 60;
+            }
+            if (insert > 0) slot = lerp(s1, s2, insert);
+            let x = s0 < 0 && insert <= 0 ? shX(0) : shX(slot);
+            let y = SH_Y - lift;
+            let op = 1;
+            if (i === 5) {
+              if (insert <= 0) return null;
+              y = lerp(SH_Y - 110, SH_Y, insert);
+              x = shX(0);
+              op = insert;
+            }
+            if (i === 4 && insert > 0) y = SH_Y + insert * 44;
+            if (i === 4 && fall > 0) {
+              y = SH_Y + 44 + fall * fall * 200;
+              op = 1 - fall;
+              x = shX(4.35);
+            }
+            const isHit = i === 3 ? bump(s.get(S.hit)) : 0;
+            return (
+              <g key={n} opacity={op}>
+                {isHit > 0.01 ? <Glow uid={UID} kind="gAmber" x={x} y={y} r={70} opacity={isHit} /> : null}
+                <text x={x} y={y + 1} fontSize={22} fontFamily={mono} fontWeight={700} fill={i === 4 && fall > 0 ? RED : i === 1 ? GREEN_LIT : '#efe8ff'} textAnchor="middle" dominantBaseline="middle">
+                  {n}
                 </text>
               </g>
-            ))}
-          </g>
-        )}
+            );
+          })}
+          {s.get(S.hit) > 0.01 && s.get(S.hit) < 0.999 ? <circle cx={shX(3)} cy={lerp(SH_Y - 120, SH_Y - 30, s.get(S.hit))} r={9} fill={AMBER} /> : null}
+          <Label x={shX(0)} y={SH_Y - 58} text="head" size={28} weight={700} />
+          <Label x={shX(4)} y={SH_Y - 58} text="tail" size={28} weight={700} />
+          <Label x={SH_X0 + 257} y={SH_Y + 70} text="made-up names" size={24} color={SOFT} weight={500} />
+        </g>
+      ) : null}
+      <Label x={SH_X0 + 257} y={SH_Y + 120} text="least recently used leaves first" size={28} color={MEM} weight={700} opacity={s.get(S.lruLab)} />
 
-        {/* ---- hot-link histogram ---- */}
-        {histU > 0 && (
-          <g opacity={clamp01(histU * 2) * panelDim * (1 - countsU) * (1 - lruU)}>
-            <rect x={210} y={430} width={420} height={142} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-            <text x={228} y={454} fill={colors.TEXT} fontSize={14}>
-              reads per link
-            </text>
-            <text x={612} y={454} textAnchor="end" fill={colors.TEXT} opacity={0.8} fontSize={13} fontStyle="italic">
-              a few links get almost everything
-            </text>
-            {BARS.map((b, i) => {
-              const u = clamp01(histU * 3 - i * 0.15);
-              const h = 88 * b * u;
-              return (
-                <rect
-                  key={i}
-                  x={230 + i * 27}
-                  y={556 - h}
-                  width={19}
-                  height={h}
-                  rx={3}
-                  fill={i < 3 ? colors.ACCENT : colors.MUTED}
-                  opacity={i < 3 ? 0.95 : 0.45}
-                />
-              );
-            })}
-          </g>
-        )}
+      {/* ── line 7: the edge servers on a globe ── */}
+      {globeOp > 0.01 ? (
+        <g opacity={globeOp}>
+          <circle cx={GLOBE.x} cy={GLOBE.y} r={GLOBE.r} fill={`url(#${UID}-globe)`} stroke={EDGE} strokeOpacity={0.5} strokeWidth={1.5} />
+          <path d={gpath(GRATICULE) ?? ''} fill="none" stroke={EDGE} strokeOpacity={0.22} strokeWidth={1} />
+          {EDGE_SITES.map((p, i) => {
+            const xy = proj(p);
+            const visible = gpath({ type: 'Point', coordinates: p }) !== null;
+            if (!xy || !visible) return null;
+            return <circle key={i} cx={xy[0]} cy={xy[1]} r={5.5} fill={EDGE} opacity={0.85 + 0.15 * Math.sin(clock * 4 + i)} />;
+          })}
+          {s.get(S.reader) > 0.01
+            ? (() => {
+                const site = EDGE_SITES[3];
+                const xy = proj(site);
+                const vis2 = gpath({ type: 'Point', coordinates: site }) !== null;
+                if (!xy || !vis2) return null;
+                return (
+                  <g opacity={s.get(S.reader)}>
+                    <circle cx={xy[0] + 14} cy={xy[1] + 10} r={7} fill={AMBER} />
+                    <circle cx={xy[0]} cy={xy[1]} r={16} fill="none" stroke={GREEN_LIT} strokeWidth={2} />
+                  </g>
+                );
+              })()
+            : null}
+          <path d={`M${FX + hwTop + 10},${Y_EDGE} L${GLOBE.x - GLOBE.r - 8},${GLOBE.y - 40}`} stroke={EDGE} strokeWidth={2} strokeDasharray="5 6" opacity={0.6} />
+          <Label x={GLOBE.x} y={GLOBE.y + GLOBE.r + 34} text="CDN: edge servers" size={30} color={EDGE} weight={800} />
+          <Label x={GLOBE.x} y={GLOBE.y + GLOBE.r + 70} text="near the reader" size={26} color={SOFT} opacity={s.get(S.reader)} />
+        </g>
+      ) : null}
+      <Label x={FX + hwTop + 20} y={Y_EDGE + 62} text="served at the edge" size={26} color={GREEN_LIT} weight={700} anchor="start" opacity={s.get(S.atEdge)} />
+      {s.get(S.atEdge) > 0.01 ? <Tick x={FX + hwTop + 30} y={Y_EDGE + 100} s={16} opacity={s.get(S.atEdge)} /> : null}
 
-        {/* ---- the latency race ---- */}
-        {raceU > 0 && (
-          <g opacity={raceU * panelDim * (1 - countsU) * (1 - lruU)}>
-            <rect x={RACE.x0 - 20} y={RACE.y0 - 32} width={RACE.x1 - RACE.x0 + 40} height={142} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-            <text x={RACE.x0} y={RACE.y0 - 10} fill={colors.TEXT} fontSize={14}>
-              read 1 MB, sequentially
-            </text>
-            {RACE_LANES.map((lane, i) => {
-              const y = RACE.y0 + 22 + i * RACE.dy;
-              const u = clamp01(raceGo * lane.speed * 1.05);
-              return (
-                <g key={lane.label}>
-                  <line x1={RACE.x0} y1={y} x2={RACE.x1 - 90} y2={y} stroke={colors.GRID} strokeWidth={1} />
-                  <circle cx={RACE.x0 + (RACE.x1 - 90 - RACE.x0) * u} cy={y} r={7} fill={lane.color} />
-                  <text x={RACE.x0} y={y - 12} fill={lane.color} fontSize={14}>
-                    {lane.label}
-                  </text>
-                  <text x={RACE.x1 - 10} y={y + 4} textAnchor="end" fill={u >= 1 ? lane.color : colors.MUTED} fontSize={13} fontFamily="monospace">
-                    {lane.time}
-                  </text>
-                </g>
-              );
-            })}
+      {/* ── line 8: what each layer catches ── */}
+      {[
+        { y: Y_EDGE, t: 'edge: recently requested', c: EDGE, p: s.get(S.b0), hw: hwTop },
+        { y: Y_MEM, t: 'memory: the popular', c: MEM, p: s.get(S.b1), hw: hwMem },
+        { y: Y_DB, t: 'read replicas: what is left', c: TEAL, p: s.get(S.b2), hw: hwDb },
+      ].map((b) =>
+        b.p > 0.01 ? (
+          <g key={b.t} opacity={b.p}>
+            <path d={`M${FX + b.hw + 24},${b.y - 22} l10,0 l0,44 l-10,0`} fill="none" stroke={b.c} strokeWidth={3} />
+            <Label x={FX + b.hw + 50} y={b.y} text={b.t} size={30} color={b.c} weight={700} anchor="start" />
           </g>
-        )}
+        ) : null,
+      )}
 
-        {/* ---- the LRU shelf ---- */}
-        {lruU > 0 && (
-          <g opacity={lruU * panelDim * (1 - countsU) * (1 - repliU)}>
-            <text x={SHELF.x0} y={SHELF.y - 60} fill={colors.TEXT} fontSize={14}>
-              the cache, as a linked list — front is safety
-            </text>
-            <text x={SHELF.x0} y={SHELF.y - 42} fill={colors.TEXT} opacity={0.8} fontSize={13} fontFamily="monospace">
-              {insU > 0.2 ? 'remove_from_tail() · append_to_front(node)' : hitU > 0.4 ? 'move_to_front(node)' : 'lookup = {query: node}'}
-            </text>
-            {['x7Rq2Lp', 'dSUUsvo', 'aB93kQz', 'M4nv0Yt', 'pE6sW1c', 'Zk82hFw'].map((link) => {
-              // interpolate each chip between its shelf positions across phases
-              const pA = posOf(link, SHELF_A0);
-              const pB = posOf(link, SHELF_A1);
-              const pC = posOf(link, SHELF_B1);
-              let x: number;
-              let alpha = 1;
-              let stroke: string = colors.GRID;
-              if (link === 'Zk82hFw') {
-                // the new entry drops in from the left during phase B
-                if (insU <= 0) return null;
-                x = shelfX(0) - 140 * (1 - insU);
-                alpha = insU;
-                stroke = colors.POSITIVE;
-              } else if (pC === -1) {
-                // evicted: rides off the right end and fades
-                const from = shelfX(pB >= 0 ? pB : pA);
-                x = from + (insU > 0 ? 120 * insU : 0);
-                alpha = insU > 0 ? 1 - insU : 1;
-                if (insU > 0.1) stroke = colors.NEGATIVE;
-              } else {
-                const xa = shelfX(pA);
-                const xb = shelfX(pB);
-                const xc = shelfX(pC);
-                x = hitU < 1 ? xa + (xb - xa) * hitU : xb + (xc - xb) * insU;
-                if (link === 'M4nv0Yt' && hitU > 0 && hitU < 1) stroke = colors.ACCENT;
-              }
-              if (alpha <= 0) return null;
-              // the entry being hit lifts over the row while it travels, so it never sits on its neighbours
-              const lift = link === 'M4nv0Yt' && hitU > 0 && hitU < 1 ? 50 * Math.sin(Math.PI * hitU) : 0;
-              return (
-                <g key={link} opacity={alpha} transform={`translate(0, ${-lift})`}>
-                  <rect x={x} y={SHELF.y} width={SHELF.cell} height={SHELF.h} rx={8} fill={colors.PANEL} stroke={stroke} strokeWidth={stroke === colors.GRID ? 1 : 1.8} />
-                  <text x={x + SHELF.cell / 2} y={SHELF.y + 25} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily="monospace">
-                    {link}
-                  </text>
-                </g>
-              );
-            })}
-            <text x={shelfX(0)} y={SHELF.y + SHELF.h + 20} fill={colors.TEXT} opacity={0.8} fontSize={13}>
-              front — most recent
-            </text>
-            <text x={shelfX(4) + SHELF.cell} y={SHELF.y + SHELF.h + 20} textAnchor="end" fill={colors.TEXT} opacity={0.8} fontSize={13}>
-              tail — next to go
-            </text>
-          </g>
-        )}
-
-        {/* ---- closing ---- */}
-        {closeU > 0 && (
-          <g opacity={closeU}>
-            <rect x={360} y={240} width={560} height={140} rx={16} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-            <text x={640} y={295} textAnchor="middle" fill={colors.TEXT} fontSize={20}>
-              edge → memory → replicas → disk
-            </text>
-            <text x={640} y={335} textAnchor="middle" fill={colors.ACCENT} fontSize={18} fontWeight={700}>
-              the hot path never touches the database
-            </text>
-          </g>
-        )}
-      </Camera>
-    </>
+      {/* ── line 9: the promise ── */}
+      <Stopwatch uid={UID} x={1000} y={lerp(540, 460, smooth(s.get(S.watch)))} r={72} opacity={s.get(S.watch)} sweep={clock * 0.5} tick={s.get(S.tick)} />
+      <Label x={1000} y={300} text="following a link" size={30} color={GREEN_LIT} weight={700} opacity={s.get(S.watch)} />
+      <Label x={1000} y={336} text="should be fast  ✓" size={30} color={GREEN_LIT} weight={700} opacity={s.get(S.watch)} />
+      <Label x={1000} y={248} text="the promise from the envelope math" size={24} color={SOFT} opacity={s.get(S.promise)} />
+    </Camera>
   );
 }
 

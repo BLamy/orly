@@ -6,9 +6,9 @@
  "read": {
   "date": "2026-10-15",
   "run": "2026-10-15-b-polish2-haiku.json",
-  "books": 119
+  "books": 112
  },
- "note": "The 28 daily papers of August and December 2026 were judged when they were new, improved over two to six rounds, and judged once more by three graders who had never seen them; their arrow compares that last look with the first. Thirty-five older books were renewed (a source for every line, the wrong lines recorded again, every scene drawn again) and graded the same way; where the old book had been played too, its arrow compares the renewed book with the old one.",
+ "note": "The 28 daily papers of August and December 2026 were judged when they were new, improved over two to six rounds, and judged once more by three graders who had never seen them; their arrow compares that last look with the first. Forty-two older books were renewed (a source for every line, the wrong lines recorded again, every scene drawn again) and graded the same way; where the old book had been played too, its arrow compares the renewed book with the old one.",
  "books": [
   {
    "slug": "agent-codeowners",
@@ -608,6 +608,206 @@
    "confidence": "High on the visual, sync and recording measures: I read all 26 frame pages and the 11 per-second sheets, and recomputed the arithmetic. Medium on accuracy: I could check the quotes but not the paper itself, and I judged sound only from the measurements, not by listening. I did not open evidence.json or the grader-*.jsonl transcripts in the watched folder, since the brief already contained the evidence.",
    "fingerprint": "bc557b98ba60fe1b",
    "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
+  },
+  {
+   "slug": "cedar-garden-bench",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7
+   },
+   "notes": {
+    "accuracy": "The cut list checks out: 6×48 + 5×18 + 12×14½ + 5×3½ = 28 parts, 95 of 96 in per board, about 102 in left over (ch1 1:13–1:35). The screw-bite arithmetic (ch3 0:54–1:10) and 1¾ as half of 3½ (ch4 1:46–2:01) are right, and the spruce, stop-block, Titebond and Japanese-saw lines are backed by their quotes. It is held back by the build not matching the cut list or the course count (ch1 1:11, ch3 1:43, ch4 2:14), by 'as strong as the wood itself' (ch3 1:38) dropping the qualifiers in a source that limits the claim to three loads, and by the unsourced stage label 'spruce recommended indoors' (ch1 0:12).",
+    "depth": "The mechanisms are real: bite arithmetic, stop-block repeatability, the 24-hour clamp, the pull-saw and sanding order, and the 3/8 in socket maths. An expert would still ask about the leg-to-rail glue joint, which is end grain on long grain and carries the load (ch 3, 0:28). Seasonal movement of glued cedar layers and saw kerf in the 95-of-96 cut list (ch 1, 0:28) are also missing.",
+    "clarity": "Most lines are short, speakable beats, and the stage shows what the words describe (ch1 0:28, ch2 0:09). The main gap is structure: the book calls the bench 'a stack' with 'eight courses', but no frame shows which pieces make up a course or where the five 18-inch pieces and twelve 14½-inch pieces go (ch1 1:11, ch3 0:00–1:57). Terms used before they are defined include 'proud' (ch2 0:24) and 'fence' (ch1 0:43).",
+    "story": "There is a clear arc: dry run before glue (ch2), a stack that is the joint (ch3), and the screw-hole question planted at ch3 1:57 and answered with dowels in ch4. The ch1 'design decision' line (1:33) pays off as 'contemporary rather than rustic' (ch4 2:12). The spruce and pressure-treated alternatives from ch1 (0:00–0:14) are never returned to, and the closing line, 'the joinery gets a great deal more ambitious', is vague rather than a sharp image.",
+    "visual": "The bite diagrams (ch 3, 0:54 to 1:20) and the cut-list layout (ch 1, 0:28 to 1:35) carry the idea, and the stage labels match the numbers. Weaker frames: ch 4 at 0:16 to 0:22 is a bare board with a tiny X for about six seconds; ch 4 at 1:48 draws the '1¾ in' bracket above the rail instead of from the edge to the dowel; the sander icon (a blue dome, ch 2 at 1:07 and ch 4 at 1:27) reads as a bell or sack.",
+    "sync": "Labels appear 0.2–0.7 s after the word and none is early: the glue and screw crosses come up at ch2 0:14–0:15 with 'no glue, no screws', the screw heads at ch2 1:30 with the screws line, and the dowel at ch4 0:51 with the dowel line. The picture keeps pace with the voice and no chapter has a still stretch. Only a brief transitional scatter at ch1 1:36 holds this back.",
+    "sound": "Chapter pace is 151–156 wpm, inside the band. Numbers and fractions are spoken as words ('two-by-fours', 'three-eighths'), and there are no slips in any chapter. Line-level pace ranges from 138 to 190 wpm, with four to six lines per chapter hurried and then time-stretched to 168, so some lines may sound processed. Loudness at -17 LUFS is a little quiet, and pauses up to 2 s are fine. There is no music to compete with the voice.",
+    "curiosity": "The hooks work: 'Notice there is no joinery here at all' (ch3 0:28), 'a schedule this tight is a design decision' (ch1 1:24), and the teaser that the wood moves indoors (ch4 2:14). But the book leaves no sharp question about how a laminated outdoor stack handles moisture, and the teaser promises a sequel instead of leaving a model in the viewer's head."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:11: The cut list (six 48s, five 18s, twelve 14½s, five 3½ blocks) is never connected to the build. Course 1 uses one 18-inch leg at each end (ch2 0:06, ch3 0:00), the finished bench shows two legs (ch4 2:14), and the three spare 18s and the 14½ and block parts are never placed.",
+     "fix": "After the count, show each part going into the bench (legs per end, where the 14½s and blocks sit), or name the spares."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:41: The 24-hour dial reads 0 h while 'twenty-four hours' is spoken, then climbs to 24 h only during 'nowhere near strong yet' (about 1:48-1:51) and vanishes as the next line starts. The number the sentence names lands after the sentence has moved on, so the picture and voice disagree. The title still says '24 hours', which softens but does not fix it.",
+     "fix": "Show the 24 h reading on 'twenty-four hours' and hold it for about 2 seconds; keep the 1 h dry-to-touch mark on 'in an hour' (1:46), which already matches."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:43: '7 glue faces between 8 courses' (repeated as 'eight glued courses' at ch4 2:17) is never shown as eight courses. The stack at ch3 1:29–1:45 shows about four layers, and the cut list has six 48-inch rails.",
+     "fix": "Number the courses on screen as they are glued, or define what a course is before the count."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:38: 'Glued along the grain, a good joint can be as strong as the wood itself' overstates the USDA source, which limits this to shear parallel to the grain, tension across the grain and cleavage. The book's central joinery claim ('that is the joinery') drops those qualifiers.",
+     "fix": "Keep the qualifier: 'can be as strong as the wood in shear along the grain, tension across it, and cleavage.'"
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:35: For an outdoor cedar bench built from face-glued layers, nothing covers wood movement across the grain or sealing the exposed end grain. The ch4 2:14 teaser ('the wood moves indoors') then promises a mechanism the book never introduces.",
+     "fix": "Add one beat on cross-grain movement between glued layers and on sealing the end grain, or cut the teaser."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:28: Says 'there is no joinery here at all', but the second rail is glued and screwed to the legs, which is end grain on long grain and the load path. The stack's 'as strong as the wood' claim (1:35) is sourced to glue faces parallel to the grain, and the video generalises it to the whole bench.",
+     "fix": "Name the leg-to-rail connection, explain why it is end grain and how the screws and layers carry it, and limit 'as strong as the wood' to the glue faces."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:43: '7 glue faces between 8 courses' is on screen and ch 4 repeats 'eight glued courses', but six 48-in rails and the final frames show roughly three full courses. The count is never derived.",
+     "fix": "Label each course in the final frames, or state the count together with the parts that make it."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:10: The chapter says a 2 in screw bites only ½ in, then specifies 2 in screws for the 'first layers'. The only reason given is 'which only hold while the glue works', which does not say the screws are temporary or why that is acceptable.",
+     "fix": "Say in narration that first-layer screws are temporary holders while the glue cures, show their bite, or specify longer screws there."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:35: The stack is built on glue and screws, and the book never mentions cedar moving across the grain over eight glued courses. A woodworker would expect that, and the only nod is ch4's closing line about indoor wood moving.",
+     "fix": "Add one beat in ch3 (after 'That is the joinery') on seasonal movement and how the screw pattern and layered grain allow for it, or say plainly that it is left for the next book."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:16: For about six seconds the stage is a bare board with a tiny X and a faint 'in from the edge' label, so the mark that starts the chapter is about 1% of the frame.",
+     "fix": "Zoom to the end of a board with a dimensioned edge line, and draw the mark and the 3/8 in hole at a readable scale."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:48: The '1¾ in' bracket is drawn as a tick above the rail, not as the distance from the rail's edge to the dowel, so the number and the mark do not match. The centre line that makes it 'dead centre' only appears at 2:00.",
+     "fix": "Draw a dimension from the rail's edge to the dowel centre across the 3½ in width, show 1¾ on it, then say 'half'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:12: The stage label 'spruce recommended indoors' is unsourced and stronger than the cited 12–18 months outdoors.",
+     "fix": "Drop the label or cite a source for it."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:36: The '4 lengths' explode scatters the pieces into a cluttered pile for about three seconds, so the four lengths are hard to read.",
+     "fix": "Animate the pieces sliding into four separate rows instead of a scatter."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:28: The 95-of-96 cut list ignores saw kerf. Three cuts of 1/8 in per board eat about 0.4 in of the one-inch margin on boards 1 to 5, which the narration never mentions.",
+     "fix": "Add one line on kerf, or show the margin with kerf included."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:12: 'Spruce: recommended indoors' is on screen but neither narrated nor in any source. It is a plausible inference, but the stage makes an unsourced recommendation.",
+     "fix": "Say it in the narration with the spruce source quote, or remove the label and keep 'spruce left outside may not last two years'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:17: The ⅛ in end cut is a pink sliver of a few pixels next to the board ends, so a viewer sees a label with almost no picture behind it.",
+     "fix": "Exaggerate the wedge at the board ends for the first second so the eighth reads as a visible cut, then reduce it to scale."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:50: 'Fence' is used with no definition (ch1 0:50, 'clamp it to the fence once'), and 'proud' is used with none in ch2 (0:27, '⅛ in proud'). A newcomer learns neither word from the picture.",
+     "fix": "Define each on first use in a short aside: 'the fence, the straight guide your saw runs against' and 'proud, sticking out above the surface'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: Across the four chapters, 19 lines were recorded at up to 185 wpm and slowed to 168 before measuring. The even result is good, but a time-stretched voice can sound slightly off, and the evidence does not say whether it is audible.",
+     "fix": "Re-record the hurried lines at a natural pace near 168 wpm, so no time-stretch is needed."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:55: The 'sand' icon is a blue dome that reads as a bell, and the same shape is the orbital sander at ch4 1:27.",
+     "fix": "Draw a sanding block with a sheet of abrasive, or label the icon."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:45: 'Dry to the touch in an hour' is unsourced. The USDA source only gives hours to days for full strength.",
+     "fix": "Add a source for the one-hour figure or soften the claim."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:24: 'Proud' is used without a definition, and 'fence' at ch1 0:43 is undefined too.",
+     "fix": "Define each on first use ('sticking out', 'the guide the board runs against')."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:07: The sander is a blue dome that reads as a bell or sack; the same icon is used for the orbital sander in ch 4 at 1:27. The red and green sanded state is never explained.",
+     "fix": "Draw a recognisable sander and add a legend: red for not yet sanded, green for done."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:18: 'About 10 min' for the dry assembly and 'dry to the touch in an hour' (1:45) are not in the cited Woodsmith or Titebond quotes, yet are stated as fact.",
+     "fix": "Cite a source for each drying or assembly time, or soften them to 'roughly'."
+    }
+   ],
+   "bestMoment": "Chapter 4, 1:46 to 2:01. 'The marks go one and three quarter inches in... one and three quarters is half of it. The dowels sit dead centre.' One number from the board's width places every dowel on the centre line, and it pays off the book's first idea from ch1 0:28, that the design was drawn around the lumber.",
+   "confidence": "Medium-high. High on pacing, sync, frame-level visuals, and the arithmetic, which I checked by hand. Medium on accuracy: I checked the quotes only as given in the brief, not the full sources, and I can't settle the stainless-fastener and wood-movement points from this evidence alone. I could not hear the audio, only its measures. The frames are reduced, so label sizes are judged from the measured figures. I did not open the grader-*.jsonl files in the folder.",
+   "fingerprint": "ea8bc75716228e9f",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 1 earlier round, 2026-12-26",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 7.25,
+     "scores": {
+      "accuracy": 6,
+      "depth": 6,
+      "clarity": 7,
+      "story": 8,
+      "visual": 7,
+      "sync": 8,
+      "sound": 8,
+      "curiosity": 8
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 7.06,
+     "scores": {
+      "accuracy": 6.5,
+      "depth": 6,
+      "clarity": 7,
+      "story": 7.5,
+      "visual": 7,
+      "sync": 8,
+      "sound": 7.5,
+      "curiosity": 7
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
   },
   {
    "slug": "checked-before-written",
@@ -1631,6 +1831,150 @@
      "by": "3 graders who had never seen it"
     }
    ]
+  },
+  {
+   "slug": "effect-advanced",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "Most technical lines are backed by quotes that support them: the TxRef version bump (ch4 0:18, 1:47), the Layer.provide versus provideMerge split (ch5 0:38 to 1:02), and the Cause.Done signal (ch1 1:32). Three framing claims have no source at all: \"Most streaming tools push\" (ch1 0:00), \"Locks are the old answer\" (ch4 0:00), and \"Big Effect codebases die by wiring\" (ch5 0:00). The claim that layers are memoized (ch5 1:13) leaves out that memoization is scoped to one build. I took the quotes as matched and did not open the repository.",
+    "depth": "Each primitive gets its mechanism named: a pull returns a chunk, a failure or Done; a TxRef keeps a version and a journal; a PubSub replays from a ring; finalizers run in reverse. Most of it stays at concept level with one number per idea, and it never shows how a retry chooses what to wait on or how a subscriber's position is kept. An expert would respect what is said, but would learn little beyond the docs' own examples.",
+    "clarity": "The narration is short, one idea per beat, and each line follows by ear. It is held back by two terms used before they are defined: 'fiber' is used from ch2 at 0:00 and never defined, and 'scope' first appears in ch1 at 1:55 and is not explained until ch5 at 1:24.",
+    "story": "Chapters hand questions forward: ch2 ends 'That takes a different machine' and ch3 answers it, and ch3 ends on state that two fibers both change, which ch4 opens with. The backpressure from ch1 returns in ch3 at 1:26 ('backpressure crossed the hub'). The weak joint is ch4 to ch5: 'Big Effect codebases die by wiring' opens with no link from transactions, and the close 'Those are the good parts' is a recap rather than a line to keep.",
+    "visual": "The mechanisms are drawn, not just named: the private journal over the cells (ch4 0:42 to 0:55), version badges, the PubSub ring and counter, the layer sockets, and the ch5 teardown that fades from the top down (1:55 to 2:03). Frames are legible and uncluttered. Held back by the ch2 dropping lane (1:08 to 1:20), by the ch1 filter and take stations (1:53 to 2:04) that never change the crate, and by overlaps such as the publisher pill on the queue in ch3 at 0:09.",
+    "sync": "Labels land about 0.3–0.5 s after the word, none late, and no number appears early. Cues fire on the named words: 'exactly once' at 0:24, 'parked' at 0:59, 'run 2' at 1:28. Held back by the ch4 1:04–1:08 rewind, which happens on 'But first' with nothing to signal it, and by the ch3 counter staying at 255 after the line says one publish slid home.",
+    "sound": "Overall pace is 138 to 152 words a minute per chapter, and the line-level readings are mostly between 140 and 170. Loudness holds at -17.3 to -17.4 LUFS, there are no slips, and identifiers are spoken in words (\"publish all\", \"transactional references\"). The measurement says the voice was slowed to 168 on about four lines per chapter, so a listener may hear stretch artefacts that the numbers cannot show. There is no music, so nothing has to sit under the voice.",
+    "curiosity": "The hooks are sharp: 'money vanished' at $110, '7: now what?' in ch2 at 0:52, and 'the body can run twice' in ch4 at 1:41. Each chapter ends on a question the next answers. But nothing on screen or in the audio points to the source, the docs or the code, so the wish to look at the code is left entirely to the viewer."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:58: The narration says map, filter and take are each another station on the same pull line, and flatMap and concat each give inner streams their own scope. On screen, filter, take, flatMap and concat are labels over empty boxes; no value passes through any of them. The claim is named but never pictured.",
+     "fix": "Run the crate [10, 20, 30, 40, 50] through filter (drop one value) and take (stop at three) on the stage, and show flatMap splitting one value into an inner crate with its own scope."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:17: In the dropping lane, the 'offer → false' label appears while value 9 is entering the queue. Values 7 and 8, the ones rejected, are never drawn reaching the full lane and bouncing; only the 'new lost: 7, 8' tag appears.",
+     "fix": "Draw 7 and 8 arriving at the full lane and bouncing back, attach 'offer → false' to that bounce, and let 9 in only after both have been rejected."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:21: In the sliding lane, values 7, 8 and 9 each push one value out of 3, 4, 5, 6, but the tally reads 'old lost: 3, 4' and value 5 leaves with no label. The final lane reads 9 8 7 6. Unless a take I could not resolve removes 5, the tally is short by one.",
+     "fix": "Show 5 leaving to the lost tally so it reads '3, 4, 5', or show a consumer visibly taking it."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:00: \"Fiber\" is the chapter's first technical term, and the narration never says what it is, yet it is used through chapters 2 to 4 (fiber A and fiber B on stage, and the lines about fibers that share memory or fight over it).",
+     "fix": "Define it in the first line, for example \"Two fibers, Effect's lightweight threads, that share memory have to fight over it.\""
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:21: After the laggard takes one event, the billing backlog counter drops to 255, then 253, then 254, and settles at 255. The narration says the parked publish slides home, which should bring the count back to 256, but it never does.",
+     "fix": "Count the parked publish into the backlog so the number returns to 256 when the publisher unparks, and keep the counter from dipping on the take."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:50: The three coloured squares that appear per subscriber at 0:50–0:59 stand for placed, captured and shipped, but the stage never names them. Colour carries the sequence and no legend says what it means, so the 'every subscriber sees every event' beat cannot be read.",
+     "fix": "Label the events on the stage: write 'placed', 'captured', 'shipped' over the first set of squares and keep the same colours and names through the replay and latecomer scenes."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:07: After 'all, or nothing' at 1:04–1:06 has written checking $90 v2 and savings $30 v2, both cells snap back to $100 and $20 at v1 with no caption. A viewer sees a committed version go down, which contradicts the rule shown at 0:19 that version counts committed changes, and learns that commits can be undone. 'But first, a race' then reads as if the commit never happened.",
+     "fix": "Either move the race before the commit scene so the commit lands once, or make the rewind explicit: fade out, caption it 'rewind: same accounts, new attempt', and label the new attempt's version as its own. Do not reuse v1 for values that were already committed."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:53: The filter and take stations are labelled, but the crate 10 to 50 passes both unchanged. Nothing is filtered or cut off, so the picture does not show what the narration claims about those operators.",
+     "fix": "Drop one odd value at the filter station and stop the crate at the take station."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: The opening comparison 'Most streaming tools push' has no source line, although the rest of the chapter is sourced line by line.",
+     "fix": "Cite a source for the push comparison, or soften it to 'Many streaming tools push'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: \"Most streaming tools push\" is a comparison with no source. The sources list for this chapter starts at line 1.",
+     "fix": "Cite a source for the push model, or narrow the claim, for example \"Some streaming libraries push\"."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:23: The \"one step = one effect\" diagram is four curved wires off a box. It never shows a pull step being evaluated, so the narration's claim (one effect per step, returning a chunk, an error or done) is not visible.",
+     "fix": "Show one pull evaluation: a box that takes a step and returns one of three labelled outcomes (chunk, error, done)."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: The opening claim, 'Most streaming tools push: the source fires values at you', has no source. The source list starts at line 1, so this comparison about other tools is unsupported.",
+     "fix": "Cite a source for the contrast with push-based streams, or soften it to a claim about Effect alone."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: 'Fiber' is used from the first line and never defined for a newcomer. 'Scope' is used in ch1 at 1:55 before ch5 explains it at 1:24.",
+     "fix": "Add a one-line definition of each at its first use."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:43: An unlabelled stopwatch sits in the top right from 0:43 to 1:07. It reads 0.58 s, 3.06 s, 3.58 s, 3.75 s (held for about 7 s), 4.40 s and 7.18 s, and between frames it does not advance at the rate of the video. A viewer cannot tell what it counts.",
+     "fix": "Label what it measures, such as \"producer blocked for\", and make it track that quantity, or remove it."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:57: In the suspend, drop and slide scenes (about 0:57–1:20) the producer and consumer pills turn into blank outlines with no names, so it is unclear which side is which while the policies are compared.",
+     "fix": "Keep the producer and consumer labels on every policy row."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "2:04: The 'queues hand off' label sits beside the hub with no queue drawn. The coloured squares that carry the placed, captured and shipped events in 0:43 to 0:51 are never labelled with those names.",
+     "fix": "Draw a small queue beside the label and tag the three colours with OrderPlaced, PaymentCaptured and OrderShipped."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:09: The publisher pill overlaps the first slot of the queue box.",
+     "fix": "Move the publisher pill clear of the queue box."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:07: The ring is drawn over the \"PubSub\" caption from about 1:07 to 1:20, so the label reads \"PubS\". The \"example: last 3 of up to 50\" caption also crosses the latecomer's wire (1:40 to 1:49).",
+     "fix": "Move the caption outside the ring's path and move the example caption clear of the wire."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:24: The counter reads 255, then 254 (253 on the one-second sheet), then 255 again, and never returns to 256. The line says one event was taken and the parked publish slid home, which should put the count back to 256.",
+     "fix": "Make the counter show exactly one take, then return to 256 when the parked publish lands, or narrate the extra take."
+    }
+   ],
+   "bestMoment": "Chapter 4 at 1:19 to 1:25: the first fiber's read of savings at v1 meets the committed v2, a red cross appears, and the caption reads \"savings: v1 ≠ v2\". In one frame the viewer sees why a conflict costs a retry, and the version check is shown rather than described.",
+   "confidence": "High on visual, sync and the measured sound figures: I read all 40 frame pages and the 15 per-second sheets. Medium on accuracy: I checked each quoted line against its claim but did not open the cited repository. I could not judge how the voice sounds (tone, prosody, any artefacts from the time-stretch on hurried lines) or what the chapter 2 stopwatch was meant to count. I did not read grader-1.jsonl in the same folder, so this grade is independent of it.",
+   "fingerprint": "c5ba6325da699f91",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-26"
   },
   {
    "slug": "electric-agents",
@@ -3092,6 +3436,198 @@
    ]
   },
   {
+   "slug": "explained-sequence-models",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 6.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "The arithmetic holds up. I recomputed the CTC values: silence 0.0072, 'A then B' 0.128 by forward recursion, 729 alignments. Ch3's 39% and 0.5% and ch2's 0.95 from 0.99 at 99.8% also check out. Held back by three things: ch4 at 1:22 keeps 'A B' (about 0.07) in the beam over silence (about 0.18) at frame 2; ch2 at 1:25–1:34 draws the plain-net trace ending near the −1 mark while its label reads −0.10; and ch3 at 1:06 says attention 'computes every position at once' without saying this holds in training, not in decoding.",
+    "depth": "Chapter 4 at 0:49–1:10 gives exact summation (729 alignments, silence 0.007 against A B 0.128) and a real beam search, and chapter 1 at 1:35–1:47 gives the linear knife edge (0.9^20 = 0.12, 1.1^20 = 6.7). It is held back by chapter 2 at 0:45–0:48, which says 'now run the real equations' but never shows an equation, so the gate maths is only named. Chapter 3 at 1:09–1:30 shows attention only as arcs, and the mechanism is deferred to another book.",
+    "clarity": "Sentences are short and speakable, and the on-screen labels carry the key terms. Held back by 'gradient' never being defined in the narration (ch1 0:52), by ch2's 'signed clue' never showing a negative clue (0:00), and by ch1 1:31–1:47 giving 0.12 for the linear case and 0.8% for the tanh run without a bridge.",
+    "story": "Ch1 sets up 'blame starves' and names gates and attention as the escape routes; ch2 pays off the gates and hands off from 1997 to 2017; ch3 points forward. Ch4 (CTC and beam search for speech) never returns to the vanishing gradient, the gates or attention, so the book's main thread ends with ch3. Ch4's closing line is strong, but it stands alone.",
+    "visual": "Frames are legible and uncluttered. The ch4 lattice, the ch3 arcs and the ch2 gate belt each carry their idea. Held back by the ch2 trace and marker disagreeing at 1:25–1:34, by the ch1 explosion and clipping beat being a few faint seconds at 1:44–1:47, and by the ch1 w=1.6 chart losing its axis at 1:20–1:33.",
+    "sync": "Measured labels land 0.1–0.4 s after the word they show, and the big frames match their lines closely. Exceptions: ch3's attention arc at 0:42 trails 'it reaches directly back' by about two seconds, and ch1's w=1.6 bars lag the dial as noted under visual. No dead air beyond the measured pauses.",
+    "sound": "Every line measured between 137 and 168 words a minute, with no slips, peaks at −1.7 dB, pauses of 1.1–1.6 s, and a script written for the ear. It is held back only slightly by 'tanh' being spoken unexpanded in chapter 1 at 0:13, and by six chapter 2 lines that were time-stretched to 168 wpm, whose artefacts I could not hear.",
+    "curiosity": "'Gated memory ruled sequence models for twenty years, until something skipped the belt entirely' (chapter 2, 1:34–1:48) and 'the likeliest single path and the likeliest answer are different questions' (chapter 4, 1:37–1:50) leave sharp models behind, and the switchboard image in chapter 3 is memorable. It is held back by the absence of any pointer to papers or code on screen, and by the closing reference to another book."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:44: The explosion and clipping idea gets about three seconds of faint small text (1.1^20 = 6.7 and a dashed line). Clipping is never drawn acting on a gradient, so the book's only remedy for exploding gradients is hard to see.",
+     "fix": "Grow a bar to 6.7 for about two seconds, then show it capped at a threshold, with the label large enough to read on the stage."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:25: The bar chart still shows the w = 0.9 run (0.8% at step 1, rising to 100%) while the dial reads w = 1.6 and the cells are saturated. The 2.6 × 10⁻⁹ chart does not replace it until about 1:31, so for roughly six seconds the picture contradicts its label and the narration.",
+     "fix": "Swap the bars to the w = 1.6 run in the same beat the dial turns, or keep the w = 0.9 chart with its dial until the new run is drawn."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:47: 'The rest of this book is a tour of the escape routes: gates… and attention' is false for ch4, which is CTC and beam search, not an escape from vanishing gradients. The planted question is never paid off.",
+     "fix": "Either reword to name the two escape routes and say the last chapter turns to decoding, or add a bridge in ch4's opening (e.g. the same 'sum over paths' idea appears in decoding)."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:25: The plain-net red trace ends near the −1 mark of the gate axis, while the marker and its label read −0.10 on the same axis. A viewer reads two different final values for the plain net.",
+     "fix": "Plot the trace against the same zero as the marker and label, or move the marker to the end of the trace."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:11: The chapter's main contrast rests on one noise draw. The plain net's weights are never stated, and it ends at −0.10 for a clue that was +0.99, so its answer has the wrong sign rather than being 'does not know'. 'Inside its own noise band' is never defined.",
+     "fix": "Say 'in this run', state the plain net's weights, show several noise seeds or an average, note the wrong sign, and define the noise band on screen or drop the phrase."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:25: The forget gate, which the whole chapter depends on, is sourced to the 1997 abstract, which describes input and output gates only. The forget gate came in 2000 (Gers, Schmidhuber and Cummins), and the timeline then implies it was in the 1997 cell.",
+     "fix": "Cite Gers et al. 2000 for the forget gate in lines 1–2, and say the forget gate was added in 2000, after the 1997 cell."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:34: 'Gated memory ruled sequence models for twenty years' overreaches. The cited 2017 paper says RNNs and LSTMs were 'firmly established as state of the art', which is not twenty years of unbroken rule.",
+     "fix": "Say what the source supports, e.g. 'Gated memory was the standard for sequence models through the 2010s, until attention replaced it'."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:23: The plain tanh net's red trace has no scale. The −0.10 readout and the 'inside its own noise' box sit on the gauge for the gated cell, not on the trace, and no noise band is drawn. The line 'inside its own noise band' cannot be seen.",
+     "fix": "Plot the red trace on the same −1 to 1 axis with a labelled −0.10 endpoint, and shade the noise band it sits inside."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:06: 'Attention computes every position at once' is true for training, where the whole sentence is known. Generation is still one token at a time, and the twelve-ticks race leaves that out, which an expert would notice.",
+     "fix": "Say 'during training', and add that decoding still produces one word at a time."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:21: The 0.9-per-hop decay is the gradient product from chapter 1, reused as if forward messages lost 10% per hop. Forward hidden states are not multiplied that way, so the 39% and 0.5% figures describe blame flow, not how the keys reach the verb. The label says 'assumed', but the narration calls it the friendly attenuation from last chapter.",
+     "fix": "Say that this is a toy model of gradient decay and that forward information need not decay this way, or drop the nine-hop and fifty-hop figures from the forward argument."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:29: 'Shorter paths for the gradient, full parallelism for the hardware. That trade is why recurrence lost.' Presents the trade as free. Attention's compute and memory cost grow with the square of sequence length, the main trade-off, and it is never mentioned.",
+     "fix": "Add one sentence and one visual on the n² cost of attention, so the trade-off is actually stated."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:22: At frame 2 the beam keeps 'A B' (about 0.07) and drops silence (about 0.18), which is the reverse of what the chapter's own numbers give. Frame 5 is correct, with 'A B' (about 0.17) ahead of 'A' (about 0.13) and 'A B A' (about 0.11) third.",
+     "fix": "At frame 2 keep 'A', 'B' and 'nothing' in the beam and prune 'A B' there, so the list follows the arithmetic."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:00: Chapter 4 (CTC and beam search for speech) has no link to the vanishing gradient, gates or attention. The planted question about step one's blame is never returned, so the book's arc breaks after chapter 3.",
+     "fix": "Open with a line that ties decoding to the same product-of-probabilities trouble, or say plainly that this is a separate topic."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:00: Chapter 1 promised 'a tour of the escape routes' from the vanishing gradient, but chapter 4 opens a new problem (speech alignment and decoding) with no link back to the chain, the gates or attention. The book ends on a decoding lesson rather than closing its arc.",
+     "fix": "Add a bridge, such as tying CTC's sum over paths to chapter 1's product, or close with a line that returns to the belt and attention, or drop the escape-routes promise."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:05: Narration says 'Exact summation blows up on real vocabularies, so decoders use beam search.' Summing the alignments of one fixed transcript is cheap (the CTC forward pass). What explodes is the number of candidate transcripts, which is what the cited source says. A viewer learns a false reason for beam search, and the on-screen 'too many paths' reinforces it.",
+     "fix": "Say that summing one transcript's alignments is a single pass over the frames, and that the number of possible transcripts is what grows exponentially. Relabel 'too many paths' as 'too many transcripts'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:20: The gradient chart for w=1.6 drops its log-scale labels, so the 2.6×10⁻⁹ bars can't be read against the 0.9 chart's scale.",
+     "fix": "Keep the 0.1%, 1%, 10% and 100% labels on the w=1.6 chart."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "2:01: On the final frame the 'step 20' label and the attention arc endpoint collide with the red gradient blob.",
+     "fix": "Move the step 20 label clear of the blob and end the arc a little left of it."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:31: The linear case (0.9^20 = 0.12) and the tanh run (0.8% at step 1) both use w=0.9 and give different numbers, with nothing to explain the gap. Clarity suffers here.",
+     "fix": "Add a line saying the tanh slope shrinks the product further, so the tanh run is smaller."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:39: The narration says the tanh slope is 'always less than one', but it equals one at zero input. The stage says 'at most 1'.",
+     "fix": "Say 'at most one'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:47: Between the linear scene and the 20-step scene, an unlabelled row of cells appears under the line-7 caption for about a second.",
+     "fix": "Cut that row, or fade it in under the next line's caption."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:02: The blue and orange input squares are never explained. Nothing on screen or in the narration says what the colours encode.",
+     "fix": "Add a short key, or say what the colours mean."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:13: 'Tanh' is spoken as a bare word with no spoken expansion. The on-screen definition appears only at 0:19.",
+     "fix": "Say 'the hyperbolic tangent, tanh' once on first use."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:24: After the dial turns to w = 1.6, the bar chart still shows the w = 0.9 run for about two seconds, then empties for about three seconds, then returns with a 2.6 × 10⁻⁹ bar and no axis labels (only chevrons).",
+     "fix": "Swap the bars before the dial turns, keep the axis labels on the w = 1.6 chart, and remove the blank gap."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:39: 'The slope is always less than one.' The tanh slope equals one at zero input, so it is at most one, not always less.",
+     "fix": "Say 'at most one'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:13: 'tanh' is used repeatedly in the narration and never explained for the ear, a pronunciation and comprehension risk for a newcomer.",
+     "fix": "Expand it once in the narration ('tanh, the squashing curve') and keep the on-screen label."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:41: 'Gated memory ruled sequence models for twenty years' overstates the history. The cited 2017 abstract says recurrent and LSTM models were 'firmly established', not that they ruled for two decades.",
+     "fix": "Say they dominated sequence modelling from about 2014 to 2017."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: The narration says 'a signed clue', but the stage only ever shows a positive clue (0.99). 'Signed' and 'which clue was it?' are never demonstrated.",
+     "fix": "Show a −1 clue in one run, or drop 'signed'."
+    }
+   ],
+   "bestMoment": "Chapter 4 at 0:55–1:10: the lattice fills to 729 alignments, the greedy silence bar (0.007) sits beside the A B bar at 0.128, and '18×' appears. It shows, in one picture, that the answer greedy never chose is about eighteen times likelier than the path it did choose, which is the book's sharpest idea.",
+   "confidence": "High on the numbers: I recomputed the CTC sums (silence 0.0072, A B 0.1276, 18×) and the beam states after frames 2 and 3, and the decay, 1.1^20 and 0.9^20 figures all check out. Medium on timing, which I read from the per-second sheets and the measured labels. Sound is judged from the measurements only, since I could not hear the voice, so any artefacts from the time-stretched chapter 2 lines are unknown. I did not open the grader-*.jsonl transcripts in the folder, so this grade is independent of them.",
+   "fingerprint": "55677982fbc7c36a",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-26"
+  },
+  {
    "slug": "explained-synthetic-data",
    "evidence": "watched",
    "scores": {
@@ -3932,6 +4468,215 @@
       "sync": 8.5,
       "sound": 8,
       "curiosity": 8.5
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
+  },
+  {
+   "slug": "how-to-build-a-shed",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "Almost every number checks out: 8 x 8 ft = 64 sq ft, 135.8 in is the diagonal of a 96 in square, 1/8 in matches the NIST tolerance of 1.3 mm per metre on an 8 ft panel, and five trusses 24 in apart span 96 in. It loses points for an unsourced universal in ch3 at 0:00 ('nobody has ever complained that a shed floor felt too solid'), an endorsement the cited quote hedges in ch2 at 0:45 ('Fine at this height'), and a price read as 'about twelve hundred' while the tag says 'a little over $1,200' in ch1 at 0:39 and ch5 at 2:20.",
+    "depth": "Good on mechanisms and numbers: squaring by equal diagonals, paper-versus-tape measurement, lapped corners, joist-hanger spacing and the panel tolerance. It stays shallow on the why. Nothing explains 16 in versus 24 in spacing or how the shed resists wind uplift. The 22.5-degree rule in ch4 at 1:44 is admitted to oversimplify and never explained, which an expert would notice.",
+    "clarity": "Most narration is speakable, and terms such as counterbore, squareness and joist hanger are shown on screen before they matter. Held back by long, comma-stacked sentences (ch3 at 0:29 on lag bolts, ch4 at 1:04 on racking), undefined terms said aloud ('strand board' in ch5 at 1:13, 'bottom plate' in ch5 at 0:52, 'parallelogram' in ch4 at 1:04), and a unit left unsaid in ch2 at 0:31 ('twelve-by-eight garden blocks', where the stage shows inches).",
+    "story": "The arc works. Ch1 sets up 'nowhere to keep any of it' and the bikes and mower shrink into the cube. Ch2's 'the ground comes first' pays off in ch5's 'level blocks arguing a slope flat'. The floor built in ch3 becomes the work table in ch4. The closing 'everything has a home' answers the opening problem. The tape-over-paper rule from ch4 is never called back, and the closer 'Go build one' is the weakest line.",
+    "visual": "Most frames carry the idea without the caption: the 12-inch air gap (ch1 1:17–1:37), the leaning diagonal against the equal pair (ch2 1:15–1:23), the racked frame pulled true (ch4 1:04–1:19), and the joist hangers with five joists (ch3 0:59–1:17). Held back by 'a wall, framed flat' (ch4 0:04–0:12), which labels a thin blue sliver; the flat-pack pile (ch4 2:10–2:23), where walls and trusses merge; the crowded garden-block and lapped-corner close-ups (ch2 0:31–0:45, ch3 0:41–0:45); and the 'double rim' label, which is nearly invisible (ch3 0:46–0:49).",
+    "sync": "Labels land on their words: most within half a second, none late, and the picture never drifted more than 30 ms from the sound in live play. The early ones are small: '2015 prices' appears 1.4 s before the word (ch1 at 0:39), the 'work table' label leads its word by about 3 s (ch4 at 0:08), and the 'cut-out becomes the door' label leads its line by 1 to 2 s (ch5 at 0:45).",
+    "sound": "Pace sits in the band (138 to 173 wpm line by line, 145 to 155 per chapter), loudness is even at about -17.3 LUFS, there are no slips, and identifiers are spoken for the ear ('two-by-six', 'twenty-two and a half degrees', 'an eighth of an inch'). Held back by 13 lines (ch1 five, ch4 five, ch5 three) that were generated too fast and time-stretched to 168 wpm, which may sound processed, and by an awkward line, 'One product left', in ch4 at 1:44.",
+    "curiosity": "It leaves sharp ideas to take away: a bare frame racks, diagonals prove square, a factory-cut panel does the squaring, and paper and tape disagree. The 22.5° rule and why a floor is overbuilt both invite a follow-up question, but the book never states the reason behind them."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:55: The on-screen tick 'this shed: 8 ft tall or less' is never measured, and the build contradicts it. On the downhill side the platform stands on risers above grade; the 8-ft panel runs from the platform underside to the wall top (ch4 0:23–0:36); and the gable adds rise (ch5 1:00–1:26). A viewer would conclude this shed needs no permit on height when the eave is already above 8 ft from grade.",
+     "fix": "Drop the tick, or show the measured grade-to-ridge height of this build. State that the limit is measured from grade to the top of the roof, and that local rules decide."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:45: 'Fine at this height' is asserted for the riser-and-pier support, but the quote cited for the line hedges ('I would not be as comfortable with this simple of a solution') and no cited quote says it is fine.",
+     "fix": "Attribute the judgement to the guide and quote it, or drop 'fine at this height' and the on-stage 'fine only at this height', and add a note on the author's reservation."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:29: In the lag-bolt diagram the bolt head floats in the air about a board-width left of the rim board, while the caption says the head sits below the surface in a counterbore.",
+     "fix": "Draw the head seated inside the counterbore, flush or below the outer face, so the picture matches the claim."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:59: The closing 'walls and trusses, flat' picture is a tangle of blue outlines crossing the deck. A viewer cannot tell which piece is a wall or a truss, so the picture does not carry the line it sits under.",
+     "fix": "Lay the walls and trusses out as separate, labelled panels beside the platform, and bring them in one at a time before the 'factory' line."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:08: The chapter's central trick is not visible. The bare frame barely skews, and the blue and orange diagonals are unlabelled, so a viewer cannot see that the frame racks or that the panel brings it back to within 1/8 in.",
+     "fix": "Exaggerate the rack on the bare frame, label both diagonal lengths, and show the lengths converging as the panel is nailed on."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:04: 'a wall, framed flat' labels a thin blue sliver at the platform edge. The chapter's opening idea, that every wall is framed lying on the platform, is never drawn.",
+     "fix": "Draw a full wall frame lying across the platform with its studs visible, then lift it upright as it is named."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:44: The 22.5° rule ('cut a piece at twenty-two and a half degrees, and its mating piece the same') gives no reference line and no joint, so a newcomer cannot set a saw. The '22.5°' label at 2:17 floats in the grass away from the rafter it describes.",
+     "fix": "Name the reference the angle is measured from, say what joint the two cuts form, and move the 22.5° label onto the rafter it describes."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:11: On the 'panel: factory square' frames the drawn diagonals look clearly unequal (about 260 px against 320 px in the 1:11 frame), while the caption says the panel is square to within 1/8 in. They only look equal at 1:19, after the frame is pulled true. The view may be oblique, and nothing says so.",
+     "fix": "Draw the square panel square-on with equal diagonals, or label the view as oblique. Show the bare frame's diagonals diverging and then converging as the panel pulls it true."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "2:22: 'every garden tool finally has a home' lands over the bike, mower and tools sitting on the grass by the open door (about 2:25–2:28), and the shed then closes empty. The payoff shows no home. The items were shown inside the painted floor at about 2:00–2:10, so the story already had the right picture.",
+     "fix": "Show the bike and tools moving through the door and resting on the painted floor, close the door on them, and let 'everything has a home' land over the packed interior."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:37: 'Actual two-by-fours around the roof for a substantial look, painted trim' has no quote behind it in the evidence. Only the caulking of the window and corner trim is sourced.",
+     "fix": "Cite the guide's roof-trim and paint passages for the two-by-fours and the paint, or cut 'actual two-by-fours' and 'for a substantial look' down to what the guide says."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:39: The narration says 'about twelve hundred dollars' while the tag reads 'a little over $1,200', and the '2015 prices' tag appears about 1.4 s before the word 2015 is spoken.",
+     "fix": "Say 'a little over twelve hundred dollars in 2015' and time the tag to that phrase."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:45: 'Needs no permit at all' is stronger than the source, which says the author's city did not require a permit. The next line ('check your own city') contradicts 'at all'.",
+     "fix": "Say 'In the author's city, a shed like this needed no permit'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: Sound: 13 lines (five in ch1, five in ch4, three in ch5) were generated too fast and time-stretched to 168 wpm, which may sound processed.",
+     "fix": "Regenerate those lines at a natural pace instead of stretching them, then re-measure."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:34: The narration says the builders 'kept the whole shed to about twelve hundred dollars', but the source says 'a little over $1200' and the screen says 'a little over $1,200'. The tag also appears about 1.4 s before 'twelve hundred' is spoken. The same wording recurs in ch5 at 2:20.",
+     "fix": "Say 'a little over twelve hundred dollars, in 2015 prices' and time the tag to the number."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:45: 'needs no permit at all' generalises one city's rule. The source says only that the author's city did not require a permit for a shed of that size.",
+     "fix": "Say 'needed no permit in the builder's city'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:39: The '2015 prices' tag appears 1.4 s before the voice says '2015', so a number shows before it is spoken.",
+     "fix": "Hold the price card until the word '2015' is spoken, or start it on 'twelve hundred dollars'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:34: 'Left barely a scrap pile at all' overstates the source, which says 'very little waste'.",
+     "fix": "Use the source's wording: 'very little waste'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:31: 'Twelve-by-eight garden blocks' is never given a unit aloud, and no quoted source gives the size. The stage shows 12 in and 8 in.",
+     "fix": "Say 'twelve-by-eight-inch', and cite the size to the guide."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: Line-level pace runs from 151 to 183 wpm, so the fastest line is above the 170 ceiling. Eight lines across ch4 and ch5 were time-stretched to 168 to fit, which may introduce audible artifacts.",
+     "fix": "Slow the fastest lines in the script or give them room, and stop time-stretching lines to fit."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:37: The uphill garden blocks are drawn with their tops above the sod line, while the narration says they sit 'just below the sod'.",
+     "fix": "Draw the block tops below the sod line, with the sod in front of them, so the picture matches the sentence."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:58: The stage is nearly empty for about three seconds after 'Piers have to land exactly where the floor frame will' begins. The throwaway frame only fades in around 1:00.",
+     "fix": "Start the throwaway-frame fade-in with the narration, or put a visible element on screen during those seconds."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:00: 'Nobody has ever complained that a shed floor felt too solid' is an unsourced universal presented as fact.",
+     "fix": "Cut it, or replace it with a sourced statement such as the guide's 'You do not want a saggy floor in your shed'."
+    }
+   ],
+   "bestMoment": "Ch2 at 1:15 to 1:23, the diagonal check. A leaning layout reads 128.9 in corner to corner, then both diagonals of the square read 135.8 in. The numbers are right: a 96 in square has a diagonal of 96 times the square root of 2, about 135.8 in. The picture shows squareness as equal diagonals, so the idea lands without the caption.",
+   "confidence": "High on the frames, labels, timings and arithmetic I checked. Medium on sound: I judged the measurements, not the audio, so I can't say how the time-stretched lines actually sound. Medium on sources: I only had the quoted lines, not the guide itself.",
+   "fingerprint": "e94cfd30b8d5a224",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 2 earlier rounds, 2026-12-26",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 7,
+     "scores": {
+      "accuracy": 5.5,
+      "depth": 6.5,
+      "clarity": 7,
+      "story": 8,
+      "visual": 7,
+      "sync": 7,
+      "sound": 8,
+      "curiosity": 7
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 7,
+     "scores": {
+      "accuracy": 6,
+      "depth": 6,
+      "clarity": 7,
+      "story": 8,
+      "visual": 6.5,
+      "sync": 7.5,
+      "sound": 8,
+      "curiosity": 7
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 3,
+     "mean": 7.31,
+     "scores": {
+      "accuracy": 7,
+      "depth": 6.5,
+      "clarity": 7,
+      "story": 8,
+      "visual": 7,
+      "sync": 8,
+      "sound": 7.5,
+      "curiosity": 7.5
      },
      "by": "3 graders who had never seen it"
     }
@@ -8628,6 +9373,404 @@
    "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
   },
   {
+   "slug": "sds-mint",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 8,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "notes": {
+    "accuracy": "The numbers hold: 5 billion over 2.5 million seconds is 2,000 writes a second (ch1 1:19); 50,000 sellers at under 255 bytes is about 12 MB (ch2 0:24); 40/20/10/20% of $600 is $240/$120/$60/$120 (ch2 1:24–1:30); and 25 + 100 = 125 against a $120 budget, with gas at 50 under 60 (ch3 0:39–0:59). The quoted sources support the claims. Two gaps: ch2 1:05 says the dictionary 'writes that answer down', but the quoted lines (README 215–216) show only a lookup, and ch1 1:30 says the user 'signs in at the bank itself', a simplification of OAuth's authorization step that the RFC quote does not state.",
+    "depth": "The mechanisms and numbers are real: the 12 MB dictionary, the O(1) heap top, the template versus 100,000,000 stored rows, and the month filter in the mapper. There are no edge cases or trade-offs. The dictionary matches seller strings exactly ('one lookup each', ch2 0:26), and an unseeded spelling of a known seller falls through to uncategorized without mention. The daily job re-reads the logs (ch3 0:00), but the book never says whether the monthly totals replace or add to the stored row, so an expert's first question goes unanswered.",
+    "clarity": "The narration is short, speakable and one idea per beat, and the funnel, heap and template pictures teach the words. It is held back by terms used before they are explained: 'envelope math' and 'the shape' (ch1 1:14), 'object store' (ch1 1:08), 'queue' (ch1 0:46), and 'map reduce' (ch3 0:12) with no gloss. A newcomer gets the picture but not the vocabulary.",
+    "story": "The arc is clear: link (ch1), categorize (ch2), total and speak up (ch3). The ch1 'alert' bell at 0:09 pays off in the ch3 bell at 1:03, and the ch1 'one catch' is answered by the token at 1:36 to 1:44. Ch2 closes on a memorable triad. Ch3 weakens the close: 'That closes the loop' (1:34 to 1:45) repeats five earlier beats in order and ends with no question or line to remember.",
+    "visual": "Chapter 2 is the strongest: the funnel, the heap panel and the template bars each show their idea, and '100,000,000 rows' is crossed out rather than described. The ch1 key, fingerprint and token pictures also carry their ideas. Chapter 3 drags the score down: the mapper and reducer are rows of text with tags and a strike-through (0:12 to 0:47), boxes that repeat the narration instead of showing a month filter or sums merging.",
+    "sync": "Labels arrive 0 to 0.2 s after the word (ch1 median 0.2 s, ch2 0.1 s, ch3 −0.2 s), and no number shows before it is said. Motion lands on the named thing: the fingerprint appears at 'hash', the diner's food chip leaves the heap as 'food' is said, and the bell and meter change at 'over budget'. Nothing sits still for long, and each chapter ends on its last word.",
+    "sound": "Pace is 145 to 151 wpm per chapter and 142 to 174 wpm line by line, with no slips and loudness near -17 LUFS. Numbers are spelled out for the ear and no identifiers are read aloud. Held at 8 rather than higher because 11 lines were hurried and time-stretched to 168 wpm (4 in ch1, 4 in ch2, 3 in ch3), which can colour a voice even when the measured pace is in band.",
+    "curiosity": "The heap's O(1) top, the hash-versus-token problem and the template-versus-storage arithmetic each leave a question a curious viewer would want to look up. The pull ends with the ch3 recap, though, so the last 15 seconds give the viewer nothing new to chase."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:14: 'The envelope math explains the shape' uses jargon a newcomer will not know, and 'the shape' is never defined. The narration says it before the numbers appear.",
+     "fix": "Say 'a quick estimate with rough numbers' and name what the numbers decide, for example how many writes the database must take per second."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:30: The accounts table and the queue are cut off by the left edge of the stage from about 1:28 to 1:41. The 'accounts' label is cropped and the queue starts off-stage, while the narration is about the accounts and the token.",
+     "fix": "Hold the accounts box and queue fully on stage through the token passage, or pan so that both sit inside the frame."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:27: The hash-to-token fix is one sentence. The book never says the bank must support OAuth, never shows how the token reaches the job from the queue, and chapters 2 and 3 never return to it.",
+     "fix": "Give the token one beat: the user approves at the bank, the bank returns a scoped, expiring token, and the job uses it. Name OAuth and say the bank has to offer it."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:26: The dictionary keys on exact seller strings, and the book never says so. A second spelling of a known seller ('Target #1234') falls through to uncategorized, so the core lookup has an unstated failure case an expert would raise immediately.",
+     "fix": "Add one beat, around 15 seconds, showing a variant spelling missing the dictionary and naming the fix (normalization or fuzzy match) and its cost."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:06: The stage label 'stays until someone overrides it by hand' asserts an invalidation rule. The quoted code shows the write-back into the dictionary but nothing about how a write-back is undone, so this claim is unsupported by its source.",
+     "fix": "Cite the code that handles overrides, or soften the label to 'the dictionary keeps this answer' and drop the override rule."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:17: The mapper and reducer are drawn as rows of text with tags, a strike-through and a '25 + 100 = 125' line. They repeat the narration rather than showing a month filter or sums merging, so the visual holds the chapter's central mechanism under 8.",
+     "fix": "Draw each transaction as a chip that passes through a month gate and drops into its category bin. Have the two Target chips merge into one 125 chip that fills the shopping meter."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:34: The close, 'That closes the loop', repeats link, queue, name, sum and speak up in order, and ends with no question or line to remember. The series loses its momentum at the finish.",
+     "fix": "End on a question the chapter raises, for example what the app should do when a late refund or duplicate changes a total it has already announced as over budget."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:04: The job runs once a day (ch3 0:00), so the spending alert at ch3 1:04 can reach the user up to a day after the money is spent. Neither chapter 3 nor the chapter 1 promise to 'speak up before the money runs out' says so.",
+     "fix": "Add one clause that names the daily cadence as a trade-off, and say what a real-time design would change."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:08: 'Object store' and 'raw log files' are introduced with no explanation of what either is.",
+     "fix": "Add a short gloss, for example 'a big cheap storage bin for raw files', before the term is used."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:08: The 'Bank C' label is partly covered by the 'budget left' gauge ring from about 0:08 to 0:11.",
+     "fix": "Move the bank labels above the track or move the gauge so the text is clear."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:07: The 'budget left' gauge and the alert bell appear for about 4 s and are never used again. The gauge has no number, so it reads as decoration.",
+     "fix": "Drop them, or reuse the gauge in ch3 when the monthly meters appear."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:42: 'Only what it needs, and it expires' names expiry but does not say what happens when the token expires, which is the next question a reader would ask.",
+     "fix": "Add one sentence on refresh or re-consent when the token runs out."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:30: The key-to-fingerprint diagram shows a green check mark, which reads as 'this works', while the narration says the hash cannot be turned back into the key.",
+     "fix": "Show the forward hash in a neutral colour and cross out the reverse arrow before any check mark appears."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:56: The '30 days' qualifier, which is the condition the narration stresses, is small text at the top right, on for about three seconds (0:56-0:58), and it is absent from the 0:55 and 0:58 frames.",
+     "fix": "Set it at caption size beside the 'every day' label and hold it through the whole 'but only for' phrase."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:31: The only picture for 'can't be turned back into the password' is about 30 px and on for under four seconds (1:30-1:34). Its first state, key to fingerprint with a tick, reads as 'hashing works'. The red X is the only cue that the reverse is impossible.",
+     "fix": "Enlarge the failed reverse arrow and hold it for the full sentence."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:08: The gold 'budget left' meter and the red bell (0:08-0:11) appear with no explanation. The meter is never used again, and the bell does not return until chapter 2 (about 1:50).",
+     "fix": "Label the meter as the thing being watched, or cut it."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:07: 'Object store' is spoken and drawn as a cylinder labelled 'raw log files', but nothing says what an object store is or why raw logs go there.",
+     "fix": "Add a short clause defining it, such as 'a bucket for raw files, kept as written'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "not identified: Eleven lines (four in ch1, four in ch2, three in ch3) ran long and were time-stretched to 168 wpm before timing. The evidence does not say which lines, so the stretch cannot be checked for audible artifacts.",
+     "fix": "Shorten those lines or re-record them at the target pace, and list which ones were stretched."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:24: 'About 12 MB' is stated as fact. The source gets that figure only by assuming each seller entry is under 255 bytes, and the book drops the assumption.",
+     "fix": "Say 'if each seller takes under 255 bytes, about 12 MB'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:43: The 'crowd' glyph is a device-like box with bars, which does not read as people feeding the heap.",
+     "fix": "Draw a few small user figures sending picks into the heap."
+    }
+   ],
+   "bestMoment": "Chapter 2, 0:49 to 1:14: the picks for Joes Diner collect in a heap, food is read one step from the top, the food chip drops into the bin, and 'stays until someone overrides it by hand' appears. The viewer watches the crowd train the dictionary without a word of explanation, and the picture is the idea.",
+   "confidence": "High on the visuals and timing: I read all 18 frame pages and the 7 per-second sheets, and the on-stage labels match the list. Medium on sound: pace, slips and loudness come from the measurements, and I could not hear the four time-stretched lines in ch1 to judge whether they sound natural. I took the source quotes as verified by the program and did not re-check them against the papers.",
+   "fingerprint": "7a1c50ace769bc1e",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 1 earlier round, 2026-12-26",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 7.25,
+     "scores": {
+      "accuracy": 6,
+      "depth": 6.5,
+      "clarity": 7.5,
+      "story": 7.5,
+      "visual": 7.5,
+      "sync": 8,
+      "sound": 8,
+      "curiosity": 7
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 7.56,
+     "scores": {
+      "accuracy": 8,
+      "depth": 6.5,
+      "clarity": 7.5,
+      "story": 7.5,
+      "visual": 7.5,
+      "sync": 8.5,
+      "sound": 8,
+      "curiosity": 7
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
+  },
+  {
+   "slug": "sds-query-cache",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 7,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "notes": {
+    "accuracy": "Nearly every number traces to the cited README or table and is computed correctly (4,000 a second, 270 bytes, 2.7 TB). It is held back by the latency figures at ch1 1:03, which the source dates to about 2012 but the narration gives undated and as current. The unsourced claim that terabytes 'will not fit in one machine' at ch3 1:04 is also a stretch, and the cited Redis benchmark is about throughput, not capacity.",
+    "depth": "The mechanisms are right and come in order: LRU as a hash table plus a list (ch2 0:00 to 1:58), cache-aside (ch3 0:27 to 0:39), and hash sharding (ch3 1:23 to 1:37). It reads more like a textbook overview than an expert's account, because the trade-offs are missing. TTL length against hit rate is never raised (ch3 0:54). Sharding loses its complexity and its resharding cost (ch3 1:23). The case for a cache never prices the backend it saves (ch1 1:03).",
+    "clarity": "Each beat carries one idea. The head-and-tail picture and the 'hit moves to front' demo make LRU easy to follow (ch2 0:17 to 0:55). Hash table, linked list, LRU and TTL are defined before use. 'Shard' and 'sharding' are used before anything explains them (ch3 1:23), and in the last section letters A to F replace the named queries (ch3 1:14 to 1:56), which makes the picture harder to follow.",
+    "story": "There is a clear three-part arc: the problem is sized (ch1), the eviction machine is built (ch2), and misses, staleness and sharding are answered (ch3). The question planted at ch1 1:44 (what to keep, what to evict, when to stop trusting) is paid off in ch2 and ch3, and the book ends on 'quietly forgets what you stop touching'. It is held back because the cache contents break between ch2's end (best coffee cached, javascript evicted) and ch3's start (javascript back, best coffee absent, then a miss at ch3 0:07).",
+    "visual": "The frames are clean and uncluttered, and the LRU and TTL pictures carry their ideas without the captions (ch2 1:31 to 1:43 'hot near the head'; ch3 0:54 to 1:03 expiry). It is held back by abstraction and transitional overlaps. The 'not asked for: not cached' note is almost invisible (ch3 0:36), the live-web lists do not show what changed (ch3 0:45 to 0:51), and the popularity bars cross the query API box (ch1 1:22).",
+    "sync": "Labels land a median 0.1 to 0.4 s after their word, numbers never appear early, and the picture stays within 27 to 37 ms of the sound. The STALE stamp (ch3 0:49) and the eviction (ch2 1:05) hit their words. It is held back only by faint or crossing labels, such as the strikethrough at ch2 2:05 that overlaps the next label.",
+    "sound": "Pace is 141 to 147 wpm across chapters and 136 to 168 per line, inside the band. Loudness is -17.3 to -17.4 LUFS, peaks -1.4 to -1.8 dB, longest pause 1.5 s, and no slips. Identifiers are spoken for the ear (A P I, microseconds, terabytes). It is held back by 17 lines that were hurried and then time-stretched back to 168 wpm (3 in chapter 1, 8 in chapter 2, 6 in chapter 3). The measure is in band, but the stretch may be audible. I did not listen to the recording.",
+    "curiosity": "The LRU machine and 'hot near the head, cold near the tail' make a sharp mental model (ch2 1:31 to 1:58), and 'forgets what you stop touching' is worth remembering. Nothing is left open for the next chapter, and there is no pointer to real code, so a viewer has little reason to go and look at the code."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:44: The 2.7 TB '270 B x 10 billion' stack runs off the top edge of the stage from about 1:44 to 1:57, so its top rows are cut off for the whole closing beat of the chapter.",
+     "fix": "Scale the column so it fits inside the stage, for example by shortening the rows or moving the column down."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:50: The picture for 'two people asking the same thing in different ways' shows the same canonical key twice. It never shows two different raw queries converging on one key, so the idea is not carried by the picture.",
+     "fix": "Show two different raw inputs (for example the WETHER chip with markup and 'weather in New York') passing through parse and landing on one key."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:03: 'Reading 1 MB from memory takes about 250 microseconds', with SSD 4x and disk 80x, comes from a table the source dates to about 2012. The narration presents these as current facts, so a viewer learns numbers that are far too slow for current hardware.",
+     "fix": "Say the figures come from a 2012 latency table, or replace them with current figures and cite a source dated to match."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:03: The latency figures (250 microseconds for 1 MB from memory, 4 times slower from SSD, 80 times from disk) come from a table headed about 2012, and the narration presents them as current. A viewer learns dated hardware numbers as present fact.",
+     "fix": "Say in the narration that the table dates from about 2012, or use current figures and cite them."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:40: 'Two people asking the same thing in different ways can now hit the same answer' overstates the key. The example only merges case, markup, typos and word order. A paraphrase such as 'best coffee in SF' against 'good coffee in San Francisco' gets a different key, so a viewer would wrongly learn that paraphrases share an answer.",
+     "fix": "Say 'the same words with different spelling, case, markup or word order'."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:03: The 'argument for a cache' compares memory, SSD and disk read times, but not the backend it would save (the reverse index and document service). Without that cost in the same units, the comparison does not show why a cache wins.",
+     "fix": "Put the backend's cost on the same stage in the same unit as the 250 microsecond bar, sourced or clearly marked as an example."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:03: The 250 µs, 4× and 80× figures are stated as current, but the source table is headed '~2012' and the narration and stage drop that date. Modern memory and SSD speeds differ from these numbers.",
+     "fix": "Say 'a latency table from around 2012 gives...' in the narration and show the date on the frame."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:03: The 'argument for a cache, in microseconds' compares memory with SSD and disk. That argues for keeping data in RAM, not for caching answers, and the reverse index's ranking cost is never shown in the same units.",
+     "fix": "Show the backend's cost beside the memory read, or say plainly that the comparison is between where data sits, not between cache and backend."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:09: The title promises four thousand requests a second, and the book never says whether one cache box can serve that. The source's point, that a Redis instance handles about 180k SETs a second so memory is the real limit, is never narrated.",
+     "fix": "Close the loop in chapter 3 with the throughput-versus-memory comparison that answers the 4,000 figure."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:44: 'The hash table makes every lookup constant time' overstates the claim. The stage says 'one step (on average)' and the source is average-case; worst case is linear.",
+     "fix": "Say 'on average, a lookup is constant time' to match the on-screen qualifier."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:58: The book never says LRU's weakness: a burst of one-off unique queries, which chapter 1 names, flushes the hot entries such as 'weather in New York'. The only contrast drawn is 'not the most popular'.",
+     "fix": "Add a short beat showing a flood of unique queries evicting hot entries, and mention a fix such as LFU or segmented LRU."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:08: The same 2.7 TB stack is clipped by the top edge of the stage from about 1:08 to 1:12.",
+     "fix": "Apply the same fit-to-stage fix to the chapter 3 column."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:00: Chapter 2 ends with weather, best coffee and world cup cached and javascript evicted. Chapter 3 opens with javascript back and best coffee absent, and best coffee then misses at 0:07 as if it were never cached.",
+     "fix": "Start chapter 3 from the chapter 2 end state, or add one line that the cache was reset, so the two chapters connect."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:00: Chapter 2 ends with best coffee in San Francisco cached and javascript closures evicted (ch2 1:57 to 2:07). Chapter 3 opens with weather, world cup and javascript closures cached, and best coffee is a MISS at 0:07. The cache state does not carry over, so the chapters do not connect.",
+     "fix": "Start chapter 3 from the state chapter 2 ends in (weather, best coffee, world cup), or pick a different query for the miss."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:04: 'Terabytes of possible entries will not fit in one machine' has no stated machine memory behind it. The cited Redis benchmark is a SET throughput figure and does not support a memory limit. The 2.7 TB is a monthly cumulative total, not what must be resident at once. Many machines now hold several terabytes of RAM, so the premise depends on unstated hardware assumptions.",
+     "fix": "Put the assumed per-machine memory on screen, say the 2.7 TB is cumulative, and use the throughput source only for the 4,000 a second point, which it supports."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:23: 'Sharding is likely the best option' drops the source's 'more complex' and the cost of machine = hash(query). Adding or removing a machine changes the modulus, so most queries then miss until they refill. The chapter says 'no byte is stored twice' and stops there, which gives a one-sided trade-off.",
+     "fix": "Say sharding is more complex, that losing a shard loses its entries, and that resizing with a plain modulo moves most keys. Name consistent hashing as the usual fix."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:54: The TTL segment gives no trade-off. A short TTL means many recomputes and misses; a long one means stale answers for longer. It also does not mention the other fix the README lists, updating an entry when its page changes. The question planted in chapter 1 is only half answered.",
+     "fix": "Add one sentence on TTL length against hit rate, and one on invalidating an entry when its page changes."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:04: 'Terabytes of possible entries will not fit in one machine' rests on the 2.7 TB figure, which is the store-everything worst case. An LRU cache holds only the hot set, so the sizing argument does not follow from the design the viewer has just been taught.",
+     "fix": "Argue from the hot-set size, or label the 2.7 TB as the worst case and say the cache does not need all of it."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:23: The sharding recommendation, 'machine = hash(query)', omits that adding or removing a machine remaps almost every key under modulo hashing. An expert would ask about this immediately.",
+     "fix": "Add one sentence on the remapping cost and name consistent hashing as the usual fix."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:23: The popularity bar chart is drawn over the query API icon, and the 'made-up popularity' caption sits on the heavy machinery icon.",
+     "fix": "Draw the chart above the pipeline, or hide the pipeline while the chart is on screen."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:50: 'Reverse index service' is never defined for a newcomer, and the book never explains why it is the expensive step beyond saying so.",
+     "fix": "Define a reverse index in one line, such as a map from each term to the documents that contain it."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: Most lines run at 165 to 168 words a minute, and several were sped up beyond the band and then slowed to 168, so the voice sits at the top of the range for a newcomer.",
+     "fix": "Write slightly shorter lines or give them more time so the pace settles nearer 150 to 160."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:48: 'Two spellings, one key' shows two identical canonical keys. The different raw spellings never appear, so 'different ways' is not visible.",
+     "fix": "Show the raw queries, one with capitals and markup, converging on the same key."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:22: The query chip sits over the web server and query API nodes, and the 'made-up example' caption collides with the nodes.",
+     "fix": "Move the chip above the pipe and clear the caption from the nodes."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:30: 'Each cached entry is about 270 bytes' is stated as fact, but it is the README's estimate for a made-up example.",
+     "fix": "Say 'in the example, an entry is about 270 bytes'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:44: The narration says the hash table makes 'every lookup constant time', but the label beside it says 'on average', and the source states only the average case.",
+     "fix": "Say 'on average' in the narration as well."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "2:05: The struck-through 'not the most popular' label sits on top of 'forgets what you stop touching' for about a second. The automatic overlap check missed it.",
+     "fix": "Fade the first label out completely before the second one starts."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:38: The 'get moves it to the front' label is drawn across the node while it moves, so the label and the node overlap.",
+     "fix": "Place the label clear of the node's path."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:47: The narration says 'every lookup constant time', while the on-screen label says 'one step (on average)'. The spoken claim drops the average-case qualifier that the source gives.",
+     "fix": "Say 'on average, every lookup is one step'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "2:05: The last entry, javascript closures, drops out with no label, unlike the earlier evictions, which were marked 'evicted: least recently used'. The end state is less clear than the rest of the chapter.",
+     "fix": "Label this eviction the same way, or stop the picture before it."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: Seventeen lines were hurried and then time-stretched back to 168 wpm (3 in chapter 1, 8 in chapter 2, 6 in chapter 3). The measured pace is in band, but the stretch may be audible as slightly unnatural speech.",
+     "fix": "Check the stretched lines by ear, and loosen the picture timing or shorten those lines so they can be spoken at natural pace."
+    }
+   ],
+   "bestMoment": "Chapter 2 at 0:33–0:44: the world cup node is hit, and its card slides to the head of the list while the narrator says 'being used is what keeps an entry alive'. The picture and the sentence show the one rule of LRU at the moment it matters, and it is the clearest frame sequence in the book.",
+   "confidence": "High on visual, sync and sound: I read all 22 frame pages and the nine per-second sheets, and I used the measured numbers as given. Medium on accuracy: I took the program's source matches at face value and did not open the repository, and the 2012 latency figures and modern memory and SSD speeds come from my own knowledge, not a check here. I did not hear the audio. I did not read the grader-*.jsonl files, since they are other graders' work.",
+   "fingerprint": "90f482a2f729e52b",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-26"
+  },
+  {
    "slug": "sds-sales-rank",
    "evidence": "watched",
    "scores": {
@@ -11956,6 +13099,174 @@
    ]
   },
   {
+   "slug": "url-shortener",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "The sums check out: 1.27 KB, 12.7 GB a month, 2.5 million seconds, 62^7 ≈ 3.5 trillion, and the 10:1 ratio. The main fault is ch2 at 1:25, where 'twenty one divisions' is stated as general, but a random 128-bit value needs 22 base-62 digits (62^21 ≈ 4.4e37 is below 2^128 ≈ 3.4e38, so about 87% of values need 22). Twenty-one holds only for the example hash, which starts 07. Ch2 at 0:11–0:27 also implies that hashing fixes guessability. With 360M of 3.5T names in use, a random probe still finds a live paste about 1 time in 10,000, and MD5 goes unflagged.",
+    "depth": "Real mechanisms and numbers: the base-62 division, the LRU linked list, 250 µs vs 1 ms vs 30 ms, and the cache funnel. It is glossy in places. Nothing on collision rate (my estimate is roughly 18,000 retries over three years), on cache staleness, or on replica lag beyond one line. The counter-bottleneck argument (ch2 at 0:23) is undercut by the book's own 4 writes a second on one master (ch3 at 1:34).",
+    "clarity": "Terms are defined on screen as they arrive (base 62, LRU with head and tail, primary key, object store), and the lines are short and speakable. Clarity drops in ch5 0:46-1:26, where federation, sharding, denormalization, SQL tuning, MapReduce and the janitor are each named in passing with no gloss. 'Reverse proxy' at ch3 0:09 is also used without explanation.",
+    "story": "A strong arc. The 10:1 ratio and the 'following a link should be fast' promise are planted in ch1 (0:26 and 1:33) and paid off in ch4 (1:42–1:50). The dSUUsvo example runs through all five chapters. The question 'why fuss over the primary key?' (ch3 at 1:11) is answered by the index. The closing line gives a memorable frame. It is held back a little by the ch3 'watch the race' promise, which never plays out.",
+    "visual": "Many frames carry the idea without help from the caption: the benchmark-profile-fix loop (ch5 0:06-0:11), the 62-symbol wheel (ch2 0:51-1:02), the 128-bit strip against seven slots (ch2 0:41-0:48), and the LRU list where the tail drops off (ch4 0:54-1:07). It is held back by the ch5 2:05 closing frame, where text sits over the dimmed diagram and 'know what breaks first' overlaps the object store, by the ch5 0:40 'memory cache' label running into its box, by the 0:19 label collision, and by a thin analytics picture at 1:04-1:17.",
+    "sync": "Labels land within about 0.1–0.3 s of their words, no number comes early, and nothing is still for long (0% of any chapter). The misses are where the picture promises motion that doesn't happen: the ch3 race (1:17–1:23) and the CDN absorption (ch4 at 1:27). The ch5 hit counts (1:15–1:17) are on screen for about two seconds.",
+    "sound": "Overall pace is inside the band at 138-153 wpm, every word was heard as written with no slips, and numbers are written the way the ear takes them ('one point two seven kilobytes', 'two and a half million'). It is held back a little because four lines in each of ch4 and ch5 had their audio slowed to reach pace, which can sound processed. ch5's slowest line runs at 107 wpm. I could not hear the audio, so this rests on the measurements.",
+    "curiosity": "Good hooks: the 3.5 trillion vs 360 million contrast, the 10:1 read bar, and the funnel. The ending names the design and sends the viewer back to the primer. It leaves a model rather than a question. Nothing asks what happens when the name space fills or when the cache misses, which would have made someone want to read the code."
+   },
+   "issues": [
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:25: 'Twenty one divisions later, the number is spent' is stated as a general fact. A random 128-bit hash needs 22 base-62 digits for about 87% of inputs (62^21 ≈ 4.4e37 is below 2^128 ≈ 3.4e38). Twenty-one holds only for the example hash, which starts 07.",
+     "fix": "Say 'about twenty-one or twenty-two divisions', or add 'for this example, twenty-one'."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:11: The chapter implies that hashing solves guessability. Hashing removes order, not enumeration: 360M of 3.5T names are in use, so a random probe finds a live paste about 1 time in 10,000. MD5 is also presented with no caveat, although it is broken for security and uniqueness needs no hash.",
+     "fix": "Say that the name must be random, that probing still finds pastes at about 1 in 10,000, and that a random ID generator would do. Note MD5's status in one line."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:52: The collision check is hard to follow. dSUUsvo gets a check mark while a different example name (x7Rq2Lp) is marked as a clash and replaced by Zk82hFw, which also gets a check. A viewer cannot tell which name was rejected, or why the chapter's own link stays checked.",
+     "fix": "Show one candidate rejected, then its replacement accepted, and let dSUUsvo arrive only after the accepted name."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:17: The narration says 'watch the race', but there is no race on screen. The index dot moves along a short path while the scan bar barely changes, and the 360,000,000 rows are never visibly scanned.",
+     "fix": "Animate the scan row by row beside the index lookup, or drop 'watch the race' and let the index dot carry the point."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:31: The funnel labels 'edge: recently requested' and 'memory: the popular' are not in the primer, and they conflict with the LRU mechanic shown at 0:53, where memory keeps entries by recency, not popularity.",
+     "fix": "Label the tiers by mechanism (memory holds what was used lately, under LRU), or say where the popularity split comes from before drawing it."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:58: The LRU animation contradicts the narration. dSUUsvo is highlighted as the hit at about 0:59, but by about 1:03 M4nv0Yt jumps to the head and dSUUsvo stays third. The viewer sees the wrong entry move.",
+     "fix": "Animate the hit entry itself sliding to the head, and let the tail fall off only on the insert at 1:05."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:42: The speed comparison (250 us memory, 1 ms SSD, 30 ms disk) is for reading 1 MB sequentially. A paste is 1.27 KB by chapter 1. For reads that small, seek and fixed costs dominate, so the 120x figure does not describe what a paste read costs. The table is also a dated, widely copied list, presented without a date.",
+     "fix": "Say the figures are for 1 MB sequential reads, or show the cost of a 1 KB read, and do not carry the ratio over to pastes."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:33: The three-tier funnel (edge = recently requested, memory = popular, replicas = what is left) is the book's own sorting. The primer puts popular content in the memory cache and the CDN, and sends misses to replicas. It does not split the edge by recency, yet the funnel is presented as the primer's design.",
+     "fix": "Attribute the split to the book, or match the primer's wording: popular content in memory and the CDN, misses to replicas."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:46: 'Writes stay gentle, four a second fits one master' drops the primer's 'with higher at peak' caveat, even though chapter 1 says averages hide peaks. A viewer learns that peak writes are covered when the source does not say so.",
+     "fix": "Say four a second on average, with more at peak, and that a master with a standby can take it only if peak writes stay within what one master handles."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "2:05: The closing list ('size the load / split the data / cache the reads / know what breaks first') sits on top of the dimmed architecture. 'Know what breaks first' overlaps the object store and servers, so the last frame is not clean.",
+     "fix": "Clear the diagram to a plain background before the four-line list appears, and hold the final line alone."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:17: The janitor deletes expired rows, but the memory cache and CDN from chapter 4 can keep serving a paste after it has expired. The chapter never mentions this, so the expiry story is incomplete.",
+     "fix": "Add a time-to-live on cached entries, or evict on expiry, with one sentence and a frame showing it."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:36: The 1.27 KB figure uses the 255-byte path field at its maximum width, so it is a worst case, but it is spoken as the typical size of a paste.",
+     "fix": "Say 'up to about 1.27 KB', or use a typical path length."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: The opener's 'Pastebin' and 'Bitly' are empty browser windows. The flow the line describes, text going in and a short link coming back, is never shown.",
+     "fix": "Show text entering the window and a short link leaving it."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:23: The counter is rejected as 'a bottleneck waiting to happen', but the book's own sizing (ch3 at 1:34: 4 writes a second on one master) says a counter at this rate is no bottleneck.",
+     "fix": "Say the counter fails on guessability, and on scale only at much higher write rates."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:52: While the uniqueness check runs, the name strip is partly hidden behind the database cylinder for about a second.",
+     "fix": "Lift the strip above the cylinder before the check starts."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:02: 'Both need escaping inside a URL' overstates the point. Plus is a legal path character and only needs encoding in query strings or when it is data; RFC 3986 asks producers to encode reserved characters used as data.",
+     "fix": "Say both are reserved characters, so a URL must encode them whenever they appear as data."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:25: The '21 divisions' counter reads 7, 13, 20, then 21 about 2-3 s after the narration says 'twenty one divisions later', so the number is on screen after it is spoken.",
+     "fix": "Tie the counter to the words: land 21 on 'one', or put 'twenty one' in the narration after the counter reaches 21."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:47: The clash demo shows a different taken name (x7Rq2Lp) rather than the minted name, and the 'mint another and check again' loop is never drawn. The viewer sees dSUUsvo pass with a tick.",
+     "fix": "Show dSUUsvo hit the clash, re-mint to a new name, and check again on screen."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:12: 'Twenty one divisions later' is true of the example hash only. A random 128-bit value needs 22 base-62 digits about 87% of the time, because 62^21 (about 4.4e37) is only about 13% of 2^128 (about 3.4e38). Most MD5 values take 22 divisions.",
+     "fix": "Say 'about twenty-one or twenty-two divisions', or say that the example takes 21."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:02: 'Both need escaping inside a URL' overstates it. Plus is a legal sub-delimiter in a path and is only ambiguous in a query string. RFC 3986 says producers should percent-encode reserved characters that appear as data.",
+     "fix": "Say they are reserved characters that must be encoded when they carry data."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:47: The chapter never gives the collision arithmetic that makes the retry loop necessary. 360 million names in a space of 3.5 trillion implies roughly 18,000 expected clashes over the lifetime, which is the figure a demanding viewer would want.",
+     "fix": "Add one sentence with that figure and the birthday-bound reasoning behind it."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:59: The chapter ends on a dashed '?' box for about ten seconds with little change, a dead stretch before the next chapter.",
+     "fix": "Shorten the hold, or move the link into the box."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:29: 'A relational database makes a fine hash table' is contradicted by the log-time index at 1:17. The bloat reason for the split is the book's own reasoning; the sources say the primer gives none.",
+     "fix": "Call the table a fast index, not a hash table, and present the split as the book's reasoning."
+    }
+   ],
+   "bestMoment": "Chapter 2, 1:13-1:33: the divide-by-62 machine. Each remainder drops a symbol onto the row, the count climbs to 21, and only the first seven survive as dSUUsvo. It shows the whole naming mechanism in one picture, and the arithmetic is right.",
+   "confidence": "High on the visual and timing evidence. I read all 29 frame pages and most per-second sheets, but not the 0-53 s sheets for chapters 1, 2 and 3, the 108-129 s sheet for chapter 2, or the 108-111 s sheet for chapter 4. I could not run the base-62 and MD5 check on the example hash because the shell required approval, so the on-screen hash is unverified (it is labelled an example). I could not hear the audio, so the sound score rests on the measurements; the four time-stretched lines in each of chapters 4 and 5 may sound processed. I left out the grader files in the folder because they are not part of this evidence.",
+   "fingerprint": "0543f98c8a97957c",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-26"
+  },
+  {
    "slug": "voices-it-never-heard",
    "evidence": "watched",
    "scores": {
@@ -14988,97 +16299,6 @@
    "evidence": "read"
   },
   {
-   "slug": "cedar-garden-bench",
-   "scores": {
-    "accuracy": 6.5,
-    "depth": 7,
-    "clarity": 6.5,
-    "story": 8,
-    "visual": 7,
-    "sync": 5.5,
-    "sound": 4,
-    "curiosity": 8
-   },
-   "notes": {
-    "accuracy": "The cut-list arithmetic checks out (95 of 96 in, 102 in of short ends, 78.4 in left on board 7), but the chapter 3 stack diagram does not reconcile: it shows four 48s, two 18s and three 14½s, against the six, five and twelve in the cut list. Its screw reasoning also contradicts itself: the frame reads 'needs 3.7 in' and then 'needs 4.0 in' for the same stack, and a 2 in screw is called 'barely enough' through one 1½ in layer even though the stated 1 in bite needs 2.5 in. Some claims are not in the backing source (the Japanese saw blade 'flexes flat', glue 'dry to the touch in an hour').",
-    "depth": "Chapters 1 and 3 give real mechanisms: the yield arithmetic, the screw-reach argument, why level and sanding must happen before glue, and why the 1¾ in dowel mark is half the 3½ in board width. Trade-offs such as clamp time, screw count and glue open time are mostly missing, so an expert would find it solid but not deep.",
-    "clarity": "Sentences are short and mostly speakable, and terms such as 'stop block', 'dry assembly' and 'the stack' are introduced before use. The density is the problem: 33 to 42 words per caption in windows of 6 to 7.5 s is too fast for a newcomer to follow the diagrams while listening.",
-    "story": "The arc is strong. Chapter 1 sets up 'four lengths', chapter 2 sets the dry-run rhythm, chapter 3 ends on the planted question 'what to do about the screw holes', and chapter 4 pays it off with the dowel grid and closes on 'the fasteners became the pattern'.",
-    "visual": "Diagrams share one palette, the stage stays inside the frame, and the chapter 1 board counts are legible and correct. Weak spots: several annotations are roughly 10 px at tile scale (trim label, '78.4 in left', legend, socket callouts), the chapter 4 top-length dowels are missing in the 56.68 s frame, and a sander glyph covers the plug at 42.57 s.",
-    "sync": "Captions and visual cues line up (the level bubble and 'check level', the 'underside of the rail' label, the 'clamps stay on' ring), but the authored windows are too short for the scripted words, so narration would have to be compressed to fit. Judged from cue times and script only; I have not watched the video.",
-    "sound": "Authored windows imply about 290 to 345 wpm, roughly double the 110 to 170 wpm target, across all four chapters. Identifiers are expanded for the ear ('two-by-fours', 'inch-and-a-half', 'fourteen and a half'), which helps, but the pace is the dominant risk. Music and mix cannot be judged from these materials.",
-    "curiosity": "Several lines leave a sharp hook: 'the design was drawn around the lumber', 'the layering is the joint', 'a screw has to cross everything', and the closing tease that the wood moves indoors. They make the reader want to check the cut list and the screw math."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Narration pace is far above the target. Caption 0 is 33 words in 6.75 s (about 290 wpm), caption 1 is about 36 words in 6.55 s (about 330 wpm), and caption 2 is about 41 words in 7.15 s (about 345 wpm). The same density holds in chapters 2 to 4.",
-     "fix": "Give each caption about 13 to 20 words per 7 s window, or lengthen the windows (roughly 2x) so narration lands at 110 to 170 wpm. Split long captions across two beats where needed."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The screw-reach diagram labels the same stack 'needs 3.7 in' and then 'needs 4.0 in'. The 1½ + 1½ + 1 in bite arithmetic gives 4.0. The caption also calls a 2 in screw 'barely enough' through one 1½ in layer, which contradicts its own 1 in bite rule (that layer needs 2.5 in).",
-     "fix": "Use one number throughout (4.0 in for two layers plus bite) and state the single-layer requirement correctly (2.5 in for one 1½ in layer plus 1 in bite), or drop the single-layer claim."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The stacked-bench diagram does not match the cut list. It shows four 48 in pieces, two 18 in legs and three 14½ in pieces, but chapter 1 counts six 48s, five 18s and twelve 14½s, and the captions say 'all the interior pieces' are stacked.",
-     "fix": "Either show the full part count in the stack (or a callout saying which courses use which parts), or add a line tying the stack to the chapter 1 schedule."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "Small annotations are too small at tile scale: '⅛ in trimmed off one end', the '78.4 in left' and '0.9 in left' labels, and the legend text.",
-     "fix": "Enlarge these labels or move the stock-remaining figures into the caption or a larger legend block."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "Caption 6 calls the leftover 'a handful of short ends', but the legend shows 102 in of short ends, about 15% of the stock. The understatement weakens the point about tight planning.",
-     "fix": "Say the figure, for example 'about a hundred inches of short ends, roughly one board in seven', so the claim matches the chart."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The 24-hour clamp countdown reads '19h' during the caption, so the ring never visibly reaches the 24 hours being spoken. A ghosted '24h' also spills past the title card at 62.25 s.",
-     "fix": "Start the ring at 24 h and have it complete by the end of caption 7, and remove or contain the ghosted '24h' behind the card."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "'Glue that is dry to the touch in an hour' is not in the backing source and is stated as fact.",
-     "fix": "Soften it (for example 'often tacky-dry within an hour') or attribute it to the glue's label."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "At 56.68 s the caption describes dowels along the top length, but the top board is drawn with no dowels. The purple sander glyph at 42.57 s also covers the dowel plug it is meant to finish.",
-     "fix": "Draw the top-length dowel marks in the 56.68 frame, and move the sander glyph beside the plug so the plug stays visible."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The '1 in from the edge' dimension at 10.18 s sits above the top edge of the board, but the measurement is from the left edge where the hole is, so the reference is ambiguous.",
-     "fix": "Draw the dimension line along the left edge from the outer face to the hole centre."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "Caption 5 says the Japanese saw's 'blade flexes flat against the surface' and 'cuts on the pull stroke'. Neither is in the backing source, and no frame shows a saw.",
-     "fix": "Keep the trim step, drop the blade-mechanics claim unless it is sourced, or add a frame that shows the cut."
-    }
-   ],
-   "bestMoment": "Chapter 3 at 51.48 s: the exploded stack shows every course with its glue line and the caption 'every layer adds another whole face of it', which makes the 'the stack is the joint' idea visible at once. Chapter 4's closing card 'the fasteners became the pattern' is a close second.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 45293,
-   "evidence": "read"
-  },
-  {
    "slug": "celld",
    "scores": {
     "accuracy": 7,
@@ -15762,103 +16982,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 38835,
-   "evidence": "read"
-  },
-  {
-   "slug": "effect-advanced",
-   "scores": {
-    "accuracy": 7,
-    "depth": 6.5,
-    "clarity": 6,
-    "story": 7,
-    "visual": 6.5,
-    "sync": 7,
-    "sound": 5.5,
-    "curiosity": 7
-   },
-   "notes": {
-    "accuracy": "Most claims trace to the scene headers and the frames, such as the Cause.Done rail, the TxRef v1/v2/v3 commit check and the Layer memoization. Chapter 3 misattributes the 50-event replay window to the hub when the header says the app owns that buffer, and its 4-cell billing queue is called 'completely full' under a bounded(256) hub.",
-    "depth": "Mechanisms are there (pull demand and chunks, the journal and version check, memoized layers, reverse finalizers), but numbers and edge cases are thin, and most chapters stay at the overview level an expert would skim.",
-    "clarity": "The beats are easy to follow, but captions run about 200-290 words per minute by word count over the authored durations (for example, ch2 c4 is 31 words in 6.5s), and some on-screen captions are 25-30 words. Small diagram labels in the contact sheets would be hard to read at speaking pace.",
-    "story": "The arc is clear: pull, hand off, broadcast, commit, wire. Chapter 2 and 3 end on explicit hooks that chapters 3 and 4 pay off, and the 'good part' line returns in chapter 5's closing card. The chapter 4 to 5 jump has no hook, and the closing card repeats an earlier beat.",
-    "visual": "Frames are mostly clean with no clipping and good contrast on the active elements. Problems include a stray 'PubSub.dropping · PubSub.sliding' banner over a bounded hub in chapter 3, a floating OrderShipped chip outside any queue, crowded tiny lane labels in chapter 2, a low-contrast tangled web in chapter 5, and a dashed box touching the Smtp node.",
-    "sync": "Highlight changes line up with the caption windows in chapters 1 and 4 (for example, the Stream, channel and toPull highlights at 42/48/53s, and the TxQueue wake at 69s). Motion and timing cannot be seen from stills, so this stays in the judged range.",
-    "sound": "Identifiers are spoken as plain words ('collect', 'transaction', 'provide merge'), and no pronunciation risks appear in the script. The pace is the clear problem: the word counts over the authored caption durations sit well above 170 wpm. This is judged from the script, not from audio.",
-    "curiosity": "The closing lines leave clear next steps, 'that takes a different machine' and 'that is where transactions come in', and chapter 4 ends by pointing at composition. The final card is a recap rather than a sharp question, so the pull to read the code is moderate."
-   },
-   "issues": [
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "Narration says 'You pick a capacity and, optionally, a replay window' and 'the replay window hands it the recent past', but the scene header says PubSub takes only the capacity and the 50-event ring is the app's own buffer.",
-     "fix": "Say the OrderEvents service keeps its own 50-event ring, and that PubSub itself takes only the capacity. Reword captions 1 and 9 to match."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The billing subscriber's private queue is drawn with 4 cells and called 'completely full' at 3-4 events, while the hub is PubSub.bounded(256) per caption 1 and the frame label.",
-     "fix": "Label the drawn cells as a scaled example (for example 'showing 4 of 256 slots'), or change the narration to say the queue backs up without implying a 4-slot capacity."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "At about 52s a 'PubSub.dropping · PubSub.sliding' banner appears above a bounded hub with no explanation, which contradicts the bounded-mode narration.",
-     "fix": "Remove the banner, or show it as a labelled side-by-side comparison that appears only when the narration introduces the other flavors."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "A faded OrderShipped chip floats below the billing lane at about 63s, outside any queue, so it reads as a stray element.",
-     "fix": "Place it inside a queue or remove it from that frame."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Caption density is far above conversational pace: caption 0 is 27 words in 7s (about 230 wpm) and caption 4 of chapter 2 is 31 words in 6.5s (about 285 wpm), against a 110-170 target.",
-     "fix": "Shorten the long captions or extend their durations so each runs at 110-170 wpm, and recheck every caption in all five chapters the same way."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Lane labels such as 'Queue.bounded(4) suspend — park the producer' and the producer-fiber counters are tiny and crowd the three stacked lanes in frames around 50s and 57s.",
-     "fix": "Increase the label size and add vertical spacing between lanes, or split the three policies across three frames."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "Diagram labels such as 'makes the values' and 'chunks' are very small, and the pipeline sits in the upper part of most frames with a large empty area below.",
-     "fix": "Scale the diagram up and centre it vertically, and enlarge the small labels."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The last two frames (74s and 78.75s) both show the same 'demand flows up · chunks flow down' card, which repeats a chapter beat rather than closing with the chapter's idea.",
-     "fix": "Make the final card carry the closing line ('map, filter, take … one pull line'), and drop the duplicate card."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The opening frame is a tangled web of low-contrast nodes and crossing lines, and it shows six services while the caption says 'hundreds'.",
-     "fix": "Reduce the edges, raise the contrast, and label the frame as a sample of services."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "Caption 9 says connections close last, but the shutdown frame shows only 'transporter.close()' on Smtp and no close marker on SqlClient.",
-     "fix": "Add a visible close marker on SqlClient in the shutdown frame so the caption and the picture agree."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The chapter opens on a new topic with no hook back to chapter 4's close, and the dashed 'SqlClient, asked twice' box touches the Smtp node.",
-     "fix": "Open with a line that links back to the transaction chapter, and leave a gap between the Smtp and dashed boxes."
-    }
-   ],
-   "bestMoment": "Chapter 4 at about 56s: the commit-check strip ('checking v1 ✓ savings v1 ✗ (now v2) → discard, re-run') shows optimistic concurrency clearly in one frame.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 55186,
    "evidence": "read"
   },
   {
@@ -19003,109 +20126,6 @@
    "evidence": "read"
   },
   {
-   "slug": "explained-sequence-models",
-   "scores": {
-    "accuracy": 5.5,
-    "depth": 7,
-    "clarity": 6.5,
-    "story": 7.5,
-    "visual": 5,
-    "sync": 6.5,
-    "sound": 6.5,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "Ch1 says a factor of 0.9 per step leaves 'ninety percent' after one step and 'less than one percent' after twenty, but 0.9^20 is about 12%. Ch2 writes the forget gate of 0.998 as 'ninety nine point seven percent' and its 17-step memory of 0.95 does not follow from 0.998^17, which is about 0.966. The LSTM-versus-RNN contrast and the additive-path argument are otherwise sound.",
-    "depth": "The book gives concrete numbers and mechanisms: a 20-step tanh chain, the 0.9^d path-length argument, a gated belt holding 0.95 over 17 noisy steps, and 729 enumerated CTC alignments with path probabilities. An expert would find the material substantive, though the derivations are shown more than explained.",
-    "clarity": "Captions are short, speakable and mostly one idea per beat, and terms like 'hidden state', 'forget gate' and 'blank' are introduced before use. The on-screen equations are dense and partly garbled, which works against a newcomer following the math.",
-    "story": "The four chapters form a clear arc: vanishing gradients, then gated memory, then attention skipping the chain, then CTC's sum-then-decide. Ch1's 'blame starves before it arrives' is paid off in later chapters, and the ch4 closing line ties back to the vanishing-gradient chain.",
-    "visual": "Ch1 has its chain cut off at both tile edges with the t=20 label clipped, and the knife-edge inset covers bars. Ch3 has overlapping equation text that is unreadable in places and a title card where 'depth T→1' runs into 'path length d→1'. Ch4's lattice probability labels and 'A B' and '∅' tags are too small to read at this scale. Ch2 is the cleanest, with a clear belt and a legible red-versus-white comparison.",
-    "sync": "Only still contact sheets were provided, so motion and sync cannot be seen. The timing metadata lists no narration captions, yet the sheets show on-screen subtitles at times such as t=3.2s and t=9.1s, so authored times cannot be checked against them. Scored in the 6.5-7.5 band as instructed.",
-    "sound": "Audio was not heard. The captions are speakable, but identifiers such as 'w(1-hk²)', 'p(∅)' and 'ε' are shown on screen without a spoken form in the captions, so their pronunciation is unverified. Scored in the 6.5-7.5 band as instructed.",
-    "curiosity": "Lines such as 'you are trapped on a knife edge', 'the summed transcript said A B' and 'ask what the clue was' leave open questions. The ch3 pointer to the transformers book and the ch4 'search as if you had' line make the reader want to go further."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "The chain is clipped at both tile edges in the frames at t=9.1, 15.4 and 21.1, and the t=20 label and end cells are cut off.",
-     "fix": "Scale the 20-cell chain to fit the stage with margin on both sides, or pan the camera so the full chain is always inside the frame."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "The narration says a factor of 0.9 per step leaves 'less than one percent' after twenty steps, but 0.9^20 is about 12%, and the caption also says multiplying twenty numbers below one gives 'almost nothing'.",
-     "fix": "Either use a per-step factor that actually gives under 1% after 20 steps (around 0.5), or say 'about an eighth' for 0.9 and keep the numbers consistent with the on-screen product."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The gradient formula line is cramped and garbled, with '∂h0∂h20' glued together and the product index '∏k=120' ambiguous.",
-     "fix": "Show one formula with a clear index, for example ∂h20/∂h0 = ∏(k=1 to 20) w(1−h_k²), and drop the repeated copy."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The 'the knife edge' inset covers the rightmost gradient bars at t=45.8.",
-     "fix": "Move the inset above the bar area or shrink it so no data bars are hidden."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "The caption calls the forget gate's 0.998 'ninety nine point seven percent', which is 99.8%. Over 17 steps, 0.998^17 is about 0.966, not the 0.95 shown and narrated.",
-     "fix": "Say 'ninety nine point eight percent' and either change the displayed 17-step value to about 0.97 or state the actual gate value used to produce 0.95."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The timing metadata lists no narration captions, but on-screen subtitles appear throughout, so the authored cue times cannot be checked against them. The formula line at the top is also very small.",
-     "fix": "Register the caption cues with their authored times and enlarge the top equation line."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The equation row at the top of the frames (t=15.2, 21.5, 26.9, 32.8) is garbled: '0.9¹ = 0.9' collides with '0.99 ≈ 0.39' and the items run together.",
-     "fix": "Lay the powers out as separate evenly spaced items, or show one at a time, and keep each on its own line."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The title card reads 'depth T→1path length d→1' with the two formulas run together at t=53.4 and t=57.75.",
-     "fix": "Add spacing or a separator between the depth and path-length formulas on the card."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The 'signal vs distance' inset and the 'one hop — 90% at any distance' label are small and hard to read.",
-     "fix": "Enlarge the inset text and label to at least the caption size."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "The lattice probability labels (0.44, 0.36, 0.20 and so on), the '→ ∅' and '→ A B' tags, and the beam-panel text are too small to read at frame scale.",
-     "fix": "Increase the font size of the per-node probabilities and the end-of-lattice tags, or show a zoomed inset."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "The probability equation at t=28.1, 35 and 41 is garbled: 'p(AB) = 0.128 ≈ 18 p(∅)p(AB) = 0.128 ≈ 18 p(∅)' repeats and is hard to parse.",
-     "fix": "Replace it with a single line such as p(AB)=0.128 and p(∅)=0.007, giving a ratio of 18."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The greedy path probability is shown as 0.007, but multiplying the blank values per frame (0.44, 0.42, 0.46, 0.48, 0.44, 0.48) gives about 0.0086.",
-     "fix": "Recompute the greedy path probability from the displayed per-frame values and update the label, or state which frame values are rounded."
-    }
-   ],
-   "bestMoment": "Ch2 at t=32.6s: the white gated-memory line stays near 0.95 while the red plain-RNN line falls below zero, with the caption 'the gates did not fight the noise. They simply never let it in.'",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 42399,
-   "evidence": "read"
-  },
-  {
    "slug": "explained-ssm",
    "scores": {
     "accuracy": 6.5,
@@ -19928,97 +20948,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 38304,
-   "evidence": "read"
-  },
-  {
-   "slug": "how-to-build-a-shed",
-   "scores": {
-    "accuracy": 6.5,
-    "depth": 7,
-    "clarity": 6.5,
-    "story": 8,
-    "visual": 6.5,
-    "sync": 5.5,
-    "sound": 5,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "The chapter 1 permit check ticks \"8 ft tall or less … exactly 8\" while chapter 4 and chapter 5 show peaked gable ends rising above the 8-ft wall line, so the stated permit compliance does not match the design. The materials, numbers (12 in drop, 16 and 24 in spacing, 22.5°, 128.9 vs 143.0 in diagonals, 6 3/8 in platform) are otherwise concrete and consistent.",
-    "depth": "Good numbers and mechanisms: the diagonal check, lag bolt versus screw fastening, the paper-versus-tape height, and the 22.5° truss cut all show real reasoning. Missing are wind uplift or anchoring for a light shed on blocks, frost or drainage at the piers, and any mention of how the floor cantilevers or deflects.",
-    "clarity": "Captions are plain and each chapter has one main idea, and the labelled diagrams help. Terms such as toe-screwed, lapped, rim, counterbored, and T&G appear without a definition, and the narration sentences are dense.",
-    "story": "The arc runs from the backyard problem through the slope, floor, walls and roof to raising day. The planted question (\"the slope has been argued flat\") is paid off, the door panel kept in ch4 becomes the door in ch5, \"the floor is the factory\" pays off in ch4, and the ending line \"everything finally has a home\" closes the loop.",
-    "visual": "Most frames are clean, consistent and legible, and the ch4 parallelogram-versus-pulled-true pair is a strong explanation. Several frames are weak: a stray tiny contact dot in ch2, ghosted labels colliding in ch4, legend text too small and grey in ch5, a card-only frame at the end of ch4, and crowded label pills over the door in ch5.",
-    "sync": "Caption start times line up with visible beats in the stills, but the authored durations are too short for the word counts, so the narration would be compressed or would overrun its picture. Motion and actual audio cannot be judged from stills, so this score rests on the caption timing alone.",
-    "sound": "Caption copy runs about 240–320 wpm against the authored durations (for example, ch1 caption 0 is 25 words in 6.2 s and ch2 caption 0 is 34 words in 6.4 s), well above the 110–170 wpm target. Identifiers such as 22.5° and 6 3/8 in are spelled out as speech, which is good, but the pace is a clear problem. No audio was heard, so this is judged from the script.",
-    "curiosity": "The 22.5° magic number, the 'slope argued flat' hook, and 'the floor is the factory' each leave a question or a new mental model, and the ch4 racking demo makes the reader want to see the cut list or the code behind it."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "The permit check says the shed must be 8 ft tall or less and shows \"exactly 8\" as compliant, but the gable roof rises above the 8-ft wall line shown in chapters 4 and 5, so the shed is taller than the limit it claims to meet.",
-     "fix": "Show the height to the ridge, make clear the permit limit is measured however the local code measures it, and drop the implied \"exactly 8\" compliance."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Caption copy runs about 240–320 wpm against the authored durations across the book (ch1 caption 0 is 25 words in 6.2 s; ch2 caption 0 is 34 words in 6.4 s; ch4 caption 3 is 34 words in 6.6 s), well above the 110–170 wpm target, so the narration cannot fit its picture beats without being sped up or overrunning.",
-     "fix": "Lengthen each caption's dur to at least words ÷ 170 wpm (roughly 9–12 s), or trim the copy, then re-time the picture beats to match."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "In the footprint diagram at t=17s, the left-middle contact point is drawn as a tiny dot while the other seven markers are full circles.",
-     "fix": "Draw the left-middle marker at the same size and style as the others."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "At t=24.2s the uphill 12x8 garden block sits up on the ground line rather than just below the sod, which contradicts the caption's \"just below the sod\".",
-     "fix": "Lower the block so its top is under the sod line, with only the leveling mark showing."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Caption 9 says one tongue hangs past the frame and is trimmed flush, but the t=63.8s frame shows no overhang and no trim cut.",
-     "fix": "Show the overhanging tongue and the saw line before the trimmed-flush state."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The t=41.1s frame has faded \"end wall\" and \"factory-cut panel\" ghost labels that overlap the \"racked — not square\" heading.",
-     "fix": "Fade out the ghost labels before the callout appears, or move the callout clear of them."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The t=76.7s and t=81.35s frames show only a title card on black, so the four walls and five trusses named in the caption are not visible.",
-     "fix": "Keep the flat-pack assembly on screen behind the card, or hold the final shot on the walls and trusses."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "At t=64.8s and t=70.2s the legend text (Behr color, vents, floor deck paint) is tiny grey on near-black and hard to read, and the vents and the interior floor coat are never drawn on the model.",
-     "fix": "Enlarge and raise the contrast of the legend, and draw the vents on the far wall and the floor coat inside."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "At t=37s the roof trusses float as diagonal strokes above the wall tops and are not visibly seated on the plates, so the stud alignment the caption describes cannot be seen.",
-     "fix": "Draw each truss resting on the top plate with a stud-alignment tick under it."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "At t=83.7s the stacked item pills (bikes, lawnmower, wheelbarrow, garden tools) sit across the front wall and beside the door, which is cluttered and hides the door panel.",
-     "fix": "Place the pills inside the shed interior clear of the door, or spread them across the stage."
-    }
-   ],
-   "bestMoment": "ch4 t=41.1s to t=48.4s: a bare frame racks into a parallelogram labelled \"racked — not square\", and then the factory-cut panel is nailed on and the frame shows \"pulled true\", which makes the squaring mechanism clear in one picture.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 52440,
    "evidence": "read"
   },
   {
@@ -22569,182 +23498,6 @@
    "evidence": "read"
   },
   {
-   "slug": "sds-mint",
-   "scores": {
-    "accuracy": 6,
-    "depth": 7,
-    "clarity": 7.5,
-    "story": 8,
-    "visual": 7,
-    "sync": 6,
-    "sound": 5,
-    "curiosity": 8
-   },
-   "notes": {
-    "accuracy": "Chapter 1 stores only a hash of the bank password, but the extraction service must log in to the bank every day, which needs the real credential or a token. The script never resolves this, so the central mechanism is wrong as stated. Chapter 2 says 'ten categories' while the frames show four bins, and the income template adds to 90%.",
-    "depth": "The chapters give real mechanisms: a seeded dictionary sized at about 12 MB, a max-heap for crowd overrides with peek in O(1), a template plus stored exceptions, and a MapReduce mapper and reducer with a trade-off panel for each. The credential-handling gap and the thin treatment of retries and rate limits keep it short of expert-grade.",
-    "clarity": "Each chapter introduces one idea at a time with a plain caption, and the frames match the caption beats. Terms such as hash, queue, heap and map reduce get a short gloss, though some captions pack several clauses into one sentence.",
-    "story": "The question planted in Chapter 1, 'what happens to each transaction next', is answered in Chapter 2. The December row is set up in Chapter 3 and paid off at the filter, and the closing lines echo Chapter 1's 'speak up before the money runs out'.",
-    "visual": "Diagrams use a consistent dark palette and stay legible, and the progressive build works. Acme Rent overlaps the funnel edge in Chapter 2 at about 18s, the stat and footnote text in Chapter 1 at 46.75s and the formula text in Chapter 2 is very small, and the closing cards sit over faded ghost diagrams.",
-    "sync": "Captions and visual beats line up in the frames, but the authored caption lengths are too short for their text: about 290 to 320 words per minute, so the cues cannot carry the narration as timed. Motion and audio were not visible, so this stays provisional.",
-    "sound": "By word count, the narration implied by the caption timings runs about 270 to 320 wpm, well above the 110-170 target, and the Chapter 1 and 2 captions are the worst. Identifiers such as SQS, API and RabbitMQ appear only on screen, and no pronunciation handling is visible in the script.",
-    "curiosity": "Each chapter ends on a hook: 'What happens to each transaction next is the interesting part', 'when to tap you on the shoulder', and 'speak up only when a line gets crossed'. The credential question left open in Chapter 1 is a natural draw toward the code."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "The design stores only a password hash, yet the daily automatic extraction must log in to the bank without the user present, which requires the real credential or a token. The narration calls the hash a 'fingerprint, never the key itself', so the mechanism is incoherent.",
-     "fix": "Rewrite the caption to say the system keeps an encrypted credential or OAuth token that the extraction service can decrypt or present, and note that the bank password itself is never stored in plaintext."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Caption durations are too short for their text. Captions 0, 3 and 6 run about 290-310 wpm, far above the 110-170 wpm target, so the narration cannot land on the authored times.",
-     "fix": "Shorten the narration, or extend each caption's dur to roughly 13-15 seconds for these sentences, and re-check the chapter's total runtime."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Caption 6 is about 40 words in 7.5 seconds (around 320 wpm), and Caption 1 runs about 275 wpm. The narration cannot fit the authored timing at a speakable pace.",
-     "fix": "Split the long captions into shorter beats with longer dur values, or cut words, so the pace falls within 110-170 wpm."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Caption 7 says 'ten categories times ten million users', but the frames show only four bins (housing, food, gas, shopping). The income template also sums to 90% (40+20+10+20) with no remainder shown.",
-     "fix": "Either show the ten categories or change the caption to 'four categories'. Add the missing 10% to the template or state that it is left unallocated."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The Acme Rent box at about 18s sits on the edge of the funnel graphic, so it overlaps the shape.",
-     "fix": "Move the seller chip below the funnel's bottom edge or shrink the funnel."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The 'create_budget_template()' annotation and the 'income × .4' label are very small and the grey housing bar has no colour key, which makes the budget frames hard to read.",
-     "fix": "Enlarge the annotation text and give the housing bar a colour or label that matches the legend."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The '5 billion transactions / month' stat panel at about 46.75s uses very small text, and the closing card at about 54-59s sits over faded diagram ghosts.",
-     "fix": "Increase the stat text size and hide the background diagram behind the closing card, so the final frame is clean."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The closing card's five-line summary is very small and dense, and the trade-off notes ('never lost.') crowd the caption band at about 39.5s and 46.5s.",
-     "fix": "Enlarge the closing-card text, or split the summary across two cards, and leave a margin above the caption band."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The budget bars are not on one scale. The gas budget tick at 100 sits near the 120-equivalent position of the shopping track, so the meters' relative scales are unclear.",
-     "fix": "Draw both meters on a shared scale, or label each track's maximum, so the budget ticks are comparable."
-    }
-   ],
-   "bestMoment": "Chapter 3 at about 32s: the shopping bar reaches the 125/120 budget tick and the caption 'And there it is' lands on the frame, which is the clearest visual proof of the story.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 40084,
-   "evidence": "read"
-  },
-  {
-   "slug": "sds-query-cache",
-   "scores": {
-    "accuracy": 6,
-    "depth": 6.5,
-    "clarity": 6.5,
-    "story": 8,
-    "visual": 6.5,
-    "sync": 6,
-    "sound": 5,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "The latency bars are not to scale: SSD is drawn about 2x memory and disk about 3.7x, against the 4x and 80x the captions state. The disk label reads 88x while the caption says eighty. Ch3 pairs \"consistent hashing\" with a `hash(q) % 3` mod-N formula, which is a factual mismatch.",
-    "depth": "The LRU walkthrough is concrete: head and tail, O(1) lookup and promotion, the eviction order, and the 270-byte versus 2.7 TB arithmetic. Sharding and TTL get only shallow treatment, with no hot-key, stampede or invalidation trade-offs.",
-    "clarity": "Chapter 2 is the clearest: each beat maps to one visible state change, and the hash table and list are labelled. The narration sentences are dense, and terms like canonical key, boolean expression and consistent hashing are used without a definition.",
-    "story": "The chapter 1 question (keep what, evict what, trust for how long) is answered in order by LRU, then TTL, then sharding. Chapter 3 ends on a sharp hook about a hot query overloading its shard, and the closing card carries it forward.",
-    "visual": "Most frames are legible and carry the idea. Chapter 2 around t≈57 shows list nodes scattered off the row, one floating at the right edge. Chapter 3 has a near-invisible dark-grey caption header and ~10px TTL pies. The chapter 3 miss path is drawn as a bypass around the cache, and the closing card has ghosted leftover text behind it.",
-    "sync": "Captions and visual beats line up by time: the miss and eviction frames match their captions, and the chapter closes after the final caption. I judged this from the cue times and frames only, not by watching. The text density suggests narration overruns some captions, which would pull cues out of sync.",
-    "sound": "Judged from the script and cue times, not by hearing it. Counting words against each caption's duration gives roughly 215-340 wpm, for example ch3 caption 9 with 45 words in 8 s and ch1 caption 6 with 31 words in 7.5 s, well above the 110-170 target. This is a clear problem with the recorded timing.",
-    "curiosity": "Ch2 ends on a clear mental model (the cache watches use and forgets what you stop touching). Ch3 closes on an open question about a hot shard. Both make the reader want to look at the code."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "The latency bars are not drawn to scale (SSD ~2x and disk ~3.7x the memory bar, against 4x and 80x), and the disk label says 88x while the caption says eighty.",
-     "fix": "Draw the bars to true ratios (or a labelled log scale) and make the label match the narration and the cited source figure."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The sharding frames label the scheme \"consistent hashing\" while showing a `hash(q) % 3` mod-N mapping; mod-N moves most keys when a machine is added, so the on-screen claim about moving only 1/n is wrong.",
-     "fix": "Either show a hash ring that matches consistent hashing or change the formula and label to plain modulo sharding, and drop the 1/n claim."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Around t≈57 the promotion frame shows list nodes scattered below the row, a node (javascript AND closures) detached at the right edge, and crossing connectors, so the doubly linked list looks broken.",
-     "fix": "Re-time or re-render the promotion so nodes stay on the row, and check the frame at that cue for overlap and edge clipping."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Narration density is about 215-340 wpm against the 110-170 target (ch1 caption 6: 31 words in 7.5 s; ch3 caption 9: 45 words in 8 s), so the recorded narration will overrun captions and drift out of sync.",
-     "fix": "Split the long captions across more time, trim the script, or extend the dur values so each caption runs at 110-170 wpm, then re-time the chapter cues."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The top caption (\"own cache per machine → low hit rate…\") is dark grey on near-black and nearly unreadable, and the TTL pie icons are about 10px.",
-     "fix": "Raise the contrast and size of the caption header and the TTL indicators."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The Query API connectors route around the Memory Cache box to the Reverse Index and Document Service, so the cache looks like a side branch and the miss path is not drawn.",
-     "fix": "Draw the lookup as Query API → cache, with a labelled miss path from the cache to the index and document services."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The \"Redis or Memcached\" box names products that appear neither in the narration nor in the cited materials, and the typo fix and markup stripping in parse_query are not shown visually.",
-     "fix": "Cite the product mention or drop it, and show the typo fix and markup removal in the parse frame."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Around t≈37.75 the miss-then-compute beat has no visual, so the backend computation the caption describes is never shown.",
-     "fix": "Add a short backend-compute frame between the miss and the eviction."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The closing card at t≈76 shows ghosted hash-table and list text behind it, which clutters the last frame.",
-     "fix": "Fully fade the background layer before the card appears."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Terms such as canonical key, boolean expression and consistent hashing are used without definition for a newcomer.",
-     "fix": "Add a one-line definition the first time each term appears."
-    }
-   ],
-   "bestMoment": "Chapter 2 around t≈25: the world-cup node rides from the list tail to the head while the hash table points straight at it, which shows the get-moves-to-front rule clearly.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 42201,
-   "evidence": "read"
-  },
-  {
    "slug": "sds-scaling-aws",
    "scores": {
     "accuracy": 6.5,
@@ -23792,97 +24545,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 47223,
-   "evidence": "read"
-  },
-  {
-   "slug": "url-shortener",
-   "scores": {
-    "accuracy": 6.5,
-    "depth": 6.5,
-    "clarity": 6.5,
-    "story": 8,
-    "visual": 6.5,
-    "sync": 6,
-    "sound": 5,
-    "curiosity": 7
-   },
-   "notes": {
-    "accuracy": "The core numbers check out: 10M writes/mo at 1.27 KB gives 12.7 GB/mo, 36 months gives about 450 GB and 360M links, and 10M/2.5M gives 4 writes/s and 100M/2.5M gives 40 reads/s. Ch3's 'a few logarithmic hops' is contradicted on screen by 'log2(360 M) ≈ 28 hops', and Ch4's 40/35/18/7% 'absorbed here' figures do not come from the cited README and read as measured data.",
-    "depth": "The book gives real mechanisms: MD5 to 128 bits, base-62 division, 62^7 keyspace, the latency ladder, LRU move_to_front, and the schema with its index. It stops short of collision probability, B-tree fan-out, cache invalidation, and replica lag, so an expert would want more.",
-    "clarity": "Terms are defined before use and each chapter builds one idea, with the ch1 demand lanes and the ch2 digit strip especially easy to follow. The narration density is the problem: captions carry 25-41 words into 5-7 second slots, which is too much for a newcomer to take in by ear.",
-    "story": "The arc is strong: read-heavy thesis in ch1, names in ch2, two homes in ch3, the funnel in ch4 that pays off the ch1 'reads must be fast' promise, and ch5 closing on 'know what breaks first'. The shortlink path thread between the row and the object store is a good planted connector.",
-    "visual": "Ch1 and Ch2 are legible and carry their ideas, with the 36-month grid and the hash-to-base-62 strip working well. Ch3 has a callout covering the diagram in its last frames, Ch5 has sparse frames with dim low-contrast text, and several labels are too small to read at contact-sheet scale.",
-    "sync": "Caption start times line up with every contact-sheet tile and each frame shows the state its caption describes, such as the 'token, mint again' check in Ch2 and the LRU list in Ch4. Motion and the 'watch the race' moment cannot be judged from stills, and the recorded narration would overrun its caption windows at normal pace.",
-    "sound": "Scored from script and cue times only, since the audio was not heard. Authored captions run about 220-350 wpm against the 110-170 target: Ch1 caption 0 is 25 words in 6.5 s, Ch3 caption 4 is about 36 words in 6.6 s, and Ch5 caption 8 is about 41 words in 7 s. Identifiers such as 'char(7)', 'log2', and 'base_encode' appear in the script and would need spelling out for the ear.",
-    "curiosity": "The closing lines and the 'what breaks first' escalation shelf leave a real question, and the Ch4 funnel is a memorable mental model. Ch2's 'uniform is not unique' duplicate check is a good hook toward collision thinking that the book does not follow up."
-   },
-   "issues": [
-    {
-     "chapter": 5,
-     "severity": "major",
-     "problem": "Narration pace is about 350 wpm: caption 8 is roughly 41 words in 7 s, and the same problem runs through the whole book (Ch1 caption 0 is about 230 wpm, Ch3 caption 4 about 330 wpm).",
-     "fix": "Re-time or trim captions to 110-170 wpm, which is roughly 18 words per 6.5 s slot; split dense captions across two beats or lengthen the chapter timing."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "Caption says finding a link takes 'a few logarithmic hops', but the on-screen label says 'log2(360 M) ≈ 28 hops'. A database index is a B-tree with high fan-out, so the binary-hop framing is misleading.",
-     "fix": "Show B-tree depth (about 3-4 page reads at this size) or label 28 as binary-search comparisons, and reword the caption to match."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "The funnel percentages 40% edge, 35% memory, 18% replicas and 7% disk are not in the cited README and read as measured data. Caption 'the disk sees almost nothing' also sits awkwardly beside 7%.",
-     "fix": "Label the split as an illustrative assumption, or cite the source for it, and soften the caption to 'a small share'."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Caption 7 says 'the response carries the short link back', but no return arrow or response to the client is drawn in the final write frames, and the 4 writes/second callout covers the Web Server and pastes table in the last frames.",
-     "fix": "Draw a response arrow from Write API to Client, and move the callout off the diagram or shrink it."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Caption 7 says 'twenty one divisions' to spend a 128-bit number in base 62, but 62^21 is less than 2^128, so it takes 22 digits.",
-     "fix": "Change 'twenty one' to 'twenty two', or change the wording to 'about twenty two'."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "Caption 4 names query tuning as part of the escalation shelf, but the shelf shows only Federation, Sharding and Denormalization. The loop's bottom label reads 'address' while the narration says 'fix it'.",
-     "fix": "Add a Query tuning chip to the shelf, and change the loop label to 'fix' to match the narration."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The MapReduce frame at t=36.3 is mostly empty, and its mapper lines are dim, low-contrast text that is hard to read. The janitor frame at t=43 is also sparse.",
-     "fix": "Raise the mapper text contrast and enlarge it, and add a sample reducer output so the frame carries the sum-per-key idea."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The last frame at t=64.95 still shows ghosted chart and paste-card elements behind the 'reads must be fast' title card, so it is not a clean last frame.",
-     "fix": "Fully clear the background elements before the closing card so the final frame is clean."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "At t=23.1 the reads-per-link panel's bottom edge touches the caption bar, and the bars are cut at the bottom.",
-     "fix": "Shift the panel up or shorten it so it clears the caption area."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "At t=42.6 the 'base_encode(num, base=62)' label sits right on top of the caption box, which crowds the frame.",
-     "fix": "Move the division strip and its label up to leave a clear gap above the caption."
-    }
-   ],
-   "bestMoment": "Ch4 at t=58.6: the four-tier funnel (edge, memory, replicas, disk) with its absorbed-here shares makes the read-path idea visible at a glance, and it pays off the ch1 read-heavy promise.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 51812,
    "evidence": "read"
   },
   {

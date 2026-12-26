@@ -1,0 +1,459 @@
+{
+ "slug": "sds-query-cache",
+ "title": "The Query Cache",
+ "gradedAt": "2026-12-26",
+ "fingerprint": "90f482a2f729e52b",
+ "watchedAt": "2026-12-26T00:23:03.566Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 7,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7
+ },
+ "mean": 7.38,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every number traces to the cited README or table and is computed correctly (4,000 a second, 270 bytes, 2.7 TB). It is held back by the latency figures at ch1 1:03, which the source dates to about 2012 but the narration gives undated and as current. The unsourced claim that terabytes 'will not fit in one machine' at ch3 1:04 is also a stretch, and the cited Redis benchmark is about throughput, not capacity.",
+  "depth": "The mechanisms are right and come in order: LRU as a hash table plus a list (ch2 0:00 to 1:58), cache-aside (ch3 0:27 to 0:39), and hash sharding (ch3 1:23 to 1:37). It reads more like a textbook overview than an expert's account, because the trade-offs are missing. TTL length against hit rate is never raised (ch3 0:54). Sharding loses its complexity and its resharding cost (ch3 1:23). The case for a cache never prices the backend it saves (ch1 1:03).",
+  "clarity": "Each beat carries one idea. The head-and-tail picture and the 'hit moves to front' demo make LRU easy to follow (ch2 0:17 to 0:55). Hash table, linked list, LRU and TTL are defined before use. 'Shard' and 'sharding' are used before anything explains them (ch3 1:23), and in the last section letters A to F replace the named queries (ch3 1:14 to 1:56), which makes the picture harder to follow.",
+  "story": "There is a clear three-part arc: the problem is sized (ch1), the eviction machine is built (ch2), and misses, staleness and sharding are answered (ch3). The question planted at ch1 1:44 (what to keep, what to evict, when to stop trusting) is paid off in ch2 and ch3, and the book ends on 'quietly forgets what you stop touching'. It is held back because the cache contents break between ch2's end (best coffee cached, javascript evicted) and ch3's start (javascript back, best coffee absent, then a miss at ch3 0:07).",
+  "visual": "The frames are clean and uncluttered, and the LRU and TTL pictures carry their ideas without the captions (ch2 1:31 to 1:43 'hot near the head'; ch3 0:54 to 1:03 expiry). It is held back by abstraction and transitional overlaps. The 'not asked for: not cached' note is almost invisible (ch3 0:36), the live-web lists do not show what changed (ch3 0:45 to 0:51), and the popularity bars cross the query API box (ch1 1:22).",
+  "sync": "Labels land a median 0.1 to 0.4 s after their word, numbers never appear early, and the picture stays within 27 to 37 ms of the sound. The STALE stamp (ch3 0:49) and the eviction (ch2 1:05) hit their words. It is held back only by faint or crossing labels, such as the strikethrough at ch2 2:05 that overlaps the next label.",
+  "sound": "Pace is 141 to 147 wpm across chapters and 136 to 168 per line, inside the band. Loudness is -17.3 to -17.4 LUFS, peaks -1.4 to -1.8 dB, longest pause 1.5 s, and no slips. Identifiers are spoken for the ear (A P I, microseconds, terabytes). It is held back by 17 lines that were hurried and then time-stretched back to 168 wpm (3 in chapter 1, 8 in chapter 2, 6 in chapter 3). The measure is in band, but the stretch may be audible. I did not listen to the recording.",
+  "curiosity": "The LRU machine and 'hot near the head, cold near the tail' make a sharp mental model (ch2 1:31 to 1:58), and 'forgets what you stop touching' is worth remembering. Nothing is left open for the next chapter, and there is no pointer to real code, so a viewer has little reason to go and look at the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "The 2.7 TB '270 B x 10 billion' stack runs off the top edge of the stage from about 1:44 to 1:57, so its top rows are cut off for the whole closing beat of the chapter.",
+   "fix": "Scale the column so it fits inside the stage, for example by shortening the rows or moving the column down.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The picture for 'two people asking the same thing in different ways' shows the same canonical key twice. It never shows two different raw queries converging on one key, so the idea is not carried by the picture.",
+   "fix": "Show two different raw inputs (for example the WETHER chip with markup and 'weather in New York') passing through parse and landing on one key.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "'Reading 1 MB from memory takes about 250 microseconds', with SSD 4x and disk 80x, comes from a table the source dates to about 2012. The narration presents these as current facts, so a viewer learns numbers that are far too slow for current hardware.",
+   "fix": "Say the figures come from a 2012 latency table, or replace them with current figures and cite a source dated to match.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "The latency figures (250 microseconds for 1 MB from memory, 4 times slower from SSD, 80 times from disk) come from a table headed about 2012, and the narration presents them as current. A viewer learns dated hardware numbers as present fact.",
+   "fix": "Say in the narration that the table dates from about 2012, or use current figures and cite them.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "'Two people asking the same thing in different ways can now hit the same answer' overstates the key. The example only merges case, markup, typos and word order. A paraphrase such as 'best coffee in SF' against 'good coffee in San Francisco' gets a different key, so a viewer would wrongly learn that paraphrases share an answer.",
+   "fix": "Say 'the same words with different spelling, case, markup or word order'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "The 'argument for a cache' compares memory, SSD and disk read times, but not the backend it would save (the reverse index and document service). Without that cost in the same units, the comparison does not show why a cache wins.",
+   "fix": "Put the backend's cost on the same stage in the same unit as the 250 microsecond bar, sourced or clearly marked as an example.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "The 250 µs, 4× and 80× figures are stated as current, but the source table is headed '~2012' and the narration and stage drop that date. Modern memory and SSD speeds differ from these numbers.",
+   "fix": "Say 'a latency table from around 2012 gives...' in the narration and show the date on the frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "The 'argument for a cache, in microseconds' compares memory with SSD and disk. That argues for keeping data in RAM, not for caching answers, and the reverse index's ranking cost is never shown in the same units.",
+   "fix": "Show the backend's cost beside the memory read, or say plainly that the comparison is between where data sits, not between cache and backend.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "major",
+   "problem": "The title promises four thousand requests a second, and the book never says whether one cache box can serve that. The source's point, that a Redis instance handles about 180k SETs a second so memory is the real limit, is never narrated.",
+   "fix": "Close the loop in chapter 3 with the throughput-versus-memory comparison that answers the 4,000 figure.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "'The hash table makes every lookup constant time' overstates the claim. The stage says 'one step (on average)' and the source is average-case; worst case is linear.",
+   "fix": "Say 'on average, a lookup is constant time' to match the on-screen qualifier.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:58",
+   "severity": "major",
+   "problem": "The book never says LRU's weakness: a burst of one-off unique queries, which chapter 1 names, flushes the hot entries such as 'weather in New York'. The only contrast drawn is 'not the most popular'.",
+   "fix": "Add a short beat showing a flood of unique queries evicting hot entries, and mention a fix such as LFU or segmented LRU.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The same 2.7 TB stack is clipped by the top edge of the stage from about 1:08 to 1:12.",
+   "fix": "Apply the same fit-to-stage fix to the chapter 3 column.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Chapter 2 ends with weather, best coffee and world cup cached and javascript evicted. Chapter 3 opens with javascript back and best coffee absent, and best coffee then misses at 0:07 as if it were never cached.",
+   "fix": "Start chapter 3 from the chapter 2 end state, or add one line that the cache was reset, so the two chapters connect.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Chapter 2 ends with best coffee in San Francisco cached and javascript closures evicted (ch2 1:57 to 2:07). Chapter 3 opens with weather, world cup and javascript closures cached, and best coffee is a MISS at 0:07. The cache state does not carry over, so the chapters do not connect.",
+   "fix": "Start chapter 3 from the state chapter 2 ends in (weather, best coffee, world cup), or pick a different query for the miss.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "'Terabytes of possible entries will not fit in one machine' has no stated machine memory behind it. The cited Redis benchmark is a SET throughput figure and does not support a memory limit. The 2.7 TB is a monthly cumulative total, not what must be resident at once. Many machines now hold several terabytes of RAM, so the premise depends on unstated hardware assumptions.",
+   "fix": "Put the assumed per-machine memory on screen, say the 2.7 TB is cumulative, and use the throughput source only for the 4,000 a second point, which it supports.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:23",
+   "severity": "major",
+   "problem": "'Sharding is likely the best option' drops the source's 'more complex' and the cost of machine = hash(query). Adding or removing a machine changes the modulus, so most queries then miss until they refill. The chapter says 'no byte is stored twice' and stops there, which gives a one-sided trade-off.",
+   "fix": "Say sharding is more complex, that losing a shard loses its entries, and that resizing with a plain modulo moves most keys. Name consistent hashing as the usual fix.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "The TTL segment gives no trade-off. A short TTL means many recomputes and misses; a long one means stale answers for longer. It also does not mention the other fix the README lists, updating an entry when its page changes. The question planted in chapter 1 is only half answered.",
+   "fix": "Add one sentence on TTL length against hit rate, and one on invalidating an entry when its page changes.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "'Terabytes of possible entries will not fit in one machine' rests on the 2.7 TB figure, which is the store-everything worst case. An LRU cache holds only the hot set, so the sizing argument does not follow from the design the viewer has just been taught.",
+   "fix": "Argue from the hot-set size, or label the 2.7 TB as the worst case and say the cache does not need all of it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:23",
+   "severity": "major",
+   "problem": "The sharding recommendation, 'machine = hash(query)', omits that adding or removing a machine remaps almost every key under modulo hashing. An expert would ask about this immediately.",
+   "fix": "Add one sentence on the remapping cost and name consistent hashing as the usual fix.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The popularity bar chart is drawn over the query API icon, and the 'made-up popularity' caption sits on the heavy machinery icon.",
+   "fix": "Draw the chart above the pipeline, or hide the pipeline while the chart is on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'Reverse index service' is never defined for a newcomer, and the book never explains why it is the expensive step beyond saying so.",
+   "fix": "Define a reverse index in one line, such as a map from each term to the documents that contain it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Most lines run at 165 to 168 words a minute, and several were sped up beyond the band and then slowed to 168, so the voice sits at the top of the range for a newcomer.",
+   "fix": "Write slightly shorter lines or give them more time so the pace settles nearer 150 to 160.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "'Two spellings, one key' shows two identical canonical keys. The different raw spellings never appear, so 'different ways' is not visible.",
+   "fix": "Show the raw queries, one with capitals and markup, converging on the same key.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The query chip sits over the web server and query API nodes, and the 'made-up example' caption collides with the nodes.",
+   "fix": "Move the chip above the pipe and clear the caption from the nodes.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "'Each cached entry is about 270 bytes' is stated as fact, but it is the README's estimate for a made-up example.",
+   "fix": "Say 'in the example, an entry is about 270 bytes'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The narration says the hash table makes 'every lookup constant time', but the label beside it says 'on average', and the source states only the average case.",
+   "fix": "Say 'on average' in the narration as well.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "2:05",
+   "severity": "minor",
+   "problem": "The struck-through 'not the most popular' label sits on top of 'forgets what you stop touching' for about a second. The automatic overlap check missed it.",
+   "fix": "Fade the first label out completely before the second one starts.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The 'get moves it to the front' label is drawn across the node while it moves, so the label and the node overlap.",
+   "fix": "Place the label clear of the node's path.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "The narration says 'every lookup constant time', while the on-screen label says 'one step (on average)'. The spoken claim drops the average-case qualifier that the source gives.",
+   "fix": "Say 'on average, every lookup is one step'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:05",
+   "severity": "minor",
+   "problem": "The last entry, javascript closures, drops out with no label, unlike the earlier evictions, which were marked 'evicted: least recently used'. The end state is less clear than the rest of the chapter.",
+   "fix": "Label this eviction the same way, or stop the picture before it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Seventeen lines were hurried and then time-stretched back to 168 wpm (3 in chapter 1, 8 in chapter 2, 6 in chapter 3). The measured pace is in band, but the stretch may be audible as slightly unnatural speech.",
+   "fix": "Check the stretched lines by ear, and loosen the picture timing or shorten those lines so they can be spoken at natural pace.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The label reads 'full: 4 of 4' while the hash table still shows an empty slot, which is ambiguous.",
+   "fix": "Size the table to four buckets or label the empty bucket.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'Terabytes of possible entries will not fit in one machine' is an inference, and the source cited for that line is a Redis throughput benchmark (180,000 SETs a second), which says nothing about capacity.",
+   "fix": "Cite a memory-per-machine figure, or soften the line to say the entries will not fit comfortably on one machine.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'Sharding is likely the best option' drops the source's point that it is more complex, and the picture and narration never mention what a hash-based split costs when machines are added or lost.",
+   "fix": "Add one line naming the trade-off, such as that adding a machine remaps many keys and that a lost machine takes its share of the cache with it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The 'not asked for: not cached' label is so low in contrast that it is nearly invisible.",
+   "fix": "Raise its contrast to match the other labels.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'Not asked for: not cached' is drawn in faint grey and is nearly invisible. The cache-aside rule is never pictured, so the idea lives only in the words.",
+   "fix": "Show an answer nobody requested arriving and being kept out of the cache.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "In the live-web lists, 'page changes' and 'ranking shifts' show slightly different bar lengths. A viewer cannot see which result changed or vanished, even though the page vanishing is the claim.",
+   "fix": "Show one specific result swapping or disappearing, and highlight it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "Letters A to F stand in for the queries after the chapter had named weather, world cup and best coffee, so the viewer loses the thread. 'Shard' is used before it is defined.",
+   "fix": "Use the three named queries across the machines, and define 'shard' the first time it appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:52",
+   "severity": "minor",
+   "problem": "At the close, F drops out of machine 3 and an unlabelled card is written into machine 2. No query is named and no routing is shown, so the closing recap is hard to read.",
+   "fix": "Label the query being written and the entry being evicted, or hold the final frame on the recap.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:50",
+   "severity": "minor",
+   "problem": "The final frames show an unlabeled half-card in the middle machine, and entry F disappears with no label or cue, so the closing picture is unclear.",
+   "fix": "Label the new entry with its key and fade F out under a visible 'evicted' or 'expired' label.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The closing line is a recap list of five techniques, not a line a viewer would remember.",
+   "fix": "End on the question or a single memorable line, such as the cache as a bet on the past.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'Not asked for: not cached' is dark grey on near-black and is hard to read.",
+   "fix": "Raise the label's contrast or move it into the frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'Hash' is used as 'machine = hash(query)' without any explanation of a hash function for a newcomer.",
+   "fix": "Add one line: a hash function turns the key into a number, and the number picks the machine.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The 'ask the cache first' label runs into the cache frame.",
+   "fix": "Move the label clear of the frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The document cards overlap the 'ranked, best first' label.",
+   "fix": "Move the cards or the label so they do not collide.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:33–0:44: the world cup node is hit, and its card slides to the head of the list while the narrator says 'being used is what keeps an entry alive'. The picture and the sentence show the one rule of LRU at the moment it matters, and it is the clearest frame sequence in the book.",
+ "confidence": "High on visual, sync and sound: I read all 22 frame pages and the nine per-second sheets, and I used the measured numbers as given. Medium on accuracy: I took the program's source matches at face value and did not open the repository, and the 2012 latency figures and modern memory and SSD speeds come from my own knowledge, not a check here. I did not hear the audio. I did not read the grader-*.jsonl files, since they are other graders' work.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 6,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 7,
+   "curiosity": 6.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every number traces to the cited README or table and is computed correctly (4,000 a second, 270 bytes, 2.7 TB). It is held back by the latency figures at ch1 1:03, which the source dates to about 2012 but the narration gives undated and as current. The unsourced claim that terabytes 'will not fit in one machine' at ch3 1:04 is also a stretch, and the cited Redis benchmark is about throughput, not capacity.",
+   "depth": "The LRU mechanism is explained with both structures and the cost of each (ch2 1:44 to 1:58), and the sizing arithmetic is real. It stops short of what an expert would want: the 'argument for a cache' at ch1 1:03 compares memory with disk but never compares a cache hit with the backend work it saves, the TTL trade-off is not discussed (ch3 0:54), and sharding's resharding cost and the loss of a machine's share of entries are absent (ch3 1:12).",
+   "clarity": "Lines are short and speakable, the hash table, linked list, cache aside and TTL are each defined before use, and the pictures follow the words. It is held back at ch1 0:50, where 'reverse index service' is never explained and the 'two spellings, one key' picture shows the same key twice. At about 165 words a minute from ch1 1:03 on, it is dense for a newcomer.",
+   "story": "There is a clear three-part arc: the problem is sized (ch1), the eviction machine is built (ch2), and misses, staleness and sharding are answered (ch3). The question planted at ch1 1:44 (what to keep, what to evict, when to stop trusting) is paid off in ch2 and ch3, and the book ends on 'quietly forgets what you stop touching'. It is held back because the cache contents break between ch2's end (best coffee cached, javascript evicted) and ch3's start (javascript back, best coffee absent, then a miss at ch3 0:07).",
+   "visual": "The frames are clean and legible, the diagram language is consistent, and the LRU movement, hit, miss, stale and expiry pictures carry their ideas without the caption. It is held back by the 2.7 TB column, which runs off the top edge of the stage at ch1 1:44 to 1:57 and ch3 1:08 to 1:12, by the duplicated key at ch1 0:50, and by the bar chart drawn over the query API icon at ch1 1:23.",
+   "sync": "Labels land a median 0.1 to 0.4 s after their word, numbers never appear early, and the picture stays within 27 to 37 ms of the sound. The STALE stamp (ch3 0:49) and the eviction (ch2 1:05) hit their words. It is held back only by faint or crossing labels, such as the strikethrough at ch2 2:05 that overlaps the next label.",
+   "sound": "Each chapter runs at 141 to 147 words a minute, no line falls outside 136 to 168, there are no slips, loudness is -17 LUFS, and identifiers are spoken for the ear (A P I, microseconds). It is held back by the rush: most lines sit at 165 to 168, several were above the band and had to be slowed to 168, and the peak at -1.4 dB leaves little headroom.",
+   "curiosity": "It ends on a memorable line and a clear mental model (LRU keeps what you touched last, not what is popular). It does not raise a sharp open question, does not point at the code, and leaves out the LFU contrast that the sources offer."
+  },
+  {
+   "accuracy": "The sourcing is careful and the arithmetic holds: 10 billion over 2.5 million seconds is 4,000 a second, and 270 bytes times 10 billion is 2.7 TB (ch1 0:09 and 1:39). It is held back by flat statements of contested or dated points. The 2012 latency table is narrated as current (ch1 1:03), 'same thing in different ways' overstates what the key merges (ch1 0:40), and 'will not fit in one machine' (ch3 1:04) rests on no stated memory size.",
+   "depth": "The mechanisms are right and come in order: LRU as a hash table plus a list (ch2 0:00 to 1:58), cache-aside (ch3 0:27 to 0:39), and hash sharding (ch3 1:23 to 1:37). It reads more like a textbook overview than an expert's account, because the trade-offs are missing. TTL length against hit rate is never raised (ch3 0:54). Sharding loses its complexity and its resharding cost (ch3 1:23). The case for a cache never prices the backend it saves (ch1 1:03).",
+   "clarity": "Each beat carries one idea. The head-and-tail picture and the 'hit moves to front' demo make LRU easy to follow (ch2 0:17 to 0:55). Hash table, linked list, LRU and TTL are defined before use. 'Shard' and 'sharding' are used before anything explains them (ch3 1:23), and in the last section letters A to F replace the named queries (ch3 1:14 to 1:56), which makes the picture harder to follow.",
+   "story": "The arc is clear: ask the cache, keep and evict, trust, then scale. Chapter 1's closing question ('what to keep, what to evict, and when to stop trusting an answer') is answered in chapters 2 and 3. The link between chapters 2 and 3 is broken: chapter 2 ends with best coffee cached and javascript closures gone, but chapter 3 opens with javascript closures cached and best coffee as a MISS (ch3 0:07). The ending is a recap list, not a line that sticks.",
+   "visual": "The frames are clean and uncluttered, and the LRU and TTL pictures carry their ideas without the captions (ch2 1:31 to 1:43 'hot near the head'; ch3 0:54 to 1:03 expiry). It is held back by abstraction and transitional overlaps. The 'not asked for: not cached' note is almost invisible (ch3 0:36), the live-web lists do not show what changed (ch3 0:45 to 0:51), and the popularity bars cross the query API box (ch1 1:22).",
+   "sync": "Labels land about 0.1 to 0.4 s after their word, and no number appears early. Audio and picture stay within 27 to 37 ms. Each chapter ends on a settled frame with nothing cut off. The only sync faults are transitional overlaps, not late labels.",
+   "sound": "Pace is 141 to 147 wpm across chapters and 136 to 168 per line, inside the band. Loudness is -17.3 to -17.4 LUFS, peaks -1.4 to -1.8 dB, longest pause 1.5 s, and no slips. Identifiers are spoken for the ear (A P I, microseconds, terabytes). It is held back by 17 lines that were hurried and then time-stretched back to 168 wpm (3 in chapter 1, 8 in chapter 2, 6 in chapter 3). The measure is in band, but the stretch may be audible. I did not listen to the recording.",
+   "curiosity": "The LRU machine and 'hot near the head, cold near the tail' make a sharp mental model (ch2 1:31 to 1:58), and 'forgets what you stop touching' is worth remembering. Nothing is left open for the next chapter, and there is no pointer to real code, so a viewer has little reason to go and look at the code."
+  },
+  {
+   "accuracy": "Most claims trace to the quoted README lines, and the 270 B × 10 billion = 2.7 TB arithmetic holds. Two claims overreach. Ch 1 at 1:03–1:17 states 250 µs, 4× and 80× in the present tense, but the source table is headed '~2012' and the narration drops that. Ch 2 at 1:44 says 'every lookup constant time', while the stage says 'on average' and the source is an average-case result. Ch 1 at 1:30 also gives the 270-byte entry as fact when it is the README's estimate.",
+   "depth": "The mechanisms are real: hash table plus doubly linked list, cache-aside, TTL, and hash sharding. The trade-offs an expert would ask about are missing. LRU is weak against the one-off unique queries the book itself names (ch 1 at 1:41, ch 3 at 1:07), and the book never says so. 'machine = hash(query)' (ch 3 at 1:23) never mentions that adding a machine remaps most keys. The 2.7 TB sizing (ch 3 at 1:04) assumes the cache must hold every entry, which the LRU design just taught makes unnecessary. Ch 1 at 1:03 also compares memory with disk, not the cache with the backend, so the cost of the reverse index is never shown.",
+   "clarity": "The narration is speakable and each beat carries one idea: parse, then key, then lookup, then eviction. Terms are defined on screen as they arrive (LRU, cache aside, 'made-up example'). The one gap is 'hash' in ch 3 at 1:26. 'machine = hash(query)' is never explained, and ch 2 introduces hash tables only as 'finding any entry instantly'.",
+   "story": "There is a real arc. Ch 1 ends by asking what to keep, what to evict, and when to stop trusting an answer, and ch 2 (LRU) and ch 3 (TTL) answer those questions in turn. The same three queries recur across chapters. Two loose ends remain. The title's 4,000 requests a second is never answered, though the source's point is that memory, not request rate, is the limit, and the narration never says it. The close (ch 3 at 1:37) is a recap list rather than a line worth keeping.",
+   "visual": "The pictures carry the idea: a list with head and tail, a hash table pointing into it, a 270-byte bar, machines holding keys A–F. The weakest frames are ch 3 at 1:42–1:56, where an unlabeled half-card sits in the middle machine and F vanishes without a cue. Ch 1 at 0:48 shows 'two spellings' as two identical keys, so the different spellings never appear. Ch 1 at 0:22–0:28 has the query chip sitting over the web server and query API nodes. Ch 3 at 0:36 is dark grey on near-black and hard to read.",
+   "sync": "The strongest dimension. Labels arrive about 0.2 s after their word in ch 1 and ch 2 (0.4 s in ch 3), and no number shows early. Motion lands on the words: the world cup node rides to the head at 0:37 as the narrator says 'front of the list', and the eviction label appears at 1:08 as the entry is 'removed from the list'. Each chapter's final frame holds to the end.",
+   "sound": "Every line runs 136–168 wpm, every word is heard as written with no slips, loudness is about -17 LUFS, and pauses stay between 1.0 and 1.5 s. 'A P I' is spelled out for the ear, and the narration avoids acronyms it has not expanded. Held back by two things: 8 lines in ch 2 and 6 in ch 3 were hurried and then slowed to 168 wpm, which can colour the voice, and the book sits at the top of the band with little slack.",
+   "curiosity": "The LRU picture (newest at the head, cold entries drifting off the tail) and the line 'neither could run this cache alone' make a viewer want to read the code. The ending is a recap, though, and the book never poses the next question, such as what happens when many misses arrive at once."
+  }
+ ]
+}

@@ -1,0 +1,592 @@
+{
+ "version": 1,
+ "slug": "explained-sequence-models",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Vanishing Gradient",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A recurrent network computes each hidden state from the previous hidden state and the current input, so it reads a sequence one position at a time.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "they generate a sequence of hidden states … as a function of the previous hidden state"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Here is one, unrolled: twenty steps of the same little cell, each squashing its memory and the next input through a tanh. Watch the state ripple forward.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, the recurrent model",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "is an element-wise function (usually the tanh or sigmoid"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The gradient of a late error with respect to an early state is a product with one Jacobian factor per step between them, which is backpropagation through time.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1, the mechanics",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "that take the form of a product of … Jacobian matrices"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "These bars are the gradient from this run, on a log scale, sweeping back. One step back, at most ninety percent survives. Twenty steps back, under one percent.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1, the mechanics",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "that take the form of a product of … Jacobian matrices"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Vanishing gradients make it impossible for the model to learn correlations between temporally distant events.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, the vanishing gradient problem",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "long term components go exponentially fast to norm 0, making it impossible … for the model to learn correlation between temporally distant events."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Weights above one saturate the tanh, so its slope falls toward zero; the scene's run with weight 1.6 then has a gradient of about 2.6e-9, roughly a billionth of the signal.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Bengio et al. 1994, hyperbolic attractors",
+       "url": "https://www.dlsi.ua.es/~mlf/nnafmc/papers/bengio94learning.pdf",
+       "quote": "yield a problem of vanishing gradients that can"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "You are on a knife edge. In the linear regime the product acts like the weight to the power of the steps. Below one it vanishes, and long-range learning stops. Above one it explodes, but clipping tames that.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "We propose a gradient norm clipping strategy to deal with … exploding gradients"
+      },
+      {
+       "label": "Section 3.2, scaling down the gradients",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "one simple mechanism to deal with a sudden increase … is to rescale them whenever they go over a threshold"
+      },
+      {
+       "label": "Section 2.1, the mechanics",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "smaller than 1 for long term components to vanish … larger than 1 for gradients to explode"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "In a plain recurrent net a distant dependency crosses every step between its ends as a multiplied factor, while attention connects any two positions in one layer.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.1, the mechanics",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "In the same way a product of … can shrink to zero or explode"
+      },
+      {
+       "label": "Section 4, Table 1",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "LSTM Gates",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Bengio et al. call a stored bit followed by noise the simplest form of long-term computation for a recurrent network, and gradient-based learning struggles with it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Bengio et al. 1994, the latching task",
+       "url": "https://www.dlsi.ua.es/~mlf/nnafmc/papers/bengio94learning.pdf",
+       "quote": "This is the simplest form of long-term computation that one may ask … a recurrent network to carry out."
+      },
+      {
+       "label": "Bengio et al. 1994, the latching task",
+       "url": "https://www.dlsi.ua.es/~mlf/nnafmc/papers/bengio94learning.pdf",
+       "quote": "zero-mean Gaussian noise for t > L"
+      },
+      {
+       "label": "Bengio et al. 1994, hyperbolic attractors",
+       "url": "https://www.dlsi.ua.es/~mlf/nnafmc/papers/bengio94learning.pdf",
+       "quote": "yield a problem of vanishing gradients that can"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The LSTM keeps a memory channel with constant error flow, with gates controlling access, and a forget gate lets the cell learn to reset itself.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Hochreiter and Schmidhuber 1997, abstract",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/9377276/",
+       "quote": "LSTM can learn to bridge minimal time lags in excess of 1000 discrete-time steps by enforcing constant error flow"
+      },
+      {
+       "label": "Gers, Schmidhuber and Cummins 2000, abstract",
+       "url": "https://sonar.ch/global/documents/133388",
+       "quote": "Our remedy is a novel, adaptive … that enables an LSTM cell to learn to reset itself at appropriate times"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The forget gate multiplies the state by a number near one. This cell keeps ninety nine point eight percent each step. No tanh sits on that path to squash it.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Hochreiter and Schmidhuber 1997, abstract",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/9377276/",
+       "quote": "Multiplicative gate units learn to open and close access to the constant error flow"
+      },
+      {
+       "label": "Section 2.1, the mechanics",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "In the same way a product of … can shrink to zero or explode"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Gates are multiplicative units between zero and one; in the book's cell the input gate is sigmoid(6), about 0.998, on the marker and sigmoid(-6), about 0.002, on noise.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Hochreiter and Schmidhuber 1997, abstract",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/9377276/",
+       "quote": "Multiplicative gate units learn to open and close access to the constant error flow"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "With the input gate about 0.9975 and the candidate tanh(3), about 0.995, the first update gives c = 0.9975 × 0.995, about 0.99, so the cell state jumps to about one and then only the forget gate acts.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Hochreiter and Schmidhuber 1997, abstract",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/9377276/",
+       "quote": "Multiplicative gate units learn to open and close access to the constant error flow"
+      },
+      {
+       "label": "Gers, Schmidhuber and Cummins 2000, abstract",
+       "url": "https://sonar.ch/global/documents/133388",
+       "quote": "Our remedy is a novel, adaptive … that enables an LSTM cell to learn to reset itself at appropriate times"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Sixteen steps later the memory still reads zero point nine five. The gates did not fight the noise. They simply never let it in.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Bengio et al. 1994, the latching task",
+       "url": "https://www.dlsi.ua.es/~mlf/nnafmc/papers/bengio94learning.pdf",
+       "quote": "zero-mean Gaussian noise for t > L"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A plain tanh recurrence keeps one state for both memory and input, rewriting it each step from the previous state and the new input, so the noise overwrites the marker's trace.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "they generate a sequence of hidden states … as a function of the previous hidden state"
+      },
+      {
+       "label": "Section 1, the recurrent model",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "is an element-wise function (usually the tanh or sigmoid"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "By the end the plain net sits at negative zero point one, inside its own noise band. Ask it what the clue was, and it does not know.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1, the mechanics",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "that take the form of a product of … Jacobian matrices"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The 1997 LSTM paper and the 2017 Transformer paper are twenty years apart, and the Transformer replaced recurrence with attention, which the 2017 paper says had been the firmly established state of the art.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "Recurrent neural networks, long short-term memory … have been firmly established as state of the art approaches in sequence modeling"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "eschewing recurrence and instead relying entirely on an attention mechanism"
+      },
+      {
+       "label": "Hochreiter and Schmidhuber 1997, header",
+       "url": "https://pubmed.ncbi.nlm.nih.gov/9377276/",
+       "quote": "Neural Comput. 1997 Nov 15;9(8):1735-80"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Why Attention Won",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Choosing 'were' requires the subject 'keys', nine words back, because verb agreement follows the subject, and intervening nouns can attract the agreement wrongly.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1611.01368",
+       "quote": "the form of a verb depends on whether the subject is singular or"
+      },
+      {
+       "label": "Agreement attractors",
+       "url": "https://arxiv.org/abs/1611.01368",
+       "quote": "the two can be separated by some sentential material"
+      },
+      {
+       "label": "Agreement attractors",
+       "url": "https://arxiv.org/abs/1611.01368",
+       "quote": "presence of agreement attractor entails that the model must identify the head of the … syntactic subject that corresponds to a given verb"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A recurrent layer computes each state only from its predecessor and the current input, so information from a distant word must pass through every intervening step.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "they generate a sequence of hidden states … as a function of the previous hidden state"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "If each hop keeps ninety percent, nine hops keep 0.9^9, about 0.387 or 39 percent, and fifty hops keep 0.9^50, about 0.005 or half a percent, as the arithmetic by hand shows.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.1, the mechanics",
+       "url": "https://arxiv.org/abs/1211.5063",
+       "quote": "In the same way a product of … can shrink to zero or explode"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Attention lets a token draw on any earlier token directly, in a constant number of sequential steps, whatever the distance between them.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "allowing modeling of dependencies without regard to their distance in the input or output sequences"
+      },
+      {
+       "label": "Section 4, Table 1",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "One hop reaches any distance. How much signal arrives depends on a learned weight. The path between two tokens drops to exactly one.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "The output is computed as a weighted sum of the values, where the weight assigned to each value is computed by a compatibility function of the query with the corresponding key."
+      },
+      {
+       "label": "Section 4, Table 1",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "In one layer every encoder token attends to all positions, and in a decoder each token attends to every position up to and including itself, so many pairs are linked at once.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1, encoder",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "Each position in the encoder can attend to all positions in the previous layer of the encoder."
+      },
+      {
+       "label": "Section 3.1, decoder",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "self-attention layers in the decoder allow each position in the decoder to attend to all positions in the decoder up to and including that position"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Recurrence needs its steps in order, so step twelve waits for step eleven, while self-attention connects all positions with a constant number of sequential operations.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "This inherently sequential nature precludes parallelization within training examples"
+      },
+      {
+       "label": "Section 4, Table 1",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Twelve clock ticks against one. On hardware that multiplies thousands of numbers at once, that gap is a big reason huge models became practical.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "The Transformer allows for significantly more parallelization … trained for as little as twelve hours on eight P100 GPUs"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "Recent work has achieved significant improvements in computational efficiency through factorization tricks"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Shorter gradient paths and full parallelism are the two advantages Vaswani et al. give for replacing recurrence with attention.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "The fundamental constraint of sequential computation, however, remains."
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "eschewing recurrence and instead relying entirely on an attention mechanism"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "CTC and Beam Search",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Speech labelling maps unsegmented input frames to label sequences whose alignment is not given, so the training data cannot simply be pre-segmented.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Graves et al. 2006, introduction",
+       "url": "https://www.cs.toronto.edu/~graves/icml_2006.pdf",
+       "quote": "the training data must be pre-segmented"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "CTC outputs a probability per label at each frame, plus a blank that stands for no label, and the blank is removed from the output.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Graves et al. 2006, section 3.1",
+       "url": "https://www.cs.toronto.edu/~graves/icml_2006.pdf",
+       "quote": "is the probability of observing a 'blank', or no label."
+      },
+      {
+       "label": "Sequence Modeling with CTC, loss function",
+       "url": "https://distill.pub/2017/ctc/",
+       "quote": "doesn't correspond to anything and is simply … removed from the output."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Greedy decoding takes the most likely symbol in each frame; in the book's six frames blank is highest every time, with values from 0.40 to 0.48, so greedy outputs nothing.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Sequence Modeling with CTC, decoding",
+       "url": "https://distill.pub/2017/ctc/",
+       "quote": "One heuristic is to take the most likely output at each time-step."
+      },
+      {
+       "label": "Graves et al. 2006, section 3.2",
+       "url": "https://www.cs.toronto.edu/~graves/icml_2006.pdf",
+       "quote": "is just the concatenation of the most active outputs at … every time-step"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Blanks are dropped and repeated labels collapsed, so many different alignments produce the same transcript.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Graves et al. 2006, section 3.1",
+       "url": "https://www.cs.toronto.edu/~graves/icml_2006.pdf",
+       "quote": "removing all blanks and repeated labels from"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A transcript's probability is the sum over its alignments: the empty transcript has one alignment, all blanks, 0.44 × 0.42 × 0.46 × 0.40 × 0.44 × 0.48 ≈ 0.0072, and summing all 729 = 3^6 alignments gives AB ≈ 0.128, about 17.8 times more.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Graves et al. 2006, section 3.1",
+       "url": "https://www.cs.toronto.edu/~graves/icml_2006.pdf",
+       "quote": "The total probability of any … probabilities of its different alignments."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Summing over all alignments grows exponentially with the sequence, so decoders use a beam search that keeps a few prefixes and sums the alignments that merge into each.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Graves et al. 2006, section 3.2",
+       "url": "https://www.cs.toronto.edu/~graves/icml_2006.pdf",
+       "quote": "number of prefixes it must expand grows exponentially"
+      },
+      {
+       "label": "Sequence Modeling with CTC, loss function",
+       "url": "https://distill.pub/2017/ctc/",
+       "quote": "there can be a massive number of … For most problems this would be too slow."
+      },
+      {
+       "label": "Sequence Modeling with CTC, beam search",
+       "url": "https://distill.pub/2017/ctc/",
+       "quote": "we accumulate … scores for a given prefix based on all the alignments which map to it."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Watch the beams diverge from greedy. By frame two, the letter A has overtaken silence. By frame five, A then B takes the lead and never gives it back. The beam finds what greedy threw away.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sequence Modeling with CTC, beam search",
+       "url": "https://distill.pub/2017/ctc/",
+       "quote": "we accumulate … scores for a given prefix based on all the alignments which map to it."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The most probable single path and the most probable transcript can differ, because one transcript collects the probability of many alignments that add up.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Graves et al. 2006, section 3.1",
+       "url": "https://www.cs.toronto.edu/~graves/icml_2006.pdf",
+       "quote": "The total probability of any … probabilities of its different alignments."
+      },
+      {
+       "label": "Sequence Modeling with CTC, loss function",
+       "url": "https://distill.pub/2017/ctc/",
+       "quote": "take into account the fact that a single output can have many … alignments"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

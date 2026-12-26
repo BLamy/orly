@@ -1,0 +1,443 @@
+{
+ "slug": "explained-sequence-models",
+ "title": "Sequence Models",
+ "gradedAt": "2026-12-26",
+ "fingerprint": "55677982fbc7c36a",
+ "watchedAt": "2026-12-26T00:24:40.290Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 6.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.38,
+ "pass": false,
+ "notes": {
+  "accuracy": "The arithmetic holds up. I recomputed the CTC values: silence 0.0072, 'A then B' 0.128 by forward recursion, 729 alignments. Ch3's 39% and 0.5% and ch2's 0.95 from 0.99 at 99.8% also check out. Held back by three things: ch4 at 1:22 keeps 'A B' (about 0.07) in the beam over silence (about 0.18) at frame 2; ch2 at 1:25–1:34 draws the plain-net trace ending near the −1 mark while its label reads −0.10; and ch3 at 1:06 says attention 'computes every position at once' without saying this holds in training, not in decoding.",
+  "depth": "Chapter 4 at 0:49–1:10 gives exact summation (729 alignments, silence 0.007 against A B 0.128) and a real beam search, and chapter 1 at 1:35–1:47 gives the linear knife edge (0.9^20 = 0.12, 1.1^20 = 6.7). It is held back by chapter 2 at 0:45–0:48, which says 'now run the real equations' but never shows an equation, so the gate maths is only named. Chapter 3 at 1:09–1:30 shows attention only as arcs, and the mechanism is deferred to another book.",
+  "clarity": "Sentences are short and speakable, and the on-screen labels carry the key terms. Held back by 'gradient' never being defined in the narration (ch1 0:52), by ch2's 'signed clue' never showing a negative clue (0:00), and by ch1 1:31–1:47 giving 0.12 for the linear case and 0.8% for the tanh run without a bridge.",
+  "story": "Ch1 sets up 'blame starves' and names gates and attention as the escape routes; ch2 pays off the gates and hands off from 1997 to 2017; ch3 points forward. Ch4 (CTC and beam search for speech) never returns to the vanishing gradient, the gates or attention, so the book's main thread ends with ch3. Ch4's closing line is strong, but it stands alone.",
+  "visual": "Frames are legible and uncluttered. The ch4 lattice, the ch3 arcs and the ch2 gate belt each carry their idea. Held back by the ch2 trace and marker disagreeing at 1:25–1:34, by the ch1 explosion and clipping beat being a few faint seconds at 1:44–1:47, and by the ch1 w=1.6 chart losing its axis at 1:20–1:33.",
+  "sync": "Measured labels land 0.1–0.4 s after the word they show, and the big frames match their lines closely. Exceptions: ch3's attention arc at 0:42 trails 'it reaches directly back' by about two seconds, and ch1's w=1.6 bars lag the dial as noted under visual. No dead air beyond the measured pauses.",
+  "sound": "Every line measured between 137 and 168 words a minute, with no slips, peaks at −1.7 dB, pauses of 1.1–1.6 s, and a script written for the ear. It is held back only slightly by 'tanh' being spoken unexpanded in chapter 1 at 0:13, and by six chapter 2 lines that were time-stretched to 168 wpm, whose artefacts I could not hear.",
+  "curiosity": "'Gated memory ruled sequence models for twenty years, until something skipped the belt entirely' (chapter 2, 1:34–1:48) and 'the likeliest single path and the likeliest answer are different questions' (chapter 4, 1:37–1:50) leave sharp models behind, and the switchboard image in chapter 3 is memorable. It is held back by the absence of any pointer to papers or code on screen, and by the closing reference to another book."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "The explosion and clipping idea gets about three seconds of faint small text (1.1^20 = 6.7 and a dashed line). Clipping is never drawn acting on a gradient, so the book's only remedy for exploding gradients is hard to see.",
+   "fix": "Grow a bar to 6.7 for about two seconds, then show it capped at a threshold, with the label large enough to read on the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:25",
+   "severity": "major",
+   "problem": "The bar chart still shows the w = 0.9 run (0.8% at step 1, rising to 100%) while the dial reads w = 1.6 and the cells are saturated. The 2.6 × 10⁻⁹ chart does not replace it until about 1:31, so for roughly six seconds the picture contradicts its label and the narration.",
+   "fix": "Swap the bars to the w = 1.6 run in the same beat the dial turns, or keep the w = 0.9 chart with its dial until the new run is drawn.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:47",
+   "severity": "major",
+   "problem": "'The rest of this book is a tour of the escape routes: gates… and attention' is false for ch4, which is CTC and beam search, not an escape from vanishing gradients. The planted question is never paid off.",
+   "fix": "Either reword to name the two escape routes and say the last chapter turns to decoding, or add a bridge in ch4's opening (e.g. the same 'sum over paths' idea appears in decoding).",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "major",
+   "problem": "The plain-net red trace ends near the −1 mark of the gate axis, while the marker and its label read −0.10 on the same axis. A viewer reads two different final values for the plain net.",
+   "fix": "Plot the trace against the same zero as the marker and label, or move the marker to the end of the trace.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "The chapter's main contrast rests on one noise draw. The plain net's weights are never stated, and it ends at −0.10 for a clue that was +0.99, so its answer has the wrong sign rather than being 'does not know'. 'Inside its own noise band' is never defined.",
+   "fix": "Say 'in this run', state the plain net's weights, show several noise seeds or an average, note the wrong sign, and define the noise band on screen or drop the phrase.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The forget gate, which the whole chapter depends on, is sourced to the 1997 abstract, which describes input and output gates only. The forget gate came in 2000 (Gers, Schmidhuber and Cummins), and the timeline then implies it was in the 1997 cell.",
+   "fix": "Cite Gers et al. 2000 for the forget gate in lines 1–2, and say the forget gate was added in 2000, after the 1997 cell.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "'Gated memory ruled sequence models for twenty years' overreaches. The cited 2017 paper says RNNs and LSTMs were 'firmly established as state of the art', which is not twenty years of unbroken rule.",
+   "fix": "Say what the source supports, e.g. 'Gated memory was the standard for sequence models through the 2010s, until attention replaced it'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "major",
+   "problem": "The plain tanh net's red trace has no scale. The −0.10 readout and the 'inside its own noise' box sit on the gauge for the gated cell, not on the trace, and no noise band is drawn. The line 'inside its own noise band' cannot be seen.",
+   "fix": "Plot the red trace on the same −1 to 1 axis with a labelled −0.10 endpoint, and shade the noise band it sits inside.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "'Attention computes every position at once' is true for training, where the whole sentence is known. Generation is still one token at a time, and the twelve-ticks race leaves that out, which an expert would notice.",
+   "fix": "Say 'during training', and add that decoding still produces one word at a time.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:21",
+   "severity": "major",
+   "problem": "The 0.9-per-hop decay is the gradient product from chapter 1, reused as if forward messages lost 10% per hop. Forward hidden states are not multiplied that way, so the 39% and 0.5% figures describe blame flow, not how the keys reach the verb. The label says 'assumed', but the narration calls it the friendly attenuation from last chapter.",
+   "fix": "Say that this is a toy model of gradient decay and that forward information need not decay this way, or drop the nine-hop and fifty-hop figures from the forward argument.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "'Shorter paths for the gradient, full parallelism for the hardware. That trade is why recurrence lost.' Presents the trade as free. Attention's compute and memory cost grow with the square of sequence length, the main trade-off, and it is never mentioned.",
+   "fix": "Add one sentence and one visual on the n² cost of attention, so the trade-off is actually stated.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "At frame 2 the beam keeps 'A B' (about 0.07) and drops silence (about 0.18), which is the reverse of what the chapter's own numbers give. Frame 5 is correct, with 'A B' (about 0.17) ahead of 'A' (about 0.13) and 'A B A' (about 0.11) third.",
+   "fix": "At frame 2 keep 'A', 'B' and 'nothing' in the beam and prune 'A B' there, so the list follows the arithmetic.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Chapter 4 (CTC and beam search for speech) has no link to the vanishing gradient, gates or attention. The planted question about step one's blame is never returned, so the book's arc breaks after chapter 3.",
+   "fix": "Open with a line that ties decoding to the same product-of-probabilities trouble, or say plainly that this is a separate topic.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Chapter 1 promised 'a tour of the escape routes' from the vanishing gradient, but chapter 4 opens a new problem (speech alignment and decoding) with no link back to the chain, the gates or attention. The book ends on a decoding lesson rather than closing its arc.",
+   "fix": "Add a bridge, such as tying CTC's sum over paths to chapter 1's product, or close with a line that returns to the belt and attention, or drop the escape-routes promise.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "major",
+   "problem": "Narration says 'Exact summation blows up on real vocabularies, so decoders use beam search.' Summing the alignments of one fixed transcript is cheap (the CTC forward pass). What explodes is the number of candidate transcripts, which is what the cited source says. A viewer learns a false reason for beam search, and the on-screen 'too many paths' reinforces it.",
+   "fix": "Say that summing one transcript's alignments is a single pass over the frames, and that the number of possible transcripts is what grows exponentially. Relabel 'too many paths' as 'too many transcripts'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The gradient chart for w=1.6 drops its log-scale labels, so the 2.6×10⁻⁹ bars can't be read against the 0.9 chart's scale.",
+   "fix": "Keep the 0.1%, 1%, 10% and 100% labels on the w=1.6 chart.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "2:01",
+   "severity": "minor",
+   "problem": "On the final frame the 'step 20' label and the attention arc endpoint collide with the red gradient blob.",
+   "fix": "Move the step 20 label clear of the blob and end the arc a little left of it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The linear case (0.9^20 = 0.12) and the tanh run (0.8% at step 1) both use w=0.9 and give different numbers, with nothing to explain the gap. Clarity suffers here.",
+   "fix": "Add a line saying the tanh slope shrinks the product further, so the tanh run is smaller.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The narration says the tanh slope is 'always less than one', but it equals one at zero input. The stage says 'at most 1'.",
+   "fix": "Say 'at most one'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "Between the linear scene and the 20-step scene, an unlabelled row of cells appears under the line-7 caption for about a second.",
+   "fix": "Cut that row, or fade it in under the next line's caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The blue and orange input squares are never explained. Nothing on screen or in the narration says what the colours encode.",
+   "fix": "Add a short key, or say what the colours mean.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'Tanh' is spoken as a bare word with no spoken expansion. The on-screen definition appears only at 0:19.",
+   "fix": "Say 'the hyperbolic tangent, tanh' once on first use.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "After the dial turns to w = 1.6, the bar chart still shows the w = 0.9 run for about two seconds, then empties for about three seconds, then returns with a 2.6 × 10⁻⁹ bar and no axis labels (only chevrons).",
+   "fix": "Swap the bars before the dial turns, keep the axis labels on the w = 1.6 chart, and remove the blank gap.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'The slope is always less than one.' The tanh slope equals one at zero input, so it is at most one, not always less.",
+   "fix": "Say 'at most one'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'tanh' is used repeatedly in the narration and never explained for the ear, a pronunciation and comprehension risk for a newcomer.",
+   "fix": "Expand it once in the narration ('tanh, the squashing curve') and keep the on-screen label.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "'Gated memory ruled sequence models for twenty years' overstates the history. The cited 2017 abstract says recurrent and LSTM models were 'firmly established', not that they ruled for two decades.",
+   "fix": "Say they dominated sequence modelling from about 2014 to 2017.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says 'a signed clue', but the stage only ever shows a positive clue (0.99). 'Signed' and 'which clue was it?' are never demonstrated.",
+   "fix": "Show a −1 clue in one run, or drop 'signed'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The −0.10 for the plain net comes from one hand-set run with weights the book doesn't state. The gate is labelled 'set by hand', but the plain net is presented as what a plain net does.",
+   "fix": "Label the plain-net run as one hand-set example, or give its settings.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "From 0:37 the narration calls the trigger 'the marker', while the stage labels it 'clue'. The stage never shows the sign of the 'signed clue', and the cell-state value of one that the narration names is never labelled; it shows 'clue in: 0.99'.",
+   "fix": "Use one word on both track and stage, and label the cell-state value as it jumps to one.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The grey 'inside its own noise' box sits over the zero tick and the 'plain net: −0.10' label, which is partly hidden for about a second around 1:25–1:30.",
+   "fix": "Move the box clear of the axis and the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The 1997 date is pinned to a cell with a forget gate. Gers et al. added that gate in 2000, and the chapter's own source for line 1 is that paper, so the timeline implies the 1997 cell had it.",
+   "fix": "Label the forget gate as a 2000 addition, or pin the 1997 date to the constant-error belt alone.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The narration says 'learned locks on the doors', but the stage says this cell's gates are 'set by hand, like a trained cell'. A viewer may think the 99.8% and 0.95 values were learned.",
+   "fix": "Say 'the gates are learned in real LSTMs; here they are set by hand'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The 16-step noise row runs off the right edge of the stage in the first few seconds of the chapter before it settles.",
+   "fix": "Slide the row in from the left inside the stage bounds, or fade it in.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'Every token draws its own arcs to every earlier token' describes a decoder. The encoder in the cited Table 1 connects every token to every position in both directions, and the arcs here don't say which is meant.",
+   "fix": "Say 'in a decoder, every token to every earlier token'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The 'attention' row label and the '1 tick' label sit under the hatched chip box and partly overlap it.",
+   "fix": "Move the row label above the box and the tick count clear of it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'Every token draws its own arcs to every earlier token' describes decoder self-attention only. The cited paper says encoder positions attend to all positions.",
+   "fix": "Say 'in a decoder', or mention the encoder case.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'A big reason huge models became practical' is labelled verified, but the quote supports only the parallelism point and a twelve-hour training run, not the causal claim.",
+   "fix": "Cite a source for the causal claim, or mark it inferred.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The closing line points to 'the transformers book' on 'this shelf', which a viewer cannot see from the video.",
+   "fix": "Name the book in the video, or remove the pointer.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The attention arc is drawn about two seconds after 'it reaches directly back', and the 9-hop and 50-hop numbers from the relay stay on screen while the arc is shown.",
+   "fix": "Clear the relay numbers when the arc starts, and draw the arc on the word 'reaches'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'Twelve clock ticks against one' is a toy count (twelve tokens by construction), but the source cited for it is the 'twelve hours on eight P100 GPUs' training claim, which does not support a tick count.",
+   "fix": "Mark the count as an illustration, and cite the paper's table on sequential operations instead.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The beam heading reads 'frame 2: A leads nothing', but its dashed marker sits on the third column, and the beam shown there (A, B, AB) is the state after three frames. After two frames the beam is A, B and silence.",
+   "fix": "Move the heading or the marker so both name the same frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Blank narrowly wins all six frames.' The margins are 0.16 and 0.18 in frames 3 and 6, which is not narrow.",
+   "fix": "Remove 'narrowly', or say 'blank wins every frame, by 0.04 to 0.18'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 'alignments, all summed' counter climbs through 4, 146, 574, 616, 724 before 729. Those intermediate numbers are not partial sums of alignments and can be read as such.",
+   "fix": "Hold the counter at 729 or count visibly summed paths.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4 at 0:55–1:10: the lattice fills to 729 alignments, the greedy silence bar (0.007) sits beside the A B bar at 0.128, and '18×' appears. It shows, in one picture, that the answer greedy never chose is about eighteen times likelier than the path it did choose, which is the book's sharpest idea.",
+ "confidence": "High on the numbers: I recomputed the CTC sums (silence 0.0072, A B 0.1276, 18×) and the beam states after frames 2 and 3, and the decay, 1.1^20 and 0.9^20 figures all check out. Medium on timing, which I read from the per-second sheets and the measured labels. Sound is judged from the measurements only, since I could not hear the voice, so any artefacts from the time-stretched chapter 2 lines are unknown. I did not open the grader-*.jsonl transcripts in the folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 6.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 7,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 6,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The arithmetic holds up. I recomputed the CTC values: silence 0.0072, 'A then B' 0.128 by forward recursion, 729 alignments. Ch3's 39% and 0.5% and ch2's 0.95 from 0.99 at 99.8% also check out. Held back by three things: ch4 at 1:22 keeps 'A B' (about 0.07) in the beam over silence (about 0.18) at frame 2; ch2 at 1:25–1:34 draws the plain-net trace ending near the −1 mark while its label reads −0.10; and ch3 at 1:06 says attention 'computes every position at once' without saying this holds in training, not in decoding.",
+   "depth": "Ch1 gives the vanishing gradient with real numbers (0.9^20, 0.8% at step 1, saturation at w=1.6). Ch2 shows why the gates fix it. Ch4 separates the likeliest path from the likeliest answer with a summed example a viewer can check. Held back by one-run toy demos, by ch3 leaving out the training-versus-decoding caveat, and by clipping getting only about three seconds at ch1 1:44–1:47.",
+   "clarity": "Sentences are short and speakable, and the on-screen labels carry the key terms. Held back by 'gradient' never being defined in the narration (ch1 0:52), by ch2's 'signed clue' never showing a negative clue (0:00), and by ch1 1:31–1:47 giving 0.12 for the linear case and 0.8% for the tanh run without a bridge.",
+   "story": "Ch1 sets up 'blame starves' and names gates and attention as the escape routes; ch2 pays off the gates and hands off from 1997 to 2017; ch3 points forward. Ch4 (CTC and beam search for speech) never returns to the vanishing gradient, the gates or attention, so the book's main thread ends with ch3. Ch4's closing line is strong, but it stands alone.",
+   "visual": "Frames are legible and uncluttered. The ch4 lattice, the ch3 arcs and the ch2 gate belt each carry their idea. Held back by the ch2 trace and marker disagreeing at 1:25–1:34, by the ch1 explosion and clipping beat being a few faint seconds at 1:44–1:47, and by the ch1 w=1.6 chart losing its axis at 1:20–1:33.",
+   "sync": "Labels appear 0.1–0.4 s after their words, numbers appear with the sentence that says them, and the picture never runs more than 33 ms from the sound. Nothing sits still for long. The ch4 counter at 0:49–0:55 is an animation, not an error.",
+   "sound": "Every chapter reads at 137–169 wpm, with no slips, steady loudness near −17 LUFS and pauses under 1.7 s. Held back a little by 'tanh', said many times in ch1 and ch2 with no spoken gloss.",
+   "curiosity": "Ch2's 'which clue was it?', ch3's 'how attention computes those arcs' and ch4's 'sum first, then decide' all leave real hooks, and the last one is a mental model a viewer will carry away. Held back by ch4 ending without a question that points back to the book's main thread."
+  },
+  {
+   "accuracy": "The arithmetic holds: I recomputed the chapter 4 CTC sums (silence 0.0072, A B 0.1276, 18×), the beam states after frames 2 and 3, and the 0.9^n, 1.1^20 and 0.9^20 figures. It is held back by chapter 3 at 0:21–0:31, where chapter 1's gradient decay (0.9 per step) is applied to forward message passing as if it set how much signal survives, and by chapter 2 at 1:11–1:34, where one noise draw is presented as what the plain net 'does not know'. That net ends at −0.10 for a clue that was +0.99, so its answer has the wrong sign, and its weights are never stated.",
+   "depth": "Chapter 4 at 0:49–1:10 gives exact summation (729 alignments, silence 0.007 against A B 0.128) and a real beam search, and chapter 1 at 1:35–1:47 gives the linear knife edge (0.9^20 = 0.12, 1.1^20 = 6.7). It is held back by chapter 2 at 0:45–0:48, which says 'now run the real equations' but never shows an equation, so the gate maths is only named. Chapter 3 at 1:09–1:30 shows attention only as arcs, and the mechanism is deferred to another book.",
+   "clarity": "Each chapter builds one idea per beat from one concrete example (the 20-cell chain, the clue-and-noise task, the keys sentence, the A B lattice), and the sentences are speakable. It is held back by chapter 2 at 0:37–0:55, where 'marker' in the narration becomes 'clue' on screen, by the undefined 'noise band' at 1:23–1:34, by the unexplained blue and orange inputs in chapter 1 at 0:02, and by the 'learned weight' thickness in chapter 3 at 0:49.",
+   "story": "Chapter 1 plants 'gates' and 'attention' and chapter 2 pays them off, closing on a line that sets up chapter 3 (1:41–1:48). It is held back by chapter 4, which opens at 0:00 with speech decoding although chapter 1 promised 'a tour of the escape routes' (1:48). Chapter 3 also hands off at 1:29–1:42 to a book the viewer cannot see, so the arc closes on a different subject.",
+   "visual": "The pictures carry the ideas: the decay bars, the tanh saturating at 1.6, the belt with its locked doors, the attention arcs and the lattice are all legible, and the last frame of every chapter is clean. It is held back by the stale bar chart in chapter 1 at 1:25–1:31 and by the grey 'inside its own noise' box, which overlaps the axis in chapter 2 at 1:23–1:34.",
+   "sync": "Measured labels land about 0.1–0.4 s after their words, and the chapter 3 arc at 0:40 and the chapter 4 beams follow their narration. It is held back by chapter 1 at 1:25–1:31, where the bar chart still shows the w = 0.9 run while the dial reads 1.6, and by chapter 4 at 1:22–1:26, where the heading 'frame 2' sits over a beam that is the state after three frames.",
+   "sound": "Every line measured between 137 and 168 words a minute, with no slips, peaks at −1.7 dB, pauses of 1.1–1.6 s, and a script written for the ear. It is held back only slightly by 'tanh' being spoken unexpanded in chapter 1 at 0:13, and by six chapter 2 lines that were time-stretched to 168 wpm, whose artefacts I could not hear.",
+   "curiosity": "'Gated memory ruled sequence models for twenty years, until something skipped the belt entirely' (chapter 2, 1:34–1:48) and 'the likeliest single path and the likeliest answer are different questions' (chapter 4, 1:37–1:50) leave sharp models behind, and the switchboard image in chapter 3 is memorable. It is held back by the absence of any pointer to papers or code on screen, and by the closing reference to another book."
+  },
+  {
+   "accuracy": "Most numbers hold up: ch4 at 0:55 gives 0.007 for the empty transcript and 0.128 for A B, and I recomputed both by hand (the ratio is about 17.8, so 'eighteen times' is fine). Ch1 0.9^20 = 0.12 and ch3 39% / 0.5% are right. Two claims mislead: ch4 at 1:05 says 'exact summation blows up', which is false for one transcript because the forward pass is linear in frames, and it contradicts its own source, which says the number of prefixes grows. Ch2 at 0:25 credits the 1997 paper with the forget gate, which the cited 1997 paper does not have (the forget gate came in 2000 with Gers et al.).",
+   "depth": "The mechanisms are real: the product of per-step factors (ch1), the additive belt and the gate arithmetic 0.9975 × 0.995 ≈ 0.99 and 0.9925 × 0.9975^16 ≈ 0.95 (ch2), the path-length count (ch3), and summing alignments with a prefix beam (ch4). It falls short on trade-offs. Ch3 at 1:29 sells attention's full parallelism as the price-free win and never mentions that attention cost grows with the square of sequence length. Ch1's 2.6e-9 figure comes from one toy run, and nothing says how much that generalises.",
+   "clarity": "Terms are introduced before use: hidden state, gradient, gate, lattice, alignment, beam. The dense spots are ch4 at 0:48 ('Sum every alignment for every transcript… all seven hundred twenty nine of them') which can read as summing across transcripts, and ch2 at 1:09–1:23 where the plain net's red trace has no scale. 'tanh' in ch1 is never explained in words, and a newcomer may not know it is a squashing function.",
+   "story": "The arc is clear across ch1 → ch2 → ch3: vanishing gradient, then gates, then attention. The 1997-to-2017 arc and the forward link to explained-transformers (the book exists in the repo) are good. But ch1 at 1:47 promises 'the rest of this book is a tour of the escape routes', and ch4 (CTC and beam search) is a different problem with no bridge back to the vanishing gradient, so the chapter-1 promise is only half kept.",
+   "visual": "Ch1's chain-and-bars, ch3's arcs and switchboard, and ch4's lattice carry their ideas in the frame. Held back by: ch1 at 1:24, where the chart still shows the w=0.9 bars under a w=1.6 dial for about two seconds and then vanishes; ch2 at 1:23, where the plain net's trace has no axis and the 'inside its own noise' box sits on the gauge, not on the trace; ch3 at 0:42–0:45, where the 9-hop and 50-hop numbers stay on screen while the attention arc is drawn; and ch2 at 0:02, where the noise row runs off the stage edge.",
+   "sync": "Measured labels land 0.1–0.4 s after the word they show, and the big frames match their lines closely. Exceptions: ch3's attention arc at 0:42 trails 'it reaches directly back' by about two seconds, and ch1's w=1.6 bars lag the dial as noted under visual. No dead air beyond the measured pauses.",
+   "sound": "Measured figures are clean: 137–168 wpm per line, no slips, about -17 LUFS, pauses under 1.7 s. Pace runs fast in ch4 (median 161) and ch2 (up to 168, after six lines were time-stretched). 'tanh' recurs in ch1 narration unexpanded, which is a pronunciation risk for the ear.",
+   "curiosity": "The ch4 closing idea, 'the likeliest path ≠ the likeliest answer', with the 0.007 vs 0.128 bars, is a sharp mental model that makes you want to check it. Ch3's hook into explained-transformers gives a next step. Nothing points to code, a formula sheet, or a runnable check, so the curiosity stops at the idea."
+  }
+ ]
+}

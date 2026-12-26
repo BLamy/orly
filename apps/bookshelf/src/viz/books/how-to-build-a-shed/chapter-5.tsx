@@ -1,793 +1,1102 @@
-// Raising Day
-//
-// Backing source: "Build a Simple Shed: a Complete Guide" (Instructables,
-// seamster, steps 19–31): back wall raised first and fastened with 4-in
-// exterior screws down through the floorboards into the frame; side walls
-// butted against it, corners screwed from inside, short screws along the
-// panel skirts; the last wall held by helpers; the door panel cut free with
-// a reciprocating saw and SAVED — it becomes the door; the bottom plate cut
-// out of the doorway; remaining trusses screwed to the wall plates inline
-// with the studs; two sheets of 7/16" OSB screwed every 8 in plus 7-in
-// strips at the lower edges; roofing paper, aluminum drip edge,
-// architectural shingles; 2x4 roof trim, caulked window/corner trim; Behr
-// "Boston Brick" walls; two vents on the windowless side wall; Rustoleum
-// deck paint on the floor, two coats.
-//
-// Centerpiece: the isometric shed assembling in real order — walls rotate up
-// about their bottom edges, the saw traces a door out of its own wall, and
-// shingle courses climb to the ridge. The chapter-one clutter finally moves in.
+// How to Build a Shed, chapter 5: raising day. The flat pack stands up on its platform — walls, a door cut from its
+// own wall, trusses over studs, a roof in layers, trim and Boston Brick — until the bikes and the mower move in.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-5.voice.json';
 import {
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { ReactNode } from 'react';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+  BAD,
+  BRICK,
+  Backlight,
+  Bike,
+  DEG,
+  DIM,
+  Dim,
+  GOOD,
+  INK,
+  LEVEL,
+  Label,
+  Lawn,
+  Mower,
+  PEAK,
+  PLAT_TOP,
+  SHEET,
+  SHED_LINE,
+  SLOPE,
+  STEEL,
+  STICK,
+  Solids,
+  TAPE_A,
+  Tools,
+  WALL_H,
+  box,
+  clamp,
+  foundation,
+  frameMembers,
+  lerp,
+  mix,
+  placeQuad,
+  projector,
+  rect,
+  rotZ,
+  sloped,
+  stag,
+  view,
+} from './cast';
+import type { FrameSpec, LawnOpts, Placement, Quad, Solid, V3, View } from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const ID = 'how-to-build-a-shed-5';
 
-// linear hex-color lerp (for the paint going on)
-const lerpColor = (a: string, b: string, u: number): string => {
-  const pa = parseInt(a.slice(1), 16);
-  const pb = parseInt(b.slice(1), 16);
-  const ch = (sh: number) => {
-    const va = (pa >> sh) & 0xff;
-    const vb = (pb >> sh) & 0xff;
-    return Math.round(va + (vb - va) * clamp01(u));
+const PT = PLAT_TOP;
+const TH = 0.29;
+const FRAME = '#6f9bd0';
+const TRIM = '#f1ede2';
+const SHINGLE = '#3f444e';
+const DECK_PAINT = '#7f8c99';
+
+const SIDE_W = 89 / 12;
+const END: FrameSpec = { width: 8, peak: true, studs: [0, 2, 4, 6, 8] };
+// side studs line up with the trusses at 2, 4 and 6 ft
+const SIDE: FrameSpec = { width: SIDE_W, studs: [0, 1.71, 3.71, 5.71, SIDE_W] };
+const WIN: [number, number, number, number] = [0.6, 3.4, 2.6, 6.0];
+const DOOR: [number, number, number] = [3.4, 6.2, 6.5];
+const RIGHT: FrameSpec = { width: SIDE_W, studs: [0, 3.0, SIDE_W], window: WIN, door: DOOR };
+
+type WallId = 'back' | 'left' | 'right' | 'front';
+interface WallDef {
+  outer: V3;
+  u: V3;
+  n: V3;
+  spec: FrameSpec;
+  level: number;
+}
+const WALLS: Record<WallId, WallDef> = {
+  back: { outer: [8, 8, PT], u: [-1, 0, 0], n: [0, 1, 0], spec: END, level: 3 },
+  left: { outer: [0, 8 - TH, PT], u: [0, -1, 0], n: [-1, 0, 0], spec: SIDE, level: 2 },
+  right: { outer: [8, TH, PT], u: [0, 1, 0], n: [1, 0, 0], spec: RIGHT, level: 1 },
+  front: { outer: [0, 0, PT], u: [1, 0, 0], n: [0, -1, 0], spec: END, level: 0 },
+};
+const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+function placement(d: WallDef, tilt: number, slide: number): Placement {
+  const a = (tilt * Math.PI) / 2;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  const v: V3 = [-d.n[0] * c, -d.n[1] * c, -d.n[2] * c + s];
+  const w = cross(d.u, v);
+  const lift = d.level * 0.36 * (1 - tilt);
+  return {
+    o: [d.outer[0] - d.n[0] * TH * s - d.n[0] * slide, d.outer[1] - d.n[1] * TH * s - d.n[1] * slide, d.outer[2] + lift],
+    u: d.u,
+    v,
+    w,
   };
-  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0')}`;
-};
-
-// ---------------------------------------------------------------------------
-// Isometric world: feet in, pixels out. Same projection language as ch. 1.
-// ---------------------------------------------------------------------------
-
-const S = 26;
-const CX = 490;
-const CY = 388;
-const COS30 = Math.cos(Math.PI / 6);
-const iso = (x: number, y: number, z: number): { X: number; Y: number } => ({
-  X: CX + (x - z) * COS30 * S,
-  Y: CY + (x + z) * 0.5 * S - y * S,
-});
-
-type P3 = [number, number, number];
-const EAVE = 7;
-const RISE = 4 * Math.tan(Math.PI / 8); // the 22.5° roof
-const PEAK = EAVE + RISE;
-
-// wall shapes in wall-local coords (w along the bottom edge, h up)
-const END_SHAPE: [number, number][] = [[0, 0], [8, 0], [8, EAVE], [4, PEAK], [0, EAVE]];
-const SIDE_SHAPE: [number, number][] = [[0, 0], [8, 0], [8, EAVE], [0, EAVE]];
-
-// each wall rotates about its bottom edge: a = 0 lying flat, a = 1 upright
-type WallFn = (w: number, h: number, a: number) => P3;
-const rot = (a: number) => [Math.sin((a * Math.PI) / 2), Math.cos((a * Math.PI) / 2)];
-const backWall: WallFn = (w, h, a) => { const [sn, cs] = rot(a); return [w, h * sn, h * cs]; };
-const leftWall: WallFn = (w, h, a) => { const [sn, cs] = rot(a); return [h * cs, h * sn, w]; };
-const rightWall: WallFn = (w, h, a) => { const [sn, cs] = rot(a); return [8 - h * cs, h * sn, w]; };
-const frontWall: WallFn = (w, h, a) => { const [sn, cs] = rot(a); return [w, h * sn, 8 - h * cs]; };
-
-const wallPoly = (shape: [number, number][], fn: WallFn, a: number): string =>
-  shape
-    .map(([w, h]) => {
-      const p = iso(...fn(w, h, a));
-      return `${p.X},${p.Y}`;
-    })
-    .join(' ');
-
-// door on the front wall, in wall-local inches-of-feet
-const DOOR = { w0: 4.7, w1: 7.1, h1: 5.9 } as const;
-
-// trusses stand across x, spaced every 24 in along z
-const TRUSS_Z = [0, 2, 4, 6, 8];
-
-// shingle courses climb both roof slopes from the eave (x = 8 or 0) to the
-// ridge (x = 4), with overhang
-const COURSES = 6;
-const OVER = 0.35;
-const courseQuad = (i: number, side: 1 | -1 = 1): P3[] => {
-  const t0 = i / COURSES;
-  const t1 = (i + 1) / COURSES;
-  const xe = side === 1 ? 8 : 0;
-  const x0 = xe + (4 - xe) * t0;
-  const x1 = xe + (4 - xe) * t1;
-  const y0 = EAVE + RISE * t0;
-  const y1 = EAVE + RISE * t1;
-  return [
-    [x0, y0, -OVER],
-    [x0, y0, 8 + OVER],
-    [x1, y1, 8 + OVER],
-    [x1, y1, -OVER],
-  ];
-};
-
-// the chapter-one clutter, finally moving in: it stacks on the shed floor
-const CLUTTER = ['bikes', 'lawnmower', 'wheelbarrow', 'garden tools'] as const;
-const HOME_X = 490;
-const HOME_Y = 440;
-
-// Every framing keeps the whole shed between about y 120 and y 610, clear of
-// the caption pill. The finish and recap cards live in screen space instead.
-const CAM_SHED: CameraState = { x: 490, y: 400, k: 1.25 };
-const CAM_DOOR: CameraState = { x: 400, y: 430, k: 1.35 };
-const CAM_ROOF: CameraState = { x: 490, y: 390, k: 1.25 };
-const CAM_FINISH: CameraState = { x: 490, y: 400, k: 1.25 };
-const CAM_RECAP: CameraState = { x: 490, y: 400, k: 1.2 };
-
-// Annotation slots, in world pixels: a right column for the roof notes and a
-// left column for the door and trim notes. Each note is a leader line to the
-// part it names.
-const SLOT_R = 700;
-const SLOT_L = 240;
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  floorU: ChannelRef<number>;
-  backA: ChannelRef<number>;
-  sideA: ChannelRef<number>;
-  frontA: ChannelRef<number>;
-  screwU: ChannelRef<number>;
-  cutU: ChannelRef<number>;
-  doorU: ChannelRef<number>;
-  plateU: ChannelRef<number>;
-  trussU: ChannelRef<number>;
-  alignU: ChannelRef<number>;
-  sheathU: ChannelRef<number>;
-  stripU: ChannelRef<number>;
-  paperU: ChannelRef<number>;
-  dripU: ChannelRef<number>;
-  shingleU: ChannelRef<number>;
-  trimU: ChannelRef<number>;
-  paintU: ChannelRef<number>;
-  chipsU: ChannelRef<number>;
-  recapU: ChannelRef<number>;
-  moveInU: ChannelRef<number>;
-  sideDim: ChannelRef<number>;
-  closeU: ChannelRef<number>;
 }
 
-export function buildScene(): Scene {
+/** the siding on a wall's outside: rectangles in the wall's plane, cut around the window and door on the right wall */
+type Piece = { q: Quad; door?: boolean };
+function panelPieces(id: WallId): Piece[] {
+  const d = WALLS[id];
+  const W = d.spec.width;
+  if (id === 'right') {
+    const [w0, wv0, w1, wv1] = WIN;
+    const [d0, d1, dh] = DOOR;
+    const lo = -PT;
+    return [
+      { q: rect(-TH, lo, w0 + TH, WALL_H - lo) },
+      { q: rect(w0, lo, w1 - w0, wv0 - lo) },
+      { q: rect(w0, wv1, w1 - w0, WALL_H - wv1) },
+      { q: rect(w1, lo, d0 - w1, WALL_H - lo) },
+      { q: rect(d0, lo, d1 - d0, dh - lo), door: true },
+      { q: rect(d0, dh, d1 - d0, WALL_H - dh) },
+      { q: rect(d1, lo, W + TH - d1, WALL_H - lo) },
+    ];
+  }
+  if (id === 'left') return [{ q: rect(-TH, -PT, W + 2 * TH, WALL_H + PT) }];
+  return [
+    { q: rect(0, -PT, W, WALL_H + PT) },
+    {
+      q: [
+        [0, WALL_H],
+        [W, WALL_H],
+        [W / 2, WALL_H + PEAK],
+        [W / 2, WALL_H + PEAK],
+      ],
+    },
+  ];
+}
+/** split pieces into four bands up the wall, for paint that rises from the bottom */
+const BANDS = [-PT, 1.9, 3.9, 5.9, 99];
+function banded(q: Quad): { q: Quad; band: number }[] {
+  const v0 = Math.min(q[0][1], q[1][1]);
+  const v1 = Math.max(q[2][1], q[3][1]);
+  if (q[2][0] === q[3][0]) return [{ q, band: 3 }];
+  const out: { q: Quad; band: number }[] = [];
+  for (let b = 0; b < 4; b++) {
+    const a = Math.max(v0, BANDS[b]);
+    const c = Math.min(v1, BANDS[b + 1]);
+    if (c - a > 0.001) out.push({ q: rect(q[0][0], a, q[1][0] - q[0][0], c - a), band: b });
+  }
+  return out;
+}
+
+// the roof: two planes at 22.5°, overhanging the walls by OV, 7 in strips at the lower edges
+const A = 22.5 * DEG;
+const OV = 0.234;
+const ROOF_Z = PT + WALL_H - OV * Math.tan(A);
+const LR = (4 + OV) / Math.cos(A);
+const ROOF_LEN = 8.7;
+function roofPlane(side: 0 | 1): Placement {
+  const c = Math.cos(A);
+  const s = Math.sin(A);
+  return side === 0
+    ? { o: [-OV, -0.35, ROOF_Z], u: [0, 1, 0], v: [c, 0, s], w: [-s, 0, c] }
+    : { o: [8 + OV, 8.35, ROOF_Z], u: [0, -1, 0], v: [-c, 0, s], w: [s, 0, c] };
+}
+
+const V_ISO = view(-32, 24, 34, 640, 300, 4, 4, 4.6);
+const V_HIGH = view(-30, 34, 34, 640, 300, 4, 4, 4.4);
+const V_DOOR = view(-74, 6, 44, 600, 300, 8, 4, 4.0);
+const V_TOP = view(32, 40, 34, 640, 300, 4, 4, 5.0);
+const V_LEFT = view(36, 20, 34, 640, 300, 4, 4, 4.6);
+const V_IN = view(-30, 62, 40, 640, 300, 4, 4, 2.0);
+const V_OUT = view(-32, 18, 30, 700, 300, 4, 4, 3.6);
+const V_END = view(-34, 16, 32, 600, 300, 4, 4, 4.4);
+
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_SHED, cameraInterp);
-  const floorU = tl.channel('floorU', 0);
-  const backA = tl.channel('backA', 0);
-  const sideA = tl.channel('sideA', 0);
-  const frontA = tl.channel('frontA', 0);
-  const screwU = tl.channel('screwU', 0);
-  const cutU = tl.channel('cutU', 0);
-  const doorU = tl.channel('doorU', 0);
-  const plateU = tl.channel('plateU', 0);
-  const trussU = tl.channel('trussU', 0);
-  const alignU = tl.channel('alignU', 0);
-  const sheathU = tl.channel('sheathU', 0);
-  const stripU = tl.channel('stripU', 0);
-  const paperU = tl.channel('paperU', 0);
-  const dripU = tl.channel('dripU', 0);
-  const shingleU = tl.channel('shingleU', 0);
-  const trimU = tl.channel('trimU', 0);
-  const paintU = tl.channel('paintU', 0);
-  const chipsU = tl.channel('chipsU', 0);
-  const recapU = tl.channel('recapU', 0);
-  const moveInU = tl.channel('moveInU', 0);
-  const sideDim = tl.channel('sideDim', 1);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const life = tl.channel('life', 0);
+  const cam = tl.channel<View>('cam', V_ISO);
+  const title = tl.channel('title', 0);
+  const tilt = tl.channel('tilt', { back: 0, left: 0, right: 0, front: 0 });
+  const slide = tl.channel('slide', { back: 1, left: 0.6, right: 0.6, front: 0 });
+  const screw4 = tl.channel('screw4', 0);
+  const corner = tl.channel('corner', 0);
+  const skirt = tl.channel('skirt', 0);
+  const helpers = tl.channel('helpers', 0);
+  const show3 = tl.channel('show3', 0);
+  const frontScrews = tl.channel('frontScrews', 0);
+  const afternoon = tl.channel('afternoon', 0);
+  const sawCut = tl.channel('sawCut', 0);
+  const doorOut = tl.channel('doorOut', 0);
+  const match = tl.channel('match', 0);
+  const strip = tl.channel('strip', 0);
+  const walk = tl.channel('walk', 0);
+  const doorBack = tl.channel('doorBack', 0);
+  const trusses = tl.channel('trusses', 0);
+  const inline = tl.channel('inline', 0);
+  const load = tl.channel('load', 0);
+  const sheath = tl.channel('sheath', 0);
+  const rscrews = tl.channel('rscrews', 0);
+  const strips = tl.channel('strips', 0);
+  const fascia = tl.channel('fascia', 0);
+  const paper = tl.channel('paper', 0);
+  const drip = tl.channel('drip', 0);
+  const shingles = tl.channel('shingles', 0);
+  const trim = tl.channel('trim', 0);
+  const ctrim = tl.channel('ctrim', 0);
+  const caulk = tl.channel('caulk', 0);
+  const paint = tl.channel('paint', 0);
+  const vents = tl.channel('vents', 0);
+  const air = tl.channel('air', 0);
+  const open = tl.channel('open', 1);
+  const coat = tl.channel('coat', 0);
+  const press = tl.channel('press', 0);
+  const recap = tl.channel('recap', 0);
+  const cube = tl.channel('cube', 0);
+  const price = tl.channel('price', 0);
+  const swing = tl.channel('swing', 0);
+  const moveIn = tl.channel('moveIn', 0);
 
-  // — Beat 1 · the back wall goes up —
-  tl.caption({
-    at: 0.5,
-    dur: 6.4,
-    text: 'Raising day. The back wall goes up first — tilted upright, walked to its edge, and fastened with four-inch screws driven down through the floorboards into the frame below.',
-  });
-  tl.tween(floorU, 1, { at: 0.5, dur: 1.0, ease: ease.enter });
-  tl.tween(backA, 1, { at: 1.8, dur: 2.2, ease: ease.move });
-  tl.tween(screwU, 0.34, { at: 4.4, dur: 0.8, ease: ease.linear });
-  tl.hold(6.9, 0.5);
+  tl.tween(life, 1, { at: 0, dur: voice.duration, ease: ease.linear });
 
-  // — Beat 2 · side walls —
-  tl.caption({
-    at: 7.4,
-    dur: 6.6,
-    text: 'The side walls rise next, butted tight against the back wall. The corners get screwed together from the inside, frame to frame, and short screws pin each panel skirt to the floor frame.',
-  });
-  tl.tween(sideA, 1, { at: 8.0, dur: 2.6, ease: ease.move });
-  tl.tween(screwU, 0.67, { at: 11.2, dur: 0.9, ease: ease.linear });
-  tl.hold(14.0, 0.5);
+  // 0 — raising day: the back wall tilts up, walks to its edge, and is screwed down through the floor
+  tl.tween(title, 1, { at: 0, dur: 0.5, ease: ease.enter });
+  tl.tween(title, 0, { at: voice.on(0, 'back') - 0.45, dur: 0.5, ease: ease.enter });
+  tl.tween(tilt, { back: 1, left: 0, right: 0, front: 0 }, { at: voice.on(0, 'tilted') - 0.1, dur: 1.3, ease: ease.move });
+  tl.tween(slide, { back: 0, left: 0.6, right: 0.6, front: 0 }, { at: voice.on(0, 'walked') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(screw4, 1, { at: voice.on(0, 'four-inch') - 0.1, dur: 2.4, ease: ease.move });
 
-  // — Beat 3 · the last wall —
-  tl.caption({
-    at: 14.5,
-    dur: 6.0,
-    text: 'The last wall takes a couple of helpers to hold it steady while it is screwed down like the others. Four walls in an afternoon — because every one was finished flat on the ground.',
-  });
-  tl.tween(frontA, 1, { at: 15.1, dur: 2.4, ease: ease.move });
-  tl.tween(screwU, 1, { at: 18.0, dur: 0.8, ease: ease.linear });
-  tl.hold(20.5, 0.5);
+  // 1 — the side walls rise and butt against it; corner screws; short screws along the skirts
+  tl.tween(screw4, 2, { at: voice.end(1) + 0.15, dur: 0.4, ease: ease.enter });
+  tl.tween(tilt, { back: 1, left: 1, right: 1, front: 0 }, { at: voice.on(1, 'side walls') - 0.1, dur: 1.5, ease: ease.move });
+  tl.tween(slide, { back: 0, left: 0, right: 0, front: 0 }, { at: voice.on(1, 'butted') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(corner, 1, { at: voice.on(1, 'corners') - 0.1, dur: 1.4, ease: ease.move });
+  tl.tween(skirt, 1, { at: voice.on(1, 'short screws') - 0.1, dur: 1.6, ease: ease.linear });
 
-  // — Beat 4 · a door from its own wall —
-  tl.caption({
-    at: 21.0,
-    dur: 7.0,
-    text: 'Now the door. A reciprocating saw follows the framed opening — carefully, because the panel it frees is not scrap. That exact cut-out becomes the door itself, a perfect match for its own hole.',
-  });
-  tl.tween(cam, CAM_DOOR, { at: 21.2, dur: 1.6, ease: ease.move });
-  tl.tween(cutU, 1, { at: 22.2, dur: 2.8, ease: ease.linear });
-  tl.tween(doorU, 1, { at: 25.4, dur: 1.8, ease: ease.move });
-  tl.hold(28.0, 0.5);
+  // 2 — the last wall with two helpers; screwed down; four walls, each raised in one piece
+  tl.tween(corner, 2, { at: voice.at(2) - 0.3, dur: 0.4, ease: ease.enter });
+  tl.tween(skirt, 2, { at: voice.at(2) - 0.3, dur: 0.4, ease: ease.enter });
+  tl.tween(tilt, { back: 1, left: 1, right: 1, front: 1 }, { at: voice.on(2, 'last wall') - 0.1, dur: 1.6, ease: ease.move });
+  tl.tween(helpers, 1, { at: voice.on(2, 'helpers') - 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(frontScrews, 1, { at: voice.on(2, 'screwed') - 0.1, dur: 1.2, ease: ease.linear });
+  tl.tween(afternoon, 1, { at: voice.on(2, 'Four walls') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(helpers, 0, { at: voice.end(2) + 0.15, dur: 0.5, ease: ease.enter });
+  tl.tween(afternoon, 0, { at: voice.end(2) + 0.15, dur: 0.5, ease: ease.enter });
 
-  // — Beat 5 · walk inside —
-  tl.caption({
-    at: 28.5,
-    dur: 5.2,
-    text: 'The strip of bottom plate crossing the doorway is cut away too — and suddenly you can walk inside the thing you built.',
-  });
-  tl.tween(plateU, 1, { at: 29.1, dur: 1.2, ease: ease.move });
-  tl.hold(33.2, 0.5);
+  // 3 — face the door wall: the saw follows the opening, the panel comes out whole, it is the door
+  tl.tween(cam, V_DOOR, { at: voice.at(3) - 0.3, dur: 1.5, ease: ease.move });
+  tl.tween(sawCut, 1, { at: voice.on(3, 'reciprocating') - 0.1, dur: 4.2, ease: ease.linear });
+  tl.tween(doorOut, 1, { at: voice.on(3, 'frees') - 0.1, dur: 1.6, ease: ease.move });
+  tl.tween(match, 1, { at: voice.on(3, 'perfect') - 0.1, dur: 0.6, ease: ease.enter });
 
-  // — Beat 6 · trusses inline with studs —
-  tl.caption({
-    at: 33.7,
-    dur: 6.6,
-    text: 'Up top, the remaining trusses are screwed to the wall plates, each one standing directly in line with a wall stud — so the roof load flows straight down through framing to the floor.',
-  });
-  tl.tween(cam, CAM_ROOF, { at: 33.9, dur: 1.6, ease: ease.move });
-  tl.tween(trussU, 1, { at: 34.7, dur: 2.6, ease: ease.move });
-  tl.tween(alignU, 1, { at: 37.6, dur: 1.0, ease: ease.draw });
-  tl.hold(40.3, 0.5);
+  // 4 — the bottom plate strip in the doorway is cut away; a figure walks in
+  tl.tween(match, 0, { at: voice.at(4) - 0.3, dur: 0.4, ease: ease.enter });
+  tl.tween(strip, 1, { at: voice.on(4, 'strip') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(strip, 2, { at: voice.on(4, 'cut away') - 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(walk, 1, { at: voice.on(4, 'walk') - 0.4, dur: 1.8, ease: ease.move });
 
-  // — Beat 7 · sheathing —
-  tl.caption({
-    at: 40.8,
-    dur: 6.2,
-    text: 'Sheathing next: two sheets of seven-sixteenths strand board screwed down every eight inches, plus seven-inch strips to finish the lower edges — sized, once again, so whole sheets do the work.',
-  });
-  tl.tween(sheathU, 1, { at: 41.4, dur: 2.2, ease: ease.move });
-  tl.tween(stripU, 1, { at: 44.4, dur: 1.0, ease: ease.enter });
-  tl.hold(47.0, 0.5);
+  // 5 — the door hung again, closed, before the roof starts; three trusses over the studs; load straight down
+  tl.tween(doorBack, 1, { at: voice.end(4) + 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(cam, V_TOP, { at: voice.at(5) - 0.3, dur: 1.5, ease: ease.move });
+  tl.tween(trusses, 1, { at: voice.on(5, 'remaining') - 0.1, dur: 1.8, ease: ease.move });
+  tl.tween(inline, 1, { at: voice.on(5, 'directly') - 0.1, dur: 0.8, ease: ease.draw });
+  tl.tween(load, 1, { at: voice.on(5, 'roof load') - 0.1, dur: 3.4, ease: ease.linear });
 
-  // — Beat 8 · shingles —
-  tl.caption({
-    at: 47.5,
-    dur: 6.6,
-    text: 'Then the weather gets its answer: roofing paper, an aluminum drip edge around the eaves, and architectural shingles climbing course over course to the ridge.',
-  });
-  tl.tween(paperU, 1, { at: 48.0, dur: 1.2, ease: ease.move });
-  tl.tween(dripU, 1, { at: 49.4, dur: 1.0, ease: ease.draw });
-  tl.tween(shingleU, 1, { at: 50.6, dur: 3.0, ease: ease.linear });
-  tl.hold(54.6, 0.5);
+  // 6 — two sheets of 7/16 OSB, screws about every 8 in, 7 in strips, the trim sets the overhang
+  tl.tween(cam, V_HIGH, { at: voice.at(6) - 0.3, dur: 1.4, ease: ease.move });
+  tl.tween(sheath, 1, { at: voice.on(6, 'two sheets') - 0.1, dur: 1.4, ease: ease.move });
+  tl.tween(rscrews, 1, { at: voice.on(6, 'screwed') - 0.1, dur: 1.6, ease: ease.linear });
+  tl.tween(strips, 1, { at: voice.on(6, 'seven-inch') - 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(fascia, 1, { at: voice.on(6, 'roof trim') - 0.1, dur: 0.8, ease: ease.move });
 
-  // — Beat 9 · trim —
-  tl.caption({
-    at: 55.1,
-    dur: 5.8,
-    text: 'Trim goes on: actual two-by-fours around the roof for a substantial look, painted trim at the window and corners, and every seam caulked tight against the rain.',
-  });
-  tl.tween(cam, CAM_FINISH, { at: 55.3, dur: 1.5, ease: ease.move });
-  tl.tween(trimU, 1, { at: 55.9, dur: 2.0, ease: ease.draw });
-  tl.hold(61.4, 0.5);
+  // 7 — paper, drip edge, shingles climbing to the ridge
+  tl.tween(paper, 1, { at: voice.on(7, 'roofing') - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(drip, 1, { at: voice.on(7, 'drip') - 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(shingles, 1, { at: voice.on(7, 'architectural') - 0.1, dur: 2.6, ease: ease.linear });
 
-  // — Beat 10 · paint and vents —
-  tl.caption({
-    at: 61.9,
-    dur: 5.8,
-    text: 'Two coats of exterior paint in a color called Boston Brick, and a pair of vents on the far wall to keep air moving through the shed all year.',
-  });
-  tl.tween(paintU, 1, { at: 62.5, dur: 2.2, ease: ease.move });
-  tl.tween(chipsU, 0.5, { at: 64.4, dur: 0.8, ease: ease.enter });
-  tl.hold(67.2, 0.4);
+  // 8 — 2x4 trim round the roof; painted trim at the window and corners; caulk
+  tl.tween(cam, V_ISO, { at: voice.at(8) - 0.3, dur: 1.4, ease: ease.move });
+  tl.tween(trim, 1, { at: voice.on(8, 'two-by-fours') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(ctrim, 1, { at: voice.on(8, 'painted') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(caulk, 1, { at: voice.on(8, 'caulked') - 0.1, dur: 0.9, ease: ease.draw });
 
-  // — Beat 11 · the floor, again —
-  tl.caption({
-    at: 67.6,
-    dur: 5.2,
-    text: 'Inside, that overbuilt floor gets two heavy coats of waterproof deck paint — tough enough to shrug off shovels, bike tires, and winter boots.',
-  });
-  tl.tween(chipsU, 1, { at: 68.2, dur: 0.8, ease: ease.enter });
-  tl.hold(72.3, 0.5);
+  // 9 — Boston Brick from the bottom up; turn to the far wall: two vents, air moving
+  tl.tween(paint, 1, { at: voice.on(9, 'Exterior') - 0.1, dur: 2.6, ease: ease.linear });
+  tl.tween(cam, V_LEFT, { at: voice.on(9, 'pair') - 0.4, dur: 1.4, ease: ease.move });
+  tl.tween(vents, 1, { at: voice.on(9, 'vents') - 0.1, dur: 0.6, ease: ease.pop });
+  tl.tween(air, 1, { at: voice.on(9, 'keep air') - 0.1, dur: 2.0, ease: ease.linear });
 
-  // — Beat 12 · retrace the journey —
-  tl.caption({
-    at: 72.8,
-    dur: 6.8,
-    text: 'And that is the whole story: level blocks arguing a slope flat, a floor built like furniture, walls squared by their own siding, and a roof that repeats one friendly angle.',
-  });
-  tl.tween(cam, CAM_RECAP, { at: 73.0, dur: 1.8, ease: ease.move });
-  tl.tween(sideDim, 0.15, { at: 73.2, dur: 1.2, ease: ease.move });
-  tl.tween(recapU, 1, { at: 74.2, dur: 2.4, ease: ease.move });
-  tl.hold(80.1, 0.4);
+  // 10 — inside: the roof and near walls lift away; two coats of deck paint; tools, tyres and boots
+  tl.tween(open, 0, { at: voice.at(10) - 0.4, dur: 0.9, ease: ease.move });
+  tl.tween(cam, V_IN, { at: voice.at(10) - 0.4, dur: 1.4, ease: ease.move });
+  tl.tween(coat, 1, { at: voice.on(10, 'two heavy') - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(coat, 2, { at: voice.on(10, 'two heavy') + 1.3, dur: 1.2, ease: ease.move });
+  // a shovel, a bike and a pair of boots are set down on the painted floor, each on its word
+  tl.tween(press, 1, { at: voice.on(10, 'shovels') - 0.1, dur: (voice.on(10, 'boots') - voice.on(10, 'shovels')) * 2, ease: ease.linear });
 
-  // — Beat 13 · move in —
-  tl.caption({
-    at: 80.5,
-    dur: 6.4,
-    text: 'An eight-foot cube, about twelve hundred dollars, and a string of weekends. The bikes, the mower, and every garden tool finally have a home. Go build one.',
-  });
-  tl.tween(moveInU, 1, { at: 81.1, dur: 2.6, ease: ease.move });
-  tl.tween(closeU, 1, { at: 84.0, dur: 0.9, ease: ease.enter });
-  tl.hold(86.9, 1.8);
+  // 11 — the story, named on the shed itself
+  tl.tween(open, 1, { at: voice.at(11) - 0.4, dur: 0.9, ease: ease.move });
+  tl.tween(cam, V_OUT, { at: voice.at(11) - 0.4, dur: 1.4, ease: ease.move });
+  tl.tween(recap, 1, { at: voice.on(11, 'level blocks') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(recap, 2, { at: voice.on(11, 'floor built') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(recap, 3, { at: voice.on(11, 'walls squared') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(recap, 4, { at: voice.on(11, 'roof') - 0.1, dur: 0.4, ease: ease.enter });
+
+  // 12 — the 8 ft cube, about $1,200, the door swings open and everything moves in
+  tl.tween(recap, 5, { at: voice.at(12) - 0.3, dur: 0.4, ease: ease.enter });
+  tl.tween(cam, V_END, { at: voice.at(12) - 0.3, dur: 1.4, ease: ease.move });
+  tl.tween(cube, 1, { at: voice.on(12, 'eight-foot') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(price, 1, { at: voice.on(12, 'twelve') - 0.1, dur: 2.2, ease: ease.linear });
+  tl.tween(swing, 1, { at: voice.on(12, 'The bikes') - 0.3, dur: 1.0, ease: ease.move });
+  // the bikes, the mower and the tools come out onto the lawn on their words, are seen whole, then roll in
+  tl.tween(show3, 1, { at: voice.on(12, 'bikes') - 0.1, dur: voice.on(12, 'garden tool') - voice.on(12, 'bikes') + 0.6, ease: ease.linear });
+  tl.tween(moveIn, 1, { at: voice.on(12, 'finally') - 0.1, dur: 1.5, ease: ease.linear });
+  tl.tween(swing, 0, { at: voice.on(12, 'home') + 0.1, dur: 0.9, ease: ease.move });
 
   return {
     tl,
+    life,
     cam,
-    floorU,
-    backA,
-    sideA,
-    frontA,
-    screwU,
-    cutU,
-    doorU,
-    plateU,
-    trussU,
-    alignU,
-    sheathU,
-    stripU,
-    paperU,
-    dripU,
-    shingleU,
-    trimU,
-    paintU,
-    chipsU,
-    recapU,
-    moveInU,
-    sideDim,
-    closeU,
+    title,
+    tilt,
+    slide,
+    screw4,
+    corner,
+    skirt,
+    helpers,
+    frontScrews,
+    afternoon,
+    sawCut,
+    doorOut,
+    match,
+    strip,
+    walk,
+    doorBack,
+    trusses,
+    inline,
+    load,
+    sheath,
+    rscrews,
+    strips,
+    fascia,
+    paper,
+    drip,
+    shingles,
+    trim,
+    ctrim,
+    caulk,
+    paint,
+    vents,
+    air,
+    open,
+    coat,
+    press,
+    recap,
+    cube,
+    price,
+    swing,
+    moveIn,
+    show3,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
+const RIGHT_MEMBERS: { q: Quad; strip?: boolean }[] = (() => {
+  const m = frameMembers(RIGHT);
+  const [d0, d1] = DOOR;
+  const out: { q: Quad; strip?: boolean }[] = [
+    { q: rect(0, 0, d0, STICK) },
+    { q: rect(d0, 0, d1 - d0, STICK), strip: true },
+    { q: rect(d1, 0, SIDE_W - d1, STICK) },
+  ];
+  m.slice(1).forEach((q) => out.push({ q }));
+  return out;
+})();
 
-// A note in a clear slot with a leader line to the part it names. `op` is the
-// note's own opacity; `align` says which side of the slot the text grows from.
-const callout = (
-  text: string,
-  [ax, ay]: [number, number],
-  [lx, ly]: [number, number],
-  color: string,
-  op: number,
-  align: 'start' | 'end' = 'start',
-): ReactNode => {
-  if (op <= 0.01) return null;
-  const edge = align === 'start' ? lx - 4 : lx + 4;
+/** a person, standing on (0, 0), about 150 px tall: shaded body, rounded limbs, both hands raised when `reach` */
+function Person({ step = 0, reach = false }: { step?: number; reach?: boolean }) {
+  const a = Math.sin(step * Math.PI * 4) * 14;
+  const SKIN = '#e9c9a5';
+  const SHIRT = '#c9d3df';
+  const SHIRT_D = '#9aa8b9';
+  const PANTS = '#5b6676';
   return (
-    <g opacity={op}>
-      <line x1={edge} y1={ly - 4} x2={ax} y2={ay} stroke={color} strokeWidth={1} opacity={0.75} />
-      <circle cx={ax} cy={ay} r={2.4} fill={color} />
-      <text x={lx} y={ly} fill={color} fontSize={13} textAnchor={align}>
-        {text}
-      </text>
+    <g strokeLinecap="round" strokeLinejoin="round">
+      <ellipse cx={0} cy={2} rx={30} ry={6} fill="#000" opacity={0.25} />
+      <line x1={-6} y1={-64} x2={-6 - a} y2={-4} stroke={PANTS} strokeWidth={13} />
+      <line x1={6} y1={-64} x2={6 + a} y2={-4} stroke={PANTS} strokeWidth={13} />
+      <path d="M-14,-62 L-17,-110 Q0,-122 17,-110 L14,-62 Z" fill={SHIRT} />
+      <path d="M2,-62 L4,-117 Q12,-115 17,-110 L14,-62 Z" fill={SHIRT_D} />
+      {reach ? (
+        <g stroke={SHIRT_D} strokeWidth={10}>
+          <line x1={-13} y1={-106} x2={-24} y2={-146} />
+          <line x1={13} y1={-106} x2={22} y2={-148} />
+        </g>
+      ) : (
+        <g stroke={SHIRT_D} strokeWidth={10}>
+          <line x1={-14} y1={-104} x2={-20 + a * 0.6} y2={-66} />
+          <line x1={14} y1={-104} x2={20 - a * 0.6} y2={-66} />
+        </g>
+      )}
+      <circle cx={0} cy={-132} r={14} fill={SKIN} />
+      <path d="M-14,-134 Q0,-152 14,-134 Q8,-142 0,-142 Q-8,-142 -14,-134 Z" fill="#6b4a2f" />
     </g>
   );
-};
+}
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const floorU = s.get(scene.floorU);
-  const backA = s.get(scene.backA);
-  const sideA = s.get(scene.sideA);
-  const frontA = s.get(scene.frontA);
-  const screwU = s.get(scene.screwU);
-  const cutU = s.get(scene.cutU);
-  const doorU = s.get(scene.doorU);
-  const plateU = s.get(scene.plateU);
-  const trussU = s.get(scene.trussU);
-  const alignU = s.get(scene.alignU);
-  const sheathU = s.get(scene.sheathU);
-  const stripU = s.get(scene.stripU);
-  const paperU = s.get(scene.paperU);
-  const dripU = s.get(scene.dripU);
-  const shingleU = s.get(scene.shingleU);
-  const trimU = s.get(scene.trimU);
-  const paintU = s.get(scene.paintU);
-  const chipsU = s.get(scene.chipsU);
-  const recapU = s.get(scene.recapU);
-  const moveInU = s.get(scene.moveInU);
-  const sideDim = s.get(scene.sideDim);
-  const closeU = s.get(scene.closeU);
+  const t = s.t;
+  const life = s.get(scene.life);
+  const V = s.get(scene.cam);
+  const sway = 3.5 * Math.sin(life * Math.PI * 2 * 3.5);
+  const P = projector({ ...V, yaw: V.yaw + sway });
+  const ps = (x: number, y: number, z: number): [number, number] => {
+    const q = P(x, y, z);
+    return [q[0], q[1]];
+  };
+  const g = <T,>(c: { readonly key: string }) => s.get(c as never) as T;
+  const title = g<number>(scene.title);
+  const tilt = g<Record<WallId, number>>(scene.tilt);
+  const slide = g<Record<WallId, number>>(scene.slide);
+  const screw4 = g<number>(scene.screw4);
+  const corner = g<number>(scene.corner);
+  const skirt = g<number>(scene.skirt);
+  const helpers = g<number>(scene.helpers);
+  const frontScrews = g<number>(scene.frontScrews);
+  const afternoon = g<number>(scene.afternoon);
+  const sawCut = g<number>(scene.sawCut);
+  const doorOut = g<number>(scene.doorOut);
+  const match = g<number>(scene.match);
+  const strip = g<number>(scene.strip);
+  const walk = g<number>(scene.walk);
+  const doorBack = g<number>(scene.doorBack);
+  const trusses = g<number>(scene.trusses);
+  const inline = g<number>(scene.inline);
+  const load = g<number>(scene.load);
+  const sheath = g<number>(scene.sheath);
+  const rscrews = g<number>(scene.rscrews);
+  const strips = g<number>(scene.strips);
+  const fascia = g<number>(scene.fascia);
+  const paper = g<number>(scene.paper);
+  const drip = g<number>(scene.drip);
+  const shingles = g<number>(scene.shingles);
+  const trim = g<number>(scene.trim);
+  const ctrim = g<number>(scene.ctrim);
+  const caulk = g<number>(scene.caulk);
+  const paint = g<number>(scene.paint);
+  const vents = g<number>(scene.vents);
+  const air = g<number>(scene.air);
+  const open = g<number>(scene.open);
+  const coat = g<number>(scene.coat);
+  const press = g<number>(scene.press);
+  const recap = g<number>(scene.recap);
+  const cube = g<number>(scene.cube);
+  const price = g<number>(scene.price);
+  const swing = g<number>(scene.swing);
+  const moveIn = g<number>(scene.moveIn);
+  const show3 = g<number>(scene.show3);
 
-  // model annotations clear before the recap; door and plate notes clear as
-  // the camera leaves the door
-  const ann = 1 - clamp01(recapU * 4);
-  const trussAway = 1 - clamp01(trussU * 3);
+  const solids: Solid[] = [...foundation(1)];
+  const near = open; // the roof, the front wall and the door wall leave during line 10
+  const panelColor = (band: number) => mix(SHEET, BRICK, clamp(paint * 4.4 - band));
 
-  // wall fill crossfades to Boston Brick as paint goes on
-  const BRICK = '#9c4438';
-  const wallFill = lerpColor('#a78bfa', BRICK, paintU);
-  const wallFillOp = 0.24 + 0.3 * paintU;
+  // each wall gets its own layer band, far walls first; inside it, the face the viewer sees goes on top
+  const WL = {} as Record<WallId, { frame: number; skin: number; top: number }>;
+  (Object.keys(WALLS) as WallId[])
+    .map((id) => {
+      const p = placement(WALLS[id], tilt[id], slide[id]);
+      const c = placeQuad([[WALLS[id].spec.width / 2, WALL_H / 2], [0, 0], [0, 0], [0, 0]], p, TH / 2, TH / 2)[0];
+      const n = p.w;
+      const dc = P(c[0], c[1], c[2])[2];
+      const outside = P(c[0] + n[0], c[1] + n[1], c[2] + n[2])[2] < dc;
+      return { id, dc, outside };
+    })
+    .sort((a, b) => b.dc - a.dc)
+    .forEach(({ id, outside }, rank) => {
+      const base = 2 + rank * 0.1;
+      WL[id] = outside ? { frame: base, skin: base + 0.03, top: base + 0.06 } : { frame: base + 0.06, skin: base + 0.03, top: base + 0.04 };
+    });
 
-  const wall = (
-    shape: [number, number][],
-    fn: WallFn,
-    a: number,
-    key: string,
-    extra?: ReactNode,
-  ) =>
-    a > 0 && (
-      <g key={key}>
-        <polygon
-          points={wallPoly(shape, fn, a)}
-          fill={wallFill}
-          opacity={wallFillOp}
-          stroke={lerpColor('#a78bfa', '#c98d7a', paintU)}
-          strokeWidth={1.6}
-        />
-        {extra}
-      </g>
-    );
+  // the four walls: frame behind, siding outside
+  (Object.keys(WALLS) as WallId[]).forEach((id) => {
+    const d = WALLS[id];
+    const p = placement(d, tilt[id], slide[id]);
+    const wallOp = id === 'front' || id === 'right' ? near : 1;
+    if (wallOp <= 0.003) return;
+    const members = id === 'right' ? RIGHT_MEMBERS : frameMembers(d.spec).map((q) => ({ q, strip: false }));
+    members.forEach((m) => {
+      if (m.strip && strip >= 1.5) return;
+      const pts = placeQuad(m.q, p, 0, TH);
+      const fall = m.strip && strip > 1 ? strip - 1 : 0;
+      solids.push({ pts: pts.map(([x, y, z]) => [x + fall * 0.8, y, z - fall * fall * 0.6] as V3), color: m.strip && strip > 0 ? TAPE_A : FRAME, op: wallOp * (1 - fall), layer: WL[id].frame });
+    });
+    panelPieces(id).forEach((pc) => {
+      if (pc.door) return;
+      banded(pc.q).forEach(({ q, band }) => solids.push({ pts: placeQuad(q, p, TH, TH + 0.05), color: panelColor(band), op: wallOp, layer: WL[id].skin }));
+    });
+  });
 
-  // door cut path on the front wall (upright): three sides of a rectangle
-  const dp = (w: number, h: number) => iso(...frontWall(w, h, 1));
-  const doorPath = `M ${dp(DOOR.w0, 0).X} ${dp(DOOR.w0, 0).Y} L ${dp(DOOR.w0, DOOR.h1).X} ${dp(DOOR.w0, DOOR.h1).Y} L ${dp(DOOR.w1, DOOR.h1).X} ${dp(DOOR.w1, DOOR.h1).Y} L ${dp(DOOR.w1, 0).X} ${dp(DOOR.w1, 0).Y}`;
-  // the freed panel swings out along +z
-  const doorOut = doorU * 1.6;
-  const doorQuad = [
-    frontWall(DOOR.w0, 0, 1),
-    frontWall(DOOR.w0, DOOR.h1, 1),
-    frontWall(DOOR.w1, DOOR.h1, 1),
-    frontWall(DOOR.w1, 0, 1),
-  ].map(([x, y, z]) => iso(x + doorOut * 0.2, y, z + doorOut));
-
-  // the saw's tip rides the cut path (door sides and head, in wall-local feet)
-  const cutLen = 2 * DOOR.h1 + (DOOR.w1 - DOOR.w0);
-  const cutD = cutU * cutLen;
-  let sawW: number = DOOR.w0;
-  let sawH = cutD;
-  if (cutD >= DOOR.h1 && cutD < DOOR.h1 + (DOOR.w1 - DOOR.w0)) {
-    sawW = DOOR.w0 + (cutD - DOOR.h1);
-    sawH = DOOR.h1;
-  } else if (cutD >= DOOR.h1 + (DOOR.w1 - DOOR.w0)) {
-    sawW = DOOR.w1;
-    sawH = DOOR.h1 - (cutD - DOOR.h1 - (DOOR.w1 - DOOR.w0));
+  // the door: cut free, set beside the wall, hung again, and swung open at the end
+  const doorPiece = panelPieces('right').find((pc) => pc.door)!;
+  {
+    const p = placement(WALLS.right, tilt.right, slide.right);
+    const out = doorOut * (1 - doorBack);
+    let pts = placeQuad(doorPiece.q, p, TH, TH + 0.05).map(([x, y, z]) => [x + out * 1.4, y + out * 4.2, z] as V3);
+    const hingeY = TH + DOOR[1];
+    if (swing > 0) pts = rotZ(pts, 8 + TH, hingeY, swing * 105 * DEG);
+    if (tilt.right > 0.003) solids.push({ pts, color: mix(SHEET, BRICK, clamp(paint * 4.4 - 1.5)), op: near, layer: doorOut * (1 - doorBack) > 0.05 || swing > 0.05 ? 2.95 : WL.right.skin + 0.005 });
   }
-  const saw = dp(sawW, sawH);
-  const sawOp = clamp01((cutU - 0.1) * 5) * (1 - clamp01((cutU - 0.9) * 10));
+  // the window
+  if (tilt.right > 0.003) {
+    const p = placement(WALLS.right, tilt.right, slide.right);
+    solids.push({ pts: placeQuad(rect(WIN[0] + 0.05, WIN[1] + 0.05, WIN[2] - WIN[0] - 0.1, WIN[3] - WIN[1] - 0.1), p, 0.08, TH + 0.02), color: '#7fc4f0', op: near * 0.9, layer: WL.right.skin - 0.01 });
+  }
 
-  const quad = (pts: P3[]): string => pts.map((p) => {
-    const q = iso(...p);
-    return `${q.X},${q.Y}`;
-  }).join(' ');
+  // three trusses over the studs
+  [2, 4, 6].forEach((y, i) => {
+    const u = stag(trusses, i, 3, 1.4);
+    if (u <= 0) return;
+    const p: Placement = { o: [0, y - 0.065, PT + WALL_H + 2.5 * (1 - u)], u: [1, 0, 0], v: [0, 0, 1], w: [0, 1, 0] };
+    [rect(0, 0, 8, STICK), sloped([0, 0], [4, PEAK], STICK), sloped([4, PEAK], [8, 0], STICK)].forEach((q) =>
+      solids.push({ pts: placeQuad(q, p, 0, 0.13), color: '#8fb6e0', op: clamp(u * 3) * near, layer: 3 }),
+    );
+  });
+
+  // the roof, in layers: sheathing and strips, paper, drip edge, shingles, trim
+  const roofOp = near;
+  if (roofOp > 0.003) {
+    ([0, 1] as const).forEach((side) => {
+      const p = roofPlane(side);
+      const slab = (u0: number, du: number, v0: number, dv: number, w0: number, w1: number, color: string, op: number, layer: number) =>
+        solids.push({ pts: placeQuad(rect(u0, v0, du, dv), p, w0, w1), color, op: op * roofOp, layer });
+      const sh = stag(sheath, side, 2, 1.3);
+      if (sh > 0) slab(0, ROOF_LEN, LR - 4, 4, 0.0 + 1.2 * (1 - sh), 0.05 + 1.2 * (1 - sh), SHEET, clamp(sh * 3), 4);
+      if (strips > 0) slab(0, ROOF_LEN, 0, LR - 4, 0.6 * (1 - strips), 0.05 + 0.6 * (1 - strips), '#cdb27a', clamp(strips * 3), 4);
+      if (paper > 0) slab(0, ROOF_LEN * paper, 0, LR, 0.05, 0.07, '#8a8f98', 1, 4.1);
+      if (drip > 0) slab(0, ROOF_LEN, -0.04, 0.12, 0.0, 0.13, '#d9dee4', clamp(drip * 3), 4.3);
+      const courses = 12;
+      for (let k = 0; k < courses; k++) {
+        const u = stag(shingles, k, courses, 2);
+        if (u <= 0) continue;
+        const v0 = (k * LR) / courses;
+        slab(0, ROOF_LEN, v0, LR / courses + 0.12, 0.07 + k * 0.004, 0.12 + k * 0.004 + 0.4 * (1 - u), k % 2 ? SHINGLE : '#4a505b', clamp(u * 3), 4.2 + k * 0.001);
+      }
+      if (fascia > 0) slab(-0.05, ROOF_LEN + 0.1, -0.1, 0.3, -0.3, 0.13, trim > 0 ? mix('#cdb27a', TRIM, trim) : '#cdb27a', clamp(fascia * 3), 4.4);
+      if (trim > 0) {
+        slab(-0.25, 0.25, -0.1, LR + 0.05, -0.3, 0.16, TRIM, clamp(trim * 3), 4.4);
+        slab(ROOF_LEN, 0.25, -0.1, LR + 0.05, -0.3, 0.16, TRIM, clamp(trim * 3), 4.4);
+      }
+    });
+  }
+
+  // corner and window trim, painted white
+  if (ctrim > 0) {
+    const op = clamp(ctrim * 3);
+    const zt = PT + WALL_H;
+    [
+      [-0.1, -0.1],
+      [8 - 0.25, -0.1],
+      [-0.1, 8 - 0.25],
+      [8 - 0.25, 8 - 0.25],
+    ].forEach(([x, y], i) => {
+      const near_ = i === 0 || i === 1 ? near : 1;
+      const adj: [WallId, WallId] = [i < 2 ? 'front' : 'back', i % 2 ? 'right' : 'left'];
+      const layer = Math.max(WL[adj[0]].top, WL[adj[1]].top) + 0.005;
+      solids.push({ pts: box(x, y, 1.5 * (1 - ctrim), 0.35, 0.35, zt), color: TRIM, op: op * near_, layer });
+    });
+    const p = placement(WALLS.right, 1, 0);
+    const [w0, v0, w1, v1] = WIN;
+    [rect(w0 - 0.2, v0 - 0.2, w1 - w0 + 0.4, 0.2), rect(w0 - 0.2, v1, w1 - w0 + 0.4, 0.2), rect(w0 - 0.2, v0, 0.2, v1 - v0), rect(w1, v0, 0.2, v1 - v0)].forEach((q) =>
+      solids.push({ pts: placeQuad(q, p, TH + 0.05, TH + 0.12 + 0.8 * (1 - ctrim)), color: TRIM, op: op * near, layer: WL.right.top }),
+    );
+  }
+  // vents on the far side wall
+  if (vents > 0.003)
+    [0.9, 6.5].forEach((y) => solids.push({ pts: box(-0.14, y, PT + WALL_H - 1.3, 0.14, 0.9 * clamp(vents), 0.6), color: '#e3e7ec', layer: WL.left.top }));
+  // the painted floor
+  if (coat > 0.003) {
+    const c1 = clamp(coat);
+    const c2 = clamp(coat - 1);
+    solids.push({ pts: box(TH, TH, PT + 0.005, (8 - 2 * TH) * c1, 8 - 2 * TH, 0.02), color: c2 > 0 ? mix(DECK_PAINT, '#5f6c7a', c2) : DECK_PAINT, layer: 1.5 });
+  }
+
+  const lawnO: LawnOpts = { ...SLOPE, x0: -16, x1: 24, y0: -6, y1: 18, depth: 2.6 };
+
+  // screen helpers
+  const rightAt = (u: number, vv: number, w = TH + 0.06): [number, number] => {
+    const q = placeQuad([[u, vv], [u, vv], [u, vv], [u, vv]], placement(WALLS.right, 1, 0), w, w)[0];
+    return ps(q[0], q[1], q[2]);
+  };
+  const doorOutline = (() => {
+    const [d0, d1, dh] = DOOR;
+    return [rightAt(d0, -PT), rightAt(d0, dh), rightAt(d1, dh), rightAt(d1, -PT)];
+  })();
+  const sawPath = (() => {
+    const pts = doorOutline;
+    const segs = [
+      [pts[0], pts[1]],
+      [pts[1], pts[2]],
+      [pts[2], pts[3]],
+    ];
+    const L = segs.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]));
+    const total = L[0] + L[1] + L[2];
+    let left = total * clamp(sawCut);
+    const out: [number, number][] = [pts[0]];
+    for (let i = 0; i < 3; i++) {
+      const [a, b] = segs[i];
+      if (left >= L[i]) {
+        out.push(b);
+        left -= L[i];
+      } else {
+        const f = left / L[i];
+        out.push([lerp(a[0], b[0], f), lerp(a[1], b[1], f)]);
+        break;
+      }
+    }
+    return out;
+  })();
+
+  const brickOff = 1 - clamp((t - voice.at(10) + 0.3) / 0.4);
+  const backTop = (() => {
+    const q = placeQuad([[4, WALL_H + PEAK], [0, 0], [0, 0], [0, 0]], placement(WALLS.back, tilt.back, slide.back), TH, TH)[0];
+    return ps(q[0], q[1], q[2]);
+  })();
+  // price tag swing
+  const tagSwing = price > 0 ? 16 * Math.exp(-price * 3.2) * Math.cos(price * 14) : 0;
+  const recapK = Math.round(recap);
+  const recapOp = recap > 0 && recap < 5 ? 1 - Math.abs(recap - Math.round(recap)) * 2 : 0;
+
+  // the clutter moving in through the door
+  const doorMid = rightAt((DOOR[0] + DOOR[1]) / 2, 1.0, TH + 0.2);
+  const items = [
+    { k: 'bikes', el: <Bike /> },
+    { k: 'mower', el: <Mower /> },
+    { k: 'tools', el: <Tools /> },
+  ];
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* the whole model dims behind the closing card */}
-        <g opacity={(1 - 0.85 * closeU) * (1 - 0.3 * (1 - sideDim))}>
-          {/* ---- the platform ---- */}
-          {floorU > 0 && (
-            <g opacity={floorU}>
-              <polygon points={quad([[0, 0, 0], [8, 0, 0], [8, 0, 8], [0, 0, 8]])} fill={colors.SECONDARY} opacity={0.18} stroke={colors.SECONDARY} strokeWidth={1.4} />
-            </g>
-          )}
+    <g>
+      <Backlight id={ID} x={640} y={290} r={600} color={paint > 0.5 ? BRICK : FRAME} op={0.1} />
+      <Lawn o={lawnO} P={P} id={ID} />
+      <Solids solids={solids} P={P} />
 
-          {/* ---- walls, in raising order (painter-friendly: back → sides → front) ---- */}
-          {wall(END_SHAPE, backWall, backA, 'back')}
-          {wall(SIDE_SHAPE, leftWall, sideA, 'left')}
-          {wall(
-            SIDE_SHAPE,
-            rightWall,
-            Math.max(0, sideA - 0.12),
-            'right',
-            sideA > 0.9 ? (
-              <g opacity={clamp01((sideA - 0.9) * 10)}>
-                {/* the secondhand window on the visible side wall */}
-                <polygon
-                  points={quad([
-                    rightWall(2.2, 3.4, 1),
-                    rightWall(2.2, 5.2, 1),
-                    rightWall(4.0, 5.2, 1),
-                    rightWall(4.0, 3.4, 1),
-                  ])}
-                  fill={colors.ACCENT}
-                  opacity={0.25}
-                  stroke={colors.ACCENT}
-                  strokeWidth={1.4}
-                />
-              </g>
-            ) : null,
-          )}
-          {wall(END_SHAPE, frontWall, frontA, 'front')}
+      <Label x={640} y={100} size={64} weight={800} op={title}>
+        raising day
+      </Label>
 
-          {/* screws pin the walls down as each lands */}
-          {screwU > 0 &&
-            [
-              [1, 0.1, 0.15], [3, 0.1, 0.1], [5, 0.1, 0.1], [7, 0.1, 0.15],
-              [0.15, 0.1, 2], [0.15, 0.1, 5], [7.85, 0.1, 2], [7.85, 0.1, 5],
-              [1, 0.1, 7.85], [3, 0.1, 7.85], [7, 0.1, 7.85], [5, 0.1, 7.85],
-            ].map(([x, y, z], i) => {
-              const u = clamp01(screwU * 12 - i);
-              if (u <= 0) return null;
-              const p = iso(x, y, z);
-              return <circle key={i} cx={p.X} cy={p.Y} r={2.2} fill={colors.TEXT} opacity={0.8 * u} />;
-            })}
-          {screwU > 0.05 && screwU < 0.4 &&
-            callout('4-in screws into the frame', [iso(0.15, 0.1, 2).X, iso(0.15, 0.1, 2).Y], [SLOT_L, 300], colors.MUTED, 1, 'end')}
-
-          {/* ---- the door, cut from its own wall ---- */}
-          {cutU > 0 && (
-            <path
-              d={doorPath}
-              fill="none"
-              stroke={colors.NEGATIVE}
-              strokeWidth={2.4}
-              strokeDasharray="7 5"
-              pathLength={1}
-              strokeDashoffset={1 - cutU}
-              opacity={0.95 * (1 - doorU * 0.6)}
-            />
-          )}
-          {cutU > 0 && cutU < 1 && (
-            <>
-              <circle cx={saw.X} cy={saw.Y} r={5} fill={colors.NEGATIVE} stroke={colors.BG} strokeWidth={2} />
-              {callout('reciprocating saw, keep panel', [saw.X, saw.Y], [SLOT_L, 380], colors.NEGATIVE, sawOp, 'end')}
-            </>
-          )}
-          {doorU > 0 && (
-            <g opacity={Math.min(1, doorU * 1.5)}>
-              <polygon points={doorQuad.map((p) => `${p.X},${p.Y}`).join(' ')} fill={wallFill} opacity={0.5} stroke={colors.WARM} strokeWidth={2} />
-              {callout('the door — a perfect match', [430, 480], [SLOT_L, 455], colors.WARM, trussAway, 'end')}
-              <text x={SLOT_L} y={473} textAnchor="end" fill={colors.WARM} fontSize={13} opacity={trussAway}>
-                for its own hole
-              </text>
-            </g>
-          )}
-          {plateU > 0 && (
-            <g opacity={plateU}>
-              <line
-                x1={dp(DOOR.w0, 0.12).X}
-                y1={dp(DOOR.w0, 0.12).Y}
-                x2={dp(DOOR.w1, 0.12).X}
-                y2={dp(DOOR.w1, 0.12).Y}
-                stroke={colors.BG}
-                strokeWidth={7}
-              />
-              {callout('bottom plate cut away', [dp(5.9, 0.12).X, dp(5.9, 0.12).Y], [522, 604], colors.MUTED, trussAway)}
-            </g>
-          )}
-
-          {/* ---- trusses ---- */}
-          {TRUSS_Z.map((z, i) => {
-            const u = clamp01(trussU * 3.4 - i * 0.5);
-            if (u <= 0) return null;
-            const lift = (1 - u) * 40;
-            const a = iso(0, EAVE, z);
-            const b = iso(4, PEAK, z);
-            const c = iso(8, EAVE, z);
+      {/* line 0: the 4 in screw through the floor */}
+      {screw4 > 0.003 && screw4 < 2 && (
+        <g opacity={screw4 <= 1 ? clamp(screw4 * 4) : 2 - screw4}>
+          {(() => {
+            const top = ps(1.2, 8 - TH / 2, PT + 0.5);
+            const bot = ps(1.2, 8 - TH / 2, -0.15);
+            const u = clamp(screw4);
+            const L = bot[1] - top[1];
+            const tipY = lerp(top[1] - L * 0.6, bot[1], u);
             return (
-              <g key={z} opacity={u}>
-                <path d={`M ${a.X} ${a.Y - lift} L ${b.X} ${b.Y - lift} L ${c.X} ${c.Y - lift}`} fill="none" stroke="#d9b87c" strokeWidth={4.5} strokeLinejoin="round" />
+              <g>
+                <line x1={top[0]} y1={tipY - L} x2={top[0]} y2={tipY} stroke={STEEL} strokeWidth={7} strokeLinecap="round" />
+                <line x1={top[0] - 14} y1={tipY - L} x2={top[0] + 14} y2={tipY - L} stroke={STEEL} strokeWidth={8} strokeLinecap="round" />
+                <Label x={top[0] - 30} y={top[1] - 40} size={30} anchor="end">
+                  4 in screws,
+                </Label>
+                <Label x={top[0] - 30} y={top[1] - 2} size={30} anchor="end">
+                  down through the floor
+                </Label>
+              </g>
+            );
+          })()}
+        </g>
+      )}
+      <Label x={backTop[0]} y={backTop[1] - 34} size={30} color={SHEET} op={clamp((t - voice.on(0, 'back') + 0.1) / 0.3) * (1 - clamp(tilt.left * 3))}>
+        back wall
+      </Label>
+
+      {/* line 1 */}
+      {corner > 0.003 && corner < 2 && (
+        <g opacity={corner <= 1 ? clamp(corner * 4) : 2 - corner}>
+          {(() => {
+            const a = ps(8 - TH / 2, 8 - TH - 1.6 + clamp(corner) * 1.3, PT + 4.5);
+            return (
+              <g>
+                <circle cx={a[0]} cy={a[1]} r={10} fill={STEEL} />
+                <line x1={a[0]} y1={a[1]} x2={ps(8 - TH / 2, 8 - TH, PT + 4.5)[0]} y2={ps(8 - TH / 2, 8 - TH, PT + 4.5)[1]} stroke={STEEL} strokeWidth={6} />
+              </g>
+            );
+          })()}
+          <Label x={ps(8, 8, PT + WALL_H)[0] + 30} y={ps(8, 8, PT + WALL_H)[1] - 10} size={30} anchor="start">
+            corner: frame to frame
+          </Label>
+        </g>
+      )}
+      {skirt > 0.003 && skirt < 2 && (
+        <g opacity={skirt <= 1 ? 1 : 2 - skirt}>
+          {Array.from({ length: 10 }, (_, i) => {
+            const u = clamp(skirt * 12 - i);
+            if (u <= 0) return null;
+            const q = rightAt(-0.1 + (i / 9) * (SIDE_W + 0.2), -PT / 2);
+            return <circle key={i} cx={q[0]} cy={q[1]} r={4.5} fill={STEEL} opacity={u} />;
+          })}
+          <Label x={rightAt(SIDE_W, -PT)[0] + 30} y={rightAt(SIDE_W, -PT)[1] + 30} size={28} anchor="start">
+            panel skirt pinned
+          </Label>
+          <Label x={rightAt(SIDE_W, -PT)[0] + 30} y={rightAt(SIDE_W, -PT)[1] + 64} size={24} color={DIM} anchor="start">
+            with short screws
+          </Label>
+        </g>
+      )}
+
+      {/* line 2: helpers */}
+      {helpers > 0.003 && (
+        <g opacity={helpers}>
+          {[2.2, 5.8].map((x, i) => {
+            const q = ps(x, -1.3, lawnZ0(x));
+            return (
+              <g key={i} transform={`translate(${q[0]},${q[1]}) scale(1.25)`}>
+                <Person reach />
               </g>
             );
           })}
-          {alignU > 0 && (
-            <g opacity={alignU * (1 - sheathU)}>
-              {[2, 4, 6].map((z) => {
-                const top = iso(8, EAVE, z);
-                const bot = iso(8, 0.2, z);
-                return <line key={z} x1={top.X} y1={top.Y} x2={bot.X} y2={bot.Y} stroke={colors.ACCENT} strokeWidth={1.2} strokeDasharray="4 5" opacity={0.8} />;
-              })}
-              {callout('trusses inline with studs', [iso(8, EAVE, 6).X, iso(8, EAVE, 6).Y], [SLOT_R, 320], colors.ACCENT, ann)}
-            </g>
-          )}
+          <Label x={ps(2.2, -1.3, lawnZ0(2.2))[0] - 50} y={ps(2.2, -1.3, lawnZ0(2.2))[1] - 90} size={30} anchor="end">
+            a couple of helpers
+          </Label>
+        </g>
+      )}
+      {frontScrews > 0.003 && helpers > 0.003 &&
+        Array.from({ length: 8 }, (_, i) => {
+          const u = clamp(frontScrews * 9 - i);
+          if (u <= 0) return null;
+          const q = ps(0.5 + i, -0.08, PT * 0.5);
+          return <circle key={i} cx={q[0]} cy={q[1]} r={4.5} fill={STEEL} opacity={u * helpers} />;
+        })}
+      <Label x={640} y={84} size={38} weight={800} op={afternoon}>
+        four walls, each raised in one piece
+      </Label>
+      <Label x={640} y={130} size={28} color={DIM} op={clamp((t - voice.on(2, 'finished')) / 0.5) * afternoon}>
+        finished flat on the floor first
+      </Label>
 
-          {/* ---- roof sheathing ---- */}
-          {sheathU > 0 && (
-            <g>
-              {/* left slope */}
-              <polygon
-                points={quad([
-                  [4, PEAK, -OVER],
-                  [4, PEAK, 8 + OVER],
-                  [4 - 4 * clamp01(sheathU * 1.3), PEAK - RISE * clamp01(sheathU * 1.3), 8 + OVER],
-                  [4 - 4 * clamp01(sheathU * 1.3), PEAK - RISE * clamp01(sheathU * 1.3), -OVER],
-                ])}
-                fill={lerpColor('#8fa3bd', '#4a5568', paperU)}
-                opacity={0.5}
-                stroke={colors.GRID}
-              />
-              {/* right slope */}
-              <polygon
-                points={quad([
-                  [4, PEAK, -OVER],
-                  [4, PEAK, 8 + OVER],
-                  [4 + 4 * clamp01(sheathU * 1.3), PEAK - RISE * clamp01(sheathU * 1.3), 8 + OVER],
-                  [4 + 4 * clamp01(sheathU * 1.3), PEAK - RISE * clamp01(sheathU * 1.3), -OVER],
-                ])}
-                fill={lerpColor('#8fa3bd', '#4a5568', paperU)}
-                opacity={0.55}
-                stroke={colors.GRID}
-              />
-              {sheathU > 0.4 && shingleU < 0.3 &&
-                callout(
-                  '7/16 in OSB · screws every 8 in',
-                  [iso(6, EAVE + RISE / 2, 2).X, iso(6, EAVE + RISE / 2, 2).Y],
-                  [SLOT_R, 200],
-                  colors.MUTED,
-                  clamp01(sheathU * 2 - 1) * (1 - clamp01(shingleU * 4)) * ann,
-                )}
+      {/* line 3: the saw, the door */}
+      {sawCut > 0.003 && doorBack < 1 && (
+        <g opacity={1 - doorBack}>
+          <path d={`M${sawPath.map((q) => q.join(',')).join('L')}`} fill="none" stroke={TAPE_A} strokeWidth={6} strokeLinejoin="round" opacity={1 - clamp(doorOut * 2)} />
+          {sawCut < 1 && (
+            <g transform={`translate(${sawPath[sawPath.length - 1][0]},${sawPath[sawPath.length - 1][1]})`}>
+              <rect x={6} y={-16} width={70} height={32} rx={8} fill="#3a4250" stroke={STEEL} strokeWidth={3} />
+              <path d="M6,-4 L-26,-4 L-26,4 L6,4" fill={STEEL} />
             </g>
           )}
-          {stripU > 0 && shingleU < 0.5 && (
-            <>
-              <g opacity={stripU * (1 - clamp01(shingleU * 2)) * ann}>
-                <polygon points={quad(courseQuad(0, 1))} fill={colors.WARM} opacity={0.35} stroke={colors.WARM} strokeWidth={1} />
-                <polygon points={quad(courseQuad(0, -1))} fill={colors.WARM} opacity={0.35} stroke={colors.WARM} strokeWidth={1} />
+          <Label x={rightAt(SIDE_W + TH, DOOR[2])[0] + 40} y={rightAt(SIDE_W + TH, DOOR[2])[1]} size={28} color={TAPE_A} anchor="start" op={clamp(sawCut * 4) * (1 - clamp(doorOut * 2))}>
+            reciprocating saw
+          </Label>
+        </g>
+      )}
+      {doorOut > 0.5 && doorBack < 1 && (
+        <g opacity={(1 - doorBack) * clamp(doorOut * 2 - 1)}>
+          {(() => {
+            const c = ps(8 + TH + 1.4, TH + (DOOR[0] + DOOR[1]) / 2 + 4.2, PT + DOOR[2] + 0.3);
+            const op = 1 - clamp((t - voice.at(4) + 0.3) / 0.4);
+            return (
+              <g opacity={op}>
+                <Label x={c[0]} y={c[1] - 62} size={32} color={GOOD}>
+                  the cut-out
+                </Label>
+                <Label x={c[0]} y={c[1] - 22} size={32} color={GOOD}>
+                  becomes the door
+                </Label>
               </g>
-              {callout(
-                '7-inch strips finish the edge',
-                [iso(7.67, EAVE + 0.05, 2).X, iso(7.67, EAVE + 0.05, 2).Y],
-                [SLOT_R, 260],
-                colors.WARM,
-                stripU * (1 - clamp01(shingleU * 2)) * ann,
+            );
+          })()}
+          {match > 0.003 && (
+            <path d={`M${doorOutline.map((q) => q.join(',')).join('L')}`} fill="none" stroke={GOOD} strokeWidth={4} strokeDasharray="12 8" opacity={match} />
+          )}
+          <Label x={doorOutline[0][0]} y={doorOutline[0][1] + 40} size={28} color={GOOD} op={match}>
+            same outline
+          </Label>
+        </g>
+      )}
+
+      {/* the hung door: its seam and knob, so the cut-out reads as a door in its own hole */}
+      {doorBack > 0.003 && V.yaw < -5 && (
+        <g opacity={clamp(doorBack * 2 - 1) * near}>
+          <path d={`M${doorOutline.map((q) => q.join(',')).join('L')}`} fill="none" stroke="#2a2016" strokeWidth={3} opacity={1 - swing} />
+          {swing < 0.05 && (() => {
+            const k = rightAt(DOOR[0] + 0.35, DOOR[2] * 0.48, TH + 0.1);
+            return <circle cx={k[0]} cy={k[1]} r={5} fill="#d9dee4" stroke="#2a2016" strokeWidth={1.5} />;
+          })()}
+        </g>
+      )}
+
+      {/* line 4 */}
+      <Label x={rightAt((DOOR[0] + DOOR[1]) / 2, 0)[0]} y={rightAt((DOOR[0] + DOOR[1]) / 2, 0)[1] + 54} size={28} color={TAPE_A} op={clamp(strip * 2) * (1 - clamp(strip - 1))}>
+        bottom plate strip
+      </Label>
+      {walk > 0.003 && walk < 1.0 && (
+        <g opacity={clamp(walk * 5) * clamp((1 - walk) * 6)}>
+          {(() => {
+            const y = TH + (DOOR[0] + DOOR[1]) / 2;
+            const x = lerp(10.2, 6.5, walk);
+            const z = x > 8 ? lawnZ0(x) + (x < 9 ? (9 - x) * PT : 0) : PT;
+            const q = ps(x, y, z);
+            return (
+              <g transform={`translate(${q[0]},${q[1]})`}>
+                <Person step={walk} />
+              </g>
+            );
+          })()}
+        </g>
+      )}
+      <Label x={rightAt(DOOR[1], DOOR[2])[0] + 40} y={rightAt(DOOR[1], DOOR[2])[1]} size={40} weight={800} color={GOOD} anchor="start" op={clamp((t - voice.on(4, 'walk') + 0.2) / 0.4) * (1 - doorBack)}>
+        step in
+      </Label>
+
+      {/* line 5: trusses over studs, load down */}
+      {inline > 0.003 && (
+        <g opacity={inline * (1 - clamp(sheath * 3))}>
+          {[2, 4, 6].map((y) => {
+            const a = ps(-0.08, y, PT + WALL_H);
+            const b = ps(-0.08, y, lerp(PT + WALL_H, 0, inline));
+            return <line key={y} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={SHED_LINE} strokeWidth={5} />;
+          })}
+          {load > 0 &&
+            [2, 4, 6].flatMap((y) =>
+              [0, 1, 2].map((k) => {
+                const f = (load * 3 + k / 3) % 1;
+                const z = lerp(PT + WALL_H + 1.2, -0.3, f);
+                const q = ps(-0.08, y, z);
+                return <path key={`${y}-${k}`} d={`M${q[0] - 9},${q[1] - 12} L${q[0]},${q[1]} L${q[0] + 9},${q[1] - 12}`} fill="none" stroke={INK} strokeWidth={4} opacity={Math.sin(f * Math.PI)} />;
+              }),
+            )}
+          <Label x={ps(0, 0, PT + WALL_H)[0] - 30} y={ps(0, 0, PT + WALL_H)[1] - 10} size={30} color={SHED_LINE} anchor="end">
+            truss over stud
+          </Label>
+          <Label x={ps(0, 0, 2)[0] - 40} y={ps(0, 0, 2)[1]} size={30} anchor="end" op={clamp(load * 4)}>
+            load goes straight down
+          </Label>
+        </g>
+      )}
+
+      {/* line 6 */}
+      {(() => {
+        const L = (on: number, off: number, text: string, sub: string | null, y: number, color = INK, right = false) => {
+          const op = on * (1 - off);
+          if (op <= 0.003) return null;
+          return (
+            <g opacity={op}>
+              <Label x={right ? 1210 : 70} y={y} size={30} color={color} anchor={right ? 'end' : 'start'}>
+                {text}
+              </Label>
+              {sub && (
+                <Label x={right ? 1210 : 70} y={y + 36} size={24} color={DIM} anchor={right ? 'end' : 'start'}>
+                  {sub}
+                </Label>
               )}
-            </>
-          )}
-
-          {/* ---- drip edge + shingle courses ---- */}
-          {dripU > 0 && (
-            <g opacity={dripU * ann}>
-              <line x1={iso(8, EAVE, -OVER).X} y1={iso(8, EAVE, -OVER).Y} x2={iso(8, EAVE, 8 + OVER).X} y2={iso(8, EAVE, 8 + OVER).Y} stroke={colors.ACCENT} strokeWidth={2.4} />
-              <line x1={iso(0, EAVE, -OVER).X} y1={iso(0, EAVE, -OVER).Y} x2={iso(0, EAVE, 8 + OVER).X} y2={iso(0, EAVE, 8 + OVER).Y} stroke={colors.ACCENT} strokeWidth={2.4} />
-              {callout('aluminum drip edge', [iso(8, EAVE, 4).X, iso(8, EAVE, 4).Y], [SLOT_R, 380], colors.ACCENT, 1)}
             </g>
-          )}
-          {[1, -1].flatMap((side) => Array.from({ length: COURSES }, (_, i) => ({ side: side as 1 | -1, i }))).map(({ side, i }) => {
-            const u = clamp01(shingleU * (COURSES + 1) - i);
-            if (u <= 0) return null;
-            const q = courseQuad(i, side);
-            const [x0, y0] = [q[0][0], q[0][1]];
-            const [x1, y1] = [q[3][0], q[3][1]];
-            // staggered tab slits, so each course reads as shingles, not a slab
-            const tabs: number[] = [];
-            for (let z = (i % 2) * 0.7; z < 8; z += 1.4) tabs.push(z);
-            const lo = iso(...q[0]);
-            const lo2 = iso(...q[1]);
-            return (
-              <g key={`${side}-${i}`} opacity={u}>
-                <polygon
-                  points={quad(q)}
-                  fill={i % 2 === 0 ? '#5a6472' : '#4e5866'}
-                  opacity={0.9}
-                  stroke="#3a4250"
-                  strokeWidth={1}
-                />
-                {tabs.map((z) => {
-                  const p = iso(x0, y0, z);
-                  const r = iso(x1, y1, z);
-                  return <line key={z} x1={p.X} y1={p.Y} x2={r.X} y2={r.Y} stroke="#2e3541" strokeWidth={1.1} />;
-                })}
-                {/* lit lower edge of each course */}
-                <line x1={lo.X} y1={lo.Y} x2={lo2.X} y2={lo2.Y} stroke="#8a94a3" strokeWidth={1.3} />
-              </g>
-            );
+          );
+        };
+        const off7 = clamp((t - voice.end(7) - 0.2) / 0.4);
+        const off8 = clamp((t - voice.at(8) + 0.3) / 0.4);
+        return (
+          <g>
+            {L(clamp(sheath * 3), off7, 'two sheets: 7/16 in OSB', null, 110, SHEET)}
+            {L(clamp(rscrews * 3), off7, 'screws about every 8 in', null, 160)}
+            {L(clamp(strips * 3), off7, '7 in strips', null, 210, '#cdb27a')}
+                        {L(clamp(paper * 3), off8, 'paper', null, 110, '#b9bec6', true)}
+            {L(clamp(drip * 3), off8, 'drip edge', null, 160, '#d9dee4', true)}
+            {L(clamp(shingles * 3), off8, 'shingles', null, 210, INK, true)}
+          </g>
+        );
+      })()}
+      {rscrews > 0.003 && paper < 0.5 &&
+        ([0, 1] as const).flatMap((side) =>
+          [0.15, 2.35, 4.35, 6.35, 8.55].flatMap((u, i) =>
+            [0, 1, 2, 3, 4, 5].map((k) => {
+              const idx = i * 6 + k + side * 30;
+              const o = clamp(rscrews * 64 - idx);
+              if (o <= 0) return null;
+              const p = roofPlane(side);
+              const q3 = placeQuad([[u, LR - 4 + 0.2 + k * 0.72], [0, 0], [0, 0], [0, 0]], p, side ? 0.06 : -0.06, 0)[0];
+              const q = ps(q3[0], q3[1], q3[2]);
+              return <circle key={idx} cx={q[0]} cy={q[1]} r={3.5} fill="#4a3a1e" opacity={o * (1 - clamp(paper * 2))} />;
+            }),
+          ),
+        )}
+
+      {/* line 8 */}
+      {(() => {
+        const off = clamp((t - voice.end(9) - 0.2) / 0.4);
+        return (
+          <g opacity={1 - off}>
+            <Label x={70} y={110} size={30} color={TRIM} anchor="start" op={clamp(trim * 3)}>
+              roof trim: real 2x4s
+            </Label>
+            <Label x={70} y={160} size={30} color={TRIM} anchor="start" op={clamp(ctrim * 3)}>
+              window + corner trim:
+            </Label>
+            <Label x={70} y={196} size={26} color={DIM} anchor="start" op={clamp(ctrim * 3)}>
+              painted, then caulked
+            </Label>
+          </g>
+        );
+      })()}
+      {caulk > 0.003 && paint < 0.5 && (
+        <g opacity={1 - clamp(paint * 3)} stroke="#fffbe8" strokeWidth={3} strokeLinecap="round">
+          {[
+            [8 + 0.1, -0.1],
+            [-0.1, -0.1],
+          ].map(([x, y], i) => {
+            const a = ps(x, y, 0);
+            const b = ps(x, y, lerp(0, PT + WALL_H, caulk));
+            return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />;
           })}
-          {shingleU > 0.85 &&
-            callout(
-              'architectural shingles, to the ridge',
-              [iso(6, EAVE + RISE / 2, 6).X, iso(6, EAVE + RISE / 2, 6).Y],
-              [SLOT_R, 440],
-              colors.MUTED,
-              clamp01(shingleU * 6 - 5) * ann,
-            )}
+          {(() => {
+            const [w0, v0, w1, v1] = WIN;
+            const pts = [rightAt(w0 - 0.2, v0 - 0.2, TH + 0.13), rightAt(w1 + 0.2, v0 - 0.2, TH + 0.13), rightAt(w1 + 0.2, v1 + 0.2, TH + 0.13), rightAt(w0 - 0.2, v1 + 0.2, TH + 0.13)];
+            const L = 2 * (Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) + Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]));
+            return <path d={`M${pts.map((q) => q.join(',')).join('L')}Z`} fill="none" strokeDasharray={L} strokeDashoffset={L * (1 - caulk)} />;
+          })()}
+        </g>
+      )}
 
-          {/* ---- trim ---- */}
-          {trimU > 0 && (
-            <g opacity={trimU}>
-              <path
-                d={`M ${iso(0, EAVE, 8 + OVER).X} ${iso(0, EAVE, 8 + OVER).Y} L ${iso(4, PEAK, 8 + OVER).X} ${iso(4, PEAK, 8 + OVER).Y} L ${iso(8, EAVE, 8 + OVER).X} ${iso(8, EAVE, 8 + OVER).Y}`}
-                fill="none"
-                stroke="#e8e2d0"
-                strokeWidth={3}
-                pathLength={1}
-                strokeDasharray={1}
-                strokeDashoffset={1 - trimU}
-              />
-              <line x1={iso(8, 0, 8).X} y1={iso(8, 0, 8).Y} x2={iso(8, EAVE * trimU, 8).X} y2={iso(8, EAVE * trimU, 8).Y} stroke="#e8e2d0" strokeWidth={3} />
-            </g>
-          )}
-          {trimU > 0 &&
-            callout(
-              '2x4 roof trim · corners caulked',
-              [iso(4, PEAK, 8 + OVER).X, iso(4, PEAK, 8 + OVER).Y],
-              [SLOT_L, 250],
-              '#e8e2d0',
-              trimU * ann,
-              'end',
-            )}
+      {/* line 9 */}
+      {paint > 0.003 && (
+        <g opacity={1 - clamp((t - voice.end(10) - 0.2) / 0.4)}>
+          <rect x={1154} y={92} width={56} height={56} rx={8} fill={BRICK} stroke={INK} strokeWidth={2} opacity={clamp(paint * 3) * brickOff} />
+          <Label x={1136} y={122} size={44} weight={800} color="#e07a6a" anchor="end" op={clamp(paint * 3) * brickOff}>
+            Boston Brick
+          </Label>
+          <Label x={1210} y={196} size={30} anchor="end" op={vents * brickOff}>
+            2 vents, far wall
+          </Label>
+        </g>
+      )}
+      {air > 0 && air < 1 && (
+        <g fill="none" stroke="#bfe6ff" strokeWidth={4} strokeLinecap="round">
+          {[0, 1, 2].map((k) => {
+            const f = (air * 2 + k / 3) % 1;
+            const y = lerp(0.9, 7.1, f);
+            const z = PT + WALL_H - 0.9 + Math.sin(f * Math.PI) * 0.4;
+            const x = f < 0.12 ? lerp(-1.4, 0, f / 0.12) : f > 0.88 ? lerp(0, -1.4, (f - 0.88) / 0.12) : 0.4;
+            const q = ps(x, y, z);
+            const q2 = ps(x, y + 0.5, z);
+            return <path key={k} d={`M${q[0]},${q[1]} L${q2[0]},${q2[1]}`} opacity={Math.sin(f * Math.PI) * 0.9} strokeWidth={6} />;
+          })}
+        </g>
+      )}
 
-          {/* ---- the clutter moves in ---- */}
-          {moveInU > 0 &&
-            CLUTTER.map((label, i) => {
-              const u = clamp01(moveInU * 2.6 - i * 0.4);
+      {/* line 10 */}
+      {coat > 0.003 && (
+        <g opacity={1 - clamp((t - voice.end(10) - 0.15) / 0.5)}>
+          <Label x={640} y={96} size={34} op={clamp(coat * 3)}>
+            floor: 2 heavy coats of deck paint
+          </Label>
+          <Label x={640} y={142} size={28} color={DIM} op={clamp(coat * 3 - 3)}>
+            1 gallon was enough
+          </Label>
+        </g>
+      )}
+      {coat > 0.003 && open < 0.5 && (
+        <g opacity={1 - clamp(open * 2)}>
+          {coat < 2 &&
+            (() => {
+              const f = coat < 1 ? coat : coat - 1;
+              const a = ps(TH + (8 - 2 * TH) * f, 0.6, PT);
+              const b = ps(TH + (8 - 2 * TH) * f, 7.4, PT);
+              return f > 0.02 && f < 0.99 ? <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={INK} strokeWidth={14} strokeLinecap="round" opacity={0.85} /> : null;
+            })()}
+          {press > 0 &&
+            [
+              { x: 2.2, y: 2.4, k: 'shovel' },
+              { x: 4.6, y: 5.2, k: 'bike' },
+              { x: 5.6, y: 2.2, k: 'boot' },
+            ].map((it, i) => {
+              const u = stag(press, i, 3, 1);
               if (u <= 0) return null;
-              const x0 = 130;
-              const y0 = 160 + i * 60;
-              const homeY = HOME_Y + i * 34;
-              const x = x0 + (HOME_X - x0) * u;
-              const y = y0 + (homeY - y0) * u;
-              const w = label.length * 7.5 + 30;
+              const bounce = 36 * (1 - ease.move(clamp(u * 1.4)));
+              const q = ps(it.x, it.y, PT);
               return (
-                <g key={label} opacity={Math.min(1, u * 3) * 0.9}>
-                  <rect x={x - w / 2} y={y - 14} width={w} height={28} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-                  <text x={x} y={y + 4.5} textAnchor="middle" fill={colors.TEXT} fontSize={13}>
-                    {label}
-                  </text>
+                <g key={i} transform={`translate(${q[0]},${q[1] - bounce})`} opacity={clamp(u * 4)}>
+                  {it.k === 'shovel' && (
+                    <g stroke={INK} strokeWidth={5} strokeLinecap="round" fill="none">
+                      <line x1={0} y1={-90} x2={0} y2={-24} />
+                      <path d="M-14,-26 L14,-26 L10,0 L-10,0 Z" fill={STEEL} />
+                    </g>
+                  )}
+                  {it.k === 'bike' && (
+                    <g transform="scale(0.8)">
+                      <Bike />
+                    </g>
+                  )}
+                  {it.k === 'boot' &&
+                    [-22, 22].map((dx) => (
+                      <path key={dx} transform={`translate(${dx - 10},0)`} d="M-14,-60 L8,-60 L8,-20 L34,-12 L34,0 L-14,0 Z" fill="#6b4a2f" stroke={INK} strokeWidth={3} />
+                    ))}
                 </g>
               );
             })}
         </g>
-      </Camera>
+      )}
 
-      {/* ---- finish chips (right column, screen space) ---- */}
-      <g opacity={chipsU * sideDim * ann}>
-        <rect x={950} y={150} width={260} height={168} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-        <circle cx={984} cy={188} r={14} fill={BRICK} />
-        <text x={1010} y={184} fill={colors.TEXT} fontSize={13}>
-          Behr exterior paint
-        </text>
-        <text x={1010} y={201} fill={colors.MUTED} fontSize={13}>
-          color: Boston Brick
-        </text>
-        <g opacity={clamp01(chipsU * 2 - 0.4)}>
-          <rect x={972} y={222} width={24} height={16} rx={3} fill="none" stroke={colors.TEXT} strokeWidth={1.5} />
-          {[0, 1, 2].map((i) => (
-            <line key={i} x1={975} y1={226 + i * 4} x2={993} y2={226 + i * 4} stroke={colors.TEXT} strokeWidth={1} />
-          ))}
-          <text x={1010} y={236} fill={colors.TEXT} fontSize={13}>
-            vents × 2 — far wall
-          </text>
-        </g>
-        <g opacity={clamp01(chipsU * 2 - 1)}>
-          <rect x={970} y={258} width={28} height={12} rx={2} fill={colors.POSITIVE} opacity={0.7} />
-          <text x={1010} y={270} fill={colors.TEXT} fontSize={13}>
-            floor: deck paint, 2 coats
-          </text>
-          <text x={1010} y={287} fill={colors.MUTED} fontSize={13}>
-            waterproof · one gallon
-          </text>
-        </g>
-      </g>
-
-      {/* ---- recap strip (screen space) ---- */}
-      {recapU > 0 && (
-        <g opacity={recapU * (1 - closeU)}>
-          {(['level blocks', 'a furniture floor', 'walls built flat', 'squared by siding', 'one friendly angle'] as const).map((t, i) => {
-            const u = clamp01(recapU * 3 - i * 0.45);
-            if (u <= 0) return null;
-            return (
-              <g key={t} opacity={u}>
-                <circle cx={950} cy={360 + i * 34} r={4} fill={colors.ACCENT} />
-                <text x={966} y={364 + i * 34} fill={colors.TEXT} fontSize={13.5}>
-                  {t}
-                </text>
-              </g>
-            );
-          })}
+      {/* line 11: the story, named on the shed */}
+      {recapOp > 0.003 && (
+        <g opacity={recapOp}>
+          {recapK === 1 && (
+            <g>
+              {[0.5, 4, 7.55].map((x) => {
+                const q = ps(x, -0.1, -0.35);
+                return <circle key={x} cx={q[0]} cy={q[1]} r={26} fill="none" stroke={LEVEL} strokeWidth={4} />;
+              })}
+              <Label x={ps(4, -0.4, -1.2)[0]} y={ps(4, -0.4, -1.2)[1] + 30} size={34} color={LEVEL}>
+                level blocks
+              </Label>
+            </g>
+          )}
+          {recapK === 2 && (
+            <g>
+              <line x1={ps(0, -0.12, PT / 2)[0]} y1={ps(0, -0.12, PT / 2)[1]} x2={ps(8, -0.12, PT / 2)[0]} y2={ps(8, -0.12, PT / 2)[1]} stroke={GOOD} strokeWidth={8} />
+              <Label x={ps(4, -0.4, -1.2)[0]} y={ps(4, -0.4, -1.2)[1] + 30} size={34} color={GOOD}>
+                a strong floor
+              </Label>
+            </g>
+          )}
+          {recapK === 3 && (
+            <g>
+              <path d={`M${[rightAt(-TH, -PT), rightAt(SIDE_W + TH, -PT), rightAt(SIDE_W + TH, WALL_H), rightAt(-TH, WALL_H)].map((q) => q.join(',')).join('L')}Z`} fill="none" stroke={SHEET} strokeWidth={5} />
+              <Label x={1210} y={250} size={34} color={SHEET} anchor="end">
+                panels square the walls
+              </Label>
+            </g>
+          )}
+          {recapK === 4 && (
+            <g>
+              {(() => {
+                const a = ps(-OV, -0.35, ROOF_Z);
+                const pts: string[] = [];
+                for (let i = 0; i <= 12; i++) {
+                  const ang = (i / 12) * A;
+                  const q = ps(-OV + 2.8 * Math.cos(ang), -0.35, ROOF_Z + 2.8 * Math.sin(ang));
+                  pts.push(q.join(','));
+                }
+                return (
+                  <g>
+                    <path d={`M${ps(-OV + 3.4, -0.35, ROOF_Z).join(',')}L${a.join(',')}L${ps(-OV + 3.4 * Math.cos(A), -0.35, ROOF_Z + 3.4 * Math.sin(A)).join(',')}`} fill="none" stroke={LEVEL} strokeWidth={3} />
+                    <path d={`M${pts.join('L')}`} fill="none" stroke={LEVEL} strokeWidth={5} />
+                    <Label x={a[0] - 20} y={a[1] + 60} size={34} color={LEVEL} anchor="end">
+                      22.5° trusses
+                    </Label>
+                  </g>
+                );
+              })()}
+            </g>
+          )}
         </g>
       )}
 
-      {/* ---- closing panel (screen space, opaque over the dimmed model) ---- */}
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={330} y={190} width={620} height={140} rx={16} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-          <text x={640} y={246} textAnchor="middle" fill={colors.TEXT} fontSize={22}>
-            an 8-ft cube · ≈ $1,200 · a string of weekends
-          </text>
-          <text x={640} y={288} textAnchor="middle" fill={colors.ACCENT} fontSize={22} fontWeight={700}>
-            everything finally has a home
-          </text>
+      {/* line 12 */}
+      {cube > 0.003 && (
+        <g opacity={cube}>
+          <Dim a={ps(0, -0.9, 0)} b={ps(8, -0.9, 0)} text="8 ft" off={36} size={32} />
+          <Label x={ps(-0.5, 0, PT + WALL_H + PEAK)[0] - 20} y={ps(-0.5, 0, PT + WALL_H + PEAK)[1] - 30} size={36} weight={800} anchor="end">
+            8 ft cube
+          </Label>
         </g>
       )}
-    </>
+      {price > 0.003 && (
+        <g opacity={clamp(price * 6)} transform={`rotate(${tagSwing} 1080 60)`}>
+          <line x1={1080} y1={40} x2={1080} y2={100} stroke={DIM} strokeWidth={2} />
+          <path d="M970,100 L1190,100 L1210,170 L1190,240 L970,240 Z" fill="#f4ead2" stroke="#c9b78c" strokeWidth={3} />
+          <circle cx={1080} cy={110} r={6} fill="#1a1d24" />
+          <text x={1080} y={138} fontSize={22} fontWeight={600} fill="#4a3c22" textAnchor="middle">
+            a little over
+          </text>
+          <text x={1080} y={214} fontSize={52} fontWeight={800} fill="#2a2010" textAnchor="middle">
+            $1,200
+          </text>
+          <Label x={1080} y={274} size={26} color={DIM}>
+            2015 prices
+          </Label>
+        </g>
+      )}
+      {show3 > 0.003 &&
+        items.map((it, i) => {
+          const a = stag(show3, i, 3, 1);
+          const u = stag(moveIn, i, 3, 1.2);
+          if (a <= 0 || u >= 1) return null;
+          const hx = 880 + i * 150;
+          const hy = 500 - a * 0;
+          const x = lerp(hx, doorMid[0], ease.move(u));
+          const y = lerp(hy, doorMid[1] + 40, ease.move(u));
+          const k = lerp(0.8, 0.3, u);
+          return (
+            <g key={it.k} transform={`translate(${x},${y + 24 * (1 - ease.move(clamp(a * 1.5)))}) scale(${k})`} opacity={clamp(a * 4) * clamp((1 - u) * 4)}>
+              {it.el}
+            </g>
+          );
+        })}
+      <Label x={1200} y={350} size={36} weight={800} color={GOOD} anchor="end" op={clamp((t - voice.on(12, 'finally')) / 0.5)}>
+        everything has a home
+      </Label>
+      <Label x={0} y={0} size={1} op={0}>
+        {BAD}
+      </Label>
+    </g>
   );
+}
+
+function lawnZ0(x: number): number {
+  return (-SLOPE.drop * x) / 8;
 }
 
 export const vizScene = () => scene;

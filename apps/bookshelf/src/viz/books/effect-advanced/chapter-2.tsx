@@ -1,608 +1,873 @@
-// One Value, One Owner
-//
-// Backing files: packages/effect/src/Queue.ts — Queue.bounded / Queue.dropping
-// / Queue.sliding / Queue.unbounded constructors; offer returns
-// Effect<boolean> (false when a dropping queue rejects); take hands each
-// value to exactly one taker; Queue.end completes the queue with Done and
-// consumers drain the remainder first.
-//
-// Centerpiece: the pressure lab — one hot producer schedule replayed against
-// three four-slot racks. The bounded rack parks the producer fiber, the
-// dropping rack bounces newcomers, the sliding rack ejects the oldest. All
-// ball trajectories are simulated once at module scope; playback samples the
-// precomputed keyframes, so every frame is a pure function of the sim clocks.
+// Effect, chapter 2: one big four-slot queue rack between a producer and a consumer. Values hop through it, two
+// consumers compete, a fast producer fills it, and the same offers are replayed in three lanes: suspend, drop, slide.
+import type { ReactElement } from 'react';
+import { Camera, CAMERA_HOME, Timeline, ease, voiceTrack } from '../../core';
+import type { ChannelRef, SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+  AMBER,
+  BLUE,
+  CastDefs,
+  DoneToken,
+  EventChip,
+  EventTile,
+  Fiber,
+  GREEN,
+  Glow,
+  INK,
+  Label,
+  PURPLE_DEEP,
+  PURPLE_LIT,
+  PauseBadge,
+  Padlock,
+  RED,
+  SOFT,
+  Struck,
+  Tile,
+  bump,
+  clamp01,
+  tileColor,
+  frac,
+  lerp,
+  mix,
+  mono,
+  ui,
+  smooth,
+  span,
+  vis,
+} from './cast';
+import recording from './chapter-2.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+const voice = voiceTrack(recording);
+const UID = 'effect-advanced-2';
+const D = voice.duration;
 
-// ---------------------------------------------------------------------------
-// Shared geometry — the demo rack on top, three lanes below.
-// ---------------------------------------------------------------------------
-
+// ── the rack, in its own coordinates (origin at its centre) ──
 const CAP = 4;
-const SLOT_DX = 46;
-const RACK_X1 = 700; // front slot (next to be taken) — rightmost
-const ENTRY_X = RACK_X1 - CAP * SLOT_DX - 26; // where offers arrive
-const PROD_X = 300;
-const CONS_X = 952;
-const slotX = (pos: number): number => RACK_X1 - pos * SLOT_DX;
+const PITCH = 110;
+const TS = 86;
+const slotX = (p: number) => 165 - p * PITCH; // slot 0 is the front, next to be taken
+const ENTRY = -292;
+const EXIT = 292;
+const PROD = { x: -470, y: 0 };
+const CONS = { x: 470, y: 0 };
+const C1_UP = { x: 470, y: -84 };
+const C2 = { x: 470, y: 84 };
 
-const DEMO_Y = 168;
-const LANE_Y = [382, 472, 562] as const;
-const LABEL_X = PROD_X - 60 - 58; // left edge of the producer chip
-
-const BALL_COLORS = [
-  colors.ACCENT,
-  colors.POSITIVE,
-  colors.SECONDARY,
-  colors.WARM,
-  colors.ACCENT,
-  colors.POSITIVE,
-  colors.SECONDARY,
-  colors.WARM,
-  colors.ACCENT,
-] as const;
-
-// ---------------------------------------------------------------------------
-// The strategy simulator — run once per lane at module scope.
-// ---------------------------------------------------------------------------
-
-interface Frame {
+// ── tracks: a tile's keyframes, in the clock its rack runs on ──
+interface Key {
   t: number;
   x: number;
   y: number;
   a: number;
 }
 interface Track {
-  value: number;
-  color: string;
-  frames: Frame[];
+  v: number;
+  ks: Key[];
 }
-interface SimResult {
-  tracks: Track[];
-  parks: Array<[number, number]>; // producer-parked intervals
-  emptyAt: number; // when the rack finally drains (suspend lane)
+function at(tr: Track, t: number): Key | null {
+  const ks = tr.ks;
+  if (!ks.length || t < ks[0].t) return null;
+  for (let i = 0; i < ks.length - 1; i++) {
+    const a = ks[i];
+    const b = ks[i + 1];
+    if (t < b.t) {
+      const u = b.t > a.t ? smooth((t - a.t) / (b.t - a.t)) : 1;
+      return { t, x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), a: lerp(a.a, b.a, u) };
+    }
+  }
+  return ks[ks.length - 1];
 }
 
-function simulate(
-  strategy: 'suspend' | 'dropping' | 'sliding',
-  laneY: number,
-  takes: readonly number[],
-  nBalls: number,
-  offerEvery: number,
-): SimResult {
-  const tracks: Track[] = [];
-  const queue: Track[] = [];
-  const parks: Array<[number, number]> = [];
-  let pending: Track | null = null;
-  let parkedSince = 0;
-  let nextOfferT = 0.45;
-  let offered = 0;
-  let emptyAt = 0;
-  const takesLeft = [...takes];
-
-  const spawn = (t: number, value: number): Track => {
-    const tr: Track = {
-      value,
-      color: BALL_COLORS[(value - 1) % BALL_COLORS.length],
-      frames: [
-        { t: t - 0.42, x: PROD_X, y: laneY, a: 0 },
-        { t: t - 0.36, x: PROD_X + 10, y: laneY, a: 1 },
-      ],
-    };
-    tracks.push(tr);
+/** A queue that writes keyframes as things happen. `d` stretches every motion (1 = sim seconds). */
+class QueueAnim {
+  tracks: Track[] = [];
+  q: Track[] = [];
+  parks: [number, number][] = [];
+  constructor(private d = 1) {}
+  private push(tr: Track, k: Key) {
+    const last = tr.ks[tr.ks.length - 1];
+    if (last && k.t < last.t) k.t = last.t;
+    tr.ks.push(k);
+  }
+  private hold(tr: Track, t: number) {
+    const last = tr.ks[tr.ks.length - 1];
+    this.push(tr, { ...last, t });
+  }
+  spawn(v: number, t: number): Track {
+    const d = this.d;
+    const tr: Track = { v, ks: [] };
+    tr.ks.push({ t: t - 0.42 * d, x: PROD.x + 112, y: 0, a: 0 });
+    tr.ks.push({ t: t - 0.3 * d, x: PROD.x + 150, y: 0, a: 1 });
+    tr.ks.push({ t, x: ENTRY, y: 0, a: 1 });
+    this.tracks.push(tr);
     return tr;
-  };
-
-  const shiftAll = (t: number) => {
-    queue.forEach((tr, p) => {
-      tr.frames.push({ t, x: slotX(p + 1), y: laneY, a: 1 });
-      tr.frames.push({ t: t + 0.26, x: slotX(p), y: laneY, a: 1 });
+  }
+  enter(tr: Track, t: number) {
+    this.hold(tr, t);
+    this.push(tr, { t: t + 0.18 * this.d + 0.04 * (CAP - 1 - this.q.length) * this.d, x: slotX(this.q.length), y: 0, a: 1 });
+    this.q.push(tr);
+  }
+  offer(v: number, t: number) {
+    const tr = this.spawn(v, t);
+    this.enter(tr, t);
+    return tr;
+  }
+  private shift(t: number) {
+    this.q.forEach((tr, p) => {
+      this.hold(tr, t);
+      this.push(tr, { t: t + 0.25 * this.d, x: slotX(p), y: 0, a: 1 });
     });
-  };
+  }
+  take(t: number, c: { x: number; y: number }) {
+    const tr = this.q.shift();
+    if (!tr) return;
+    const d = this.d;
+    this.hold(tr, t);
+    this.push(tr, { t: t + 0.2 * d, x: EXIT, y: 0, a: 1 });
+    this.push(tr, { t: t + 0.45 * d, x: c.x - 70, y: c.y, a: 1 });
+    this.push(tr, { t: t + 0.75 * d, x: c.x - 10, y: c.y, a: 0 });
+    this.shift(t);
+    return tr;
+  }
+  bounce(tr: Track, t: number) {
+    const d = this.d;
+    this.push(tr, { t: t + 0.12 * d, x: ENTRY - 26, y: -30, a: 1 });
+    this.push(tr, { t: t + 0.55 * d, x: ENTRY - 80, y: 120, a: 0 });
+  }
+  evict(t: number) {
+    const tr = this.q.shift();
+    if (!tr) return;
+    const d = this.d;
+    this.hold(tr, t);
+    this.push(tr, { t: t + 0.2 * d, x: EXIT + 20, y: 0, a: 1 });
+    this.push(tr, { t: t + 0.6 * d, x: EXIT + 70, y: -120, a: 0 });
+    this.shift(t);
+  }
+}
 
-  const doOffer = (t: number) => {
-    const tr = spawn(t, offered + 1);
-    offered += 1;
-    if (queue.length < CAP) {
-      tr.frames.push({ t, x: slotX(queue.length), y: laneY, a: 1 });
-      queue.push(tr);
-      nextOfferT = t + offerEvery;
-    } else if (strategy === 'dropping') {
-      // full: the newcomer bounces off the entry — offer returned false
-      tr.frames.push({ t, x: ENTRY_X, y: laneY, a: 1 });
-      tr.frames.push({ t: t + 0.38, x: ENTRY_X - 52, y: laneY + 34, a: 0 });
-      nextOfferT = t + offerEvery;
-    } else if (strategy === 'sliding') {
-      // full: the oldest (front) is ejected, everyone shifts, newcomer enters
-      const oldest = queue.shift()!;
-      oldest.frames.push({ t, x: slotX(0), y: laneY, a: 1 });
-      oldest.frames.push({ t: t + 0.38, x: slotX(0) + 58, y: laneY - 32, a: 0 });
-      shiftAll(t);
-      tr.frames.push({ t, x: ENTRY_X, y: laneY, a: 1 });
-      tr.frames.push({ t: t + 0.3, x: slotX(queue.length), y: laneY, a: 1 });
-      queue.push(tr);
-      nextOfferT = t + offerEvery;
+// ── the three policies, the plan's numbers: offers every 0.55 s from 0.45 s, a slow consumer ──
+type Policy = 'suspend' | 'dropping' | 'sliding';
+function simulate(policy: Policy, takes: { t: number; c: { x: number; y: number } }[]) {
+  const qa = new QueueAnim(1);
+  let next = 0.45;
+  let v = 1;
+  let pending: Track | null = null;
+  let parkedAt = 0;
+  let ti = 0;
+  const lost: number[] = [];
+  while (v <= 9 || pending) {
+    const tTake = ti < takes.length ? takes[ti].t : Infinity;
+    const tOffer = pending ? Infinity : v <= 9 ? next : Infinity;
+    if (tTake === Infinity && tOffer === Infinity) break;
+    if (tTake <= tOffer) {
+      qa.take(tTake, takes[ti].c);
+      ti++;
+      if (pending) {
+        qa.enter(pending, tTake);
+        qa.parks.push([parkedAt, tTake]);
+        pending = null;
+        next = tTake + 0.55;
+      }
+      continue;
+    }
+    if (qa.q.length < CAP) {
+      qa.offer(v, tOffer);
+    } else if (policy === 'suspend') {
+      pending = qa.spawn(v, tOffer);
+      parkedAt = tOffer;
+    } else if (policy === 'dropping') {
+      qa.bounce(qa.spawn(v, tOffer), tOffer);
+      lost.push(v);
     } else {
-      // suspend: the producer fiber parks with its value at the entry
-      tr.frames.push({ t, x: ENTRY_X, y: laneY, a: 1 });
-      pending = tr;
-      parkedSince = t;
-      nextOfferT = Infinity; // resumes on the next take
+      lost.push(qa.q[0].v);
+      qa.evict(tOffer);
+      qa.offer(v, tOffer);
     }
-  };
-
-  const doTake = (t: number) => {
-    if (!queue.length) return;
-    const front = queue.shift()!;
-    front.frames.push({ t, x: slotX(0), y: laneY, a: 1 });
-    front.frames.push({ t: t + 0.42, x: CONS_X, y: laneY, a: 0.15 });
-    front.frames.push({ t: t + 0.5, x: CONS_X + 8, y: laneY, a: 0 });
-    shiftAll(t);
-    if (pending) {
-      const tr: Track = pending;
-      tr.frames.push({ t: t + 0.06, x: ENTRY_X, y: laneY, a: 1 });
-      tr.frames.push({ t: t + 0.42, x: slotX(queue.length), y: laneY, a: 1 });
-      queue.push(tr);
-      parks.push([parkedSince, t]);
-      pending = null;
-      nextOfferT = t + offerEvery;
-    }
-    if (!queue.length && offered >= nBalls && !pending) emptyAt = t + 0.5;
-  };
-
-  // merged event loop
-  while (offered < nBalls || takesLeft.length) {
-    const tOffer = offered < nBalls && pending === null ? nextOfferT : Infinity;
-    const tTake = takesLeft.length ? takesLeft[0] : Infinity;
-    if (tOffer === Infinity && tTake === Infinity) break;
-    if (tOffer <= tTake) doOffer(tOffer);
-    else doTake(takesLeft.shift()!);
+    v++;
+    if (!pending) next = tOffer + 0.55;
   }
-  return { tracks, parks, emptyAt };
-}
-
-// Lane 1 (suspend) runs long: it fills, parks the producer, then drains fully.
-const SIM1 = simulate('suspend', LANE_Y[0], [1.2, 2.8, 4.4, 5.6, 6.4, 7.2, 8.0, 8.8, 9.6], 9, 0.55);
-// Lanes 2 and 3 face the same hot producer with only three takes.
-const SIM2 = simulate('dropping', LANE_Y[1], [1.2, 2.8, 4.4], 9, 0.55);
-const SIM3 = simulate('sliding', LANE_Y[2], [1.2, 2.8, 4.4], 9, 0.55);
-
-function sampleTrack(tr: Track, t: number): Frame {
-  const fs = tr.frames;
-  if (t <= fs[0].t) return { ...fs[0], a: 0 };
-  for (let i = 1; i < fs.length; i++) {
-    if (t <= fs[i].t) {
-      const u = (t - fs[i - 1].t) / Math.max(1e-6, fs[i].t - fs[i - 1].t);
-      return {
-        t,
-        x: lerp(fs[i - 1].x, fs[i].x, u),
-        y: lerp(fs[i - 1].y, fs[i].y, u),
-        a: lerp(fs[i - 1].a, fs[i].a, u),
-      };
-    }
+  // the takes left over (the suspend lane drains later in the chapter)
+  while (ti < takes.length) {
+    qa.take(takes[ti].t, takes[ti].c);
+    ti++;
   }
-  return fs[fs.length - 1];
+  return { tracks: qa.tracks, parks: qa.parks, lost };
 }
 
-const isParked = (parks: Array<[number, number]>, t: number): boolean =>
-  parks.some(([a, b]) => t >= a && t <= b);
+const SIM_SUSPEND = simulate('suspend', [
+  { t: 1.2, c: CONS },
+  { t: 2.8, c: CONS },
+  { t: 4.4, c: CONS },
+  { t: 5.6, c: CONS },
+  { t: 6.4, c: CONS },
+  { t: 7.2, c: C1_UP },
+  { t: 8.0, c: C2 },
+  { t: 8.8, c: C1_UP },
+  { t: 9.6, c: C2 },
+]);
+const SIM_DROP = simulate('dropping', [
+  { t: 1.2, c: CONS },
+  { t: 2.8, c: CONS },
+  { t: 4.4, c: CONS },
+]);
+const SIM_SLIDE = simulate('sliding', [
+  { t: 1.2, c: CONS },
+  { t: 2.8, c: CONS },
+  { t: 4.4, c: CONS },
+]);
+const parkedIn = (parks: [number, number][], t: number) => parks.some(([a, b]) => t >= a && t < b);
 
-// demo choreography: ball u → position along producer → front slot → consumer
-function demoBallPos(u: number, consY: number): { x: number; y: number; a: number } {
-  if (u <= 0) return { x: PROD_X, y: DEMO_Y, a: 0 };
-  if (u < 0.42) return { x: lerp(PROD_X, slotX(0), u / 0.42), y: DEMO_Y, a: 1 };
-  if (u < 0.58) return { x: slotX(0), y: DEMO_Y, a: 1 };
-  if (u < 0.97) {
-    const w = (u - 0.58) / 0.39;
-    return { x: lerp(slotX(0), CONS_X, w), y: lerp(DEMO_Y, consY, w), a: 1 };
-  }
-  return { x: CONS_X, y: consY, a: clamp01((1 - u) / 0.03) };
-}
+// ── lines 1–3, on the voice's own clock ──
+const T = {
+  offer: voice.on(1, 'Offer'),
+  take: voice.on(1, 'take'),
+  cross: voice.on(2, 'crosses'),
+  second: voice.on(3, 'second consumer'),
+  lands: voice.on(3, 'Each value'),
+};
+const SCRIPT = (() => {
+  const qa = new QueueAnim(1.7);
+  qa.offer(1, T.offer);
+  qa.offer(2, T.offer + 0.5);
+  qa.offer(3, T.offer + 1.0);
+  qa.take(T.take, CONS);
+  qa.take(T.cross, CONS);
+  qa.offer(4, T.second + 0.7);
+  qa.offer(5, T.second + 1.2);
+  qa.offer(6, T.second + 1.7);
+  qa.take(T.lands, C1_UP);
+  qa.take(T.lands + 0.75, C2);
+  qa.take(T.lands + 1.3, C1_UP);
+  qa.take(T.lands + 1.85, C2);
+  return qa.tracks;
+})();
+const SCRIPT_GLOW = 2; // the value that crosses in line 2
 
-// camera marks
-// Lane cams stay wide enough (x 128–1112) that the lane headers at x = 182 and
-// the consumer chips' right edge (1070) are never cropped.
-const CAM_DEMO: CameraState = { x: 620, y: 195, k: 1.35 };
-const CAM_LANES: CameraState = { x: 620, y: 450, k: 1.22 };
-const CAM_L1: CameraState = { x: 620, y: 392, k: 1.3 };
-const CAM_L2: CameraState = { x: 620, y: 462, k: 1.3 };
-const CAM_L3: CameraState = { x: 620, y: 540, k: 1.3 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  rackU: ChannelRef<number>;
-  d1: ChannelRef<number>;
-  d2: ChannelRef<number>;
-  d3: ChannelRef<number>;
-  consBU: ChannelRef<number>;
-  demoDim: ChannelRef<number>;
-  lanesU: ChannelRef<number>;
-  sim1T: ChannelRef<number>;
-  sim2T: ChannelRef<number>;
-  sim3T: ChannelRef<number>;
-  verdictU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-  stageDim: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
-  const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_DEMO, cameraInterp);
-  const rackU = tl.channel('rackU', 0);
-  const d1 = tl.channel('d1', 0);
-  const d2 = tl.channel('d2', 0);
-  const d3 = tl.channel('d3', 0);
-  const consBU = tl.channel('consBU', 0);
-  const demoDim = tl.channel('demoDim', 1);
-  const lanesU = tl.channel('lanesU', 0);
-  const sim1T = tl.channel('sim1T', 0);
-  const sim2T = tl.channel('sim2T', 0);
-  const sim3T = tl.channel('sim3T', 0);
-  const verdictU = tl.channel('verdictU', 0);
-  const closeU = tl.channel('closeU', 0);
-  const stageDim = tl.channel('stageDim', 1);
-
-  // — Beat 1 · the mailbox —
-  tl.caption({
-    at: 0.5,
-    dur: 6.5,
-    text: 'Two fibers that share memory have to fight over it. Effect hands them a mailbox instead — a queue that passes values across, with rules for what happens when it fills.',
-  });
-  tl.tween(rackU, 1, { at: 0.7, dur: 1.4, ease: ease.draw });
-  tl.hold(7.0, 0.5);
-
-  // — Beat 2 · bounded, offer, take —
-  tl.caption({
-    at: 7.5,
-    dur: 5.5,
-    text: 'This one is bounded: four slots, never more. Offer puts a value in, take pulls one out, strictly in arrival order.',
-  });
-  tl.tween(d1, 1, { at: 8.4, dur: 3.6, ease: ease.linear });
-
-  // — Beat 3 · exactly one owner —
-  tl.caption({
-    at: 13.0,
-    dur: 5.5,
-    text: 'The value crosses between fibers exactly once. No locks, no shared mutable state — ownership simply moves.',
-  });
-  tl.hold(18.5, 0.4);
-
-  // — Beat 4 · two consumers compete —
-  tl.caption({
-    at: 18.9,
-    dur: 6.5,
-    text: 'Add a second consumer and the two compete. Each value lands with exactly one taker — a queue distributes work, it never duplicates it.',
-  });
-  tl.tween(consBU, 1, { at: 19.1, dur: 0.6, ease: ease.enter });
-  tl.tween(d2, 1, { at: 19.8, dur: 2.6, ease: ease.linear });
-  tl.tween(d3, 1, { at: 21.8, dur: 2.6, ease: ease.linear });
-  tl.hold(25.4, 0.5);
-
-  // — Beat 5 · pressure —
-  tl.caption({
-    at: 25.9,
-    dur: 6.5,
-    text: 'Now make the producer fast and the consumer slow. Four slots fill in a couple of seconds — and the queue faces its one big decision: what happens to value number five?',
-  });
-  tl.tween(cam, CAM_L1, { at: 26.1, dur: 1.4, ease: ease.move });
-  tl.tween(demoDim, 0.15, { at: 26.1, dur: 1.0, ease: ease.move });
-  tl.tween(lanesU, 1, { at: 26.5, dur: 1.2, ease: ease.draw });
-  tl.tween(sim1T, 2.5, { at: 27.4, dur: 4.4, ease: ease.linear });
-
-  // — Beat 6 · suspend —
-  tl.caption({
-    at: 32.6,
-    dur: 7,
-    text: 'The bounded answer is to suspend. The offer parks the producer fiber — no busy waiting, no error — and it wakes the instant a slot frees up. Nothing is ever lost.',
-  });
-  tl.tween(sim1T, 4.6, { at: 33.0, dur: 5.6, ease: ease.linear });
-  tl.hold(39.8, 0.4);
-
-  // — Beat 7 · dropping —
-  tl.caption({
-    at: 40.2,
-    dur: 6.5,
-    text: 'A dropping queue keeps the old and rejects the new. When it is full, fresh offers just bounce off — and the offer quietly returns false to whoever sent it.',
-  });
-  tl.tween(cam, CAM_L2, { at: 40.4, dur: 1.2, ease: ease.move });
-  tl.tween(sim2T, 6, { at: 41.0, dur: 5.4, ease: ease.linear });
-
-  // — Beat 8 · sliding —
-  tl.caption({
-    at: 47.0,
-    dur: 6.5,
-    text: 'A sliding queue keeps the new and evicts the old: the oldest value slides out the far end to make room. Perfect when only the latest reading matters.',
-  });
-  tl.tween(cam, CAM_L3, { at: 47.2, dur: 1.2, ease: ease.move });
-  tl.tween(sim3T, 6, { at: 47.8, dur: 5.4, ease: ease.linear });
-
-  // — Beat 9 · choose your failure mode —
-  tl.caption({
-    at: 53.9,
-    dur: 6.5,
-    text: 'Same producer, three policies. Suspend when every value matters. Drop when old news wins. Slide when fresh news wins. You pick the failure mode up front, in the constructor.',
-  });
-  tl.tween(cam, CAM_LANES, { at: 54.1, dur: 1.4, ease: ease.move });
-  tl.tween(verdictU, 1, { at: 55.2, dur: 0.8, ease: ease.enter });
-
-  // — Beat 10 · Queue.end —
-  tl.caption({
-    at: 60.8,
-    dur: 7,
-    text: 'When the producer finishes, it ends the queue. The gate closes behind the last value, consumers calmly drain what is left, and then every taker learns the work is done.',
-  });
-  tl.tween(cam, CAM_L1, { at: 61.0, dur: 1.3, ease: ease.move });
-  tl.tween(sim1T, 10.4, { at: 61.4, dur: 6.0, ease: ease.linear });
-
-  // — Beat 11 · handoff to pub sub —
-  tl.caption({
-    at: 68.4,
-    dur: 7,
-    text: 'That is the hand-off: each value gets exactly one owner. But some events — an order placed, a payment captured — need every listener to hear them. That takes a different machine.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 68.6, dur: 1.5, ease: ease.move });
-  tl.tween(stageDim, 0.13, { at: 69.4, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 70.6, dur: 0.8, ease: ease.enter });
-  tl.hold(75.4, 1.5);
-
-  return {
-    tl,
-    cam,
-    rackU,
-    d1,
-    d2,
-    d3,
-    consBU,
-    demoDim,
-    lanesU,
-    sim1T,
-    sim2T,
-    sim3T,
-    verdictU,
-    closeU,
-    stageDim,
-  };
-}
-
-const scene = buildScene();
-
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
-
-function Rack({ y, u, hot }: { y: number; u: number; hot?: boolean }) {
-  if (u <= 0) return null;
-  return (
-    <g opacity={u}>
-      {Array.from({ length: CAP }, (_, p) => (
-        <rect
-          key={p}
-          x={slotX(p) - 19}
-          y={y - 21}
-          width={38}
-          height={42}
-          rx={7}
-          fill="none"
-          stroke={hot ? colors.ACCENT : colors.GRID}
-          strokeWidth={1.2}
-        />
-      ))}
-    </g>
-  );
-}
-
-function FiberChip({ x, y, label, u, parked, done }: {
+interface Layout {
   x: number;
   y: number;
-  label: string;
-  u: number;
-  parked?: boolean;
-  done?: boolean;
-}) {
-  if (u <= 0) return null;
-  const stroke = parked ? colors.WARM : done ? colors.POSITIVE : colors.GRID;
-  return (
-    <g opacity={u}>
-      <rect x={x - 58} y={y - 20} width={116} height={40} rx={10} fill={colors.PANEL} stroke={stroke} strokeWidth={parked || done ? 2 : 1} />
-      <text x={x} y={y + 5} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-        {label}
-      </text>
-      {/* status notes sit under the chip so they never collide with lane headers */}
-      {parked && (
-        <text x={x} y={y + 36} textAnchor="middle" fill={colors.WARM} fontSize={13}>
-          ⏸ parked — offer suspended
-        </text>
-      )}
-      {done && (
-        <text x={x} y={y + 36} textAnchor="middle" fill={colors.POSITIVE} fontSize={13}>
-          ✓ done
-        </text>
-      )}
-    </g>
-  );
+  k: number;
 }
+const BIG: Layout = { x: 640, y: 300, k: 1 };
+const LANE_K = 0.6;
+const LANE_X = 760;
+const LANE_Y = [148, 300, 452];
+const SMALL: Layout = { x: 310, y: 300, k: 0.66 };
 
-function Ball({ x, y, a, value, color }: Frame & { value: number; color: string }) {
-  if (a <= 0.01) return null;
-  return (
-    <g opacity={a}>
-      <circle cx={x} cy={y} r={14} fill={color} opacity={0.28} />
-      <circle cx={x} cy={y} r={14} fill="none" stroke={color} strokeWidth={1.6} />
-      <text x={x} y={y + 5} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontWeight={700}>
-        {value}
-      </text>
-    </g>
-  );
+function buildScene() {
+  const tl = new Timeline();
+  voice.captions(tl);
+  const life = tl.channel('life', 0);
+  tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
+
+  // line 0
+  const clash = vis(tl, 'clash', voice.on(0, 'fight') - 0.1, voice.on(0, 'mailbox'), 0.4, 0.6);
+  const fold = tl.channel('fold', 0);
+  tl.tween(fold, 1, { at: voice.on(0, 'mailbox'), dur: 1.4, ease: ease.move });
+  const queueLbl = vis(tl, 'queueLbl', voice.on(0, 'queue'), voice.at(5) - 0.1);
+  const rules = vis(tl, 'rules', voice.on(0, 'rules'), voice.at(1) + 0.4);
+  const roles = vis(tl, 'roles', voice.at(1) - 0.2, undefined, 0.8);
+
+  // line 1
+  const bounded = vis(tl, 'bounded', voice.on(1, 'bounded'), voice.at(5) - 0.1);
+  const slots = tl.channel('slots', 0);
+  tl.tween(slots, 1, { at: voice.on(1, 'four slots'), dur: 1.2, ease: ease.linear });
+  const four = vis(tl, 'four', voice.on(1, 'four slots'), T.offer - 0.3, 0.5, 0.4);
+  const offerLbl = vis(tl, 'offerLbl', T.offer, voice.at(2) - 0.1);
+  const takeLbl = vis(tl, 'takeLbl', T.take, voice.at(2) - 0.1);
+  const order = vis(tl, 'order', voice.on(1, 'strictly'), voice.at(2) + 0.8);
+
+  // line 2
+  const route = tl.channel('route', 0);
+  tl.tween(route, 1, { at: T.cross, dur: 1.3, ease: ease.draw });
+  tl.tween(route, 2, { at: voice.on(2, 'No locks') - 0.75, dur: 0.55, ease: ease.move });
+  const lock = vis(tl, 'lock', voice.on(2, 'No locks'), voice.on(2, 'ownership') - 0.5, 0.5, 0.4);
+  const lockX = run(tl, 'lockX', voice.on(2, 'locks'), 0.5);
+  const shared = vis(tl, 'shared', voice.on(2, 'no shared'), voice.on(2, 'ownership') - 0.5, 0.5, 0.4);
+  const sharedX = run(tl, 'sharedX', voice.on(2, 'mutable'), 0.5);
+  const owner = vis(tl, 'owner', voice.on(2, 'ownership'), voice.at(3) + 0.6);
+  const ownerMove = run(tl, 'ownerMove', voice.on(2, 'ownership') + 0.2, 1.1);
+
+  // line 3
+  const c2a = tl.channel('c2a', 0);
+  tl.tween(c2a, 1, { at: T.second - 0.2, dur: 0.9, ease: ease.move });
+  tl.tween(c2a, 0, { at: voice.at(4), dur: 0.9, ease: ease.move });
+  const compete = vis(tl, 'compete', voice.on(3, 'compete'), T.lands - 0.2, 0.5, 0.3);
+  const oneTaker = vis(tl, 'oneTaker', T.lands + 0.1, voice.at(4) - 0.1);
+  const copy = vis(tl, 'copy', voice.on(3, 'never duplicates'), voice.at(4) - 0.1, 0.4, 0.4);
+  const copyX = run(tl, 'copyX', voice.on(3, 'duplicates'), 0.45);
+
+  // line 4: fast producer, slow consumer, the clock
+  const fast = vis(tl, 'fast', voice.on(4, 'producer fast'), voice.on(4, 'faces') - 0.4);
+  const slow = vis(tl, 'slow', voice.on(4, 'consumer slow'), voice.on(4, 'faces') - 0.4);
+  const simM = tl.channel('simM', 0);
+  tl.tween(simM, 3.3, { at: voice.on(4, 'consumer slow') - 0.2, dur: 4.6, ease: ease.linear });
+  tl.tween(simM, 3.75, { at: voice.on(4, 'faces') - 0.1, dur: voice.on(4, 'finds') - voice.on(4, 'faces') + 0.1, ease: ease.linear });
+  const clock = vis(tl, 'clock', voice.on(4, 'consumer slow') - 0.4, voice.at(6) - 0.2);
+  const full = vis(tl, 'full', voice.on(4, 'all four'), voice.at(5) + 0.5);
+  const q7 = vis(tl, 'q7', voice.on(4, 'finds') - 0.1, voice.on(5, 'parks') - 0.1);
+
+  // line 5: suspend (the big rack becomes lane 1)
+  const lay = tl.channel<Layout>('lay', BIG);
+  tl.tween(lay, { x: LANE_X, y: LANE_Y[0], k: LANE_K }, { at: voice.at(5), dur: 1.3, ease: ease.move });
+  const name1 = vis(tl, 'name1', voice.on(5, 'suspend'), voice.at(9) + 0.1);
+  const park = tl.channel('park', 0);
+  tl.tween(park, 1, { at: voice.on(5, 'parks'), dur: 0.5, ease: ease.enter });
+  tl.tween(park, 0, { at: voice.on(5, 'wakes'), dur: 0.3, ease: ease.move });
+  const busyW = vis(tl, 'busyW', voice.on(5, 'busy'), voice.at(6) - 0.2, 0.4, 0.5);
+  const errW = vis(tl, 'errW', voice.on(5, 'error'), voice.at(6) - 0.2, 0.4, 0.5);
+  tl.tween(simM, 4.4, { at: voice.on(5, 'wakes') - 0.6, dur: 0.6, ease: ease.linear });
+  tl.tween(simM, 7.18, { at: voice.on(5, 'frees') + 0.3, dur: 2.6, ease: ease.linear });
+  const res1 = vis(tl, 'res1', voice.on(5, 'Nothing'));
+
+  // line 6: dropping
+  const in2 = tl.channel('in2', 0);
+  tl.tween(in2, 1, { at: voice.on(6, 'dropping') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(in2, 0, { at: voice.at(9), dur: 0.9, ease: ease.move });
+  const sim2 = tl.channel('sim2', 0);
+  tl.tween(sim2, 3.3, { at: voice.on(6, 'keeps') - 0.2, dur: 3.3, ease: ease.linear });
+  tl.tween(sim2, 4.4, { at: voice.on(6, 'fresh') - 0.3, dur: 2.4, ease: ease.linear });
+  tl.tween(sim2, 5.3, { at: voice.on(6, 'and the offer'), dur: 1.4, ease: ease.linear });
+  const res2 = vis(tl, 'res2', voice.on(6, 'off'));
+  const falseB = vis(tl, 'falseB', voice.on(6, 'returns'), voice.at(7) + 0.6);
+
+  // line 7: sliding
+  const in3 = tl.channel('in3', 0);
+  tl.tween(in3, 1, { at: voice.on(7, 'sliding') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(in3, 0, { at: voice.at(9), dur: 0.9, ease: ease.move });
+  const sim3 = tl.channel('sim3', 0);
+  tl.tween(sim3, 3.3, { at: voice.on(7, 'keeps') - 0.1, dur: 2.5, ease: ease.linear });
+  tl.tween(sim3, 4.4, { at: voice.on(7, 'oldest') - 0.6, dur: 2.6, ease: ease.linear });
+  tl.tween(sim3, 5.3, { at: voice.on(7, 'room') + 0.2, dur: 1.3, ease: ease.linear });
+  const res3 = vis(tl, 'res3', voice.on(7, 'slides'));
+  const latest = tl.channel('latest', 0);
+  tl.tween(latest, 1, { at: voice.on(7, 'latest'), dur: 1.6, ease: ease.linear });
+
+  // line 8: compare
+  const same = tl.channel('same', 0);
+  tl.tween(same, 1, { at: voice.on(8, 'Same'), dur: 1.4, ease: ease.linear });
+  const hl = [tl.channel('hl1', 0), tl.channel('hl2', 0), tl.channel('hl3', 0)];
+  tl.tween(hl[0], 1, { at: voice.on(8, 'Suspend'), dur: 2.2, ease: ease.linear });
+  tl.tween(hl[1], 1, { at: voice.on(8, 'Drop'), dur: 2.0, ease: ease.linear });
+  tl.tween(hl[2], 1, { at: voice.on(8, 'Slide'), dur: 2.0, ease: ease.linear });
+  const ctor = vis(tl, 'ctor', voice.on(8, 'constructor') - 0.1, undefined, 0.6);
+
+  // line 9: end, gate, drain, done
+  tl.tween(lay, BIG, { at: voice.at(9) + 0.1, dur: 1.3, ease: ease.move });
+  const ended = vis(tl, 'ended', voice.on(9, 'ends'), voice.at(10), 0.5, 0.6);
+  const gate = tl.channel('gate', 0);
+  tl.tween(gate, 1, { at: voice.on(9, 'gate'), dur: 0.6, ease: ease.pop });
+  const gateLbl = vis(tl, 'gateLbl', voice.on(9, 'closes'), voice.at(10), 0.5, 0.6);
+  tl.tween(c2a, 1, { at: voice.on(9, 'consumers') - 0.5, dur: 0.8, ease: ease.move });
+  tl.tween(simM, 10.42, { at: voice.on(9, 'consumers') + 0.1, dur: 2.3, ease: ease.linear });
+  const drain = vis(tl, 'drain', voice.on(9, 'drain'), voice.at(10), 0.5, 0.6);
+  const done = vis(tl, 'done', voice.on(9, 'every taker'), undefined, 0.5);
+
+  // line 10: one owner, and events every listener must hear
+  tl.tween(lay, SMALL, { at: voice.on(10, 'But'), dur: 1.3, ease: ease.move });
+  const fibersOut = run(tl, 'fibersOut', voice.on(10, 'But'), 0.8);
+  const oneOwner = vis(tl, 'oneOwner', voice.on(10, 'one owner'));
+  const ev1 = vis(tl, 'ev1', voice.on(10, 'order placed'), undefined, 0.6);
+  const ev2 = vis(tl, 'ev2', voice.on(10, 'payment'), undefined, 0.6);
+  const listeners = vis(tl, 'listeners', voice.on(10, 'every listener') - 0.1, undefined, 0.7);
+  const hear = vis(tl, 'hear', voice.on(10, 'hear'), undefined, 0.5);
+
+  return {
+    tl, life, clash, fold, queueLbl, rules, roles, bounded, slots, four, offerLbl, takeLbl, order, route, lock, lockX,
+    shared, sharedX, owner, ownerMove, c2a, compete, oneTaker, copy, copyX, fast, slow, simM, clock, full, q7, lay, name1, park,
+    busyW, errW, res1, in2, sim2, res2, falseB, in3, sim3, res3, latest, same, hl, ctor, ended, gate, gateLbl, drain,
+    done, fibersOut, oneOwner, ev1, ev2, listeners, hear,
+  };
 }
+function run(tl: Timeline, name: string, at0: number, dur: number): ChannelRef<number> {
+  const ch = tl.channel(name, 0);
+  tl.tween(ch, 1, { at: at0, dur, ease: ease.move });
+  return ch;
+}
+const scene = buildScene();
 
-function Lane({ y, simT, sim, code, note, u, verdict, verdictU, endGate }: {
-  y: number;
-  simT: number;
-  sim: SimResult;
-  code: string;
-  note: string;
-  u: number;
-  verdict: string;
-  verdictU: number;
-  endGate?: boolean;
-}) {
-  if (u <= 0) return null;
-  const started = simT > 0.01;
-  const parked = isParked(sim.parks, simT);
-  const drained = endGate && sim.emptyAt > 0 && simT >= sim.emptyAt;
-  const gateOn = endGate && simT >= 6.6;
+/** The rack body: a steel tray with four wells. */
+function RackBody({ glow, slots, opacity, gate }: { glow: number; slots: number; opacity: number; gate: number }) {
+  if (opacity <= 0.003) return null;
   return (
-    <g opacity={u * (started ? 1 : 0.45)}>
-      <text x={LABEL_X} y={y - 50} fill={colors.TEXT} fontSize={14} fontFamily="monospace">
-        {code}
-      </text>
-      <text x={LABEL_X} y={y - 33} fill={colors.MUTED} fontSize={14}>
-        {note}
-      </text>
-      <Rack y={y} u={1} hot={started} />
-      <FiberChip x={PROD_X - 60} y={y} label="producer fiber" u={1} parked={parked} />
-      <FiberChip x={CONS_X + 60} y={y} label="consumer fiber" u={1} done={!!drained} />
-      {sim.tracks.map((tr) => {
-        const f = sampleTrack(tr, simT);
-        return <Ball key={tr.value} {...f} value={tr.value} color={tr.color} />;
+    <g opacity={opacity}>
+      <Glow uid={UID} kind="gPurple" x={0} y={0} r={330} opacity={0.35 + 0.4 * glow} />
+      <rect x={-232} y={-66} width={464} height={140} rx={30} fill="#000" opacity={0.4} />
+      <rect x={-232} y={-72} width={464} height={144} rx={30} fill={`url(#${UID}-steel)`} stroke={mix(PURPLE_LIT, '#ffffff', glow * 0.4)} strokeWidth={3.5} />
+      <rect x={-218} y={-64} width={436} height={10} rx={5} fill="#fff" opacity={0.08} />
+      {[0, 1, 2, 3].map((p) => {
+        const lit = bump(clamp01(slots * 4.6 - (3 - p) * 1.1));
+        return (
+          <rect
+            key={p}
+            x={slotX(p) - 50}
+            y={-50}
+            width={100}
+            height={100}
+            rx={20}
+            fill={mix('#0b0f18', '#3b2560', lit)}
+            stroke={mix('#2a3346', PURPLE_LIT, lit)}
+            strokeWidth={2}
+          />
+        );
       })}
-      {gateOn && (
+      {/* entry and exit mouths */}
+      <path d={`M ${-232} -40 L ${-262} -52 M ${-232} 40 L ${-262} 52`} stroke={PURPLE_LIT} strokeWidth={3} opacity={0.6} />
+      <path d={`M 232 -40 L 262 -52 M 232 40 L 262 52`} stroke={PURPLE_LIT} strokeWidth={3} opacity={0.6} />
+      {gate > 0.01 && (
         <g>
-          <line x1={ENTRY_X + 18} y1={y - 26} x2={ENTRY_X + 18} y2={y + 26} stroke={colors.WARM} strokeWidth={3} />
-          <text x={ENTRY_X + 18} y={y - 34} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily="monospace">
-            Queue.end
-          </text>
+          <rect x={-258} y={lerp(-170, -62, gate)} width={18} height={124} rx={6} fill={AMBER} opacity={0.95} />
+          <rect x={-262} y={lerp(-176, -68, gate)} width={26} height={12} rx={4} fill="#fde68a" />
         </g>
-      )}
-      {verdictU > 0 && (
-        <text x={CONS_X + 118} y={y - 34} textAnchor="end" fill={colors.WARM} fontSize={15} opacity={verdictU} fontStyle="italic">
-          {verdict}
-        </text>
       )}
     </g>
   );
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const rackU = s.get(scene.rackU);
-  const d1 = s.get(scene.d1);
-  const d2 = s.get(scene.d2);
-  const d3 = s.get(scene.d3);
-  const consBU = s.get(scene.consBU);
-  const demoDim = s.get(scene.demoDim);
-  const lanesU = s.get(scene.lanesU);
-  const sim1T = s.get(scene.sim1T);
-  const sim2T = s.get(scene.sim2T);
-  const sim3T = s.get(scene.sim3T);
-  const verdictU = s.get(scene.verdictU);
-  const closeU = s.get(scene.closeU);
-  const stageDim = s.get(scene.stageDim);
+  const v = (c: ChannelRef<number>) => s.get(c);
+  const S = scene;
+  const t = v(S.life);
+  const lay = s.get(S.lay);
+  const fold = v(S.fold);
+  const k = lay.k;
+  const toStage = (lx: number, ly: number, L: Layout = lay) => ({ x: L.x + lx * L.k, y: L.y + ly * L.k });
+  const laneMode = clamp01((1 - k) / (1 - LANE_K));
+  const fibersOut = v(S.fibersOut);
 
-  const consAY = DEMO_Y - 46;
-  const consBY = DEMO_Y + 46;
-  const b1 = demoBallPos(d1, consAY);
-  const b2 = demoBallPos(d2, consBY);
-  const b3 = demoBallPos(d3, consAY);
+  const els: ReactElement[] = [];
+  const over: ReactElement[] = []; // stage-space labels
+
+  // ── line 0: shared memory, fought over ──
+  if (fold < 0.999) {
+    const blobOp = 1 - fold;
+    const cx = 640;
+    const cy = 300;
+    const blobs: ReactElement[] = [];
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.39996;
+      const r0 = 30 + 52 * Math.sqrt(i / 9);
+      const wob = Math.sin(t * 1.3 + i) * 6;
+      const bx = cx + Math.cos(a) * r0 + wob;
+      const by = cy + Math.sin(a) * r0 * 0.7;
+      const target = i < 4 ? { x: cx + slotX(i), y: cy } : { x: cx, y: cy };
+      blobs.push(
+        <circle
+          key={i}
+          cx={lerp(bx, target.x, smooth(fold))}
+          cy={lerp(by, target.y, smooth(fold))}
+          r={lerp(52 - i * 2, i < 4 ? 46 : 0, smooth(fold))}
+          fill="#4b5568"
+          opacity={0.55 * blobOp}
+        />,
+      );
+    }
+    els.push(<g key="blob">{blobs}</g>);
+    over.push(
+      <Label key="memL" x={640} y={170} size={30} color={SOFT} opacity={blobOp * (1 - fold * 2)}>
+        shared memory
+      </Label>,
+    );
+    // both fibers reach into it
+    const clash = v(S.clash);
+    for (const side of [-1, 1]) {
+      const fx = 640 + side * 380;
+      const ex = 640 + side * 70 + Math.sin(t * 7 + side) * 10 * clash;
+      els.push(<line key={`arm${side}`} x1={fx} y1={300} x2={ex} y2={300 + Math.cos(t * 5 + side) * 8 * clash} stroke={BLUE} strokeWidth={5} opacity={0.75 * blobOp} strokeLinecap="round" />);
+    }
+    if (clash > 0.01) {
+      for (let i = 0; i < 4; i++) {
+        const ang = (i / 4) * Math.PI * 2 + t * 0.9;
+        const r1 = 30 + 10 * Math.sin(t * 9 + i);
+        const x0 = 640 + Math.cos(ang) * r1;
+        const y0 = 300 + Math.sin(ang) * r1;
+        const x1 = 640 + Math.cos(ang) * (r1 + 46);
+        const y1 = 300 + Math.sin(ang) * (r1 + 46);
+        const mx = (x0 + x1) / 2 + Math.sin(ang) * 12;
+        const my = (y0 + y1) / 2 - Math.cos(ang) * 12;
+        els.push(<polyline key={`z${i}`} points={`${x0},${y0} ${mx},${my} ${x1},${y1}`} fill="none" stroke={RED} strokeWidth={5} strokeLinejoin="round" opacity={clash * blobOp} />);
+      }
+      over.push(
+        <Label key="fightL" x={640} y={430} size={30} color={RED} opacity={clash * blobOp}>
+          a fight
+        </Label>,
+      );
+    }
+  }
+
+  // ── a rack, at a layout, with its fibers and tiles ──
+  const drawRack = (
+    key: string,
+    L: Layout,
+    opts: {
+      tracks: Track[];
+      time: number;
+      glowV?: number;
+      rackOp: number;
+      fiberOp: number;
+      names: boolean;
+      prodRun: number;
+      prodPark: number;
+      c2: number;
+      glow?: number;
+      tileGlow?: number;
+      tileBright?: number;
+      gate?: number;
+      cons1Y?: number;
+      done?: number;
+      phaseFast?: number;
+    },
+  ) => {
+    const inner: ReactElement[] = [];
+    inner.push(<RackBody key="body" glow={opts.glow ?? 0} slots={key === 'm' ? v(S.slots) : 0} opacity={opts.rackOp} gate={opts.gate ?? 0} />);
+    for (const tr of opts.tracks) {
+      const p = at(tr, opts.time);
+      if (!p || p.a <= 0.01) continue;
+      const g = opts.glowV === tr.v ? 1 : 0;
+      inner.push(<Tile key={`t${tr.v}-${tr.ks[0].t}`} x={p.x} y={p.y} v={tr.v} s={TS} opacity={p.a * opts.rackOp} glow={g + (opts.tileGlow ?? 0)} />);
+    }
+    const fo = opts.fiberOp;
+    if (fo > 0.01) {
+      const ph = t * 0.6 * (1 + (opts.phaseFast ?? 0) * 3);
+      const nsize = 26 / Math.max(L.k, 0.6) * (L.k < 0.9 ? 1.25 : 1);
+      const showNames = opts.names && L.k > 0.9;
+      const pName = showNames ? (v(S.roles) > 0.5 ? 'producer' : 'fiber A') : '';
+      const cName = showNames ? (v(S.roles) > 0.5 ? 'consumer' : 'fiber B') : '';
+      const w = 210;
+      const c1y = opts.cons1Y ?? 0;
+      inner.push(
+        <Fiber key="prod" uid={UID} x={PROD.x} y={PROD.y} name={pName} w={w} h={64} size={nsize} run={opts.prodRun * (1 - opts.prodPark)} phase={ph} opacity={fo} />,
+      );
+      inner.push(<Fiber key="cons" uid={UID} x={CONS.x} y={c1y} name={cName} w={w} h={64} size={nsize} run={1} phase={t * 0.6} opacity={fo} />);
+      if (opts.c2 > 0.01) {
+        inner.push(<Fiber key="cons2" uid={UID} x={C2.x + (1 - opts.c2) * 120} y={C2.y} name={showNames ? 'consumer 2' : ''} w={w} h={64} size={nsize * 0.92} run={1} phase={t * 0.6 + 1} opacity={fo * opts.c2} />);
+      }
+      if (opts.prodPark > 0.01) inner.push(<PauseBadge key="pp" x={PROD.x + 90} y={PROD.y - 40} r={22} opacity={opts.prodPark * fo} />);
+      const dn = opts.done ?? 0;
+      if (dn > 0.01) {
+        inner.push(<DoneToken key="d1" uid={UID} x={CONS.x - 112} y={c1y} r={40} opacity={dn * fo} />);
+        inner.push(<DoneToken key="d2" uid={UID} x={C2.x - 112} y={C2.y} r={40} opacity={dn * fo * opts.c2} />);
+      }
+    }
+    els.push(
+      <g key={key} transform={`translate(${L.x} ${L.y}) scale(${L.k})`}>
+        {inner}
+      </g>,
+    );
+  };
+
+  // ── the main rack ──
+  const simM = v(S.simM);
+  const c2a = v(S.c2a);
+  const park = v(S.park);
+  const prodPark = simM < 4.39 ? park : parkedIn(SIM_SUSPEND.parks, simM) ? 1 : 0;
+  const endedRun = clamp01((t - voice.on(9, 'ends')) / 0.6);
+  const tracksM = simM > 0.001 ? SIM_SUSPEND.tracks : SCRIPT;
+  const timeM = simM > 0.001 ? simM : t;
+  drawRack('m', lay, {
+    tracks: tracksM,
+    time: timeM,
+    glowV: simM > 0.001 ? (v(S.q7) > 0.01 ? 7 : undefined) : t > T.cross - 0.5 && t < T.cross + 2.5 ? SCRIPT_GLOW : undefined,
+    rackOp: fold,
+    fiberOp: 1 - fibersOut,
+    names: true,
+    prodRun: 1 - 0.75 * endedRun,
+    prodPark,
+    c2: c2a,
+    cons1Y: lerp(0, C1_UP.y, c2a),
+    glow: bump(v(S.hl[0])) + 0.6 * bump(v(S.same)),
+    gate: v(S.gate),
+    done: v(S.done),
+    phaseFast: v(S.fast),
+  });
+
+  // ── lanes 2 and 3 ──
+  const in2 = v(S.in2);
+  const in3 = v(S.in3);
+  if (in2 > 0.01) {
+    drawRack('l2', { x: LANE_X + (1 - in2) * 700, y: LANE_Y[1], k: LANE_K }, {
+      tracks: SIM_DROP.tracks,
+      time: v(S.sim2),
+      rackOp: in2,
+      fiberOp: in2,
+      names: false,
+      prodRun: 1,
+      prodPark: 0,
+      c2: 0,
+      glow: bump(v(S.hl[1])) + 0.6 * bump(v(S.same)),
+    });
+  }
+  if (in3 > 0.01) {
+    drawRack('l3', { x: LANE_X + (1 - in3) * 700, y: LANE_Y[2], k: LANE_K }, {
+      tracks: SIM_SLIDE.tracks,
+      time: v(S.sim3),
+      rackOp: in3,
+      fiberOp: in3,
+      names: false,
+      prodRun: 1,
+      prodPark: 0,
+      c2: 0,
+      glow: bump(v(S.hl[2])) + 0.6 * bump(v(S.same)),
+      tileGlow: bump(v(S.latest)) * 0.8,
+    });
+  }
+
+  // ── labels around the big rack ──
+  const big = 1 - laneMode;
+  const above = toStage(0, -122);
+  const under = toStage(0, 130);
+  const qName = v(S.bounded) > 0.5 ? 'Queue.bounded(4)' : 'Queue';
+  const qa = Math.max(v(S.queueLbl), v(S.bounded)) * big;
+  over.push(
+    <Label key="qL" x={above.x} y={above.y} size={qName === 'Queue' ? 36 : 32} font={qName === 'Queue' ? undefined : mono} weight={700} color={PURPLE_LIT} opacity={qa}>
+      {qName}
+    </Label>,
+  );
+  const smallLbl = toStage(0, -150);
+  over.push(
+    <Label key="qS" x={smallLbl.x} y={smallLbl.y} size={30} weight={700} color={PURPLE_LIT} opacity={fibersOut}>
+      Queue
+    </Label>,
+  );
+  const underLbl = (key: string, text: string, a: number, color = INK, size = 30, font?: string) => {
+    if (a > 0.01) {
+      over.push(
+        <Label key={key} x={under.x} y={under.y} size={size} color={color} opacity={a * big} font={font}>
+          {text}
+        </Label>,
+      );
+    }
+  };
+  underLbl('rules', 'suspend · drop · slide', v(S.rules), SOFT);
+  underLbl('four', '4 slots, never more', v(S.four));
+  underLbl('order', '1 → 2 → 3, in order', v(S.order));
+  underLbl('owner', 'owner: producer → consumer', v(S.owner), PURPLE_LIT);
+  underLbl('compete', '2 consumers compete', v(S.compete));
+  underLbl('oneTaker', 'each value: one taker', v(S.oneTaker), GREEN);
+  underLbl('full', 'all 4 slots taken', v(S.full), AMBER);
+  underLbl('drain', 'drain', v(S.drain), SOFT);
+  const pTop = toStage(PROD.x, -70);
+  const cTop = toStage(CONS.x, -70);
+  const offerA = v(S.offerLbl) * big;
+  if (offerA > 0.01) {
+    const p = toStage(ENTRY - 20, -62);
+    over.push(
+      <Label key="offer" x={p.x} y={p.y} size={30} font={mono} weight={700} color={INK} opacity={offerA}>
+        offer
+      </Label>,
+    );
+  }
+  const takeA = v(S.takeLbl) * big;
+  if (takeA > 0.01) {
+    const p = toStage(EXIT + 20, -62);
+    over.push(
+      <Label key="take" x={p.x} y={p.y} size={30} font={mono} weight={700} color={INK} opacity={takeA}>
+        take
+      </Label>,
+    );
+  }
+  // line 2: the route, the lock, "shared"
+  const route = v(S.route);
+  if (route > 0.01 && big > 0.5) {
+    const a = route <= 1 ? 1 : 2 - route;
+    const p0 = toStage(PROD.x + 60, 40);
+    const p1 = toStage(CONS.x - 60, 40);
+    const len = p1.x - p0.x;
+    els.push(
+      <path
+        key="route"
+        d={`M ${p0.x} ${p0.y} C ${p0.x + len * 0.25} ${p0.y + 90} ${p1.x - len * 0.25} ${p1.y + 90} ${p1.x} ${p1.y}`}
+        fill="none"
+        stroke={tileColor(2)}
+        strokeWidth={5}
+        strokeDasharray={`${len * 1.3}`}
+        strokeDashoffset={len * 1.3 * (1 - Math.min(route, 1))}
+        opacity={a * 0.9}
+        strokeLinecap="round"
+      />,
+    );
+    if (route <= 1) underLbl('once', 'exactly once', span(route, 0.5, 1), tileColor(2));
+    else underLbl('once', 'exactly once', a, tileColor(2));
+  }
+  const lock = v(S.lock) * big;
+  if (lock > 0.01) {
+    over.push(<Padlock key="lock" x={470} y={428} s={1.1} cross={v(S.lockX)} opacity={lock} />);
+    over.push(<Struck key="lockW" x={560} y={432} text="locks" size={30} strike={v(S.lockX)} opacity={lock} />);
+  }
+  const sh = v(S.shared) * big;
+  if (sh > 0.01) over.push(<Struck key="shW" x={790} y={432} text="shared state" size={30} strike={v(S.sharedX)} opacity={sh} />);
+  const cp = v(S.copy) * big;
+  if (cp > 0.01) {
+    const p = toStage(CONS.x - 10, -170);
+    over.push(<Struck key="copy" x={p.x} y={p.y} text="copy" size={30} strike={v(S.copyX)} opacity={cp} />);
+  }
+  const own = v(S.owner) * big;
+  if (own > 0.01) {
+    const u = v(S.ownerMove);
+    const x = lerp(pTop.x, cTop.x, u);
+    const y = pTop.y - 22 - bump(u) * 50;
+    over.push(
+      <g key="ownTag" opacity={own}>
+        <rect x={x - 56} y={y - 20} width={112} height={40} rx={20} fill={PURPLE_DEEP} stroke={PURPLE_LIT} strokeWidth={2.5} />
+        <Label x={x} y={y + 1} size={24} color={PURPLE_LIT}>
+          owner
+        </Label>
+      </g>,
+    );
+  }
+  // line 4: fast and slow
+  const fastA = v(S.fast) * big;
+  if (fastA > 0.01) {
+    over.push(
+      <Label key="fast" x={pTop.x} y={pTop.y - 24} size={28} color={BLUE} opacity={fastA}>
+        producer: fast
+      </Label>,
+    );
+  }
+  const slowA = v(S.slow) * big;
+  if (slowA > 0.01) {
+    over.push(
+      <Label key="slow" x={cTop.x} y={cTop.y - 24} size={28} color={SOFT} opacity={slowA}>
+        consumer: slow
+      </Label>,
+    );
+  }
+  const q7 = v(S.q7);
+  if (q7 > 0.01) {
+    const p = toStage(ENTRY, -82);
+    over.push(
+      <Label key="q7" x={p.x + 10} y={p.y} size={34 * Math.max(0.8, k)} weight={800} color={AMBER} opacity={q7}>
+        7: now what?
+      </Label>,
+    );
+  }
+  // the clock (sim seconds)
+  const clock = v(S.clock);
+  if (clock > 0.01) {
+    const cx = 1170;
+    const cy = 78;
+    const ang = -Math.PI / 2 + (simM / 5) * Math.PI * 2;
+    over.push(
+      <g key="clock" opacity={clock}>
+        <circle cx={cx} cy={cy} r={30} fill="#121826" stroke={SOFT} strokeWidth={3} />
+        <line x1={cx} y1={cy} x2={cx + Math.cos(ang) * 22} y2={cy + Math.sin(ang) * 22} stroke={INK} strokeWidth={4} strokeLinecap="round" />
+        <Label x={cx - 46} y={cy + 1} anchor="end" size={30} font={mono} weight={700}>
+          {`${simM.toFixed(2)} s`}
+        </Label>
+      </g>,
+    );
+  }
+  // line 9: Queue.end, the gate
+  const ended = v(S.ended) * big;
+  if (ended > 0.01) {
+    over.push(
+      <Label key="end" x={pTop.x} y={pTop.y - 26} size={30} font={mono} weight={700} color={AMBER} opacity={ended}>
+        Queue.end
+      </Label>,
+    );
+  }
+  const gl = v(S.gateLbl) * big;
+  if (gl > 0.01) {
+    const p = toStage(-250, 105);
+    over.push(
+      <Label key="gateL" x={p.x} y={p.y} size={28} color={AMBER} opacity={gl}>
+        gate closed
+      </Label>,
+    );
+  }
+
+  // ── lane labels (left column) ──
+  const laneLbl = (i: number, a: number, name: string, ctorName: string, res: string, resA: number, color: string) => {
+    if (a <= 0.01) return;
+    const y = LANE_Y[i];
+    const c = v(S.ctor);
+    over.push(
+      <text key={`ln${i}`} x={56} y={y - 14} fontSize={26} fontFamily={c > 0.5 ? mono : ui} opacity={a} dominantBaseline="middle">
+        <tspan fontSize={c > 0.5 ? 26 : 32} fontWeight={700} fill={color}>
+          {c > 0.5 ? ctorName : name}
+        </tspan>
+        <tspan x={56} dy={36} fontSize={26} fontWeight={600} fontFamily={ui} fill={res === 'nothing lost' ? GREEN : RED} opacity={resA}>
+          {resA > 0.01 ? res : ''}
+        </tspan>
+      </text>,
+    );
+  };
+  laneLbl(0, v(S.name1) * laneMode, 'suspend', 'Queue.bounded', 'nothing lost', v(S.res1), INK);
+  laneLbl(1, in2, 'dropping', 'Queue.dropping', 'new lost: 7, 8', v(S.res2), INK);
+  laneLbl(2, in3, 'sliding', 'Queue.sliding', 'old lost: 3, 4', v(S.res3), INK);
+  // suspend: the producer parked, and what it does not do
+  if (laneMode > 0.5 && prodPark > 0.01 && simM < 4.4) {
+    const p = toStage(PROD.x, -78);
+    over.push(
+      <Label key="parked" x={p.x} y={p.y - 8} size={26} color={AMBER} opacity={park}>
+        parked
+      </Label>,
+    );
+  }
+  over.push(<Struck key="busyW" x={560} y={330} text="busy wait" size={30} strike={span(v(S.busyW), 0.4, 1)} opacity={v(S.busyW)} />);
+  over.push(<Struck key="errW" x={820} y={330} text="error" size={30} strike={span(v(S.errW), 0.4, 1)} opacity={v(S.errW)} />);
+  const fb = v(S.falseB);
+  if (fb > 0.01) {
+    const p = toStage(PROD.x, -84, { x: LANE_X, y: LANE_Y[1], k: LANE_K });
+    over.push(
+      <g key="false" opacity={fb * in2}>
+        <rect x={p.x - 92} y={p.y - 20} width={184} height={40} rx={20} fill="#2a1420" stroke={RED} strokeWidth={2} />
+        <Label x={p.x} y={p.y + 1} size={24} font={mono} weight={700} color={RED}>
+          offer → false
+        </Label>
+      </g>,
+    );
+  }
+
+  // ── line 10: one owner, and an event everyone must hear ──
+  const oo = v(S.oneOwner);
+  if (oo > 0.01) {
+    const p = toStage(0, 150);
+    over.push(
+      <Label key="oo" x={p.x} y={p.y} size={30} color={GREEN} opacity={oo}>
+        one owner
+      </Label>,
+    );
+  }
+  const ev1 = v(S.ev1);
+  const ev2 = v(S.ev2);
+  const li = v(S.listeners);
+  const LIS = [
+    { name: 'email', x: 1110, y: 175 },
+    { name: 'billing', x: 1120, y: 300 },
+    { name: 'analytics', x: 1110, y: 425 },
+  ];
+  const E1 = { x: 790, y: 260 };
+  const E2 = { x: 790, y: 350 };
+  if (li > 0.01) {
+    LIS.forEach((l, i) => {
+      const x0 = E1.x + 110;
+      const x1 = l.x - 100;
+      const d = `M ${x0} ${E1.y} C ${x0 + 60} ${E1.y} ${x1 - 60} ${l.y} ${x1} ${l.y}`;
+      els.push(<path key={`ll${i}`} d={d} fill="none" stroke={PURPLE_LIT} strokeWidth={3} opacity={0.6 * li} strokeDasharray="300" strokeDashoffset={300 * (1 - li)} />);
+      for (let j = 0; j < 2; j++) {
+        const u = frac(t * 0.45 + j * 0.5);
+        const bx = (1 - u) ** 3 * x0 + 3 * (1 - u) ** 2 * u * (x0 + 60) + 3 * (1 - u) * u * u * (x1 - 60) + u ** 3 * x1;
+        const by = (1 - u) ** 3 * E1.y + 3 * (1 - u) ** 2 * u * E1.y + 3 * (1 - u) * u * u * l.y + u ** 3 * l.y;
+        els.push(<EventChip key={`lc${i}-${j}`} x={bx} y={by} name="OrderPlaced" s={20} opacity={li * bump(u)} />);
+      }
+      els.push(<Fiber key={`lf${i}`} uid={UID} x={l.x} y={l.y} name={l.name} w={200} h={58} size={24} phase={t * 0.6 + i} opacity={li} />);
+    });
+  }
+  els.push(<EventTile key="e1" x={E1.x} y={lerp(E1.y - 30, E1.y, ev1)} name="OrderPlaced" size={26} opacity={ev1} glow={li} />);
+  els.push(<EventTile key="e2" x={E2.x} y={lerp(E2.y - 30, E2.y, ev2)} name="PaymentCaptured" size={26} opacity={ev2} />);
+  over.push(
+    <Label key="hear" x={900} y={110} size={30} color={PURPLE_LIT} opacity={v(S.hear)}>
+      everyone must hear it
+    </Label>,
+  );
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={stageDim}>
-          {/* ---- demo rack (unmounted once faded, so it can't clutter the lanes) ---- */}
-          {demoDim > 0.2 && (
-          <g opacity={demoDim}>
-            <text x={LABEL_X} y={DEMO_Y - 52} fill={colors.TEXT} fontSize={14} fontFamily="monospace" opacity={rackU}>
-              Queue.bounded(4)
-            </text>
-            <text x={LABEL_X} y={DEMO_Y - 32} fill={colors.MUTED} fontSize={14} opacity={rackU}>
-              offer ⟶ four slots ⟶ take
-            </text>
-            <Rack y={DEMO_Y} u={rackU} />
-            <FiberChip x={PROD_X - 60} y={DEMO_Y} label="producer fiber" u={rackU} />
-            <FiberChip x={CONS_X + 60} y={consAY} label="consumer A" u={rackU} />
-            <FiberChip x={CONS_X + 60} y={consBY} label="consumer B" u={consBU} />
-            <Ball {...b1} t={0} value={1} color={colors.ACCENT} />
-            <Ball {...b2} t={0} value={2} color={colors.POSITIVE} />
-            <Ball {...b3} t={0} value={3} color={colors.SECONDARY} />
-            {/* offer / take labels around the rack */}
-            <text x={ENTRY_X} y={DEMO_Y + 42} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily="monospace" opacity={rackU}>
-              Queue.offer
-            </text>
-            <text x={slotX(0)} y={DEMO_Y + 42} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily="monospace" opacity={rackU}>
-              Queue.take
-            </text>
-          </g>
-          )}
-
-          {/* ---- the pressure lab ---- */}
-          {lanesU > 0 && (
-            <g opacity={lanesU}>
-              <Lane
-                y={LANE_Y[0]}
-                simT={sim1T}
-                sim={SIM1}
-                code="Queue.bounded(4)"
-                note="suspend — park the producer"
-                u={1}
-                verdict="every value matters"
-                verdictU={verdictU}
-                endGate
-              />
-              <Lane
-                y={LANE_Y[1]}
-                simT={sim2T}
-                sim={SIM2}
-                code="Queue.dropping(4)"
-                note="full → new offers bounce"
-                u={1}
-                verdict="old news wins"
-                verdictU={verdictU}
-              />
-              <Lane
-                y={LANE_Y[2]}
-                simT={sim3T}
-                sim={SIM3}
-                code="Queue.sliding(4)"
-                note="full → oldest is evicted"
-                u={1}
-                verdict="fresh news wins"
-                verdictU={verdictU}
-              />
-            </g>
-          )}
-        </g>
-
-        {/* closing panel */}
-        {closeU > 0 && (
-          <g opacity={closeU}>
-            <rect x={330} y={240} width={620} height={160} rx={16} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-            <text x={640} y={302} textAnchor="middle" fill={colors.TEXT} fontSize={22}>
-              one value · one owner
-            </text>
-            <text x={640} y={346} textAnchor="middle" fill={colors.ACCENT} fontSize={22} fontWeight={700}>
-              choose what breaks before it breaks
-            </text>
-          </g>
-        )}
-      </Camera>
-    </>
+    <Camera {...CAMERA_HOME}>
+      <CastDefs uid={UID} />
+      {els}
+      {over}
+    </Camera>
   );
 }
-
 export const vizScene = () => scene;

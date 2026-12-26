@@ -1,0 +1,451 @@
+{
+ "slug": "url-shortener",
+ "title": "The URL Shortener",
+ "gradedAt": "2026-12-26",
+ "fingerprint": "0543f98c8a97957c",
+ "watchedAt": "2026-12-26T00:31:00.982Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 8.5,
+  "visual": 7,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "The sums check out: 1.27 KB, 12.7 GB a month, 2.5 million seconds, 62^7 ≈ 3.5 trillion, and the 10:1 ratio. The main fault is ch2 at 1:25, where 'twenty one divisions' is stated as general, but a random 128-bit value needs 22 base-62 digits (62^21 ≈ 4.4e37 is below 2^128 ≈ 3.4e38, so about 87% of values need 22). Twenty-one holds only for the example hash, which starts 07. Ch2 at 0:11–0:27 also implies that hashing fixes guessability. With 360M of 3.5T names in use, a random probe still finds a live paste about 1 time in 10,000, and MD5 goes unflagged.",
+  "depth": "Real mechanisms and numbers: the base-62 division, the LRU linked list, 250 µs vs 1 ms vs 30 ms, and the cache funnel. It is glossy in places. Nothing on collision rate (my estimate is roughly 18,000 retries over three years), on cache staleness, or on replica lag beyond one line. The counter-bottleneck argument (ch2 at 0:23) is undercut by the book's own 4 writes a second on one master (ch3 at 1:34).",
+  "clarity": "Terms are defined on screen as they arrive (base 62, LRU with head and tail, primary key, object store), and the lines are short and speakable. Clarity drops in ch5 0:46-1:26, where federation, sharding, denormalization, SQL tuning, MapReduce and the janitor are each named in passing with no gloss. 'Reverse proxy' at ch3 0:09 is also used without explanation.",
+  "story": "A strong arc. The 10:1 ratio and the 'following a link should be fast' promise are planted in ch1 (0:26 and 1:33) and paid off in ch4 (1:42–1:50). The dSUUsvo example runs through all five chapters. The question 'why fuss over the primary key?' (ch3 at 1:11) is answered by the index. The closing line gives a memorable frame. It is held back a little by the ch3 'watch the race' promise, which never plays out.",
+  "visual": "Many frames carry the idea without help from the caption: the benchmark-profile-fix loop (ch5 0:06-0:11), the 62-symbol wheel (ch2 0:51-1:02), the 128-bit strip against seven slots (ch2 0:41-0:48), and the LRU list where the tail drops off (ch4 0:54-1:07). It is held back by the ch5 2:05 closing frame, where text sits over the dimmed diagram and 'know what breaks first' overlaps the object store, by the ch5 0:40 'memory cache' label running into its box, by the 0:19 label collision, and by a thin analytics picture at 1:04-1:17.",
+  "sync": "Labels land within about 0.1–0.3 s of their words, no number comes early, and nothing is still for long (0% of any chapter). The misses are where the picture promises motion that doesn't happen: the ch3 race (1:17–1:23) and the CDN absorption (ch4 at 1:27). The ch5 hit counts (1:15–1:17) are on screen for about two seconds.",
+  "sound": "Overall pace is inside the band at 138-153 wpm, every word was heard as written with no slips, and numbers are written the way the ear takes them ('one point two seven kilobytes', 'two and a half million'). It is held back a little because four lines in each of ch4 and ch5 had their audio slowed to reach pace, which can sound processed. ch5's slowest line runs at 107 wpm. I could not hear the audio, so this rests on the measurements.",
+  "curiosity": "Good hooks: the 3.5 trillion vs 360 million contrast, the 10:1 read bar, and the funnel. The ending names the design and sends the viewer back to the primer. It leaves a model rather than a question. Nothing asks what happens when the name space fills or when the cache misses, which would have made someone want to read the code."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "major",
+   "problem": "'Twenty one divisions later, the number is spent' is stated as a general fact. A random 128-bit hash needs 22 base-62 digits for about 87% of inputs (62^21 ≈ 4.4e37 is below 2^128 ≈ 3.4e38). Twenty-one holds only for the example hash, which starts 07.",
+   "fix": "Say 'about twenty-one or twenty-two divisions', or add 'for this example, twenty-one'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "The chapter implies that hashing solves guessability. Hashing removes order, not enumeration: 360M of 3.5T names are in use, so a random probe finds a live paste about 1 time in 10,000. MD5 is also presented with no caveat, although it is broken for security and uniqueness needs no hash.",
+   "fix": "Say that the name must be random, that probing still finds pastes at about 1 in 10,000, and that a random ID generator would do. Note MD5's status in one line.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:52",
+   "severity": "major",
+   "problem": "The collision check is hard to follow. dSUUsvo gets a check mark while a different example name (x7Rq2Lp) is marked as a clash and replaced by Zk82hFw, which also gets a check. A viewer cannot tell which name was rejected, or why the chapter's own link stays checked.",
+   "fix": "Show one candidate rejected, then its replacement accepted, and let dSUUsvo arrive only after the accepted name.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The narration says 'watch the race', but there is no race on screen. The index dot moves along a short path while the scan bar barely changes, and the 360,000,000 rows are never visibly scanned.",
+   "fix": "Animate the scan row by row beside the index lookup, or drop 'watch the race' and let the index dot carry the point.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "major",
+   "problem": "The funnel labels 'edge: recently requested' and 'memory: the popular' are not in the primer, and they conflict with the LRU mechanic shown at 0:53, where memory keeps entries by recency, not popularity.",
+   "fix": "Label the tiers by mechanism (memory holds what was used lately, under LRU), or say where the popularity split comes from before drawing it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The LRU animation contradicts the narration. dSUUsvo is highlighted as the hit at about 0:59, but by about 1:03 M4nv0Yt jumps to the head and dSUUsvo stays third. The viewer sees the wrong entry move.",
+   "fix": "Animate the hit entry itself sliding to the head, and let the tail fall off only on the insert at 1:05.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "The speed comparison (250 us memory, 1 ms SSD, 30 ms disk) is for reading 1 MB sequentially. A paste is 1.27 KB by chapter 1. For reads that small, seek and fixed costs dominate, so the 120x figure does not describe what a paste read costs. The table is also a dated, widely copied list, presented without a date.",
+   "fix": "Say the figures are for 1 MB sequential reads, or show the cost of a 1 KB read, and do not carry the ratio over to pastes.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:33",
+   "severity": "major",
+   "problem": "The three-tier funnel (edge = recently requested, memory = popular, replicas = what is left) is the book's own sorting. The primer puts popular content in the memory cache and the CDN, and sends misses to replicas. It does not split the edge by recency, yet the funnel is presented as the primer's design.",
+   "fix": "Attribute the split to the book, or match the primer's wording: popular content in memory and the CDN, misses to replicas.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "'Writes stay gentle, four a second fits one master' drops the primer's 'with higher at peak' caveat, even though chapter 1 says averages hide peaks. A viewer learns that peak writes are covered when the source does not say so.",
+   "fix": "Say four a second on average, with more at peak, and that a master with a standby can take it only if peak writes stay within what one master handles.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:05",
+   "severity": "major",
+   "problem": "The closing list ('size the load / split the data / cache the reads / know what breaks first') sits on top of the dimmed architecture. 'Know what breaks first' overlaps the object store and servers, so the last frame is not clean.",
+   "fix": "Clear the diagram to a plain background before the four-line list appears, and hold the final line alone.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The janitor deletes expired rows, but the memory cache and CDN from chapter 4 can keep serving a paste after it has expired. The chapter never mentions this, so the expiry story is incomplete.",
+   "fix": "Add a time-to-live on cached entries, or evict on expiry, with one sentence and a frame showing it.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The 1.27 KB figure uses the 255-byte path field at its maximum width, so it is a worst case, but it is spoken as the typical size of a paste.",
+   "fix": "Say 'up to about 1.27 KB', or use a typical path length.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opener's 'Pastebin' and 'Bitly' are empty browser windows. The flow the line describes, text going in and a short link coming back, is never shown.",
+   "fix": "Show text entering the window and a short link leaving it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The counter is rejected as 'a bottleneck waiting to happen', but the book's own sizing (ch3 at 1:34: 4 writes a second on one master) says a counter at this rate is no bottleneck.",
+   "fix": "Say the counter fails on guessability, and on scale only at much higher write rates.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:52",
+   "severity": "minor",
+   "problem": "While the uniqueness check runs, the name strip is partly hidden behind the database cylinder for about a second.",
+   "fix": "Lift the strip above the cylinder before the check starts.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Both need escaping inside a URL' overstates the point. Plus is a legal path character and only needs encoding in query strings or when it is data; RFC 3986 asks producers to encode reserved characters used as data.",
+   "fix": "Say both are reserved characters, so a URL must encode them whenever they appear as data.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The '21 divisions' counter reads 7, 13, 20, then 21 about 2-3 s after the narration says 'twenty one divisions later', so the number is on screen after it is spoken.",
+   "fix": "Tie the counter to the words: land 21 on 'one', or put 'twenty one' in the narration after the counter reaches 21.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "The clash demo shows a different taken name (x7Rq2Lp) rather than the minted name, and the 'mint another and check again' loop is never drawn. The viewer sees dSUUsvo pass with a tick.",
+   "fix": "Show dSUUsvo hit the clash, re-mint to a new name, and check again on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'Twenty one divisions later' is true of the example hash only. A random 128-bit value needs 22 base-62 digits about 87% of the time, because 62^21 (about 4.4e37) is only about 13% of 2^128 (about 3.4e38). Most MD5 values take 22 divisions.",
+   "fix": "Say 'about twenty-one or twenty-two divisions', or say that the example takes 21.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Both need escaping inside a URL' overstates it. Plus is a legal sub-delimiter in a path and is only ambiguous in a query string. RFC 3986 says producers should percent-encode reserved characters that appear as data.",
+   "fix": "Say they are reserved characters that must be encoded when they carry data.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "The chapter never gives the collision arithmetic that makes the retry loop necessary. 360 million names in a space of 3.5 trillion implies roughly 18,000 expected clashes over the lifetime, which is the figure a demanding viewer would want.",
+   "fix": "Add one sentence with that figure and the birthday-bound reasoning behind it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:59",
+   "severity": "minor",
+   "problem": "The chapter ends on a dashed '?' box for about ten seconds with little change, a dead stretch before the next chapter.",
+   "fix": "Shorten the hold, or move the link into the box.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'A relational database makes a fine hash table' is contradicted by the log-time index at 1:17. The bloat reason for the split is the book's own reasoning; the sources say the primer gives none.",
+   "fix": "Call the table a fast index, not a hash table, and present the split as the book's reasoning.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The narration says 'watch the race', but the scan side never moves. The index arrow arrives while the scan marker sits at the top of the 360M rows.",
+   "fix": "Move the scan marker down the rows as the index search runs, or drop 'watch the race'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "'Takes that without breathing hard' overstates the primer's 'should be do-able', and it repeats the dropped 'higher at peak' qualifier.",
+   "fix": "Say the standby setup should handle four writes a second on average and that peak writes must be checked separately.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'Watch the race' promises a race, but the index search and the full scan run one after the other rather than side by side, so the comparison is not seen at once.",
+   "fix": "Run both searches at the same time, or drop 'watch the race' from the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The dSUUsvo chip sits over the object store while the response is being built, so it reads as the link being stored there rather than returned to the client.",
+   "fix": "Move the chip into the client's JSON response box instead of leaving it on the store.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'So the primer separates the light from the heavy' presents the bloat argument as the primer's reasoning. The source notes say the primer gives no reason beyond the split.",
+   "fix": "Attribute the reason to the book ('we separate them') rather than to the primer.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "'Takes that without breathing hard' is stronger than the primer, which says a single master with a standby should be doable, with higher load at peak. The peak caveat is dropped.",
+   "fix": "Say it should be fine on average and that peaks need watching.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "'Those requests never even reach our servers' is not shown. Request dots pass through the edge bar and continue into the read service and memory.",
+   "fix": "Show the dots stopping at the edge bar, with the served-at-edge tick, and let only the other requests flow down.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "Request dots run over the 'read service' label from 0:12 to 0:20, which makes it hard to read.",
+   "fix": "Move the label clear of the stream, or fade the dots near it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "not timed",
+   "severity": "minor",
+   "problem": "Four lines in ch4 and four in ch5 were hurried and then time-stretched to 168 wpm, which can colour the voice.",
+   "fix": "Shorten those lines or lower their pace in the script so that no stretch is needed.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:01",
+   "severity": "minor",
+   "problem": "The closing four-line stack sits over the faded diagram, and 'know what breaks first' lands on the object store. The final frame is not clean.",
+   "fix": "Clear the diagram behind the four lines, or end on a plain frame with the lines alone.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The red bars run through the 'database' label and across the 'disk' text in the one-server frame.",
+   "fix": "Move the memory, CPU and disk labels into a column off the bars.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The monthly hit counts ('(2016-01, dSUUsvo), 2') are on screen for about two seconds in small type, while the narration describes the job that produces them from 1:04 to 1:17.",
+   "fix": "Hold the counts on screen for the length of the sentence, and enlarge them.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The memory, CPU and disk labels and their red bars cross the 'database' label for about 2 s (0:19-0:21) before settling.",
+   "fix": "Fade the labels in after the bars settle, or place them outside the server box.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The 'memory cache' label runs to and past the edges of its box while the box is on screen (0:40-0:46).",
+   "fix": "Widen the box or reduce the type size so the label has room.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The analytics idea gets a box, three grey lines and a sample output shown for about 2 s at a size too small to read: '(2016-01, dSUUsvo), 2'. The map-reduce step is not visible.",
+   "fix": "Show logs going in and monthly counts coming out, and hold the sample output for at least 4 s at a readable size.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The janitor is shown deleting rows only, and the paired object in the store is never removed. 'Stale rows deleted' is ghosted under the broom at 1:25-1:26 and hard to read.",
+   "fix": "Show the matching object going too, and put the label at full opacity in clear space.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "'Interviewers aren't asking you to memorize boxes; they want exactly this' is an unsourced claim about interviewers. The chapter's source list stops at line 8.",
+   "fix": "Attribute it to the book's view, or add a source.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "At the first bottleneck the labels 'database', 'memory', 'CPU' and 'disk' collide with the red bars, and 'database' is struck through. The measurements reported no overlap, but the frame shows one.",
+   "fix": "Move the labels outside the box with leader lines.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The MapReduce step is a box. The example output '(2016-01, dSUUsvo), 2' shows for about two seconds, and the fold into monthly counts is never shown.",
+   "fix": "Hold the output on screen and show the monthly sums forming.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "Federation, sharding, denormalization and query tuning appear in the escalation list for about five seconds and are never explained, so a newcomer sees a list of unfamiliar terms.",
+   "fix": "Give each term a one-line definition, or keep the list on screen longer.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:01",
+   "severity": "minor",
+   "problem": "The closing four-line list sits over faded server, memory and object-store shapes, so the last frame is cluttered rather than clean.",
+   "fix": "Clear the diagram before the four lines appear, and keep the final frame to the name and the list.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2, 1:13-1:33: the divide-by-62 machine. Each remainder drops a symbol onto the row, the count climbs to 21, and only the first seven survive as dSUUsvo. It shows the whole naming mechanism in one picture, and the arithmetic is right.",
+ "confidence": "High on the visual and timing evidence. I read all 29 frame pages and most per-second sheets, but not the 0-53 s sheets for chapters 1, 2 and 3, the 108-129 s sheet for chapter 2, or the 108-111 s sheet for chapter 4. I could not run the base-62 and MD5 check on the example hash because the shell required approval, so the on-screen hash is unverified (it is labelled an example). I could not hear the audio, so the sound score rests on the measurements; the four time-stretched lines in each of chapters 4 and 5 may sound processed. I left out the grader files in the folder because they are not part of this evidence.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 6,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 7,
+   "sound": 7.5,
+   "curiosity": 6.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The sums check out: 1.27 KB, 12.7 GB a month, 2.5 million seconds, 62^7 ≈ 3.5 trillion, and the 10:1 ratio. The main fault is ch2 at 1:25, where 'twenty one divisions' is stated as general, but a random 128-bit value needs 22 base-62 digits (62^21 ≈ 4.4e37 is below 2^128 ≈ 3.4e38, so about 87% of values need 22). Twenty-one holds only for the example hash, which starts 07. Ch2 at 0:11–0:27 also implies that hashing fixes guessability. With 360M of 3.5T names in use, a random probe still finds a live paste about 1 time in 10,000, and MD5 goes unflagged.",
+   "depth": "Real mechanisms and numbers: the base-62 division, the LRU linked list, 250 µs vs 1 ms vs 30 ms, and the cache funnel. It is glossy in places. Nothing on collision rate (my estimate is roughly 18,000 retries over three years), on cache staleness, or on replica lag beyond one line. The counter-bottleneck argument (ch2 at 0:23) is undercut by the book's own 4 writes a second on one master (ch3 at 1:34).",
+   "clarity": "One idea per beat, speakable sentences, and the picture matches the narration in most beats (ch1 at 0:36–0:52, ch2 at 1:13–1:33). Some terms are never defined for a newcomer: 'reverse proxy' (ch3 at 0:09), 'primary key' (ch3 at 0:43), 'federation' (ch5 at 0:58), and 'map reduce' (ch5 at 1:04). In the LRU list (ch4 at 0:54–1:07) the head/tail direction is hard to read, and 'least recently used leaves first' sits under the whole list.",
+   "story": "A strong arc. The 10:1 ratio and the 'following a link should be fast' promise are planted in ch1 (0:26 and 1:33) and paid off in ch4 (1:42–1:50). The dSUUsvo example runs through all five chapters. The question 'why fuss over the primary key?' (ch3 at 1:11) is answered by the index. The closing line gives a memorable frame. It is held back a little by the ch3 'watch the race' promise, which never plays out.",
+   "visual": "Mostly clean and legible. The ch1 gauge and bars, the ch2 dial, and the ch4 funnel and LRU list carry the idea without the caption. Held back by: the ch5 closing stack (2:01–2:08), which sits over the faded diagram; the ch4 CDN frames (1:27–1:31), where request dots keep passing the edge bar; the ch3 scan side, which never moves (1:17–1:23); and labels that traffic dots or bars run through (ch4 at 0:12, ch5 at 0:20).",
+   "sync": "Labels land within about 0.1–0.3 s of their words, no number comes early, and nothing is still for long (0% of any chapter). The misses are where the picture promises motion that doesn't happen: the ch3 race (1:17–1:23) and the CDN absorption (ch4 at 1:27). The ch5 hit counts (1:15–1:17) are on screen for about two seconds.",
+   "sound": "From the measurements, which I could not hear: 138–153 words a minute per chapter, loudness steady at -17.3 to -17.4 LUFS, every word as written, and no slips. The script is written for the ear (CDN and LRU are spelled out, and the narration says 'seven byte'). It is held back by four lines each in ch4 and ch5 that were hurried and then time-stretched to 168 wpm, which can colour the voice, and by a line-level range of 107 to 176 wpm within chapters.",
+   "curiosity": "Good hooks: the 3.5 trillion vs 360 million contrast, the 10:1 read bar, and the funnel. The ending names the design and sends the viewer back to the primer. It leaves a model rather than a question. Nothing asks what happens when the name space fills or when the cache misses, which would have made someone want to read the code."
+  },
+  {
+   "accuracy": "Every arithmetic claim checks out: 1.27 KB, 12.7 GB, about 450 GB and 360 million links (ch1 0:36-1:16), 2.5 million seconds giving 4 and 40 per second, 62^7 = 3.5 trillion (ch2 1:40), and 250 µs, 4× and 120× (ch4 0:42-0:53). It is held back by ch5 0:46 and ch3 1:34, which drop the primer's 'with higher at peak' caveat, even though ch1 1:16 says averages hide peaks. It is also held back by ch4 1:31, whose 'edge: recently requested' and 'memory: the popular' tiers are not in the primer and conflict with the recency-based LRU shown at 0:53. The on-screen hash at 0:41 is labelled an example, and I could not check it.",
+   "depth": "The strongest passages are real mechanisms: the divide-by-62 walk to 21 digits (ch2 1:13-1:33), 128 bits against seven slots, LRU head and tail with eviction, replication lag, and a failed server behind a second balancer. Edge cases are thin where they matter most: the book says 'uniform is not unique' (ch2 1:47) but never sizes it. By year three about 1 in 10,000 new names collides, so retries are rare but happen thousands of times. The hash approach's costs and the cache's trade-offs beyond 'the cache must forget' are also missing.",
+   "clarity": "Terms are defined on screen as they arrive (base 62, LRU with head and tail, primary key, object store), and the lines are short and speakable. Clarity drops in ch5 0:46-1:26, where federation, sharding, denormalization, SQL tuning, MapReduce and the janitor are each named in passing with no gloss. 'Reverse proxy' at ch3 0:09 is also used without explanation.",
+   "story": "The question planted by the title, 'What Breaks First', is posed at ch5 0:00 and answered by the arc of one server, then load balancer, cache, writes and analytics. The dSUUsvo example runs through all five chapters, and the envelope math from ch1 0:36-1:16 is paid off at ch4 1:46 ('the promise from the envelope math'). The closing 'know what breaks first' is a line a viewer will remember, though the closing frame is untidy.",
+   "visual": "Many frames carry the idea without help from the caption: the benchmark-profile-fix loop (ch5 0:06-0:11), the 62-symbol wheel (ch2 0:51-1:02), the 128-bit strip against seven slots (ch2 0:41-0:48), and the LRU list where the tail drops off (ch4 0:54-1:07). It is held back by the ch5 2:05 closing frame, where text sits over the dimmed diagram and 'know what breaks first' overlaps the object store, by the ch5 0:40 'memory cache' label running into its box, by the 0:19 label collision, and by a thin analytics picture at 1:04-1:17.",
+   "sync": "Most labels land within 0.1-0.3 s of the spoken word, and numbers appear with the words that name them. The per-second sheets confirm this: the CDN globe arrives at 1:20-1:23, the escalation shelf items come in at 0:58-1:03, and the LRU eviction plays at 1:05-1:07. The lags are small: the '21 divisions' counter lands about 2-3 s after 'twenty one' (ch2 1:25-1:29), and the 'watch the race' comparison runs one search after the other.",
+   "sound": "Overall pace is inside the band at 138-153 wpm, every word was heard as written with no slips, and numbers are written the way the ear takes them ('one point two seven kilobytes', 'two and a half million'). It is held back a little because four lines in each of ch4 and ch5 had their audio slowed to reach pace, which can sound processed. ch5's slowest line runs at 107 wpm. I could not hear the audio, so this rests on the measurements.",
+   "curiosity": "'Uniform is not the same as unique' (ch2 1:47) and the linked-list eviction give a viewer a model to carry away. The 3.5 trillion against 360 million comparison invites the viewer to check the arithmetic. Nothing points to the primer's code or names a next thing to look up, so the viewer's next question is left to them."
+  },
+  {
+   "accuracy": "Most numbers check out: 1.27 KB, 12.7 GB a month, 360 million links, 4 writes and 40 reads a second, 62^7 = 3.5 trillion, base 64 plus and slash, and the index and LRU claims. Held back by three things. The ch4 latency figures (0:42) are for 1 MB sequential reads but are applied to a 1.27 KB paste. The ch4 edge/memory/replica split (1:33) is the book's own, not the primer's. The 21-division figure (ch2 1:12) holds only for the example hash. Some claims are credited to the primer when they are the book's (ch3 0:29, ch5 1:53).",
+   "depth": "The mechanisms are shown: hash to base 62, the collision retry, LRU, the index, the janitor. The chapter stops short of the trade-offs an expert would expect. The collision arithmetic is missing (ch2 1:47). There is no hit-rate figure for the cache. The chapter never says that a paste the janitor has deleted can still be served from memory or the CDN (ch4 and ch5 1:17). A 6 reflects those gaps.",
+   "clarity": "Sentences are mostly speakable and terms are defined as they arrive: base 62, LRU, read replica, CDN, MD5. Points are lost where the picture contradicts the words (the LRU at ch4 0:58, the collision retry at ch2 1:52) and where terms are used without explanation: federation, sharding, denormalization and query tuning (ch5 0:58), and MapReduce (ch5 1:04).",
+   "story": "The strongest dimension. The example link dSUUsvo is minted in ch2, then carried through every chapter as the key, the clicked link and the recap in ch5. The fast-link promise set in ch1 (1:33) is called back in ch4 (1:42) and in the ch5 close. It loses a point because the closing list is generic, and because 'what breaks first' is answered by a bottleneck loop that the envelope math does not derive.",
+   "visual": "Most frames are clean and legible: the division machine, the hash scatter, the funnel, the janitor's clock. Held back by the LRU frames, where the wrong entry moves (ch4 1:03); by the labels colliding at the first bottleneck (ch5 0:17); by the 'race' that has no race (ch3 1:17); and by the cluttered closing frame (ch5 2:01). The opener is sparse (ch1 0:00 to 0:10): two empty browser windows.",
+   "sync": "Labels land about 0.1 to 0.3 s after their words, and no number arrives early. Held back by the LRU reorder at about 1:03, which moves the wrong entry, and by the race that is narrated but not drawn (ch3 1:17). The ch2 end card (1:59 to 2:09) is a dead stretch of about ten seconds.",
+   "sound": "Pace is in band for most lines: 138 to 153 words a minute per chapter, and 130 to 175 line by line. No slips in any chapter. Loudness holds at -17.3 to -17.4 LUFS, peaks sit at -1.6 to -1.8 dB, and the pauses are sensible. Held back by the lines that were hurried and then slowed in the audio (four in ch4, four in ch5). Judged from the measurements, not by ear.",
+   "curiosity": "Good hooks: 'uniform is not unique' (ch2 1:47) and the latency comparison. But the book leaves no open question worth chasing. There is no collision count, no expired-but-cached gap, no note on MD5's history, and nothing pointing to the primer's code. It gives a model (the funnel) but no question to take away."
+  }
+ ]
+}

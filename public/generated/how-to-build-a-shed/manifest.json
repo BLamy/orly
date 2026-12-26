@@ -4,6 +4,36 @@
   "title": "How to Build a Shed",
   "animal": "animal.webp",
   "accent": "#41607f",
+  "renewed": {
+    "on": "2026-12-26",
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -13,15 +43,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        9.265,
-        18.077,
-        28.712,
-        36.467,
-        49.54,
-        60.952,
-        71.494
+        10.61,
+        21.246,
+        34.377,
+        45.317,
+        59.518,
+        72.047,
+        84.086
       ],
-      "duration": 81.967
+      "duration": 97.408
     },
     {
       "number": 2,
@@ -31,16 +61,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        10.089,
-        19.795,
-        31.335,
-        43.328,
-        54.334,
-        64.842,
-        76.672,
-        85.461
+        12.046,
+        19.068,
+        31.916,
+        45.18,
+        57.133,
+        69.166,
+        84.008,
+        95.426
       ],
-      "duration": 92.183
+      "duration": 105.862
     },
     {
       "number": 3,
@@ -50,18 +80,18 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        12.771,
-        21.282,
-        34.435,
-        42.981,
-        51.711,
-        59.769,
-        65.458,
-        74.421,
-        84.847,
-        95.157
+        14.13,
+        23.396,
+        38.293,
+        49.647,
+        58.191,
+        67.36,
+        74.839,
+        87.103,
+        98.849,
+        110.082
       ],
-      "duration": 104.863
+      "duration": 123.408
     },
     {
       "number": 4,
@@ -71,18 +101,18 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        10.925,
-        21.165,
-        32.369,
-        43.828,
-        54.219,
-        65.69,
-        74.525,
-        85.659,
-        97.756,
-        104.154
+        12.254,
+        23.27,
+        36.376,
+        50.296,
+        64.429,
+        80.06,
+        91.057,
+        104.51,
+        119.768,
+        128.582
       ],
-      "duration": 115.497
+      "duration": 144.047
     },
     {
       "number": 5,
@@ -92,20 +122,20 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        9.892,
-        20.039,
-        29.257,
-        42.156,
-        47.856,
-        57.388,
-        68.94,
-        77.751,
-        87.643,
-        95.689,
-        104.222,
-        115.089
+        11.061,
+        23.883,
+        37.568,
+        51.859,
+        60.775,
+        73.564,
+        86.831,
+        97.068,
+        107.275,
+        116.866,
+        127.803,
+        140.127
       ],
-      "duration": 124.551
+      "duration": 152.424
     }
   ]
 }

@@ -3631,22 +3631,22 @@
         {
           "number": 1,
           "title": "Seven Boards, Four Lengths",
-          "duration": 88.978
+          "duration": 107.676
         },
         {
           "number": 2,
           "title": "Clamp It Before You Glue It",
-          "duration": 94.18
+          "duration": 122.607
         },
         {
           "number": 3,
           "title": "The Stack Is the Joint",
-          "duration": 104.443
+          "duration": 124.432
         },
         {
           "number": 4,
           "title": "Dowels, Not Screw Heads",
-          "duration": 124.087
+          "duration": 147.223
         }
       ],
       "createdAt": "2026-08-06T22:23:25.143Z"
@@ -5483,27 +5483,27 @@
         {
           "number": 1,
           "title": "An Eight-Foot Cube",
-          "duration": 81.967
+          "duration": 97.408
         },
         {
           "number": 2,
           "title": "A Level Foundation",
-          "duration": 92.183
+          "duration": 105.862
         },
         {
           "number": 3,
           "title": "A Floor That Never Sags",
-          "duration": 104.863
+          "duration": 123.408
         },
         {
           "number": 4,
           "title": "Built Flat, Pulled Square",
-          "duration": 115.497
+          "duration": 144.047
         },
         {
           "number": 5,
           "title": "Raising Day",
-          "duration": 124.551
+          "duration": 152.424
         }
       ],
       "createdAt": "2026-07-17T12:09:13.251Z",
@@ -5960,22 +5960,22 @@
         {
           "number": 1,
           "title": "The Vanishing Gradient",
-          "duration": 109.552
+          "duration": 121.764
         },
         {
           "number": 2,
           "title": "LSTM Gates",
-          "duration": 94.644
+          "duration": 108.352
         },
         {
           "number": 3,
           "title": "Why Attention Won",
-          "duration": 92.415
+          "duration": 102.779
         },
         {
           "number": 4,
           "title": "CTC and Beam Search",
-          "duration": 96.409
+          "duration": 110.226
         }
       ],
       "createdAt": "2026-07-17T00:52:33.790Z"
@@ -6715,17 +6715,17 @@
         {
           "number": 1,
           "title": "Linking the Vault",
-          "duration": 85.727
+          "duration": 105.159
         },
         {
           "number": 2,
           "title": "The Categorizer",
-          "duration": 95.805
+          "duration": 114.527
         },
         {
           "number": 3,
           "title": "The Month's Verdict",
-          "duration": 90.697
+          "duration": 105.653
         }
       ],
       "createdAt": "2026-07-16T21:11:35.723Z"
@@ -6815,17 +6815,17 @@
         {
           "number": 1,
           "title": "Four Thousand Questions a Second",
-          "duration": 98.591
+          "duration": 117.149
         },
         {
           "number": 2,
           "title": "The Least Recently Used Machine",
-          "duration": 108.483
+          "duration": 128.034
         },
         {
           "number": 3,
           "title": "Stale, Missed, and Sharded",
-          "duration": 100.775
+          "duration": 116.935
         }
       ],
       "createdAt": "2026-07-16T20:46:37.595Z"
@@ -7036,27 +7036,27 @@
         {
           "number": 1,
           "title": "Pull, Don't Push",
-          "duration": 109.412
+          "duration": 130.147
         },
         {
           "number": 2,
           "title": "One Value, One Owner",
-          "duration": 110.294
+          "duration": 129.272
         },
         {
           "number": 3,
           "title": "Everyone Gets a Copy",
-          "duration": 123.809
+          "duration": 136.428
         },
         {
           "number": 4,
           "title": "All or Nothing",
-          "duration": 124.274
+          "duration": 140.589
         },
         {
           "number": 5,
           "title": "The Composition Graph",
-          "duration": 116.843
+          "duration": 137.246
         }
       ],
       "createdAt": "2026-07-16T06:03:41.568Z"
@@ -7692,27 +7692,27 @@
         {
           "number": 1,
           "title": "A Read-Heavy Problem",
-          "duration": 85.635
+          "duration": 99.373
         },
         {
           "number": 2,
           "title": "Minting the Link",
-          "duration": 111.502
+          "duration": 129.585
         },
         {
           "number": 3,
           "title": "Two Homes for One Paste",
-          "duration": 93.298
+          "duration": 108.468
         },
         {
           "number": 4,
           "title": "The Read Path",
-          "duration": 100.032
+          "duration": 110.935
         },
         {
           "number": 5,
           "title": "What Breaks First",
-          "duration": 109.506
+          "duration": 128.874
         }
       ],
       "createdAt": "2026-07-15T22:34:03.033Z",

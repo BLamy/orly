@@ -427,6 +427,10 @@ test('signs are read as the words they stand for', () => {
   assert.equal(slips('An eight-foot cube, about twelve hundred dollars, and a string of weekends.', 'An 8 foot cube, about $1,200 and a string of weekends.'), 0);
   assert.equal(slips('It cost two point five million dollars.', 'It cost $2.5 million.'), 0);
   assert.equal(slips('About twelve hundred dollars.', 'About $1,300.'), 1);
+  // in a line about dollars the transcriber puts the sign on every number; in another line somebody said it
+  assert.equal(slips('At an income of six hundred dollars, shopping may take a hundred and twenty. Gas stays under its sixty.', 'At an income of $600, shopping may take $120. Gas stays under its $60.'), 0);
+  assert.equal(slips('At an income of six hundred dollars, shopping may take a hundred and twenty.', 'At an income of $600, shopping may take $130.'), 1);
+  assert.equal(slips('Gas stays under its sixty.', 'Gas stays under its $60.'), 1);
 });
 
 test('a hearing kept from an earlier run loses the slips today\'s listener explains away, and only those', () => {

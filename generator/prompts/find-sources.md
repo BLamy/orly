@@ -61,7 +61,12 @@ lists what is missing. Fix what it reports and run it again until it says all qu
     "instead": "the line again, corrected, in the same plain style, 215 characters or fewer",
     "sources": [ { "file": "koajs-koa/lib/application.js", "label": "handleRequest", "quote": "…" } ] },
   { "line": 2, "status": "none" }
-] } ] }
+] } ],
+  "asks": [
+    { "chapter": 2, "asks": "What happens when one product gets most of the sales?",
+      "answer": "one line in the book's plain style that could be said aloud, 215 characters or fewer",
+      "sources": [ { "file": "…", "label": "…", "quote": "…" } ] }
+] }
 ```
 
 Every line of every chapter gets an entry, with one of these:
@@ -69,7 +74,8 @@ Every line of every chapter gets an entry, with one of these:
 - `verified`: the source says it. `paraphrase`: it says it in other words. `inferred`: it follows from what the quote says,
   by arithmetic or by reading the code; put the step in `claim`.
 - `wrong`: a viewer would learn something false. `overstated`: true for part of what the line covers, or on a condition the
-  line leaves out ("always", "exactly", "never", a number for one case told as the rule). Both need `problem`, `instead`
+  line leaves out ("always", "exactly", "never", a number for one case told as the rule, a speed, size or price from an old
+  table told as today's). Both need `problem`, `instead`
   and the quote that shows it. Be sure: read around the quote before you call a line wrong. A simplification that a
   specialist would accept from a good teacher is not wrong.
 - `unfounded`: you looked and found nothing that says it.
@@ -83,6 +89,26 @@ number as if it held everywhere.
 
 Check the numbers with care: recompute sums, percentages and ratios, and see that each belongs to the thing the line says it
 does. Check the chapters against each other too: the same thing must not be told two ways.
+
+**Work out the sense of a line, not only its quote.** The worst mistakes found in these books had a quote that matched and a
+conclusion that didn't follow from it. At every comparison, every cause and every "so", ask which way it goes, whose total it
+is, and a share of what:
+
+- "The screw starts half an inch lower, so it had to be longer." It reaches half an inch deeper, so it doesn't.
+- "Your month is one read, not five billion rows." The five billion are everybody's; one user has about five hundred.
+- "The diagonals match, so the rectangle is square." Matching diagonals make its corners right angles; its sides can still differ.
+
+Such a line is `wrong`, however good its quote is. Put the working in `problem`.
+
+## What an expert would ask
+
+Viewers who know the subject say the same thing about most of these books: what is there is right, and it stops short. It
+never says what the idea costs, when it breaks, what was given up for it, or why it was chosen over the usual way. Read the
+narration as somebody who builds such things for a living. Which two to four questions do they ask at once that no line
+answers? Look for the answers in your sources, and fetch one more when you have to: there is nearly always a section on
+limits or failure, a warning in the docs, a comment in the code. Put them under `asks`, the one that matters most first, each
+with the chapter it belongs to. An answer that only names the trouble is half an answer: when a source also says what is done
+about it, say that too. Leave out a question whose answer you can't quote; when there is none, write `"asks": []`.
 
 ## The narration
 

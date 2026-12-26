@@ -1,0 +1,379 @@
+{
+ "slug": "effect-advanced",
+ "title": "Effect",
+ "gradedAt": "2026-12-26",
+ "fingerprint": "c5ba6325da699f91",
+ "watchedAt": "2026-12-26T01:07:12.977Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most technical lines are backed by quotes that support them: the TxRef version bump (ch4 0:18, 1:47), the Layer.provide versus provideMerge split (ch5 0:38 to 1:02), and the Cause.Done signal (ch1 1:32). Three framing claims have no source at all: \"Most streaming tools push\" (ch1 0:00), \"Locks are the old answer\" (ch4 0:00), and \"Big Effect codebases die by wiring\" (ch5 0:00). The claim that layers are memoized (ch5 1:13) leaves out that memoization is scoped to one build. I took the quotes as matched and did not open the repository.",
+  "depth": "Each primitive gets its mechanism named: a pull returns a chunk, a failure or Done; a TxRef keeps a version and a journal; a PubSub replays from a ring; finalizers run in reverse. Most of it stays at concept level with one number per idea, and it never shows how a retry chooses what to wait on or how a subscriber's position is kept. An expert would respect what is said, but would learn little beyond the docs' own examples.",
+  "clarity": "The narration is short, one idea per beat, and each line follows by ear. It is held back by two terms used before they are defined: 'fiber' is used from ch2 at 0:00 and never defined, and 'scope' first appears in ch1 at 1:55 and is not explained until ch5 at 1:24.",
+  "story": "Chapters hand questions forward: ch2 ends 'That takes a different machine' and ch3 answers it, and ch3 ends on state that two fibers both change, which ch4 opens with. The backpressure from ch1 returns in ch3 at 1:26 ('backpressure crossed the hub'). The weak joint is ch4 to ch5: 'Big Effect codebases die by wiring' opens with no link from transactions, and the close 'Those are the good parts' is a recap rather than a line to keep.",
+  "visual": "The mechanisms are drawn, not just named: the private journal over the cells (ch4 0:42 to 0:55), version badges, the PubSub ring and counter, the layer sockets, and the ch5 teardown that fades from the top down (1:55 to 2:03). Frames are legible and uncluttered. Held back by the ch2 dropping lane (1:08 to 1:20), by the ch1 filter and take stations (1:53 to 2:04) that never change the crate, and by overlaps such as the publisher pill on the queue in ch3 at 0:09.",
+  "sync": "Labels land about 0.3–0.5 s after the word, none late, and no number appears early. Cues fire on the named words: 'exactly once' at 0:24, 'parked' at 0:59, 'run 2' at 1:28. Held back by the ch4 1:04–1:08 rewind, which happens on 'But first' with nothing to signal it, and by the ch3 counter staying at 255 after the line says one publish slid home.",
+  "sound": "Overall pace is 138 to 152 words a minute per chapter, and the line-level readings are mostly between 140 and 170. Loudness holds at -17.3 to -17.4 LUFS, there are no slips, and identifiers are spoken in words (\"publish all\", \"transactional references\"). The measurement says the voice was slowed to 168 on about four lines per chapter, so a listener may hear stretch artefacts that the numbers cannot show. There is no music, so nothing has to sit under the voice.",
+  "curiosity": "The hooks are sharp: 'money vanished' at $110, '7: now what?' in ch2 at 0:52, and 'the body can run twice' in ch4 at 1:41. Each chapter ends on a question the next answers. But nothing on screen or in the audio points to the source, the docs or the code, so the wish to look at the code is left entirely to the viewer."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:58",
+   "severity": "major",
+   "problem": "The narration says map, filter and take are each another station on the same pull line, and flatMap and concat each give inner streams their own scope. On screen, filter, take, flatMap and concat are labels over empty boxes; no value passes through any of them. The claim is named but never pictured.",
+   "fix": "Run the crate [10, 20, 30, 40, 50] through filter (drop one value) and take (stop at three) on the stage, and show flatMap splitting one value into an inner crate with its own scope.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "In the dropping lane, the 'offer → false' label appears while value 9 is entering the queue. Values 7 and 8, the ones rejected, are never drawn reaching the full lane and bouncing; only the 'new lost: 7, 8' tag appears.",
+   "fix": "Draw 7 and 8 arriving at the full lane and bouncing back, attach 'offer → false' to that bounce, and let 9 in only after both have been rejected.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "In the sliding lane, values 7, 8 and 9 each push one value out of 3, 4, 5, 6, but the tally reads 'old lost: 3, 4' and value 5 leaves with no label. The final lane reads 9 8 7 6. Unless a take I could not resolve removes 5, the tally is short by one.",
+   "fix": "Show 5 leaving to the lost tally so it reads '3, 4, 5', or show a consumer visibly taking it.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "\"Fiber\" is the chapter's first technical term, and the narration never says what it is, yet it is used through chapters 2 to 4 (fiber A and fiber B on stage, and the lines about fibers that share memory or fight over it).",
+   "fix": "Define it in the first line, for example \"Two fibers, Effect's lightweight threads, that share memory have to fight over it.\"",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "After the laggard takes one event, the billing backlog counter drops to 255, then 253, then 254, and settles at 255. The narration says the parked publish slides home, which should bring the count back to 256, but it never does.",
+   "fix": "Count the parked publish into the backlog so the number returns to 256 when the publisher unparks, and keep the counter from dipping on the take.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The three coloured squares that appear per subscriber at 0:50–0:59 stand for placed, captured and shipped, but the stage never names them. Colour carries the sequence and no legend says what it means, so the 'every subscriber sees every event' beat cannot be read.",
+   "fix": "Label the events on the stage: write 'placed', 'captured', 'shipped' over the first set of squares and keep the same colours and names through the replay and latecomer scenes.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "After 'all, or nothing' at 1:04–1:06 has written checking $90 v2 and savings $30 v2, both cells snap back to $100 and $20 at v1 with no caption. A viewer sees a committed version go down, which contradicts the rule shown at 0:19 that version counts committed changes, and learns that commits can be undone. 'But first, a race' then reads as if the commit never happened.",
+   "fix": "Either move the race before the commit scene so the commit lands once, or make the rewind explicit: fade out, caption it 'rewind: same accounts, new attempt', and label the new attempt's version as its own. Do not reuse v1 for values that were already committed.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "The filter and take stations are labelled, but the crate 10 to 50 passes both unchanged. Nothing is filtered or cut off, so the picture does not show what the narration claims about those operators.",
+   "fix": "Drop one odd value at the filter station and stop the crate at the take station.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening comparison 'Most streaming tools push' has no source line, although the rest of the chapter is sourced line by line.",
+   "fix": "Cite a source for the push comparison, or soften it to 'Many streaming tools push'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "\"Most streaming tools push\" is a comparison with no source. The sources list for this chapter starts at line 1.",
+   "fix": "Cite a source for the push model, or narrow the claim, for example \"Some streaming libraries push\".",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The \"one step = one effect\" diagram is four curved wires off a box. It never shows a pull step being evaluated, so the narration's claim (one effect per step, returning a chunk, an error or done) is not visible.",
+   "fix": "Show one pull evaluation: a box that takes a step and returns one of three labelled outcomes (chunk, error, done).",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening claim, 'Most streaming tools push: the source fires values at you', has no source. The source list starts at line 1, so this comparison about other tools is unsupported.",
+   "fix": "Cite a source for the contrast with push-based streams, or soften it to a claim about Effect alone.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Fiber' is used from the first line and never defined for a newcomer. 'Scope' is used in ch1 at 1:55 before ch5 explains it at 1:24.",
+   "fix": "Add a one-line definition of each at its first use.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "An unlabelled stopwatch sits in the top right from 0:43 to 1:07. It reads 0.58 s, 3.06 s, 3.58 s, 3.75 s (held for about 7 s), 4.40 s and 7.18 s, and between frames it does not advance at the rate of the video. A viewer cannot tell what it counts.",
+   "fix": "Label what it measures, such as \"producer blocked for\", and make it track that quantity, or remove it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "In the suspend, drop and slide scenes (about 0:57–1:20) the producer and consumer pills turn into blank outlines with no names, so it is unclear which side is which while the policies are compared.",
+   "fix": "Keep the producer and consumer labels on every policy row.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "2:04",
+   "severity": "minor",
+   "problem": "The 'queues hand off' label sits beside the hub with no queue drawn. The coloured squares that carry the placed, captured and shipped events in 0:43 to 0:51 are never labelled with those names.",
+   "fix": "Draw a small queue beside the label and tag the three colours with OrderPlaced, PaymentCaptured and OrderShipped.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The publisher pill overlaps the first slot of the queue box.",
+   "fix": "Move the publisher pill clear of the queue box.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The ring is drawn over the \"PubSub\" caption from about 1:07 to 1:20, so the label reads \"PubS\". The \"example: last 3 of up to 50\" caption also crosses the latecomer's wire (1:40 to 1:49).",
+   "fix": "Move the caption outside the ring's path and move the example caption clear of the wire.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The counter reads 255, then 254 (253 on the one-second sheet), then 255 again, and never returns to 256. The line says one event was taken and the parked publish slid home, which should put the count back to 256.",
+   "fix": "Make the counter show exactly one take, then return to 256 when the parked publish lands, or narrate the extra take.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "A 'sped up' caption sits under '256 / 256' while the counter climbs from 119 to 256 in about a second. A viewer can read it as the billing fiber being sped up, which is not the point.",
+   "fix": "Replace the caption with something that names the state, such as 'backlog full', or drop it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "2:04",
+   "severity": "minor",
+   "problem": "'queues hand off' is set against the left side, but that side shows only a publisher pill and the PubSub ring. No queue is drawn, so the queue-versus-hub contrast the line draws is a label with nothing behind it.",
+   "fix": "Draw a bounded queue with one owner on the left, so the contrast is visible.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The 'side effects in the body' label runs across the bottom edge of the receipt.",
+   "fix": "Move the label inside the receipt or clear of its edge.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:17",
+   "severity": "minor",
+   "problem": "Chapter 5 opens on 'Big Effect codebases die by wiring' with no link from the transactions just covered, so the story jumps topic at the join.",
+   "fix": "Add one bridging line at the end of ch4 or the start of ch5 that connects transactions to the wiring of services.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "\"Locks are the old answer\" is stated as fact with no source.",
+   "fix": "Cite the locking behaviour being contrasted, or present the claim as the usual approach rather than an absolute.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The \"journal thrown away\" caption is partly covered by the crumpled-paper sprite (about 1:25 to 1:28).",
+   "fix": "Move the caption or start the sprite after it has been read.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The example jumps from $90 and $20, with the $10 coin in flight, back to $100 and $20 with no transition. A viewer cannot tell whether the $10 was returned or simply dropped.",
+   "fix": "Add a short reset beat, such as a label \"fresh example\" or the coin travelling back, before the transaction chapter begins.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The second 'asked twice' request is a dashed box that vanishes. Memoization is shown only by the 'memoized, 1 client, not 2 pools' label, and the second request never visibly merges into the one client.",
+   "fix": "Animate the second request sliding into the existing SqlClient so the sharing is seen, not just labelled.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "During provideMerge, the faded '+ SqlClient' label overlaps the 'provides: UserRepository' text.",
+   "fix": "Offset the merged-service label so it does not sit on the provides line.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The narration says a shared layer means 'one client and its pool'. The cited memo-map source supports only that the layer is not built twice; the pool is an inference.",
+   "fix": "Drop 'and its pool' or add a source that states it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "\"Big Effect codebases die by wiring\" is an uncited, absolute claim that opens the chapter.",
+   "fix": "Soften it, for example \"Large codebases get hard to wire and tear down in the right order\", or cite a source.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "\"Layers are memoized, so the whole graph shares one database client\" is stated without its scope. Memoization applies within a single build, so separate builds get separate clients.",
+   "fix": "Qualify it: \"Within one build, a layer is memoized, so the graph shares one database client.\"",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "During provideMerge the faded \"SqlClient\" label sits on top of \"provides: UserRepository\", so the two words collide (0:56 to 1:02).",
+   "fix": "Place the faded label below the box, clear of the provides caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "The book closes on a five-icon recap and \"Those are the good parts\" with no open question or next step. Chapters 2 and 3 end on teasers, but chapter 4 gives none and the closing gives none.",
+   "fix": "End on a teaser or one concrete takeaway that leaves the viewer with a question.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:06",
+   "severity": "minor",
+   "problem": "The summary icon for 'queues hand off' carries a cyan '3' badge from 2:06 to 2:17. Nothing says what it counts, and it reads as a stray number.",
+   "fix": "Remove the badge, or label what it means.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening claim, 'Big Effect codebases die by wiring', has no source. The source list starts at line 1, so the claim about codebases is unsupported.",
+   "fix": "Cite the source for the problem described, or soften it into a clear example of the wiring problem.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4 at 1:19 to 1:25: the first fiber's read of savings at v1 meets the committed v2, a red cross appears, and the caption reads \"savings: v1 ≠ v2\". In one frame the viewer sees why a conflict costs a retry, and the version check is shown rather than described.",
+ "confidence": "High on visual, sync and the measured sound figures: I read all 40 frame pages and the 15 per-second sheets. Medium on accuracy: I checked each quoted line against its claim but did not open the cited repository. I could not judge how the voice sounds (tone, prosody, any artefacts from the time-stretch on hurried lines) or what the chapter 2 stopwatch was meant to count. I did not read grader-1.jsonl in the same folder, so this grade is independent of it.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Almost every line carries a quote that supports it, and the on-stage numbers match the narration: 4 slots, 256 and 50, v1 to v3, $90 and $30, the $25 deposit. Held back by a backlog counter in ch3 at 1:21 that falls to 253 and never returns to 256, by a sliding tally in ch2 at 1:21 that names two losses for three arrivals, and by an unsourced comparison in ch1 at 0:00 ('Most streaming tools push').",
+   "depth": "Each primitive gets its mechanism named: a pull returns a chunk, a failure or Done; a TxRef keeps a version and a journal; a PubSub replays from a ring; finalizers run in reverse. Most of it stays at concept level with one number per idea, and it never shows how a retry chooses what to wait on or how a subscriber's position is kept. An expert would respect what is said, but would learn little beyond the docs' own examples.",
+   "clarity": "The narration is short, one idea per beat, and each line follows by ear. It is held back by two terms used before they are defined: 'fiber' is used from ch2 at 0:00 and never defined, and 'scope' first appears in ch1 at 1:55 and is not explained until ch5 at 1:24.",
+   "story": "Chapters hand questions forward: ch2 ends 'That takes a different machine' and ch3 answers it, and ch3 ends on state that two fibers both change, which ch4 opens with. The backpressure from ch1 returns in ch3 at 1:26 ('backpressure crossed the hub'). The weak joint is ch4 to ch5: 'Big Effect codebases die by wiring' opens with no link from transactions, and the close 'Those are the good parts' is a recap rather than a line to keep.",
+   "visual": "The mechanisms are drawn, not just named: the private journal over the cells (ch4 0:42 to 0:55), version badges, the PubSub ring and counter, the layer sockets, and the ch5 teardown that fades from the top down (1:55 to 2:03). Frames are legible and uncluttered. Held back by the ch2 dropping lane (1:08 to 1:20), by the ch1 filter and take stations (1:53 to 2:04) that never change the crate, and by overlaps such as the publisher pill on the queue in ch3 at 0:09.",
+   "sync": "Most labels land about 0.3 to 0.5 s after the word they name, and motion arrives on its word (the pull arrow in ch1, the commit ticks in ch4, the teardown in ch5). Two stretches break it: ch2 at 1:17 shows 'offer → false' as value 9 enters the lane, and ch3 at 1:21 to 1:30 has the backlog counter drop below 256 while the parked publish is said to slide home. Nothing is cut off at a chapter's end.",
+   "sound": "Pace is 138 to 152 words a minute per chapter, all inside the band, at -17.3 LUFS, with no slips and pauses that fall at sentence breaks. Names are spoken as sense ('transactional references', 'what it provides') rather than as code. Held back a little by the twelve lines that had hurried and were slowed to 168 wpm, which a listener may hear, and by the 2.08 s pause in ch5.",
+   "curiosity": "The hooks are sharp: 'money vanished' at $110, '7: now what?' in ch2 at 0:52, and 'the body can run twice' in ch4 at 1:41. Each chapter ends on a question the next answers. But nothing on screen or in the audio points to the source, the docs or the code, so the wish to look at the code is left entirely to the viewer."
+  },
+  {
+   "accuracy": "Most technical lines are backed by quotes that support them: the TxRef version bump (ch4 0:18, 1:47), the Layer.provide versus provideMerge split (ch5 0:38 to 1:02), and the Cause.Done signal (ch1 1:32). Three framing claims have no source at all: \"Most streaming tools push\" (ch1 0:00), \"Locks are the old answer\" (ch4 0:00), and \"Big Effect codebases die by wiring\" (ch5 0:00). The claim that layers are memoized (ch5 1:13) leaves out that memoization is scoped to one build. I took the quotes as matched and did not open the repository.",
+   "depth": "The mechanisms are real: chunks spread the cost of each effect (ch1 0:31), the done signal is kept apart from real failure (ch1 1:32), a conflicting commit is retried against fresh values (ch4 1:16 to 1:37), and finalizers run in reverse order (ch5 1:51). Trade-offs get little weight: the dropping and sliding policies (ch2 1:08 to 1:30) and hub backpressure (ch3 1:07) are shown but not weighed, and the cost of a 256-slot ring and a 50-event replay buffer is never mentioned. An expert would respect chapters 1 and 4 more than 3 and 5.",
+   "clarity": "The narration is speakable: short lines, one idea per beat, and metaphors that land (the crate, the mailbox, the socket diagram at ch5 0:15). \"Fiber\" is the first word of chapter 2 (0:00) and is never defined, yet it runs through chapters 2 to 4. On stage, \"E | Done\" appears at ch1 1:34 and the narration never names that notation.",
+   "story": "The chapters move from one pipeline to the wiring that builds it, and the teasers connect them: \"That takes a different machine\" (ch2 1:56) and \"That is where transactions come in\" (ch3 2:11). Planted questions are paid off: \"what happens when all four slots are taken?\" (ch2 0:52) and \"normally it would hear only the future\" (ch3 1:30). The book reads as a tour of five primitives more than one argument, and its closing recap (ch5 2:03) is a list of icons.",
+   "visual": "The frames carry the ideas: the three queue policies side by side (ch2 1:20 to 1:44), the pencil-and-commit journal (ch4 0:55 to 1:06), and the socket diagram with the seam that seals (ch5 0:17 to 0:53). I read every page and every per-second sheet: nothing is clipped off the stage and the captions are legible. The lapses are label collisions: \"PubSub\" under the ring (ch3 1:07 to 1:20) and a faded SqlClient label over \"provides\" (ch5 0:56). The pull diagram at ch1 1:23 is four curved wires that never show a step being taken.",
+   "sync": "Motion lands on the named word: the pull arrow at ch1 0:26 as the narration says \"watch the ask happen\", the count dropping from 256 to 255 at ch3 1:21 as the laggard takes one event, and savings reaching v2 at ch4 1:14. Labels trail their words by 0.3 to 0.5 seconds and never come early, and no stretch of the chapters sits still. The one thing that does not track is the stopwatch in ch2 (0:43 to 1:07).",
+   "sound": "Overall pace is 138 to 152 words a minute per chapter, and the line-level readings are mostly between 140 and 170. Loudness holds at -17.3 to -17.4 LUFS, there are no slips, and identifiers are spoken in words (\"publish all\", \"transactional references\"). The measurement says the voice was slowed to 168 on about four lines per chapter, so a listener may hear stretch artefacts that the numbers cannot show. There is no music, so nothing has to sit under the voice.",
+   "curiosity": "The strongest hooks leave a model to try: \"the body can run twice\" (ch4 1:41) and the latecomer replaying the last events (ch3 1:30). The real API names stay on screen, for example PubSub.bounded({ capacity: 256, replay: 50 }) at ch3 0:22 and Queue.bounded(4), which invites reading the code. The book ends on a recap with no open question (ch5 2:03), and nothing under the video points the viewer to a source."
+  },
+  {
+   "accuracy": "Most claims trace to the quoted source, and the code names on stage match those sources. Costs: ch1 0:00 ('Most streaming tools push'), ch4 0:00 ('Locks are the old answer') and ch5 0:00 ('codebases die by wiring') have no source at all. Ch4 1:07 shows the committed values and version falling back to $100/$20 at v1, which contradicts the on-screen rule 'version = committed changes' and teaches something false. Ch3 1:24 shows 254, and the counter stays at 255 after the publish the line says slid home.",
+   "depth": "The mechanisms are real: chunk batching and the Done signal in the error channel (ch1), the journal and version check (ch4), the replay ring read before live messages (ch3), and finalizers closing in reverse order (ch5). What holds it back is that ch2 and ch3 give the queue and hub policies without the trade-offs an expert would look for, such as what a dropping hub loses for a slow subscriber. Ch1's operator stations are described but never run.",
+   "clarity": "The narration is clean: one idea per line, short sentences, and terms like stream, channel and pull are defined before use. Held back by ch4 1:07, where the picture rewinds with no cue; ch3 0:50–0:59, where pink, green and peach squares stand for placed, captured and shipped but are never named; and the 'sped up' caption at ch3 1:07–1:09.",
+   "story": "Every chapter ends by pointing at the next. 'That takes a different machine' (ch2) becomes the hub in ch3, and 'That is where transactions come in' (ch3) becomes ch4. Ch2's 'two fibers fight over memory' pays off as the locks in ch4, and the ch5 summary returns to all four machines. Held back: the closer 'Those are the good parts' is generic, and the ch4 rewind undoes the commit just before the chapter's payoff.",
+   "visual": "Strong pictures: the chunk crossing the line, suspend, drop and slide shown side by side, the journal written on paper beside unchanged cells, and the layer sockets. Held back by the empty filter, take, flatMap and concat stations in ch1 at 1:58–2:09 (labels on a bare pipe, no values pass through), the unlabelled squares in ch3, and the ch4 rewind.",
+   "sync": "Labels land about 0.3–0.5 s after the word, none late, and no number appears early. Cues fire on the named words: 'exactly once' at 0:24, 'parked' at 0:59, 'run 2' at 1:28. Held back by the ch4 1:04–1:08 rewind, which happens on 'But first' with nothing to signal it, and by the ch3 counter staying at 255 after the line says one publish slid home.",
+   "sound": "Average pace is 138–152 words a minute across the chapters, with every line inside the 110–170 band. Loudness is steady at -17.3 to -17.4 LUFS, there are no slips, and code identifiers stay off the voice. Costs: ch1, ch2 and ch5 each had four lines rushed and time-stretched back to 168, which may leave artefacts the measurements can't show, and ch5 has a 2.08 s pause.",
+   "curiosity": "The hooks are sharp: 'Locks are the old answer. Effect has a better one.', 'a queue distributes work, it never duplicates it', 'the body can run twice'. The journal and the version check make you want to open the code, and the ch3 question of what a slow subscriber costs is left open for you to chase."
+  }
+ ]
+}

@@ -1,545 +1,643 @@
-// An Eight-Foot Cube
-//
-// Backing source: "Build a Simple Shed: a Complete Guide" (Instructables,
-// seamster, steps 1–3): an 8x8x8-ft shed, ~$1200 in 2015 dollars, sized to
-// standard lumber (8-ft boards, 4x8 sheet goods, so almost zero waste);
-// permit-free as an "accessory structure" (≤120 sq ft, ≤8 ft tall, not wired
-// for power); built over a backyard lawn with about 12 inches of slope.
-//
-// Centerpiece: an isometric wireframe cube that assembles itself from the
-// dimensions lumber already comes in — 8-ft boards slide onto its edges, two
-// 4x8 sheets tile its floor — then the ground line arrives and one whole
-// corner is left floating in the air.
+// How to Build a Shed, chapter 1: one 8 ft cube swallows the clutter, is built from whole boards and sheets, and is
+// set down on a lawn that falls 12 in, so one corner hangs in the air.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-1.voice.json';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+  BAD,
+  BOARD,
+  Backlight,
+  Barrow,
+  Bike,
+  Check,
+  CubeFrame,
+  DIM,
+  Dim,
+  GOOD,
+  INK,
+  LAWN,
+  LEVEL,
+  Label,
+  Lawn,
+  LevelLine,
+  Mower,
+  SHED,
+  SHED_LINE,
+  SHEET,
+  Solids,
+  Tools,
+  box,
+  clamp,
+  lerp,
+  projector,
+  shift,
+  stag,
+  view,
+} from './cast';
+import type { Solid, View } from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const ID = 'how-to-build-a-shed-1';
 
-// ---------------------------------------------------------------------------
-// Isometric projection — feet in, stage pixels out. The cube is the one
-// persistent object of the chapter (and of the whole book).
-// ---------------------------------------------------------------------------
+// The views. One projection; the camera only turns, tips and moves.
+const V_YARD = view(36, 26, 29, 880, 330, 4, 4, 3.4);
+const V_CLOSE = view(34, 27, 37, 700, 300, 4, 4, 3.6);
+const V_STACK = view(36, 26, 27, 760, 300, 2, 4, 3.4);
+const V_LEFT = view(36, 26, 28, 360, 300, 4, 4, 3.6);
+const V_DIG = view(28, 13, 31, 800, 250, 2, 4, 2.2);
+const V_SIDE = view(17, 6, 40, 660, 292, 4, 4, 3.6);
+const V_END = view(19, 7, 40, 790, 285, 4, 4, 3.6);
 
-const S = 27; // pixels per foot
-const CX = 500;
-const CY = 348;
-const COS30 = Math.cos(Math.PI / 6);
-const SIN30 = 0.5;
-const iso = (x: number, y: number, z: number): { X: number; Y: number } => ({
-  X: CX + (x - z) * COS30 * S,
-  Y: CY + (x + z) * SIN30 * S - y * S,
-});
-
-// the 12 cube edges, ordered so the draw-on sweeps bottom ring → posts → top ring
-type P3 = [number, number, number];
-const EDGES: { a: P3; b: P3; delay: number }[] = [
-  { a: [0, 0, 0], b: [8, 0, 0], delay: 0.0 },
-  { a: [8, 0, 0], b: [8, 0, 8], delay: 0.06 },
-  { a: [8, 0, 8], b: [0, 0, 8], delay: 0.12 },
-  { a: [0, 0, 8], b: [0, 0, 0], delay: 0.18 },
-  { a: [0, 0, 0], b: [0, 8, 0], delay: 0.3 },
-  { a: [8, 0, 0], b: [8, 8, 0], delay: 0.34 },
-  { a: [8, 0, 8], b: [8, 8, 8], delay: 0.38 },
-  { a: [0, 0, 8], b: [0, 8, 8], delay: 0.42 },
-  { a: [0, 8, 0], b: [8, 8, 0], delay: 0.54 },
-  { a: [8, 8, 0], b: [8, 8, 8], delay: 0.6 },
-  { a: [8, 8, 8], b: [0, 8, 8], delay: 0.66 },
-  { a: [0, 8, 8], b: [0, 8, 0], delay: 0.72 },
-];
-
-// three 8-ft boards that slide onto the edges meeting at the front corner
-const BOARDS: { a: P3; b: P3; slide: P3 }[] = [
-  { a: [0, 0, 8], b: [8, 0, 8], slide: [0, -1.4, 1.2] },
-  { a: [8, 0, 0], b: [8, 0, 8], slide: [1.4, -1.4, 0] },
-  { a: [8, 0, 8], b: [8, 8, 8], slide: [1.3, 0, 1.3] },
-];
-
-// the floor face, tiled by exactly two 4x8 sheets
-const SHEETS: P3[][] = [
-  [
-    [0, 0, 0],
-    [8, 0, 0],
-    [8, 0, 4],
-    [0, 0, 4],
-  ],
-  [
-    [0, 0, 4],
-    [8, 0, 4],
-    [8, 0, 8],
-    [0, 0, 8],
-  ],
-];
-
-// ground plane: the lawn drops 1 ft (12 in) along +x
-const groundY = (x: number): number => -(x / 8);
-const GROUND: P3[] = [
-  [-1.6, groundY(-1.6), -1.6],
-  [9.4, groundY(9.4), -1.6],
-  [9.4, groundY(9.4), 9.4],
-  [-1.6, groundY(-1.6), 9.4],
-];
-
-// the clutter with nowhere to live (step 1's inventory)
+// The clutter: where each piece stands in the yard, and where it ends up inside the cube (offsets from the cube's
+// floor centre, at a smaller scale).
 const CLUTTER = [
-  { label: 'bikes', x: 160, y: 150 },
-  { label: 'lawnmower', x: 232, y: 232 },
-  { label: 'wheelbarrow', x: 120, y: 320 },
-  { label: 'garden tools', x: 212, y: 404 },
-] as const;
-const STASH = iso(4, 1.4, 4); // where the clutter disappears to
-
-// permit checklist (the guide's real city rules)
-const RULES = [
-  { rule: '120 sq ft or less', fact: 'this shed: 64' },
-  { rule: '8 ft tall or less', fact: 'exactly 8' },
-  { rule: 'not wired for power', fact: 'no wiring' },
+  { name: 'bikes', x: 140, y: 470, inX: -46, inY: -6, kind: 'bikes' },
+  { name: 'lawnmower', x: 330, y: 480, inX: 38, inY: 4, kind: 'mower' },
+  { name: 'wheelbarrow', x: 510, y: 470, inX: 4, inY: 22, kind: 'barrow' },
+  { name: 'garden tools', x: 700, y: 488, inX: 60, inY: -18, kind: 'tools' },
 ] as const;
 
-const CAM_CLUTTER: CameraState = { x: 400, y: 300, k: 1.32 };
-const CAM_CUBE: CameraState = { x: 640, y: 340, k: 1.1 };
-const CAM_RULES: CameraState = { x: 780, y: 330, k: 1.14 };
-const CAM_SLOPE: CameraState = { x: 620, y: 400, k: 1.16 };
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  clutterU: ChannelRef<number>;
-  stashU: ChannelRef<number>;
-  cubeU: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  boardU: ChannelRef<number>;
-  sheetU: ChannelRef<number>;
-  costU: ChannelRef<number>;
-  rulesU: ChannelRef<number>;
-  digU: ChannelRef<number>;
-  groundU: ChannelRef<number>;
-  gapU: ChannelRef<number>;
-  sideDim: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_CLUTTER, cameraInterp);
-  const clutterU = tl.channel('clutterU', 0);
-  const stashU = tl.channel('stashU', 0);
-  const cubeU = tl.channel('cubeU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const boardU = tl.channel('boardU', 0);
-  const sheetU = tl.channel('sheetU', 0);
-  const costU = tl.channel('costU', 0);
-  const rulesU = tl.channel('rulesU', 0);
-  const digU = tl.channel('digU', 0);
-  const groundU = tl.channel('groundU', 0);
-  const gapU = tl.channel('gapU', 0);
-  const sideDim = tl.channel('sideDim', 1);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const life = tl.channel('life', 0);
+  const cam = tl.channel<View>('cam', V_YARD);
+  const drop = tl.channel('drops', [0, 0, 0, 0]);
+  const spot = tl.channel('spot', 0);
+  const cube = tl.channel('cube', 0);
+  const e8 = tl.channel('e8', [0, 0, 0]);
+  const name = tl.channel('name', 0);
+  const swallow = tl.channel('swallow', 0);
+  const clutterOut = tl.channel('clutterOut', 1);
+  const boards = tl.channel('boards', 0);
+  const boardOp = tl.channel('boardOp', 0);
+  const sheets = tl.channel('sheets', 0);
+  const seam = tl.channel('seam', 0);
+  const stack = tl.channel('stack', 0);
+  const tag = tl.channel('tag', 0);
+  const scrap = tl.channel('scrap', 0);
+  const stackOp = tl.channel('stackOp', 1);
+  const bar = tl.channel('bars', [0, 0]);
+  const tall = tl.channel('tall', 0);
+  const plug = tl.channel('plug', 0);
+  const stamp = tl.channel('stamp', 0);
+  const flip = tl.channel('flip', 0);
+  const rulesOp = tl.channel('rulesOp', 1);
+  const dig = tl.channel('dig', 0);
+  const phone = tl.channel('phone', 0);
+  const flag = tl.channel('flag', 0);
+  const free = tl.channel('free', 0);
+  const digOp = tl.channel('digOp', 1);
+  const lift = tl.channel('lift', 0);
+  const slope = tl.channel('slope', 0);
+  const sideDim = tl.channel('sideDim', 0);
+  const air = tl.channel('air', 0);
+  const level = tl.channel('level', 0);
+  const pieces = tl.channel('pieces', 0);
+  const pulse = tl.channel('pulse', 0);
+  const motto = tl.channel('motto', 0);
 
-  // — Beat 1 · the clutter —
-  tl.caption({
-    at: 0.5,
-    dur: 6.2,
-    text: 'A familiar backyard problem: a couple of bikes, a lawnmower, a wheelbarrow, and every garden tool you own — and nowhere to keep any of it.',
-  });
-  tl.tween(clutterU, 1, { at: 0.5, dur: 1.8, ease: ease.enter });
-  tl.hold(6.7, 0.5);
+  tl.tween(life, 1, { at: 0, dur: voice.duration, ease: ease.linear });
 
-  // — Beat 2 · the cube —
-  tl.caption({
-    at: 7.2,
-    dur: 6.4,
-    text: 'This build guide answers with a shed that is essentially an eight-foot cube. Big enough to swallow all of it, small enough to stay a backyard project.',
-  });
-  tl.tween(cam, CAM_CUBE, { at: 7.4, dur: 1.6, ease: ease.move });
-  tl.tween(cubeU, 1, { at: 7.6, dur: 2.2, ease: ease.draw });
-  tl.tween(stashU, 1, { at: 10.4, dur: 1.6, ease: ease.move });
-  tl.tween(dimU, 1, { at: 11.6, dur: 0.8, ease: ease.enter });
-  tl.hold(13.6, 0.5);
+  // 0 — the clutter drops in, and the empty spot asks where it goes
+  tl.tween(drop, [1, 0, 0, 0], { at: voice.on(0, 'bikes') - 0.1, dur: 0.6, ease: ease.pop });
+  tl.tween(drop, [1, 1, 0, 0], { at: voice.on(0, 'lawnmower') - 0.1, dur: 0.6, ease: ease.pop });
+  tl.tween(drop, [1, 1, 1, 0], { at: voice.on(0, 'wheelbarrow') - 0.1, dur: 0.6, ease: ease.pop });
+  tl.tween(drop, [1, 1, 1, 1], { at: voice.on(0, 'garden') - 0.1, dur: 0.6, ease: ease.pop });
+  tl.tween(spot, 1, { at: voice.on(0, 'nowhere') - 0.1, dur: 0.6, ease: ease.enter });
 
-  // — Beat 3 · lumber already comes in these sizes —
-  tl.caption({
-    at: 14.1,
-    dur: 7.2,
-    text: 'Eight feet is not a random number. Boards come eight feet long, and sheet goods come four feet by eight — so whole boards and whole sheets fit this cube with almost nothing left over.',
-  });
-  tl.tween(boardU, 1, { at: 14.6, dur: 1.5, ease: ease.move });
-  tl.tween(sheetU, 1, { at: 17.2, dur: 2.2, ease: ease.draw });
-  tl.hold(21.3, 0.5);
+  // 1 — the cube draws itself, is measured three ways, and swallows the heap
+  tl.tween(cube, 1, { at: voice.on(1, 'shed'), dur: 1.8, ease: ease.draw });
+  tl.tween(spot, 0, { at: voice.on(1, 'shed'), dur: 0.6, ease: ease.enter });
+  tl.tween(name, 1, { at: voice.on(1, 'eight-foot') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(e8, [1, 0, 0], { at: voice.on(1, 'eight-foot'), dur: 0.5, ease: ease.enter });
+  tl.tween(e8, [1, 1, 0], { at: voice.on(1, 'eight-foot') + 0.4, dur: 0.5, ease: ease.enter });
+  tl.tween(e8, [1, 1, 1], { at: voice.on(1, 'cube'), dur: 0.5, ease: ease.enter });
+  tl.tween(swallow, 1, { at: voice.on(1, 'swallow'), dur: 1.3, ease: ease.move });
 
-  // — Beat 4 · the budget —
-  tl.caption({
-    at: 21.8,
-    dur: 5.6,
-    text: 'Building to the sizes the lumberyard already sells kept the whole shed to about twelve hundred dollars — and left barely a scrap pile at all.',
-  });
-  tl.tween(costU, 1, { at: 22.4, dur: 0.6, ease: ease.pop });
-  tl.hold(27.4, 0.5);
+  // 2 — closer: three whole boards snap onto three edges, two whole sheets tile the floor
+  tl.tween(clutterOut, 0, { at: voice.end(1) + 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(e8, [0, 0, 0], { at: voice.on(2, 'Boards'), dur: 0.4, ease: ease.enter });
+  tl.tween(cam, V_CLOSE, { at: voice.at(2), dur: 1.6, ease: ease.move });
+  tl.tween(boardOp, 1, { at: voice.on(2, 'Boards') - 0.1, dur: 0.3, ease: ease.enter });
+  tl.tween(boards, 1, { at: voice.on(2, 'Boards') - 0.1, dur: 1.8, ease: ease.move });
+  tl.tween(sheets, 1, { at: voice.on(2, 'sheet goods'), dur: 1.6, ease: ease.move });
+  tl.tween(seam, 1, { at: voice.on(2, 'almost nothing'), dur: 0.6, ease: ease.enter });
 
-  // — Beat 5 · the permit rules —
-  tl.caption({
-    at: 27.9,
-    dur: 7.4,
-    text: 'The size buys something else, too. In the builder’s city, a structure one hundred twenty square feet or smaller, eight feet tall or less, and never wired for power needs no permit at all.',
-  });
-  tl.tween(cam, CAM_RULES, { at: 28.1, dur: 1.5, ease: ease.move });
-  tl.tween(rulesU, 1, { at: 28.9, dur: 2.4, ease: ease.move });
-  tl.hold(35.3, 0.4);
+  // 3 — the pieces stack beside the cube; the price; the tiny scrap pile
+  tl.tween(cam, V_STACK, { at: voice.at(3), dur: 1.4, ease: ease.move });
+  tl.tween(stack, 1, { at: voice.at(3), dur: 1.6, ease: ease.move });
+  tl.tween(seam, 0, { at: voice.at(3), dur: 0.4, ease: ease.enter });
+  tl.tween(tag, 1, { at: voice.on(3, 'twelve hundred') - 0.1, dur: 2.4, ease: ease.linear });
+  tl.tween(scrap, 1, { at: voice.on(3, 'scrap'), dur: 0.6, ease: ease.pop });
+  tl.tween(stackOp, 0, { at: voice.end(3) + 0.15, dur: 0.6, ease: ease.enter });
 
-  // — Beat 6 · call before you dig —
-  tl.caption({
-    at: 35.7,
-    dur: 5.8,
-    text: 'Check your own city’s rules before you cut anything. And if you plan to dig, call first and have the buried utility lines marked. It costs nothing, and most places require it.',
-  });
-  tl.tween(digU, 1, { at: 36.3, dur: 0.8, ease: ease.enter });
-  tl.hold(41.5, 0.5);
+  // 4 — the cube moves left; the three rules of one city, then the stamp
+  tl.tween(cam, V_LEFT, { at: voice.at(4), dur: 1.4, ease: ease.move });
+  tl.tween(bar, [1, 0], { at: voice.on(4, 'one hundred') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(bar, [1, 1], { at: voice.on(4, 'square feet'), dur: 0.9, ease: ease.move });
+  tl.tween(tall, 1, { at: voice.on(4, 'eight feet tall'), dur: 0.6, ease: ease.enter });
+  tl.tween(plug, 1, { at: voice.on(4, 'never wired'), dur: 0.7, ease: ease.enter });
+  tl.tween(stamp, 1, { at: voice.on(4, 'permit') - 0.1, dur: 0.5, ease: ease.pop });
 
-  // — Beat 7 · the sloped lawn —
-  tl.caption({
-    at: 42.0,
-    dur: 6.6,
-    text: 'There is one catch waiting in this particular backyard: the lawn drops about a foot across those eight feet. Set the cube down and one whole corner floats in the air.',
-  });
-  tl.tween(cam, CAM_SLOPE, { at: 42.2, dur: 1.6, ease: ease.move });
-  tl.tween(sideDim, 0.3, { at: 42.2, dur: 1.2, ease: ease.move });
-  tl.tween(groundU, 1, { at: 42.8, dur: 1.6, ease: ease.draw });
-  tl.tween(gapU, 1, { at: 45.4, dur: 1.0, ease: ease.enter });
-  tl.hold(48.6, 0.5);
+  // 5 — your city may differ; then down to the soil: call first, the line is marked, it is free
+  tl.tween(flip, 1, { at: voice.on(5, 'Check'), dur: 0.7, ease: ease.move });
+  tl.tween(rulesOp, 0, { at: voice.after(5, 'anything') + 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(cam, V_DIG, { at: voice.on(5, 'And'), dur: 1.4, ease: ease.move });
+  tl.tween(dig, 1, { at: voice.on(5, 'dig') - 0.1, dur: 1.2, ease: ease.draw });
+  tl.tween(phone, 1, { at: voice.on(5, 'call first') - 0.1, dur: 1.4, ease: ease.linear });
+  tl.tween(flag, 1, { at: voice.on(5, 'buried utility'), dur: 0.9, ease: ease.pop });
+  tl.tween(free, 1, { at: voice.on(5, 'costs nothing') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(digOp, 0, { at: voice.end(5) + 0.2, dur: 0.6, ease: ease.enter });
 
-  // — Beat 8 · the plan —
-  tl.caption({
-    at: 49.1,
-    dur: 6.6,
-    text: 'So that is the plan: one level cube, built from whole boards and whole sheets, on ground that has to be convinced first. Convincing the ground is where the real work begins.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 49.3, dur: 1.8, ease: ease.move });
-  tl.tween(dimU, 0.15, { at: 49.5, dur: 1.2, ease: ease.move });
-  tl.tween(boardU, 0.12, { at: 49.5, dur: 1.2, ease: ease.move });
-  tl.tween(sheetU, 0.12, { at: 49.5, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 51.6, dur: 0.9, ease: ease.enter });
-  tl.hold(55.7, 1.6);
+  // 6 — side view: the lawn tips 12 in over 8 ft, the cube is set down, a corner floats
+  tl.tween(cam, V_SIDE, { at: voice.at(6), dur: 1.8, ease: ease.move });
+  tl.tween(lift, 1.0, { at: voice.at(6), dur: 1.4, ease: ease.move });
+  tl.tween(slope, 1, { at: voice.on(6, 'lawn drops') - 0.1, dur: 1.4, ease: ease.move });
+  tl.tween(sideDim, 1, { at: voice.on(6, 'foot'), dur: 0.7, ease: ease.enter });
+  tl.tween(lift, 0, { at: voice.on(6, 'Set'), dur: 1.3, ease: ease.move });
+  tl.tween(air, 1, { at: voice.on(6, 'floats') - 0.1, dur: 0.7, ease: ease.enter });
+
+  // 7 — one level cube, whole boards and sheets, the ground pulses, the motto
+  tl.tween(cam, V_END, { at: voice.at(7), dur: 1.4, ease: ease.move });
+  tl.tween(level, 1, { at: voice.on(7, 'level cube') - 0.1, dur: 0.7, ease: ease.enter });
+  tl.tween(pieces, 1, { at: voice.on(7, 'whole boards'), dur: 0.9, ease: ease.move });
+  tl.tween(pulse, 1, { at: voice.on(7, 'ground'), dur: 1.8, ease: ease.linear });
+  tl.tween(motto, 1, { at: voice.on(7, 'Convincing'), dur: 0.8, ease: ease.enter });
 
   return {
     tl,
+    life,
     cam,
-    clutterU,
-    stashU,
-    cubeU,
-    dimU,
-    boardU,
-    sheetU,
-    costU,
-    rulesU,
-    digU,
-    groundU,
-    gapU,
+    drop,
+    spot,
+    cube,
+    e8,
+    name,
+    swallow,
+    clutterOut,
+    boards,
+    boardOp,
+    sheets,
+    seam,
+    stack,
+    tag,
+    scrap,
+    stackOp,
+    bar,
+    tall,
+    plug,
+    stamp,
+    flip,
+    rulesOp,
+    dig,
+    phone,
+    flag,
+    free,
+    digOp,
+    lift,
+    slope,
     sideDim,
-    closeU,
+    air,
+    level,
+    pieces,
+    pulse,
+    motto,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render — every frame a pure function of the sampled channels.
-// ---------------------------------------------------------------------------
-
-function Edge({ a, b, u }: { a: P3; b: P3; u: number }) {
-  if (u <= 0) return null;
-  const p = iso(...a);
-  const q = iso(...b);
-  return (
-    <line
-      x1={p.X}
-      y1={p.Y}
-      x2={q.X}
-      y2={q.Y}
-      stroke={colors.ACCENT}
-      strokeWidth={2.2}
-      pathLength={1}
-      strokeDasharray={1}
-      strokeDashoffset={1 - u}
-      opacity={0.9}
-    />
-  );
+function ClutterIcon({ kind }: { kind: string }) {
+  if (kind === 'bikes')
+    return (
+      <g>
+        <g transform="translate(34,-14) scale(0.92)" opacity={0.75}>
+          <Bike />
+        </g>
+        <g transform="translate(-26,0)">
+          <Bike />
+        </g>
+      </g>
+    );
+  if (kind === 'mower') return <Mower />;
+  if (kind === 'barrow') return <Barrow />;
+  return <Tools />;
 }
 
-const poly = (pts: P3[]): string => pts.map((p) => {
-  const q = iso(...p);
-  return `${q.X},${q.Y}`;
-}).join(' ');
+/** the lumberyard's pieces: where they are while on the cube, and where they lie in the stack */
+function pieceSolids(boards: number, sheets: number, stack: number, op: number): Solid[] {
+  const out: Solid[] = [];
+  const T = 0.42; // drawn thickness of a board, ft
+  // three boards, one along each direction of the cube
+  const homes = [
+    box(0, -T, 0, 8, T, T), // along the front bottom edge
+    box(8, 0, 0, T, 8, T), // along the right bottom edge
+    box(-T, -T, 0, T, T, 8), // up the front left post
+  ];
+  const starts = [
+    [-9, 0, 0],
+    [0, -9, 0],
+    [0, 0, 9],
+  ];
+  const piles = [
+    box(-11.5, 1, 0, 8, 0.9, T),
+    box(-11.5, 2, 0, 8, 0.9, T),
+    box(-11.5, 1.5, T, 8, 0.9, T),
+  ];
+  homes.forEach((h, i) => {
+    const u = stag(boards, i, 3, 1.2);
+    if (u <= 0) return;
+    const [sx, sy, sz] = starts[i];
+    const placed = shift(h, sx * (1 - u), sy * (1 - u), sz * (1 - u));
+    const pts = placed.map((p, k) => {
+      const q = piles[i][k];
+      return [lerp(p[0], q[0], stack), lerp(p[1], q[1], stack), lerp(p[2], q[2], stack)] as [number, number, number];
+    });
+    out.push({ pts, color: BOARD, op: op * clamp(u * 3) });
+  });
+  // two sheets on the floor face
+  for (let i = 0; i < 2; i++) {
+    const u = stag(sheets, i, 2, 1.4);
+    if (u <= 0) continue;
+    const h = shift(box(i * 4, 0, 0.02, 4, 8, 0.16), 0, 0, 5 * (1 - u));
+    const pile = box(-11.5, 0.8, 2 * T + 0.02 + i * 0.18, 8, 4, 0.16);
+    // the sheet turns as it goes to the pile: blend corner by corner to the pile's corners
+    const order = [1, 3, 0, 2, 5, 7, 4, 6];
+    const pts = h.map((p, k) => {
+      const q = pile[order[k]];
+      return [lerp(p[0], q[0], stack), lerp(p[1], q[1], stack), lerp(p[2], q[2], stack)] as [number, number, number];
+    });
+    out.push({ pts, color: SHEET, op: op * clamp(u * 3), bias: -0.5 });
+  }
+  return out;
+}
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const clutterU = s.get(scene.clutterU);
-  const stashU = s.get(scene.stashU);
-  const cubeU = s.get(scene.cubeU);
-  const dimU = s.get(scene.dimU);
-  const boardU = s.get(scene.boardU);
-  const sheetU = s.get(scene.sheetU);
-  const costU = s.get(scene.costU);
-  const rulesU = s.get(scene.rulesU);
-  const digU = s.get(scene.digU);
-  const groundU = s.get(scene.groundU);
-  const gapU = s.get(scene.gapU);
-  const closeU = s.get(scene.closeU);
-  // the side column fades out behind the closing panel
-  const sideFade = s.get(scene.sideDim) * (1 - closeU);
-  // the diagram fades to a ghost behind the closing panel, so no half-faded lines show around it
-  const diagramFade = 1 - 0.85 * closeU;
+  const t = s.t;
+  const life = s.get(scene.life);
+  const V = s.get(scene.cam);
+  const sway = 5 * Math.sin(life * Math.PI * 2 * 2.2);
+  const P = projector({ ...V, yaw: V.yaw + sway });
+  const [d0, d1, d2, d3] = s.get(scene.drop);
+  const drops = [d0, d1, d2, d3];
+  const spot = s.get(scene.spot);
+  const cube = s.get(scene.cube);
+  const e8 = s.get(scene.e8);
+  const name = s.get(scene.name);
+  const swallow = s.get(scene.swallow);
+  const clutterOut = s.get(scene.clutterOut);
+  const boards = s.get(scene.boards);
+  const boardOp = s.get(scene.boardOp);
+  const sheets = s.get(scene.sheets);
+  const seam = s.get(scene.seam);
+  const stack = s.get(scene.stack);
+  const tag = s.get(scene.tag);
+  const scrap = s.get(scene.scrap);
+  const stackOp = s.get(scene.stackOp);
+  const [b120, b64] = s.get(scene.bar);
+  const tall = s.get(scene.tall);
+  const plug = s.get(scene.plug);
+  const stamp = s.get(scene.stamp);
+  const flip = s.get(scene.flip);
+  const rulesOp = s.get(scene.rulesOp);
+  const dig = s.get(scene.dig);
+  const phone = s.get(scene.phone);
+  const flag = s.get(scene.flag);
+  const free = s.get(scene.free);
+  const digOp = s.get(scene.digOp);
+  const lift = s.get(scene.lift);
+  const slope = s.get(scene.slope);
+  const sideDim = s.get(scene.sideDim);
+  const air = s.get(scene.air);
+  const level = s.get(scene.level);
+  const pieces = s.get(scene.pieces);
+  const pulse = s.get(scene.pulse);
+  const motto = s.get(scene.motto);
 
-  const dimLabel = (a: P3, b: P3, dx: number, dy: number, text: string) => {
-    const p = iso(...a);
-    const q = iso(...b);
-    return (
-      <text
-        x={(p.X + q.X) / 2 + dx}
-        y={(p.Y + q.Y) / 2 + dy}
-        textAnchor="middle"
-        fill={colors.TEXT}
-        fontSize={15}
-        fontWeight={600}
-        opacity={dimU}
-      >
-        {text}
-      </text>
-    );
+  const lawnO = {
+    drop: slope,
+    x0: -26,
+    x1: 13,
+    y0: -2.5,
+    y1: 11,
+    depth: 3.2,
+    pulse: pulse > 0 && pulse < 1 ? Math.sin(pulse * Math.PI * 3) ** 2 : 0,
   };
+  const floor = P(4, 4, lift);
+
+  // the cube's edges: 0 front bottom (x), 1 right bottom (y), 4 front-left post (z); top ring 8..11
+  const hi: number[] = [];
+  if (e8[0] > 0.5) hi.push(0);
+  if (e8[1] > 0.5) hi.push(1);
+  if (e8[2] > 0.5 || tall > 0.5) hi.push(7);
+  const lab = (a: [number, number, number], b: [number, number, number], dx: number, dy: number) => {
+    const pa = P(a[0], a[1], a[2] + lift);
+    const pb = P(b[0], b[1], b[2] + lift);
+    return [(pa[0] + pb[0]) / 2 + dx, (pa[1] + pb[1]) / 2 + dy] as const;
+  };
+  const L0 = lab([0, 0, 0], [8, 0, 0], -18, 34);
+  const L1 = lab([8, 0, 0], [8, 8, 0], 40, 26);
+  const L2 = lab([0, 8, 0], [0, 8, 8], -46, 0);
+  const LB = lab([0, 0, 0], [0, 0, 8], 0, 0);
+
+  // the price tag swings on its string and settles
+  const swing = tag > 0 ? 16 * Math.exp(-tag * 3.2) * Math.cos(tag * 14) : 0;
+  const tagOp = clamp(tag * 6) * stackOp;
+
+  // the side view's wedge of air under the floor, on the front face
+  const w0 = P(0, 0, 0);
+  const w1 = P(8, 0, 0);
+  const w2 = P(8, 0, -slope);
+  const airPath = `M${w0[0]},${w0[1]}L${w1[0]},${w1[1]}L${w2[0]},${w2[1]}Z`;
+
+  const stampText = flip < 0.5 ? 'no permit needed' : 'your city may differ';
+  const stampSub = flip < 0.5 ? 'in this city' : 'check first';
+  const stampCol = flip < 0.5 ? GOOD : LEVEL;
+  const flipK = Math.abs(Math.cos(flip * Math.PI));
+
+  // the buried line runs along the soil's cut face
+  const dA = P(-15, -2.5, -1.7);
+  const dB = P(lerp(-15, 13, dig), -2.5, -1.7);
+  const flagBase = P(-9, -2.5, 0);
+  const ring = phone > 0 && phone < 1 ? phone : 0;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* the diagram steps back once the closing panel arrives */}
-        <g opacity={diagramFade}>
-        {/* ---- the lawn, arriving late ---- */}
-        {groundU > 0 && (
-          <g opacity={groundU}>
-            <polygon points={poly(GROUND)} fill={colors.POSITIVE} opacity={0.1} />
-            <line
-              x1={iso(-1.6, groundY(-1.6), 8).X}
-              y1={iso(-1.6, groundY(-1.6), 8).Y}
-              x2={iso(9.4, groundY(9.4), 8).X}
-              y2={iso(9.4, groundY(9.4), 8).Y}
-              stroke={colors.POSITIVE}
-              strokeWidth={2.5}
-              opacity={0.8}
-            />
-            <line
-              x1={iso(8, groundY(8), 8.9).X}
-              y1={iso(8, groundY(8), 8.9).Y}
-              x2={iso(8, groundY(8), -1.2).X}
-              y2={iso(8, groundY(8), -1.2).Y}
-              stroke={colors.POSITIVE}
-              strokeWidth={1.6}
-              opacity={0.5}
-            />
-          </g>
-        )}
-        {/* the floating-corner gap */}
-        {gapU > 0 && (
-          <g opacity={gapU}>
-            <polygon
-              points={poly([
-                [8, 0, 8],
-                [8, 0, 3.5],
-                [8, groundY(8), 3.5],
-                [8, groundY(8), 8],
-              ])}
-              fill={colors.NEGATIVE}
-              opacity={0.3}
-            />
-            <line
-              x1={iso(8.45, 0, 8).X}
-              y1={iso(8.45, 0, 8).Y}
-              x2={iso(8.45, groundY(8), 8).X}
-              y2={iso(8.45, groundY(8), 8).Y}
-              stroke={colors.NEGATIVE}
-              strokeWidth={2}
-            />
-            <text
-              x={iso(8.7, groundY(8) / 2, 8).X + 8}
-              y={iso(8.7, groundY(8) / 2, 8).Y + 4}
-              fill={colors.NEGATIVE}
-              fontSize={14}
-              fontWeight={600}
-            >
-              ~12 in
-            </text>
-          </g>
-        )}
+    <g>
+      <Backlight id={ID} x={lerp(880, 640, clamp(t / 20))} y={320} />
+      <Lawn o={lawnO} P={P} id={ID} />
 
-        {/* ---- the cube ---- */}
-        {EDGES.map((e, i) => (
-          <Edge key={i} a={e.a} b={e.b} u={clamp01((cubeU - e.delay) / 0.28)} />
-        ))}
+      {/* the empty spot: a dashed footprint and a question */}
+      {spot > 0.003 && (
+        <g opacity={spot}>
+          <path
+            d={`M${[P(0, 0, 0), P(8, 0, 0), P(8, 8, 0), P(0, 8, 0)].map((p) => `${p[0]},${p[1]}`).join('L')}Z`}
+            fill={SHED}
+            fillOpacity={0.25}
+            stroke={SHED_LINE}
+            strokeWidth={3}
+            strokeDasharray="12 9"
+          />
+          <Label x={floor[0]} y={floor[1] - 130 - 10 * Math.sin(life * 60)} size={130} color={SHED_LINE} weight={700}>
+            ?
+          </Label>
+        </g>
+      )}
 
-        {/* two 4x8 sheets tile the floor exactly */}
-        {SHEETS.map((quad, i) => {
-          const u = clamp01(sheetU * 2 - i * 0.8);
-          if (u <= 0) return null;
-          return (
-            <g key={i} opacity={u}>
-              <polygon points={poly(quad)} fill={colors.SECONDARY} opacity={0.24} stroke={colors.SECONDARY} strokeWidth={1.4} />
+      {/* the wedge of air under the floor */}
+      {air > 0.003 && (
+        <g opacity={air}>
+          <path d={airPath} fill={LEVEL} opacity={0.3 + 0.12 * Math.sin(life * 90)} />
+          <path d={airPath} fill="none" stroke={LEVEL} strokeWidth={3} />
+        </g>
+      )}
+
+      {/* the floor glows while its 64 sq ft is compared */}
+      {b64 > 0.003 && rulesOp > 0.003 && (
+        <path
+          d={`M${[P(0, 0, 0), P(8, 0, 0), P(8, 8, 0), P(0, 8, 0)].map((p) => `${p[0]},${p[1]}`).join('L')}Z`}
+          fill={SHED_LINE}
+          opacity={0.35 * b64 * rulesOp}
+        />
+      )}
+      <LevelLine P={P} z={0} y={0} x0={-7} x1={12} draw={level} op={1} />
+
+      {/* the cube itself, and the pieces that build it */}
+      <CubeFrame
+        P={P}
+        draw={cube}
+        lift={lift}
+        hi={level > 0.5 ? [8, 9, 10, 11] : hi}
+        hiColor={level > 0.5 ? GOOD : INK}
+        faces={clamp(cube * 2 - 1) * (1 - boardOp * 0.5)}
+      />
+      <Solids solids={pieceSolids(boards, sheets, stack, boardOp * stackOp)} P={P} />
+
+      {/* the seam between the two sheets glows: they meet exactly */}
+      {seam > 0.003 && (
+        <g opacity={seam}>
+          <line x1={P(4, 0, 0.2)[0]} y1={P(4, 0, 0.2)[1]} x2={P(4, 8, 0.2)[0]} y2={P(4, 8, 0.2)[1]} stroke={INK} strokeWidth={10} opacity={0.25} />
+          <line x1={P(4, 0, 0.2)[0]} y1={P(4, 0, 0.2)[1]} x2={P(4, 8, 0.2)[0]} y2={P(4, 8, 0.2)[1]} stroke={INK} strokeWidth={3} />
+        </g>
+      )}
+
+      {/* the clutter: in the yard, then inside the cube */}
+      {CLUTTER.map((c, i) => {
+        const d = drops[i];
+        if (d <= 0.003 || clutterOut <= 0.003) return null;
+        const u = swallow;
+        const x = lerp(c.x, floor[0] + c.inX, u);
+        const y = lerp(c.y - 220 * (1 - d), floor[1] + c.inY + 30, u);
+        const k = lerp(1, 0.4, u);
+        return (
+          <g key={c.name} opacity={clamp(d * 2) * clutterOut}>
+            <g transform={`translate(${x},${y}) scale(${k})`}>
+              <ClutterIcon kind={c.kind} />
             </g>
-          );
-        })}
-        {sheetU > 0.5 && (
-          <g opacity={clamp01(sheetU * 2 - 1)}>
-            <line x1={698} y1={528} x2={iso(6, 0, 6).X} y2={iso(6, 0, 6).Y} stroke={colors.SECONDARY} strokeWidth={1.2} opacity={0.7} />
-            <text x={704} y={533} fill={colors.SECONDARY} fontSize={14} fontWeight={600}>
-              two 4×8 sheets — zero cuts
-            </text>
+            <Label x={x} y={y + 30} size={28} op={clamp(d * 2) * (1 - clamp(u * 3))} color={DIM}>
+              {c.name}
+            </Label>
           </g>
-        )}
+        );
+      })}
 
-        {/* boards slide onto the front edges */}
-        {BOARDS.map((bd, i) => {
-          const u = clamp01(boardU * 3 - i * 0.9);
-          if (u <= 0) return null;
-          const off = 1 - u;
-          const a = iso(
-            bd.a[0] + bd.slide[0] * off,
-            bd.a[1] + bd.slide[1] * off,
-            bd.a[2] + bd.slide[2] * off,
-          );
-          const b = iso(
-            bd.b[0] + bd.slide[0] * off,
-            bd.b[1] + bd.slide[1] * off,
-            bd.b[2] + bd.slide[2] * off,
-          );
-          return (
-            <line
-              key={i}
-              x1={a.X}
-              y1={a.Y}
-              x2={b.X}
-              y2={b.Y}
-              stroke={colors.WARM}
-              strokeWidth={7}
-              strokeLinecap="round"
-              opacity={0.85 * u}
-            />
-          );
-        })}
-        {boardU > 0.6 && (
-          <g opacity={clamp01(boardU * 2 - 1) * Math.min(1, boardU)}>
-            <line x1={342} y1={534} x2={iso(4, 0, 8).X - 6} y2={iso(4, 0, 8).Y + 7} stroke={colors.WARM} strokeWidth={1.2} opacity={0.7} />
-            <text x={236} y={540} fill={colors.WARM} fontSize={14} fontWeight={600}>
-              8-ft boards, uncut
-            </text>
+      {/* 8 ft on each of the three directions */}
+      <Label x={L0[0]} y={L0[1]} size={32} op={e8[0] * (1 - boardOp)}>
+        8 ft
+      </Label>
+      <Label x={L1[0]} y={L1[1]} size={32} op={e8[1] * (1 - boardOp)}>
+        8 ft
+      </Label>
+      <Label x={L2[0]} y={L2[1]} size={32} op={Math.max(e8[2] * (1 - boardOp), tall * rulesOp)}>
+        8 ft
+      </Label>
+      <Label x={floor[0]} y={P(4, 4, 8 + lift)[1] - 92} size={34} op={name * (1 - boardOp)} color={SHED_LINE}>
+        an eight-foot cube
+      </Label>
+
+      {/* the pieces named */}
+      <Label x={LB[0] - 26} y={LB[1] + 40} size={28} color={BOARD} anchor="end" op={clamp(boards * 3) * (1 - stack)}>
+        board: 8 ft
+      </Label>
+      <Label x={P(2, 0, 0)[0] - 30} y={P(2, 0, 0)[1] + 72} size={28} color={SHEET} op={clamp(sheets * 2 - 0.4) * (1 - stack)}>
+        sheet: 4 ft × 8 ft
+      </Label>
+      <Label x={P(8, 4, 0)[0] + 70} y={P(8, 4, 0)[1] + 92} size={28} color={INK} op={seam}>
+        2 sheets = the whole floor
+      </Label>
+
+      {/* the price tag and the scrap pile */}
+      {tagOp > 0.003 && (
+        <g opacity={tagOp} transform={`translate(-690,0) rotate(${swing} 1010 50)`}>
+          <line x1={1010} y1={50} x2={1010} y2={110} stroke={DIM} strokeWidth={2} />
+          <path d="M890,110 L1130,110 L1150,180 L1130,250 L890,250 Z" fill="#f4ead2" stroke="#c9b78c" strokeWidth={3} />
+          <circle cx={1010} cy={120} r={6} fill="#1a1d24" />
+          <text x={1010} y={148} fontSize={24} fontWeight={600} fill="#4a3c22" textAnchor="middle">
+            a little over
+          </text>
+          <text x={1010} y={226} fontSize={58} fontWeight={800} fill="#2a2010" textAnchor="middle">
+            $1,200
+          </text>
+          <Label x={1010} y={286} size={28} color={DIM}>
+            2015 prices
+          </Label>
+        </g>
+      )}
+      {scrap > 0.003 && stackOp > 0.003 && (
+        <g opacity={clamp(scrap) * stackOp}>
+          <Solids
+            solids={[
+              { pts: box(-1.6, 0.4, 0, 0.9, 0.35, 0.3), color: BOARD },
+              { pts: box(-1.2, 0.9, 0, 0.5, 0.6, 0.12), color: SHEET },
+              { pts: box(-1.5, 0.6, 0.3, 0.6, 0.3, 0.25), color: BOARD },
+            ]}
+            P={P}
+          />
+          <Label x={P(-1.2, 0.5, 0)[0] + 10} y={P(-1.2, 0.5, 0)[1] + 52} size={28} color={INK}>
+            very little waste
+          </Label>
+        </g>
+      )}
+
+      {/* the city's three rules, on the right */}
+      {rulesOp > 0.003 && (
+        <g opacity={rulesOp}>
+          {b120 > 0.003 && (
+            <g>
+              <Label x={720} y={128} size={30} anchor="start" op={b120}>
+                120 sq ft or less
+              </Label>
+              <rect x={720} y={156} width={480 * b120} height={40} rx={6} fill="none" stroke={DIM} strokeWidth={3} />
+              <rect x={720} y={156} width={480 * b120} height={40} rx={6} fill={DIM} opacity={0.14} />
+            </g>
+          )}
+          {b64 > 0.003 && (
+            <g>
+              <rect x={720} y={210} width={256 * b64} height={40} rx={6} fill={SHED} stroke={SHED_LINE} strokeWidth={3} />
+              <Label x={720 + 256 * b64 + 18} y={231} size={30} anchor="start" color={SHED_LINE} op={b64}>
+                this shed: 64
+              </Label>
+            </g>
+          )}
+          <g opacity={tall}>
+            <Check x={744} y={322} size={38} draw={tall} />
+            <Label x={784} y={322} size={30} anchor="start" op={tall}>
+              8 ft tall or less
+            </Label>
           </g>
-        )}
-
-        {/* dimension labels */}
-        <g opacity={dimU}>
-          {dimLabel([0, 0, 0], [8, 0, 0], 0, -14, '8 ft')}
-          {dimLabel([8, 0, 0], [8, 8, 0], 34, 0, '8 ft')}
-          {dimLabel([0, 0, 0], [0, 0, 8], -34, 0, '8 ft')}
-        </g>
-        </g>
-
-        {/* ---- the clutter chips ---- */}
-        {CLUTTER.map((c, i) => {
-          const inU = clamp01(clutterU * 3 - i * 0.5);
-          if (inU <= 0) return null;
-          const gone = clamp01(stashU * 2.4 - i * 0.35);
-          const x = c.x + (STASH.X - c.x) * gone;
-          const y = c.y + (STASH.Y - c.y) * gone;
-          const k = 1 - 0.55 * gone;
-          const w = (c.label.length * 7.5 + 30) * k;
-          return (
-            <g key={c.label} opacity={inU * (1 - gone * gone)}>
-              <rect x={x - w / 2} y={y - 15 * k} width={w} height={30 * k} rx={15 * k} fill={colors.PANEL} stroke={colors.GRID} />
-              <text x={x} y={y + 4.5 * k} textAnchor="middle" fill={colors.TEXT} fontSize={13.5 * k}>
-                {c.label}
+          {plug > 0.003 && (
+            <g opacity={plug}>
+              <g transform="translate(744,408)" stroke={INK} strokeWidth={4} strokeLinecap="round" fill="none">
+                <rect x={-14} y={-12} width={28} height={22} rx={5} fill={INK} fillOpacity={0.2} />
+                <path d="M-7,-12 L-7,-22 M7,-12 L7,-22 M0,10 L0,22" />
+                <line x1={-24} y1={24} x2={24} y2={-26} stroke={BAD} strokeWidth={6} strokeDasharray={72} strokeDashoffset={72 * (1 - plug)} />
+              </g>
+              <Label x={784} y={408} size={30} anchor="start">
+                not wired for power
+              </Label>
+            </g>
+          )}
+          {stamp > 0.003 && (
+            <g transform={`translate(960,496) rotate(-3) scale(${lerp(1.5, 1, clamp(stamp))} ${lerp(1.5, 1, clamp(stamp)) * Math.max(0.04, flipK)})`} opacity={clamp(stamp * 2)}>
+              <rect x={-215} y={-62} width={430} height={124} rx={12} fill="#10141c" fillOpacity={0.6} stroke={stampCol} strokeWidth={5} />
+              <text x={0} y={-20} fontSize={38} fontWeight={800} fill={stampCol} textAnchor="middle" dominantBaseline="middle" letterSpacing={1}>
+                {stampText}
+              </text>
+              <text x={0} y={34} fontSize={24} fontWeight={600} fill={stampCol} textAnchor="middle" dominantBaseline="middle">
+                {stampSub}
               </text>
             </g>
-          );
-        })}
+          )}
+        </g>
+      )}
 
-        {/* ---- right column: budget, rules, dig note ---- */}
-        <g opacity={costU * sideFade}>
-          <rect x={760} y={128} width={330} height={64} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={782} y={156} fill={colors.TEXT} fontSize={15}>
-            all-in materials
-          </text>
-          <text x={1068} y={160} textAnchor="end" fill={colors.WARM} fontSize={22} fontWeight={700}>
-            ≈ $1,200
-          </text>
-          <text x={782} y={178} fill={colors.MUTED} fontSize={13}>
-            2015 prices · scrap pile: nearly empty
-          </text>
+      {/* the buried line, the call, the flag, the price of it */}
+      {digOp > 0.003 && dig > 0.003 && (
+        <g opacity={digOp}>
+          <line x1={dA[0]} y1={dA[1]} x2={dB[0]} y2={dB[1]} stroke="#f2d34f" strokeWidth={6} strokeDasharray="20 12" strokeLinecap="round" />
+          <Label x={P(9, -2.5, -1.7)[0]} y={P(9, -2.5, -1.7)[1] + 34} size={28} color="#f2d34f" op={clamp(dig * 2 - 1)}>
+            buried line
+          </Label>
+          {phone > 0.003 && (
+            <g transform="translate(250,150)">
+              {[0, 1, 2].map((k) => {
+                const r = ((ring * 3 + k / 3) % 1) * 70;
+                return ring > 0 ? <circle key={k} r={30 + r} fill="none" stroke={INK} strokeWidth={3} opacity={(1 - r / 70) * 0.6} /> : null;
+              })}
+              <circle r={34} fill="#1b2230" stroke={INK} strokeWidth={3} />
+              <path d="M-14,-14 q-4,16 12,30 l8,-8 l-8,-8 l-4,4 q-6,-6 -6,-12 l4,-4 l-8,-8 Z" fill={INK} transform="translate(2,-2)" />
+              <Label x={52} y={0} size={30} anchor="start">
+                call before you dig
+              </Label>
+            </g>
+          )}
+          {flag > 0.003 && (
+            <g>
+              <line
+                x1={flagBase[0]}
+                y1={flagBase[1]}
+                x2={flagBase[0]}
+                y2={flagBase[1] - 90 * clamp(flag)}
+                stroke={INK}
+                strokeWidth={4}
+              />
+              <path
+                d={`M${flagBase[0]},${flagBase[1] - 90 * clamp(flag)} l46,12 l-46,14 Z`}
+                fill="#f2d34f"
+                opacity={clamp(flag * 2 - 1)}
+              />
+              <line x1={flagBase[0]} y1={flagBase[1]} x2={flagBase[0]} y2={dA[1]} stroke="#f2d34f" strokeWidth={2} strokeDasharray="4 6" opacity={clamp(flag)} />
+            </g>
+          )}
+          <Label x={flagBase[0] - 20} y={flagBase[1] - 120} size={34} anchor="end" color={GOOD} op={free}>
+            free
+          </Label>
+          <Label x={flagBase[0] - 20} y={flagBase[1] - 80} size={26} anchor="end" color={DIM} op={free}>
+            and required in most places
+          </Label>
         </g>
-        <g opacity={rulesU * sideFade}>
-          <rect x={760} y={214} width={330} height={170} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={782} y={244} fill={colors.TEXT} fontSize={15} fontWeight={600}>
-            accessory structure — local code
-          </text>
-          {RULES.map((r, i) => {
-            const u = clamp01(rulesU * 3 - i * 0.8);
-            return (
-              <g key={r.rule} opacity={u}>
-                <circle cx={792} cy={274 + i * 34} r={9} fill="none" stroke={colors.POSITIVE} strokeWidth={2} />
-                <path
-                  d={`M ${787} ${274 + i * 34} l 4 4.5 l 7 -8`}
-                  fill="none"
-                  stroke={colors.POSITIVE}
-                  strokeWidth={2.2}
-                  pathLength={1}
-                  strokeDasharray={1}
-                  strokeDashoffset={1 - u}
-                />
-                <text x={812} y={278 + i * 34} fill={colors.TEXT} fontSize={14}>
-                  {r.rule}
-                </text>
-                <text x={1068} y={278 + i * 34} textAnchor="end" fill={colors.MUTED} fontSize={14}>
-                  {r.fact}
-                </text>
-              </g>
-            );
-          })}
-          <text x={782} y={370} fill={colors.MUTED} fontSize={13}>
-            rules vary by city — check yours
-          </text>
-        </g>
-        <g opacity={digU * sideFade}>
-          <rect x={760} y={404} width={330} height={92} rx={12} fill={colors.PANEL} stroke={colors.WARM} strokeOpacity={0.5} />
-          <text x={782} y={427} fill={colors.WARM} fontSize={14} fontWeight={600}>
-            digging? call before you dig
-          </text>
-          <text x={782} y={447} fill={colors.TEXT} fontSize={13}>
-            utility locates are free — and required
-          </text>
-          <text x={782} y={476} fill={colors.MUTED} fontSize={13}>
-            source: Instructables, “Build a Simple Shed”
-          </text>
-        </g>
+      )}
 
-        {/* ---- closing panel ---- */}
-        {closeU > 0 && (
-          <g opacity={closeU}>
-            <rect x={330} y={216} width={620} height={140} rx={16} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-            <text x={640} y={272} textAnchor="middle" fill={colors.TEXT} fontSize={22}>
-              whole boards · whole sheets · one level cube
-            </text>
-            <text x={640} y={314} textAnchor="middle" fill={colors.ACCENT} fontSize={22} fontWeight={700}>
-              first, make the ground agree
-            </text>
-          </g>
-        )}
-      </Camera>
-    </>
+      {/* the slope measured, the air under the corner */}
+      {sideDim > 0.003 && (
+        <g>
+          <Dim a={[P(8, 0, 0)[0] + 46, P(8, 0, 0)[1]]} b={[P(8, 0, -1)[0] + 46, P(8, 0, -1)[1]]} op={sideDim} size={32} off={-48} text="12 in" color={LEVEL} />
+          <Dim a={[P(0, 0, 8 + lift)[0], P(0, 0, 8 + lift)[1] - 30]} b={[P(8, 0, 8 + lift)[0], P(8, 0, 8 + lift)[1] - 30]} op={sideDim * (1 - motto)} size={30} off={-26} text="8 ft" />
+          <Label x={P(-3, -2.5, -1.4)[0]} y={P(-3, -2.5, -1.4)[1]} size={30} color="#9ccc80" op={sideDim * (1 - level)}>
+            lawn falls 12 in
+          </Label>
+        </g>
+      )}
+      <Label x={(w0[0] + w1[0]) / 2 + 120} y={w2[1] + 44} size={32} color={LEVEL} op={air}>
+        12 in of air
+      </Label>
+
+      {/* the plan, in small: one board and one sheet at the cube's foot */}
+      {pieces > 0.003 && (
+        <g opacity={pieces}>
+          <Solids
+            solids={[
+              { pts: box(-4.6, 0.6, 0.02 + 3 * (1 - pieces), 3.6, 0.5, 0.4), color: BOARD },
+              { pts: box(-4.4, 1.4, 0.02 + 3 * (1 - pieces), 1.8, 3.4, 0.14), color: SHEET },
+            ]}
+            P={P}
+          />
+          <Label x={P(-3, 0, 0)[0] - 10} y={P(-3, 0, 0)[1] + 46} size={26} color={DIM}>
+            whole pieces
+          </Label>
+        </g>
+      )}
+      <Label x={250} y={170} size={30} color={GOOD} op={level * (1 - motto)}>
+        one level cube
+      </Label>
+      <g opacity={motto}>
+        <Label x={240} y={150} size={54} weight={800} op={motto}>
+          the ground
+        </Label>
+        <Label x={240} y={218} size={54} weight={800} color={LAWN} op={motto}>
+          comes first
+        </Label>
+      </g>
+    </g>
   );
 }
-
 export const vizScene = () => scene;
