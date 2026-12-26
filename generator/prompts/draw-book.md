@@ -69,6 +69,9 @@ where nothing moves. If your chapter looks like a slide or an architecture diagr
 - **A picture makes claims too.** A longer arrow, a fuller tank or a taller bar says "more". If the plan gives no number
   for it, don't draw a size that suggests one. A gauge goes blank when it starts to measure something else: it never shows
   the last thing's number beside the new thing's name. A label that says "tilted" sits on a thing that is tilted.
+- **A label is true in every frame it is on.** When a thing changes, what is written beside it changes or leaves in the same
+  moment: “offline” goes when the client is back, the three bars of the first method go before the second one is named, a pair
+  that is called equal is drawn equal. This is the fault graders find most in finished scenes.
 - Example data that isn't from the paper says so in words a viewer would say: "an example", "made-up names", "a sketch, not
   data". Never "illustration" or "names: illustration": that reads like a note somebody forgot to remove. One small,
   readable label beside the thing, there for as long as any of its example values is on the stage, also when the next line
@@ -151,7 +154,7 @@ export const vizScene = () => scene;
    lines, `--times 12.0,12.4` at exact moments, and `--no-pictures` just measures.
 3. For each frame ask: Cover the caption; can you still tell what this line is about? What do you see first, and is it
    the right thing? Could a stranger name every object on the stage from what is written beside it? Is each number the
-   voice has just said still there to read? Would it be readable on a phone, at a third of this size? Is it beautiful? Is
+   voice has just said still there to read? Is every label still true of what is drawn now? Would it be readable on a phone, at a third of this size? Is it beautiful? Is
    anything left over, touching, cut off, or empty? Be hard on it. The first version is never good enough: expect to rework every chapter at
    least twice, and to throw a weak hero away.
 4. When the tool reports nothing and you'd be proud of every frame, go on to the next chapter. Keep the same cast.

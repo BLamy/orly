@@ -9,7 +9,8 @@
 //   hear       when every word of the finished recording is said (whisper, on this machine; nothing is paid for)
 //   research   who says so: the primary source of every line, and the lines that are wrong (Haiku)
 //   direct     what each line shows, the few lines that have to be said differently, an article if there is none (Sonnet)
-//   audit      the changed lines are held against their quotes (Haiku)
+//   audit      the changed lines are held against their quotes, and every number gets one (Haiku)
+//   quotes     the same for the numbers of a book that is drawn already: nothing is said or drawn again; then watch and grade (Haiku)
 //   changes    those lines, was and now: read them before paying
 //   record     the changed lines, set into the recording there is; everything read calmly and as loud as the newer books
 //   draw       the scenes, drawn again on the recording's clock (Opus)
@@ -28,6 +29,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { bareLines, passages } from './bare-numbers.mjs';
 import { otherWords, plain, quoteFound } from './book-plan.mjs';
 import { claudeSession, jsonIn, weekUsed } from './claude-session.mjs';
 import { fingerprint } from './grade-book.mjs';
@@ -46,7 +48,7 @@ const WATCH = process.env.ORLY_WATCH_URL ?? DEV;
 const DIRECTOR = 'claude-sonnet-5-5';
 const READER = 'claude-haiku-5-5';
 const ARTIST = 'claude-opus-5-5';
-const JOBS = { hear: 2, research: 4, direct: 4, audit: 6, changes: 1, record: 2, draw: 4, watch: 1, grade: 3, reword: 3, mend: 3, facts: 1, check: 1 };
+const JOBS = { hear: 2, research: 4, direct: 4, audit: 6, quotes: 4, changes: 1, record: 2, draw: 4, watch: 1, grade: 3, reword: 3, mend: 3, facts: 1, check: 1 };
 /** What may be said differently besides the lines that are wrong: every changed line is recorded again (half a credit a character). */
 export const MOST = { lines: 6, characters: 900 };
 const LINE_CHARS = 215;
@@ -341,9 +343,21 @@ function facts(slug) {
   const all = r.chapters.flatMap((c) => c.lines);
   const thin = r.chapters.filter((c) => c.backed / c.lines.length < 0.7);
   thin.forEach((c) => console.log(`chapter ${c.number}: ${c.backed} of ${c.lines.length} lines have a source; seven in ten should, if the lines state something`));
+  if (!r.errors.length) {   // a line that will change is asked about once it has its new words
+    const [b, changes] = [was(slug), (c, k) => NEEDS_CHANGE.includes(r.chapters[c].lines[k].status)];
+    const said = { chapters: b.chapters.map((c, i) => ({ lines: c.lines.map((say, k) => ({ say, claim: r.chapters[i].lines[k] })) })) };
+    bare(slug, said, (l) => changes(l.chapter - 1, l.line)).forEach((l) => console.log(`LOOK: ${l}`));
+  }
   console.log(r.errors.length ? `${r.errors.length} thing(s) to fix` : `all quotes are found: ${all.filter((l) => l.sources?.length).length} of ${all.length} lines have a source; ${KINDS.map((k) => [k, all.filter((l) => l.status === k).length]).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ')}; ${r.asks.length} question(s) for an expert`);
   if (r.errors.length) process.exitCode = 1;
   else keepFacts(slug, r);
+}
+
+/** Numbers in none of the book's quotes, each with the passages of the sources that have them: one text a line of the book. */
+function bare(slug, plan, except = () => false) {
+  const lines = bareLines(plan).filter((l) => !except(l));
+  const at = lines.length ? passages(join(folder(slug), 'sources'), lines) : new Map();
+  return lines.map((l) => `chapter ${l.chapter} line ${l.line} gives ${l.bare.map((n) => n.words).join(', ')}, and no quote in the book has ${l.bare.length > 1 ? 'them' : 'it'}. It says: ${l.say}${l.text.length ? ` On the picture: ${l.text.join(' | ')}.` : ''}${at.get(l.key).map((p) => `\n    ${p.file} (line ${p.line}): “${p.quote}”`).join('')}`);
 }
 
 async function research(slug) {
@@ -433,6 +447,10 @@ export function mergePlan(b, checked, direction, { most = MOST, locateIn } = {})
           if (!claim && fact.status !== 'none' && !g.unsourced) errors.push(`${where}: a changed line needs its evidence ("claim" with sources), or "unsourced" with the reason it states nothing to check`);
         }
       }
+      for (const x of (g.more ?? []).map((s) => (locateIn ? locateIn(s) : { source: s }))) {   // a quote for a number the others don't have
+        if (x.error) errors.push(`${where}: ${x.error}`);
+        else if (!claim?.sources.some((s) => s.quote === x.source.quote)) claim = { claim: claim?.claim ?? say, status: claim?.status ?? 'verified', sources: [...(claim?.sources ?? []), x.source] };
+      }
       const line = { say, ...(g.voice ? { voice: g.voice } : {}), show, text: g.text ?? [], data: g.data ?? '', ...(g.hold ? { hold: g.hold } : {}), claim };
       const both = realAndMadeUp(line);
       if (both) warnings.push(`${where}: the voice says “${both.real}” and the picture is “${both.made}”. If they are about the same thing, one of them is wrong`);
@@ -451,7 +469,7 @@ export function mergePlan(b, checked, direction, { most = MOST, locateIn } = {})
   return { errors, warnings, changed, characters, plan: { slug: b.slug, title: b.title, subtitle: b.subtitle, accent: b.accent, question: direction.question, look: direction.look, chapters } };
 }
 
-function check(slug) {
+function check(slug, { brief = process.argv.includes('--brief') } = {}) {
   const dir = folder(slug);
   let direction;
   try { direction = read(join(dir, 'direction.json')); } catch (e) { console.log(`ERROR: direction.json: ${e.message}`); process.exitCode = 1; return null; }
@@ -467,6 +485,7 @@ function check(slug) {
   for (const c of direction.postChanges ?? []) if (article.split(c.find).length !== 2) r.errors.push(`postChanges: “${String(c.find).slice(0, 60)}” is in the article ${article.split(c.find).length - 1} times; it must be there exactly once`);
   r.errors.forEach((e) => console.log(`ERROR: ${e}`));
   r.warnings.forEach((e) => console.log(`LOOK: ${e}`));
+  if (!r.errors.length && !brief) bare(slug, r.plan).forEach((e) => console.log(`LOOK: ${e}`));
   console.log(r.errors.length ? `${r.errors.length} thing(s) to fix` : `passes: ${r.changed.length} lines change (${r.characters} characters)`);
   if (r.errors.length) process.exitCode = 1;
   else write(join(dir, 'plan.json'), r.plan);
@@ -482,7 +501,7 @@ async function direct(slug) {
     OLD: [...new Set(b.chapters.flatMap((c) => c.scenes))].map((f) => `  - ${f}`).join('\n'),
     ARTICLE: article ? readFileSync(join(ROOT, 'generator/prompts/direct-again-article.md'), 'utf8').split('<!-- none -->')[0].replaceAll('{{DIR}}', dir) : readFileSync(join(ROOT, 'generator/prompts/direct-again-article.md'), 'utf8').split('<!-- none -->')[1] });
   const r = await session({ model: DIRECTOR, effort: 'high', prompt, out: join(folder(slug), 'runs/direct.jsonl'), turns: 120, label: `direct ${slug}`, tools: `Read,Grep,Glob,Write,Edit,${may('generator/renew-book.mjs check')}` });
-  const done = spawnSync('node', ['generator/renew-book.mjs', 'check', slug], { cwd: ROOT, encoding: 'utf8' });
+  const done = spawnSync('node', ['generator/renew-book.mjs', 'check', slug, '--brief'], { cwd: ROOT, encoding: 'utf8' });
   console.log(`${slug}: directed (${spent(r)}) ${done.stdout.trim().split('\n').at(-1)}`);
   if (done.status) throw new Error(done.stdout.trim().slice(0, 1500));
 }
@@ -545,15 +564,17 @@ export const staying = (plan, asked) => {
 export const audited = (seen, changing) => !!seen && (!seen.said || changing.every((l) => seen.said.includes(l.say)));
 
 async function audit(slug) {
+  if (!isDrawn(slug)) await quotes(slug);   // a small job of its own: in the long one below, half of them are overlooked
   const lines = [...changedLines(slug), ...doubtful(slug)];
   // once the scenes are drawn, a picture is put right by `mend`, from what its graders saw
-  const rest = existsSync(join(folder(slug), 'drawing-notes.md')) ? 'They are drawn already. Leave them.' : staying(read(join(folder(slug), 'plan.json')), lines);
+  const rest = isDrawn(slug) ? 'They are drawn already. Leave them.' : staying(read(join(folder(slug), 'plan.json')), lines);
+  const numbers = bare(slug, read(join(folder(slug), 'plan.json')));
   const reasons = new Map(read(join(folder(slug), 'direction.json')).chapters.flatMap((c) => c.lines.map((l) => [`${c.number}.${l.line}`, l.why])));
   for (const l of lines.filter((x) => x.doubt)) reasons.set(`${l.chapter}.${l.line}`, l.doubt.forbidden
     ? `it doesn't: this old line stays. But its picture's plan says not “${l.doubt.forbidden}”, and the voice says it. If the plan is right, correct the voice`
     : `it doesn't: this old line stays. But the voice says “${l.doubt.real}” and its picture is “${l.doubt.made}”. If the two are about the same thing, correct the voice; if they aren't, it is ok`);
   const list = lines.map((l) => `### chapter ${l.chapter}, line ${l.line}\n\n- was: ${l.was}\n- now: ${l.say}\n${l.voice ? `- read aloud as: ${l.voice}\n` : ''}- why it changed: ${reasons.get(`${l.chapter}.${l.line}`) ?? '(no reason given)'}\n- before it: ${l.before ?? '(the chapter starts)'}\n- after it: ${l.after ?? '(the chapter ends)'}\n- its picture (show): ${l.show}\n- words on the picture (text): ${JSON.stringify(l.text ?? [])}\n- what the picture is drawn from (data): ${l.data ?? 'nothing given'}\n${(l.claim?.sources ?? []).map((s) => `- source (${s.label}): “${s.quote}”`).join('\n') || '- no source'}`).join('\n\n');
-  const r = await session({ model: READER, effort: 'high', prompt: `${fill('check-changed-lines.md', { TITLE: was(slug).title, DIR: join(RENEW, slug), MAX: String(LINE_CHARS) })}\n${list || 'None.'}\n\n## The lines that stay\n\n${rest}\n`, out: join(folder(slug), 'runs/audit.jsonl'), tools: 'Read,Grep,Glob', turns: 60, label: `audit ${slug}` });
+  const r = await session({ model: READER, effort: 'high', prompt: `${fill('check-changed-lines.md', { TITLE: was(slug).title, DIR: join(RENEW, slug), MAX: String(LINE_CHARS) })}\n${list || 'None.'}\n\n## The lines that stay\n\n${rest}\n\n## Numbers without a quote\n\n${numbers.map((n) => `- ${n}`).join('\n') || 'None.'}\n`, out: join(folder(slug), 'runs/audit.jsonl'), tools: 'Read,Grep,Glob', turns: 60, label: `audit ${slug}` });
   const found = jsonIn(r.text);
   if (!found?.lines) throw new Error(`${slug}: the audit gave no usable answer`);
   const before = readFileSync(join(folder(slug), 'direction.json'), 'utf8');
@@ -563,15 +584,37 @@ async function audit(slug) {
   tell(notes);
 }
 
+const isDrawn = (slug) => existsSync(join(folder(slug), 'drawing-notes.md'));
+
+/** A quote for every number that has none and that its sources give. Nothing is said or drawn otherwise, so a finished book can have it too. */
+async function quotes(slug) {
+  const now = check(slug, { brief: true });   // today's rules may show more of the research's quotes than on the day it was drawn
+  if (!now || now.errors.length) throw new Error(`its plan doesn't pass the check: ${now?.errors[0] ?? 'direction.json can not be read'}`);
+  const plan = read(join(folder(slug), 'plan.json'));
+  const other = isDrawn(slug) ? notRecorded(plan, (n) => recordedAs(slug, n)) : [];
+  if (other.length) throw new Error(`the plan says ${other.join(', ')} in other words than the recording`);
+  const numbers = bare(slug, plan);
+  if (!numbers.length) { console.log(`${slug}: every number has its quote`); return; }
+  const r = await session({ model: READER, effort: 'high', prompt: `${fill('quote-numbers.md', { TITLE: was(slug).title, DIR: join(RENEW, slug) })}${numbers.map((n) => `- ${n}`).join('\n')}\n`, out: join(folder(slug), 'runs/quotes.jsonl'), tools: 'Read,Grep,Glob', turns: 60, label: `quotes ${slug}` });
+  const found = jsonIn(r.text);
+  if (!found?.lines) throw new Error(`${slug}: no usable answer`);
+  const notes = correct(slug, found.lines.map(({ chapter, line, sources }) => ({ chapter, line, sources, why: 'a quote for its number' })), 'the quotes');
+  write(join(folder(slug), 'quotes.json'), { notes, without: found.without ?? [] });
+  if (isDrawn(slug)) await bind(slug);   // the sources under the video are new, so the book is played and graded again
+  console.log(`${slug}: ${numbers.length} lines gave a number without a quote; ${notes.filter((n) => n.applied).length} have one now (${spent(r)})`);
+  tell(notes);
+  for (const w of found.without ?? []) console.log(`  ${w.chapter}.${w.line} still without: ${w.why}`);
+}
+
 const tell = (notes) => {
-  for (const n of notes) console.log(`  ${n.chapter}.${n.line} ${n.applied ? 'corrected' : `OPEN (${n.refused})`}: ${n.why}${n.say ? `\n      ${n.say}` : ''}${n.show || n.text || n.data ? '\n      and its picture' : ''}`);
+  for (const n of notes) console.log(`  ${n.chapter}.${n.line} ${n.applied ? 'corrected' : `OPEN (${n.refused})`}: ${n.why}${n.say ? `\n      ${n.say}` : ''}${n.show || n.text || n.data ? '\n      and its picture' : ''}${(n.sources ?? []).map((s) => `\n      quoted: “${String(s.quote).slice(0, 160)}”`).join('')}`);
 };
 
 /** Put corrections into the direction one by one. One that the check refuses is left out, and its note says why. */
 function correct(slug, corrections, by) {
   const direction = read(join(folder(slug), 'direction.json'));
   const notes = [];
-  for (const f of corrections.filter((x) => x.say || x.show || x.text || x.data)) {
+  for (const f of corrections.filter((x) => x.say || x.show || x.text || x.data || x.sources?.length)) {
     const c = direction.chapters.find((x) => x.number === f.chapter) ?? direction.chapters[f.chapter - 1];
     const l = c?.lines.find((x) => x.line === f.line);
     if (!l) continue;
@@ -588,13 +631,14 @@ function correct(slug, corrections, by) {
       if (f.unsourced) { l.unsourced = f.unsourced; delete l.claim; }
     }
     for (const k of ['show', 'text', 'data']) if (f[k]?.length) l[k] = f[k];
+    if (f.sources?.length) l.more = [...(l.more ?? []), ...f.sources];
     write(join(folder(slug), 'direction.json'), direction);
-    const again = spawnSync('node', ['generator/renew-book.mjs', 'check', slug], { cwd: ROOT, encoding: 'utf8' });
+    const again = spawnSync('node', ['generator/renew-book.mjs', 'check', slug, '--brief'], { cwd: ROOT, encoding: 'utf8' });
     if (again.status) {   // the correction doesn't fit what is drawn on its words: leave it for a person
       for (const k of Object.keys(l)) delete l[k];
       Object.assign(l, kept);
       write(join(folder(slug), 'direction.json'), direction);
-      spawnSync('node', ['generator/renew-book.mjs', 'check', slug], { cwd: ROOT });
+      spawnSync('node', ['generator/renew-book.mjs', 'check', slug, '--brief'], { cwd: ROOT });
       notes.push({ ...f, applied: false, refused: again.stdout.trim().split('\n')[0] });
     } else notes.push({ ...f, applied: true });
   }
@@ -611,6 +655,12 @@ function changes(slug) {
 
 /** Old lines that are read so fast that slowing them down isn't enough are read once more: at most this many a book. */
 const REREAD = 4;
+
+/** A chapter's recording as its scene plays it: its lines and when every word is said, or null. */
+function recordedAs(slug, n) {
+  const f = join(ROOT, book(slug), `chapter-${n}.voice.json`);
+  return existsSync(f) ? read(f) : null;
+}
 
 /** Lines of the plan that the recording doesn't have in these words: [chapter.line, …]. */
 export const notRecorded = (plan, voiceOf) =>
@@ -655,7 +705,7 @@ const STUB = '// This chapter is being drawn again. The scene it had is kept in 
 async function draw(slug) {
   const p = read(join(folder(slug), 'plan.json'));
   const files = p.chapters.map((_, i) => join(ROOT, book(slug), `chapter-${i + 1}.tsx`));
-  const silent = notRecorded(p, (n) => (existsSync(join(ROOT, book(slug), `chapter-${n}.voice.json`)) ? read(join(ROOT, book(slug), `chapter-${n}.voice.json`)) : null));
+  const silent = notRecorded(p, (n) => recordedAs(slug, n));
   if (silent.length) throw new Error(`${slug}: record it first, these lines aren't in the recording: ${silent.join(', ')}`);
   const have = () => files.flatMap((f, i) => (/voiceTrack/.test(text(f)) ? [i + 1] : []));
   const drawn = () => have().length;
@@ -912,7 +962,7 @@ const done = {
 function asItIsNow(slug, f) {
   return existsSync(f) && read(f).fingerprint === fingerprint(slug);
 }
-export const steps = { hear, research, facts, direct, check, audit, changes, record, draw, watch, grade, reword, mend, restore };
+export const steps = { hear, research, facts, direct, check, audit, quotes, changes, record, draw, watch, grade, reword, mend, restore };
 const ORDER = ['hear', 'research', 'direct', 'audit', 'record', 'draw', 'watch', 'grade'];
 const PLAN = ['research', 'direct', 'audit', 'draw', 'grade'];
 

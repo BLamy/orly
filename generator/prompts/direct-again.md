@@ -53,8 +53,10 @@ as you see it: never `cd`, and look at files with Read and Grep.
       "line": 1, "show": "…", "text": [], "data": "…",
       "say": "…", "why": "…",         // only for a line that changes: the new words, and why
       "voice": "…",                   // only when the spelling misleads a reader: "G P T five point five"
-      "claim": { "claim": "…", "status": "verified", "sources": [ { "file": "…", "label": "…", "quote": "…" } ] }
+      "claim": { "claim": "…", "status": "verified", "sources": [ { "file": "…", "label": "…", "quote": "…" } ] },
                                       // the changed line's evidence, when the quotes in the brief don't already say it
+      "more": [ { "file": "…", "label": "…", "quote": "…" } ]
+                                      // any line: a quote for a number on the picture that its other quotes don't have
     } ]
   } ],
   "post": { … }                       // or "postChanges", see “The article”
@@ -109,6 +111,11 @@ just X but Y". Say only what its quote says.
 - On-screen text is short and big: a name, a number, a few words. The narration carries the sentences.
 - Example values that aren't from a source say so in `text`, in a viewer's words: "an example", "made-up names". Never invent a
   measurement.
+- Every other number on the picture is in a quote that the viewer can open. The checker points at those that aren't with LOOK,
+  and at the passages of `sources/` that have them: copy the right one into `more`. A number you worked out yourself says
+  so in `text` ("worked out: 6 × 4").
+- The first time the book uses a word that only insiders know, the picture says what it is in a few plain words beside the
+  thing: "fiber = one running program", "seed = one separate training run".
 - Say what is on screen in the last frame of each chapter: one clean image that sums the chapter up.
 
 {{ARTICLE}}

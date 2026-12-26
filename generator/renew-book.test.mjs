@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { bareLines, bareNumbers, numbersIn, passages } from './bare-numbers.mjs';
 import { weekUsed } from './claude-session.mjs';
 import { keep, pageText } from './source-text.mjs';
 import { askedOf, audited, checkFacts, forbids, galleryName, mergePlan, notRecorded, realAndMadeUp, remark, retimeArticle, staying, timedLines, withWindows } from './renew-book.mjs';
@@ -325,4 +326,46 @@ test('a renewed book keeps its name in the gallery, and no two books share one',
   }
   assert.ok(names.size > 100, `only ${names.size} stories were read`);
   assert.deepEqual([...names].filter(([, files]) => files.length > 1), []);
+});
+
+test('a number is read in digits and in words, and a name is not a number', () => {
+  const values = (text) => numbersIn(text).map((n) => n.value);
+  assert.deepEqual(values('three thousand seven hundred and sixty-five distinct objects'), [3765]);
+  assert.deepEqual(values('one hundred point six seven tokens, a hundred and twenty more'), [100.67, 120]);
+  assert.deepEqual(values('ten, twenty and thirty'), [10, 20, 30]);
+  assert.deepEqual(values('1,418 tokens; 0.25→0.75; 1.2–1.3 TB'), [1418, 0.25, 0.75, 1.2, 1.3]);
+  assert.deepEqual(values('DeepSeek-V3 at 10.0.2.15'), []);
+  assert.ok(numbersIn('96.8%')[0].means.includes(0.968));
+  assert.ok(numbersIn('768 MB')[0].means.includes(805306368));
+});
+
+test('a number no quote has is found, unless it is worked out or called an example', () => {
+  const bare = (line, quotes, elsewhere) => bareNumbers(line, quotes, elsewhere).map((n) => n.words);
+  assert.deepEqual(bare({ say: 'About fourteen hundred tokens per pass.' }, ['we use 1,418 tokens']), []);
+  assert.deepEqual(bare({ say: 'It reports seventy tokens per second.', text: ['dynamic update 70.22'] }, ['Dynamic updates redistribute experts']), ['70.22']);
+  assert.deepEqual(bare({ say: 'It reports seventy.', text: ['70.22'] }, [], ['| 10% | 56.63 | 70.22 |']), []);
+  assert.deepEqual(bare({ say: 'It feeds sixteen bit weights.' }, ['the BF16 format']), []);
+  assert.deepEqual(bare({ say: 'Twenty four seats.', data: '6 layers x 4 seats' }, []), []);
+  assert.deepEqual(bare({ say: 'It trades a little precision for nearly double the throughput.' }, []), ['double']);
+  assert.deepEqual(bare({ say: 'It trades a little precision for nearly double the throughput.' }, ['throughput rises 1.9-fold']), []);
+  assert.deepEqual(bare({ say: 'Fifty requests a second.', text: ['an example'] }, []), []);
+  assert.deepEqual(bareLines({ chapters: [{ lines: [{ say: 'A full disk is 768 megabytes.', claim: null }] }] }).map((l) => l.key), ['1.0']);
+});
+
+test('the passage of a source that has the number is offered, and joins the quotes of a line that stays', () => {
+  const dir = sourcesFolder({ 'docs.txt': 'Tokens per second at 10% of experts\n| 10% | 56.63 | 58.60 | 70.22 |\nIt costs 70 euros.', 'koajs-koa/lib/other.js': 'const a = 70;' });
+  try {
+    const say = 'With ten percent on the card it reports 70.22 tokens per second, not 58.60.';
+    const [line] = bareLines({ chapters: [{ lines: [{ say, claim: null }] }] });
+    const [first, second] = passages(join(dir, 'sources'), [line]).get('1.0');
+    assert.deepEqual(first, { file: 'docs.txt', line: 2, quote: '| 10% | 56.63 | 58.60 | 70.22 |' });
+    assert.equal(second, undefined);
+    const more = [{ label: 'Table 2', url: 'https://koajs.com/', quote: first.quote }];
+    const r = mergePlan(book, facts(fact, { status: 'none' }, { status: 'none' }), direct({ line: 0, show: show('answers'), more: [...more, ...fact.sources] }, { line: 1, show: show('stack'), more }, { line: 2, show: show('first') }));
+    assert.deepEqual(r.errors, []);
+    assert.equal(r.changed.length, 0);
+    assert.deepEqual(r.plan.chapters[0].lines[0].claim.sources, [...fact.sources, ...more]);
+    assert.deepEqual(r.plan.chapters[0].lines[1].claim, { claim: book.chapters[0].lines[1], status: 'verified', sources: more });
+    assert.ok(mergePlan(book, facts(fact, fact, fact), direct({ line: 0, show: show('answers'), more }, { line: 1, show: show('stack') }, { line: 2, show: show('first') }), { locateIn: () => ({ error: 'the quote is not there' }) }).errors.some((e) => /chapter 1 line 0: the quote is not there/.test(e)));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
