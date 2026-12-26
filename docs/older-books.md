@@ -22,7 +22,7 @@ when that share of the week's Claude plan is used, and the same command goes on 
 | `hear` | whisper, on this machine | sets the old book aside and times every word of its recording |
 | `research` | Haiku 5.5 | finds the source of every line, quoted word for word, the lines that are wrong or overstated, and what an expert would ask that the book never answers |
 | `direct` | Sonnet 5.5 | says what each line shows, rewords the few lines that need it, gives one line to the expert's first question, writes an article if there is none |
-| `audit` | Haiku 5.5 | holds the reworded lines against their quotes, and their pictures against them; looks at an old line that calls something real while its picture is made up, or says what its picture's plan warns against ("not as 'ten times'"); then reads the whole book once for a picture that disagrees with its words, a thing that is counted two ways, a conclusion that doesn't follow, or a word nobody explains; settles every number that has no quote |
+| `audit` | Haiku 5.5 | holds the reworded lines against their quotes, and their pictures against them; looks at an old line that calls something real while its picture is made up, or says what its picture's plan warns against ("not as 'ten times'"); then reads the whole book once for a picture that disagrees with its words, a thing that is counted two ways, a conclusion that doesn't follow, or a word nobody explains; is asked about every number that has no quote |
 | `changes` | you | was, now, and the quotes |
 | `record` | ElevenLabs | buys the reworded lines only and sets them into the recording; slows hurried lines, adds rests, evens the loudness; reads again a kept line the old voice got wrong |
 | `draw` | Opus 5.5 | draws every scene again, each change on its spoken word |
@@ -30,7 +30,7 @@ when that share of the week's Claude plan is used, and the same command goes on 
 | `grade` | three Haiku graders | grades it as any other ([paper-books.md](paper-books.md#how-the-grade-works)) |
 | `reword` | Sonnet 5.5 | after a grade: says better the lines the graders stumbled on, at most eight, with their evidence |
 | `mend` | Opus 5.5 | after a grade: puts right on the stage what was measured or seen wrong, and moves the pictures of reworded lines to their new words |
-| `quotes` | Haiku 5.5 | finds the quotes that numbers lack, and changes nothing that is said or drawn (about $0.02). `audit` starts with it; for a finished book it runs by itself, then `watch` and `grade` |
+| `quotes` | Haiku 5.5 | finds the quotes that numbers lack, and changes nothing that is said or drawn (about $0.02). `audit` starts with it as long as the book isn't drawn; a finished book gets it by itself, then `watch` and `grade` |
 
 **What may be said differently.** Everything the research shows to be wrong, and at most six lines or 900 characters
 otherwise (about 450 voice credits). An overstated line that a good teacher may say can stay (`keep`); its source is published with

@@ -9,8 +9,8 @@
 //   hear       when every word of the finished recording is said (whisper, on this machine; nothing is paid for)
 //   research   who says so: the primary source of every line, and the lines that are wrong (Haiku)
 //   direct     what each line shows, the few lines that have to be said differently, an article if there is none (Sonnet)
-//   audit      the changed lines are held against their quotes, and every number gets one (Haiku)
-//   quotes     the same for the numbers of a book that is drawn already: nothing is said or drawn again; then watch and grade (Haiku)
+//   audit      the changed lines are held against their quotes, and every number without one is asked about (Haiku)
+//   quotes     a quote for each number that has none. `audit` starts with it; a drawn book gets it by itself, then watch and grade (Haiku)
 //   changes    those lines, was and now: read them before paying
 //   record     the changed lines, set into the recording there is; everything read calmly and as loud as the newer books
 //   draw       the scenes, drawn again on the recording's clock (Opus)
