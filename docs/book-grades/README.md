@@ -330,9 +330,9 @@ By dimension: accuracy 6.99, depth 6.81, clarity 7.31, story 7.68, visual 7.37, 
 
 ### One new book, added on December 26
 
-| book | new | after its pictures were corrected | below 8 |
-|---|---|---|---|
-| one-gulp | 7.69 | **7.73** | accuracy 6.8, clarity 7.5, visual 7.3, sync 7.8, sound 7.5 |
+| book | new | after its pictures were corrected | as published | below 8 |
+|---|---|---|---|---|
+| one-gulp | 7.69 | 7.73 | **7.52** | accuracy 6.8, depth 7.7, clarity 7.2, visual 7.0, sync 7.3, sound 7.5 |
 
 ### 2 older books, played for comparison
 

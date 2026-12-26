@@ -462,7 +462,7 @@ export function Render({ s }: { s: SceneState }) {
   const fuse = g(scene.fuse);
   const exeOut = g(scene.exeOut);
   const strip0 = g(scene.strip0);
-  const pileCount = (strip0 >= 1 ? 1 : 0) + proc * (PILE.max - 1);
+  const pileCount = (strip0 > 0 ? 1 : 0) + proc * (PILE.max - 1);
   const nFull = Math.floor(pileCount);
   const frac = pileCount - nFull;
 

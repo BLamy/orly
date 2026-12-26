@@ -112,7 +112,7 @@ function buildScene() {
   const clangIn = ch('clangIn');
   go(clangIn, voice.on(2, 'twenty') - 0.1, 0.4);
   const clangFill = ch('clangFill');
-  go(clangFill, voice.on(2, 'twenty'), 2.2, ease.linear);
+  go(clangFill, voice.on(2, 'twenty'), 1.0, ease.linear);
   const clangNum = ch('clangNum');
   go(clangNum, voice.on(2, 'twenty'), 0.5);
   const editCtx = ch('editCtx');
@@ -315,7 +315,7 @@ function FileSheet({
       {marks.map((m, i) => {
         const mx = x0 + m.x * SHEET_W;
         const mid = (mx + m.w * SHEET_W * 0.5 - x0) / SHEET_W; // 0 left … 1 right
-        const reach = from === 'right' ? 1 - mid : mid;
+        const reach = from === 'right' ? mid : 1 - mid;
         const hit = stain > 0 && reach > 1 - stain * 0.8 && i % 3 !== 1;
         return (
           <rect
