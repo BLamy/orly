@@ -3,14 +3,15 @@
 // Under the video a viewer sees each line's quotes, and can only check a number that is in one. A number without its quote was
 // the commonest larger fault the graders found in the first 42 renewed books. Often the passage had been fetched and nobody
 // had copied it: "| 10% | 56.63 | 56.57 | 57.18 | 58.60 | 70.22 |" stood in the file under a line that seemed to have no source.
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SMALL = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
-const TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
-const THOUSANDS = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 };
-const K = { k: 1e3, m: 1e6, b: 1e9, bn: 1e9, t: 1e12, ...THOUSANDS };
-const BYTES = { kb: 1, mb: 2, gb: 3, tb: 4, pb: 5, kilobyte: 1, megabyte: 2, gigabyte: 3, terabyte: 4, petabyte: 5 };
+// no prototype: "constructor" is a word in these books, not a number
+const TENS = { __proto__: null, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+const THOUSANDS = { __proto__: null, thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 };
+const K = { __proto__: null, k: 1e3, m: 1e6, b: 1e9, bn: 1e9, t: 1e12, ...THOUSANDS };
+const BYTES = { __proto__: null, kb: 1, mb: 2, gb: 3, tb: 4, pb: 5, kilobyte: 1, megabyte: 2, gigabyte: 3, terabyte: 4, petabyte: 5 };
 
 /** What a number may stand for: "1.2 TB" is 1.2, 1.2e12 and 1.2 × 1024⁴; "96.8%" is 96.8 and 0.968. */
 function meanings(value, unit = '') {
@@ -37,6 +38,7 @@ export function numbersIn(text) {
     const w = raw.toLowerCase().replace(/^[^\p{L}\p{N}%.]+|[^\p{L}\p{N}%]+$/gu, '');
     const next = (words[i + 1] ?? '').toLowerCase().replace(/[^\p{L}\p{N}%]+$/gu, '');
     const small = SMALL.indexOf(w);
+    const size = THOUSANDS[w.replace(/s$/, '')];   // "the thirty-thousands" too
     const digits = /^[$€£~≈<>±+x×-]*(\d+(?:\.\d+)?|\.\d+)[x×]?$/.exec(raw.toLowerCase().replace(/[^\p{L}\p{N}.]+$/u, '').replace(/\.$/, ''));
     if (digits) {
       close();
@@ -46,16 +48,19 @@ export function numbersIn(text) {
     }
     if (decimals && small >= 0 && small < 10) { tail += small; said.push(w); }
     else if (w === 'point' && said.length && SMALL.indexOf(next) >= 0) { decimals = true; said.push(w); }
-    else if (THOUSANDS[w] && said.length) {
+    else if (size && said.length) {
       const n = Number(`${part ?? 0}${tail ? `.${tail}` : ''}`) || 1;
-      [whole, part, tail, decimals] = [whole + n * THOUSANDS[w], null, '', false];
+      [whole, part, tail, decimals] = [whole + n * size, null, '', false];
       said.push(w);
+      if (!Number.isInteger(n)) close();   // "one point four trillion | two years later"
     } else if (w === 'hundred' && said.length) { part = (part || 1) * 100; said.push(w); }
     else if (w === 'a' && (next === 'hundred' || THOUSANDS[next])) { close(); decimals = false; part = 1; said = ['a']; }
     else if (small >= 0 || TENS[w]) {
       const v = small >= 0 ? small : TENS[w];
+      const year = said.length === 1 && (part === 19 || part === 20) && v >= 10;   // "twenty eighteen", "nineteen ninety | six"
       const joins = said.length && !decimals && (part === null || (part % 100 === 0 && part > 0) || (part % 10 === 0 && part % 100 >= 20 && v > 0 && v < 10));
-      if (!joins) { close(); decimals = false; }
+      if (year) part *= 100;
+      else if (!joins) { close(); decimals = false; }
       part = (part ?? 0) + v;
       said.push(w);
     } else if (!(w === 'and' && said.at(-1)?.match(/hundred|thousand|million/) && (SMALL.includes(next) || TENS[next.split('-')[0]]))) { close(w); decimals = false; }
@@ -127,10 +132,10 @@ const short = (v) => String(Number(v.toPrecision(6)));
 function written({ value, means, words }) {
   const forms = [short(value), short(value).replace(/^\d{4,}/, (d) => d.replace(/\B(?=(\d{3})+$)/g, ','))];
   if (/%$/.test(words) || means[1] === value / 100) forms.push(short(value / 100));
-  const plain = [...new Set(forms)].map((x) => x.replaceAll('.', '\\.')).join('|');
+  const plain = [...new Set(forms)].map((x) => (x.includes('.') ? `${x.replace('.', '\\.')}0*` : `${x}(?:\\.0+)?`)).join('|');   // 56.5 is 56.50 and 56 is 56.0, but 20 isn't 200
   const big = [1e12, 1e9, 1e6].map((k) => value / k).find((x) => x >= 1);
   const large = big && figures(big) <= 4 ? `|${short(big).replaceAll('.', '\\.')}\\s?(?:[MBT]\\b|[mbt]illion|[KMGT]i?B|[GTP](?:FL)?OPS)` : '';
-  return new RegExp(`(?<![\\d.,])(?:(?:${plain})0*(?![\\d]|[.,]\\d)${large})`);
+  return new RegExp(`(?<![\\d.,])(?:(?:${plain})(?![\\d]|[.,]\\d)${large})`);
 }
 const stems = (t) => new Set((String(t).toLowerCase().match(/\p{L}{5,}/gu) ?? []).map((w) => w.slice(0, 6)));
 
@@ -142,12 +147,12 @@ const stems = (t) => new Set((String(t).toLowerCase().match(/\p{L}{5,}/gu) ?? []
 export function passages(sources, wanted) {
   const found = new Map(wanted.map((w) => [w.key, []]));
   const looks = wanted.map((w) => ({ ...w, tests: w.bare.filter((n) => n.means.length).map((n) => [written(n), figures(n.value) >= 3]), words: stems(w.about) })).filter((w) => w.tests.length);
-  if (!looks.length) return found;
+  if (!looks.length || !existsSync(sources)) return found;
   for (const file of readdirSync(sources, { recursive: true })) {
     const path = join(sources, file);
     if (!TEXT.test(file) || /(^|\/)(node_modules|package-lock\.json|index\.json)/.test(file)) continue;
-    const [docs, about] = [DOCS.test(file), statSync(path)];
-    if (!about.isFile() || about.size > (docs ? LARGE.docs : LARGE.other)) continue;
+    const [docs, about] = [DOCS.test(file), statSync(path, { throwIfNoEntry: false })];
+    if (!about?.isFile() || about.size > (docs ? LARGE.docs : LARGE.other)) continue;
     const whole = readFileSync(path, 'utf8');
     const here = looks.filter((l) => l.tests.some(([t]) => t.test(whole)));
     if (!here.length) continue;

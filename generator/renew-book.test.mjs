@@ -1,6 +1,6 @@
 // The parts of renew-book.mjs that decide something: word times, evidence, what may change, where an article's clips move.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -335,6 +335,9 @@ test('a number is read in digits and in words, and a name is not a number', () =
   assert.deepEqual(values('ten, twenty and thirty'), [10, 20, 30]);
   assert.deepEqual(values('1,418 tokens; 0.25→0.75; 1.2–1.3 TB'), [1418, 0.25, 0.75, 1.2, 1.3]);
   assert.deepEqual(values('DeepSeek-V3 at 10.0.2.15'), []);
+  assert.deepEqual(values('The constructor runs.'), []);
+  assert.deepEqual(values('In twenty twenty. One point four trillion two years later; nineteen ninety-six'), [2020, 1.4e12, 2, 1996]);
+  assert.deepEqual(values('the thirty-thousands, from twenty to twenty six'), [30000, 20, 26]);
   assert.ok(numbersIn('96.8%')[0].means.includes(0.968));
   assert.ok(numbersIn('768 MB')[0].means.includes(805306368));
 });
@@ -350,6 +353,16 @@ test('a number no quote has is found, unless it is worked out or called an examp
   assert.deepEqual(bare({ say: 'It trades a little precision for nearly double the throughput.' }, ['throughput rises 1.9-fold']), []);
   assert.deepEqual(bare({ say: 'Fifty requests a second.', text: ['an example'] }, []), []);
   assert.deepEqual(bareLines({ chapters: [{ lines: [{ say: 'A full disk is 768 megabytes.', claim: null }] }] }).map((l) => l.key), ['1.0']);
+});
+
+test('a passage has the number itself, and a link to a file that was not fetched stops nothing', () => {
+  const dir = sourcesFolder({ 'docs.txt': 'The cache holds 200 requests and 2000 tokens in memory.\nThe cache holds 20.0 requests in memory.' });
+  try {
+    symlinkSync(join(dir, 'sources/gone.md'), join(dir, 'sources/README.md'));
+    const lines = bareLines({ chapters: [{ lines: [{ say: 'The cache holds twenty requests in memory.', claim: null }] }] });
+    assert.deepEqual(passages(join(dir, 'sources'), lines).get('1.0').map((p) => p.line), [2]);
+    assert.deepEqual(passages(join(dir, 'nothing was fetched'), lines).get('1.0'), []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('the passage of a source that has the number is offered, and joins the quotes of a line that stays', () => {
