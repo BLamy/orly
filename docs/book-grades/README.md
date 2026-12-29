@@ -279,20 +279,22 @@ average against the 7.91 published, no book more than 0.13 away. The published g
 
 Each was brought up to date with `renew-book.mjs` ([older-books.md](../older-books.md)): the lines given their sources (almost nine in ten have one), the lines
 that were wrong said again and recorded, every scene drawn again by Opus 5.5 on the recording's clock, then played and graded by
-three graders who had never seen it. The 7 that were also played before they were renewed went from 6.81 to 7.74. 145 of them had an October grade, given from the transcript (6.89 on average, not comparable), and get 7.56 now. None passes. A critical fault is counted once for each grader who named it.
+three graders who had never seen it. The 7 that were also played before they were renewed went from 6.81 to 7.79. 145 of them had an October grade, given from the transcript (6.89 on average, not comparable), and get 7.56 now. None passes. A critical fault is counted once for each grader who named it.
 
 | book | October, read | old book, played | renewed, played | below 8 | critical faults |
 |---|---|---|---|---|---|
 | koa | 7.38 | — | **8.25** | none | none |
+| explained-graphs | 7.38 | — | **8.13** | clarity 7.5 | none |
+| jeva-fresh-decisions | — | 7.50 | **8.13** | clarity 7.5 | none |
 | nips-sealed-and-wrapped | 7.06 | — | **8.13** | clarity 7.5, visual 7.5 | none |
 | effect-good-parts-2 | 7.13 | — | **8.06** | depth 7.5, clarity 7.5 | none |
+| explained-agents | 7.38 | — | **8.06** | depth 7.5 | none |
 | almostnode | 6.94 | — | **8.00** | accuracy 7.5, clarity 7.5, visual 7.5 | none |
 | explained-rl | 7.25 | — | **8.00** | accuracy 7.5, depth 7.5, visual 7.5 | none |
 | deepseek-v41-kv-cache | 7.25 | 6.88 | **7.94** | accuracy 7.5, clarity 7.0, visual 7.5 | none |
 | effect-internals | 7.13 | — | **7.94** | accuracy 7.5, clarity 7.5, visual 7.5 | none |
 | effect-type | 6.94 | — | **7.94** | accuracy 7.0, depth 7.5 | none |
-| explained-agents | 7.38 | — | **7.94** | accuracy 7.5, depth 7.5, sound 7.5 | none |
-| explained-graphs | 7.38 | — | **7.94** | accuracy 7.5, clarity 7.5 | none |
+| explained-delta-rule | 7.38 | — | **7.94** | depth 7.5, clarity 7.5, visual 7.5 | none |
 | jacobian-conjecture | 6.63 | — | **7.94** | accuracy 7.5, clarity 7.5, visual 7.0 | none |
 | arxiv-gated-deltanet-2 | 7.31 | — | **7.88** | accuracy 7.5, depth 7.5, clarity 7.5 | none |
 | differential-dataflow | 6.75 | — | **7.88** | depth 7.0, clarity 7.5, visual 7.5 | none |
@@ -308,11 +310,9 @@ three graders who had never seen it. The 7 that were also played before they wer
 | dataprep-bench | 6.94 | — | **7.75** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.5 | none |
 | decisions-become-actions | 7.06 | — | **7.75** | depth 7.5, clarity 7.5, story 7.5, visual 7.5, sync 7.5 | none |
 | electric-streams | 6.94 | — | **7.75** | accuracy 7.0, depth 7.5, clarity 7.5, visual 7.5 | none |
-| explained-delta-rule | 7.38 | — | **7.75** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.5 | none |
 | explained-distributed-training | 7.25 | — | **7.75** | accuracy 7.0, depth 7.5, clarity 7.0 | none |
 | explained-long-context | 7.25 | — | **7.75** | accuracy 7.5, depth 7.5, visual 7.0, sync 7.5 | none |
 | explained-probabilistic | 7.25 | — | **7.75** | accuracy 7.0, depth 7.5, clarity 7.5, visual 7.5 | none |
-| jeva-fresh-decisions | — | 7.50 | **7.75** | accuracy 7.5, clarity 7.0, visual 7.5, sound 7.5 | none |
 | nips-the-relay | 6.38 | — | **7.75** | accuracy 7.5, depth 7.0, visual 7.5, sound 7.5 | none |
 | nips-who-you-are | 6.81 | — | **7.75** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.5, curiosity 7.5 | none |
 | prompt-caching | 7.19 | — | **7.75** | accuracy 7.0, depth 7.5, visual 7.5, curiosity 7.5 | none |
@@ -355,6 +355,7 @@ three graders who had never seen it. The 7 that were also played before they wer
 | explained-neural-nets | 6.75 | — | **7.56** | accuracy 7.5, depth 7.0, story 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
 | explained-probability | 6.81 | — | **7.56** | depth 7.0, clarity 7.5, story 6.5, visual 7.5 | none |
 | explained-training | 7.06 | — | **7.56** | accuracy 6.0, clarity 7.5, story 7.5, visual 7.5 | none |
+| groundingpi-speaking-in-coordinates | 7.44 | — | **7.56** | accuracy 7.5, depth 7.0, clarity 7.5, story 7.0, visual 7.5, sound 7.5 | none |
 | kt-expert-shuffle | 6.50 | — | **7.56** | accuracy 6.5, depth 6.5, clarity 7.5, sound 7.5 | none |
 | limix-2-contextual-mechanism | 6.69 | — | **7.56** | accuracy 7.0, depth 7.5, clarity 7.0, story 7.5, visual 7.0 | none |
 | ncp-archpreview | 6.88 | — | **7.56** | accuracy 7.0, clarity 7.0, story 7.5, visual 6.5, sound 7.5 | none |
@@ -371,7 +372,6 @@ three graders who had never seen it. The 7 that were also played before they wer
 | explained-ai-control | 6.94 | — | **7.50** | accuracy 7.0, depth 7.0, clarity 7.5, story 7.5, visual 7.5, curiosity 7.5 | none |
 | explained-durable-evals | 7.00 | — | **7.50** | accuracy 6.5, depth 7.0, clarity 7.5, visual 7.5, sound 7.5 | none |
 | explained-synthetic-data | 6.69 | — | **7.50** | accuracy 6.5, depth 6.5, clarity 7.5, visual 7.5 | none |
-| groundingpi-speaking-in-coordinates | 7.44 | — | **7.50** | depth 6.5, clarity 7.0, story 7.0, visual 7.5, sound 7.5 | none |
 | kitchen-side-table | 7.00 | — | **7.50** | accuracy 7.5, depth 6.5, clarity 7.0, visual 7.5, curiosity 7.5 | none |
 | looparena-runtime-controller | 7.19 | — | **7.50** | accuracy 7.0, depth 7.5, clarity 7.0, story 7.5, visual 7.0 | none |
 | mental-world-modeling | 6.81 | — | **7.50** | accuracy 7.5, depth 7.5, clarity 7.0, story 7.0, visual 6.5 | none |
@@ -430,7 +430,7 @@ three graders who had never seen it. The 7 that were also played before they wer
 | replay-qa-week | 6.69 | — | **6.88** | accuracy 6.0, depth 4.5, clarity 7.5, visual 7.5, sound 6.5, curiosity 6.5 | none |
 | agent-browser-replay-tape | 6.69 | — | **6.75** | accuracy 5.5, depth 6.0, clarity 6.5, story 7.0, visual 6.5, sound 7.5, curiosity 7.0 | none |
 
-By dimension: accuracy 7.11, depth 7.09, clarity 7.37, story 7.76, visual 7.41, sync 8.17, sound 7.80, curiosity 7.75.
+By dimension: accuracy 7.12, depth 7.09, clarity 7.37, story 7.76, visual 7.42, sync 8.17, sound 7.82, curiosity 7.75.
 
 ### One new book, added on December 26
 

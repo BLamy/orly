@@ -44,7 +44,7 @@ Exactly, 0.95²⁰ = 0.3585. A simulation of 4,000 runs finished 36.5%, but its 
 
 When an agent says something is broken, believing it costs little: you look. When it says it succeeded, you ship on it. The second claim needs evidence in proportion to its cost.
 
-{% viz scene="books/explained-agents/chapter-5" section="chapter-5" cue="0" from="0.000" to="154.848" title="The Expensive Claim" %}
+{% viz scene="books/explained-agents/chapter-5" section="chapter-5" cue="0" from="0.000" to="155.620" title="The Expensive Claim" %}
 {% endviz %}
 
 Take 5,000 tasks, 60% truly successful, and an agent that claims success on all of them. Precision, the share of accepted claims that are true, equals the base rate: 60%. Add a critic that catches 90% of false claims and wrongly rejects 2% of true ones. Wikipedia's formula for positive predictive value, which is the precision, gives 0.6 × 0.98 ÷ (0.6 × 0.98 + 0.4 × 0.10) = 0.936. The seeded simulation accepted 2,938 true and 210 false claims, 93.3%. Two hundred false claims were expected, so 210 is ordinary noise. All of these rates are the book's own examples, not measurements of real agents. A critic that is itself a language model has biases. The MT-Bench paper names position bias (a propensity to favour certain positions), verbosity bias (favouring longer responses) and self-enhancement bias (favouring answers the judge wrote), and proposes fixes for some. It also reports that strong judges like GPT-4 reach over 80% agreement with human preferences, the same level as between humans.

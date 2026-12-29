@@ -624,7 +624,7 @@ export function Render({ s }: { s: SceneState }) {
         {bars > 0.001 && (
           <g opacity={bars}>
             <Label x={1000} y={160} size={20} anchor="start" color={DIM}>
-              the paper's Avg score
+              mean of 34 benchmarks
             </Label>
             <line x1={1000} y1={196} x2={1000} y2={352} stroke={DIM} strokeWidth={2} />
             <Label x={1006} y={216} size={22} anchor="start" color={AMBER_LIT}>

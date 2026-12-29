@@ -710,7 +710,7 @@ function Capacity({ s, gx, gy, W, pitch }: { s: SceneState; gx: number; gy: numb
             16
           </Txt>
           <Txt x={1010} y={150} size={30} anchor="start" color={SOFT}>
-            memories
+            exact memories
           </Txt>
           <Txt x={1010} y={188} size={30} anchor="start" color={SOFT}>
             at most

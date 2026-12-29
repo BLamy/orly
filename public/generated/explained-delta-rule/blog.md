@@ -8,7 +8,7 @@ This article follows the book's one question: when that grid is full, how should
 
 Take a key vector and a value vector. Their outer product is a grid the same size as the matrix. Add it in, and the matrix has stored one association. To read, multiply the matrix by the key. In the book's example the matrix is 16 by 16, and after three random pairs the first one reads back at cosine 0.97.
 
-{% viz scene="books/explained-delta-rule/chapter-1" section="chapter-1" cue="0" from="0.000" to="114.419" title="A Matrix as Memory" %}
+{% viz scene="books/explained-delta-rule/chapter-1" section="chapter-1" cue="0" from="0.000" to="115.505" title="A Matrix as Memory" %}
 {% endviz %}
 
 Every pair shares the same cells. In the example, average recall falls from 1.00 to about 0.78 by pair twelve, and nothing was deleted. The source paper says what this means in general: keys in a space of width d can hold at most d orthogonal vectors, so storing more than d associations leads to retrieval errors. The plain additive write never checks what is already stored, and the paper notes that this objective gives no criterion for which memories to erase.
@@ -35,7 +35,7 @@ In the example, 24 writes with no decay leave the four newest pairs at about 0.7
 
 Some state is a position in a cycle, such as a counter modulo five. No real number between zero and one has powers that cycle through five states. A complex decay can: multiplying by a unit phase turns the state without shrinking it.
 
-{% viz scene="books/explained-delta-rule/chapter-4" section="chapter-4" cue="0" from="0.000" to="135.832" title="When Memory Must Rotate" %}
+{% viz scene="books/explained-delta-rule/chapter-4" section="chapter-4" cue="0" from="0.000" to="135.143" title="When Memory Must Rotate" %}
 {% endviz %}
 
 Semidirect Fourier Delta Attention, or SFDA, writes the decay as a magnitude times a phase. With the angles set to zero it reduces exactly to Kimi Delta Attention. In the paper's constructed counter, the rotating state is exact at every length tested, while the best real-diagonal baseline stays near chance, 1 in 5. In the book's 200-step run the rotating state ends with norm 1 and decodes to the right count, and a decay of 0.97 shrinks to about 0.0023. But this is a hand-built toy, not a trained language model. When the phase is learned, accuracy on a counter trained at length 48 falls from 0.95 at length 192 to 0.42 at length 768, as small phase errors build up.
