@@ -1,619 +1,1046 @@
-// Chapter 1 — Two computers, one tree
-//
-// Grounding: fixtures/flight/src/App.js (renders Container, Note, Counter,
-// Form from the react repo's own Flight fixture), fixtures/flight/src/Counter.js
-// ('use client' directive), packages/react-server/src/ReactFlightServer.js
-// (renderFunctionComponent — server components execute and are unwrapped on
-// the server) and packages/react-client/src/ReactFlightClient.js (the browser
-// side reassembles the stream).
-//
-// Centerpiece: THE MELTING TREE. One component tree is pulled apart across a
-// physical gap. Server components visibly execute and dissolve into their
-// output; the 'use client' Counter seals shut and crosses as a reference; a
-// byte stream crosses the wire and the tree stands back up in the browser.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
+// React Server Components, chapter 1: one component tree is pulled apart across a gap — server parts run and dissolve
+// into their output, the use client Counter seals into a reference, and a Flight stream carries it across the wire.
+import type { ReactNode } from 'react';
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, mulberry32, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
-import { Zone } from '../../primitives';
+import {
+  BrowserPanel,
+  C,
+  CastDefs,
+  Clock,
+  CodeIcon,
+  CounterButton,
+  Cross,
+  Cursor,
+  Database,
+  FONT,
+  FileCard,
+  Halo,
+  Padlock,
+  Ripple,
+  ServerPanel,
+  Slab,
+  TEXT,
+  Txt,
+  clamp01,
+  lerp,
+  seg,
+} from './cast';
+import type { Kind } from './cast';
+import recording from './chapter-1.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-/** Per-item window over one 0..1 driver channel (the stagger trick). */
-const win = (p: number, n: number, i: number, span: number): number =>
-  clamp01((p * (n + span) - i) / span);
+const voice = voiceTrack(recording);
+const ID = 'react-server-components-1';
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+// --- the cast of nodes ----------------------------------------------------------------------------------------------
+// index: 0 App, 1 Container, 2 todos, 3 note, 4 Form, 5 Counter, 6 database
+const APP = 0;
+const CONT = 1;
+const TODOS = 2;
+const NOTE = 3;
+const FORM = 4;
+const COUNTER = 5;
+const DB = 6;
+const N = 7;
 
-// ---------------------------------------------------------------------------
-// Layout. One machine in the middle first; then it splits into SERVER (left)
-// and CLIENT (right) with the WIRE between them.
-// ---------------------------------------------------------------------------
-
-const ONE = { x: 400, y: 120, w: 480, h: 400 } as const;
-const SERVER = { x: 56, y: 110, w: 430, h: 430 } as const;
-const CLIENT = { x: 794, y: 110, w: 430, h: 430 } as const;
-const WIRE_Y = 330;
-const WIRE_X0 = SERVER.x + SERVER.w;
-const WIRE_X1 = CLIENT.x;
-
-// The fixture tree: App renders Container > (Note, Counter, Form).
-// kind: 'server' components execute on the server; 'client' = 'use client'.
-interface TreeNode {
-  name: string;
-  file: string;
-  kind: 'server' | 'client';
-  /** position inside a 480x400 panel, in panel-fraction coords */
-  fx: number;
-  fy: number;
-  parent: number | null;
-}
-const NODES: TreeNode[] = [
-  { name: 'App', file: 'App.js', kind: 'server', fx: 0.5, fy: 0.16, parent: null },
-  { name: 'Container', file: 'Container.js', kind: 'server', fx: 0.5, fy: 0.42, parent: 0 },
-  { name: 'Note', file: 'cjs/Note.js', kind: 'server', fx: 0.2, fy: 0.72, parent: 1 },
-  { name: 'Counter', file: 'Counter.js', kind: 'client', fx: 0.5, fy: 0.72, parent: 1 },
-  { name: 'Form', file: 'Form.js', kind: 'server', fx: 0.8, fy: 0.72, parent: 1 },
+const SIZE: [number, number][] = [
+  [220, 96],
+  [230, 76],
+  [210, 118],
+  [200, 86],
+  [210, 110],
+  [220, 84],
+  [76, 96],
 ];
-const N = NODES.length;
+const KIND: Kind[] = ['server', 'server', 'server', 'client', 'client', 'client', 'server'];
 
-const nodeXY = (panel: { x: number; y: number; w: number; h: number }, n: TreeNode) => ({
-  x: panel.x + n.fx * panel.w,
-  y: panel.y + n.fy * panel.h,
-});
+type Layout = number[]; // [x, y, s] per node
+const L = (pts: [number, number, number][]): Layout => pts.flat();
 
-// camera marks
-const CAM_ONE: CameraState = { x: 640, y: 330, k: 1.12 };
-// server + counter marks keep the client label and cursor in frame too
-const CAM_SERVER: CameraState = { x: 560, y: 325, k: 1.2 };
-const CAM_COUNTER: CameraState = { x: 560, y: 310, k: 1.2 };
-const CAM_WIRE: CameraState = { x: 640, y: 340, k: 1.0 };
-// wide enough that the chunk's trip from the server edge to the client hole stays in frame
-const CAM_CLIENT: CameraState = { x: 640, y: 340, k: 1.0 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
+const ONE: Layout = L([
+  [668, 150, 1],
+  [668, 268, 1],
+  [300, 410, 1],
+  [545, 410, 1],
+  [790, 410, 1],
+  [1035, 410, 1],
+  [96, 300, 0.9],
+]);
+const SPLIT: Layout = L([
+  [235, 192, 1],
+  [235, 300, 1],
+  [200, 432, 1],
+  [960, 205, 1],
+  [960, 452, 1],
+  [960, 322, 1],
+  [415, 440, 0.9],
+]);
+const ALL_BROWSER: Layout = L([
+  [880, 205, 0.74],
+  [880, 318, 0.74],
+  [880, 440, 0.74],
+  [1110, 205, 0.74],
+  [1110, 440, 0.74],
+  [1110, 318, 0.74],
+  [150, 470, 0.8],
+]);
+const ALL_SERVER: Layout = L([
+  [170, 195, 0.74],
+  [170, 305, 0.74],
+  [170, 425, 0.74],
+  [395, 195, 0.74],
+  [395, 425, 0.74],
+  [395, 305, 0.74],
+  [282, 512, 0.7],
+]);
+// the tug of line 2, before the split
+const TUG: Layout = ONE.slice();
+TUG[TODOS * 3] = 262;
+TUG[COUNTER * 3] = 1068;
 
-// byte stream across the wire: 18 dots, seeded offsets
-const STREAM_DOTS = Array.from({ length: 18 }, (_, i) => ({
-  lane: (i % 3) - 1, // -1, 0, 1
-  phase: i / 18,
+const SRV = { x: 50, y: 84, w: 460, h: 478 };
+const BRW = { x: 770, y: 84, w: 460, h: 478 };
+const WIRE_Y = 300;
+const WIRE_A = SRV.x + SRV.w;
+const WIRE_B = BRW.x;
+const GAP_X = (WIRE_A + WIRE_B) / 2;
+const TAG = { x: 432, y: WIRE_Y, s: 0.6 }; // where the sealed Counter waits, on the server end of the wire
+const HOLE = { x: SPLIT[COUNTER * 3], y: SPLIT[COUNTER * 3 + 1] };
+
+// the bundle of line 3, drawn to scale: 4 px per K, from the bar's base
+const PX_PER_K = 4;
+const BAR = { x: GAP_X, base: 528, w: 100 };
+const MARKED_K = 11.2;
+const SANITIZE_K = 63.3;
+
+// App's code, crumbling: fixed marks inside App's box
+const rand = mulberry32(17);
+const DUST = Array.from({ length: 70 }, () => ({
+  x: (rand() - 0.5) * 200,
+  y: (rand() - 0.5) * 80,
+  vx: (rand() - 0.5) * 70,
+  vy: 40 + rand() * 120,
+  d: rand() * 0.35,
+  r: 1.6 + rand() * 2.6,
 }));
 
-// roadmap cards for the closing beat
-const ROADMAP = [
-  { t: 'Rows on a tape', s: 'the wire format' },
-  { t: 'The customs gate', s: 'what can cross' },
-  { t: 'Chunks that wake up', s: 'reassembly' },
-  { t: 'The wire, reversed', s: 'server actions' },
-];
 
-// ---------------------------------------------------------------------------
-// Timeline (~92s, ten beats).
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+// --- timeline -------------------------------------------------------------------------------------------------------
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_ONE, cameraInterp);
+  voice.captions(tl);
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  const life = tl.channel('life', 0);
+  tl.tween(life, 1, { at: 0, dur: voice.duration, ease: ease.linear });
 
-  const oneU = tl.channel('oneU', 0); // the single machine
-  const treeU = tl.channel('treeU', 0); // tree draws in (staggered)
-  const splitU = tl.channel('splitU', 0); // machine splits into two
-  const homesU = tl.channel('homesU', 0); // db + cursor affordances
-  const badU = tl.channel('badU', 0); // the two struck-out old answers
-  const tintU = tl.channel('tintU', 0); // server nodes tint violet
-  const meltU = tl.channel('meltU', 0); // Note executes and dissolves
-  const sealU = tl.channel('sealU', 0); // Counter seals shut
-  const streamU = tl.channel('streamU', 0); // bytes cross the wire
-  const rebuildU = tl.channel('rebuildU', 0); // client tree stands up
-  const chunkU = tl.channel('chunkU', 0); // Counter code chunk arrives
-  const clickU = tl.channel('clickU', 0); // interactivity ripple
-  const dimU = tl.channel('dimU', 0); // stage quiets for the roadmap
-  const mapU = tl.channel('mapU', 0); // roadmap cards
+  // line 0: the question, the UI in two places
+  const ui = tl.channel('ui', 0);
+  const uiSplit = tl.channel('uiSplit', 0);
+  const qMark = tl.channel('qMark', 0);
+  const qType = tl.channel('qType', 0);
+  const qO = tl.channel('qO', 0);
+  const progO = tl.channel('progO', 0);
+  tl.tween(ui, 1, { at: 0, dur: 0.45, ease: ease.enter });
+  tl.tween(qMark, 1, { at: 0.1, dur: 0.6, ease: ease.enter });
+  tl.set(qO, 1, voice.on(0, 'where') - 0.05);
+  tl.tween(qType, 1, { at: voice.on(0, 'where') - 0.05, dur: voice.after(0, 'live') - voice.on(0, 'where'), ease: ease.linear });
+  tl.tween(qMark, 0, { at: voice.on(0, 'in two places'), dur: 0.5, ease: ease.enter });
+  tl.tween(uiSplit, 1, { at: voice.on(0, 'in two places'), dur: 1.1, ease: ease.move });
+  tl.tween(progO, 1, { at: voice.on(0, 'single program'), dur: 0.5, ease: ease.enter });
+  tl.tween(qO, 0, { at: voice.end(0) + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(progO, 0, { at: voice.at(1), dur: 0.5, ease: ease.enter });
 
-  // — beat 1 · the question —
-  tl.caption({
-    at: 0.5,
-    dur: 8.4,
-    text: 'For thirty years the web has asked one question: where should the user interface live? React server components give a strange answer — in two places at once, as a single program.',
+  // line 1: the fixture's tree grows out of the page
+  tl.tween(uiSplit, 0, { at: voice.at(1), dur: 1.0, ease: ease.move });
+  const fixO = tl.channel('fixO', 0);
+  tl.tween(fixO, 1, { at: voice.on(1, "react's"), dur: 0.5, ease: ease.enter });
+  const toApp = tl.channel('toApp', 0);
+  tl.tween(toApp, 1, { at: voice.on(1, 'an app'), dur: 0.8, ease: ease.move });
+  const at = [
+    voice.on(1, 'container'),
+    voice.on(1, 'note'),
+    voice.on(1, 'list of todos'),
+    voice.on(1, 'counter'),
+    voice.on(1, 'form'),
+  ];
+  // order of appearance by name: Container, note, todos, Counter, Form
+  const order = [CONT, NOTE, TODOS, COUNTER, FORM];
+  const shown = tl.channel<number[]>('shown', [1, 0, 0, 0, 0, 0, 0]);
+  const vis = [1, 0, 0, 0, 0, 0, 0];
+  order.forEach((node, k) => {
+    vis[node] = 1;
+    tl.tween(shown, vis.slice(), { at: at[k], dur: 0.6, ease: ease.enter });
   });
-  tl.tween(oneU, 1, { at: 0.7, dur: 1.2, ease: ease.draw });
-  tl.hold(8.9, 0.6);
+  const outline = tl.channel('outline', 0);
+  tl.tween(outline, 1, { at: voice.on(1, 'one tree'), dur: 1.0, ease: ease.draw });
+  const progO2 = tl.channel('progO2', 0);
+  tl.tween(progO2, 1, { at: voice.on(1, 'one program'), dur: 0.5, ease: ease.enter });
+  tl.tween(fixO, 0, { at: voice.at(2), dur: 0.5, ease: ease.enter });
+  tl.tween(progO2, 0, { at: voice.on(2, 'splits in two'), dur: 0.4, ease: ease.enter });
 
-  // — beat 2 · one tree, one computer —
-  tl.caption({
-    at: 9.5,
-    dur: 7.6,
-    text: "Here is a page from React's own test fixture. An app renders a container, a note pulled from data, a counter, and a form. One tree, one computer, one bundle.",
-  });
-  tl.tween(treeU, 1, { at: 9.9, dur: 2.6, ease: ease.move });
-  tl.hold(17.1, 0.6);
+  // line 2: the pieces pull apart; the machine splits
+  const pos = tl.channel<number[]>('pos', ONE);
+  const wobble = tl.channel('wobble', 0);
+  tl.tween(wobble, 1, { at: voice.on(2, 'want different homes'), dur: 0.6, ease: ease.enter });
+  tl.tween(wobble, 0, { at: voice.on(2, 'splits in two'), dur: 0.8, ease: ease.enter });
+  const dbO = tl.channel('dbO', 0);
+  const tintT = tl.channel('tintT', 0);
+  const tintC = tl.channel('tintC', 0);
+  const tintAll = tl.channel('tintAll', 0);
+  const readsO = tl.channel('readsO', 0);
+  const curO = tl.channel('curO', 0);
+  const clicksO = tl.channel('clicksO', 0);
+  const tug1 = ONE.slice();
+  tug1[TODOS * 3] = TUG[TODOS * 3];
+  tl.tween(dbO, 1, { at: voice.on(2, 'todo list'), dur: 0.5, ease: ease.enter });
+  tl.tween(pos, tug1, { at: voice.on(2, 'todo list') + 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(tintT, 1, { at: voice.on(2, 'todo list'), dur: 0.6, ease: ease.enter });
+  tl.tween(readsO, 1, { at: voice.on(2, 'the data') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(curO, 1, { at: voice.on(2, 'counter'), dur: 0.5, ease: ease.enter });
+  tl.tween(tintC, 1, { at: voice.on(2, 'counter'), dur: 0.6, ease: ease.enter });
+  tl.tween(pos, TUG, { at: voice.on(2, 'counter') + 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(clicksO, 1, { at: voice.on(2, 'where the clicks'), dur: 0.5, ease: ease.enter });
+  const split = tl.channel('split', 0);
+  const wire = tl.channel('wire', 0);
+  tl.tween(split, 1, { at: voice.on(2, 'splits in two'), dur: 1.0, ease: ease.move });
+  tl.tween(pos, SPLIT, { at: voice.on(2, 'splits in two'), dur: 1.1, ease: ease.move });
+  tl.tween(wire, 1, { at: voice.on(2, 'splits in two'), dur: 1.1, ease: ease.move });
+  tl.tween(readsO, 0, { at: voice.at(3), dur: 0.4, ease: ease.enter });
+  tl.tween(clicksO, 0, { at: voice.at(3), dur: 0.4, ease: ease.enter });
+  tl.tween(curO, 0, { at: voice.at(3), dur: 0.4, ease: ease.enter });
+  const namesO = tl.channel('namesO', 1);
+  const codeLine = tl.channel('codeLine', 1);
+  tl.tween(codeLine, 0, { at: voice.at(3), dur: 0.4, ease: ease.enter });
+  tl.tween(codeLine, 1, { at: voice.at(5) + 0.3, dur: 0.5, ease: ease.enter });
 
-  // — beat 3 · the pieces want different homes —
-  tl.caption({
-    at: 17.7,
-    dur: 8.2,
-    text: 'But the pieces want different homes. The note needs the data sitting next to the server. The counter needs to live in the browser, where the clicks are. So the machine splits in two.',
-  });
-  tl.tween(homesU, 1, { at: 18.1, dur: 0.9, ease: ease.enter });
-  tl.tween(cam, CAM_WIDE, { at: 20.2, dur: 1.4, ease: ease.move });
-  tl.tween(splitU, 1, { at: 20.6, dur: 1.8, ease: ease.move });
-  tl.hold(25.9, 0.6);
+  // line 3: the old answers
+  const tShip = voice.on(3, 'ship everything');
+  tl.tween(namesO, 0, { at: tShip - 0.1, dur: 0.3, ease: ease.enter });
+  tl.tween(pos, ALL_BROWSER, { at: tShip, dur: 1.2, ease: ease.move });
+  tl.tween(wire, 0, { at: tShip, dur: 1.0, ease: ease.move });
+  const bunA = tl.channel('bunA', 0);
+  const bunB = tl.channel('bunB', 0);
+  const bunO = tl.channel('bunO', 0);
+  tl.tween(bunO, 1, { at: voice.on(3, 'bundle'), dur: 0.3, ease: ease.enter });
+  tl.tween(bunA, 1, { at: voice.on(3, 'bundle'), dur: 0.6, ease: ease.move });
+  tl.tween(bunB, 1, { at: voice.on(3, 'swells'), dur: 1.0, ease: ease.move });
+  const totO = tl.channel('totO', 0);
+  tl.tween(totO, 1, { at: voice.on(3, 'only reads data'), dur: 0.5, ease: ease.enter });
+  const tRender = voice.on(3, 'render plain markup');
+  tl.tween(bunO, 0, { at: tRender, dur: 0.5, ease: ease.enter });
+  tl.tween(totO, 0, { at: tRender, dur: 0.4, ease: ease.enter });
+  tl.tween(bunA, 0, { at: tRender, dur: 0.5, ease: ease.enter });
+  tl.tween(bunB, 0, { at: tRender, dur: 0.5, ease: ease.enter });
+  tl.tween(pos, ALL_SERVER, { at: tRender, dur: 1.2, ease: ease.move });
+  const printP = tl.channel('printP', 0);
+  tl.tween(printP, 1, { at: voice.on(3, 'markup') + 0.1, dur: 1.1, ease: ease.move });
+  const dead = tl.channel('dead', 0);
+  const deadCur = tl.channel('deadCur', 0);
+  const deadO = tl.channel('deadO', 0);
+  tl.tween(deadCur, 1, { at: voice.on(3, 'counter') - 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(dead, 1, { at: voice.on(3, 'forgets'), dur: 0.7, ease: ease.linear });
+  tl.tween(dead, 2, { at: voice.on(3, 'count#2') - 0.1, dur: 0.7, ease: ease.linear });
+  tl.tween(deadO, 1, { at: voice.on(3, 'forgets'), dur: 0.5, ease: ease.enter });
 
-  // — beat 4 · the old answers pick a side —
-  tl.caption({
-    at: 26.5,
-    dur: 8.0,
-    text: 'The old answers pick a side. Ship everything to the browser, and the bundle swells with code that only reads data. Render plain markup on the server, and the counter forgets how to count.',
-  });
-  tl.tween(badU, 1, { at: 27.0, dur: 1.2, ease: ease.enter });
-  tl.hold(34.5, 0.6);
+  // line 4: each where it belongs; the boundary; they execute and vanish
+  const tAns = voice.at(4);
+  tl.tween(printP, 2, { at: tAns, dur: 0.6, ease: ease.enter });
+  tl.tween(deadO, 0, { at: tAns, dur: 0.4, ease: ease.enter });
+  tl.tween(deadCur, 0, { at: tAns, dur: 0.4, ease: ease.enter });
+  tl.tween(pos, SPLIT, { at: tAns + 0.2, dur: 1.2, ease: ease.move });
+  tl.tween(wire, 1, { at: tAns + 0.2, dur: 1.2, ease: ease.move });
+  tl.tween(tintAll, 1, { at: voice.on(4, 'where it belongs') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(namesO, 1, { at: voice.on(4, 'where it belongs'), dur: 0.5, ease: ease.enter });
+  const bound = tl.channel('bound', 0);
+  tl.tween(bound, 1, { at: voice.on(4, 'above the boundary'), dur: 0.9, ease: ease.draw });
+  const clockO = tl.channel('clockO', 0);
+  const buildO = tl.channel('buildO', 0);
+  tl.tween(clockO, 1, { at: voice.on(4, 'at request time'), dur: 0.5, ease: ease.enter });
+  tl.tween(buildO, 1, { at: voice.on(4, 'request time') + 0.3, dur: 0.5, ease: ease.enter });
+  const exec = tl.channel('exec', 0);
+  tl.tween(exec, 1, { at: voice.on(4, 'execute'), dur: 0.25, ease: ease.enter });
+  tl.tween(exec, 0, { at: voice.on(4, 'execute') + 0.3, dur: 0.6, ease: ease.enter });
+  const contGone = tl.channel('contGone', 0);
+  tl.tween(contGone, 1, { at: voice.on(4, 'vanish'), dur: 0.8, ease: ease.move });
 
-  // — beat 5 · run each component where it belongs —
-  tl.caption({
-    at: 35.1,
-    dur: 7.2,
-    text: "React's answer is to run each component where it belongs. Everything above the boundary runs on the server, at request time. Those components execute — and then they vanish.",
-  });
-  tl.tween(badU, 0, { at: 35.3, dur: 0.6, ease: ease.enter });
-  tl.tween(cam, CAM_SERVER, { at: 35.5, dur: 1.4, ease: ease.move });
-  tl.tween(tintU, 1, { at: 36.6, dur: 1.4, ease: ease.move });
-  tl.hold(41.7, 0.6);
+  // line 5: App runs once, reads its todos, dissolves into its output
+  tl.tween(bound, 0, { at: voice.end(4) + 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(clockO, 0, { at: voice.end(4) + 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(buildO, 0, { at: voice.end(4) + 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(cam, { x: 300, y: 330, k: 1.3 }, { at: voice.at(5), dur: 1.3, ease: ease.move });
+  const once = tl.channel('once', 0);
+  tl.tween(once, 1, { at: voice.on(5, 'runs once'), dur: 1.0, ease: ease.enter });
+  const onceO = tl.channel('onceO', 0);
+  tl.tween(onceO, 1, { at: voice.on(5, 'runs once'), dur: 0.4, ease: ease.enter });
+  const fetchP = tl.channel('fetchP', 0);
+  tl.tween(fetchP, 1, { at: voice.on(5, 'reads its todos'), dur: 1.3, ease: ease.linear });
+  const dust = tl.channel('dust', 0);
+  tl.tween(dust, 1, { at: voice.on(5, 'dissolves'), dur: 1.6, ease: ease.linear });
+  tl.tween(onceO, 0, { at: voice.on(5, 'dissolves'), dur: 0.4, ease: ease.enter });
+  const wallO = tl.channel('wallO', 0);
+  tl.tween(wallO, 1, { at: voice.on(5, 'no trace'), dur: 0.6, ease: ease.enter });
+  const codeTry = tl.channel('codeTry', 0);
+  tl.tween(codeTry, 1, { at: voice.on(5, 'no trace'), dur: 1.4, ease: ease.move });
+  const survO = tl.channel('survO', 0);
+  tl.tween(survO, 1, { at: voice.on(5, 'only what it rendered'), dur: 0.5, ease: ease.enter });
 
-  // — beat 6 · the note melts into its output —
-  tl.caption({
-    at: 42.3,
-    dur: 8.2,
-    text: 'Watch the note component. It runs once, reads its data, and dissolves into its output. No trace of its code ever leaves the server. What survives is only what it rendered.',
-  });
-  tl.tween(meltU, 1, { at: 42.9, dur: 3.2, ease: ease.move });
-  tl.hold(49.9, 0.6);
+  // line 6: the Counter seals into a reference
+  tl.tween(cam, CAMERA_HOME, { at: voice.at(6), dur: 1.3, ease: ease.move });
+  tl.tween(wallO, 0, { at: voice.at(6), dur: 0.4, ease: ease.enter });
+  tl.tween(codeTry, 2, { at: voice.at(6), dur: 0.4, ease: ease.enter });
+  tl.tween(survO, 0, { at: voice.at(6), dur: 0.4, ease: ease.enter });
+  const fileO = tl.channel('fileO', 0);
+  tl.tween(fileO, 1, { at: voice.on(6, 'its file') - 0.1, dur: 0.5, ease: ease.enter });
+  const useO = tl.channel('useO', 0);
+  tl.tween(useO, 1, { at: voice.on(6, 'use client') - 0.05, dur: 0.4, ease: ease.enter });
+  const cGo = tl.channel('cGo', 0); // 0 at home in the browser, 1 at the server end of the wire, 2 in the ribbon, 3 back home
+  const lock = tl.channel('lock', 0);
+  tl.tween(cGo, 1, { at: voice.on(6, 'react seals') + 0.2, dur: 1.1, ease: ease.move });
+  tl.tween(fileO, 0, { at: voice.on(6, 'react seals'), dur: 0.5, ease: ease.enter });
+  tl.tween(lock, 1, { at: voice.on(6, 'shut'), dur: 0.6, ease: ease.pop });
+  const refO = tl.channel('refO', 0);
+  tl.tween(refO, 1, { at: voice.on(6, 'a reference'), dur: 0.5, ease: ease.enter });
+  const promise = tl.channel('promise', 0);
+  tl.tween(promise, 1, { at: voice.on(6, 'promise'), dur: 1.2, ease: ease.draw });
+  const laterO = tl.channel('laterO', 0);
+  tl.tween(laterO, 1, { at: voice.on(6, 'real code'), dur: 0.5, ease: ease.enter });
 
-  // — beat 7 · the counter seals shut —
-  tl.caption({
-    at: 50.5,
-    dur: 8.2,
-    text: 'The counter is different. Its file opens with the directive use client. React seals it shut on the server — it becomes a reference, not a function — with a promise to ship its real code to the browser.',
-  });
-  tl.tween(cam, CAM_COUNTER, { at: 50.7, dur: 1.3, ease: ease.move });
-  tl.tween(sealU, 1, { at: 52.0, dur: 1.6, ease: ease.move });
-  tl.hold(58.1, 0.6);
+  // line 7: neither markup nor program — a stream called Flight, with holes
+  tl.tween(laterO, 0, { at: voice.at(7), dur: 0.4, ease: ease.enter });
+  tl.tween(promise, 0, { at: voice.at(7), dur: 0.4, ease: ease.enter });
+  tl.tween(refO, 0, { at: voice.at(7), dur: 0.4, ease: ease.enter });
+  const htmlO = tl.channel('htmlO', 0);
+  const htmlX = tl.channel('htmlX', 0);
+  const codeO = tl.channel('codeO', 0);
+  const codeX = tl.channel('codeX', 0);
+  tl.tween(htmlO, 1, { at: voice.on(7, 'markup') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(htmlX, 1, { at: voice.on(7, 'markup') + 0.3, dur: 0.5, ease: ease.draw });
+  tl.tween(codeO, 1, { at: voice.on(7, 'program') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(codeX, 1, { at: voice.on(7, 'program') + 0.3, dur: 0.5, ease: ease.draw });
+  tl.tween(htmlO, 0, { at: voice.on(7, 'stream') - 0.5, dur: 0.5, ease: ease.enter });
+  tl.tween(codeO, 0, { at: voice.on(7, 'stream') - 0.5, dur: 0.5, ease: ease.enter });
+  const ribbon = tl.channel('ribbon', 0);
+  tl.tween(ribbon, 1, { at: voice.on(7, 'stream'), dur: 0.9, ease: ease.move });
+  const flightO = tl.channel('flightO', 0);
+  tl.tween(flightO, 1, { at: voice.on(7, 'flight'), dur: 0.5, ease: ease.enter });
+  tl.tween(cGo, 2, { at: voice.on(7, 'holes') - 0.1, dur: 0.9, ease: ease.move });
+  const holeO = tl.channel('holeO', 0);
+  tl.tween(holeO, 1, { at: voice.on(7, 'holes'), dur: 0.5, ease: ease.enter });
 
-  // — beat 8 · a description crosses the wire —
-  tl.caption({
-    at: 58.7,
-    dur: 8.2,
-    text: 'So what crosses the wire is neither the markup nor the program. It is a description of the user interface — a stream React calls Flight — with holes where client code will land.',
-  });
-  tl.tween(cam, CAM_WIRE, { at: 58.9, dur: 1.4, ease: ease.move });
-  tl.tween(streamU, 1, { at: 60.0, dur: 6.0, ease: ease.linear });
-  tl.hold(66.3, 0.6);
+  // line 8: the browser reads it, the code drops in, the tree stands up
+  tl.tween(flightO, 0, { at: voice.at(8), dur: 0.4, ease: ease.enter });
+  tl.tween(holeO, 0, { at: voice.at(8), dur: 0.4, ease: ease.enter });
+  const scan = tl.channel('scan', 0);
+  tl.tween(scan, 1, { at: voice.on(8, 'reads'), dur: 1.4, ease: ease.linear });
+  const drop = tl.channel('drop', 0);
+  tl.tween(cGo, 3, { at: voice.on(8, 'downloads'), dur: 1.0, ease: ease.move });
+  tl.tween(drop, 1, { at: voice.on(8, 'downloads') + 0.2, dur: 1.0, ease: ease.move });
+  tl.tween(lock, 0, { at: voice.on(8, 'hole'), dur: 0.5, ease: ease.enter });
+  const stand = tl.channel('stand', 0);
+  tl.tween(stand, 1, { at: voice.on(8, 'stands the tree'), dur: 1.0, ease: ease.pop });
+  tl.tween(ribbon, 0, { at: voice.on(8, 'stands the tree'), dur: 0.9, ease: ease.move });
+  const dataGlow = tl.channel('dataGlow', 0);
+  tl.tween(dataGlow, 1, { at: voice.on(8, 'server data'), dur: 0.4, ease: ease.enter });
+  tl.tween(dataGlow, 0, { at: voice.on(8, 'client interactivity'), dur: 0.6, ease: ease.enter });
+  const click = tl.channel('click', 0);
+  tl.tween(click, 1, { at: voice.on(8, 'client interactivity'), dur: 1.2, ease: ease.linear });
+  const oneO = tl.channel('oneO', 0);
+  tl.tween(oneO, 1, { at: voice.on(8, 'one tree again'), dur: 0.7, ease: ease.draw });
 
-  // — beat 9 · the tree stands back up —
-  tl.caption({
-    at: 66.9,
-    dur: 8.6,
-    text: "In the browser, React reads the description, downloads the counter's code into its hole, and stands the tree back up. Server data, client interactivity — one tree again.",
-  });
-  tl.tween(cam, CAM_CLIENT, { at: 67.1, dur: 1.4, ease: ease.move });
-  tl.tween(rebuildU, 1, { at: 67.5, dur: 2.6, ease: ease.move });
-  tl.tween(chunkU, 1, { at: 70.4, dur: 1.8, ease: ease.move });
-  tl.tween(clickU, 1, { at: 72.6, dur: 1.2, ease: ease.pop });
-  tl.hold(74.9, 0.6);
-
-  // — beat 10 · the roadmap —
-  tl.caption({
-    at: 75.5,
-    dur: 8.6,
-    text: 'That wire is where the whole story lives. Next: the tape of rows that carries a React tree between two computers, the gate that decides what may cross, and the trip back.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 75.7, dur: 1.5, ease: ease.move });
-  tl.tween(dimU, 1, { at: 76.0, dur: 1.2, ease: ease.move });
-  tl.tween(mapU, 1, { at: 77.2, dur: 2.2, ease: ease.enter });
-  tl.hold(84.1, 1.4);
+  // line 9: the wire, and what comes next
+  const glow = tl.channel('glow', 0);
+  tl.tween(glow, 1, { at: voice.on(9, 'wire'), dur: 0.8, ease: ease.enter });
+  const signs = tl.channel('signs', 0);
+  tl.tween(signs, 1, { at: voice.on(9, 'tape'), dur: 0.5, ease: ease.enter });
+  tl.tween(signs, 2, { at: voice.on(9, 'gate'), dur: 0.5, ease: ease.enter });
+  tl.tween(signs, 3, { at: voice.on(9, 'trip back') - 0.1, dur: 0.5, ease: ease.enter });
+  const twoO = tl.channel('twoO', 0);
+  tl.tween(twoO, 1, { at: voice.on(9, 'two computers'), dur: 0.6, ease: ease.enter });
 
   return {
     tl,
     cam,
-    oneU,
-    treeU,
-    splitU,
-    homesU,
-    badU,
-    tintU,
-    meltU,
-    sealU,
-    streamU,
-    rebuildU,
-    chunkU,
-    clickU,
-    dimU,
-    mapU,
+    life,
+    ui,
+    uiSplit,
+    qMark,
+    qType,
+    qO,
+    progO,
+    fixO,
+    toApp,
+    shown,
+    outline,
+    progO2,
+    pos,
+    wobble,
+    dbO,
+    tintT,
+    tintC,
+    tintAll,
+    readsO,
+    curO,
+    clicksO,
+    split,
+    wire,
+    namesO,
+    codeLine,
+    bunA,
+    bunB,
+    bunO,
+    totO,
+    printP,
+    dead,
+    deadCur,
+    deadO,
+    bound,
+    clockO,
+    buildO,
+    exec,
+    contGone,
+    once,
+    onceO,
+    fetchP,
+    dust,
+    wallO,
+    codeTry,
+    survO,
+    fileO,
+    useO,
+    cGo,
+    lock,
+    refO,
+    promise,
+    laterO,
+    htmlO,
+    htmlX,
+    codeO,
+    codeX,
+    ribbon,
+    flightO,
+    holeO,
+    scan,
+    drop,
+    stand,
+    dataGlow,
+    click,
+    oneO,
+    glow,
+    signs,
+    twoO,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
+// --- drawing helpers ------------------------------------------------------------------------------------------------
 
-function NodePill({
-  x,
-  y,
-  name,
-  color,
-  u,
-  sealed = 0,
-  melt = 0,
-  ghost = 0,
-}: {
-  x: number;
-  y: number;
-  name: string;
-  color: string;
-  u: number;
-  sealed?: number;
-  melt?: number;
-  ghost?: number;
-}) {
-  if (u <= 0) return null;
-  const w = 24 + name.length * 9.5;
-  const op = u * (1 - 0.82 * melt);
+type P = { x: number; y: number };
+const at3 = (a: P, b: P, u: number): P => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) });
+
+/** The edge between two node centres: a vertical S-curve when wire = 0, routed through the wire when wire = 1. */
+function edgePath(s: P, e: P, wire: number, through: boolean): string {
+  const my = (s.y + e.y) / 2;
+  const m = { x: (s.x + e.x) / 2, y: my };
+  const v = [s, { x: s.x, y: (s.y + my) / 2 }, { x: (3 * s.x + e.x) / 4, y: (s.y + 3 * my) / 4 }, m, m, { x: (s.x + 3 * e.x) / 4, y: (e.y + 3 * my) / 4 }, { x: e.x, y: (e.y + my) / 2 }, e];
+  if (!through) {
+    return `M${s.x} ${s.y} C${v[1].x} ${v[1].y} ${v[2].x} ${v[2].y} ${m.x} ${m.y} C${v[5].x} ${v[5].y} ${v[6].x} ${v[6].y} ${e.x} ${e.y}`;
+  }
+  const w1 = { x: WIRE_A, y: WIRE_Y };
+  const w2 = { x: WIRE_B, y: WIRE_Y };
+  const h = [
+    s,
+    { x: s.x + (w1.x - s.x) * 0.55, y: s.y },
+    { x: w1.x - (w1.x - s.x) * 0.3, y: w1.y },
+    w1,
+    w2,
+    { x: w2.x + (e.x - w2.x) * 0.3, y: w2.y },
+    { x: e.x - (e.x - w2.x) * 0.55, y: e.y },
+    e,
+  ];
+  const p = v.map((pt, i) => at3(pt, h[i], wire));
+  return `M${p[0].x} ${p[0].y} C${p[1].x} ${p[1].y} ${p[2].x} ${p[2].y} ${p[3].x} ${p[3].y} L${p[4].x} ${p[4].y} C${p[5].x} ${p[5].y} ${p[6].x} ${p[6].y} ${p[7].x} ${p[7].y}`;
+}
+
+function Bars({ x, y, w, rows, o = 1, lit = 0 }: { x: number; y: number; w: number; rows: number; o?: number; lit?: number }) {
   return (
-    <g opacity={op} transform={`translate(${x},${y}) scale(${0.75 + 0.25 * u})`}>
-      <rect
-        x={-w / 2}
-        y={-16}
-        width={w}
-        height={32}
-        rx={9}
-        fill={ghost > 0 ? 'none' : colors.PANEL}
-        stroke={color}
-        strokeWidth={1.6 + sealed}
-        strokeDasharray={ghost > 0 ? '4 4' : undefined}
-      />
-      <text x={0} y={5} textAnchor="middle" fill={color} fontSize={14.5} fontFamily={MONO} fontWeight={600}>
-        {name}
-      </text>
-      {sealed > 0 && (
-        <g opacity={sealed} transform={`translate(${w / 2 - 2},${-18})`}>
-          <rect x={-7} y={-6} width={14} height={11} rx={2.5} fill={colors.BG} stroke={colors.ACCENT} strokeWidth={1.4} />
-          <path d="M -4 -6 v -3 a 4 4 0 0 1 8 0 v 3" fill="none" stroke={colors.ACCENT} strokeWidth={1.4} />
+    <g opacity={o}>
+      {Array.from({ length: rows }, (_, i) => (
+        <g key={i}>
+          <circle cx={x + 8} cy={y + i * 26} r={5} fill={lit > 0 ? '#ffffff' : C.neutral} opacity={0.6 + 0.4 * lit} />
+          <rect x={x + 22} y={y + i * 26 - 6} width={w - 30 - i * 26} height={12} rx={6} fill={lit > 0 ? '#e9f1fb' : C.neutral} opacity={0.35 + 0.55 * lit} />
         </g>
-      )}
+      ))}
     </g>
   );
 }
 
+/** One node of the tree, drawn by what it is. */
+function NodeArt({
+  i,
+  x,
+  y,
+  s,
+  o,
+  tint,
+  extra,
+}: {
+  i: number;
+  x: number;
+  y: number;
+  s: number;
+  o: number;
+  tint: number;
+  extra: { contGone: number; dust: number; fetch: number; exec: number; lit: number; dataGlow: number; code: number };
+}) {
+  if (o <= 0.01) return null;
+  const [w, h] = SIZE[i];
+  const kind: Kind = tint > 0.5 ? KIND[i] : 'neutral';
+  const titleCol = kind === 'server' ? '#eaf3ff' : kind === 'client' ? '#fff1df' : TEXT;
+  const g = (children: ReactNode) => (
+    <g transform={`translate(${x} ${y}) scale(${s})`} opacity={clamp01(o)}>
+      {children}
+    </g>
+  );
+  if (i === APP) {
+    const d = extra.dust;
+    if (d >= 1) return null;
+    const boxO = 1 - seg(d, 0, 0.35);
+    return g(
+      <>
+        <Slab id={ID} x={0} y={0} w={w} h={h} kind={kind} o={boxO} glow={extra.exec} />
+        <Txt x={0} y={-6} text="App" size={34} weight={800} color={titleCol} o={boxO} />
+        <Txt x={0} y={30} text="await fetch(…)" size={21} mono weight={500} color={kind === 'server' ? '#cfe1f5' : C.neutral} o={boxO * (0.7 + 0.3 * extra.fetch) * extra.code} />
+        {d > 0 &&
+          DUST.map((p, k) => {
+            const u = clamp01((d - p.d) / (1 - p.d));
+            if (u <= 0 || u >= 1) return null;
+            return <circle key={k} cx={p.x + p.vx * u} cy={p.y + p.vy * u * u + 20 * u} r={p.r} fill={C.serverHi} opacity={1 - u} />;
+          })}
+      </>,
+    );
+  }
+  if (i === CONT) {
+    const u = extra.contGone;
+    return g(
+      <>
+        <Slab id={ID} x={0} y={0} w={w} h={h} kind={kind} o={1 - u} glow={extra.exec} />
+        <Txt x={0} y={11} text="Container" size={32} weight={800} color={titleCol} o={1 - u} />
+        <Slab id={ID} x={0} y={0} w={w} h={h} kind="output" o={u} />
+        <Txt x={0} y={11} text="<div>" size={32} mono weight={700} color="#e9eef5" o={u} />
+      </>,
+    );
+  }
+  if (i === TODOS) {
+    return g(
+      <>
+        <Slab id={ID} x={0} y={0} w={w} h={h} kind={kind === 'neutral' ? 'neutral' : 'output'} glow={extra.dataGlow} />
+        {kind !== 'neutral' && <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={16} fill="none" stroke={C.serverHi} strokeWidth={2.5} />}
+        <Txt x={-w / 2 + 20} y={-h / 2 + 38} text="todos" size={28} weight={800} anchor="start" color={kind === 'server' ? '#dcebfb' : TEXT} />
+        <Bars x={-w / 2 + 18} y={-h / 2 + 66} w={w - 40} rows={2} lit={extra.lit} />
+      </>,
+    );
+  }
+  if (i === NOTE) {
+    return g(
+      <>
+        <Slab id={ID} x={0} y={0} w={w} h={h} kind={kind} />
+        <Txt x={-w / 2 + 22} y={-h / 2 + 38} text="note" size={28} weight={800} anchor="start" color={titleCol} />
+        <rect x={-w / 2 + 22} y={-h / 2 + 54} width={w - 60} height={11} rx={5.5} fill={kind === 'client' ? C.browserHi : C.neutral} opacity={0.5} />
+      </>,
+    );
+  }
+  if (i === FORM) {
+    return g(
+      <>
+        <Slab id={ID} x={0} y={0} w={w} h={h} kind={kind} />
+        <Txt x={-w / 2 + 22} y={-h / 2 + 38} text="Form" size={28} weight={800} anchor="start" color={titleCol} />
+        <rect x={-w / 2 + 22} y={-h / 2 + 56} width={w - 108} height={32} rx={7} fill="#0d1219" stroke={kind === 'client' ? C.browserHi : C.neutral} strokeOpacity={0.7} strokeWidth={1.8} />
+        <rect x={w / 2 - 76} y={-h / 2 + 56} width={54} height={32} rx={7} fill={kind === 'client' ? C.browser : C.neutral} opacity={0.85} />
+      </>,
+    );
+  }
+  return null;
+}
+
+// --- render ---------------------------------------------------------------------------------------------------------
+
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const oneU = s.get(scene.oneU);
-  const treeU = s.get(scene.treeU);
-  const splitU = s.get(scene.splitU);
-  const homesU = s.get(scene.homesU);
-  const badU = s.get(scene.badU);
-  const tintU = s.get(scene.tintU);
-  const meltU = s.get(scene.meltU);
-  const sealU = s.get(scene.sealU);
-  const streamU = s.get(scene.streamU);
-  const rebuildU = s.get(scene.rebuildU);
-  const chunkU = s.get(scene.chunkU);
-  const clickU = s.get(scene.clickU);
-  const dimU = s.get(scene.dimU);
-  const mapU = s.get(scene.mapU);
+  const S = scene;
+  const life = s.get(S.life);
+  const t = life * voice.duration;
+  const pos = s.get(S.pos);
+  const shown = s.get(S.shown);
+  const wobble = s.get(S.wobble);
+  const split = s.get(S.split);
+  const wire = s.get(S.wire);
+  const toApp = s.get(S.toApp);
+  const tintT = s.get(S.tintT);
+  const tintC = s.get(S.tintC);
+  const tintAll = s.get(S.tintAll);
+  const namesO = s.get(S.namesO);
+  const contGone = s.get(S.contGone);
+  const dust = s.get(S.dust);
+  const fetchP = s.get(S.fetchP);
+  const exec = s.get(S.exec);
+  const cGo = s.get(S.cGo);
+  const lock = s.get(S.lock);
+  const ribbon = s.get(S.ribbon);
+  const stand = s.get(S.stand);
+  const glow = s.get(S.glow);
+  const oneO = s.get(S.oneO);
+  const outline = s.get(S.outline);
 
-  // the panel the tree lives in: ONE lerps to SERVER as splitU goes 0->1
-  const panel = {
-    x: ONE.x + (SERVER.x - ONE.x) * splitU,
-    y: ONE.y + (SERVER.y - ONE.y) * splitU,
-    w: ONE.w + (SERVER.w - ONE.w) * splitU,
-    h: ONE.h + (SERVER.h - ONE.h) * splitU,
+  // where each node is now
+  const P = (i: number) => {
+    let x = pos[i * 3];
+    let y = pos[i * 3 + 1];
+    let sc = pos[i * 3 + 2];
+    if (wobble > 0) {
+      x += Math.sin(t * 9 + i * 1.7) * 5 * wobble;
+      y += Math.cos(t * 7 + i * 2.3) * 3 * wobble;
+    }
+    if (stand > 0 && stand < 1.2 && i !== DB) sc *= 1 + 0.06 * Math.sin(Math.PI * clamp01(stand));
+    y += Math.sin(t * 0.9 + i) * 2.2; // the slow breath
+    return { x, y, s: sc };
   };
-  // the closing beat fades the machine to near-nothing so the roadmap reads alone
-  const mainOp = 1 - 0.97 * dimU;
+  const tint = (i: number) => Math.max(tintAll, i === TODOS ? tintT : 0, i === COUNTER ? tintC : 0);
 
-  const nodeColor = (n: TreeNode) =>
-    n.kind === 'client' ? colors.ACCENT : tintU > 0 ? colors.SECONDARY : colors.TEXT;
+  // the Counter's journey: home -> server end of the wire -> riding the ribbon -> home
+  const home = P(COUNTER);
+  const rideX = lerp(TAG.x, WIRE_B - 40, 0.42);
+  let cx = home.x;
+  let cy = home.y;
+  let cs = home.s;
+  if (cGo > 0) {
+    if (cGo <= 1) {
+      cx = lerp(home.x, TAG.x, cGo);
+      cy = lerp(home.y, TAG.y, cGo);
+      cs = lerp(1, TAG.s, cGo);
+    } else if (cGo <= 2) {
+      cx = lerp(TAG.x, rideX, cGo - 1);
+      cy = TAG.y;
+      cs = TAG.s;
+    } else {
+      const u = Math.min(1, cGo - 2);
+      cx = lerp(rideX, HOME_X(), u);
+      cy = lerp(TAG.y, HOLE.y, u);
+      cs = lerp(TAG.s, 1, u);
+    }
+  }
+  const sealed = cGo > 0.5 && lock > 0.05 ? 1 : 0;
+  const holeO = clamp01(cGo * 2) * (cGo < 2.6 ? 1 : clamp01((3 - cGo) * 2.5));
+
+  // line 0 / 1: the page in two places, then turning into App
+  const ui = s.get(S.ui);
+  const uiSplit = s.get(S.uiSplit);
+  const qType = s.get(S.qType);
+  const QUESTION = 'Where does the UI live?';
+  const qChars = Math.round(qType * QUESTION.length);
+  const pageO = ui * (1 - seg(toApp, 0.55, 1));
+  const appO = seg(toApp, 0.45, 1);
+
+  const app = P(APP);
+  const pageW = lerp(400, SIZE[APP][0], toApp);
+  const pageH = lerp(270, SIZE[APP][1], toApp);
+  const pageX = lerp(640, app.x, toApp);
+  const pageY = lerp(310, app.y, toApp);
+  const dx = uiSplit * 300;
+  const pageScale = 1 - 0.22 * uiSplit;
+
+  // panels
+  const srvO = split;
+  const outlineRect = (u: number) => {
+    // one outline around the tree, splitting into the two panels
+    const a = { x0: 168, y0: 84, x1: 1176, y1: 520 };
+    const left = { x0: lerp(a.x0, SRV.x, u), y0: lerp(a.y0, SRV.y, u), x1: lerp(672, SRV.x + SRV.w, u), y1: lerp(a.y1, SRV.y + SRV.h, u) };
+    const right = { x0: lerp(672, BRW.x, u), y0: lerp(a.y0, BRW.y, u), x1: lerp(a.x1, BRW.x + BRW.w, u), y1: lerp(a.y1, BRW.y + BRW.h, u) };
+    return { a, left, right };
+  };
+  const rects = outlineRect(split);
+
+  const cont = P(CONT);
+  const todos = P(TODOS);
+  const db = P(DB);
+  const edgeO = (i: number) => Math.min(shown[i], shown[CONT]) * appO;
+  const contS = { x: cont.x + (wire * SIZE[CONT][0] * cont.s) / 2, y: cont.y + ((1 - wire) * SIZE[CONT][1] * cont.s) / 2 };
+  const clientEdge = (i: number, e: P, sc: number) =>
+    edgePath(contS, { x: e.x - (wire * SIZE[i][0] * sc) / 2, y: e.y - ((1 - wire) * SIZE[i][1] * sc) / 2 }, wire, true);
+  const appEdgeO = appO * (1 - seg(dust, 0, 0.4));
+
+  // camera
+  const cam = s.get(S.cam);
+
+  // bundle
+  const bunA = s.get(S.bunA);
+  const bunB = s.get(S.bunB);
+  const bunO = s.get(S.bunO);
+  const hA = MARKED_K * PX_PER_K * bunA;
+  const hB = SANITIZE_K * PX_PER_K * bunB;
+
+  // printout of plain markup
+  const printP = s.get(S.printP);
+  const printO = printP <= 1 ? clamp01(printP * 2) : clamp01(2 - printP);
+  const printX = lerp(GAP_X, 1000, Math.min(1, printP));
+  const dead = s.get(S.dead);
+  const deadCur = s.get(S.deadCur);
+
+  // line 5
+  const once = s.get(S.once);
+  const fetchLine = seg(fetchP, 0, 0.45);
+  const fetchBack = seg(fetchP, 0.45, 1);
+  const lit = seg(fetchP, 0.85, 1);
+  const codeTry = s.get(S.codeTry);
+
+  // line 7/8 ribbon and the reading head
+  const scan = s.get(S.scan);
+  const drop = s.get(S.drop);
+  const click = s.get(S.click);
+  const signs = s.get(S.signs);
+
+  const browserLit = Math.max(scan > 0 && scan < 1 ? 1 : 0, 0);
+  const wireO = wire * appO;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={mainOp}>
-          {/* the machine / server panel */}
-          <Zone
-            x={panel.x}
-            y={panel.y}
-            w={panel.w}
-            h={panel.h}
-            label={splitU > 0.5 ? 'SERVER — runs at request time' : 'one computer'}
-            kind={splitU > 0.5 ? 'region' : 'group'}
-            u={oneU}
-            color={splitU > 0.5 ? colors.SECONDARY : colors.GRID}
-          />
+    <Camera {...cam}>
+      <CastDefs id={ID} />
 
-          {/* client panel slides in */}
-          {splitU > 0.02 && (
-            <g opacity={splitU}>
-              <Zone
-                x={CLIENT.x + (1 - splitU) * 120}
-                y={CLIENT.y}
-                w={CLIENT.w}
-                h={CLIENT.h}
-                label="CLIENT — the browser"
-                kind="region"
-                u={splitU}
-                color={colors.ACCENT}
-              />
-            </g>
-          )}
+      {/* panels: the one outline that splits in two */}
+      {outline > 0.01 && split < 0.02 && (
+        <rect
+          x={rects.a.x0}
+          y={rects.a.y0}
+          width={rects.a.x1 - rects.a.x0}
+          height={rects.a.y1 - rects.a.y0}
+          rx={26}
+          fill="none"
+          stroke={C.neutral}
+          strokeOpacity={0.7}
+          strokeWidth={2.5}
+          pathLength={1}
+          strokeDasharray={`${outline} 1`}
+        />
+      )}
+      {split >= 0.02 && (
+        <>
+          <rect x={rects.left.x0} y={rects.left.y0} width={rects.left.x1 - rects.left.x0} height={rects.left.y1 - rects.left.y0} rx={24} fill="none" stroke={C.neutral} strokeOpacity={0.7 * (1 - split)} strokeWidth={2.5} />
+          <rect x={rects.right.x0} y={rects.right.y0} width={rects.right.x1 - rects.right.x0} height={rects.right.y1 - rects.right.y0} rx={24} fill="none" stroke={C.neutral} strokeOpacity={0.7 * (1 - split)} strokeWidth={2.5} />
+          <ServerPanel id={ID} t={t} x={rects.left.x0} y={rects.left.y0} w={rects.left.x1 - rects.left.x0} h={rects.left.y1 - rects.left.y0} o={srvO} lit={exec + glow * 0.6} />
+          <BrowserPanel id={ID} x={rects.right.x0} y={rects.right.y0} w={rects.right.x1 - rects.right.x0} h={rects.right.y1 - rects.right.y0} o={srvO} lit={browserLit + glow * 0.6} />
+        </>
+      )}
+      <Txt x={672} y={rects.a.y1 + 40} text="one program" size={30} weight={700} color={C.neutral} o={s.get(S.progO2) * (1 - split)} />
 
-          {/* the wire between them */}
-          {splitU > 0.6 && (
-            <g opacity={(splitU - 0.6) / 0.4}>
-              <line x1={WIRE_X0} y1={WIRE_Y} x2={WIRE_X1} y2={WIRE_Y} stroke={colors.GRID} strokeWidth={2} strokeDasharray="3 6" />
-              <text x={(WIRE_X0 + WIRE_X1) / 2} y={WIRE_Y + 26} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-                the wire
-              </text>
-            </g>
-          )}
+      {/* one tree again: an outline around both computers */}
+      {oneO > 0.01 && (
+        <rect x={42} y={68} width={1196} height={508} rx={30} fill="none" stroke={TEXT} strokeOpacity={0.75} strokeWidth={2.5} pathLength={1} strokeDasharray={`${oneO} 1`} />
+      )}
 
-          {/* the opening question, held in the empty machine until the tree arrives */}
-          {oneU > 0.02 && treeU < 0.98 && splitU < 0.02 && (
-            <text
-              x={ONE.x + ONE.w / 2}
-              y={ONE.y + ONE.h / 2}
-              textAnchor="middle"
-              fill={colors.MUTED}
-              fontSize={22}
-              fontFamily={MONO}
-              opacity={oneU * (1 - treeU)}
-            >
-              where does the UI live?
-            </text>
-          )}
-
-          {/* affordances: data next to the server, clicks next to the client */}
-          <g opacity={homesU * (splitU > 0.02 ? 1 : 0.9)}>
-            {/* db cylinder near the Note, low enough to clear the rendered-output chip */}
-            <g transform={`translate(${panel.x + 0.06 * panel.w},${panel.y + 0.96 * panel.h})`}>
-              <ellipse cx={0} cy={-12} rx={16} ry={6} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.4} />
-              <path d="M -16 -12 v 18 a 16 6 0 0 0 32 0 v -18" fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.4} />
-              <text x={24} y={-6} textAnchor="start" fill={colors.MUTED} fontSize={14}>
-                data
-              </text>
-            </g>
-            {/* cursor inside the client panel, in view of the server and counter marks */}
-            <g transform={`translate(${splitU > 0.02 ? CLIENT.x + CLIENT.w * 0.5 : ONE.x + ONE.w - 40},${splitU > 0.02 ? CLIENT.y + CLIENT.h - 60 : ONE.y + ONE.h - 56})`}>
-              <path d="M 0 0 l 0 18 l 4.6 -4.2 l 3.4 7.4 l 4 -1.9 l -3.5 -7.3 l 6.3 -0.6 z" fill={colors.ACCENT} opacity={0.95} />
-              <text x={8} y={30} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-                clicks
-              </text>
-            </g>
-          </g>
-
-          {/* edges of the tree */}
-          {NODES.map((n, i) => {
-            if (n.parent === null) return null;
-            const u = win(treeU, N, i, 2.2);
-            if (u <= 0) return null;
-            const p = nodeXY(panel, NODES[n.parent]);
-            const c = nodeXY(panel, n);
-            const meltHere = n.name === 'Note' ? meltU : 0;
-            return (
-              <line
-                key={`e${i}`}
-                x1={p.x}
-                y1={p.y + 16}
-                x2={p.x + (c.x - p.x) * u}
-                y2={p.y + 16 + (c.y - 20 - p.y - 16) * u}
-                stroke={colors.GRID}
-                strokeWidth={1.4}
-                opacity={0.9 * (1 - 0.8 * meltHere)}
-              />
-            );
-          })}
-
-          {/* nodes of the tree */}
-          {NODES.map((n, i) => {
-            const u = win(treeU, N, i, 2.2);
-            const { x, y } = nodeXY(panel, n);
-            const isNote = n.name === 'Note';
-            const isCounter = n.kind === 'client';
-            return (
-              <g key={n.name}>
-                <NodePill
-                  x={x}
-                  y={y}
-                  name={n.name}
-                  color={nodeColor(n)}
-                  u={u}
-                  sealed={isCounter ? sealU : 0}
-                  melt={isNote ? meltU : n.kind === 'server' ? 0.0 : 0}
-                />
-                {/* file chip under each node, only while zoomed on server */}
-                {u > 0.9 && tintU > 0.3 && !isNote && (
-                  <g opacity={tintU}>
-                    <rect x={x - (n.file.length * 7.9 + 8) / 2} y={y + 21} width={n.file.length * 7.9 + 8} height={19} rx={4} fill={colors.BG} />
-                    <text x={x} y={y + 34} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                      {n.file}
-                    </text>
-                  </g>
-                )}
-              </g>
-            );
-          })}
-
-          {/* the Note's melt: code runs -> output chip remains */}
-          {meltU > 0.02 &&
-            (() => {
-              const { x, y } = nodeXY(panel, NODES[2]);
-              const rise = 58 * clamp01(meltU * 1.2);
-              return (
-                <g>
-                  {/* execution flash: a ring that clears the pill's label */}
-                  <circle cx={x} cy={y} r={(36 + 30 * clamp01(meltU * 3)) * (1 - clamp01((meltU - 0.4) / 0.6))} fill="none" stroke={colors.WARM} strokeWidth={1.6} opacity={0.8 * (1 - meltU)} />
-                  {/* the surviving output, below the Note */}
-                  <g opacity={clamp01((meltU - 0.35) / 0.5)} transform={`translate(${x},${y + rise})`}>
-                    <rect x={-66} y={-14} width={132} height={28} rx={7} fill={colors.BG} stroke={colors.POSITIVE} strokeWidth={1.3} />
-                    <text x={0} y={5} textAnchor="middle" fill={colors.POSITIVE} fontSize={13} fontFamily={MONO}>
-                      rendered output
-                    </text>
-                  </g>
-                </g>
-              );
-            })()}
-
-          {/* the 'use client' directive chip over Counter */}
-          {sealU > 0.02 &&
-            (() => {
-              const { x, y } = nodeXY(panel, NODES[3]);
-              return (
-                <g opacity={sealU}>
-                  <rect x={x - 56} y={y - 62} width={112} height={26} rx={7} fill={colors.BG} stroke={colors.ACCENT} strokeWidth={1.3} />
-                  <text x={x} y={y - 44} textAnchor="middle" fill={colors.ACCENT} fontSize={13} fontFamily={MONO}>
-                    'use client'
-                  </text>
-                  <text x={x} y={y + 52} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                    a reference,
-                  </text>
-                  <text x={x} y={y + 68} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                    not a function
-                  </text>
-                </g>
-              );
-            })()}
-
-          {/* the two struck-out old answers */}
-          {badU > 0.02 && (
-            <g opacity={badU * 0.95}>
-              {[
-                { x: 640, y: 150, t: 'ship ALL the code', s: 'bundle swells with data-only code' },
-                { x: 640, y: 220, t: 'ship only markup', s: 'the counter forgets to count' },
-              ].map((b, i) => (
-                <g key={i}>
-                  <rect x={b.x - 124} y={b.y - 20} width={248} height={40} rx={9} fill={colors.PANEL} stroke={colors.NEGATIVE} strokeWidth={1.2} opacity={0.9} />
-                  <text x={b.x} y={b.y - 2} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-                    {b.t}
-                  </text>
-                  <text x={b.x} y={b.y + 13} textAnchor="middle" fill={colors.MUTED} fontSize={13}>
-                    {b.s}
-                  </text>
-                  <line x1={b.x - 104} y1={b.y - 7} x2={b.x + 104} y2={b.y - 7} stroke={colors.NEGATIVE} strokeWidth={2} opacity={0.85} />
-                </g>
-              ))}
-            </g>
-          )}
-
-          {/* the byte stream crossing the wire */}
-          {streamU > 0 &&
-            STREAM_DOTS.map((d, i) => {
-              const u = clamp01(streamU * 1.5 - d.phase);
-              if (u <= 0 || u >= 1) return null;
-              return (
-                <circle
-                  key={i}
-                  cx={WIRE_X0 + (WIRE_X1 - WIRE_X0) * u}
-                  cy={WIRE_Y + d.lane * 9}
-                  r={3.2}
-                  fill={colors.WARM}
-                  opacity={0.95}
-                />
-              );
-            })}
-          {streamU > 0.15 && (
-            <g opacity={clamp01((streamU - 0.15) / 0.3) * (1 - dimU) * (1 - clamp01(chunkU * 3))}>
-              <rect x={(WIRE_X0 + WIRE_X1) / 2 - 42} y={WIRE_Y - 46} width={84} height={24} rx={7} fill={colors.BG} stroke={colors.WARM} strokeWidth={1.2} />
-              <text x={(WIRE_X0 + WIRE_X1) / 2} y={WIRE_Y - 29} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily={MONO}>
-                Flight
-              </text>
-            </g>
-          )}
-
-          {/* the client-side tree standing back up */}
-          {rebuildU > 0.02 &&
-            NODES.map((n, i) => {
-              const u = win(rebuildU, N, i, 2.2);
-              if (u <= 0) return null;
-              const { x, y } = nodeXY(CLIENT, n);
-              const isCounter = n.kind === 'client';
-              // Counter's slot is a dashed hole until its chunk arrives
-              const filled = isCounter ? chunkU : 1;
-              return (
-                <g key={`c${n.name}`}>
-                  {n.parent !== null &&
-                    (() => {
-                      const p = nodeXY(CLIENT, NODES[n.parent!]);
-                      return <line x1={p.x} y1={p.y + 16} x2={x} y2={y - 20} stroke={colors.GRID} strokeWidth={1.4} opacity={u * 0.9} />;
-                    })()}
-                  <NodePill
-                    x={x}
-                    y={y}
-                    name={isCounter && filled < 0.5 ? '?' : n.name}
-                    color={n.kind === 'client' ? colors.ACCENT : colors.MUTED}
-                    u={u}
-                    ghost={isCounter ? 1 - filled : 0}
-                  />
-                  {/* interactivity ripple on the mounted Counter */}
-                  {isCounter && clickU > 0.02 && clickU < 1 && (
-                    <circle cx={x} cy={y} r={14 + 26 * clickU} fill="none" stroke={colors.ACCENT} strokeWidth={2 * (1 - clickU)} opacity={1 - clickU} />
-                  )}
-                </g>
-              );
-            })}
-
-          {/* the Counter chunk packet: server edge -> client hole */}
-          {chunkU > 0.02 &&
-            chunkU < 0.98 &&
-            (() => {
-              const from = { x: WIRE_X0, y: WIRE_Y - 60 };
-              const to = nodeXY(CLIENT, NODES[3]);
-              const x = from.x + (to.x - from.x) * chunkU;
-              const y = from.y + (to.y - from.y) * chunkU - 60 * Math.sin(Math.PI * chunkU);
-              return (
-                <g>
-                  <rect x={x - 54} y={y - 12} width={108} height={24} rx={6} fill={colors.BG} stroke={colors.ACCENT} strokeWidth={1.3} />
-                  <text x={x} y={y + 4} textAnchor="middle" fill={colors.ACCENT} fontSize={13} fontFamily={MONO}>
-                    Counter.js
-                  </text>
-                </g>
-              );
-            })()}
+      {/* the boundary */}
+      {s.get(S.bound) > 0.01 && (
+        <g>
+          <path d={`M${GAP_X} 150 V${150 + 400 * s.get(S.bound)}`} stroke={TEXT} strokeWidth={3} strokeDasharray="12 10" opacity={0.85} />
+          <Txt x={GAP_X} y={130} text="the boundary" size={28} weight={700} o={seg(s.get(S.bound), 0, 0.4)} />
         </g>
+      )}
 
-        {/* closing roadmap on a quiet stage */}
-        {mapU > 0.02 && (
-          <g>
-            <text x={640} y={168} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={700} opacity={mapU}>
-              One tree. Two computers. One wire.
-            </text>
-            {ROADMAP.map((r, i) => {
-              const u = win(mapU, ROADMAP.length, i, 2.0);
-              const x = 208 + i * 290;
-              return (
-                <g key={r.t} opacity={u} transform={`translate(${x},${300 + 14 * (1 - u)})`}>
-                  <rect x={-125} y={-46} width={250} height={100} rx={13} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.3} />
-                  <text x={0} y={-30} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                    {`chapter ${i + 2}`}
-                  </text>
-                  <text x={0} y={0} textAnchor="middle" fill={i === 0 ? colors.WARM : colors.TEXT} fontSize={16} fontWeight={650}>
-                    {r.t}
-                  </text>
-                  <text x={0} y={26} textAnchor="middle" fill={colors.TEXT} opacity={0.8} fontSize={13}>
-                    {r.s}
-                  </text>
-                </g>
-              );
-            })}
-          </g>
+      {/* the wire: client edges share one cable across the gap */}
+      {wireO > 0.01 && (
+        <g opacity={wireO}>
+          <path d={`M${WIRE_A} ${WIRE_Y} H${WIRE_B}`} stroke={`url(#${ID}-wire)`} strokeWidth={6 + 6 * glow} strokeLinecap="round" opacity={0.55 + 0.45 * glow} />
+          {Array.from({ length: 7 }, (_, k) => {
+            const u = (k / 7 + life * 60) % 1;
+            return <circle key={k} cx={lerp(WIRE_A, WIRE_B, u)} cy={WIRE_Y} r={3.5 + 2 * glow} fill="#ffffff" opacity={0.5 + 0.5 * glow} />;
+          })}
+          {glow > 0.01 && <ellipse cx={GAP_X} cy={WIRE_Y} rx={170} ry={50} fill={`url(#${ID}-gT)`} opacity={glow} />}
+        </g>
+      )}
+
+      {/* edges */}
+      <g fill="none" strokeLinecap="round">
+        {appEdgeO > 0.01 && <path d={`M${app.x} ${app.y + (SIZE[APP][1] * app.s) / 2} L${cont.x} ${cont.y - (SIZE[CONT][1] * cont.s) / 2}`} stroke={C.neutral} strokeWidth={3} opacity={appEdgeO * 0.8} />}
+        {edgeO(TODOS) > 0.01 && <path d={edgePath({ x: cont.x, y: cont.y + (SIZE[CONT][1] * cont.s) / 2 }, { x: todos.x, y: todos.y - (SIZE[TODOS][1] * todos.s) / 2 }, 0, false)} stroke={C.neutral} strokeWidth={3} opacity={edgeO(TODOS) * 0.8} />}
+        {[NOTE, FORM].map((i) => {
+          const p = P(i);
+          return edgeO(i) > 0.01 ? <path key={i} d={clientEdge(i, p, p.s)} stroke={tint(i) > 0.5 ? C.browserHi : C.neutral} strokeWidth={3} opacity={edgeO(i) * 0.75} /> : null;
+        })}
+        {edgeO(COUNTER) > 0.01 && (
+          <path d={clientEdge(COUNTER, { x: cGo > 0 && cGo < 3 ? HOLE.x : cx, y: cGo > 0 && cGo < 3 ? HOLE.y : cy }, cGo > 0 && cGo < 3 ? 1 : cs)} stroke={tint(COUNTER) > 0.5 ? C.browserHi : C.neutral} strokeWidth={3} opacity={edgeO(COUNTER) * 0.75} />
         )}
-      </Camera>
-    </>
+        {/* the data line between todos and the database */}
+        {s.get(S.dbO) * namesO > 0.01 && (
+          <path
+            d={`M${todos.x + (Math.sign(db.x - todos.x) * SIZE[TODOS][0] * todos.s) / 2} ${todos.y} L${db.x - Math.sign(db.x - todos.x) * 40 * db.s} ${db.y}`}
+            stroke={C.serverHi}
+            strokeWidth={2.5}
+            strokeDasharray="6 7"
+            opacity={0.6 * s.get(S.dbO) * namesO}
+          />
+        )}
+      </g>
+
+      {/* the ribbon of Flight text along the wire */}
+      {ribbon > 0.01 && <Ribbon u={ribbon} life={life} scan={scan} />}
+      <Txt x={GAP_X} y={WIRE_Y - 46} text="Flight" size={36} weight={800} color={C.tapeHi} o={s.get(S.flightO)} />
+
+      {/* line 0: the question and the page in two places */}
+      <Txt x={640} y={92} text={QUESTION.slice(0, qChars)} size={44} weight={700} o={s.get(S.qO)} anchor="middle" />
+      {pageO > 0.01 &&
+        (uiSplit > 0.01 ? [-1, 1] : [0]).map((side) => (
+          <g key={side} transform={`translate(${pageX + side * dx} ${pageY}) scale(${pageScale})`} opacity={pageO}>
+            <PageArt w={pageW} h={pageH} />
+          </g>
+        ))}
+      {uiSplit > 0.01 && pageO > 0.01 && (
+        <g opacity={pageO * uiSplit}>
+          {dx > 150 && <rect x={640 - dx + 150} y={pageY - 7} width={2 * dx - 300} height={14} rx={7} fill={C.neutral} opacity={0.75} />}
+          <Txt x={640} y={pageY + 52} text="a single program" size={32} weight={700} color={TEXT} o={s.get(S.progO)} />
+        </g>
+      )}
+      {s.get(S.qMark) > 0.01 && (
+        <text x={890} y={260 + Math.sin(t * 2) * 6} fontSize={150} fontWeight={800} fontFamily={FONT.ui} fill={C.neutral} opacity={s.get(S.qMark) * 0.9}>
+          ?
+        </text>
+      )}
+
+      {/* line 1: the fixture */}
+      {s.get(S.fixO) > 0.01 && (
+        <g opacity={s.get(S.fixO)}>
+          <FileCard x={86} y={78} w={44} h={54} color={C.neutral} />
+          <Txt x={124} y={88} text="React's own test fixture" size={28} weight={600} anchor="start" color={C.neutral} />
+        </g>
+      )}
+
+      {/* the database */}
+      <Database id={ID} x={db.x} y={db.y} s={db.s} o={s.get(S.dbO)} glow={fetchLine > 0 && fetchBack < 1 ? 0.8 : 0} />
+
+      <Txt x={db.x} y={db.y + 116} text="data" size={28} weight={700} color={C.serverHi} o={s.get(S.readsO) * (1 - split)} />
+      <Txt x={db.x} y={db.y + 84} text="the data" size={28} weight={700} color={C.serverHi} o={s.get(S.readsO) * (0.35 + 0.65 * clamp01(Math.abs(split - 0.5) * 4 - 1))} />
+
+      {/* the nodes */}
+      {[CONT, TODOS, NOTE, FORM, APP].map((i) => {
+        const p = P(i);
+        const o = i === APP ? appO : shown[i] * appO;
+        return (
+          <NodeArt
+            key={i}
+            i={i}
+            x={p.x}
+            y={p.y}
+            s={p.s}
+            o={o}
+            tint={tint(i)}
+            extra={{ contGone, dust, fetch: fetchLine, exec, lit: i === TODOS ? lit : 0, dataGlow: s.get(S.dataGlow), code: s.get(S.codeLine) }}
+          />
+        );
+      })}
+
+      {/* the Counter: home in the browser, the hole it leaves, the sealed reference on its trip */}
+      {holeO > 0.01 && cGo > 0 && (
+        <rect x={HOLE.x - 110} y={HOLE.y - 42} width={220} height={84} rx={18} fill="none" stroke={C.browserHi} strokeWidth={2.5} strokeDasharray="10 8" opacity={holeO * 0.8} />
+      )}
+      {shown[COUNTER] * appO > 0.01 && (
+        <g>
+          <CounterButton
+            id={ID}
+            x={cx}
+            y={cy}
+            s={cs}
+            count={0}
+            o={shown[COUNTER] * appO}
+            sealed={sealed}
+            dead={tint(COUNTER) > 0.5 ? 0 : 1}
+            press={click > 0 && click < 0.3 ? Math.sin((click / 0.3) * Math.PI) : 0}
+          />
+          {tint(COUNTER) <= 0.5 && (
+            <rect x={cx - 110 * cs} y={cy - 42 * cs} width={220 * cs} height={84 * cs} rx={18} fill="none" stroke={C.neutral} strokeWidth={3} />
+          )}
+          <Padlock x={cx + 0 * cs} y={cy - 4} s={1.1} closed={lock} o={cGo > 0.4 ? clamp01(lock * 3) : 0} />
+        </g>
+      )}
+      <Ripple x={HOME_X() + 40} y={HOLE.y + 10} u={click} color={C.browserHi} r={90} />
+
+      {/* names beside nodes */}
+      <Txt
+        x={lerp(P(COUNTER).x, P(COUNTER).x + 128, wire)}
+        y={lerp(P(COUNTER).y + 82, P(COUNTER).y + 10, wire)}
+        text="Counter"
+        size={28}
+        weight={700}
+        anchor={wire > 0.5 ? 'start' : 'middle'}
+        color={tint(COUNTER) > 0.5 ? C.browserHi : TEXT}
+        o={namesO * shown[COUNTER] * appO * (cGo > 0.05 && cGo < 2.9 ? 0 : 1)}
+      />
+
+      {/* line 2: the cursor where the clicks are */}
+      <Cursor x={lerp(1150, 1110, split)} y={lerp(430, 352, split)} o={s.get(S.curO)} s={1.1} />
+      <Txt x={lerp(1068, 1100, split)} y={lerp(342, 522, split)} text="takes clicks" size={28} weight={700} color={C.browserHi} o={s.get(S.clicksO) * clamp01(Math.abs(split - 0.5) * 4 - 1)} />
+
+      {/* line 3: the bundle swells, drawn to scale */}
+      {bunO > 0.01 && (
+        <g opacity={bunO}>
+          <rect x={BAR.x - BAR.w / 2} y={BAR.base - hA} width={BAR.w} height={Math.max(0, hA)} rx={6} fill={C.error} fillOpacity={0.55} stroke={C.errorHi} strokeWidth={2} />
+          <rect x={BAR.x - BAR.w / 2} y={BAR.base - hA - hB} width={BAR.w} height={Math.max(0, hB)} rx={6} fill={C.error} fillOpacity={0.8} stroke={C.errorHi} strokeWidth={2} />
+          <path d={`M${BAR.x - 70} ${BAR.base} H${BAR.x + 70}`} stroke={TEXT} strokeWidth={2.5} opacity={0.7} />
+          <Txt x={BAR.x - BAR.w / 2 - 14} y={BAR.base - hA / 2 + 10} text="marked 11.2K" size={28} anchor="end" weight={700} color={C.errorHi} o={seg(bunA, 0.3, 1)} />
+          <Txt x={BAR.x - BAR.w / 2 - 14} y={BAR.base - hA - hB / 2 + 10} text="sanitize-html 63.3K" size={28} anchor="end" weight={700} color={C.errorHi} o={seg(bunB, 0.3, 1)} />
+          <path d={`M${BAR.x - BAR.w / 2 - 8} ${BAR.base - (MARKED_K + SANITIZE_K) * PX_PER_K} h-20`} stroke={TEXT} strokeWidth={2.5} opacity={s.get(S.totO)} />
+          <Txt x={BAR.x - BAR.w / 2 - 34} y={BAR.base - (MARKED_K + SANITIZE_K) * PX_PER_K + 11} text="75K gzipped extra" size={30} weight={800} anchor="end" o={s.get(S.totO)} />
+        </g>
+      )}
+
+      {/* line 3: plain markup in the browser, and a counter that cannot count */}
+      {printO > 0.01 && (
+        <g opacity={printO} transform={`translate(${printX} 330)`}>
+          <rect x={-190} y={-170} width={380} height={330} rx={18} fill="#e9eef5" fillOpacity={0.08} stroke="#c3ccd8" strokeWidth={2} />
+          <Txt x={-160} y={-122} text="plain HTML" size={28} anchor="start" weight={800} color="#c3ccd8" />
+          <Bars x={-162} y={-82} w={300} rows={2} />
+          <CounterButton id={ID} x={0} y={42} count={0} dead={1} />
+          <Ripple x={72} y={62} u={dead % 1} color="#c3ccd8" r={70} />
+          <Txt x={0} y={130} text="Counter: no clicks" size={28} weight={700} color={C.errorHi} o={s.get(S.deadO)} />
+        </g>
+      )}
+      <Cursor x={printX + 72} y={392} o={deadCur * printO} />
+
+      {/* line 4: request time */}
+      <Clock x={446} y={186} r={30} turn={life * 30} o={s.get(S.clockO)} />
+      <Txt x={446} y={248} text="at request time" size={24} weight={700} color={C.serverHi} o={s.get(S.clockO)} />
+      <Txt x={446} y={276} text="or at build time" size={22} weight={600} color={C.muted} o={s.get(S.buildO)} />
+
+      {/* line 5: App runs once, fetches, dissolves */}
+      {once > 0.01 && once < 1 && <circle cx={app.x} cy={app.y} r={70 + 90 * once} fill="none" stroke={C.serverHi} strokeWidth={5 * (1 - once) + 1} opacity={1 - once} />}
+      <Txt x={app.x + 124} y={app.y + 10} text="App runs once" size={26} weight={700} anchor="start" color={C.serverHi} o={s.get(S.onceO)} />
+      {fetchP > 0.01 && fetchP < 1 && (
+        <g>
+          <path d={`M${app.x + 60} ${app.y + 40} Q ${db.x + 30} ${app.y + 60} ${db.x} ${db.y - 40}`} fill="none" stroke={C.serverHi} strokeWidth={3} pathLength={1} strokeDasharray={`${fetchLine} 1`} />
+          {fetchBack > 0 &&
+            [0, 1].map((k) => {
+              const u = clamp01(fetchBack * 1.4 - k * 0.4);
+              return <rect key={k} x={lerp(db.x, todos.x - 70, u) - 30} y={lerp(db.y - 10, todos.y + 6 + k * 26, u) - 6} width={60} height={12} rx={6} fill="#e9f1fb" opacity={u > 0 && u < 1 ? 1 : 0} />;
+            })}
+        </g>
+      )}
+      {s.get(S.wallO) > 0.01 && (
+        <g opacity={s.get(S.wallO)}>
+          <path d={`M${WIRE_A} ${SRV.y + 20} V${SRV.y + SRV.h - 20}`} stroke={C.errorHi} strokeWidth={5} strokeDasharray="4 10" strokeLinecap="round" />
+          <CodeIcon x={lerp(app.x + 60, WIRE_A - 56, Math.min(1, codeTry))} y={app.y - 14} s={0.7} color={C.serverHi} o={codeTry <= 1 ? clamp01(codeTry * 3) : clamp01(2 - codeTry)} />
+          <Txt x={WIRE_A - 16} y={app.y + 62} text="code stays here" size={26} weight={700} anchor="end" color={C.errorHi} />
+        </g>
+      )}
+      <Txt x={app.x} y={app.y + 10} text="output survives" size={30} weight={800} color={C.tapeHi} o={s.get(S.survO)} />
+
+      {/* line 6: the file says use client; the reference and its promise */}
+      {s.get(S.fileO) > 0.01 && (
+        <g opacity={s.get(S.fileO)}>
+          <FileCard x={GAP_X} y={190} w={250} h={110} color={C.browserHi}>
+            <Txt x={GAP_X - 98} y={168} text="Counter.js" size={22} anchor="start" mono weight={600} color={C.muted} />
+            <Txt x={GAP_X} y={214} text="'use client'" size={30} mono weight={700} color={C.browserHi} o={s.get(S.useO)} />
+          </FileCard>
+          <path d={`M${GAP_X + 90} 246 Q ${HOLE.x - 120} 250 ${HOLE.x - 112} ${HOLE.y - 20}`} fill="none" stroke={C.browserHi} strokeWidth={2.5} strokeDasharray="5 6" />
+        </g>
+      )}
+      <Txt x={TAG.x} y={TAG.y + 66} text="a reference" size={26} weight={700} color={C.markerHi} o={s.get(S.refO)} />
+      {s.get(S.promise) > 0.01 && (
+        <path d={`M${TAG.x + 70} ${TAG.y - 30} Q ${GAP_X} ${TAG.y - 130} ${HOLE.x - 120} ${HOLE.y - 30}`} fill="none" stroke={C.browserHi} strokeWidth={3} strokeDasharray="7 8" pathLength={1} opacity={0.9} />
+      )}
+      <Txt x={GAP_X} y={172} text="real code" size={28} weight={700} color={C.browserHi} o={s.get(S.laterO)} />
+      <Txt x={GAP_X} y={206} text="comes later" size={28} weight={700} color={C.browserHi} o={s.get(S.laterO)} />
+
+      {/* line 7: not HTML, not code */}
+      {s.get(S.htmlO) > 0.01 && (
+        <g opacity={s.get(S.htmlO)}>
+          <rect x={GAP_X - 60} y={150} width={120} height={70} rx={12} fill="#141b26" stroke={C.neutral} strokeWidth={2.5} />
+          <Txt x={GAP_X} y={196} text="<html>" size={28} mono weight={700} color={C.neutral} />
+          <Cross x={GAP_X} y={185} r={40} u={s.get(S.htmlX)} />
+          <Txt x={GAP_X} y={254} text="not HTML" size={26} weight={700} color={C.errorHi} o={s.get(S.htmlX)} />
+        </g>
+      )}
+      {s.get(S.codeO) > 0.01 && (
+        <g opacity={s.get(S.codeO)}>
+          <CodeIcon x={GAP_X} y={400} s={0.85} color={C.neutral} />
+          <Cross x={GAP_X} y={400} r={40} u={s.get(S.codeX)} />
+          <Txt x={GAP_X} y={466} text="not code" size={26} weight={700} color={C.errorHi} o={s.get(S.codeX)} />
+        </g>
+      )}
+      <Txt x={rideX} y={WIRE_Y + 74} text="a hole" size={28} weight={700} color={C.markerHi} o={s.get(S.holeO)} />
+
+      {/* line 8: the Counter's code drops into its hole */}
+      {drop > 0.01 && drop < 1 && (
+        <FileCard x={HOLE.x} y={lerp(120, HOLE.y, drop)} w={150} h={64} color={C.browserHi} o={1 - seg(drop, 0.8, 1)}>
+          <Txt x={HOLE.x} y={lerp(120, HOLE.y, drop) + 8} text="Counter.js" size={22} mono weight={700} color={C.browserHi} />
+        </FileCard>
+      )}
+
+      {/* one tree again, then the roadmap */}
+      <Txt x={GAP_X} y={124} text="one tree" size={32} weight={800} o={oneO} />
+      <Txt x={GAP_X} y={162} text="again" size={30} weight={700} color={C.muted} o={oneO * (1 - s.get(S.twoO))} />
+      <Txt x={GAP_X} y={162} text="two computers" size={30} weight={800} o={s.get(S.twoO)} />
+      {['the tape', 'the gate', 'the trip back'].map((label, k) => {
+        const u = clamp01(signs - k);
+        if (u <= 0.01) return null;
+        const y = 372 + k * 54;
+        return (
+          <g key={label} opacity={u} transform={`translate(0 ${(1 - u) * -14})`}>
+            <path d={`M${GAP_X} ${k === 0 ? WIRE_Y + 6 : y - 66} V${y - 28}`} stroke={C.tapeHi} strokeWidth={2} opacity={0.7} />
+            <rect x={GAP_X - 100} y={y - 28} width={200} height={42} rx={21} fill="#0f2a20" stroke={C.tapeHi} strokeWidth={2} />
+            <Txt x={GAP_X} y={y + 1} text={label} size={26} weight={700} color={C.tapeHi} />
+          </g>
+        );
+      })}
+    </Camera>
+  );
+}
+
+const HOME_X = () => HOLE.x;
+
+/** Flight text streaming along the wire, from the server's edge into the browser's: short pieces of rows. */
+const PIECES = ['0:[…]', '$L2', '1:[…]', '2:I[…]', '3:T…', '$@5', '4:{…}'];
+function Ribbon({ u, life, scan }: { u: number; life: number; scan: number }) {
+  const x0 = WIRE_A - 30;
+  const x1 = WIRE_B + 30;
+  const w = (x1 - x0) * clamp01(u * 1.05);
+  const h = 58;
+  const gap = 120;
+  const span = PIECES.length * gap;
+  const shift = (life * 4200) % span;
+  return (
+    <g opacity={clamp01(u * 2)}>
+      <ellipse cx={(x0 + x1) / 2} cy={WIRE_Y} rx={200} ry={70} fill={`url(#${ID}-gT)`} />
+      <rect x={x0} y={WIRE_Y - h / 2} width={w} height={h} rx={12} fill={`url(#${ID}-paper)`} stroke={C.tapeHi} strokeWidth={2} />
+      {PIECES.map((p, k) => {
+        const px = x0 + 14 + ((k * gap + shift) % span);
+        const pw = p.length * 22 * 0.602;
+        if (px + pw > x0 + w - 10 || px > x1 - 14 - pw) return null;
+        const edge = Math.min(1, (px - x0) / 40, (x1 - (px + pw)) / 40);
+        return (
+          <text key={k} x={px} y={WIRE_Y + 8} fontSize={22}  fontWeight={700} fill={p.startsWith('$') ? C.markerHi : C.tapeHi} opacity={clamp01(edge)} style={{ whiteSpace: 'pre', fontFamily: FONT.mono }}>
+            {p}
+          </text>
+        );
+      })}
+      {scan > 0 && scan < 1 && <rect x={lerp(x0, x1, scan) - 30} y={WIRE_Y - h / 2} width={60} height={h} rx={10} fill="#ffffff" opacity={0.3} />}
+    </g>
+  );
+}
+
+/** The browser page of line 0: a window with a heading, a list and a button. */
+function PageArt({ w, h }: { w: number; h: number }) {
+  return (
+    <g>
+      <rect x={-w / 2} y={-h / 2 + 10} width={w} height={h} rx={20} fill="#000" opacity={0.35} />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={20} fill={`url(#${ID}-neu)`} stroke={C.neutral} strokeWidth={2.5} />
+      {h > 150 && (
+        <>
+          <path d={`M${-w / 2} ${-h / 2 + 46} H${w / 2}`} stroke={C.neutral} strokeOpacity={0.5} strokeWidth={2} />
+          {[0, 1, 2].map((i) => (
+            <circle key={i} cx={-w / 2 + 24 + i * 20} cy={-h / 2 + 23} r={6} fill={C.neutral} opacity={0.6} />
+          ))}
+          <rect x={-w / 2 + 34} y={-h / 2 + 72} width={w * 0.45} height={20} rx={10} fill={C.neutral} opacity={0.75} />
+          <Bars x={-w / 2 + 30} y={-h / 2 + 122} w={w * 0.6} rows={2} />
+          <rect x={-w / 2 + 34} y={h / 2 - 72} width={130} height={44} rx={12} fill="none" stroke={C.neutral} strokeWidth={2.5} />
+          <rect x={w / 2 - 170} y={-h / 2 + 110} width={130} height={110} rx={12} fill={C.neutral} opacity={0.18} />
+        </>
+      )}
+    </g>
   );
 }
 

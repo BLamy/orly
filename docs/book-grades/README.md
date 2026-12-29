@@ -208,7 +208,7 @@ remove, and those chapters are the known trade-off.
 Still 0 books pass (the bar is every dimension >= 8 and mean >= 8.5). Visual is still the weakest dimension, and the grader
 sees still frames only, so motion, sound and narration quality stay unjudged.
 
-## 2026-12-25 — graded by playing the books
+## 2026-12-29 — graded by playing the books, since December 25
 
 Until now a grader read a book's script and looked at still frames. From this run on it gets the book itself: `watch-book.mjs`
 plays every chapter in the site's own player with its real recording, keeps three or four frames for every spoken line, measures when
@@ -220,8 +220,8 @@ its reviewer's own field. The rubric and the bar are the same as before.
 These scores are not comparable with the ones above. The graders now see faults that a transcript hides, so older books
 come out lower: 5 older books that had a grade before were played as they were, 7.09 on average before and 6.74 played.
 
-[2026-12-25-watched.json](2026-12-25-watched.json) holds 73 books that were played and 112 that keep their grade of 2026-10-15
-(marked as read, not played). **0 of the 73 pass.** The bar is every dimension at 8 or more and a mean of 8.5.
+[2026-12-29-watched.json](2026-12-29-watched.json) holds 80 books that were played and 105 that keep their grade of 2026-10-15
+(marked as read, not played). **0 of the 80 pass.** The bar is every dimension at 8 or more and a mean of 8.5.
 
 ### The 28 daily papers of August and December 2026
 
@@ -275,26 +275,30 @@ average against the 7.91 published, no book more than 0.13 away. The published g
 | the-work-map | 7.75 | 7.69 |
 | sealed-exam | 7.69 | 7.75 |
 
-### 42 older books, renewed
+### 50 older books, renewed
 
 Each was brought up to date with `renew-book.mjs` ([older-books.md](../older-books.md)): every line given its source, the lines
 that were wrong said again and recorded, every scene drawn again by Opus 5.5 on the recording's clock, then played and graded by
-three graders who had never seen it. The 4 that were also played before they were renewed went from 6.78 to 7.81. All 42 had an October grade, given from the transcript (6.65 on average, not comparable), and get 7.46 now. None passes. A critical fault is counted once for each grader who named it.
+three graders who had never seen it. The 5 that were also played before they were renewed went from 6.74 to 7.78. All 50 had an October grade, given from the transcript (6.66 on average, not comparable), and get 7.46 now. None passes. A critical fault is counted once for each grader who named it.
 
 | book | October, read | old book, played | renewed, played | below 8 | critical faults |
 |---|---|---|---|---|---|
 | deepseek-v41-kv-cache | 7.25 | 6.88 | **7.94** | accuracy 7.5, clarity 7.0, visual 7.5 | none |
+| jacobian-conjecture | 6.63 | — | **7.94** | accuracy 7.0, clarity 7.5, visual 7.0 | none |
 | differential-dataflow | 6.75 | — | **7.88** | depth 7.0, clarity 7.5, visual 7.5 | none |
 | explained-inference | 7.63 | 6.75 | **7.88** | accuracy 7.5, depth 7.5, sound 7.5 | none |
 | key-value-store | 6.81 | 6.88 | **7.81** | accuracy 7.0, depth 7.5, clarity 7.5, visual 7.5 | none |
+| nips-zaps | 6.75 | — | **7.81** | accuracy 7.0, depth 7.5, clarity 7.5, visual 7.0 | none |
 | repo-to-skill | 6.69 | — | **7.75** | accuracy 7.5, depth 7.5, clarity 7.5, story 7.5, curiosity 7.5 | none |
 | wasm-vm-internals | 6.38 | — | **7.75** | accuracy 6.5, depth 7.5, clarity 7.5, visual 7.5 | none |
 | agent-codeowners | 6.50 | — | **7.69** | accuracy 7.0, depth 7.0, clarity 7.5, visual 7.5 | none |
 | nips-threads-and-reactions | 6.75 | — | **7.69** | accuracy 7.0, depth 7.0, clarity 7.5, story 7.5, curiosity 7.5 | none |
 | world-model-rl | 6.63 | — | **7.69** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.5, sound 7.5 | none |
 | nips-proof-of-work | 6.75 | — | **7.63** | accuracy 7.0, depth 7.0, story 7.5, visual 7.5, sound 7.5 | none |
+| react-server-components | 6.94 | 6.56 | **7.63** | accuracy 7.0, depth 7.5, clarity 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
 | sds-load-balancer | 6.44 | — | **7.63** | accuracy 7.0, depth 7.0, clarity 7.5, visual 7.5, curiosity 7.5 | none |
 | social-feed | 6.81 | 6.63 | **7.63** | accuracy 7.5, depth 6.5, visual 7.5, sound 7.5, curiosity 7.0 | none |
+| celld | 6.63 | — | **7.56** | accuracy 7.0, depth 7.5, clarity 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
 | effect-advanced | 6.56 | — | **7.56** | accuracy 7.5, depth 7.0, clarity 7.5, story 7.5, visual 7.5, curiosity 7.5 | none |
 | esp32-reset-to-radio | 6.75 | — | **7.56** | accuracy 7.5, depth 7.0, clarity 7.5, story 7.5, visual 7.5, curiosity 7.5 | none |
 | explained-neural-nets | 6.75 | — | **7.56** | accuracy 7.5, depth 7.0, story 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
@@ -311,22 +315,26 @@ three graders who had never seen it. The 4 that were also played before they wer
 | kt-amx-path | 6.63 | — | **7.38** | accuracy 6.5, depth 7.0, clarity 7.0, story 7.5, visual 7.5, sound 7.5 | none |
 | neohorse-routing-harness | 6.44 | — | **7.38** | accuracy 7.5, depth 7.0, clarity 6.5, story 7.5, visual 7.5, sound 7.0 | none |
 | sds-query-cache | 6.50 | — | **7.38** | accuracy 7.0, depth 6.5, clarity 7.5, story 7.0, visual 7.5, curiosity 7.0 | none |
+| sds-scaling-aws | 6.56 | — | **7.38** | accuracy 6.5, depth 6.5, clarity 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
 | hifi-umi | 6.44 | — | **7.31** | accuracy 7.5, depth 7.0, clarity 6.5, story 7.5, visual 7.0, sound 7.5, curiosity 7.5 | none |
 | how-to-build-a-shed | 6.56 | — | **7.31** | accuracy 7.0, depth 6.5, clarity 7.0, visual 7.0, sound 7.5, curiosity 7.5 | none |
 | kt-expert-shuffle | 6.50 | — | **7.31** | accuracy 6.0, depth 6.5, clarity 7.0, visual 7.5, curiosity 7.5 | none |
-| kt-tuning-home | 6.69 | — | **7.31** | accuracy 6.5, depth 6.5, clarity 7.0, visual 6.5, curiosity 7.5 | none |
 | sds-sales-rank | 6.44 | — | **7.31** | accuracy 7.0, depth 6.0, clarity 7.0, story 7.5, visual 7.5, curiosity 7.0 | none |
+| wasm-vm-loop | 6.75 | — | **7.31** | accuracy 7.0, depth 6.5, clarity 7.0, visual 7.0, sound 7.5, curiosity 7.5 | none |
 | electric-agents | 6.69 | — | **7.25** | accuracy 7.0, depth 6.5, clarity 6.5, visual 7.0, sound 7.5, curiosity 7.5 | none |
 | explained-fine-tuning | 6.75 | — | **7.25** | accuracy 6.0, depth 6.5, clarity 7.5, story 7.0, visual 7.5, curiosity 7.5 | none |
+| kt-tuning-home | 6.69 | — | **7.25** | accuracy 6.5, depth 6.5, clarity 7.0, visual 7.0, sound 7.5, curiosity 7.5 | none |
+| nips-an-app-on-every-kind | 6.56 | — | **7.25** | accuracy 6.5, depth 6.5, clarity 7.0, story 7.5, visual 7.5, sound 7.5, curiosity 7.0 | none |
 | turbovla | 6.63 | — | **7.25** | accuracy 7.0, depth 7.0, clarity 7.0, story 7.5, visual 7.0, sync 7.5, sound 7.5, curiosity 7.5 | none |
 | pallet-backyard-bar | 6.44 | — | **7.19** | accuracy 5.5, depth 6.5, clarity 7.5, visual 7.0, curiosity 7.0 | none |
 | explained-math | 6.44 | — | **7.13** | accuracy 7.5, depth 6.5, clarity 7.0, story 6.0, visual 7.5, sound 7.5, curiosity 7.0 | none |
 | the-world-compiler | 6.69 | — | **7.13** | accuracy 6.5, depth 6.5, clarity 7.0, story 7.5, visual 6.5, curiosity 7.0 | none |
 | cedar-garden-bench | 6.56 | — | **7.06** | accuracy 6.5, depth 6.0, clarity 7.0, story 7.5, visual 7.0, sound 7.5, curiosity 7.0 | none |
 | electric-stream-protocol | 6.38 | — | **6.94** | accuracy 6.5, depth 6.0, clarity 7.0, story 7.0, visual 7.0, sync 7.5, sound 7.5, curiosity 7.0 | none |
+| recordings-become-practice | 6.75 | — | **6.94** | accuracy 7.0, depth 6.0, clarity 6.5, story 6.5, visual 7.0, curiosity 6.5 | none |
 | replay-qa-week | 6.69 | — | **6.88** | accuracy 6.0, depth 4.5, clarity 7.5, visual 7.5, sound 6.5, curiosity 6.5 | none |
 
-By dimension: accuracy 6.99, depth 6.81, clarity 7.31, story 7.68, visual 7.37, sync 8.18, sound 7.80, curiosity 7.54.
+By dimension: accuracy 6.97, depth 6.84, clarity 7.30, story 7.72, visual 7.36, sync 8.17, sound 7.78, curiosity 7.54.
 
 ### One new book, added on December 26
 
@@ -334,12 +342,11 @@ By dimension: accuracy 6.99, depth 6.81, clarity 7.31, story 7.68, visual 7.37, 
 |---|---|---|---|---|
 | one-gulp | 7.69 | 7.73 | **7.52** | accuracy 6.8, depth 7.7, clarity 7.2, visual 7.0, sync 7.3, sound 7.5 |
 
-### 2 older books, played for comparison
+### One older book, played for comparison
 
 | book | mean | below 8 |
 |---|---|---|
 | jeva-fresh-decisions | **7.50** | accuracy 7.5, clarity 7.0, story 7.5, visual 6.5, sync 7.5 |
-| react-server-components | **6.56** | accuracy 5.5, depth 7.0, clarity 6.5, story 7.5, visual 6.0, sync 6.5, sound 6.0, curiosity 7.5 |
 
 What holds the older books back, in the graders' words: claims without a source (no `sources.json`), labels of 9 to 12 pixels, crowded
 stages, and stretches where nothing moves.

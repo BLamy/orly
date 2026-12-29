@@ -1,0 +1,828 @@
+{
+ "version": 1,
+ "slug": "celld",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Cell, One Thread",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A cell is a Durable Object, a small server with a name and a private SQLite database, and an app makes one for each user, document, chat room or agent.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/README.md, Cells and nodes",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "You make one cell for each user, document, chat room, or AI agent."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Each cell is a Durable Object with a name and a private SQLite database, and cells share no database.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/README.md, Cells and nodes",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "a small server with a name and a private SQLite database"
+      },
+      {
+       "label": "docs/README.md, Cells and nodes",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "Cells share no database."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Every cell runs on one thread, so two requests to the same cell do not run at the same instant.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/README.md, Cells and nodes",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "Each cell runs on one thread"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A second request can interleave with the first only while the first awaits.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/README.md, Cells and nodes",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "a second request interleaves only while the first awaits"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Storage operations are synchronous, and a synchronous call cannot be interleaved with other work on the cell, so storage never interleaves.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "docs/README.md, Cells and nodes",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "storage operations are synchronous"
+      },
+      {
+       "label": "crates/celld/storage.rs, module comment",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/storage.rs",
+       "quote": "is async in JS but synchronous underneath (local SQLite)"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The storage calls look async in JavaScript, wrap synchronous Rust ops, and write straight into the cell's own SQLite file.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "crates/celld/storage.rs, module comment",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/storage.rs",
+       "quote": "We expose synchronous Rust ops to V8 and wrap them in"
+      },
+      {
+       "label": "crates/celld/storage.rs, module comment",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/storage.rs",
+       "quote": "Each cell is its OWN db file"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A cell has its own realm in an embedded V8 isolate; one isolate can host several cells; the cell's object is created once per name and reused.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "PoolLimits and the isolate shell",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/logic/isolate.rs",
+       "quote": "Cells hosted here: realms this isolate holds, one per cell."
+      },
+      {
+       "label": "module comment",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/js.rs",
+       "quote": "instantiates the exported DO class (once per id)"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Because cells share no database, the contention of one big shared database is designed out, not managed.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/README.md, Cells and nodes",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "Cells share no database."
+      },
+      {
+       "label": "docs/README.md, What do you build with cells",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "so no shared database exists"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Bucket Is the Coordinator",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "celld has no leader election and no membership list; nodes share a bucket and also send each write to one or two other nodes before answering.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Ownership and durability",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "There is no leader election and no membership list."
+      },
+      {
+       "label": "Ownership and durability",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "the node sends each write to one or two other"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Every node points at the same bucket, and the bucket holds the deployments, cell state and small ownership records.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/README.md, Cells and nodes",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "starting another node against the same"
+      },
+      {
+       "label": "docs/guarantees.md, The ownership record",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "Each cell has one ownership record in the bucket."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "To own a cell, a node makes a conditional write of a small record to the bucket.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/README.md, Ownership and durability",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "A node claims a cell with a conditional write of a small record to the bucket"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Two nodes that race for a cell cannot both acquire it, because only one compare-and-swap on the record succeeds.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/guarantees.md, The ownership record",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "so two nodes cannot acquire the same cell"
+      },
+      {
+       "label": "docs/guarantees.md, What celld guarantees",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "Exactly one node serves a cell at a time"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A node that loses the race finds the owner and forwards the request to it. No election takes place.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "crates/celld/js.rs, cross-node dispatch",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/js.rs",
+       "quote": "owner and HTTP-proxies the fetch"
+      },
+      {
+       "label": "docs/README.md, Ownership and durability",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "There is no leader election"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The owner record names the owning node and carries an epoch, which advances on every activation, takeover or local wake.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/guarantees.md, The ownership record",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "It names the owner node's session and carries a fencing epoch."
+      },
+      {
+       "label": "docs/guarantees.md, The ownership record",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "Every activation, a takeover or a local wake, advances the epoch"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A node that cannot renew its lease fences itself and stops its cells, and a stale owner cannot get its writes acknowledged.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Self-fencing",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "When the expiry passes, the node fences itself: it stops each active cell and fails every incomplete request."
+      },
+      {
+       "label": "The acknowledgement rule",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "A partitioned node can commit locally and replicate into its superseded prefix, but it does not acknowledge."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Each node holds a lease with an expiry. When a node dies its lease lapses, another node takes the cell by compare-and-swap, and the epoch advances.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/guarantees.md, Self-fencing",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "Each node holds a lease in the bucket with an expiry"
+      },
+      {
+       "label": "docs/guarantees.md, The ownership record",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "Every activation, a takeover or a local wake, advances the epoch"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Ownership is one conditional write on the owner record, so exactly one node serves a cell at a time; leases and peer copies of the log handle the rest.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "What celld guarantees",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "Exactly one node serves a cell at a time"
+      },
+      {
+       "label": "The acknowledgement rule",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "The owner sends each write to one or two other nodes"
+      },
+      {
+       "label": "Self-fencing",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "Each node holds a lease in the bucket with an expiry"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Durable Before Acknowledged",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "An acknowledged write survives a failure: celld does not answer a write until the data survives one, so an acknowledged write is never lost.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/README.md, Ownership and durability",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "celld does not answer a write until the data survives a failure"
+      },
+      {
+       "label": "docs/guarantees.md, What celld guarantees",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "so an acknowledged write is never lost"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each resident cell's commits are shadowed by a replica in the same process, which replicates the log page by page.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "crates/celld/ltx_repl.rs, module comment",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/ltx_repl.rs",
+       "quote": "per resident cell that captures the cell's committed WAL"
+      },
+      {
+       "label": "docs/README.md, Install",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "Replication runs inside the process"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A response waits at the output gate with a durability ticket until a proof covers the write it can reveal.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "crates/celld/ltx_repl.rs, output gate primitive",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/ltx_repl.rs",
+       "quote": "take a durability ticket and return once a"
+      },
+      {
+       "label": "docs/guarantees.md, The acknowledgement rule",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "A gate holds each response until a durability proof covers every write it can reveal"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "By default a response leaves when one or two other nodes hold the write on disk or the bucket upload lands, whichever comes first.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Ownership and durability",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "it answers when they hold it on disk or when the bucket upload finishes, whichever comes first"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Concurrent writes to one cell share one batched upload, and a sync credits only the writes that committed before it began.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "crates/celld/ltx_repl.rs, durability tickets",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/ltx_repl.rs",
+       "quote": "concurrent writes to one cell ride a single batched upload"
+      },
+      {
+       "label": "crates/celld/ltx_repl.rs, durability tickets",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/ltx_repl.rs",
+       "quote": "a sync credits only tickets whose writes committed before it"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Pages are written under the cell's epoch, so a stale owner that keeps writing lands in a dead prefix.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/guarantees.md, The epoch prefix",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "The epoch in the key is the fence"
+      },
+      {
+       "label": "docs/guarantees.md, The epoch prefix",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "a node that lost ownership can keep writing, but only into a superseded prefix"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The new owner gathers any acknowledged tail from other nodes into the bucket, then restores the database.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Recovery of the takeover gate",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "its next activation gathers any acknowledged tail outside its per-cell prefix"
+      },
+      {
+       "label": "Epoch-chain restore",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "A restore chains the epoch prefixes that contain LTX data"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "In fleet mode celld can acknowledge a write before its bucket upload completes; until then it is only on the owner and one follower.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Recovery of the takeover gate",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "In fleet mode, celld can acknowledge a write before its bucket upload completes"
+      },
+      {
+       "label": "The ensemble needs two nodes",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "a write that is not yet in the bucket is only on the owner and on that one follower"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Sleep Cheap, Wake on Time",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "An idle cell leaves memory only after CELLD_IDLE_EVICT_S is set. Then, if no node holds it, it is just an object in the bucket and costs almost nothing.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "docs/README.md, Cell lifecycle",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "celld removes an idle cell from memory after"
+      },
+      {
+       "label": "docs/README.md, Cell lifecycle",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "only pressure or the cap removes an idle"
+      },
+      {
+       "label": "docs/README.md, Cell lifecycle",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "it is only an object in the bucket and costs almost zero"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "One 8 GB node holds 1,000 resident cells, and an inactive cell costs almost nothing, so one cell per user is affordable.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "docs/README.md, Cell lifecycle",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "One 8 GB node holds 1,000 resident cells"
+      },
+      {
+       "label": "docs/README.md, What do you build with cells",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "An inactive agent costs almost nothing."
+      },
+      {
+       "label": "Monthly cost of one resident cell, on an 8 GB node that holds 1,000 of them",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "one resident cell costs\napproximately $0.05 each month."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "But a sleeping cell can still have an appointment. An alarm set for later can fire even while the cell is asleep — even if the node that slept it is gone.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/README.md, Alarms",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "it wakes only the cells whose owner node has stopped"
+      },
+      {
+       "label": "crates/logic/wake.rs, elected_hint_needed",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/logic/wake.rs",
+       "quote": "a cell whose owner's lease has run out"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Committed alarm state is written to the bucket as a wake entry, filed under the minute it comes due.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "crates/logic/wake.rs, minute_bucket",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/logic/wake.rs",
+       "quote": "The time bucket a due timestamp falls in: minute precision, UTC"
+      },
+      {
+       "label": "docs/guarantees.md, Alarm discovery and the wake format",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "Each committed installation has an object under"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The rule is asymmetric on purpose. A stale entry costs one spurious wake. A missing entry costs a lost alarm. So an entry goes only once a newer one replaces it or its alarm has run.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/guarantees.md, Alarm discovery and the wake format",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "Cleanup deletes only older identities or a proven consumed one"
+      },
+      {
+       "label": "docs/guarantees.md, Alarm discovery and the wake format",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "it never authorizes a handler to run"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "An alarm due within the hour (CELLD_ALARM_RESIDENT_MS defaults to 3,600,000 ms) keeps its cell resident when that is cheaper than a wake; later alarms let the cell go behind its entry.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "crates/celld/wake.rs, resident_ms",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/wake.rs",
+       "quote": "resident when residency is cheaper than a wake cycle"
+      },
+      {
+       "label": "crates/celld/wake.rs, resident_ms",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/wake.rs",
+       "quote": "\"CELLD_ALARM_RESIDENT_MS\", 3_600_000"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A sweep lists the armed minutes, keeps those that are due, and reads them concurrently (up to 16 at a time).",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "due_scan",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/wake.rs",
+       "quote": "A delimiter listing enumerates armed minutes, then opens only due minutes."
+      },
+      {
+       "label": "due_scan",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/wake.rs",
+       "quote": "buffer_unordered(BUCKET_READ_CONCURRENCY)"
+      },
+      {
+       "label": "Due minute listings the due scan opens at once (BUCKET_READ_CONCURRENCY)",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/wake.rs",
+       "quote": "const BUCKET_READ_CONCURRENCY: usize = 16;"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "If a node dies with alarms armed, its entries stay in the bucket, and the elected waker hints the cell whose owner's lease has run out, so a healthy node takes it.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "crates/logic/wake.rs, elected_hint_needed",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/logic/wake.rs",
+       "quote": "The elected waker's hint is for everything else"
+      },
+      {
+       "label": "crates/logic/wake.rs, elected_hint_needed",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/logic/wake.rs",
+       "quote": "a cell whose owner's lease has run out"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "An alarm response waits until its wake entry is published to the bucket, so a dead node's alarms can still fire; alarms can run late.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Alarm discovery and the wake format",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "An alarm response waits for its publication PUT and the output proof"
+      },
+      {
+       "label": "Start a fleet with this format",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "so alarms can run late"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "One Function Decides",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "The dangerous bugs are in the coordination: a crash during an ownership handoff, a lease renewal racing a takeover, and an alarm against a partly restored cell.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/testing.md, Simulation",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/testing.md",
+       "quote": "The dangerous bugs are in coordination: a crash during an ownership handoff"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Those windows are too narrow and too rare to wait for. A test cannot sit and wait for one.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "docs/testing.md, Simulation",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/testing.md",
+       "quote": "These windows are too narrow and too rare to wait for."
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Every behavioral decision goes through a pure core with no I/O, and the actor advances only by handling one event at a time.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "docs/testing.md, Simulation",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/testing.md",
+       "quote": "pure decision core"
+      },
+      {
+       "label": "crates/celld/actor.rs, Actor::step",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/actor.rs",
+       "quote": "Handles exactly one ready mailbox item, completion, or timer."
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "One actor runs a single loop that polls the mailbox, the effect completions and the timers together.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "crates/celld/actor/production.rs, Actor::run",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/actor/production.rs",
+       "quote": "Runs the production start-select-step loop."
+      },
+      {
+       "label": "crates/celld/actor/production.rs, Actor::run",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/actor/production.rs",
+       "quote": "Some(completed) = effects.next(), if !effects.is_empty()"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A transition returns effects; adapters run them, and their completions come back to the actor as new events.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "crates/celld/actor/effects.rs, StepOutput",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/actor/effects.rs",
+       "quote": "Futures and timer arms emitted by one Actor transition."
+      },
+      {
+       "label": "crates/celld/actor/effects.rs, StepOutput",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/actor/effects.rs",
+       "quote": "the core polls only its join handle"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "A hung storage call cannot stop the lease clock: lease work keeps running on its own path, bounded by a timeout, so the core can still fence the node.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "crates/celld/actor/effects.rs, lease",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/actor/effects.rs",
+       "quote": "Lease authority must progress even when the host workers are occupied."
+      },
+      {
+       "label": "crates/celld/actor/effects.rs, lease",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/crates/celld/actor/effects.rs",
+       "quote": "Bound the attempt to half the"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Because the core is pure, a seeded simulator can drive it through adversarial schedules and replay any failure exactly.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs/testing.md, Simulation",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/testing.md",
+       "quote": "A seeded scheduler drives each run, so a failure reproduces exactly"
+      },
+      {
+       "label": "docs/testing.md, Simulation",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/testing.md",
+       "quote": "pure decision core"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Programs in celld's conformance corpus run on workerd and on celld, and the outputs must match.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Conformance",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/testing.md",
+       "quote": "We run the same Workers and Durable Objects programs on workerd"
+      },
+      {
+       "label": "Conformance",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/testing.md",
+       "quote": "the outputs must match"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The recap: one thread per cell, one conditional write to own a cell, durable before acknowledged, wake entries in the bucket, and one pure core deciding.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "docs/README.md, Cells and nodes",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "Each cell runs on one thread"
+      },
+      {
+       "label": "docs/README.md, Ownership and durability",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "celld does not answer a write until the data survives a failure"
+      },
+      {
+       "label": "docs/guarantees.md, Alarm discovery and the wake format",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/guarantees.md",
+       "quote": "Each committed installation has an object under"
+      },
+      {
+       "label": "docs/testing.md, Simulation",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/testing.md",
+       "quote": "pure decision core"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "celld is self-hosted Durable Objects: it runs JavaScript on your machines, coordinates ownership through a bucket, and decides through one pure core.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "docs/README.md, intro",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "It runs server-side JavaScript on your machines"
+      },
+      {
+       "label": "docs/README.md, Ownership and durability",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/README.md",
+       "quote": "so the bucket decides who wins"
+      },
+      {
+       "label": "docs/testing.md, Simulation",
+       "url": "https://raw.githubusercontent.com/denoland/celld/8702f6d186c77698dbfb30cf29e3b1922a88f008/docs/testing.md",
+       "quote": "pure decision core"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

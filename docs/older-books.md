@@ -138,8 +138,8 @@ not check on the stage: example numbers not marked as examples, terms used befor
 
 ### All of them so far
 
-By December 25, 2026, 42 older books had been renewed and graded. 42 of them had a grade from October, read from their
-transcripts: 6.65 on average then, 7.46 played now. None passes. Lowest first: depth 6.81, accuracy 6.99, clarity 7.31, visual 7.37, curiosity 7.54, story 7.68, sound 7.80, sync 8.18.
+By December 29, 2026, 50 older books had been renewed and graded. 50 of them had a grade from October, read from their
+transcripts: 6.66 on average then, 7.46 played now. None passes. Lowest first: depth 6.84, accuracy 6.97, clarity 7.30, visual 7.36, curiosity 7.54, story 7.72, sound 7.78, sync 8.17.
 Every one of them is in [the grades' README](book-grades/README.md).
 
 Asking the researcher what an expert would want to know and the book never says (`asks` in the find-sources prompt) was tried on

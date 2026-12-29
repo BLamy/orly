@@ -1,387 +1,444 @@
-// Chapter 3 — Three Points, One Image
-//
-// ONE persistent object: three marked points of the source space —
-// (0, 0, −1/4), (1, −3/2, 13/2), (−1, 3/2, 13/2) — whose images under the
-// announced map coincide at (−1/4, 0, 0). The worksheet beats replay the
-// exact fraction arithmetic for the second point (−13/16 + 9/16 = −1/4;
-// −3/2 + 39/8 − 27/8 = 0; 2 + 9/2 − 13/2 = 0), the mirror beat uses the
-// verified equivariance F(−x,−y,z) = (F1, −F2, −F3), and the collision kills
-// injectivity — hence the conjecture. All identities checked symbolically
-// and in exact rational arithmetic for this book.
-import { CAMERA_HOME, Camera, MathLabel, Timeline, cameraInterp, colors, ease } from '../../core';
+// Jacobian Conjecture, chapter 3: three points in the source box, fed through the map by exact fractions, land on
+// one amber ring in the target box.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
+import { C, DetBadge, Dot, FONT, GlassBox, Label, Ring, TEXT, VISITOR, YearBar, clamp01, lerp, mapF, project, seg, smooth } from './cast';
+import type { View } from './cast';
+import recording from './chapter-3.voice.json';
 
-const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
-const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
 
-/* ---------------------------------------------------------------- layout */
-const SRC = { x: 70, y: 120, w: 480, h: 430 };
-const TGT = { x: 730, y: 120, w: 480, h: 430 };
-const WS = { x: 560, y: 140, w: 620, h: 330 };
-const VERDICT = { x: 340, y: 190, w: 600, h: 240 };
-
-const P1 = { x: 300, y: 445, label: '(0, 0, −1/4)', c: colors.ACCENT };
-const P2 = { x: 470, y: 220, label: '(1, −3/2, 13/2)', c: colors.SECONDARY };
-const P3 = { x: 155, y: 220, label: '(−1, 3/2, 13/2)', c: colors.WARM };
-const Q = { x: 965, y: 330, label: '(−1/4, 0, 0)' };
-const MIRROR_X = 312; // the σ mirror inside the source panel
-
-const CAM_HOME: CameraState = CAMERA_HOME;
-const CAM_SRC: CameraState = { x: 310, y: 400, k: 1.2 }; // fills the stage; the equivariance strip stays above the caption
-const CAM_WS: CameraState = { x: 640, y: 330, k: 1.1 };
-const CAM_BOTH: CameraState = { x: 640, y: 340, k: 1.0 };
-const CAM_TGT: CameraState = { x: 690, y: 340, k: 1.05 };
-
-// the P2 worksheet: exact fractions, line by line (verified)
-const WS_LINES: [string, boolean][] = [
-  ['x = 1, \\quad y = -\\tfrac{3}{2}, \\quad z = \\tfrac{13}{2}', false],
-  ['u = 1 + xy = -\\tfrac{1}{2}', false],
-  ['F_1 = u^3 z + y^2 u\\,(4+3xy) = -\\tfrac{13}{16} + \\tfrac{9}{16} = -\\tfrac{1}{4}', true],
-  ['F_2 = y + 3xu^2 z + 3xy^2(4+3xy) = -\\tfrac{3}{2} + \\tfrac{39}{8} - \\tfrac{27}{8} = 0', true],
-  ['F_3 = 2x - 3x^2 y - x^3 z = 2 + \\tfrac{9}{2} - \\tfrac{13}{2} = 0', true],
+// The three visitors, and the one place they all land.
+const PTS: [number, number, number][] = [
+  [0, 0, -0.25],
+  [1, -1.5, 6.5],
+  [-1, 1.5, 6.5],
 ];
+const LANDING = mapF(...PTS[1]); // (−1/4, 0, 0): exact in fractions, checked on the worksheet
+// source box: x ∈ [−1.5, 1.5], y ∈ [−2, 2], z ∈ [−1, 7]; target box: each coordinate in [−0.6, 0.6]
+const toSrc = (p: [number, number, number]): [number, number, number] => [p[0] / 1.5, p[1] / 2, (p[2] - 3) / 4];
+const toTgt = (v: [number, number, number]): [number, number, number] => [v[0] / 0.6, v[1] / 0.6, v[2] / 0.6];
+const COORDS = ['(0, 0, −1/4)', '(1, −3/2, 13/2)', '(−1, 3/2, 13/2)'];
 
-// flight paths: quadratic beziers from each source point to the shared image
-const FLIGHTS = [P1, P2, P3].map((p, i) => ({
-  x0: SRC.x + 0,
-  p,
-  ctrlY: [70, -60, -110][i],
-  delay: i * 0.16,
-}));
+type Boxes = { sx: number; sy: number; ss: number; tx: number; ty: number; ts: number };
+const ONE: Boxes = { sx: 640, sy: 300, ss: 150, tx: 640, ty: 300, ts: 150 };
+const A: Boxes = { sx: 350, sy: 305, ss: 145, tx: 930, ty: 305, ts: 145 };
+const B: Boxes = { sx: 172, sy: 262, ss: 88, tx: 1108, ty: 262, ts: 88 };
+const CC: Boxes = { sx: 340, sy: 292, ss: 128, tx: 940, ty: 292, ts: 128 };
+const D: Boxes = { sx: 330, sy: 232, ss: 106, tx: 950, ty: 232, ts: 106 };
 
-/* -------------------------------------------------------------- timeline */
-export function buildScene() {
+// The worksheet: one row at a time, newest at the bottom, four rows visible.
+type Part = { s: string; c?: string; late?: boolean };
+const ROWS: { tag?: string; parts: Part[] }[] = [
+  { parts: [{ s: 'x·y = 1 × (−3/2) = −3/2' }] },
+  { parts: [{ s: 'u', c: C.teal }, { s: ' = 1 + (−3/2) = ' }, { s: '−1/2', c: C.teal }] },
+  { parts: [{ s: 'u³', c: C.teal }, { s: ' = −1/8' }] },
+  { parts: [{ s: '−1/8 × 13/2 ' }, { s: '= −13/16', c: C.ring, late: true }] },
+  { parts: [{ s: 'y²·u·(4 + 3xy) ' }, { s: '= 9/16', c: C.ring, late: true }] },
+  { tag: 'F₁', parts: [{ s: '−13/16 + 9/16 ' }, { s: '= −1/4', c: C.ring, late: true }] },
+  { tag: 'F₂', parts: [{ s: '−3/2 + 39/8 − 27/8 ' }, { s: '= 0', c: C.right, late: true }] },
+  { tag: 'F₃', parts: [{ s: '2 + 9/2 − 13/2 ' }, { s: '= 0', c: C.right, late: true }] },
+];
+const WS = { x: 640, yBottom: 412, gap: 78, size: 42 };
+
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  const life = tl.channel('life', 0);
+  tl.tween(life, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
 
-  const cam = tl.channel<CameraState>('cam', CAM_HOME, cameraInterp);
-  const srcU = tl.channel('srcU', 0);
-  const tgtU = tl.channel('tgtU', 0);
-  const ptsN = tl.channel('ptsN', 0); // the three points
-  const wsU = tl.channel('wsU', 0); // worksheet card
-  const wsN = tl.channel('wsN', 0); // worksheet lines revealed
-  const mirrorU = tl.channel('mirrorU', 0); // σ mirror sweep
-  const eqU = tl.channel('eqU', 0); // equivariance card
-  const flyU = tl.channel('flyU', 0); // the three trails
-  const hitU = tl.channel('hitU', 0); // collision flash
-  const verdictU = tl.channel('verdictU', 0);
-  const dimU = tl.channel('dimU', 0);
+  const boxes = tl.channel<Boxes>('boxes', ONE);
+  const boxIn = tl.channel('boxIn', 0);
+  const names = tl.channel('names', 0);
+  const dots = tl.channel('dots', 0);
+  const lbl = [0, 1, 2].map((i) => tl.channel(`lbl${i}`, 0));
+  const swing = tl.channel('swing', 0);
+  const input = tl.channel('input', 0);
+  const rows = tl.channel('rows', 0);
+  const late = ROWS.map((_, i) => tl.channel(`late${i}`, 0));
+  const ws = tl.channel('ws', 0);
+  const tick = tl.channel('tick', 0);
+  const ring = tl.channel('ring', 0);
+  const exact = tl.channel('exact', 0);
+  const flyV = tl.channel('flyV', 0);
+  const mirror = tl.channel('mirror', 0);
+  const flip = tl.channel('flip', 0);
+  const flipLbl = tl.channel('flipLbl', 0);
+  const signLbl = tl.channel('signLbl', 0);
+  const flyP = tl.channel('flyP', 0);
+  const early = tl.channel('early', 1); // the copies from lines 4–5, cleared before all three set out
+  const trails = tl.channel('trails', 0);
+  const ringLbl = tl.channel('ringLbl', 0);
+  const threeOne = tl.channel('threeOne', 0);
+  const notOne = tl.channel('notOne', 0);
+  const eq = tl.channel('eq', 0);
+  const authors = tl.channel('authors', 0);
+  const badge = tl.channel('badge', 0);
+  const stamp = tl.channel('stamp', 0);
+  const year = tl.channel('year', 0);
+  const yearFill = tl.channel('yearFill', 0);
+  const ask = tl.channel('ask', 0);
 
-  /* — beat 1 · the corpse, delivered — */
-  let t = 0.4;
-  t = tl.caption({
-    at: t,
-    dur: 6.0,
-    text: 'Chapter two ended with a promise. Here it is: three perfectly ordinary points of complex three-space, sitting in the source of our map.',
+  // ---- line 0: the box splits; three ordinary points in the source
+  tl.tween(boxIn, 1, { at: 0, dur: 0.5, ease: ease.enter });
+  tl.tween(boxes, A, { at: voice.on(0, 'Here'), dur: 1.3, ease: ease.move });
+  tl.tween(names, 1, { at: voice.on(0, 'Here') + 0.6, dur: 0.6, ease: ease.enter });
+  tl.tween(dots, 3, { at: voice.on(0, 'three'), dur: 1.4, ease: ease.linear });
+
+  // ---- line 1: their coordinates; the mirror partners
+  tl.tween(lbl[0], 1, { at: voice.on(1, 'zero') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(lbl[1], 1, { at: voice.on(1, 'one,') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(swing, 1, { at: voice.on(1, 'reflection'), dur: 1.4, ease: ease.move });
+  tl.tween(lbl[2], 1, { at: voice.on(1, 'reflection'), dur: 0.5, ease: ease.enter });
+
+  // ---- line 2: feed the second point to the map; the worksheet
+  for (const c of lbl) tl.tween(c, 0, { at: voice.at(2), dur: 0.4 });
+  tl.tween(swing, 0, { at: voice.at(2), dur: 0.3 });
+  tl.tween(boxes, B, { at: voice.at(2), dur: 1.3, ease: ease.move });
+  tl.tween(input, 1, { at: voice.on(2, 'second'), dur: 0.6, ease: ease.enter });
+  tl.tween(ws, 1, { at: voice.on(2, 'fractions') - 0.1, dur: 0.4, ease: ease.enter });
+  const rowAt = [
+    voice.on(2, 'fractions'),
+    voice.on(2, 'gear'),
+    voice.on(2, 'Cube'),
+    voice.on(2, 'multiply'),
+    voice.on(3, 'second piece'),
+    voice.on(3, 'Add'),
+    voice.on(4, 'second'),
+    voice.on(4, 'third'),
+  ];
+  const lateAt = [0, 0, 0, voice.on(2, 'minus thirteen'), voice.on(3, 'plus nine'), voice.on(3, 'minus one'), voice.on(4, 'zero'), voice.on(4, 'zero') + 0.15];
+  rowAt.forEach((at, i) => {
+    tl.tween(rows, i + 1, { at: at - 0.1, dur: 0.6, ease: ease.move });
+    if (ROWS[i].parts.some((p) => p.late)) tl.tween(late[i], 1, { at: lateAt[i] - 0.1, dur: 0.4, ease: ease.pop });
   });
-  tl.tween(cam, CAM_SRC, { at: t - 5.6, dur: 1.4, ease: ease.move });
-  tl.tween(srcU, 1, { at: t - 5.2, dur: 1.0, ease: ease.enter });
-  tl.tween(ptsN, 3, { at: t - 4.2, dur: 1.6, ease: ease.move });
-  t = tl.hold(t, 0.5);
 
-  /* — beat 2 · name them — */
-  t = tl.caption({
-    at: t,
-    dur: 6.6,
-    text: 'The first sits at zero, zero, minus one quarter. The other two are mirror partners: one, minus three halves, thirteen halves — and its reflection across the origin in the first two coordinates.',
-  });
-  t = tl.hold(t, 0.5);
+  // ---- line 3: lands where the first point is headed
+  tl.tween(tick, 1, { at: voice.on(3, 'first output'), dur: 0.6, ease: ease.enter });
+  tl.tween(ring, 1, { at: voice.on(3, 'lands'), dur: 0.6, ease: ease.pop });
 
-  /* — beat 3 · the arithmetic, part one — */
-  t = tl.caption({
-    at: t,
-    dur: 6.8,
-    text: 'Feed the second point to the map and just do the fractions. The gear u becomes minus one half. Cube it, multiply by thirteen halves: minus thirteen sixteenths.',
-  });
-  tl.tween(cam, CAM_WS, { at: t - 6.2, dur: 1.4, ease: ease.move });
-  tl.tween(wsU, 1, { at: t - 5.8, dur: 0.8, ease: ease.enter });
-  tl.tween(wsN, 2.4, { at: t - 5.0, dur: 2.6, ease: ease.move });
-  t = tl.hold(t, 0.4);
+  // ---- line 4: both telescope to zero; exact
+  tl.tween(exact, 1, { at: voice.on(4, 'Nothing'), dur: 0.5, ease: ease.pop });
 
-  /* — beat 4 · the first output lands — */
-  t = tl.caption({
-    at: t,
-    dur: 6.2,
-    text: 'The second piece contributes plus nine sixteenths. Add them: minus one quarter. The first output lands exactly where the first point is headed.',
-  });
-  tl.tween(wsN, 3, { at: t - 5.4, dur: 1.2, ease: ease.move });
-  t = tl.hold(t, 0.4);
+  // ---- line 5: symmetry does the third point
+  tl.tween(ws, 0, { at: voice.at(5), dur: 0.5 });
+  tl.tween(exact, 0, { at: voice.at(5), dur: 0.5 });
+  tl.tween(input, 0, { at: voice.at(5), dur: 0.5 });
+  tl.tween(tick, 0, { at: voice.at(5), dur: 0.5 });
+  tl.tween(names, 0, { at: voice.at(5), dur: 0.5 });
+  tl.tween(boxes, CC, { at: voice.at(5), dur: 1.3, ease: ease.move });
+  tl.tween(flyV, 1, { at: voice.at(5) + 0.3, dur: 1.2, ease: ease.move });
+  tl.tween(mirror, 1, { at: voice.on(5, 'Symmetry') + 0.3, dur: 0.8, ease: ease.draw });
+  tl.tween(flip, 1, { at: voice.on(5, 'Flip'), dur: 1.6, ease: ease.move });
+  tl.tween(flipLbl, 1, { at: voice.on(5, 'Flip'), dur: 0.5, ease: ease.enter });
+  tl.tween(signLbl, 1, { at: voice.on(5, 'flips'), dur: 0.5, ease: ease.enter });
+  tl.tween(flyP, 1, { at: voice.on(5, 'image') - 0.1, dur: 0.9, ease: ease.move });
 
-  /* — beat 5 · the other two outputs die — */
-  t = tl.caption({
-    at: t,
-    dur: 6.0,
-    text: 'The second and third outputs both telescope to zero. Nothing here is approximate — it is fraction arithmetic, and it closes.',
-  });
-  tl.tween(wsN, 5, { at: t - 5.2, dur: 1.8, ease: ease.move });
-  t = tl.hold(t, 0.5);
+  // ---- line 6: all three at once
+  tl.tween(mirror, 0, { at: voice.at(6), dur: 0.5 });
+  tl.tween(flip, 0, { at: voice.at(6), dur: 0.01 });
+  tl.tween(flipLbl, 0, { at: voice.at(6), dur: 0.5 });
+  tl.tween(signLbl, 0, { at: voice.at(6), dur: 0.5 });
+  tl.tween(early, 0, { at: voice.at(6), dur: 0.5 });
+  tl.tween(trails, 1, { at: voice.on(6, 'Three'), dur: 3.6, ease: ease.linear });
+  tl.tween(threeOne, 1, { at: voice.on(6, 'same'), dur: 0.5, ease: ease.enter });
+  tl.tween(ringLbl, 1, { at: voice.on(6, 'minus') - 0.1, dur: 0.5, ease: ease.enter });
 
-  /* — beat 6 · symmetry handles the third point — */
-  t = tl.caption({
-    at: t,
-    dur: 6.8,
-    text: 'Symmetry does the third point for free. Flip the signs of x and y, and the map flips the signs of its last two outputs. Those outputs are zero — so the image is identical.',
-  });
-  tl.tween(wsU, 0, { at: t - 6.4, dur: 0.6, ease: ease.move });
-  tl.tween(cam, CAM_SRC, { at: t - 6.2, dur: 1.2, ease: ease.move });
-  tl.tween(mirrorU, 1, { at: t - 5.0, dur: 1.4, ease: ease.draw });
-  tl.tween(eqU, 1, { at: t - 3.4, dur: 0.8, ease: ease.enter });
-  t = tl.hold(t, 0.5);
+  // ---- line 7: not one to one; one-to-one ⇒ polynomial inverse
+  tl.tween(notOne, 1, { at: voice.on(7, 'not one') - 0.1, dur: 0.5, ease: ease.pop });
+  tl.tween(threeOne, 0, { at: voice.on(7, 'And'), dur: 0.4 });
+  tl.tween(eq, 1, { at: voice.on(7, 'one to one#2') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(authors, 1, { at: voice.on(7, 'injective'), dur: 0.5, ease: ease.enter });
 
-  /* — beat 7 · watch all three at once — */
-  t = tl.caption({
-    at: t,
-    dur: 6.6,
-    text: 'Now watch all three at once. Three different starting points, one map, and every trail bends toward the same landing site: minus one quarter, zero, zero.',
-  });
-  tl.tween(cam, CAM_BOTH, { at: t - 6.2, dur: 1.4, ease: ease.move });
-  tl.tween(tgtU, 1, { at: t - 6.0, dur: 0.9, ease: ease.enter });
-  tl.tween(mirrorU, 0, { at: t - 6.0, dur: 0.6, ease: ease.move });
-  tl.tween(flyU, 1, { at: t - 5.0, dur: 3.2, ease: ease.move });
-  tl.tween(hitU, 1, { at: t - 1.6, dur: 0.5, ease: ease.pop });
-  t = tl.hold(t, 0.6);
+  // ---- line 8: the two facts; eighty-seven years; how does it get away with it?
+  tl.tween(eq, 0, { at: voice.at(8), dur: 0.5 });
+  tl.tween(authors, 0, { at: voice.at(8), dur: 0.5 });
+  tl.tween(notOne, 0, { at: voice.at(8), dur: 0.5 });
+  tl.tween(boxes, D, { at: voice.at(8), dur: 1.2, ease: ease.move });
+  tl.tween(badge, 1, { at: voice.on(8, 'Constant'), dur: 0.5, ease: ease.pop });
+  tl.tween(stamp, 1, { at: voice.on(8, 'Three'), dur: 0.5, ease: ease.pop });
+  tl.tween(year, 1, { at: voice.on(8, 'Together'), dur: 0.5, ease: ease.enter });
+  tl.tween(yearFill, 1, { at: voice.on(8, 'eighty-seven'), dur: 1.0, ease: ease.move });
+  tl.tween(ask, 1, { at: voice.on(8, 'how'), dur: 0.6, ease: ease.enter });
 
-  /* — beat 8 · injectivity dies, and that is everything — */
-  t = tl.caption({
-    at: t,
-    dur: 6.8,
-    text: 'Three distinct inputs, one output. The map is not one to one. And for polynomial maps of complex space, one to one is exactly what invertible means — an injective polynomial map inverts automatically.',
-  });
-  tl.tween(cam, CAM_TGT, { at: t - 6.2, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0.5);
-
-  /* — beat 9 · the verdict — */
-  t = tl.caption({
-    at: t,
-    dur: 7.0,
-    text: 'Constant determinant minus two. Three points, one image. Together those two facts end an eighty-seven year conjecture. What remains is to understand how the map gets away with it.',
-  });
-  tl.tween(dimU, 1, { at: t - 6.4, dur: 1.0, ease: ease.move });
-  tl.tween(cam, CAM_HOME, { at: t - 6.4, dur: 1.5, ease: ease.move });
-  tl.tween(verdictU, 1, { at: t - 5.2, dur: 0.9, ease: ease.enter });
-  tl.hold(t, 1.0);
-
-  return { tl, cam, srcU, tgtU, ptsN, wsU, wsN, mirrorU, eqU, flyU, hitU, verdictU, dimU };
+  return {
+    tl, cam, life, boxes, boxIn, names, dots, lbl, swing, input, rows, late, ws, tick, ring, exact, flyV, mirror, flip,
+    flipLbl, signLbl, flyP, early, trails, ringLbl, threeOne, notOne, eq, authors, badge, stamp, year, yearFill, ask,
+  };
 }
-
 const scene = buildScene();
 
-/* -------------------------------------------------- local subcomponents */
+// ---------------------------------------------------------------------------------------------------------------
 
-function SpacePanel({ u, title, x, w, dim }: { u: number; title: string; x: number; w: number; dim: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  const a = uu * (1 - 0.88 * clamp01(dim));
-  return (
-    <g opacity={a}>
-      <rect x={x} y={SRC.y} width={w} height={SRC.h} rx={14} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} opacity={0.75} />
-      <text x={x + 18} y={SRC.y + 28} fill={colors.MUTED} fontSize={14} fontWeight={700} fontFamily={mono}>
-        {title}
-      </text>
-      {/* a light axes triad so the panel reads as a space, not a slide */}
-      <g opacity={0.5} transform={`translate(${x + 42}, ${SRC.y + SRC.h - 44})`}>
-        <line x1={0} y1={0} x2={40} y2={0} stroke={colors.MUTED} strokeWidth={1.2} />
-        <line x1={0} y1={0} x2={0} y2={-40} stroke={colors.MUTED} strokeWidth={1.2} />
-        <line x1={0} y1={0} x2={-24} y2={22} stroke={colors.MUTED} strokeWidth={1.2} />
-      </g>
-    </g>
-  );
-}
-
-/** The worksheet's running values, written beside P2 as each line is computed. */
-const READOUTS = ['u = −1/2', 'F1 = −1/4', 'F2 = 0', 'F3 = 0'];
-
-function SourcePoints({ n, mirror, ws, wsN, dim }: { n: number; mirror: number; ws: number; wsN: number; dim: number }) {
-  if (n <= 0) return null;
-  const a = 1 - 0.88 * clamp01(dim);
-  const pts = [P1, P2, P3];
-  const m = clamp01(mirror);
-  return (
-    <g opacity={a}>
-      {m > 0 && (
-        <g opacity={m}>
-          <line x1={MIRROR_X} y1={SRC.y + 40} x2={MIRROR_X} y2={P1.y - 24} stroke={colors.WARM} strokeWidth={1.6} strokeDasharray="6 6" />
-          <text x={MIRROR_X} y={SRC.y + 26} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily={mono}>
-            σ : (x, y, z) ↦ (−x, −y, z)
-          </text>
-          <path
-            d={`M ${P2.x - 14} ${P2.y + 4} Q ${MIRROR_X} ${P2.y + 10} ${P3.x + 14} ${P3.y + 4}`}
-            fill="none"
-            stroke={colors.WARM}
-            strokeWidth={1.6}
-            strokeDasharray="300"
-            strokeDashoffset={300 * (1 - m)}
-          />
-        </g>
-      )}
-      {READOUTS.map((text, k) => {
-        const ru = clamp01(wsN - (k + 1)) * clamp01(ws);
-        if (ru <= 0) return null;
-        return (
-          <text key={k} x={P2.x} y={P2.y + 34 + k * 20} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily={mono} opacity={ru}>
-            {text}
-          </text>
-        );
-      })}
-      {pts.map((p, i) => {
-        const u = clamp01(n - i);
-        if (u <= 0) return null;
-        return (
-          <g key={i} opacity={u}>
-            <circle cx={p.x} cy={p.y} r={8} fill={p.c} />
-            <circle cx={p.x} cy={p.y} r={13} fill={p.c} opacity={0.22} />
-            <text x={p.x} y={p.y + (i === 0 ? 28 : -18)} textAnchor="middle" fill={p.c} fontSize={14} fontWeight={700} fontFamily={mono}>
-              {p.label}
-            </text>
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-function TargetPoint({ u, hit, dim }: { u: number; hit: number; dim: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  const a = uu * (1 - 0.88 * clamp01(dim));
-  const h = clamp01(hit);
-  return (
-    <g opacity={a}>
-      <circle cx={Q.x} cy={Q.y} r={9} fill={colors.NEGATIVE} />
-      <circle cx={Q.x} cy={Q.y} r={16 + 18 * h} fill={colors.NEGATIVE} opacity={0.3 * (1 - 0.5 * h)} />
-      {h > 0 && <circle cx={Q.x} cy={Q.y} r={30 + 26 * h} fill="none" stroke={colors.NEGATIVE} strokeWidth={2 * (1 - h)} opacity={1 - h} />}
-      <text x={Q.x} y={Q.y + 34} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontWeight={700} fontFamily={mono}>
-        {Q.label}
-      </text>
-      {h > 0.5 && (
-        <text x={Q.x + 60} y={Q.y + 5} textAnchor="start" fill={colors.NEGATIVE} fontSize={14} fontFamily={mono} opacity={(h - 0.5) * 2}>
-          three arrivals, one address
-        </text>
-      )}
-    </g>
-  );
-}
-
-/** Ghost dots fly the beziers from each source point to the shared image. */
-function Flights({ u, dim }: { u: number; dim: number }) {
-  const fu = clamp01(u);
-  if (fu <= 0) return null;
-  const a = 1 - 0.88 * clamp01(dim);
-  return (
-    <g opacity={a}>
-      {FLIGHTS.map((f, i) => {
-        const p = clamp01((fu - f.delay) / (1 - 0.32));
-        if (p <= 0) return null;
-        const x0 = f.p.x;
-        const y0 = f.p.y;
-        const mx = (x0 + Q.x) / 2;
-        const my = Math.min(y0, Q.y) + f.ctrlY;
-        const om = 1 - p;
-        const bx = om * om * x0 + 2 * om * p * mx + p * p * Q.x;
-        const by = om * om * y0 + 2 * om * p * my + p * p * Q.y;
-        const dpath = `M ${x0} ${y0} Q ${mx} ${my} ${Q.x} ${Q.y}`;
-        return (
-          <g key={i}>
-            <path d={dpath} fill="none" stroke={f.p.c} strokeWidth={1.6} strokeDasharray="900" strokeDashoffset={900 * (1 - p)} opacity={0.5} />
-            {p < 1 && <circle cx={bx} cy={by} r={6} fill={f.p.c} />}
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-/** The exact-fraction worksheet for the second point. */
-function Worksheet({ u, n, dim }: { u: number; n: number; dim: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  const a = uu * (1 - 0.88 * clamp01(dim));
-  return (
-    <g opacity={a} transform={`translate(${WS.x}, ${WS.y + (1 - uu) * 12})`}>
-      <rect width={WS.w} height={WS.h} rx={14} fill={colors.BG} stroke={colors.SECONDARY} strokeWidth={2} />
-      <text x={22} y={34} fill={colors.SECONDARY} fontSize={14} fontWeight={700} fontFamily={mono}>
-        checking the second point — exact fractions only
-      </text>
-      {WS_LINES.map(([tex, hasCheck], i) => {
-        const lu = clamp01(n - i);
-        if (lu <= 0) return null;
-        return (
-          <g key={i} opacity={lu}>
-            <MathLabel anchor="start" tex={tex} x={26} y={52 + i * 58} fontSize={15.5} color={colors.TEXT} opacity={lu} boxWidth={WS.w - 100} />
-            {hasCheck && lu > 0.8 && (
-              <text x={WS.w - 44} y={78 + i * 58} fill={colors.POSITIVE} fontSize={18} fontWeight={800} opacity={(lu - 0.8) * 5}>
-                ✓
-              </text>
-            )}
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-/** F ∘ σ = (F1, −F2, −F3): the mirror pairing, verified symbolically. */
-function EquivarianceCard({ u, tgt, dim }: { u: number; tgt: number; dim: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  // gives way to the target panel once the three trails start
-  const a = uu * (1 - 0.88 * clamp01(dim)) * (1 - clamp01(tgt));
-  return (
-    <g opacity={a} transform={`translate(${SRC.x + 40}, ${SRC.y + SRC.h + 12})`}>
-      <rect width={400} height={44} rx={9} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.5} />
-      <MathLabel anchor="start" tex={'F(-x,\\,-y,\\,z) \\;=\\; (F_1,\\ -F_2,\\ -F_3)'} x={18} y={8} fontSize={14.5} color={colors.WARM} opacity={uu} />
-    </g>
-  );
-}
-
-/** Keller's card returns — and takes the stamp. */
-function VerdictCard({ u }: { u: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  const stamp = clamp01(uu * 2 - 1);
-  return (
-    <g transform={`translate(${VERDICT.x}, ${VERDICT.y + (1 - uu) * 12})`} opacity={uu}>
-      <rect width={VERDICT.w} height={VERDICT.h} rx={14} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-      <text x={24} y={38} fill={colors.ACCENT} fontSize={14} fontWeight={700} fontFamily={mono}>
-        the Jacobian conjecture · Keller 1939
-      </text>
-      <MathLabel anchor="start" tex={'\\det DF \\equiv \\text{const} \\neq 0 \\ \\Longrightarrow\\ F \\ \\text{injective}'} x={24} y={64} fontSize={16} color={colors.TEXT} opacity={uu} boxWidth={VERDICT.w - 48} />
-      <MathLabel anchor="start" tex={'\\det DF = -2, \\quad F(p_1) = F(p_2) = F(p_3)'} x={24} y={110} fontSize={15} color={colors.TEXT} opacity={uu} boxWidth={VERDICT.w - 48} />
-      {stamp > 0 && (
-        <g transform={`translate(${VERDICT.w - 150}, ${186}) rotate(-9) scale(${1.6 - 0.6 * stamp})`} opacity={stamp}>
-          <rect x={-78} y={-30} width={156} height={60} rx={8} fill="none" stroke={colors.NEGATIVE} strokeWidth={4} />
-          <text textAnchor="middle" y={12} fill={colors.NEGATIVE} fontSize={34} fontWeight={900} fontFamily={mono} letterSpacing={4}>
-            FALSE
-          </text>
-        </g>
-      )}
-    </g>
-  );
-}
-
-/* ------------------------------------------------------------ the frame */
-function renderFrame(s: SceneState) {
-  const dim = clamp01(s.get(scene.dimU));
-  return (
-    <>
-      <SpacePanel u={s.get(scene.srcU)} title="source · ℂ³" x={SRC.x} w={SRC.w} dim={dim} />
-      <SpacePanel u={s.get(scene.tgtU)} title="target · ℂ³" x={TGT.x} w={TGT.w} dim={dim} />
-      <SourcePoints
-        n={s.get(scene.ptsN)}
-        mirror={s.get(scene.mirrorU)}
-        ws={s.get(scene.wsU)}
-        wsN={s.get(scene.wsN)}
-        dim={dim}
-      />
-      <Flights u={s.get(scene.flyU)} dim={dim} />
-      <TargetPoint u={s.get(scene.tgtU)} hit={s.get(scene.hitU)} dim={dim} />
-      <EquivarianceCard u={s.get(scene.eqU)} tgt={s.get(scene.tgtU)} dim={dim} />
-      <Worksheet u={s.get(scene.wsU)} n={s.get(scene.wsN)} dim={dim} />
-      <VerdictCard u={s.get(scene.verdictU)} />
-    </>
-  );
+/** A quadratic arc from a to b that bows upward; p draws it from a. */
+function arc(a: [number, number], b: [number, number], lift: number) {
+  const c: [number, number] = [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - lift];
+  const at = (u: number): [number, number] => [
+    (1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * c[0] + u * u * b[0],
+    (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * c[1] + u * u * b[1],
+  ];
+  const d = (p: number) => {
+    let out = '';
+    const n = 30;
+    for (let k = 0; k <= n; k++) {
+      const q = at((k / n) * p);
+      out += `${k ? 'L' : 'M'}${q[0].toFixed(1)},${q[1].toFixed(1)}`;
+    }
+    return out;
+  };
+  return { at, d };
 }
 
 export function Render({ s }: { s: SceneState }) {
-  return <Camera {...s.get(scene.cam)}>{renderFrame(s)}</Camera>;
+  const g = scene;
+  const t = s.get(g.life);
+  const B0 = s.get(g.boxes);
+  const yaw = 0.58 + 0.13 * Math.sin(t * 0.21);
+  const split = Math.abs(B0.tx - B0.sx) > 300;
+  const SV: View = { cx: B0.sx, cy: B0.sy, s: B0.ss, yaw, pitch: 0.4 };
+  const TV: View = { cx: B0.tx, cy: B0.ty, s: B0.ts, yaw, pitch: 0.4 };
+  const boxIn = s.get(g.boxIn);
+  const names = s.get(g.names);
+  const dots = s.get(g.dots);
+  const swing = s.get(g.swing);
+  const flip = s.get(g.flip);
+  const trails = s.get(g.trails);
+  const early = s.get(g.early);
+  const ring = s.get(g.ring);
+
+  const src = PTS.map((p) => {
+    const q = toSrc(p);
+    return project(SV, q[0], q[1], q[2]);
+  });
+  const lq = toTgt(LANDING);
+  const ringP = project(TV, lq[0], lq[1], lq[2]);
+  const ringXY: [number, number] = [ringP[0], ringP[1]];
+  const pulse = (t * 0.7) % 1;
+
+  // a copy of P+ turning half a turn about the z axis: (x, y) → (−x, −y)
+  const turnCopy = (u: number): [number, number] => {
+    const q = toSrc(PTS[1]);
+    const th = Math.PI * u;
+    const x = q[0] * Math.cos(th) - q[1] * Math.sin(th);
+    const y = q[0] * Math.sin(th) + q[1] * Math.cos(th);
+    const p = project(SV, x, y, q[2]);
+    return [p[0], p[1]];
+  };
+  const turnPath = (u: number) => {
+    let d = '';
+    for (let k = 0; k <= 24; k++) {
+      const p = turnCopy((k / 24) * u);
+      d += `${k ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+    }
+    return d;
+  };
+
+  const zTop = project(SV, 0, 0, 1.15);
+  const zBot = project(SV, 0, 0, -1.1);
+  const rows = s.get(g.rows);
+  const ws = s.get(g.ws);
+  const lift = 150 + (B0.ss - 100) * 0.6;
+
+  return (
+    <Camera {...s.get(g.cam)}>
+      <defs>
+        <radialGradient id="jacobian-conjecture-3-glow">
+          <stop offset="0" stopColor={C.ring} stopOpacity={0.35} />
+          <stop offset="1" stopColor={C.ring} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+
+      {/* the two boxes */}
+      <GlassBox v={TV} id="jacobian-conjecture-3-t" color="#e9c27c" opacity={boxIn} label={names > 0 ? 'target' : undefined} labelColor={C.ring} axisLabels={B0.ts > 100 && split}>
+        {/* the first axis tick at −1/4 */}
+        {s.get(g.tick) > 0 && (
+          <g opacity={s.get(g.tick)}>
+            <circle cx={ringP[0]} cy={ringP[1]} r={5} fill={C.ring} />
+            <Label x={ringP[0]} y={ringP[1] - 22} size={28} family={FONT.mono} color={C.ring}>
+              −1/4
+            </Label>
+          </g>
+        )}
+      </GlassBox>
+      <GlassBox v={SV} id="jacobian-conjecture-3-s" opacity={boxIn} label={names > 0 ? 'source' : undefined} labelColor={C.glass} axisLabels={B0.ss > 100}>
+        {/* the mirror: the z axis, about which (x, y) → (−x, −y) turns */}
+        {s.get(g.mirror) > 0 && (
+          <line
+            x1={zBot[0]}
+            y1={zBot[1]}
+            x2={lerp(zBot[0], zTop[0], s.get(g.mirror))}
+            y2={lerp(zBot[1], zTop[1], s.get(g.mirror))}
+            stroke={C.white}
+            strokeWidth={3.5}
+            strokeDasharray="10 7"
+          />
+        )}
+      </GlassBox>
+
+      {/* the landing ring */}
+      {ring > 0 && <circle cx={ringXY[0]} cy={ringXY[1]} r={60} fill="url(#jacobian-conjecture-3-glow)" opacity={ring} />}
+      <Ring x={ringXY[0]} y={ringXY[1]} r={B0.ts > 100 ? 22 : 16} opacity={ring} pulse={pulse} />
+
+      {/* trails: all three at once */}
+      {trails > 0 &&
+        src.map((p, i) => {
+          const a = arc([p[0], p[1]], ringXY, lift + i * 34 - 34);
+          const u = clamp01(trails * 1.25 - i * 0.12);
+          if (u <= 0) return null;
+          const head = a.at(smooth(u));
+          return (
+            <g key={i}>
+              <path d={a.d(smooth(u))} fill="none" stroke={VISITOR[i]} strokeWidth={4} strokeLinecap="round" opacity={0.85} />
+              {u < 1 && <Dot x={head[0]} y={head[1]} color={VISITOR[i]} r={8} />}
+            </g>
+          );
+        })}
+
+      {/* earlier single flights: P+ after the worksheet, P− by symmetry */}
+      {early > 0 &&
+        [
+          { i: 1, p: s.get(g.flyV) },
+          { i: 2, p: s.get(g.flyP) },
+        ].map(({ i, p }) => {
+          if (p <= 0) return null;
+          const a = arc([src[i][0], src[i][1]], ringXY, lift);
+          const head = a.at(smooth(p));
+          return (
+            <g key={i} opacity={early}>
+              <path d={a.d(smooth(p))} fill="none" stroke={VISITOR[i]} strokeWidth={3} strokeDasharray="2 8" strokeLinecap="round" />
+              <Dot x={head[0] + (p >= 1 ? (i === 1 ? -7 : 7) : 0)} y={head[1]} color={VISITOR[i]} r={p >= 1 ? 7 : 9} />
+            </g>
+          );
+        })}
+
+      {/* the three visitors */}
+      {src.map((p, i) => {
+        const appear = clamp01(dots - i);
+        if (appear <= 0) return null;
+        return <Dot key={i} x={p[0]} y={p[1]} color={VISITOR[i]} r={(B0.ss > 100 ? 12 : 9) * (0.6 + 0.4 * smooth(appear))} opacity={smooth(appear)} />;
+      })}
+
+      {/* the reflection: P+ turned half a turn about z */}
+      {swing > 0 && swing < 1.01 && (
+        <g opacity={1 - seg(swing, 0.85, 1) * 0}>
+          <path d={turnPath(swing)} fill="none" stroke={C.pMinus} strokeWidth={3} strokeDasharray="6 7" opacity={0.9} />
+          {swing < 1 && <Dot x={turnCopy(swing)[0]} y={turnCopy(swing)[1]} color={C.pPlus} r={9} opacity={0.8} />}
+        </g>
+      )}
+      {flip > 0 && flip < 1 && (
+        <g>
+          <path d={turnPath(flip)} fill="none" stroke={C.pMinus} strokeWidth={3} strokeDasharray="6 7" />
+          <Dot x={turnCopy(flip)[0]} y={turnCopy(flip)[1]} color={C.pPlus} r={10} opacity={0.85} />
+        </g>
+      )}
+
+      {/* coordinates */}
+      {[0, 1, 2].map((i) => {
+        const o = s.get(g.lbl[i]);
+        if (o <= 0) return null;
+        const p = src[i];
+        const dx = i === 0 ? 0 : i === 1 ? 40 : 30;
+        const dy = i === 0 ? 52 : i === 1 ? -30 : 12;
+        return (
+          <Label key={i} x={p[0] + dx} y={p[1] + dy} size={30} family={FONT.mono} weight={600} color={VISITOR[i]} anchor={i === 0 ? 'middle' : 'start'} opacity={o}>
+            {COORDS[i]}
+          </Label>
+        );
+      })}
+
+      {/* ---------------- the worksheet */}
+      {s.get(g.input) > 0 && (
+        <Label x={WS.x} y={110} size={32} family={FONT.mono} color={C.pPlus} opacity={s.get(g.input)}>
+          x = 1, y = −3/2, z = 13/2
+        </Label>
+      )}
+      {ws > 0 &&
+        ROWS.map((row, i) => {
+          const shown = clamp01(rows - i);
+          if (shown <= 0) return null;
+          const y = WS.yBottom - (rows - 1 - i) * WS.gap;
+          const fadeTop = clamp01((y - 165) / 30);
+          const o = ws * smooth(shown) * fadeTop;
+          if (o <= 0.01) return null;
+          const lateP = s.get(g.late[i]);
+          const isNew = rows - i < 1.5;
+          return (
+            <g key={i} opacity={o}>
+              {row.tag && (
+                <Label x={WS.x - 330} y={y} size={34} family={FONT.math} italic color={C.white} anchor="start">
+                  {row.tag}
+                </Label>
+              )}
+              <text x={WS.x} y={y} fontFamily={FONT.mono} fontSize={isNew ? WS.size : WS.size * 0.86} textAnchor="middle" fill={C.white} fontWeight={600}>
+                {row.parts.map((p, k) => (
+                  <tspan key={k} fill={p.c ?? C.white} opacity={p.late ? lateP : 1}>
+                    {p.s}
+                  </tspan>
+                ))}
+              </text>
+            </g>
+          );
+        })}
+      <Label x={WS.x} y={486} size={30} weight={600} color={C.right} opacity={s.get(g.exact)}>
+        exact fractions, no rounding
+      </Label>
+
+      {/* ---------------- symmetry */}
+      <Label x={B0.sx} y={518} size={30} family={FONT.mono} color={C.white} opacity={s.get(g.flipLbl)}>
+        (x, y) → (−x, −y)
+      </Label>
+      <Label x={B0.tx} y={518} size={26} color={C.white} opacity={s.get(g.signLbl)}>
+        outputs 2 and 3 change sign; 0 stays 0
+      </Label>
+
+      {/* ---------------- one image */}
+      <Label x={ringXY[0]} y={ringXY[1] + 64} size={30} family={FONT.mono} weight={600} color={C.ring} opacity={s.get(g.ringLbl)}>
+        (−1/4, 0, 0)
+      </Label>
+      <Label x={640} y={518} size={32} weight={600} color={C.white} opacity={s.get(g.threeOne)}>
+        3 points → 1 image
+      </Label>
+      {s.get(g.notOne) > 0 && (
+        <g opacity={s.get(g.notOne)} transform={`translate(${ringXY[0]}, ${ringXY[1] + 128}) rotate(-6)`}>
+          <rect x={-120} y={-26} width={240} height={46} rx={8} fill="none" stroke={C.wall} strokeWidth={3} />
+          <text x={0} y={7} fill={C.wall} fontFamily={FONT.ui} fontWeight={700} fontSize={26} textAnchor="middle">
+            not one-to-one
+          </text>
+        </g>
+      )}
+      {s.get(g.eq) > 0 && (
+        <g opacity={clamp01(s.get(g.eq) * 2)}>
+          <Label x={lerp(250, 470, smooth(s.get(g.eq)))} y={74} size={32} color={TEXT} anchor="end">
+            one-to-one
+          </Label>
+          <Label x={500} y={74} size={34} weight={700} color={C.ring} anchor="middle" opacity={seg(s.get(g.eq), 0.7, 1)}>
+            ⇒
+          </Label>
+          <Label x={lerp(780, 530, smooth(s.get(g.eq)))} y={74} size={32} color={TEXT} anchor="start">
+            polynomial inverse
+          </Label>
+          <Label x={500} y={112} size={24} color={C.muted} opacity={s.get(g.authors)}>
+            Białynicki-Birula & Rosenlicht
+          </Label>
+        </g>
+      )}
+
+      {/* ---------------- the two facts, the years, the question */}
+      <DetBadge x={480} y={436} opacity={s.get(g.badge)} scale={0.5 + 0.5 * smooth(s.get(g.badge))} />
+      {s.get(g.stamp) > 0 && (
+        <g opacity={s.get(g.stamp)} transform={`translate(800, 436) scale(${0.5 + 0.5 * smooth(s.get(g.stamp))})`}>
+          <rect x={-150} y={-30} width={300} height={60} rx={14} fill="#0b111c" fillOpacity={0.88} stroke={C.ring} strokeOpacity={0.8} strokeWidth={1.6} />
+          <text x={0} y={11} fill={C.ring} fontFamily={FONT.mono} fontSize={30} fontWeight={600} textAnchor="middle">
+            3 points, 1 image
+          </text>
+        </g>
+      )}
+      <YearBar x={460} y={512} w={360} fill={s.get(g.yearFill)} opacity={s.get(g.year)} />
+      <Label x={640} y={68} size={36} weight={600} color={C.white} opacity={s.get(g.ask)}>
+        how does it get away with it?
+      </Label>
+    </Camera>
+  );
 }
 export const vizScene = () => scene;

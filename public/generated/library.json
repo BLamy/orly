@@ -2535,17 +2535,17 @@
         {
           "number": 1,
           "title": "A recording is evidence of what happened",
-          "duration": 77.275
+          "duration": 94.054
         },
         {
           "number": 2,
           "title": "A local workshop for examples",
-          "duration": 77.694
+          "duration": 91.079
         },
         {
           "number": 3,
           "title": "Teach a small model a small job",
-          "duration": 71.657
+          "duration": 90.898
         }
       ],
       "createdAt": "2026-09-30T05:54:48.619Z"
@@ -3730,27 +3730,27 @@
         {
           "number": 1,
           "title": "One Cell, One Thread",
-          "duration": 73.376
+          "duration": 92.67
         },
         {
           "number": 2,
           "title": "The Bucket Is the Coordinator",
-          "duration": 79.228
+          "duration": 91.784
         },
         {
           "number": 3,
           "title": "Durable Before Acknowledged",
-          "duration": 65.853
+          "duration": 84.56
         },
         {
           "number": 4,
           "title": "Sleep Cheap, Wake on Time",
-          "duration": 69.706
+          "duration": 91.633
         },
         {
           "number": 5,
           "title": "One Function Decides",
-          "duration": 88.886
+          "duration": 98.413
         }
       ],
       "createdAt": "2026-08-06T19:29:32.270Z"
@@ -4316,27 +4316,27 @@
         {
           "number": 1,
           "title": "The Kind Number Is a Schema",
-          "duration": 82.106
+          "duration": 96.25
         },
         {
           "number": 2,
           "title": "Who Opens This?",
-          "duration": 90.138
+          "duration": 94.536
         },
         {
           "number": 3,
           "title": "Your Relay, Your Database",
-          "duration": 83.22
+          "duration": 94.912
         },
         {
           "number": 4,
           "title": "New Colonies",
-          "duration": 79.04
+          "duration": 99.218
         },
         {
           "number": 5,
           "title": "An App on Every Kind",
-          "duration": 84.056
+          "duration": 92.132
         }
       ],
       "createdAt": "2026-07-22T22:17:31.772Z"
@@ -4394,27 +4394,27 @@
         {
           "number": 1,
           "title": "The Address on Your Profile",
-          "duration": 90.743
+          "duration": 103.975
         },
         {
           "number": 2,
           "title": "A Payment Request, Signed",
-          "duration": 77.973
+          "duration": 90.689
         },
         {
           "number": 3,
           "title": "The Invoice That Remembers",
-          "duration": 72.818
+          "duration": 81.369
         },
         {
           "number": 4,
           "title": "The Receipt",
-          "duration": 94.597
+          "duration": 104.997
         },
         {
           "number": 5,
           "title": "Your Wallet on a Leash",
-          "duration": 103.56
+          "duration": 111.974
         }
       ],
       "createdAt": "2026-07-22T20:05:15.782Z"
@@ -4704,27 +4704,27 @@
         {
           "number": 1,
           "title": "An Eighty-Seven-Year Question",
-          "duration": 94.598
+          "duration": 110.51
         },
         {
           "number": 2,
           "title": "The Determinant That Collapses",
-          "duration": 86.888
+          "duration": 99.088
         },
         {
           "number": 3,
           "title": "Three Points, One Image",
-          "duration": 94.366
+          "duration": 109.24
         },
         {
           "number": 4,
           "title": "The Crushed Surfaces",
-          "duration": 106.346
+          "duration": 120.369
         },
         {
           "number": 5,
           "title": "The Escape to Infinity",
-          "duration": 129.614
+          "duration": 153.071
         }
       ],
       "createdAt": "2026-07-20T18:20:41.622Z",
@@ -6633,22 +6633,22 @@
         {
           "number": 1,
           "title": "One Box",
-          "duration": 91.115
+          "duration": 108.24
         },
         {
           "number": 2,
           "title": "The Great Unbundling",
-          "duration": 99.428
+          "duration": 113.428
         },
         {
           "number": 3,
           "title": "Read Heavy",
-          "duration": 85.82
+          "duration": 98.851
         },
         {
           "number": 4,
           "title": "The Breathing City",
-          "duration": 94.273
+          "duration": 98.932
         }
       ],
       "createdAt": "2026-07-16T21:22:24.301Z"
@@ -6876,27 +6876,27 @@
         {
           "number": 1,
           "title": "A Claim Is Not Evidence",
-          "duration": 87.631
+          "duration": 98.078
         },
         {
           "number": 2,
           "title": "The Worker Records the Run",
-          "duration": 99.522
+          "duration": 111.998
         },
         {
           "number": 3,
           "title": "The Critic Attacks the Tape",
-          "duration": 104.211
+          "duration": 121.544
         },
         {
           "number": 4,
           "title": "Refuted Means Start Over",
-          "duration": 100.773
+          "duration": 117.817
         },
         {
           "number": 5,
           "title": "Why the Critic Beats a Reviewer",
-          "duration": 98.825
+          "duration": 110.861
         }
       ],
       "createdAt": "2026-07-16T20:33:15.453Z",
@@ -7266,27 +7266,27 @@
         {
           "number": 1,
           "title": "Two Computers, One Tree",
-          "duration": 107.044
+          "duration": 131.054
         },
         {
           "number": 2,
           "title": "Rows on a Tape",
-          "duration": 121.023
+          "duration": 136.538
         },
         {
           "number": 3,
           "title": "The Customs Gate",
-          "duration": 115.868
+          "duration": 138.078
         },
         {
           "number": 4,
           "title": "Chunks That Wake Up",
-          "duration": 121.719
+          "duration": 140.412
         },
         {
           "number": 5,
           "title": "The Wire Runs Backwards",
-          "duration": 115.96
+          "duration": 130.214
         }
       ],
       "createdAt": "2026-07-16T05:14:10.859Z"

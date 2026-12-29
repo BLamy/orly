@@ -5,6 +5,43 @@
   "subtitle": "NIP-57 and money as a social primitive",
   "animal": "animal.webp",
   "accent": "#facc15",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,14 +51,14 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        11.436,
-        23.15,
-        37.175,
-        51.351,
-        64.493,
-        76.834
+        13.093,
+        26.375,
+        41.744,
+        57.632,
+        73.613,
+        87.196
       ],
-      "duration": 90.743
+      "duration": 103.975
     },
     {
       "number": 2,
@@ -31,13 +68,13 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        12.132,
-        27.004,
-        40.17,
-        53.464,
-        66.026
+        16.288,
+        32.971,
+        47.82,
+        62.297,
+        76.1
       ],
-      "duration": 77.973
+      "duration": 90.689
     },
     {
       "number": 3,
@@ -47,13 +84,13 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        10.983,
-        22.848,
-        34.528,
-        48.53,
-        60.593
+        12.391,
+        25.303,
+        38.453,
+        51.437,
+        66.513
       ],
-      "duration": 72.818
+      "duration": 81.369
     },
     {
       "number": 4,
@@ -63,14 +100,14 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        11.668,
-        27.202,
-        39.067,
-        51.246,
-        65.015,
-        77.658
+        12.844,
+        30.374,
+        43.805,
+        57.61,
+        73.185,
+        84.848
       ],
-      "duration": 94.597
+      "duration": 104.997
     },
     {
       "number": 5,
@@ -80,14 +117,15 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        13.073,
-        31.95,
-        45.407,
-        61.683,
-        74.524,
-        87.295
+        14.59,
+        35.198,
+        50.332,
+        68.079,
+        81.663,
+        95.942
       ],
-      "duration": 103.56
+      "duration": 111.974
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

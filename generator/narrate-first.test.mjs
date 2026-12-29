@@ -140,6 +140,7 @@ test('a book may be planned again, but not take the place of another', () => {
 
 test('a caption that was changed without its spoken form is caught', () => {
   assert.deepEqual(otherWords('Vidu led on ASVspoof 5, by 37 to 25.', 'Vee-doo led on A S V spoof five, by thirty-seven to twenty-five.'), []);
+  assert.deepEqual(otherWords('That is why almostnode ships it.', 'That is why almost node ships it.'), []);
   assert.deepEqual(otherWords('The first test was the painting step alone.', 'The first test judged only the painter.'),
     [{ say: 'was', voice: 'judged only' }, { say: 'painting step alone', voice: 'painter' }]);
   assert.deepEqual(otherWords('Vidu led in both tests.', 'Vee-doo led in both tests. The rest is open.'), [{ say: 'nothing', voice: 'The rest is open' }]);
@@ -457,11 +458,13 @@ test('a sign, a decimal without its zero, and numbers in a row are read the way 
     ['It was parked in the low nineties, then the nineteen eighties.', 'It was parked in the low 90s, then the 1980s.'],
     ['They only stretch: ×3 and ×2. Area ×6, the determinant.', 'They only stretch. X3 and X2. Area x6 on the determinant.'],
     ['GPT-4o tried a two hundred task subset once.', 'GPT40 tried a 200 task subset once.'],
+    ['It has a hole in it, the word bech thirty two, a blank.', 'It has a hole in it, the word Betch32, a blank.'],
     ['It slides out the green chute into the queue, thirty-two tall.', 'It slides out the green shoot into the Q, 30 too tall.'],
   ];
   for (const [script, heard] of same) assert.deepEqual(slips(script, heard), [], heard);
   const wrong = [
     ['Kind thirty thousand seventy eight is a blank slot.', 'Kind378 is a blank slot.', 'kind thirty thousand seventy eight → kind378'],
+    ['It has a hole in it, the word bech thirty two, a blank.', 'It has a hole in it, the word Betch33, a blank.', 'bech thirty two → betch33'],
     ['The slope is about minus point zero five.', 'The slope is about -.5.', 'minus point zero five → 0.5'],
     ['Log-decay stops at negative five.', 'Log decay stops at 5.', 'negative five → 5'],
     ['One block has dimension n over two.', 'One block has dimension n 2.', 'over two → 2'],

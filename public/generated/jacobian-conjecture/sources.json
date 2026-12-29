@@ -1,0 +1,990 @@
+{
+ "version": 1,
+ "slug": "jacobian-conjecture",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "An Eighty-Seven-Year Question",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The conjecture was open from 1939 until it was refuted in July 2026, which is eighty-seven years; it asks whether a polynomial map with constant nonzero Jacobian determinant has a polynomial inverse.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "open since 1939, asks whether every polynomial map of"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "On July 19, 2026, the conjecture was refuted"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "has a polynomial inverse whenever its Jacobian determinant is a nonzero constant"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The Jacobian determinant of a polynomial map gives the factor by which the map expands or shrinks volume near each point.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Jacobian matrix and determinant (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant",
+       "quote": "expands or shrinks volumes near"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A polynomial map whose Jacobian determinant is nonzero everywhere is a local biholomorphism at every point, so it is locally invertible everywhere; with a constant nonzero determinant nothing folds.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "it is a local biholomorphism everywhere"
+      },
+      {
+       "label": "What is the Jacobian conjecture? (The Conversation, republished by Monash)",
+       "url": "https://lens.monash.edu/hello-there-the-jacobian-conjecture-is-false-thanx-why-a-tiny-social-media-post-has-mathematicians-rethinking-ai/",
+       "quote": "then the function never folds or crushes space around a particular point"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Keller raised the question in 1939: must a polynomial map whose derivative is nonsingular everywhere be one to one, and for polynomial maps one to one means it has a polynomial inverse.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Smale, Problem 16",
+       "url": "https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/muller/SmaleProblems1998.pdf",
+       "quote": "Then must f be one to one?"
+      },
+      {
+       "label": "Smale, Problem 16",
+       "url": "https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/muller/SmaleProblems1998.pdf",
+       "quote": "has an inverse which is a polynomial map"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "raised by Keller"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2512.23614",
+       "quote": "was first proposed by O. H. Keller [ 19 ] in 1939"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "For this planar shear, yes. Slide it back and space unwinds. Every complex planar map with constant Jacobian, up to degree one hundred, unwinds the same way.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "asserts the converse: a polynomial map with"
+      },
+      {
+       "label": "Section 2, background",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "the two-dimensional case remains open and is untouched by the counterexamples"
+      },
+      {
+       "label": "Section 2, background",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "which exist only in dimension"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Wang proved the conjecture for polynomial maps of degree at most two in every dimension, and Bass, Connell and Wright, with Yagzhev, showed it suffices to prove it for maps x plus a homogeneous cubic.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, background",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "proved the conjecture for maps of degree at most $2$ in any dimension"
+      },
+      {
+       "label": "Section 2, background",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "it suffices to prove the conjecture for maps of the form $x+H(x)$ with $H$ cubic homogeneous"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Moh verified the conjecture in the plane for maps of degree at most 100; Pinchuk's 1994 counterexample refuted a real analogue; the complex conjecture stayed open until 2026.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, background",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "verified the conjecture for maps of degree at most $100$"
+      },
+      {
+       "label": "References, [9]",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "A counterexample to the strong real Jacobian conjecture"
+      },
+      {
+       "label": "Pinchuk [9], real category: a non-injective polynomial map of the real plane with nonvanishing Jacobian",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "In the real category, Pinchuk [ 9 ] had already constructed a non-injective polynomial map of $\\mathbb{R}^{2}$ with everywhere nonvanishing (nonconstant) Jacobian"
+      },
+      {
+       "label": "Reference [9], S. Pinchuk, 'A counterexample to the strong real Jacobian conjecture': year 1994",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "Math. Z. 217 (1994), 1–4."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Smale put it on his list of problems for the next century: number sixteen. The Riemann hypothesis is number one. Nobody had found a counterexample.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Smale, Problem 1",
+       "url": "https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/muller/SmaleProblems1998.pdf",
+       "quote": "Problem 1: The Riemann Hypothesis."
+      },
+      {
+       "label": "Smale, Problem 16",
+       "url": "https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/muller/SmaleProblems1998.pdf",
+       "quote": "Problem 16: The Jacobian Conjecture."
+      },
+      {
+       "label": "A long history of attempts (The Conversation, republished by Monash)",
+       "url": "https://lens.monash.edu/hello-there-the-jacobian-conjecture-is-false-thanx-why-a-tiny-social-media-post-has-mathematicians-rethinking-ai/",
+       "quote": "Stephen Smale included it in his 1998 list of Mathematical Problems for the Next Century"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Then, hours after the twenty twenty-six World Cup final, a three-line map of complex three-space appeared, with a constant determinant and a very short story to tell.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "the conjecture was refuted in dimension three by an explicit counterexample announced by L. Alpöge"
+      },
+      {
+       "label": "NPR, the final",
+       "url": "https://www.npr.org/2026/07/19/nx-s1-5899071/2026-world-cup-fifa-argentina-spain-final-championship",
+       "quote": "in the final at MetLife Stadium in East Rutherford, N.J. on Sunday"
+      },
+      {
+       "label": "NPR, the tournament",
+       "url": "https://www.npr.org/2026/07/19/nx-s1-5899071/2026-world-cup-fifa-argentina-spain-final-championship",
+       "quote": "The 2026 FIFA World Cup is from June 11 to July 19, 2026."
+      },
+      {
+       "label": "Alpöge's post, as quoted",
+       "url": "https://lens.monash.edu/hello-there-the-jacobian-conjecture-is-false-thanx-why-a-tiny-social-media-post-has-mathematicians-rethinking-ai/",
+       "quote": "for working during the world cup final"
+      },
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "(1 + x ∗ y)^3 ∗ z + y^2 ∗ (1 + x ∗ y) ∗ (4 + 3 ∗ x ∗ y)"
+      },
+      {
+       "label": "Isabelle AFP entry",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf#page=19",
+       "quote": "2079028340955197566, posted July 20, 2026."
+      },
+      {
+       "label": "NPR, July 19, 2026",
+       "url": "https://www.npr.org/2026/07/19/nx-s1-5899071/2026-world-cup-fifa-argentina-spain-final-championship",
+       "quote": "Updated July 19, 2026 6:03 PM ET"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The next four chapters are that story. Two of them are careful derivative and fraction arithmetic. The last step needs covering spaces and a little topology.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "would have one sheet since its source is connected"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "a finite unramified analytic covering of the simply connected space"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Determinant That Collapses",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The map has three components in three variables and total degree seven, from the term x³y³z in the first component; the second has degree six and the third degree four.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "(1 + x ∗ y)^3 ∗ z + y^2 ∗ (1 + x ∗ y) ∗ (4 + 3 ∗ x ∗ y)"
+      },
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "y + 3 ∗ x ∗ (1 + x ∗ y)^2 ∗ z + 3 ∗ x ∗ y^2 ∗ (4 + 3 ∗ x ∗ y)"
+      },
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "2 ∗ x − 3 ∗ x^2 ∗ y − x^3 ∗ z"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "One gear repeats through the first two outputs: one plus x times y. Call it u. The third output does not use it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "(1 + x ∗ y)^3 ∗ z + y^2 ∗ (1 + x ∗ y) ∗ (4 + 3 ∗ x ∗ y)"
+      },
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "2 ∗ x − 3 ∗ x^2 ∗ y − x^3 ∗ z"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The Jacobian is the three by three matrix of partial derivatives of the three outputs, and seven of its nine entries have more than one term.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 1, jacobian-matrix",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "(χ i j. eval-poly-expr (λk. x $ k) (partial-poly-expr j (P $ i)))"
+      },
+      {
+       "label": "Section 2, the Jacobian",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "3 ∗ y^2 ∗ (4 + 3 ∗ x ∗ y) + 9 ∗ x ∗ y^3"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Expanded, the bottom row of the Jacobian is 2 − 6xy − 3x²z, −3x², −x³, with at most three terms in each entry; the other six entries have at most six terms each, the most being six.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2, the Jacobian",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "2 − 6 ∗ x ∗ y − 3 ∗ x^2 ∗ z"
+      },
+      {
+       "label": "Section 2, the Jacobian",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "3 ∗ y^2 ∗ (4 + 3 ∗ x ∗ y) + 9 ∗ x ∗ y^3"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Multiplying out the six signed products of the determinant gives 13, 9, 14, 17, 11 and 18 distinct monomials; 13 + 9 + 14 + 17 + 11 + 18 = 82.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2, the Jacobian",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "3 ∗ y^2 ∗ (4 + 3 ∗ x ∗ y) + 9 ∗ x ∗ y^3"
+      },
+      {
+       "label": "Section 2, the Jacobian",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "y^3 ∗ (4 + 3 ∗ x ∗ y) + 3 ∗ y^3 ∗ (1 + x ∗ y)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "And they annihilate. Sort the monomials into piles by their variables, and every pile but one adds up to zero. What is left is a single number: minus two.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, theorem alpoge-jacobian-det",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "det (jacobian-matrix alpoge-map p) = −2"
+      },
+      {
+       "label": "Section 2, the Jacobian",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "2 − 6 ∗ x ∗ y − 3 ∗ x^2 ∗ z"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The determinant of the Jacobian equals minus two at every point of complex three-space, not only at some points.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, theorem alpoge-jacobian-det",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "det (jacobian-matrix alpoge-map p) = −2"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The cancellation is not luck. The map is built so a Jacobian factor cancels exactly, and one clean identity ties the first two outputs together.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, the tangent sweep",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "conjugates by monomial maps so that the Jacobian factor picked up by the sweep is cancelled exactly"
+      },
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "y + 3 ∗ x ∗ (1 + x ∗ y)^2 ∗ z + 3 ∗ x ∗ y^2 ∗ (4 + 3 ∗ x ∗ y)"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "At every point the determinant is minus two, so the local test passes everywhere, yet the map has no polynomial inverse.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, theorem alpoge-jacobian-det",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "det (jacobian-matrix alpoge-map p) = −2"
+      },
+      {
+       "label": "Section 2, theorem alpoge-map-not-polynomially-invertible",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "¬ polynomially-invertible"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Three Points, One Image",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "The three points are (0, 0, −1/4), (1, −3/2, 13/2) and (−1, 3/2, 13/2); the last is the second point reflected through the origin in its first two coordinates.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, the collision points",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "collision-point-0 = vector [0 , 0 , −1 / 4 ]"
+      },
+      {
+       "label": "Section 3, the collision points",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "collision-point-pos = vector [1 , −3 / 2 , 13 / 2 ]"
+      },
+      {
+       "label": "Section 3, the collision points",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "collision-point-neg = vector [−1 , 3 / 2 , 13 / 2 ]"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "At (1, −3/2, 13/2), u = 1 + xy = −1/2, so the first output's term u³z is (−1/8)(13/2) = −13/16.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "(1 + x ∗ y)^3 ∗ z + y^2 ∗ (1 + x ∗ y) ∗ (4 + 3 ∗ x ∗ y)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The rest of the first output is y²u(4 + 3xy) = (9/4)(−1/2)(−1/2) = 9/16, so the first output is −13/16 + 9/16 = −1/4.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "(1 + x ∗ y)^3 ∗ z + y^2 ∗ (1 + x ∗ y) ∗ (4 + 3 ∗ x ∗ y)"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "At the second point the second output is −3/2 + 39/8 − 27/8 = 0 and the third is 2 + 9/2 − 13/2 = 0.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "y + 3 ∗ x ∗ (1 + x ∗ y)^2 ∗ z + 3 ∗ x ∗ y^2 ∗ (4 + 3 ∗ x ∗ y)"
+      },
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "2 ∗ x − 3 ∗ x^2 ∗ y − x^3 ∗ z"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Replacing (x, y) by (−x, −y) leaves the first output unchanged and negates the second and third, so the third point has the same image as the second, (−1/4, 0, 0).",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "y + 3 ∗ x ∗ (1 + x ∗ y)^2 ∗ z + 3 ∗ x ∗ y^2 ∗ (4 + 3 ∗ x ∗ y)"
+      },
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "2 ∗ x − 3 ∗ x^2 ∗ y − x^3 ∗ z"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "All three points map to (−1/4, 0, 0) under the map.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, theorem alpoge-collision",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "eval-poly-map alpoge-map collision-point-0 = collision-value"
+      },
+      {
+       "label": "Section 3, theorem alpoge-collision",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "eval-poly-map alpoge-map collision-point-pos = collision-value"
+      },
+      {
+       "label": "Section 3, theorem alpoge-collision",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "eval-poly-map alpoge-map collision-point-neg = collision-value"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Three distinct points have one image, so the map is not one to one; an injective polynomial map of complex space has a polynomial inverse, so this map has none.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, background",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "is bijective with polynomial inverse; hence a Keller counterexample must fail injectivity"
+      },
+      {
+       "label": "Smale, Problem 16",
+       "url": "https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/muller/SmaleProblems1998.pdf",
+       "quote": "has an inverse which is a polynomial map"
+      },
+      {
+       "label": "Section 3, theorem alpoge-collision",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "eval-poly-map alpoge-map collision-point-pos = collision-value"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Constant determinant minus two, and three points with one image, refute the Jacobian conjecture in dimension three.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "the conjecture was refuted in dimension three by an explicit counterexample announced by L. Alpöge"
+      },
+      {
+       "label": "Section 2, theorem alpoge-jacobian-det",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "det (jacobian-matrix alpoge-map p) = −2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Crushed Surfaces",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The third output factors: F3 = −x(x²z + 3xy − 2), since expanding gives −x³z − 3x²y + 2x, which is 2x − 3x²y − x³z.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "2 ∗ x − 3 ∗ x^2 ∗ y − x^3 ∗ z"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "F3 vanishes on the plane x = 0 and on the surface x²z + 3xy = 2, so both are sent into the plane of targets whose third coordinate is zero.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "2 ∗ x − 3 ∗ x^2 ∗ y − x^3 ∗ z"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "On x = 0 the map is (y, z) ↦ (4y² + z, y, 0), a bijection onto that plane, so each target there has exactly one visitor from the plane.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix A.1, fibres on v3 = 0",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "in the polynomial components of $F$ gives the unique point"
+      },
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "y + 3 ∗ x ∗ (1 + x ∗ y)^2 ∗ z + 3 ∗ x ∗ y^2 ∗ (4 + 3 ∗ x ∗ y)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "On the surface, with s = 1/x, the image of a target (a, b, 0) satisfies s² = (b² − 16a)/4, so almost every target has two visitors from the surface.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix A.1, fibres on v3 = 0",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "Hence this case contributes two points if"
+      },
+      {
+       "label": "Appendix A.1, fibres on v3 = 0",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "(v_{2}^{2}-16v_{1})x^{2}=4"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Over (−1/4, 0, 0), the plane gives (0, 0, −1/4) and the surface gives s² = 1, so x = 1 and x = −1, the second and third points; one visitor from the plane and two from the surface.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3, theorem alpoge-collision",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "eval-poly-map alpoge-map collision-point-0 = collision-value"
+      },
+      {
+       "label": "Appendix A.1, Theorem A.1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "The fiber sizes are therefore"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Substituting F into the surface relation gives one cubic in x, c3(v) x³ + (4 − 3v2 v3) x − 2v3 = 0, whose roots are the visitors of each target.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix A, graph relations",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "The cubic $h_{1}(x;v)=c_{3}(v)x^{3}+(4-3v_{2}v_{3})x-2v_{3}$ is a graph relation"
+      },
+      {
+       "label": "Appendix A.1, identities",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "Substitution in $F$ gives $h_{1}(x;F(x,y,z))=0$"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A cubic has three complex roots counted with multiplicity, distinct whenever its discriminant is nonzero; the book's discriminant stays negative along its loop, so the three roots never merge.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Cubic equation (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Cubic_equation",
+       "quote": "As a cubic polynomial has three roots (not necessarily distinct)"
+      },
+      {
+       "label": "Cubic equation (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Cubic_equation",
+       "quote": "the discriminant is nonzero if and only if the polynomial is square-free"
+      },
+      {
+       "label": "Appendix A.1, Theorem A.1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "If $E\\neq 0$ , all three roots are simple"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Never merging is the constant determinant speaking: no folds, ever. The real headline is a three to one covering, except on one surface where points escape.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.1, Theorem A.1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "Its non-properness set is the irreducible surface"
+      },
+      {
+       "label": "Appendix A.1, Theorem A.1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "its local biholomorphism property makes it a finite covering there"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "For every target off the surface c3 = 0, which is almost every target, there are exactly three preimages.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.1, Theorem A.1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "The fiber sizes are therefore"
+      },
+      {
+       "label": "Appendix A.1, Theorem A.1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "no fiber has exactly two points"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "A proper unramified cover of a connected simply connected space has one sheet, so a connected three-sheeted cover of complex three-space cannot exist.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "would have one sheet since its source is connected"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "a finite unramified analytic covering of the simply connected space"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Escape to Infinity",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "A nonzero constant Jacobian makes the map a local biholomorphism at every point, and where the map is also proper it is a finite covering.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "it is a local biholomorphism everywhere"
+      },
+      {
+       "label": "Appendix A.1, Theorem A.1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "its local biholomorphism property makes it a finite covering there"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "A connected three-sheeted cover of complex three-space cannot exist, since a proper unramified cover of this simply connected space has one sheet.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "would have one sheet since its source is connected"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "a finite unramified analytic covering of the simply connected space"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "As the target approaches the surface c3 = 0, two of its three preimages move off to infinity, since a drop in fibre size occurs when inverse branches escape to infinity.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction, section 2",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "a drop in fiber size occurs when inverse branches escape to infinity"
+      },
+      {
+       "label": "Appendix A.1, Theorem A.1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "=27v_{1}^{2}v_{3}^{2}-18v_{1}v_{2}v_{3}+16v_{1}+v_{2}^{3}v_{3}-v_{2}^{2}"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "F(1/2, −8/3, 16) = (−16/27, 0, 1) by substitution, and that target lies on the surface c3 = 0, where the fibre has one point.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "(1 + x ∗ y)^3 ∗ z + y^2 ∗ (1 + x ∗ y) ∗ (4 + 3 ∗ x ∗ y)"
+      },
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "2 ∗ x − 3 ∗ x^2 ∗ y − x^3 ∗ z"
+      },
+      {
+       "label": "Appendix A.1, Theorem A.1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "The fiber sizes are therefore"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "There is a whole quartic surface of such targets. Cross it, and two sheets of the cover simply are not there anymore. The map has no folds, but it is not proper. Points can leave.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.1, Theorem A.1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "=27v_{1}^{2}v_{3}^{2}-18v_{1}v_{2}v_{3}+16v_{1}+v_{2}^{3}v_{3}-v_{2}^{2}"
+      },
+      {
+       "label": "Appendix A.1, Theorem A.1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "Its non-properness set is the irreducible surface"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The map is not proper: points can escape to infinity, so the covering argument, which needs sheets that stay, does not apply.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "fail to be injective only through points escaping to infinity"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "a loophole the Jacobian hypothesis never excluded"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The Jacobian conjecture is false in every dimension three and up, because padding the three-dimensional map with identity coordinates keeps the determinant and the non-injectivity.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "obtains counterexamples in every finite dimension at least three"
+      },
+      {
+       "label": "Introduction, section 1",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "adjoining identity coordinates"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Smale’s sixteenth problem: settled in the negative for every dimension of three or more. And the Dixmier conjecture for the third Weyl algebra falls with it, because Dixmier would have implied Keller.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Smale, Problem 16",
+       "url": "https://www.fim.uni-passau.de/fileadmin/dokumente/fakultaeten/fim/lehrstuhl/muller/SmaleProblems1998.pdf",
+       "quote": "Problem 16: The Jacobian Conjecture."
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/math/0512171",
+       "quote": "It is well-known that $\\operatorname{DC}_{n}$ implies $\\operatorname{JC}_{n}$"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/math/0512171",
+       "quote": "endomorphism of the $n$ -th Weyl algebra"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "The two-dimensional Jacobian conjecture is still open, and the counterexamples live only in dimension three and up.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, background",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "the two-dimensional case remains open and is untouched by the counterexamples"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "no claim about the two-dimensional conjecture"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "The disproof in brief: the determinant is constant at minus two; three points share one image; the third output vanishes on two surfaces that go to one plane; and non-properness lets points escape to infinity.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, theorem alpoge-jacobian-det",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "det (jacobian-matrix alpoge-map p) = −2"
+      },
+      {
+       "label": "Section 3, theorem alpoge-collision",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "eval-poly-map alpoge-map collision-point-pos = collision-value"
+      },
+      {
+       "label": "The announced polynomial map",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf",
+       "quote": "2 ∗ x − 3 ∗ x^2 ∗ y − x^3 ∗ z"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.00222",
+       "quote": "fail to be injective only through points escaping to infinity"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "It was announced hours after the World Cup final, in a post short enough to fit in a caption, and every claim in it checks by hand. Some eras end with a treatise. This one ended with a tweet.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The Conversation, republished by Monash",
+       "url": "https://lens.monash.edu/hello-there-the-jacobian-conjecture-is-false-thanx-why-a-tiny-social-media-post-has-mathematicians-rethinking-ai/",
+       "quote": "which is short enough to fit into a single X post"
+      },
+      {
+       "label": "Alpöge's post, as quoted",
+       "url": "https://lens.monash.edu/hello-there-the-jacobian-conjecture-is-false-thanx-why-a-tiny-social-media-post-has-mathematicians-rethinking-ai/",
+       "quote": "for working during the world cup final"
+      },
+      {
+       "label": "The Conversation, republished by Monash",
+       "url": "https://lens.monash.edu/hello-there-the-jacobian-conjecture-is-false-thanx-why-a-tiny-social-media-post-has-mathematicians-rethinking-ai/",
+       "quote": "The brevity of the counterexample made it easy for other mathematicians to verify"
+      },
+      {
+       "label": "Isabelle AFP entry",
+       "url": "https://isa-afp.org/browser_info/current/AFP/Jacobian_Counterexample/document.pdf#page=19",
+       "quote": "2079028340955197566, posted July 20, 2026."
+      },
+      {
+       "label": "NPR, July 19, 2026",
+       "url": "https://www.npr.org/2026/07/19/nx-s1-5899071/2026-world-cup-fifa-argentina-spain-final-championship",
+       "quote": "Updated July 19, 2026 6:03 PM ET"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

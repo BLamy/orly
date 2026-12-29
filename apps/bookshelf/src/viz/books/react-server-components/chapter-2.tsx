@@ -1,776 +1,753 @@
-// Chapter 2 — Rows on a tape: Flight's wire format
-//
-// Grounding: packages/react-server/src/ReactFlightServer.js —
-// serializeRowHeader (line ~3007): `id.toString(16) + ':' + tag`;
-// emitModelChunk writes `id.toString(16) + ':' + json + '\n'` (model rows have
-// no tag); nextChunkId++ assigns ids; emitImportChunk writes 'I' rows with
-// [id, chunks, name] metadata (ReactFlightImportMetadata: ID=0, CHUNKS=1,
-// NAME=2); emitTextChunk 'T' rows are `id:T<hexlen>,text`; emitErrorChunk 'E'
-// rows carry {digest}; emitHintChunk ':H'; serializeReadableStream 'R'/'C'.
-// Text and binary rows give their byte length and have no closing newline.
-// Elements serialize as ["$", type, key, props]; '$L<hex>' = lazy reference,
-// '$@<hex>' = promise (serializeLazyID / serializePromiseID); dedup via
-// request.writtenObjects (WeakMap): later mentions are "$<id>". Client side:
-// rows are parsed as they arrive, by newline or by length (ReactFlightClient.js).
-//
-// Centerpiece: THE TAPE — real rows write themselves one by one; a camera
-// lens dissects row zero; reference arrows stitch the graph; a reading head
-// shows the client consuming the tape while it is still being written.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
+// React Server Components, chapter 2: the Flight tape — one big printed strip of rows, each with a hex address,
+// opened under a lens, its $ markers stitched into a graph, read by the browser while it is still being written.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
+import { Arch, C, CastDefs, CodeIcon, Cross, FONT, FlightText, Pill, TEXT, Txt, charX, clamp01, lerp, monoW, seg } from './cast';
+import recording from './chapter-2.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const win = (p: number, n: number, i: number, span: number): number =>
-  clamp01((p * (n + span) - i) / span);
+const voice = voiceTrack(recording);
+const ID = 'react-server-components-2';
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-const FS = 12; // row font size
-const CW = FS * 0.602; // monospace advance width
+// --- the tape -------------------------------------------------------------------------------------------------------
+const TAPE = { x0: 56, x1: 1224, top: 92 };
+const TX = 162; // where row text starts
+const FS = 28; // row font size
+const ROW0_Y = 196;
+const STEP = 52;
 
-// ---------------------------------------------------------------------------
-// The tape: real Flight rows for the chapter-1 fixture tree.
-// ---------------------------------------------------------------------------
-
-const TAPE = { x: 128, y: 108, w: 800, h: 344 } as const;
-const ROW_H = 50;
-const PAD = 16;
-const rowY = (i: number): number => TAPE.y + 44 + i * ROW_H;
-
-interface FlightRow {
-  full: string;
-  /** highlighted reference tokens inside the row */
-  refs: string[];
-  late?: boolean;
-}
-
-const ROWS: FlightRow[] = [
-  { full: '2:I["./src/Counter.js",["c3","chunk-c3.js"],"Counter"]', refs: [] },
-  {
-    full: '0:["$","div",null,{"children":[["$","h1",null,{"children":"Notes"}],["$","$L2",null,{"n":"$@5"}],"$L1"]}]',
-    refs: ['"$L2"', '"$@5"', '"$L1"'],
-  },
-  { full: '1:["$","section",null,{"children":"$3"}]', refs: ['"$3"'] },
-  { full: '3:T11,Hello from server', refs: [] },
-  { full: '4:{"user":"seb"}', refs: [] },
-  { full: '5:42', refs: [], late: true },
+// rows in the order they sit on the tape (an example page)
+const ROWS = [
+  { id: 2, text: '2:I["./src/Counter.js",["c3","chunk-c3.js"],"Counter"]' },
+  { id: 0, text: '0:["$","div",null,{…["$","$L2",null,{"n":"$@5"}],"$L1"]}]' },
+  { id: 1, text: '1:["$","section",null,{"children":"$3"}]' },
+  { id: 3, text: '3:T11,Hello from server' },
+  { id: 4, text: '4:{"user":"seb"}' },
+  { id: 5, text: '5:42' },
+  { id: 6, text: '6:["$","$L2",null,{"who":"$4"}]' },
 ];
-const N_EARLY = 5;
+const R2 = 0;
+const R0 = 1;
+const R1 = 2;
+const R3 = 3;
+const R4 = 4;
+const R5 = 5;
+const R6 = 6;
+const R0_BODY = ROWS[R0].text.slice(2);
+const SLOT_W = 40;
 
-/** x of a substring inside a row (monospace). */
-const tokX = (row: FlightRow, token: string): number =>
-  TAPE.x + PAD + row.full.indexOf(token) * CW;
-const tokW = (token: string): number => token.length * CW;
-
-/** split a row into colored runs: the id, plain text, and reference tokens */
-const rowRuns = (r: FlightRow) => {
-  const runs: Array<{ s: number; e: number; ref: boolean }> = [{ s: 0, e: 2, ref: false }];
-  let at = 2;
-  for (const tok of r.refs) {
-    const s = r.full.indexOf(tok);
-    if (s < 0) continue;
-    if (s > at) runs.push({ s: at, e: s, ref: false });
-    runs.push({ s, e: s + tok.length, ref: true });
-    at = s + tok.length;
-  }
-  if (at < r.full.length) runs.push({ s: at, e: r.full.length, ref: false });
-  return runs;
+const idx = (row: number, s: string, nth = 1): number => {
+  let at = -1;
+  for (let k = 0; k < nth; k++) at = ROWS[row].text.indexOf(s, at + 1);
+  return at;
 };
 
-// where each reference points: token -> target row index
-const REF_TARGETS: Array<{ row: number; token: string; target: number }> = [
-  { row: 1, token: '"$L2"', target: 0 },
-  { row: 1, token: '"$@5"', target: 5 },
-  { row: 1, token: '"$L1"', target: 2 },
-  { row: 2, token: '"$3"', target: 3 },
+// the four parts of the element in row 0's body
+const PARTS4 = [
+  { s: '"$"', label: 'marker' },
+  { s: '"div"', label: 'type' },
+  { s: 'null', label: 'key' },
+  { s: '{…["$","$L2",null,{"n":"$@5"}],"$L1"]}', label: 'props' },
+].map((p) => ({ ...p, at: idx(R0, p.s) }));
+
+// the three parts of the import row
+const PARTS3 = [
+  { s: '"./src/Counter.js"', label: 'module address' },
+  { s: '["c3","chunk-c3.js"]', label: 'script files' },
+  { s: '"Counter"', label: 'export name' },
+].map((p) => ({ ...p, at: idx(R2, p.s, p.s === '"Counter"' ? 1 : 1) }));
+PARTS3[2].at = ROWS[R2].text.lastIndexOf('"Counter"');
+
+// references: from a marker in one row to the row it names
+const REFS = [
+  { from: R0, marker: '$L2', to: R2 },
+  { from: R0, marker: '$@5', to: R5 },
+  { from: R0, marker: '$L1', to: R1 },
+  { from: R1, marker: '$3', to: R3 },
 ];
 
-// tuple anatomy of row 0 (index 1): ["$","div",null,{...}]
-const R1 = ROWS[1];
-const TUPLE = [
-  { token: '"$"', label: 'marker', color: colors.WARM },
-  { token: '"div"', label: 'type', color: colors.ACCENT },
-  { token: 'null', label: 'key', color: colors.MUTED },
-  { token: '{"children"', label: 'props…', color: colors.POSITIVE },
-] as const;
+const LETTERS = [
+  { big: 'T', label: 'text', sample: '3:T11,Hello…', col: C.tapeHi },
+  { big: 'E', label: 'error (digest only)', sample: 'E{"digest":"…"}', col: C.errorHi },
+  { big: 'H', label: 'hint: preload', sample: ':HL[…]', col: C.serverHi },
+  { big: 'R  C', label: 'R open, C close', sample: 'R … C', col: C.markerHi },
+];
+const KINDS = ['elements', 'text', 'promises', 'errors', 'streams'];
+const PAGE = { x: 1030, y0: 274, holeDx: 146 };
 
-// two sample rows (not on the tape) that share row 4: every mention is "$4"
-const SAMPLE = '6:["$","$L2",null,{"who":"$4"}]';
-const SAMPLE_REF_AT = SAMPLE.indexOf('"$4"');
-const SFS = 18; // sample rows are read at home zoom, so they need full size
-const SCW = SFS * 0.602;
-const SAMPLES = [
-  { id: '6', x: 160, y: 532 },
-  { id: '7', x: 300, y: 592 },
-] as const;
-
-// the tag gallery
-const TAGS = [
-  { t: 'I', d: 'import — client code, by address' },
-  { t: 'T', d: 'text — long strings, length-framed' },
-  { t: 'E', d: 'error — a digest crosses, not the stack' },
-  { t: 'H', d: 'hint — preload this, browser' },
-  { t: 'R / C', d: 'stream open / close' },
-] as const;
-
-// the mini tree that stands up as rows land
-const TREE = { x: 968, y: 150 } as const;
-const TREE_NODES = [
-  { name: 'div', row: 1, fx: 0.5, fy: 0 },
-  { name: 'h1', row: 1, fx: 0.14, fy: 1 },
-  { name: 'Counter', row: 0, fx: 0.55, fy: 1 },
-  { name: 'section', row: 2, fx: 0.95, fy: 1 },
-  { name: 'text', row: 3, fx: 0.95, fy: 2 },
-] as const;
-const treeXY = (n: { fx: number; fy: number }) => ({
-  x: TREE.x + n.fx * 220,
-  y: TREE.y + n.fy * 92,
-});
-
-// camera marks
-const CAM_TAPE: CameraState = { x: 560, y: 300, k: 1.14 };
-// row zero runs ~690px wide; at k=1.6 the view is 800px wide, centred on the
-// tape, so the whole row, its newline and the tape edges stay in frame
-const CAM_ROW0: CameraState = { x: TAPE.x + TAPE.w / 2, y: rowY(1) - 10, k: 1.6 };
-// same lens, eased down so row 3 sits in the middle of the view with row zero
-const CAM_LEN: CameraState = { x: TAPE.x + TAPE.w / 2, y: (rowY(1) + rowY(3)) / 2, k: 1.6 };
-const CAM_TUPLE: CameraState = { x: TAPE.x + TAPE.w / 2, y: rowY(1) - 6, k: 1.6 };
-const CAM_GRAPH: CameraState = { x: 700, y: 330, k: 1.02 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-// ---------------------------------------------------------------------------
-// Timeline (~101s, ten beats).
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+// --- timeline -------------------------------------------------------------------------------------------------------
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_TAPE, cameraInterp);
+  voice.captions(tl);
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  const life = tl.channel('life', 0);
+  tl.tween(life, 1, { at: 0, dur: voice.duration, ease: ease.linear });
 
-  const tapeU = tl.channel('tapeU', 0); // tape panel + writer head
-  const rowsU = tl.channel('rowsU', 0); // early rows type in
-  const anatU = tl.channel('anatU', 0); // anatomy callouts on row 0
-  const tupleU = tl.channel('tupleU', 0); // tuple brackets on row 0
-  const refU = tl.channel('refU', 0); // reference arrows
-  const treeU = tl.channel('treeU', 0); // mini tree stands up
-  const impU = tl.channel('impU', 0); // import row spotlight
-  const galU = tl.channel('galU', 0); // tag gallery
-  const playU = tl.channel('playU', 0); // reading head sweep
-  const lateU = tl.channel('lateU', 0); // row 5 lands late
-  const dedupU = tl.channel('dedupU', 0); // shared-object beat: row 4 lit
-  const exU = tl.channel('exU', 0); // sample rows that share row 4
-  const hitU = tl.channel('hitU', 0); // their "$4" light up, arrows to row 4
-  const lenU = tl.channel('lenU', 0); // row 3: a length-framed text row
-  const noNlU = tl.channel('noNlU', 0); // row 3 loses its newline glyph for good
-  const dimU = tl.channel('dimU', 0); // quiet stage
-  const closeU = tl.channel('closeU', 0); // closing card
+  // line 0: no markup — rows, each with an address; Flight
+  const tapeIn = tl.channel('tapeIn', 0);
+  tl.tween(tapeIn, 1, { at: 0, dur: 0.6, ease: ease.enter });
+  const ghostO = tl.channel('ghostO', 0);
+  const ghostX = tl.channel('ghostX', 0);
+  tl.tween(ghostO, 1, { at: voice.on(0, 'not find markup') - 0.6, dur: 0.4, ease: ease.enter });
+  tl.tween(ghostX, 1, { at: voice.on(0, 'markup'), dur: 0.5, ease: ease.draw });
+  tl.tween(ghostO, 0, { at: voice.on(0, 'rows') - 0.4, dur: 0.4, ease: ease.enter });
+  const print = tl.channel('print', 0);
+  tl.tween(print, 5, { at: voice.on(0, 'rows'), dur: 2.3, ease: ease.linear });
+  const idGlow = tl.channel('idGlow', 0);
+  tl.tween(idGlow, 1, { at: voice.on(0, 'address'), dur: 0.3, ease: ease.enter });
+  tl.tween(idGlow, 0, { at: voice.after(0, 'address') + 0.5, dur: 0.6, ease: ease.enter });
+  const flightO = tl.channel('flightO', 0);
+  tl.tween(flightO, 1, { at: voice.on(0, 'flight'), dur: 0.5, ease: ease.pop });
 
-  // — beat 1 · the hook —
-  tl.caption({
-    at: 0.5,
-    dur: 8.0,
-    text: 'Crack open the response for a server components page and you will not find markup. You will find rows — one per line, each with an address. React calls this format Flight.',
-  });
-  tl.tween(tapeU, 1, { at: 0.8, dur: 1.4, ease: ease.draw });
-  tl.hold(8.5, 0.5);
+  // line 1: the counter, hex ids, colon, body, row zero
+  const dialO = tl.channel('dialO', 0);
+  const dialV = tl.channel('dialV', 0);
+  tl.tween(dialO, 1, { at: voice.on(1, 'counter'), dur: 0.5, ease: ease.enter });
+  tl.tween(dialV, 4.99, { at: voice.on(1, 'next free number'), dur: 1.5, ease: ease.linear });
+  const hexO = tl.channel('hexO', 0);
+  tl.tween(dialV, 16.99, { at: voice.on(1, 'printed in hex'), dur: 1.3, ease: ease.linear });
+  tl.tween(hexO, 1, { at: voice.on(1, 'hex'), dur: 0.4, ease: ease.enter });
+  const colonG = tl.channel('colonG', 0);
+  tl.tween(colonG, 1, { at: voice.on(1, 'colon'), dur: 0.3, ease: ease.enter });
+  tl.tween(colonG, 0, { at: voice.on(1, 'body') - 0.1, dur: 0.4, ease: ease.enter });
+  const bodyG = tl.channel('bodyG', 0);
+  tl.tween(bodyG, 1, { at: voice.on(1, 'body'), dur: 0.3, ease: ease.enter });
+  tl.tween(bodyG, 0, { at: voice.on(1, 'row zero') - 0.1, dur: 0.4, ease: ease.enter });
+  const gaps = tl.channel<number[]>('gaps', [0, 0, 0, 0, 0, 0, 0]);
+  const rootO = tl.channel('rootO', 0);
+  tl.tween(gaps, [0, 64, 0, 0, 0, 0, 0], { at: voice.on(1, 'row zero'), dur: 0.7, ease: ease.move });
+  tl.tween(rootO, 1, { at: voice.on(1, 'row zero') + 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(dialO, 0, { at: voice.end(1) + 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(hexO, 0, { at: voice.end(1) + 0.2, dur: 0.5, ease: ease.enter });
 
-  // — beat 2 · the server writes —
-  tl.caption({
-    at: 9.0,
-    dur: 8.0,
-    text: 'The server writes this tape with a counter in one hand. Each row takes the next free number, printed in hex, then a colon, then a body. Row zero is the root of the page.',
-  });
-  tl.tween(rowsU, 1, { at: 9.4, dur: 6.2, ease: ease.linear });
-  tl.hold(17.0, 0.5);
+  // line 2: row zero under the lens
+  tl.tween(rootO, 0, { at: voice.on(2, 'an address') - 0.4, dur: 0.4, ease: ease.enter });
+  const lens = tl.channel('lens', 0);
+  tl.tween(lens, 1, { at: voice.on(2, 'lens') - 0.5, dur: 0.9, ease: ease.move });
+  const addrO = tl.channel('addrO', 0);
+  tl.tween(addrO, 1, { at: voice.on(2, 'an address'), dur: 0.4, ease: ease.enter });
+  const slot = tl.channel('slot', 0);
+  tl.tween(slot, 1, { at: voice.on(2, 'optional'), dur: 0.8, ease: ease.move });
+  const bodyO = tl.channel('bodyO', 0);
+  tl.tween(bodyO, 1, { at: voice.on(2, 'a body'), dur: 0.6, ease: ease.draw });
+  const nlO = tl.channel('nlO', 0);
+  tl.tween(nlO, 1, { at: voice.on(2, 'newline'), dur: 0.4, ease: ease.pop });
+  const lenO = tl.channel('lenO', 0);
+  tl.tween(gaps, [0, 64, 0, 56, 0, 0, 0], { at: voice.on(2, 'long text') - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(lenO, 1, { at: voice.on(2, 'their length'), dur: 0.5, ease: ease.enter });
+  const t3 = voice.at(3);
+  tl.tween(lens, 0, { at: voice.end(2) + 0.1, dur: 0.6, ease: ease.enter });
+  [addrO, bodyO, nlO, lenO].forEach((ch) => tl.tween(ch, 0, { at: voice.end(2) + 0.1, dur: 0.4, ease: ease.enter }));
+  tl.tween(slot, 0, { at: voice.end(2) + 0.2, dur: 0.6, ease: ease.move });
+  tl.tween(gaps, [0, 64, 0, 0, 0, 0, 0], { at: t3 - 0.3, dur: 0.6, ease: ease.move });
 
-  // — beat 3 · anatomy under the lens —
-  tl.caption({
-    at: 17.5,
-    dur: 8.6,
-    text: 'Put row zero under the lens. An address. An optional one letter tag. A body that is one line of text. And a newline to close it. Long text and binary data give their length instead.',
-  });
-  tl.tween(cam, CAM_ROW0, { at: 17.7, dur: 1.5, ease: ease.move });
-  tl.tween(anatU, 1, { at: 19.2, dur: 1.0, ease: ease.enter });
-  // "Long text and binary data give their length instead": row 3 takes the lens
-  tl.tween(cam, CAM_LEN, { at: 23.6, dur: 1.0, ease: ease.move });
-  tl.tween(lenU, 1, { at: 23.6, dur: 0.8, ease: ease.enter });
-  tl.tween(noNlU, 1, { at: 23.6, dur: 0.8, ease: ease.enter });
-  tl.hold(26.1, 0.5);
+  // line 3: an element is an array of four
+  const four = tl.channel('four', 0);
+  tl.tween(four, 0.6, { at: voice.on(3, 'array of four'), dur: 0.5, ease: ease.enter });
+  tl.tween(four, 1.6, { at: voice.on(3, 'dollar sign marker'), dur: 0.4, ease: ease.enter });
+  tl.tween(four, 2.6, { at: voice.on(3, 'a type'), dur: 0.4, ease: ease.enter });
+  tl.tween(four, 3.6, { at: voice.on(3, 'a key'), dur: 0.4, ease: ease.enter });
+  tl.tween(four, 4.6, { at: voice.on(3, 'the props'), dur: 0.4, ease: ease.enter });
+  const divO = tl.channel('divO', 0);
+  tl.tween(divO, 1, { at: voice.on(3, 'a div'), dur: 0.9, ease: ease.draw });
+  const dataO = tl.channel('dataO', 0);
+  tl.tween(dataO, 1, { at: voice.on(3, 'spelled'), dur: 0.5, ease: ease.enter });
+  tl.tween(four, 0, { at: voice.end(3) + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(divO, 0, { at: voice.end(3) + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(dataO, 0, { at: voice.end(3) + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(gaps, [0, 0, 0, 0, 0, 0, 0], { at: voice.end(3) + 0.3, dur: 0.6, ease: ease.move });
 
-  // — beat 4 · the element tuple —
-  tl.caption({
-    at: 26.6,
-    dur: 8.0,
-    text: 'And the body is barely a format at all. An element is an array of four: a dollar sign marker, a type, a key, and the props. That is a div, spelled as data.',
-  });
-  tl.tween(anatU, 0, { at: 26.8, dur: 0.5, ease: ease.enter });
-  tl.tween(lenU, 0, { at: 26.8, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, CAM_TUPLE, { at: 26.9, dur: 1.0, ease: ease.move });
-  tl.tween(tupleU, 1, { at: 27.6, dur: 1.6, ease: ease.enter });
-  tl.hold(34.6, 0.5);
+  // line 4: $ strings are special; holes, promises; a graph
+  const pillG = tl.channel('pillG', 0);
+  tl.tween(pillG, 1, { at: voice.on(4, 'dollar sign'), dur: 0.5, ease: ease.enter });
+  const specialO = tl.channel('specialO', 0);
+  tl.tween(specialO, 1, { at: voice.on(4, 'special'), dur: 0.5, ease: ease.enter });
+  const arcs = tl.channel('arcs', 0);
+  const slot5 = tl.channel('slot5', 0);
+  tl.tween(arcs, 1, { at: voice.on(4, 'lazy hole'), dur: 0.9, ease: ease.draw });
+  const holeLab = tl.channel('holeLab', 0);
+  tl.tween(holeLab, 1, { at: voice.on(4, 'lazy hole'), dur: 0.5, ease: ease.enter });
+  tl.tween(slot5, 1, { at: voice.on(4, 'another is') - 0.2, dur: 0.6, ease: ease.move });
+  tl.tween(arcs, 2, { at: voice.on(4, 'promise'), dur: 0.9, ease: ease.draw });
+  const promLab = tl.channel('promLab', 0);
+  tl.tween(promLab, 1, { at: voice.on(4, 'promise'), dur: 0.5, ease: ease.enter });
+  tl.tween(arcs, 4, { at: voice.on(4, 'graph') - 0.4, dur: 1.0, ease: ease.draw });
+  tl.tween(pillG, 0.35, { at: voice.end(4) + 0.3, dur: 0.6, ease: ease.enter });
+  [specialO, holeLab, promLab].forEach((ch) => tl.tween(ch, 0, { at: voice.end(4) + 0.1, dur: 0.5, ease: ease.enter }));
 
-  // — beat 5 · dollar strings are addresses —
-  tl.caption({
-    at: 35.1,
-    dur: 9.2,
-    text: 'Strings that start with a dollar sign are addresses. Dollar L two means a lazy hole, filled by row two. Dollar at five means a promise, kept by row five. The tape is a graph, stitched by references.',
-  });
-  tl.tween(tupleU, 0, { at: 35.3, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, CAM_GRAPH, { at: 35.4, dur: 1.4, ease: ease.move });
-  tl.tween(refU, 1, { at: 36.4, dur: 2.2, ease: ease.draw });
-  tl.tween(treeU, 0.6, { at: 38.0, dur: 2.0, ease: ease.move });
-  tl.hold(44.8, 0.5);
+  // line 5: row two, the import
+  const r2G = tl.channel('r2G', 0);
+  tl.tween(r2G, 1, { at: voice.at(5), dur: 0.5, ease: ease.enter });
+  tl.tween(gaps, [62, 0, 0, 0, 0, 0, 0], { at: voice.on(5, 'import') - 0.4, dur: 0.6, ease: ease.move });
+  const parts = tl.channel('parts', 0);
+  tl.tween(parts, 1, { at: voice.on(5, 'module address'), dur: 0.5, ease: ease.enter });
+  tl.tween(parts, 2, { at: voice.on(5, 'script files'), dur: 0.5, ease: ease.enter });
+  tl.tween(parts, 3, { at: voice.on(5, 'export name'), dur: 0.5, ease: ease.enter });
+  const exO = tl.channel('exO', 0);
+  tl.tween(exO, 1, { at: voice.on(5, 'module address') + 0.3, dur: 0.5, ease: ease.enter });
+  const noCode = tl.channel('noCode', 0);
+  tl.tween(noCode, 1, { at: voice.on(5, 'code never'), dur: 0.4, ease: ease.enter });
+  const noCodeX = tl.channel('noCodeX', 0);
+  tl.tween(noCodeX, 1, { at: voice.on(5, 'never rides'), dur: 0.6, ease: ease.draw });
+  [r2G, parts, exO, noCode, noCodeX].forEach((ch) => tl.tween(ch, 0, { at: voice.end(5) + 0.15, dur: 0.5, ease: ease.enter }));
+  tl.tween(gaps, [0, 0, 0, 0, 0, 0, 0], { at: voice.end(5) + 0.3, dur: 0.6, ease: ease.move });
 
-  // — beat 6 · the import row —
-  tl.caption({
-    at: 45.3,
-    dur: 8.6,
-    text: 'Row two is the sealed counter from chapter one, crossing as an import: a module address, the script files that hold it, and an export name. Code never rides this tape — only directions to code.',
-  });
-  tl.tween(impU, 1, { at: 45.7, dur: 0.9, ease: ease.enter });
-  tl.hold(54.4, 0.5);
+  // line 6: the letters
+  const plate = tl.channel('plate', 0);
+  const letter = tl.channel('letter', 0);
+  tl.tween(plate, 1, { at: voice.on(6, 'letters'), dur: 0.5, ease: ease.enter });
+  tl.tween(letter, 1, { at: voice.on(6, 'T carries') - 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(letter, 2, { at: voice.on(6, 'E carries') - 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(letter, 3, { at: voice.on(6, 'H tells') - 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(letter, 4, { at: voice.on(6, 'R and C') - 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(plate, 0, { at: voice.end(6) + 0.1, dur: 0.5, ease: ease.enter });
 
-  // — beat 7 · the tag gallery —
-  tl.caption({
-    at: 54.9,
-    dur: 8.2,
-    text: 'A handful of letters covers the rest of the world. T carries long text. E carries an error as a digest. H tells the browser to preload something. R and C open and close whole streams.',
-  });
-  tl.tween(impU, 0, { at: 55.1, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, CAM_WIDE, { at: 55.2, dur: 1.2, ease: ease.move });
-  tl.tween(galU, 1, { at: 55.9, dur: 1.8, ease: ease.enter });
-  tl.hold(63.6, 0.5);
+  // line 7: the browser reads while the tape is still being written
+  const page = tl.channel('page', 0);
+  tl.tween(page, 1, { at: voice.at(7) + 0.2, dur: 0.6, ease: ease.enter });
+  const head = tl.channel('head', 0);
+  tl.tween(head, 1, { at: voice.on(7, 'never waits'), dur: 0.5, ease: ease.enter });
+  tl.tween(head, 2, { at: voice.on(7, 'row zero') - 0.3, dur: 0.5, ease: ease.move });
+  const pageUp = tl.channel('pageUp', 0);
+  tl.tween(pageUp, 1, { at: voice.on(7, 'lands'), dur: 0.8, ease: ease.pop });
+  const upO = tl.channel('upO', 0);
+  tl.tween(upO, 1, { at: voice.on(7, 'lands') + 0.2, dur: 0.4, ease: ease.enter });
+  const print5 = tl.channel('print5', 0);
+  tl.tween(print5, 1, { at: voice.on(7, 'late rows'), dur: 0.5, ease: ease.linear });
+  tl.tween(head, 6, { at: voice.on(7, 'late rows'), dur: 0.7, ease: ease.move });
+  const fill = tl.channel('fill', 0);
+  tl.tween(fill, 1, { at: voice.on(7, 'drop'), dur: 0.9, ease: ease.move });
+  const lateO = tl.channel('lateO', 0);
+  tl.tween(lateO, 1, { at: voice.on(7, 'late rows'), dur: 0.5, ease: ease.enter });
+  [page, upO, lateO].forEach((ch) => tl.tween(ch, 0, { at: voice.end(7) + 0.15, dur: 0.5, ease: ease.enter }));
+  tl.tween(head, 7, { at: voice.end(7) + 0.15, dur: 0.5, ease: ease.enter });
 
-  // — beat 8 · streaming: read while writing —
-  tl.caption({
-    at: 64.1,
-    dur: 8.6,
-    text: 'Because rows frame themselves, the client never waits for the end of the tape. The tree stands up the moment row zero lands — and late rows drop into their holes as they arrive.',
-  });
-  tl.tween(galU, 0.7, { at: 64.3, dur: 0.6, ease: ease.enter });
-  tl.tween(playU, 1, { at: 64.7, dur: 3.4, ease: ease.linear });
-  tl.tween(treeU, 1, { at: 65.6, dur: 1.8, ease: ease.move });
-  tl.tween(lateU, 1, { at: 69.4, dur: 1.6, ease: ease.move });
-  tl.hold(72.9, 0.5);
+  // line 8: an object shared in two places crosses once
+  const obj = tl.channel('obj', 0);
+  tl.tween(obj, 1, { at: voice.on(8, 'remembers'), dur: 0.6, ease: ease.enter });
+  const two = tl.channel('two', 0);
+  tl.tween(two, 1, { at: voice.on(8, 'two places'), dur: 0.8, ease: ease.draw });
+  const once = tl.channel('once', 0);
+  tl.tween(once, 1, { at: voice.on(8, 'crosses exactly once'), dur: 0.9, ease: ease.move });
+  const print6 = tl.channel('print6', 0);
+  tl.tween(print6, 1, { at: voice.on(8, 'every other mention'), dur: 0.6, ease: ease.linear });
+  const arc6 = tl.channel('arc6', 0);
+  tl.tween(arc6, 1, { at: voice.on(8, 'just its address'), dur: 0.7, ease: ease.draw });
+  const mentionO = tl.channel('mentionO', 0);
+  tl.tween(mentionO, 1, { at: voice.on(8, 'just its address'), dur: 0.5, ease: ease.enter });
+  [obj, two, mentionO, arc6].forEach((ch) => tl.tween(ch, 0, { at: voice.end(8) + 0.15, dur: 0.5, ease: ease.enter }));
+  tl.tween(print6, 2, { at: voice.end(8) + 0.15, dur: 0.5, ease: ease.enter });
 
-  // — beat 9 · dedup —
-  tl.caption({
-    at: 73.4,
-    dur: 8.0,
-    text: 'One more trick: the server remembers every object it has already written. Share one object in two places and it crosses exactly once — every other mention is just its address.',
-  });
-  tl.tween(galU, 0, { at: 73.5, dur: 0.6, ease: ease.enter });
-  tl.tween(dedupU, 1, { at: 73.9, dur: 1.4, ease: ease.enter }); // row 4 lit: written once
-  tl.tween(exU, 1, { at: 76.8, dur: 0.8, ease: ease.enter }); // "Share one object…"
-  tl.tween(hitU, 1, { at: 77.7, dur: 1.3, ease: ease.draw }); // "…in two places"
-  tl.hold(81.6, 0.5);
-
-  // — beat 10 · close —
-  tl.caption({
-    at: 82.1,
-    dur: 9.0,
-    text: 'So the tape can carry elements, text, promises, errors, even streams. What it cannot carry is the subject of the next chapter — the gate where every value is searched before it boards.',
-  });
-  tl.tween(dimU, 1, { at: 82.5, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 83.9, dur: 1.4, ease: ease.enter });
-  tl.hold(90.6, 1.2);
+  // line 9: what the tape can carry; the gate
+  const kinds = tl.channel('kinds', 0);
+  const kindAt = ['elements', 'text', 'promises', 'errors', 'even streams'].map((w) => voice.on(9, w));
+  kindAt.forEach((at, k) => tl.tween(kinds, k + 1, { at, dur: 0.4, ease: ease.enter }));
+  const gateO = tl.channel('gateO', 0);
+  tl.tween(gateO, 1, { at: voice.on(9, 'the gate') - 0.1, dur: 0.8, ease: ease.enter });
+  const pillsFinal = tl.channel('pillsFinal', 0);
+  tl.tween(pillsFinal, 1, { at: voice.on(9, 'cannot carry'), dur: 0.6, ease: ease.enter });
 
   return {
     tl,
     cam,
-    tapeU,
-    rowsU,
-    anatU,
-    tupleU,
-    refU,
-    treeU,
-    impU,
-    galU,
-    playU,
-    lateU,
-    dedupU,
-    exU,
-    hitU,
-    lenU,
-    noNlU,
-    dimU,
-    closeU,
+    life,
+    tapeIn,
+    ghostO,
+    ghostX,
+    print,
+    idGlow,
+    flightO,
+    dialO,
+    dialV,
+    hexO,
+    colonG,
+    bodyG,
+    gaps,
+    rootO,
+    lens,
+    addrO,
+    slot,
+    bodyO,
+    nlO,
+    lenO,
+    four,
+    divO,
+    dataO,
+    pillG,
+    specialO,
+    arcs,
+    slot5,
+    holeLab,
+    promLab,
+    r2G,
+    parts,
+    exO,
+    noCode,
+    noCodeX,
+    plate,
+    letter,
+    page,
+    head,
+    pageUp,
+    upO,
+    print5,
+    fill,
+    lateO,
+    obj,
+    two,
+    once,
+    print6,
+    arc6,
+    mentionO,
+    kinds,
+    gateO,
+    pillsFinal,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render.
-// ---------------------------------------------------------------------------
+// --- render ---------------------------------------------------------------------------------------------------------
+
+const cx = (row: number, i: number) => charX(TX, i, FS);
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const tapeU = s.get(scene.tapeU);
-  const rowsU = s.get(scene.rowsU);
-  const anatU = s.get(scene.anatU);
-  const tupleU = s.get(scene.tupleU);
-  const refU = s.get(scene.refU);
-  const treeU = s.get(scene.treeU);
-  const impU = s.get(scene.impU);
-  const galU = s.get(scene.galU);
-  const playU = s.get(scene.playU);
-  const lateU = s.get(scene.lateU);
-  const dedupU = s.get(scene.dedupU);
-  const exU = s.get(scene.exU);
-  const hitU = s.get(scene.hitU);
-  const lenU = s.get(scene.lenU);
-  const noNlU = s.get(scene.noNlU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+  const S = scene;
+  const life = s.get(S.life);
+  const t = life * voice.duration;
+  const gaps = s.get(S.gaps);
+  const slot5 = s.get(S.slot5);
+  const print6 = s.get(S.print6);
+  const sample = print6 <= 1 ? clamp01(print6 * 4) : clamp01(2 - print6);
+  const rowY = (i: number) => {
+    let y = ROW0_Y + i * STEP;
+    for (let k = 0; k < i; k++) y += gaps[k];
+    if (i === R6) y -= STEP * (1 - slot5);
+    return y;
+  };
+  const tapeIn = s.get(S.tapeIn);
+  const bottom = rowY(R4) + 44 + STEP * slot5 + STEP * sample;
+  const print = s.get(S.print);
+  const charsOf = (i: number) => (i <= R4 ? clamp01(print - i) * ROWS[i].text.length : ROWS[i].text.length);
+  const idGlow = s.get(S.idGlow);
+  const dialV = s.get(S.dialV);
+  const dialO = s.get(S.dialO);
+  const firstTicks = dialO > 0.5 && dialV < 5 && dialV > 0;
+  const colonG = s.get(S.colonG);
+  const bodyG = s.get(S.bodyG);
+  const slot = s.get(S.slot);
+  const pillG = s.get(S.pillG);
+  const arcs = s.get(S.arcs);
+  const r2G = s.get(S.r2G);
+  const parts = s.get(S.parts);
+  const four = s.get(S.four);
+  const head = s.get(S.head);
+  const print5 = s.get(S.print5);
+  const fill = s.get(S.fill);
+  const pageUp = s.get(S.pageUp);
+  const page = s.get(S.page);
+  const once = s.get(S.once);
+  const kinds = s.get(S.kinds);
+  const gateO = s.get(S.gateO);
+  const pills = 0.55 + 0.45 * Math.max(pillG, s.get(S.pillsFinal));
+  const printing = (print > 0 && print < 5) || (print5 > 0 && print5 < 1) || (print6 > 0 && print6 < 1) ? 1 : 0;
 
-  const mainOp = 1 - 0.88 * dimU;
+  // which rows are glowing now
+  const glowOf = (i: number): number => {
+    let g = 0;
+    if (firstTicks && Math.floor(dialV) === ROWS[i].id) g = 1;
+    if (i === R0) g = Math.max(g, s.get(S.rootO), s.get(S.lens) * 0.6, four > 0 ? 0.5 : 0);
+    if (i === R2) g = Math.max(g, r2G);
+    if (i === R3) g = Math.max(g, s.get(S.lenO), s.get(S.letter) > 0.5 && s.get(S.letter) < 1.5 ? s.get(S.plate) : 0);
+    if (i === R4) g = Math.max(g, once > 0 && once < 1.4 ? Math.sin(Math.PI * clamp01(once)) : 0, s.get(S.arc6) * 0.6);
+    if (i === R5) g = Math.max(g, print5 > 0 && print5 < 1 ? 1 : 0, fill > 0 && fill < 1 ? 0.8 : 0);
+    return g;
+  };
 
-  /** typed-in fraction for early row i */
-  const rowIn = (i: number): number => (ROWS[i].late ? lateU : win(rowsU, N_EARLY, i, 1.6));
+  const rowsShown = [R2, R0, R1, R3, R4];
+  const tapeW = TAPE.x1 - TAPE.x0;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={mainOp}>
-          {/* tape panel */}
-          <g opacity={tapeU}>
-            <rect x={TAPE.x} y={TAPE.y} width={TAPE.w} height={TAPE.h} rx={14} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.4} />
-            <text x={TAPE.x + 16} y={TAPE.y + 24} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              response body — text/x-component
-            </text>
-            <text x={TAPE.x + TAPE.w - 16} y={TAPE.y + 24} textAnchor="end" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              ReactFlightServer.js
-            </text>
-          </g>
+    <Camera {...s.get(S.cam)}>
+      <CastDefs id={ID} />
 
-          {/* rows */}
-          {ROWS.map((r, i) => {
-            const u = rowIn(i);
-            if (u <= 0) {
-              // before the writer starts, the tape shows its rows as a faint ghost
-              const ghostU = tapeU * (1 - clamp01(rowsU * 20));
-              return ghostU > 0.01 ? (
-                <text key={i} x={TAPE.x + PAD} y={rowY(i) + 5} fontSize={FS} fontFamily={MONO} fill={colors.MUTED} opacity={0.35 * ghostU}>
-                  {r.full}
-                </text>
-              ) : null;
-            }
-            const y = rowY(i);
-            const chars = Math.round(r.full.length * clamp01(u * 1.15));
-            const isImport = i === 0;
-            const spot = isImport ? impU : 0;
-            // under the lens row zero is lit; on "long text" row 3 takes over
-            const anatDim =
-              anatU > 0
-                ? i === 1
-                  ? 1 - 0.3 * lenU
-                  : i === 3
-                    ? 1 - 0.6 * anatU * (1 - lenU)
-                    : 1 - 0.6 * anatU
-                : 1;
-            const impDim = impU > 0 && !isImport ? 1 - 0.6 * impU : 1;
-            // the shared-object beat: row 4 is the object written once
-            const lit = i === 4 ? dedupU : 0;
-            const dedupDim = dedupU > 0 && i !== 4 ? 1 - 0.45 * dedupU : 1;
-            const lenSpot = i === 3 ? lenU : 0;
-            const glow = Math.max(spot, lit, lenSpot);
+      {/* the paper strip */}
+      <g opacity={tapeIn} transform={`translate(0 ${(1 - tapeIn) * 20})`}>
+        <ellipse cx={640} cy={(TAPE.top + bottom) / 2} rx={640} ry={(bottom - TAPE.top) * 0.75} fill={`url(#${ID}-gT)`} opacity={0.35} />
+        <rect x={TAPE.x0} y={TAPE.top + 8} width={tapeW} height={bottom - TAPE.top} rx={14} fill="#000" opacity={0.4} />
+        <rect x={TAPE.x0} y={TAPE.top} width={tapeW} height={bottom - TAPE.top} rx={14} fill={`url(#${ID}-paper)`} stroke={C.tapeHi} strokeOpacity={0.55} strokeWidth={2} />
+        {Array.from({ length: Math.floor((bottom - TAPE.top - 20) / 26) }, (_, k) => (
+          <g key={k}>
+            <circle cx={TAPE.x0 + 16} cy={TAPE.top + 22 + k * 26} r={4.5} fill="#05140e" stroke={C.tapeHi} strokeOpacity={0.25} />
+            <circle cx={TAPE.x1 - 16} cy={TAPE.top + 22 + k * 26} r={4.5} fill="#05140e" stroke={C.tapeHi} strokeOpacity={0.25} />
+          </g>
+        ))}
+        <rect x={TAPE.x0 - 14} y={TAPE.top - 22} width={tapeW + 28} height={30} rx={10} fill={`url(#${ID}-steel)`} stroke={C.serverHi} strokeWidth={2} />
+        <rect x={TAPE.x0 + 30} y={TAPE.top + 4} width={tapeW - 60} height={4} rx={2} fill={C.tapeHi} opacity={0.3 + 0.7 * printing} />
+        <Txt x={TAPE.x1 - 30} y={142} text="SERVER" size={24} weight={800} anchor="end" color={C.serverHi} spacing={2} o={s.get(S.flightO)} />
+        <Txt x={TX} y={142} text="Flight" size={36} weight={800} anchor="start" color={C.tapeHi} o={s.get(S.flightO)} />
+        <Txt x={TX} y={142} text="response" size={26} weight={600} anchor="start" color={C.muted} o={1 - s.get(S.flightO)} />
+      </g>
+
+      {/* line 0: where markup would be */}
+      {s.get(S.ghostO) > 0.01 && (
+        <g opacity={s.get(S.ghostO)}>
+          <Txt x={TX} y={ROW0_Y + 30} text="<html><body><div>…" size={34} mono weight={600} anchor="start" color={C.neutral} />
+          <path d={`M${TX - 10} ${ROW0_Y + 18} L${TX - 10 + 400 * s.get(S.ghostX)} ${ROW0_Y + 18}`} stroke={C.errorHi} strokeWidth={6} strokeLinecap="round" />
+          <Txt x={TX + 420} y={ROW0_Y + 30} text="no markup" size={30} weight={700} anchor="start" color={C.errorHi} o={s.get(S.ghostX)} />
+        </g>
+      )}
+
+      {/* references between rows, on the left margin */}
+      {REFS.map((r, k) => {
+        const u = clamp01(arcs - k);
+        if (u <= 0.01) return null;
+        const y1 = rowY(r.from) - 9;
+        const y2 = rowY(r.to) - 9;
+        const bulge = 28 + Math.min(54, Math.abs(y2 - y1) * 0.22) + k * 6;
+        const x = TX - 10;
+        const late = r.to === R5;
+        return (
+          <g key={k}>
+            <path
+              d={`M${x} ${y1} C${x - bulge} ${y1} ${x - bulge} ${y2} ${x - 4} ${y2}`}
+              fill="none"
+              stroke={C.markerHi}
+              strokeWidth={3}
+              strokeDasharray={late ? '6 6' : `${u} 1`}
+              pathLength={late ? undefined : 1}
+              opacity={late ? u : 0.9}
+            />
+            {u > 0.9 && <path d={`M${x - 12} ${y2 - 6} L${x - 2} ${y2} L${x - 12} ${y2 + 6}`} fill="none" stroke={C.markerHi} strokeWidth={3} strokeLinejoin="round" />}
+          </g>
+        );
+      })}
+      {s.get(S.arc6) > 0.01 && (
+        <path
+          d={`M${TX - 10} ${rowY(R6) - 9} C${TX - 70} ${rowY(R6) - 9} ${TX - 70} ${rowY(R4) - 9} ${TX - 4} ${rowY(R4) - 9}`}
+          fill="none"
+          stroke={C.markerHi}
+          strokeWidth={3}
+          pathLength={1}
+          strokeDasharray={`${s.get(S.arc6)} 1`}
+        />
+      )}
+
+      {/* the rows */}
+      {rowsShown.map((i) => {
+        const y = rowY(i);
+        const g = glowOf(i);
+        const n = charsOf(i);
+        if (n <= 0) return null;
+        const text = ROWS[i].text;
+        return (
+          <g key={i}>
+            {g > 0.01 && <rect x={TX - 14} y={y - 34} width={monoW(text.length, FS) + 28 + (i === R0 ? SLOT_W * slot : 0)} height={46} rx={10} fill={C.tapeHi} opacity={0.14 * g} />}
+            {i === R0 ? (
+              <>
+                <FlightText x={TX} y={y} text="0:" size={FS} chars={n} />
+                <FlightText x={TX + monoW(2, FS) + SLOT_W * slot} y={y} text={R0_BODY} size={FS} chars={n - 2} withId={false} pills={pills} color={bodyG > 0.1 ? '#ffffff' : '#dfe9e4'} />
+              </>
+            ) : (
+              <FlightText x={TX} y={y} text={text} size={FS} chars={n} pills={pills} color={bodyG > 0.1 ? '#ffffff' : '#dfe9e4'} />
+            )}
+            {/* glowing ids and colons */}
+            {idGlow > 0.01 && <rect x={TX - 6} y={y - 30} width={monoW(1, FS) + 12} height={40} rx={8} fill="none" stroke={C.tapeHi} strokeWidth={3} opacity={idGlow} />}
+            {colonG > 0.01 && <rect x={cx(i, 1) - 3} y={y - 30} width={monoW(1, FS) + 6} height={40} rx={6} fill={C.markerHi} opacity={0.35 * colonG} />}
+          </g>
+        );
+      })}
+
+      {/* the late row 5, and the example row 6 */}
+      {slot5 > 0.01 && (
+        <g opacity={slot5}>
+          {print5 <= 0.01 ? (
+            <>
+              <Txt x={TX} y={rowY(R5)} text="5:" size={FS} mono weight={800} anchor="start" color={C.tapeHi} />
+              <rect x={TX + monoW(2.4, FS)} y={rowY(R5) - 30} width={150} height={40} rx={8} fill="none" stroke={C.markerHi} strokeWidth={2.5} strokeDasharray="8 7" />
+            </>
+          ) : (
+            <>
+              {glowOf(R5) > 0.01 && <rect x={TX - 14} y={rowY(R5) - 34} width={monoW(4, FS) + 28} height={46} rx={10} fill={C.tapeHi} opacity={0.2 * glowOf(R5)} />}
+              <FlightText x={TX} y={rowY(R5)} text={ROWS[R5].text} size={FS} chars={2 + print5 * 2} />
+            </>
+          )}
+        </g>
+      )}
+      {sample > 0.01 && (
+        <g opacity={sample}>
+          <FlightText x={TX} y={rowY(R6)} text={ROWS[R6].text} size={FS} chars={print6 <= 1 ? print6 * ROWS[R6].text.length : 99} pills={1} />
+        </g>
+      )}
+
+      {/* line 1: the counter of ids */}
+      {dialO > 0.01 && <Dial v={dialV} o={dialO} hexO={s.get(S.hexO)} />}
+      <Txt x={TX + monoW(1, FS) / 2} y={rowY(R0) + 52} text="row 0 = the root" size={28} weight={700} anchor="start" color={C.tapeHi} o={s.get(S.rootO)} />
+
+      {/* line 2: the lens */}
+      {s.get(S.lens) > 0.01 && (
+        <g opacity={clamp01(s.get(S.lens) * 2)}>
+          <circle cx={lerp(560, TX + 22, s.get(S.lens))} cy={rowY(R0) - 10} r={40} fill="#ffffff" fillOpacity={0.05} stroke={TEXT} strokeWidth={4} />
+          <path d={`M${lerp(560, TX + 22, s.get(S.lens)) - 38} ${rowY(R0) + 4} l-36 14`} stroke={TEXT} strokeWidth={9} strokeLinecap="round" />
+        </g>
+      )}
+      <Txt x={TX + 16} y={rowY(R0) + 50} text="address" size={26} weight={700} color={C.tapeHi} o={s.get(S.addrO)} anchor="end" />
+      {slot > 0.01 && (
+        <g opacity={slot}>
+          <rect x={TX + monoW(2, FS) + 4} y={rowY(R0) - 30} width={SLOT_W - 8} height={40} rx={7} fill="none" stroke={C.markerHi} strokeWidth={2.5} strokeDasharray="6 5" />
+          <Txt x={TX + monoW(2, FS) + 6} y={rowY(R0) + 50} text="tag (optional)" size={26} weight={700} anchor="start" color={C.markerHi} />
+        </g>
+      )}
+      {s.get(S.bodyO) > 0.01 && (
+        <g opacity={s.get(S.bodyO)}>
+          <path
+            d={`M${TX + monoW(2, FS) + SLOT_W * slot} ${rowY(R0) + 14} v8 H${TX + monoW(ROWS[R0].text.length, FS) + SLOT_W * slot} v-8`}
+            fill="none"
+            stroke={TEXT}
+            strokeWidth={2.5}
+            pathLength={1}
+            strokeDasharray={`${s.get(S.bodyO)} 1`}
+          />
+          <Txt x={TX + monoW(30, FS)} y={rowY(R0) + 50} text="body" size={26} weight={700} />
+        </g>
+      )}
+      {s.get(S.nlO) > 0.01 && (
+        <g opacity={s.get(S.nlO)}>
+          <Txt x={TX + monoW(ROWS[R0].text.length, FS) + SLOT_W * slot + 8} y={rowY(R0)} text="↵" size={32} weight={800} anchor="start" color={C.markerHi} />
+          <Txt x={TX + monoW(ROWS[R0].text.length, FS) + SLOT_W * slot - 10} y={rowY(R0) + 50} text="newline" size={26} weight={700} anchor="end" color={C.markerHi} />
+        </g>
+      )}
+      {s.get(S.lenO) > 0.01 && (
+        <g opacity={s.get(S.lenO)}>
+          <rect x={cx(R3, 2) - 4} y={rowY(R3) - 30} width={monoW(3, FS) + 8} height={40} rx={8} fill="none" stroke={C.markerHi} strokeWidth={2.5} />
+          <Txt x={cx(R3, 2)} y={rowY(R3) + 46} text="example: T11 = 17 bytes, in hex" size={26} weight={700} anchor="start" color={C.markerHi} />
+        </g>
+      )}
+
+      {/* line 3: an array of four */}
+      {four > 0.01 && (
+        <g>
+          {PARTS4.map((p, k) => {
+            const u = clamp01(four - k - 0.6 + 1) * (k === 0 ? 1 : 1);
+            const v = clamp01(four - (k + 1));
+            const x0 = cx(R0, p.at) - 4;
+            const w = monoW(p.s.length, FS) + 8;
             return (
-              <g key={i} opacity={anatDim * impDim * dedupDim}>
-                <rect
-                  x={TAPE.x + 8}
-                  y={y - 16}
-                  width={TAPE.w - 16}
-                  height={34}
-                  rx={7}
-                  fill={colors.BG}
-                  stroke={glow > 0.05 ? colors.WARM : colors.GRID}
-                  strokeWidth={1 + glow}
-                  opacity={0.85}
-                />
-                {/* each run is drawn once: row id, plain text, reference tokens */}
-                <text x={TAPE.x + PAD} y={y + 5} fontSize={FS} fontFamily={MONO}>
-                  {i === 3 && lenU > 0.05 && u >= 1 ? (
-                    // the length prefix marked, and the 17 bytes it counts underlined
-                    <>
-                      <tspan fill={colors.WARM}>3:</tspan>
-                      <tspan fill={colors.WARM} fontWeight={700}>
-                        T11
-                      </tspan>
-                      <tspan fill={colors.TEXT}>,</tspan>
-                      <tspan fill={colors.TEXT} textDecoration="underline">
-                        Hello from server
-                      </tspan>
-                    </>
-                  ) : rowRuns(r).map(
-                    (run) =>
-                      run.s < chars && (
-                        <tspan
-                          key={run.s}
-                          fill={run.s < 2 ? colors.WARM : run.ref && u >= 1 ? colors.ACCENT : colors.TEXT}
-                          fontWeight={run.ref && u >= 1 ? 700 : 400}
-                        >
-                          {r.full.slice(run.s, Math.min(run.e, chars))}
-                        </tspan>
-                      ),
-                  )}
-                </text>
-                {/* the newline glyph at the end of a finished row; the text row
-                    (row 3) is length-framed, so once that is said it has none */}
-                {u >= 1 && !(i === 3 && noNlU >= 1) && (
-                  <text
-                    x={TAPE.x + PAD + r.full.length * CW + 5}
-                    y={y + 5}
-                    fill={colors.MUTED}
-                    fontSize={12}
-                    fontFamily={MONO}
-                    opacity={0.7 * (i === 3 ? 1 - noNlU : 1)}
-                  >
-                    ⏎
-                  </text>
-                )}
+              <g key={k}>
+                <rect x={x0} y={rowY(R0) - 31} width={w} height={42} rx={8} fill="none" stroke={TEXT} strokeWidth={2.5} opacity={clamp01(four * 2) * (0.5 + 0.5 * v)} />
+                <Txt x={x0 + Math.min(w, 120) / 2} y={rowY(R0) + 50} text={p.label} size={26} weight={700} color={k === 0 ? C.markerHi : TEXT} o={v} />
+                {void u}
               </g>
             );
           })}
-
-          {/* writer head: rides down as rows appear */}
-          {tapeU > 0.5 && rowsU < 1 && (
-            <g opacity={0.9}>
-              <rect x={TAPE.x - 36} y={rowY(Math.min(Math.floor(rowsU * N_EARLY), N_EARLY - 1)) - 12} width={26} height={24} rx={5} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.4} />
-              <text x={TAPE.x - 23} y={rowY(Math.min(Math.floor(rowsU * N_EARLY), N_EARLY - 1)) + 4} textAnchor="middle" fill={colors.WARM} fontSize={12}>
-                ✎
-              </text>
-            </g>
-          )}
-
-          {/* anatomy callouts on row zero */}
-          {anatU > 0.02 &&
-            (() => {
-              const y = rowY(1);
-              // labels sit in the gaps between rows: above row one, or below it
-              const items = [
-                { x: TAPE.x + PAD + 0.5 * CW, t: 'row id (hex)', c: colors.WARM, anchor: 'start', above: false },
-                { x: TAPE.x + PAD + 22 * CW, t: 'body — one line of text', c: colors.TEXT, anchor: 'start', above: false },
-                { x: TAPE.x + PAD + ROWS[1].full.length * CW, t: 'newline ends the row', c: colors.MUTED, anchor: 'end', above: true },
-              ];
-              // on "long text" only the newline label stays, for contrast with row 3
-              const rest = 1 - lenU;
-              return (
-                <g opacity={anatU}>
-                  {items.map((it) => {
-                    const ly = it.above ? y - 26 : y + 32;
-                    return (
-                      <g key={it.t} opacity={it.above ? 1 : rest}>
-                        <line x1={it.x} y1={it.above ? ly + 4 : ly - 12} x2={it.x} y2={it.above ? y - 14 : y + 18} stroke={it.c} strokeWidth={1} opacity={0.7} />
-                        <text x={it.x} y={ly} textAnchor={it.anchor as 'start' | 'end'} fill={it.c} fontSize={14}>
-                          {it.t}
-                        </text>
-                      </g>
-                    );
-                  })}
-                  {/* the tag callout points at the I on the row above */}
-                  <g opacity={rest}>
-                    <line x1={TAPE.x + PAD + 2.5 * CW} y1={rowY(0) + 18} x2={340} y2={rowY(0) + 24} stroke={colors.SECONDARY} strokeWidth={1} opacity={0.7} />
-                    <text x={342} y={rowY(0) + 30} fill={colors.SECONDARY} fontSize={14}>
-                      optional tag — this one is I, an import
-                    </text>
-                  </g>
-                  {/* serializeRowHeader chip, above the tape */}
-                  <g transform={`translate(${TAPE.x + 354},${TAPE.y - 22})`} opacity={rest}>
-                    <rect x={-190} y={-12} width={380} height={24} rx={6} fill={colors.BG} stroke={colors.GRID} />
-                    <text x={0} y={4} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                      {"serializeRowHeader: id.toString(16) + ':' + tag"}
-                    </text>
-                  </g>
-                </g>
-              );
-            })()}
-
-          {/* row 3 is a text row: T11 gives its length, 0x11 = 17 bytes, no newline */}
-          {lenU > 0.02 &&
-            (() => {
-              const r = ROWS[3];
-              const y = rowY(3);
-              // the stage font is proportional, so the row ends well short of
-              // its monospace width; the label starts past that width
-              const lx = tokX(r, r.full) + tokW(r.full) + 30;
-              return (
-                <g opacity={lenU}>
-                  <text x={lx} y={y + 6} fill={colors.WARM} fontSize={14} fontWeight={650}>
-                    T11: 17 bytes follow, no newline
-                  </text>
-                </g>
-              );
-            })()}
-
-          {/* tuple brackets on row zero */}
-          {tupleU > 0.02 &&
-            (() => {
-              const y = rowY(1);
-              return (
-                <g opacity={tupleU}>
-                  {TUPLE.map((t, i) => {
-                    const x = tokX(R1, t.token);
-                    const w = t.token === '{"children"' ? 24 * CW : tokW(t.token);
-                    const flip = i % 2 === 0 ? -1 : 1;
-                    const ly = y + (flip < 0 ? -22 : 32);
-                    return (
-                      <g key={t.label}>
-                        <rect x={x - 2} y={y - 13} width={w + 4} height={26} rx={4} fill="none" stroke={t.color} strokeWidth={1.2} opacity={0.85} />
-                        <text x={x + w / 2} y={ly} textAnchor="middle" fill={t.color} fontSize={14} fontWeight={650}>
-                          {t.label}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </g>
-              );
-            })()}
-
-          {/* reference arrows: token -> target row */}
-          {refU > 0.02 &&
-            REF_TARGETS.map((rt, i) => {
-              const u = win(refU, REF_TARGETS.length, i, 2.0);
-              if (u <= 0) return null;
-              const late = ROWS[rt.target].late;
-              const targetIn = late ? lateU : 1;
-              const x0 = tokX(ROWS[rt.row], rt.token) + tokW(rt.token) / 2;
-              // the line drops into the gap under its row, runs down the left gutter,
-              // and enters the target row's edge, so it never crosses row text
-              const gapY = rowY(rt.row) + 26;
-              const gutterX = TAPE.x - 14 - i * 5;
-              const x1 = TAPE.x + 8;
-              const y1 = rowY(rt.target) + 1;
-              return (
-                <g key={i} opacity={u * 0.9}>
-                  <path
-                    d={`M ${x0} ${rowY(rt.row) + 18} L ${x0} ${gapY} L ${gutterX} ${gapY} L ${gutterX} ${y1} L ${x1} ${y1}`}
-                    fill="none"
-                    stroke={targetIn >= 1 ? colors.ACCENT : colors.MUTED}
-                    strokeWidth={1.3}
-                    strokeDasharray={targetIn >= 1 ? undefined : '3 4'}
-                  />
-                  <circle cx={x1} cy={y1} r={3} fill={targetIn >= 1 ? colors.ACCENT : colors.MUTED} />
-                </g>
-              );
-            })}
-
-          {/* mini tree standing up on the right */}
-          {treeU > 0.02 && (
-            <g>
-              <text x={TREE.x + 110} y={TREE.y - 34} textAnchor="middle" fill={colors.MUTED} fontSize={14} opacity={clamp01(treeU * 2)}>
-                what the client sees
-              </text>
-              {TREE_NODES.map((n, i) => {
-                const u = win(treeU, TREE_NODES.length, i, 1.8);
-                if (u <= 0) return null;
-                const { x, y } = treeXY(n);
-                const isCounter = n.name === 'Counter';
-                const holeFilled = !isCounter || playU > 0.5;
-                const parent = i === 0 ? null : i === 4 ? TREE_NODES[3] : TREE_NODES[0];
-                return (
-                  <g key={n.name} opacity={u}>
-                    {parent && (
-                      (() => {
-                        const p = treeXY(parent);
-                        return <line x1={p.x} y1={p.y + 15} x2={x} y2={y - 15} stroke={colors.GRID} strokeWidth={1.2} />;
-                      })()
-                    )}
-                    <rect
-                      x={x - 40}
-                      y={y - 15}
-                      width={80}
-                      height={30}
-                      rx={7}
-                      fill={holeFilled ? colors.PANEL : 'none'}
-                      stroke={isCounter ? colors.ACCENT : colors.SECONDARY}
-                      strokeWidth={1.3}
-                      strokeDasharray={holeFilled ? undefined : '4 4'}
-                    />
-                    <text x={x} y={y + 5} textAnchor="middle" fill={isCounter ? colors.ACCENT : colors.TEXT} fontSize={14} fontFamily={MONO}>
-                      {n.name}
-                    </text>
-                    {/* the promise-fed prop pops when row 5 lands */}
-                    {isCounter && lateU > 0.4 && (
-                      <g opacity={clamp01((lateU - 0.4) / 0.6)}>
-                        <rect x={x - 26} y={y + 20} width={52} height={20} rx={5} fill={colors.BG} stroke={colors.POSITIVE} strokeWidth={1.1} />
-                        <text x={x} y={y + 34} textAnchor="middle" fill={colors.POSITIVE} fontSize={12} fontFamily={MONO}>
-                          n = 42
-                        </text>
-                      </g>
-                    )}
-                  </g>
-                );
-              })}
-            </g>
-          )}
-
-          {/* import row metadata brackets */}
-          {impU > 0.02 &&
-            (() => {
-              const r = ROWS[0];
-              const y = rowY(0);
-              const parts = [
-                { token: '"./src/Counter.js"', label: 'module id', color: colors.WARM },
-                { token: '["c3","chunk-c3.js"]', label: 'chunk files', color: colors.ACCENT },
-                { token: '"Counter"', label: 'export name', color: colors.POSITIVE },
-              ];
-              return (
-                <g opacity={impU}>
-                  {parts.map((p) => {
-                    const x = tokX(r, p.token);
-                    const w = tokW(p.token);
-                    return (
-                      <g key={p.label}>
-                        <rect x={x - 2} y={y - 13} width={w + 4} height={26} rx={4} fill="none" stroke={p.color} strokeWidth={1.2} opacity={0.9} />
-                        <text x={x + w / 2} y={y + 30} textAnchor="middle" fill={p.color} fontSize={14} fontWeight={650}>
-                          {p.label}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </g>
-              );
-            })()}
-
-          {/* tag gallery */}
-          {galU > 0.02 && (
-            <g opacity={galU}>
-              {/* recap of the row-prefix table: the letter after the colon */}
-              <rect x={150} y={464} width={830} height={162} rx={12} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.2} />
-              <text x={170} y={484} fill={colors.MUTED} fontSize={14}>
-                row tags — the letter after the colon (model rows have none)
-              </text>
-              {TAGS.map((t, i) => {
-                const u = win(galU, TAGS.length, i, 1.8);
-                // two columns, so each description has room to run
-                const col = i < 3 ? 0 : 1;
-                const y = 516 + (i % 3) * 42;
-                const x = col === 0 ? 194 : 600;
-                return (
-                  <g key={t.t} opacity={u} transform={`translate(${x},${y + 8 * (1 - u)})`}>
-                    <rect x={-28} y={-16} width={56} height={32} rx={8} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.3} />
-                    <text x={0} y={6} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily={MONO} fontWeight={700}>
-                      {t.t}
-                    </text>
-                    <text x={40} y={5} fill={colors.TEXT} fontSize={14}>
-                      {t.d}
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
-          )}
-
-          {/* the reading head sweeping the tape */}
-          {playU > 0.02 && playU < 1 && (
-            <g>
-              <line
-                x1={TAPE.x + 4}
-                y1={rowY(0) - 22 + playU * (rowY(5) - rowY(0) + 30)}
-                x2={TAPE.x + TAPE.w - 4}
-                y2={rowY(0) - 22 + playU * (rowY(5) - rowY(0) + 30)}
-                stroke={colors.POSITIVE}
-                strokeWidth={1.6}
-                opacity={0.8}
-              />
-              <rect x={TAPE.x + TAPE.w - 136} y={rowY(0) - 40 + playU * (rowY(5) - rowY(0) + 30)} width={128} height={17} rx={4} fill={colors.BG} />
-              <text x={TAPE.x + TAPE.w - 8} y={rowY(0) - 28 + playU * (rowY(5) - rowY(0) + 30)} textAnchor="end" fill={colors.POSITIVE} fontSize={12}>
-                client reads here
-              </text>
-            </g>
-          )}
-
-          {/* dedup: row 4 is written once; two sample rows mention it by address */}
-          {dedupU > 0.02 &&
-            (() => {
-              const r4 = ROWS[4];
-              const y4 = rowY(4);
-              return (
-                <g>
-                  <g opacity={dedupU}>
-                    <rect x={TAPE.x + PAD - 4} y={y4 - 13} width={r4.full.length * FS * 0.5 + 8} height={25} rx={4} fill="none" stroke={colors.WARM} strokeWidth={1.4} />
-                    <text x={TAPE.x + TAPE.w - 16} y={rowY(5) + 38} textAnchor="end" fill={colors.MUTED} fontSize={14}>
-                      writtenObjects — written once, referenced forever
-                    </text>
-                  </g>
-                  {exU > 0.02 &&
-                    SAMPLES.map((sm, i) => {
-                      const sx = sm.x;
-                      const sy = sm.y;
-                      const rx = sx + SAMPLE_REF_AT * SCW; // "$4" left edge
-                      const rw = 4 * SCW;
-                      const hit = win(hitU, SAMPLES.length, i, 1.4);
-                      const mid = rx + rw / 2;
-                      const top = sy - SFS + 1;
-                      // rises from the "$4", bends left under row 4 and points up into it
-                      const endX = TAPE.x + PAD + (i === 0 ? 6 : 10) * CW;
-                      const endY = y4 + 18;
-                      return (
-                        <g key={i} opacity={exU} transform={`translate(0,${8 * (1 - exU)})`}>
-                          <rect x={sx - 10} y={sy - 21} width={SAMPLE.length * SCW + 20} height={30} rx={6} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.2} strokeDasharray="4 4" />
-                          <text x={sx} y={sy} fontSize={SFS} style={{ fontFamily: MONO }}>
-                            <tspan fill={colors.WARM}>{sm.id + ':'}</tspan>
-                            <tspan fill={colors.TEXT}>{SAMPLE.slice(2, SAMPLE_REF_AT)}</tspan>
-                            <tspan fill={hit > 0 ? colors.WARM : colors.TEXT} fontWeight={hit > 0 ? 700 : 400}>
-                              {'"$4"'}
-                            </tspan>
-                            <tspan fill={colors.TEXT}>{SAMPLE.slice(SAMPLE_REF_AT + 4)}</tspan>
-                          </text>
-                          {hit > 0 && (
-                            <g>
-                              <rect x={rx - 2} y={sy - 17} width={rw + 4} height={23} rx={4} fill="none" stroke={colors.WARM} strokeWidth={1.4} opacity={clamp01(hit * 3)} />
-                              <path
-                                d={`M ${mid} ${top - 4} C ${mid} ${top - 80}, ${endX} ${endY + 60}, ${endX} ${endY + 6}`}
-                                fill="none"
-                                stroke={colors.WARM}
-                                strokeWidth={1.4}
-                                pathLength={1}
-                                strokeDasharray="1 1"
-                                strokeDashoffset={1 - hit}
-                              />
-                              {hit >= 0.98 && <path d={`M ${endX - 5} ${endY + 8} L ${endX} ${endY} L ${endX + 5} ${endY + 8} Z`} fill={colors.WARM} />}
-                            </g>
-                          )}
-                        </g>
-                      );
-                    })}
-                  {exU > 0.02 && (
-                    <text x={SAMPLES[1].x + SAMPLE.length * SCW + 24} y={(SAMPLES[0].y + SAMPLES[1].y) / 2} fill={colors.MUTED} fontSize={18} fontStyle="italic" opacity={exU}>
-                      an example
-                    </text>
-                  )}
-                </g>
-              );
-            })()}
         </g>
+      )}
+      {s.get(S.divO) > 0.01 && (
+        <g opacity={clamp01(s.get(S.divO) * 2)}>
+          <Txt x={1040} y={rowY(R1) + 30} text="<div>" size={40} mono weight={700} color={TEXT} />
+          <path
+            d={`M1040 ${rowY(R1) - 8} V${rowY(R0) + 22}`}
+            fill="none"
+            stroke={TEXT}
+            strokeWidth={3}
+            pathLength={1}
+            strokeDasharray={`${s.get(S.divO)} 1`}
+          />
+          {s.get(S.divO) > 0.95 && <path d={`M1030 ${rowY(R0) + 34} L1040 ${rowY(R0) + 20} L1050 ${rowY(R0) + 34}`} fill="none" stroke={TEXT} strokeWidth={3} />}
+          <Txt x={1040} y={rowY(R1) + 70} text="spelled as data" size={28} weight={700} color={C.tapeHi} o={s.get(S.dataO)} />
+        </g>
+      )}
 
-        {/* closing card */}
-        {closeU > 0.02 && (
-          <g opacity={closeU}>
-            <rect x={-2000} y={-2000} width={6000} height={6000} fill={colors.BG} opacity={0.85} />
-            <rect x={280} y={220} width={720} height={190} rx={16} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.4} />
-            <text x={640} y={286} textAnchor="middle" fill={colors.TEXT} fontSize={22} fontWeight={700}>
-              The tape carries descriptions — never code.
-            </text>
-            <text x={640} y={330} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-              elements · text · promises · errors · streams
-            </text>
-            <text x={640} y={374} textAnchor="middle" fill={colors.WARM} fontSize={14.5}>
-              Next: the gate that decides what may board.
-            </text>
+      {/* line 4: what the markers mean */}
+      <g>
+        <Pill x={880} y={rowY(R1) + 4} text="$L2" size={28} o={s.get(S.holeLab)} />
+        <Txt x={960} y={rowY(R1) + 4} text="= hole, row 2" size={28} weight={700} anchor="start" o={s.get(S.holeLab)} />
+        <Pill x={880} y={rowY(R1) + 58} text="$@5" size={28} o={s.get(S.promLab)} />
+        <Txt x={960} y={rowY(R1) + 58} text="= promise, row 5" size={28} weight={700} anchor="start" o={s.get(S.promLab)} />
+        <Pill x={880} y={rowY(R1) + 112} text="$$" size={28} o={s.get(S.specialO)} />
+        <Txt x={940} y={rowY(R1) + 112} text="= a real $ string" size={28} weight={700} anchor="start" o={s.get(S.specialO)} />
+      </g>
+
+      {/* line 5: the parts of the import row */}
+      {PARTS3.map((p, k) => {
+        const u = clamp01(parts - k);
+        if (u <= 0.01) return null;
+        const x0 = cx(R2, p.at) - 6;
+        const w = monoW(p.s.length, FS) + 12;
+        return (
+          <g key={k} opacity={u}>
+            <rect x={x0} y={rowY(R2) - 33} width={w} height={46} rx={12} fill="none" stroke={C.browserHi} strokeWidth={3} />
+            <Txt x={x0 + w / 2} y={rowY(R2) + 50} text={p.label} size={26} weight={700} color={C.browserHi} />
           </g>
+        );
+      })}
+      <Txt x={640} y={142} text="file names: an example" size={22} weight={600} color={C.muted} o={s.get(S.exO)} />
+      {s.get(S.noCode) > 0.01 && (
+        <g opacity={s.get(S.noCode)}>
+          <CodeIcon x={1060} y={rowY(R3) + 10} s={1.1} color={C.neutral} />
+          <Cross x={1060} y={rowY(R3) + 10} r={46} u={s.get(S.noCodeX)} />
+          <Txt x={1060} y={rowY(R3) + 92} text="no code" size={26} weight={700} color={C.errorHi} o={s.get(S.noCodeX)} />
+        </g>
+      )}
+
+      {/* line 6: the letter plate */}
+      {s.get(S.plate) > 0.01 && <LetterPlate x={1010} y={rowY(R3) + 20} u={s.get(S.letter)} o={s.get(S.plate)} />}
+
+      {/* line 7: the browser page standing up while rows still arrive */}
+      {head > 0.01 && head < 7 && (
+        <g opacity={clamp01(head) * clamp01(7 - head)}>
+          {(() => {
+            const at = head <= 1 ? R2 : head <= 2 ? lerp(R2, R0, head - 1) : lerp(R0, R5, (head - 2) / 4);
+            const y = lerp(rowY(Math.floor(at)), rowY(Math.min(R5, Math.ceil(at))), at - Math.floor(at)) - 10;
+            return <path d={`M${TAPE.x1 - 6} ${y} l-26 -16 v32 Z`} fill={C.browserHi} />;
+          })()}
+        </g>
+      )}
+      {page > 0.01 && <PageWindow o={page} up={pageUp} fill={fill} upO={s.get(S.upO)} lateO={s.get(S.lateO)} />}
+      {fill > 0.01 && fill < 0.75 && (
+        <Txt
+          x={lerp(cx(R5, 2) + 20, PAGE.x - 150 + PAGE.holeDx + 40, seg(fill, 0, 0.75))}
+          y={lerp(rowY(R5), PAGE.y0 + 139, seg(fill, 0, 0.75)) - Math.sin(Math.PI * seg(fill, 0, 0.75)) * 60}
+          text="42"
+          size={30}
+          mono
+          weight={800}
+          color={C.tapeHi}
+        />
+      )}
+
+      {/* line 8: one object, two places, one row */}
+      {s.get(S.obj) > 0.01 && (
+        <g opacity={s.get(S.obj) * (1 - seg(once, 0.6, 1))}>
+          {(() => {
+            const ox = lerp(1010, cx(R4, 2) + 120, seg(once, 0, 1));
+            const oy = lerp(rowY(R1) + 40, rowY(R4) - 10, seg(once, 0, 1));
+            const sc = lerp(1, 0.6, seg(once, 0, 1));
+            return (
+              <g transform={`translate(${ox} ${oy}) scale(${sc})`}>
+                <rect x={-150} y={-46} width={300} height={92} rx={16} fill="#1a2230" stroke={TEXT} strokeWidth={2.5} />
+                <Txt x={0} y={12} text={'{"user":"seb"}'} size={30} mono weight={700} />
+              </g>
+            );
+          })()}
+          {s.get(S.two) > 0.01 && (
+            <g opacity={1 - seg(once, 0, 0.3)}>
+              {[-1, 1].map((side) => (
+                <path
+                  key={side}
+                  d={`M${1010 + side * 80} ${rowY(R1) + 86} q ${side * 20} 60 ${side * 70} 70`}
+                  fill="none"
+                  stroke={TEXT}
+                  strokeWidth={3}
+                  pathLength={1}
+                  strokeDasharray={`${s.get(S.two)} 1`}
+                />
+              ))}
+              <Txt x={1010} y={rowY(R1) + 196} text="used in two places" size={26} weight={700} o={s.get(S.two)} />
+            </g>
+          )}
+          <Txt x={1010} y={rowY(R1) - 22} text="made-up name" size={22} weight={600} color={C.muted} o={1 - seg(once, 0, 0.5)} />
+        </g>
+      )}
+      <Txt x={cx(R4, 16) + 30} y={rowY(R4)} text="crosses once" size={26} weight={700} anchor="start" color={C.tapeHi} o={once > 0.5 ? s.get(S.obj) : 0} />
+      <Txt x={cx(R6, ROWS[R6].text.length) + 28} y={rowY(R6)} text={'every other mention: "$4"'} size={26} weight={700} anchor="start" color={C.markerHi} o={s.get(S.mentionO)} />
+      <Txt x={cx(R6, ROWS[R6].text.length) + 28} y={rowY(R6) + 34} text="made-up name" size={22} weight={600} anchor="start" color={C.muted} o={s.get(S.mentionO)} />
+
+      {/* line 9: what the tape carries, and the gate at its end */}
+      {KINDS.map((k, i) => (
+        <Txt key={k} x={900} y={rowY(R1) + 34 + i * 34} text={k} size={28} weight={700} anchor="start" color={i === 3 ? C.errorHi : i === 2 ? C.markerHi : TEXT} o={clamp01(kinds - i)} />
+      ))}
+      {gateO > 0.01 && (
+        <g opacity={gateO}>
+          <Arch id={ID} x={1118} y={bottom - 4} w={140} h={190} state={0} color={C.serverHi} />
+          <rect x={1118 - 36} y={bottom - 120} width={72} height={116} rx={6} fill={C.serverHi} opacity={0.22} />
+          <path d={`M${1118 - 36} ${bottom - 62} h72`} stroke={C.serverHi} strokeWidth={3} />
+          <Txt x={1118} y={bottom - 210} text="the gate" size={28} weight={800} color={C.serverHi} />
+        </g>
+      )}
+      {void t}
+    </Camera>
+  );
+}
+
+/** The server's id counter: a drum that rolls to the next hex number. */
+function Dial({ v, o, hexO }: { v: number; o: number; hexO: number }) {
+  const n = Math.floor(v);
+  const roll = clamp01((v - n - 0.55) / 0.45);
+  const x = 1040;
+  const y = 390;
+  return (
+    <g opacity={o}>
+      <Txt x={x} y={y - 92} text="next id" size={28} weight={700} color={C.tapeHi} />
+      <rect x={x - 95} y={y - 66} width={190} height={130} rx={18} fill="#08160f" stroke={C.tapeHi} strokeWidth={3} />
+      <clipPath id={`${ID}-dial`}>
+        <rect x={x - 90} y={y - 61} width={180} height={120} rx={14} />
+      </clipPath>
+      <g clipPath={`url(#${ID}-dial)`}>
+        <text x={x} y={y + 34 - roll * 30} opacity={1 - roll} textAnchor="middle" fontSize={100} fontWeight={800} style={{ fontFamily: FONT.mono }} fill="#ffffff">
+          {n.toString(16)}
+        </text>
+        {roll > 0.01 && (
+          <text x={x} y={y + 64 - roll * 30} opacity={roll} textAnchor="middle" fontSize={100} fontWeight={800} style={{ fontFamily: FONT.mono }} fill="#ffffff">
+            {(n + 1).toString(16)}
+          </text>
         )}
-      </Camera>
-    </>
+      </g>
+      <Txt x={x} y={y + 104} text="in hex" size={28} weight={700} color={C.muted} o={hexO} />
+    </g>
+  );
+}
+
+function LetterPlate({ x, y, u, o }: { x: number; y: number; u: number; o: number }) {
+  const k = Math.max(0, Math.min(LETTERS.length - 1, Math.round(u) - 1));
+  const f = u - Math.floor(u);
+  const flip = u > 0.5 ? 1 - Math.abs(Math.cos(Math.PI * Math.min(1, f < 0.5 ? 0 : 1))) : 0;
+  const L = LETTERS[k];
+  const show = u >= 0.6;
+  void flip;
+  return (
+    <g opacity={o}>
+      <rect x={x - 150} y={y - 110} width={300} height={250} rx={22} fill="#0c1a14" stroke={L.col} strokeWidth={3} opacity={show ? 1 : 0.6} />
+      {show && (
+        <>
+          <text x={x} y={y + 6} textAnchor="middle" fontSize={110} fontWeight={800} style={{ fontFamily: FONT.mono }} fill={L.col}>
+            {L.big}
+          </text>
+          <Txt x={x} y={y + 56} text={L.label} size={26} weight={700} color={L.col} />
+          <Txt x={x} y={y + 104} text={L.sample} size={24} mono weight={600} color={C.muted} />
+        </>
+      )}
+    </g>
+  );
+}
+
+function PageWindow({ o, up, fill, upO, lateO }: { o: number; up: number; fill: number; upO: number; lateO: number }) {
+  const x = PAGE.x;
+  const w = 300;
+  const h = 226;
+  const x0 = x - w / 2;
+  const y0 = PAGE.y0;
+  const sc = 0.92 + 0.08 * clamp01(up);
+  return (
+    <g opacity={o}>
+      <rect x={x0} y={y0} width={w} height={h} rx={18} fill="#1d150d" stroke={C.browserHi} strokeWidth={2.5} />
+      <path d={`M${x0} ${y0 + 40} H${x0 + w}`} stroke={C.browserHi} strokeOpacity={0.5} strokeWidth={2} />
+      {[0, 1, 2].map((i) => (
+        <circle key={i} cx={x0 + 20 + i * 17} cy={y0 + 20} r={5} fill={C.browserHi} opacity={0.6} />
+      ))}
+      <Txt x={x0 + w - 16} y={y0 + 29} text="browser" size={22} weight={700} anchor="end" color={C.browserHi} />
+      {up > 0.01 ? (
+        <g opacity={clamp01(up)} transform={`translate(${x} ${y0 + 120}) scale(${sc}) translate(${-x} ${-(y0 + 120)})`}>
+          <Txt x={x0 + 22} y={y0 + 80} text="<div>" size={24} mono weight={700} anchor="start" color={C.muted} />
+          <rect x={x0 + 22} y={y0 + 100} width={w - 44} height={56} rx={10} fill="none" stroke={C.markerHi} strokeWidth={2.5} strokeDasharray="8 6" />
+          <Pill x={x0 + 40} y={y0 + 138} text="$L2" size={26} />
+          {fill < 0.95 ? <Pill x={x0 + 150} y={y0 + 138} text="$@5" size={26} o={1 - fill} /> : null}
+          <Txt x={x0 + PAGE.holeDx} y={y0 + 139} text="n = 42" size={26} mono weight={800} anchor="start" color={C.tapeHi} o={seg(fill, 0.7, 1)} />
+        </g>
+      ) : (
+        <Txt x={x} y={y0 + 130} text="waiting…" size={26} weight={600} color={C.muted} />
+      )}
+      <Txt x={x} y={y0 + 200} text="page is up" size={28} weight={800} color={C.browserHi} o={upO * (1 - lateO)} />
+      <Txt x={x} y={y0 + 200} text="row 5 arrives late" size={28} weight={800} color={C.tapeHi} o={lateO} />
+    </g>
   );
 }
 

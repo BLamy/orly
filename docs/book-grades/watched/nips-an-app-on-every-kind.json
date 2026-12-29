@@ -1,0 +1,469 @@
+{
+ "slug": "nips-an-app-on-every-kind",
+ "title": "An App on Every Kind",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "067a9b81dbf1baa2",
+ "watchedAt": "2026-12-29T07:39:16.886Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 7
+ },
+ "mean": 7.25,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to their quotes: the NIP-34 kinds, the NIP-52 RSVP statuses, the NIP-89 blank filled by the client, and NIP-98's four checks. Two lines overreach. Ch4 at 1:08 says the forge, calendar and stream 'interoperate' with no bridge, which the sources don't show. Ch5 at 1:11 presents 'maintainers keep the list' as the protocol's settled design, but the cited README section on centralization says the repo owner can revoke membership and rewrite history. Ch5 at 1:17 says 'relays you choose and can leave' and omits the cited relay bans.",
+  "depth": "The book names real mechanisms: the id and signature, the four NIP-98 checks, the recommendation-to-handler-to-template path, and the regular, replaceable, ephemeral and addressable ranges. It stays a glossy overview, though. No trade-off or edge case is raised: what the 60-second window does and does not stop (ch3, 1:04), what a relay can read in an unencrypted settings event (ch3, 0:36), or the governance cost of a shared registry (ch5, 1:01). An expert would want at least one of these.",
+  "clarity": "Sentences are speakable and most beats carry one idea. Terms arrive before they are explained: 'relay' (ch1 0:50, ch3 0:26), 'naddr1...' on screen through ch2, and 'bech32' (ch2 0:41, spoken as a blank) are never defined for a newcomer, so the handler-template beat is hard to follow cold.",
+  "story": "The question planted at ch1 1:29 ('which app opens it?') is paid off in ch2, and the 47123 example runs from ch1 into ch5. Ch3 is a self-contained detour (relay as database, upload auth) that connects only through the closing 'one key' idea. The closing line refers to 'this series of ten books' (ch5 0:00, 1:17 to 1:20), which this book never sets up, so the last words point at something the viewer was never told.",
+  "visual": "The big frames are legible, consistent and clean at the last frame. The number line (ch1 0:43 to 1:36) and the handler template fill (ch2 0:48 to 0:59) carry the idea without the caption. Weak spots: the follow (ch4 1:06) is a two-second caption with no person drawn; the ten-bar chart in ch5 0:00 to 0:12 carries no information; and the '2 clients + 1 relay' overlay in ch5 0:46 is a ghost over a ghosted registry.",
+  "sync": "Every label I checked lands within about 0.1 to 0.3 s of its word, and nothing appears early. Examples: 'short note' at ch1 0:14, '31990' at ch2 0:36, 'method POST' at ch3 0:58, and the four check boxes ticking on 'u' and 'method' at ch3 1:13 to 1:17. There are no still stretches and no chapter ends with a cut-off picture. The one soft spot is the 'follow = a person' label at ch4 1:06, which is small and on screen for about a second.",
+  "sound": "Pace is 143 to 154 wpm per chapter and 133 to 175 per line, which is inside the band. Loudness is steady at about -17.4 LUFS, peaks sit between -1.2 and -1.8 dB, pauses run 1.1 to 1.3 s, and no slips were heard. Held back by four unnamed ch5 lines that had to be time-stretched to 168 wpm, and by 'bech32' and 'naddr' being spoken raw. I did not hear the audio, so this is judged from the measures and the script.",
+  "curiosity": "The ch1 question and the three-event handler handshake make a viewer want to read NIP-89. The closer, though, gives no open question, only series meta, so the last thing a viewer carries is the refrain, not a new puzzle."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "Openness is presented as only a benefit: anyone can mint a kind. The chapter does not mention collisions, squatting, spam, or what a client does with a kind it doesn't recognise. An expert would notice the missing trade-off.",
+   "fix": "Add one or two sentences on the cost: kind numbers can collide or be squatted, so the registry and the handler recommendation carry the trust burden.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "'bech32' and 'naddr1...' are used but never explained, and 'relay' is used earlier without a gloss. A newcomer cannot tell what the blank holds or what the link is.",
+   "fix": "Add one spoken line: bech32 is the text encoding (NIP-19) that turns the event address into a string such as naddr1..., and a relay is a server that stores and forwards events.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "'the whole handshake is three ordinary events pointing one way' miscounts the handshake. The handshake is two events, the 31989 recommendation and the 31990 handler info. The article (30023) is what is being opened, and the frame numbers it as a third event. The arrows also do not all point one way: the deep link returns to the phone.",
+   "fix": "Say the handshake is two ordinary events, one pointing at the article and one at the app. Keep the article as the thing being opened, not part of the handshake.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:05",
+   "severity": "major",
+   "problem": "The narration says the server 'runs four checks' for an upload, and the quoted NIP-98 lines show four MUSTs. A request with a body usually also needs the payload-hash check, which the book never mentions. I could not confirm the full list from the evidence, so this may be incomplete rather than wrong.",
+   "fix": "Check the full NIP-98 text at the cited commit. If a payload check exists, include it (the upload is the case where it matters), or say 'four of the checks' and name the body hash as the one that binds the file.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "The narration says the relay 'never knew what the settings meant', but the frame shows the settings as plain text in the relay's event ('theme: dark', 'font: 18'). The cited NIP-78 quote says content 'can be anything or in any format' and nothing in the book says it is encrypted, so the relay can read these settings. A viewer would come away with a false sense of privacy.",
+   "fix": "Say plainly that the relay can read plain-text settings unless they are encrypted. Show ciphertext in the event frame, or drop 'never knew what the settings meant'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The narration says the forge, calendar and stream 'interoperate because they never diverged' after 'nobody wrote a bridge'. The cited sources show shared identity, signatures and relays, and tag references between specific kinds. They do not show that a git issue and a calendar event interoperate.",
+   "fix": "Say they share identity, signatures and relays, so one client can show all three. Then say that cross-kind links exist only where a kind references another, through a and e tags.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "'Maintainers keep the list' is presented as the protocol's settled design. The cited README section 'Is this repository a centralizing factor?' says the repository owner can revoke membership and rewrite history, and that a list of developers holds commit access. The contested point is not shown as contested.",
+   "fix": "Keep the open number line, but say that a small group of maintainers holds the list and can revoke membership, and that this centralization is debated. Cite that section.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "The line 'the whole idea the protocol is defending... maintainers keep the list' presents an open, maintainer-kept registry as settled. The book's own cited source (the NIP repository README, 'Is this repository a centralizing factor?') says the repository owner can revoke membership and rewrite history. The contested point is cited but never shown as contested.",
+   "fix": "Add one sentence naming the trade-off: the list is kept by a small group of maintainers, who are a point of control. Then keep the closing argument, with that caveat in front of it.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "'relays you choose and can leave' is not supported by the quotes cited for it. Those quotes are 'blocked: you are banned' and 'restricted: not allowed to write', which show relays can refuse you. They say nothing about leaving, and the narration does not mention that relays can ban you.",
+   "fix": "Cite a source for leaving a relay, or drop 'can leave'. Add that relays can refuse or ban a user.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'Also 0 and 3' under the replaceable district is on stage but not traceable to the quoted sources.",
+   "fix": "Cite the NIP-01 text that defines kinds 0 and 3 as replaceable, or add it to the sources.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The camera pan clips the number line at the stage edge: the 65535 label is cut off at about 1:08 to 1:09, and the 0 label at about 1:22.",
+   "fix": "Ease the pan, or hold the axis inside the frame for the whole move.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "A relay icon and the word 'relay' appear while the narration talks about clients, and no spoken line names a relay at that point. The icon has no clear role.",
+   "fix": "Name the relay in the line, or remove the icon.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "'Most of this number line is empty' rests on the registry's 299 entries, which the narration never mentions. The registry lists registered kinds only, not kinds in use, and the 'kinds in use' blobs in the frame have no quantity behind them.",
+   "fix": "Say 'most of the range has no registered meaning', give the 299 figure on screen, and drop the decorative blobs or label them as illustrative.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The number line slides past the right edge of the stage around 1:08 to 1:09, so the '65535' label is clipped while it moves.",
+   "fix": "Hold the axis still during the cut or fade the pan so the endpoint label stays inside the frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "'The recommendation came from a person you follow' is stated as how discovery works. The quoted NIP-89 text only says a client might query the user's follows.",
+   "fix": "Say 'your client can also ask people you follow' so it reads as one option rather than the default.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "'The whole handshake is three ordinary events pointing one way' does not match the picture. The handshake is two events (31989 to 31990). The '3' badge sits on the phone showing 30023, which is the target article, not part of the handshake.",
+   "fix": "Say 'two events' or label the third badge as the article being opened and drop it from the handshake count.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "During the slide-in around 0:57 to 0:59, the naddr chip sits over the 'handler' title of the handler card for about two seconds.",
+   "fix": "Fade the chip in after the handler card has settled, or place it beside the URL rather than over the header.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "'Three ordinary events pointing one way' does not match the picture. The phone is not an event, and the article points at nothing. The recommendation points at the handler, and the handler points at a template.",
+   "fix": "Say 'two events and the article they name', or show the three objects as a chain that matches the arrows.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The naddr chip lands over the handler title as it fills the blank.",
+   "fix": "Land the chip inside the blank and keep it clear of the title.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'bech32' is spoken and never defined. A newcomer cannot tell what the blank is, or how to say the word.",
+   "fix": "Say what it is in one clause: 'a placeholder for the encoded identifier, written bech32'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "In the frame at 58 s the 'naddr1...' pill sits over the handler title and the 'client MUST fill the blank' header while it drops into the template.",
+   "fix": "Keep the pill clear of the header, for example by arriving from below and landing in the blank before the header appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'It never knew what the settings meant' sits beside a plaintext example ('theme: dark, font: 18') that the relay can read. A viewer may take the relay to be blind to the settings.",
+   "fix": "Say the relay stores the content without interpreting it, and that it is plaintext unless the app encrypts it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'All four pass, and the signature is real' is presented as complete proof of who is asking. None of the four quoted checks is a nonce, so a captured event could be replayed inside the time window. The chapter does not say what the checks leave open.",
+   "fix": "Add one line on what the checks do not stop, such as replay within the window, or name the limit of the one-minute window.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The four checks are presented as the whole security story, with no word on what they stop or leave open. The 60-second window is named but not explained, so a viewer cannot tell what the timestamp check protects against.",
+   "fix": "Add one sentence on what the freshness window stops, and one on what it does not.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'Does the address tag match the request?' calls the NIP-98 'u' tag an address tag. In nostr 'address' normally means the 'a' tag from chapter 2, and the frame says 'u is the request URL'.",
+   "fix": "Say 'does the URL tag match the request URL?'",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The 'POST /up' card slides over the event's content box as it arrives, so the 'empty' text is partly hidden for about two seconds.",
+   "fix": "Sequence the card after the content box settles, or place it beside the event rather than over it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'They interoperate' and 'nobody wrote a bridge' are stated as fact. The sources are marked inferred: the quoted NIPs define tags, not cross-app behaviour, so a zap on a calendar event works only where a client supports it.",
+   "fix": "Soften to 'they can interoperate, because they share the e and a tags' and cite the tag definitions instead of the claim of no bridges.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "In the zap and reaction beat, heart and bolt icons sit on the calendar timeline and the chat cards, and the stage is crowded with chat bubbles and three colonies at once.",
+   "fix": "Show the zap and reaction landing on one example at a time, or move the icons onto the target events rather than over the timeline.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "In the closing recap the calendar 'yours' key seal is partly hidden behind the live-stream card, so the last frames are not fully clean.",
+   "fix": "Move the calendar seal, or the live-stream card, so the closing layout shows every colony in full.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'Zap' is used on the voice with no definition, after the reaction. A newcomer cannot tell what a zap is.",
+   "fix": "Define it once, for example: 'a zap, a small Lightning tip sent as a signed event'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'A follow still targets a person' is on screen for about two seconds (frames 66 and 67 s), as a small label with no person drawn. The zap and reaction icons also overlap the calendar and chat chips around 1:03 and 1:08.",
+   "fix": "Draw one follow arrow from a person icon to a profile card and hold it for about four seconds. Move the zap and reaction icons clear of the chips.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The zap and reaction frames (about 1:03 to 1:10) are crowded. Heart and bolt icons sit on the calendar timeline bar, and the 1311 box covers the chat column, so the picture reads as clutter.",
+   "fix": "Show one zap and one reaction at a time, each landing on one event, and move the chat column out of the way.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'A follow still targets a person' has no picture of its own. The only visual is a small 'follow = a person' label on screen for about a second, in a crowded frame.",
+   "fix": "Give the follow its own short beat: a person icon with an arrow from the viewer, and a line of narration that lingers on it.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'This series: ten books' is introduced with no prior mention in the book, and the closing line 'where this series of ten books finally rests' (1:17 to 1:20) depends on an unseen series.",
+   "fix": "Name the series in the first chapter, or drop the 'ten books' references from this book and keep the closing about the event and the number line.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The evidence says four lines were spoken fast enough that the sound was slowed to 168 wpm before timing. The lines are not identified, so the audible result may be slightly unnatural.",
+   "fix": "Identify the four lines, trim them so they fit their time at natural pace, and re-record rather than stretch the audio.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Relays you choose and can leave' omits what the cited Communication section says: relays can block you or restrict you from writing.",
+   "fix": "Say 'relays you choose, which can also refuse you', then add that you can take your key to another relay.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The example event leaves the number line at about 1:01, and the stage is nearly empty until 'anyone can propose' appears at 1:08. That is about five seconds of little movement under a sentence about the whole idea.",
+   "fix": "Keep the 47123 example on the line through 'That is the whole idea', and bring in the proposals sooner.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The '2 clients + 1 relay' overlay appears as a ghost over a ghosted registry, so the line 'implemented in two clients and a relay' is hard to read.",
+   "fix": "Remove the registry first, then show the clients and relay solid.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The closer 'that is where this series of ten books finally rests' ends on series meta that a viewer outside the series cannot use.",
+   "fix": "End on 'an app on every kind' over the number line, which the chapter has already set up.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'The core spec sets the first two' is ambiguous. The frame lists id, kind and sig in that order, so 'first two' only resolves through the narration's earlier order (id, signature, kind).",
+   "fix": "Name them: 'the core spec fixes the id and the signature; the kind is open'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Four lines were read too fast and the audio was time-stretched to 168 wpm before measuring. The measures do not say which four, and a stretched voice is audible to a careful listener.",
+   "fix": "Shorten the four fastest lines so they fit at natural pace, and name which lines they are in the next recording.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "No NIP number or name appears on screen anywhere in the book, and there is no pointer to where to read more. A viewer who wants to look at the code has nothing to follow.",
+   "fix": "Show the NIP numbers (01, 78, 89, 98) and the registry name in the end card, so a viewer can look them up.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 1:05 to 1:17. The deep-link arc carries the article back to the phone, and 'central registry' is crossed out with a red X. That answers the question chapter 1 left at 1:29, and the picture does what the line says while the labels land on their words.",
+ "confidence": "High on sync and visuals: I read all 25 frame pages and all 10 per-second sheets and checked the on-stage label timings against the list. Medium on sound: I judged it from the measures and the script, since I could not hear the recording. I relied on the program-matched quotes in the evidence rather than checking the NIP texts myself. The folder also holds other graders' transcripts, which I did not read, so these scores are my own.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 9,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims trace to a quoted line and hold: seven fields (ch1 0:00), kind 30023 as a long-form article (ch1 0:21), kinds 31989/31990 with the bech32 blank (ch2 0:41 to 0:58), and kind 27235 with the u and method checks (ch3 0:55 to 1:05). Held back by ch3 1:05, where an upload is said to pass four checks. The quoted NIP-98 lines show four MUSTs, but the book never mentions a body-hash (payload) check, which matters for uploads, and I could not confirm the full list from the evidence. Ch2 1:10 presents 'a person you follow' as the flow, while the quoted NIP-89 text only says a client may query follows.",
+   "depth": "The mechanisms are real: the four kind ranges with kinds 0 and 3 as replaceable (ch1 0:50 to 1:07), the handler template and its fill step (ch2 0:41 to 0:58), addressable overwrite by d tag (ch3 0:20 to 0:27), and the NIP-98 checks. What is missing is the cost an expert would ask about. Ch1 1:07 sells open kind minting and ch2 1:22 sells social discovery without naming collisions, squatting, or a bad handler.",
+   "clarity": "Sentences are speakable and most beats carry one idea. Terms arrive before they are explained: 'relay' (ch1 0:50, ch3 0:26), 'naddr1...' on screen through ch2, and 'bech32' (ch2 0:41, spoken as a blank) are never defined for a newcomer, so the handler-template beat is hard to follow cold.",
+   "story": "The question planted at ch1 1:29 ('which app opens it?') is paid off in ch2, and the 47123 example runs from ch1 into ch5. Ch3 is a self-contained detour (relay as database, upload auth) that connects only through the closing 'one key' idea. The closing line refers to 'this series of ten books' (ch5 0:00, 1:17 to 1:20), which this book never sets up, so the last words point at something the viewer was never told.",
+   "visual": "The pictures carry the ideas: the number-line districts (ch1 0:50 to 1:07), the deep-link arc that fills the blank (ch2 1:06), the four-check list ticking off (ch3 1:05 to 1:18), and locked id and sig against an open kind (ch5 0:30). The weakest stretch is ch4 0:52 to 1:05, where heart and bolt icons sit on the calendar timeline and chat cards and the zap and chat layers crowd the stage. The ch5 bar chart at 0:00 to 0:12 is decoration, and I found no clipping beyond slide transitions.",
+   "sync": "The strongest dimension. Every marked label lands 0.1 to 0.3 s after its word, none early or late, with zero still share in all five chapters, and live playback stayed within 32 ms of the sound. Motion meets the narration across both the big pages and the one-second sheets: the 47123 marker at ch1 1:11, and the 'no secret stored' lock at ch3 1:32.",
+   "sound": "Measured well: 143 to 154 wpm per chapter, inside the 110 to 170 band; steady loudness at -17.3 to -17.4 LUFS; no slips in any chapter; pauses no longer than 1.33 s; no music competing with the voice. Held back slightly by ch5, where four lines ran fast enough that the sound was slowed to 168 wpm before timing, and by 'bech32' as a spoken term that the transcriber heard as 'bec32'."
+  },
+  {
+   "accuracy": "Most claims trace to their quotes: the NIP-34 kinds, the NIP-52 RSVP statuses, the NIP-89 blank filled by the client, and NIP-98's four checks. Two lines overreach. Ch4 at 1:08 says the forge, calendar and stream 'interoperate' with no bridge, which the sources don't show. Ch5 at 1:11 presents 'maintainers keep the list' as the protocol's settled design, but the cited README section on centralization says the repo owner can revoke membership and rewrite history. Ch5 at 1:17 says 'relays you choose and can leave' and omits the cited relay bans.",
+   "depth": "The mechanisms are real: addressable and replaceable rules (ch1 0:55), the handler template fill (ch2 0:55), and the four NIP-98 checks (ch3 1:04). Trade-offs are almost absent. Ch3 never says the relay can read the plaintext settings in its own example, and it presents the four checks as complete proof with no note on replay. This is an overview with mechanisms, not an expert's treatment, so it holds at 6.",
+   "clarity": "Each beat carries one idea, the stage shows the terms, and the sentences are speakable. But 'relay' (ch1 0:50), 'client' (ch1 0:25), 'zap' (ch4 0:52, ch5 0:50), 'handler' and 'naddr' are used with no spoken definition, so a newcomer has to infer them. Only 'kind' and 'event' are defined on the voice.",
+   "story": "The planted question works: ch1 1:29 asks 'which app opens it?' and ch2 answers it with the handler arc. Ch3 (app settings and web sign-in) connects to the rest only through the kind number. Ch5 closes on 'this series of ten books', which a viewer who hasn't seen the other books can't use. The refrain 'an app on every kind' (ch5 1:15) is the strongest connective.",
+   "visual": "The big frames are legible, consistent and clean at the last frame. The number line (ch1 0:43 to 1:36) and the handler template fill (ch2 0:48 to 0:59) carry the idea without the caption. Weak spots: the follow (ch4 1:06) is a two-second caption with no person drawn; the ten-bar chart in ch5 0:00 to 0:12 carries no information; and the '2 clients + 1 relay' overlay in ch5 0:46 is a ghost over a ghosted registry.",
+   "sync": "Labels land 0.1 to 0.3 s after their words across the book, and the ch3 checks (1:07 to 1:19) track the narration. It is held back slightly by a quiet stretch in ch5 1:02 to 1:07 and by camera pans that clip the number line (ch1 1:08 and 1:22).",
+   "sound": "The recording is clear, with no slips, no music, about -17 LUFS and sensible pauses. Several lines run at the top of the band, with some at 173 to 175 wpm (ch1, ch3), and ch5 had lines time-stretched to 168 to hold the pace. Jargon such as 'bech32', 'naddr' and 'zap' is spoken without explanation.",
+   "curiosity": "The ch1 question and the three-event handler handshake make a viewer want to read NIP-89. The closer, though, gives no open question, only series meta, so the last thing a viewer carries is the refrain, not a new puzzle."
+  },
+  {
+   "accuracy": "Most NIP-level facts check out against their quotes: the kind ranges, 30023, the 31989 to 31990 to bech32 path, 30078, the 27235 checks, and the NIP-34, 52 and 53 kinds. It is held back by four claims. Ch3 at 0:36 says the relay 'never knew what the settings meant', yet the frame shows the settings as plain text in the relay's event and no source says they are encrypted. Ch5 at 1:01 presents an open registry kept by 'maintainers' as settled, though the book's own cited README raises the centralization problem. Ch5 at 1:17 says relays 'you can leave', but the quotes cited for it are refusal messages. Ch2 at 1:22 counts the handshake as three events, when it is two.",
+   "depth": "The book names real mechanisms: the id and signature, the four NIP-98 checks, the recommendation-to-handler-to-template path, and the regular, replaceable, ephemeral and addressable ranges. It stays a glossy overview, though. No trade-off or edge case is raised: what the 60-second window does and does not stop (ch3, 1:04), what a relay can read in an unencrypted settings event (ch3, 0:36), or the governance cost of a shared registry (ch5, 1:01). An expert would want at least one of these.",
+   "clarity": "Each beat carries one idea, and the opening (one event, one integer, kind 1, kind 0, kind 30023) is easy to follow. Terms are mostly introduced before use. The weak spots are 'bech32' at ch2 0:41, which is never defined, and 'address tag' at ch3 1:11, which is the URL tag, a term that collides with the 'a' tag of chapter 2.",
+   "story": "Ch1 plants 'which app opens it?' at 1:29 and ch2 answers it. Ch5 returns to the ch1 opening image and closes on the series, so the chapters connect. Ch3 is the weakest link: 'Now turn it around' is an abrupt pivot, and it only ties back at 1:18 with 'same key, two jobs'. The final line 'That is nostr' is serviceable rather than memorable.",
+   "visual": "The vocabulary is consistent across chapters (event card, number line, phone with recommendation card), and in most frames the picture carries the idea: the kind-number line, the deep-link arc, and 'one key, two jobs'. The held-back parts are decorative 'kinds in use' blobs that encode no quantity (ch1 0:43 to 0:50), a crowded overlay at ch4 1:03 to 1:10, a pill over the template header at ch2 0:58, and a clipped axis label at ch1 1:08.",
+   "sync": "Every label I checked lands within about 0.1 to 0.3 s of its word, and nothing appears early. Examples: 'short note' at ch1 0:14, '31990' at ch2 0:36, 'method POST' at ch3 0:58, and the four check boxes ticking on 'u' and 'method' at ch3 1:13 to 1:17. There are no still stretches and no chapter ends with a cut-off picture. The one soft spot is the 'follow = a person' label at ch4 1:06, which is small and on screen for about a second.",
+   "sound": "Pace is 143 to 154 wpm per chapter and 133 to 175 per line, which is inside the band. Loudness is steady at about -17.4 LUFS, peaks sit between -1.2 and -1.8 dB, pauses run 1.1 to 1.3 s, and no slips were heard. Held back by four unnamed ch5 lines that had to be time-stretched to 168 wpm, and by 'bech32' and 'naddr' being spoken raw. I did not hear the audio, so this is judged from the measures and the script.",
+   "curiosity": "The book ends on sharp questions and images: which app opens it, and an app on every kind. The kind-as-schema model is one a viewer can reuse. It holds back because no NIP number or name appears anywhere on screen, and there is no pointer to where to read more, so a curious viewer has nothing to follow up."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.13,
+   "scores": {
+    "accuracy": 5.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 7
+   },
+   "critical": 4,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.25,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

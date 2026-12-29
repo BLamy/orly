@@ -85,8 +85,9 @@ const asHeard = (w) => ALIKE.get(w) ?? w;
  *  x cubed" is "y²=x³", "in twenty twenty. One point four" is "in 2020. 1.4". The transcriber writes them that way however clearly
  *  they are spoken. */
 const SYMBOLS = { squared: '2', cubed: '3', equals: '', plus: '', times: 'x', by: 'x', point: '.', dot: '.' };
-/** "fours" in "two by fours" is the "4s" of "2x4s", and "the nineties" are "the 90s". */
+/** "fours" in "two by fours" is the "4s" of "2x4s", "the nineties" are "the 90s", and "4o" is said like "40" digit by digit. */
 const digits = (w) => {
+  if (/^\d+o$/.test(w)) return w.replace('o', '0');
   const one = w.replace(/ties$/, 'ty').replace(/s$/, '');
   return inDigits(w) !== w || !w.endsWith('s') || inDigits(one) === one ? inDigits(w) : `${inDigits(one)}s`;
 };
@@ -157,7 +158,7 @@ export function misheard(script, heard) {
     const [x, y] = [said.join(''), got.join('')];
     if (x === y || sameWritten(said, got) || readAloud(said.join(' ')) === readAloud(got.join(' '))) continue;
     const copied = money.includes(got.at(-1)) && !said.includes(got.at(-1));
-    const [p, q] = [said, copied ? got.slice(0, -1) : got].map((w) => numberIn(w.flatMap((x) => (/^x\d+$/.test(x) ? ['x', x.slice(1)] : x))));   // "x6" is "times six"
+    const [p, q] = [said, copied ? got.slice(0, -1) : got].map((w) => numberIn(w.flatMap((x) => (/^\p{L}+\d+$/u.test(x) ? x.split(/(?<=\p{L})(?=\d)/u) : x))));   // "betch32" is "betch 32"
     const extra = Math.abs(p.others.join('').length - q.others.join('').length) > 3;
     if (p.value === q.value && !p.others.length && !q.others.length && (p.value || p.vague)) continue;
     missed += Math.max(said.length, got.length);

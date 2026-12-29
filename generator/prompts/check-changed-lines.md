@@ -40,7 +40,9 @@ their wording. Read the whole book through once, from its first line to its last
 - **The picture disagrees with the voice.** A label takes back what the voice states ("may" where the voice says it does), a
   number isn't the spoken one, a table is empty where the voice speaks of its rows.
 - **The book disagrees with itself.** One thing is counted, named or drawn in two ways ("requires one check", and two lines later
-  a second one is needed), or a chapter goes on with other entries, numbers or sizes than the last one ended with.
+  a second one is needed), a chapter goes on with other entries, numbers or sizes than the last one ended with, or a later
+  line takes back what an earlier one said (“bakes this exact request into the invoice”, and a chapter later the invoice holds
+  only its hash). Then the earlier one is the one to correct: a viewer believes the first thing they are told.
 - **It doesn't follow, or doesn't add up**, in the voice or on the stage. Work out every sum, share, comparison, cause and "so":
   which way it goes, whose total it is, a share of what. A screw that starts half an inch lower reaches deeper, so it needn't
   be longer. One user's month is five hundred rows, not the five billion of all users. $150 of a $600 income is 25%, not 20%.

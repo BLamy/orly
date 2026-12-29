@@ -1,0 +1,347 @@
+{
+ "version": 1,
+ "slug": "recordings-become-practice",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A recording is evidence of what happened",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A recording holds user actions and page changes, which is evidence of what happened, but none of its event types records what the person intended or whether the task succeeded.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "rrweb docs/events.md, Recording",
+       "repo": "rrweb-io/rrweb@78b93451c2179e878121eb381664b081c1bec94e",
+       "path": "docs/events.md",
+       "lines": "74",
+       "quote": "Both user actions and page state changes come in through subsequent"
+      },
+      {
+       "label": "Debugging with Replay: How to record",
+       "url": "https://docs.replay.io/reference-guide/recording/replay-browser",
+       "quote": "A recording captures your application's runtime so you can inspect it after the fact"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "An rrweb recording describes a page through snapshots, changes, and interaction events. Replay works differently. It records a browser's inputs and rebuilds any state by replaying to that point.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "rrweb docs/events.md, Recording",
+       "repo": "rrweb-io/rrweb@78b93451c2179e878121eb381664b081c1bec94e",
+       "path": "docs/events.md",
+       "lines": "76",
+       "quote": "Each subsequent mutation event builds incrementally on the first FullSnapshot of a page load."
+      },
+      {
+       "label": "How Replay Works, Brian Hackett, 2021",
+       "url": "https://www.replay.io/blog/how-replay-works",
+       "quote": "The state at any point in time can be reconstructed simply by replaying the browser to that point."
+      },
+      {
+       "label": "How Replay Works, Brian Hackett, 2021",
+       "url": "https://www.replay.io/blog/how-replay-works",
+       "quote": "If we record those inputs as well as any internal non-determinism which can affect its behavior"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The Replay Chrome extension captures a page's inputs and re-executes its code against them. That re-execution can differ from the original session in timing-sensitive code, and the docs say to prefer the CLI.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Debugging with Replay: How to record, Chrome extension",
+       "url": "https://docs.replay.io/reference-guide/recording/replay-browser",
+       "quote": "capturing the page's inputs and re-executing your code against them"
+      },
+      {
+       "label": "Debugging with Replay: How to record, Chrome extension",
+       "url": "https://docs.replay.io/reference-guide/recording/replay-browser",
+       "quote": "the re-execution can differ from the original session in timing-sensitive code"
+      },
+      {
+       "label": "Debugging with Replay: How to record, Chrome extension",
+       "url": "https://docs.replay.io/reference-guide/recording/replay-browser",
+       "quote": "Prefer the CLI when you can."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The state at a moment can be rebuilt from the recorded events up to that moment, so a training example can use only what came before the action.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "rrweb docs/events.md, Recording",
+       "repo": "rrweb-io/rrweb@78b93451c2179e878121eb381664b081c1bec94e",
+       "path": "docs/events.md",
+       "lines": "74",
+       "quote": "they should be replayed in the correct order"
+      },
+      {
+       "label": "How Replay Works, Brian Hackett, 2021",
+       "url": "https://www.replay.io/blog/how-replay-works",
+       "quote": "The state at any point in time can be reconstructed simply by replaying the browser to that point."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A model must not be built from information that would not be available at prediction time, such as events that come after the action.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "12.2. Data leakage",
+       "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+       "quote": "Data leakage occurs when information that would not be available at prediction time is used when building the model."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Using information that is not available at prediction time makes performance estimates overly optimistic.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "12.2. Data leakage",
+       "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+       "quote": "overly optimistic performance estimates"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Provenance is information about the entities, activities and people that produced a piece of data, and it is recorded so that its trustworthiness can be judged.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "PROV-DM, Abstract",
+       "url": "https://www.w3.org/TR/prov-dm/",
+       "quote": "Provenance is information about entities, activities, and people involved in producing a piece of data or thing"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A local workshop for examples",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "A browser extension can keep structured data in IndexedDB, and rrweb's packer compresses recorded events, so both storage options the line names are available.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "IndexedDB API, MDN",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API",
+       "quote": "IndexedDB is a low-level API for client-side storage of significant amounts of structured data"
+      },
+      {
+       "label": "@rrweb/packer README",
+       "repo": "rrweb-io/rrweb@78b93451c2179e878121eb381664b081c1bec94e",
+       "path": "packages/packer/README.md",
+       "lines": "5",
+       "quote": "compresses each rrweb event separately as it is emitted"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Personal data may be kept in identifiable form only for as long as its purpose requires.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "GDPR Article 5(1)(e), storage limitation",
+       "url": "https://www.legislation.gov.uk/eur/2016/679/article/5/data.htm",
+       "quote": "for no longer than is necessary for the purposes for which the personal data are processed"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A derived example is a new entity built from its source, so following the links from a corrected source shows which examples must be rebuilt.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "PROV-DM, derivation",
+       "url": "https://www.w3.org/TR/prov-dm/",
+       "quote": "A derivation is a transformation of an entity into another, an update of an entity resulting in a new one, or the construction of a new entity based on a pre-existing entity."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Personal data must be limited to what the purpose needs, and recording tools can mask the content of inputs and of elements marked for masking.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "GDPR Article 5(1)(c), data minimisation",
+       "url": "https://www.legislation.gov.uk/eur/2016/679/article/5/data.htm",
+       "quote": "adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed"
+      },
+      {
+       "label": "rrweb guide, Privacy",
+       "repo": "rrweb-io/rrweb@78b93451c2179e878121eb381664b081c1bec94e",
+       "path": "guide.md",
+       "lines": "210",
+       "quote": "Mask options to mask the content in input elements."
+      },
+      {
+       "label": "rrweb guide, Privacy",
+       "repo": "rrweb-io/rrweb@78b93451c2179e878121eb381664b081c1bec94e",
+       "path": "guide.md",
+       "lines": "209",
+       "quote": "will be masked by default"
+      },
+      {
+       "label": "rrweb guide, Privacy",
+       "repo": "rrweb-io/rrweb@78b93451c2179e878121eb381664b081c1bec94e",
+       "path": "guide.md",
+       "lines": "208",
+       "quote": "All text of elements with the class name"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A grouped split keeps all samples from one group on one side of the boundary, so a group's near-identical samples cannot appear on both sides.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "3.1.2.4.1. Group K-fold",
+       "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+       "quote": "ensures that the same group is not represented in both testing and training sets"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A test set should be held out for final evaluation and not used to make choices, because knowledge of it leaks into the model and makes evaluation stop reporting generalization.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "3.1. Cross-validation",
+       "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+       "quote": "A test set should still be held out for final evaluation"
+      },
+      {
+       "label": "3.1. Cross-validation",
+       "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+       "quote": "evaluation metrics no longer report on generalization performance"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Teach a small model a small job",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A simple model gives baseline metrics and baseline behavior against which more complex models are tested.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Rule #4: Keep the first model simple",
+       "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+       "quote": "Your simple model provides you with baseline metrics and a baseline behavior that you can use to test more complex models."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Training computes the loss from the model's current outputs and the target, then moves the weights a small step in the direction that reduces it.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Linear regression: Gradient descent",
+       "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent",
+       "quote": "Calculate the loss with the current weight and bias."
+      },
+      {
+       "label": "Linear regression: Gradient descent",
+       "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent",
+       "quote": "Move the weight and bias values a small amount in the direction that reduces"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Once the learner makes a mistake it meets states the demonstrations never showed, so errors compound; the fix is to collect corrections on the states the learner itself reaches.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1011.0686",
+       "quote": "leading to a compounding of errors"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1011.0686",
+       "quote": "allowing the learner to influence the input states where expert demonstration is provided"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "An LLM judge is fallible: it shows position bias, and even GPT-4 agreed with human preference on over 80% of comparisons, not all of them.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract; Section 3.3",
+       "url": "https://arxiv.org/abs/2306.05685",
+       "quote": "Position bias is when an LLM exhibits a propensity to favor certain positions over others."
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2306.05685",
+       "quote": "achieving over 80% agreement, the same level of agreement between humans"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Constrained decoding guides generation by restricting which tokens can be chosen, while training changes the weights.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract; Section 2.2",
+       "url": "https://arxiv.org/abs/2307.09702",
+       "quote": "restricts the support of the original distribution"
+      },
+      {
+       "label": "Linear regression: Gradient descent",
+       "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent",
+       "quote": "Move the weight and bias values a small amount in the direction that reduces"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

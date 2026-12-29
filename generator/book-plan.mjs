@@ -40,6 +40,7 @@ export function otherWords(say, voice) {
       else j++;
     }
     const [shown, spoken] = [a.slice(i0, i), b.slice(j0, j)];
+    if (same(shown.join(''), spoken.join(''))) continue;   // “almost node” for “almostnode”
     if (!shown.length || shown.some((w) => PLAIN_WORD.test(w))) found.push({ say: shown.join(' ') || 'nothing', voice: spoken.join(' ') || 'nothing' });
   }
   return found;

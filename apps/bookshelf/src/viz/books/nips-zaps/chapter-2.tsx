@@ -1,276 +1,664 @@
-// Nostr Implementation Possibilities №8 — Zaps, chapter 2.
-// The kind-9734 zap request: a fully signed nostr event that is deliberately
-// NOT published to relays. Its tags say where the receipt should go (relays),
-// how much this is for (amount, millisats), who gets it (p) and optionally
-// which note earned it (e). It travels as a URL parameter in an HTTP GET to
-// the wallet server's callback. Grounded in NIP-57 appendix A/B.
-import {
-  CAMERA_HOME, Camera, Timeline, cameraInterp, colors, ease,
-} from '../../core';
+// Zaps, chapter 2: the zap request, kind 9734. A big green card is composed field by field, condenses to its
+// kind number and seal while its tags are read out, is turned away from a relay, is stringified and URL-encoded
+// into a GET to the wallet server, is baked into an invoice, and ends folded into an envelope beside the empty
+// invoice that comes back.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { JsonDoc, ServiceNode, Connection, TokenFlight, layoutJson, shortHex } from '../../primitives';
+import recording from './chapter-2.voice.json';
+import {
+  Arc, Band, Bolt, Card, CastDefs, Cross, DIM, Envelope, GREEN, INK, NOTE_SHORT, ORANGE, Person, Pill, RECIPIENT_SHORT,
+  MONO, RED, REQUEST_JSON, RIGHT, Relay, Row, SENDER_SHORT, SLATE, SLATE_LIT, Seal, Tick, Txt, WalletServer, YELLOW, arcAt,
+  bump, clamp, lerp, monoW, smooth, typed,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
 
 // ---------------------------------------------------------------------------
-// The zap request (NIP-57 shape; hex values illustrative, structure exact).
+// Geometry and data
 // ---------------------------------------------------------------------------
-export const ZAP_REQUEST = {
-  kind: 9734,
-  pubkey: 'b1a6f4e29c8d0a3f5e7b9d1c3a5f7e9b1d3c5a7f9e1b3d5c7a9f1e3b5d7c9a1f',
-  created_at: 1700003600,
-  tags: [
-    ['relays', 'wss://relay.damus.io', 'wss://nos.lol'],
-    ['amount', '21000'],
-    ['p', '82341f882b6eabcd2ba7f1ef90aad961cf074af15b9ef44a09f9d2a8fbfbe6a2'],
-    ['e', '9ae37aa68f48645127299e9453eb5d908a0cbb6058ff340d528ed4d37c8994fb'],
-  ],
-  content: 'great note ⚡',
-  sig: '…',
-};
-
-const LAYOUT = layoutJson(ZAP_REQUEST, {
-  x: 90,
-  y: 130,
-  fontSize: 15,
-  inlineArrayMax: 54,
-  abbrev: (_p, raw) => (raw.length > 26 ? shortHex(raw, 6, 2) : raw),
-});
-
-const TAG_NOTES: Array<{ path: string; label: string; note: string }> = [
-  { path: 'tags[0]', label: 'relays', note: 'publish my receipt here' },
-  { path: 'tags[1]', label: 'amount', note: '21000 millisats — 21 sats' },
-  { path: 'tags[2]', label: 'p', note: 'who is being zapped' },
-  { path: 'tags[3]', label: 'e', note: 'the note that earned it' },
+// the full card (line 0)
+const CARD = { x: 390, y: 60, w: 500, h: 425 };
+const NUM_X = CARD.x + 34;
+const KEY_X = CARD.x + 62;
+const VAL_X = CARD.x + 232;
+const ROW_Y = [218, 258, 298, 338, 378, 418, 458];
+const ROWS: { k: string; v: string }[] = [
+  { k: 'id', v: 'a41c…09de' },
+  { k: 'pubkey', v: SENDER_SHORT },
+  { k: 'created_at', v: '1700003600' },
+  { k: 'kind', v: '9734' },
+  { k: 'tags', v: '[ 4 tags ]' },
+  { k: 'content', v: '"great note ⚡"' },
+  { k: 'sig', v: '5d02…c7f1' },
 ];
+const SEAL = { x: CARD.x + CARD.w - 50, y: ROW_Y[6] - 9 };
 
-const RELAY = { x: 1020, y: 170 };
-const WALLET = { x: 1020, y: 470 };
-const HALF_W = 92;
+// the compact card: kind number, name, seal
+const CW = 300;
+const CH = 160;
+type Pos = { x: number; y: number; k: number };
+const AT_TAGS: Pos = { x: 50, y: 200, k: 1 };
+const AT_RELAY: Pos = { x: 70, y: 210, k: 1 };
+const AT_TOP: Pos = { x: 60, y: 40, k: 0.8 };
+const AT_WHY: Pos = { x: 120, y: 190, k: 1.25 };
 
-const CAM_JSON: CameraState = { x: 400, y: 300, k: 1.22 };
+// the tags drawer
+const DR = { x: 410, y: 80, w: 820, h: 430 };
+const TAG_Y = [190, 280, 370, 455];
+const TAG_KX = DR.x + 36;
+const TAG_VX = DR.x + 190;
 
-interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  jsonU: ChannelRef<number>;
-  tagF: ChannelRef<number>;
-  tagU: ChannelRef<number>;
-  lanesU: ChannelRef<number>;
-  bounceU: ChannelRef<number>;
-  sendU: ChannelRef<number>;
-  urlU: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
+// the relay and the road to it (line 2)
+const RELAY = { x: 1010, y: 290 };
+const BLOCK_X = 690;
 
-export function buildScene(): Scene {
+// the stringified request (line 3): three lines of the real JSON, then of its URL encoding
+const ENCODED = encodeURIComponent(REQUEST_JSON);
+const PER = 52;
+const BLOCK_SIZE = 30;
+const BLOCK_X0 = 60;
+const BLOCK_Y = [290, 340, 390];
+const jsonLine = (i: number) => REQUEST_JSON.slice(i * PER, (i + 1) * PER) + (i === 2 ? '…' : '');
+const encLine = (i: number) => ENCODED.slice(i * PER, (i + 1) * PER) + (i === 2 ? '…' : '');
+const URL_SIZE = 32;
+const URL1 = 'GET https://wallet.example/lnurlp/derek/cb';
+const QUERY = '?amount=21000&nostr=';
+const URL_X = 60;
+const URL_Y1 = 262;
+const URL_Y2 = 326;
+
+// the wallet server and the invoice it makes
+const SERVER = { x: 1110, y: 330, s: 0.9 };
+const INV = { x: 560, y: 150, w: 390, h: 320 };
+const SLOT: Pos = { x: 605, y: 232, k: 1 };
+
+// line 5
+const ENV = { x: 320, y: 300, w: 470, h: 300 };
+const INV2 = { x: 790, y: 160, w: 420, h: 290 };
+
+// ---------------------------------------------------------------------------
+// Timeline
+// ---------------------------------------------------------------------------
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const jsonU = tl.channel('jsonU', 0);
-  const tagF = tl.channel('tagF', -1);
-  const tagU = tl.channel('tagU', 0);
-  const lanesU = tl.channel('lanesU', 0);
-  const bounceU = tl.channel('bounceU', 0);
-  const sendU = tl.channel('sendU', 0);
-  const urlU = tl.channel('urlU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
+  const life = tl.channel('life', 0);
+  tl.tween(life, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  const ch = (name: string, v = 0) => tl.channel(name, v);
+  const show = (c: ChannelRef<number>, at: number, dur = 0.5, e = ease.enter) => tl.tween(c, 1, { at, dur, ease: e });
+  const hide = (c: ChannelRef<number>, at: number, dur = 0.5) => tl.tween(c, 0, { at, dur, ease: ease.move });
 
-  // Beat 1 — a new kind of event.
-  tl.caption({
-    at: 0.5,
-    dur: 5.8,
-    text: 'To ask for an invoice, the sender composes an event: kind nine seven three four, the zap request. It looks like any other note — seven fields, a signature — but every tag on it is an instruction.',
+  // line 0: compose, kind 9734, seven fields, a signature, tags
+  const cardIn = ch('cardIn');
+  const compose = ch('compose');
+  const kindDigits = ch('kindDigits');
+  const zapName = ch('zapName');
+  const nums = ch('nums');
+  const seal = ch('seal');
+  const condense = ch('condense'); // full card → compact card
+  const cc = tl.channel<Pos>('cc', AT_TAGS);
+  const drawer = ch('drawer');
+  show(cardIn, 0, 0.6);
+  tl.tween(compose, 1, { at: 0.3, dur: voice.after(0, 'event') - 0.3, ease: ease.linear });
+  tl.set(kindDigits, 1, voice.on(0, 'nine') - 0.05);
+  tl.set(kindDigits, 2, voice.on(0, 'seven') - 0.05);
+  tl.set(kindDigits, 3, voice.on(0, 'three') - 0.05);
+  tl.set(kindDigits, 4, voice.on(0, 'four') - 0.05);
+  show(zapName, voice.on(0, 'zap request') - 0.1, 0.5);
+  tl.tween(nums, 1, { at: voice.on(0, 'seven fields') - 0.1, dur: 1.3, ease: ease.linear });
+  tl.tween(seal, 1, { at: voice.on(0, 'signature') - 0.1, dur: 0.6, ease: ease.pop });
+  const tagsAt = voice.on(0, 'tags') - 0.15;
+  tl.tween(condense, 1, { at: tagsAt, dur: 1.0, ease: ease.move });
+  tl.tween(drawer, 1, { at: tagsAt + 0.2, dur: 0.9, ease: ease.move });
+  const relaysLit = ch('relaysLit');
+  const amountLit = ch('amountLit');
+  show(relaysLit, voice.on(0, 'where the receipt') - 0.05, 0.4);
+  show(amountLit, voice.on(0, 'how much') - 0.05, 0.4);
+  hide(relaysLit, voice.end(0) + 0.2, 0.4);
+  hide(amountLit, voice.end(0) + 0.2, 0.4);
+
+  // line 1: the checklist
+  const tagHi = [ch('t0'), ch('t1'), ch('t2'), ch('t3')];
+  const callout = [ch('c0'), ch('c1'), ch('c2'), ch('c3')];
+  const sum = ch('sum');
+  const delivery = ch('delivery');
+  const tagWords = ['relays', 'amount', 'p:', 'e:'];
+  const calloutWords = ['publish my', 'twenty one thousand', 'the person', 'the exact note'];
+  tagWords.forEach((w, i) => {
+    const on = voice.on(1, w) - 0.05;
+    tl.tween(tagHi[i], 1, { at: on, dur: 0.35, ease: ease.enter });
+    tl.tween(tagHi[i], 0, { at: on + 2.2, dur: 0.6, ease: ease.move });
+    show(callout[i], voice.on(1, calloutWords[i]) - 0.1, 0.45);
   });
-  tl.tween(jsonU, 1, { at: 0.7, dur: 2.0, ease: ease.draw });
-  tl.tween(cam, CAM_JSON, { at: 1.0, dur: 1.4, ease: ease.move });
-  tl.hold(6.3, 0.7);
+  show(sum, voice.on(1, 'millisats') - 0.1, 0.5);
+  show(delivery, voice.on(1, 'delivery') - 0.1, 0.6);
 
-  // Beat 2 — sweep the tags.
-  tl.caption({
-    at: 7.0,
-    dur: 6.6,
-    text: 'Read them as a checklist. Relays: publish my receipt to these two. Amount: twenty one thousand millisats. P: the person being zapped. E: the exact note that earned it. The request carries its own delivery instructions.',
-  });
-  tl.tween(tagU, 1, { at: 7.3, dur: 0.5, ease: ease.enter });
-  tl.set(tagF, 0, 7.5);
-  tl.tween(tagF, TAG_NOTES.length - 1, { at: 7.8, dur: 4.6, ease: ease.linear });
-  tl.tween(tagU, 0, { at: 13.0, dur: 0.6, ease: ease.move });
-  tl.hold(13.6, 0.7);
+  // line 2: the relay; a note goes in; this one must not
+  const relay = ch('relay');
+  const road = ch('road');
+  const note = ch('note');
+  const tryGo = ch('tryGo');
+  const block = ch('block');
+  const never = ch('never');
+  const eyes = ch('eyes');
+  tl.tween(drawer, 0, { at: voice.end(1) + 0.2, dur: 0.7, ease: ease.move });
+  tl.tween(cc, AT_RELAY, { at: voice.end(1) + 0.3, dur: 0.8, ease: ease.move });
+  show(relay, voice.on(2, 'every event') - 0.2, 0.6);
+  tl.tween(road, 1, { at: voice.on(2, 'every event'), dur: 0.7, ease: ease.draw });
+  tl.tween(note, 1, { at: voice.on(2, 'went to') - 0.4, dur: 1.0, ease: ease.move });
+  tl.tween(tryGo, 1, { at: voice.on(2, 'this one'), dur: 0.6, ease: ease.move });
+  tl.tween(block, 1, { at: voice.on(2, 'must not') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(tryGo, 0, { at: voice.on(2, 'must not') + 0.3, dur: 0.7, ease: ease.move });
+  show(never, voice.on(2, 'must not'), 0.5);
+  show(eyes, voice.on(2, 'told the whole') - 0.1, 0.8);
+  const l2done = voice.end(2) + 0.15;
+  hide(eyes, l2done, 0.6);
+  // the relay and the barrier stay through "Instead," and leave as the event is stringified
+  const relayGone = voice.on(3, 'signed event') - 0.1;
+  hide(relay, relayGone, 0.6);
+  hide(road, relayGone, 0.6);
+  hide(block, relayGone, 0.6);
+  hide(never, relayGone, 0.6);
 
-  // Beat 3 — the twist: not for relays.
-  tl.caption({
-    at: 14.3,
-    dur: 6.2,
-    text: 'Now the twist. Every event so far in this series went to a relay. This one must not. Publish a zap request and you have just told the whole network what you tip — before any payment even exists.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 14.5, dur: 1.4, ease: ease.move });
-  tl.tween(lanesU, 1, { at: 15.4, dur: 1.2, ease: ease.enter });
-  tl.tween(bounceU, 1, { at: 16.8, dur: 1.8, ease: ease.move });
-  tl.hold(20.5, 0.7);
+  // line 3: stringified, URL encoded, tucked into a GET, riding to the wallet server
+  const unroll = ch('unroll');
+  const enc = ch('enc');
+  const tuck = ch('tuck');
+  const url1 = ch('url1');
+  const cbLbl = ch('cbLbl');
+  const srv = ch('srv');
+  const srvLit = ch('srvLit');
+  const ride = ch('ride');
+  const nostrLit = ch('nostrLit');
+  tl.tween(cc, AT_TOP, { at: voice.at(3), dur: 0.9, ease: ease.move });
+  tl.tween(unroll, 1, { at: voice.on(3, 'stringified') - 0.15, dur: 1.2, ease: ease.linear });
+  tl.tween(enc, 1, { at: voice.on(3, 'u-r-l') - 0.05, dur: 1.5, ease: ease.linear });
+  tl.tween(tuck, 1, { at: voice.on(3, 'tucked') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(url1, 1, { at: voice.on(3, 'get request') - 0.1, dur: 1.2, ease: ease.linear });
+  show(cbLbl, voice.on(3, 'callback') - 0.05, 0.5);
+  show(srv, voice.on(3, 'get request'), 0.6);
+  tl.tween(ride, 1, { at: voice.on(3, 'riding') - 0.05, dur: 1.4, ease: ease.move });
+  tl.tween(srvLit, 1, { at: voice.on(3, 'wallet server') + 0.3, dur: 0.4, ease: ease.enter });
+  tl.tween(srvLit, 0.3, { at: voice.on(3, 'wallet server') + 1.2, dur: 0.8, ease: ease.move });
+  show(nostrLit, voice.on(3, 'named nostr') - 0.05, 0.5);
+  const urlGone = ch('urlGone');
+  const l3done = voice.end(3) + 0.1;
+  show(urlGone, l3done, 0.6, ease.move);
 
-  // Beat 4 — it rides an HTTP GET instead.
-  tl.caption({
-    at: 21.2,
-    dur: 6.4,
-    text: 'Instead, the signed event is stringified, U-R-L encoded, and tucked into a get request to the callback address from chapter one — riding to the wallet server as a query parameter named nostr.',
-  });
-  tl.tween(sendU, 1, { at: 22.2, dur: 2.2, ease: ease.move });
-  tl.tween(urlU, 1, { at: 24.4, dur: 1.0, ease: ease.enter });
-  tl.hold(27.6, 0.7);
+  // line 4: why sign? the request is baked into the invoice; anyone can check the seal later
+  const sealGlow = ch('sealGlow');
+  const inv = ch('inv');
+  const anyone = ch('anyone');
+  const lens = ch('lens');
+  const check = ch('check');
+  tl.tween(cc, AT_WHY, { at: l3done + 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(sealGlow, 1, { at: voice.on(4, 'why sign') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(sealGlow, 0.35, { at: voice.on(4, 'why sign') + 1.6, dur: 0.8, ease: ease.move });
+  tl.tween(srvLit, 1, { at: voice.on(4, 'wallet server') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(srvLit, 0.3, { at: voice.on(4, 'wallet server') + 1.0, dur: 0.8, ease: ease.move });
+  tl.tween(inv, 1, { at: voice.on(4, 'bake') - 0.3, dur: 0.8, ease: ease.move });
+  tl.tween(cc, SLOT, { at: voice.on(4, 'this exact') - 0.1, dur: 1.3, ease: ease.move });
+  show(anyone, voice.on(4, 'anyone') - 0.1, 0.5);
+  tl.tween(lens, 1, { at: voice.on(4, 'want proof') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(check, 1, { at: voice.on(4, 'really asked') - 0.05, dur: 0.6, ease: ease.enter });
+  const l4done = voice.end(4) + 0.15;
+  hide(anyone, l4done, 0.5);
+  hide(lens, l4done, 0.5);
+  hide(check, l4done, 0.5);
+  hide(inv, l4done, 0.6);
 
-  // Beat 5 — why sign something that never gets published?
-  tl.caption({
-    at: 28.3,
-    dur: 6.2,
-    text: 'Why sign something no relay will ever see? Because the wallet server is about to bake this exact request into the invoice — and later, everyone will want proof that the person named in it really asked for that payment.',
-  });
-  tl.hold(34.5, 0.7);
+  // line 5: a letter of intent; three stamps; the empty invoice comes back
+  const envelope = ch('envelope');
+  const stamps = [ch('s0'), ch('s1'), ch('s2')];
+  const back = ch('back');
+  const prTag = ch('prTag');
+  tl.tween(envelope, 1, { at: voice.on(5, 'letter') - 0.3, dur: 1.1, ease: ease.move });
+  tl.tween(stamps[0], 1, { at: voice.on(5, 'signed like') - 0.05, dur: 0.45, ease: ease.pop });
+  tl.tween(stamps[1], 1, { at: voice.on(5, 'addressed') - 0.05, dur: 0.45, ease: ease.pop });
+  tl.tween(stamps[2], 1, { at: voice.on(5, 'delivered') - 0.05, dur: 0.45, ease: ease.pop });
+  tl.tween(back, 1, { at: voice.on(5, 'comes back') - 0.1, dur: 1.3, ease: ease.move });
+  hide(srv, voice.on(5, 'comes back') + 0.6, 0.7);
+  show(prTag, voice.on(5, 'an invoice') - 0.05, 0.5);
 
-  // Beat 6 — close.
-  tl.caption({
-    at: 35.2,
-    dur: 5.8,
-    text: 'So the zap request is a letter of intent: signed like a note, addressed like a receipt, delivered like a web request. What comes back is lightning — an invoice with this event fingerprinted inside it.',
-  });
-  tl.tween(dimU, 1, { at: 35.6, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 36.6, dur: 1.0, ease: ease.enter });
-  tl.hold(41.0, 1.2);
-
-  return { tl, cam, jsonU, tagF, tagU, lanesU, bounceU, sendU, urlU, dimU, closeU };
+  return {
+    tl, cam, life, cardIn, compose, kindDigits, zapName, nums, seal, condense, cc, drawer, tagHi, relaysLit, amountLit,
+    callout, sum, delivery, relay, road, note, tryGo, block, never, eyes, unroll, enc, tuck, url1, cbLbl, srv, srvLit,
+    ride, nostrLit, urlGone, sealGlow, inv, anyone, lens, check, envelope, stamps, back, prTag,
+  };
 }
-
 const scene = buildScene();
 
-const DOC_ANCHOR = LAYOUT.anchor('');
+// ---------------------------------------------------------------------------
+// Pieces
+// ---------------------------------------------------------------------------
+function Eye({ x, y, s, open }: { x: number; y: number; s: number; open: number }) {
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <path d={`M-22,0 Q0,${-16 * open - 2} 22,0 Q0,${16 * open + 2} -22,0 Z`} fill="#1c2431" stroke={SLATE_LIT} strokeWidth={2.5} />
+      <circle cx={0} cy={0} r={6.5 * open} fill={SLATE_LIT} />
+    </g>
+  );
+}
 
+/** The compact form of the request: kind number, name and seal, at (x, y) top-left with scale k. */
+function CompactCard({ p, opacity = 1, sealGlow = 0, glow = 0 }: { p: Pos; opacity?: number; sealGlow?: number; glow?: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <g opacity={Math.min(1, opacity)} transform={`translate(${p.x},${p.y}) scale(${p.k})`}>
+      <Card x={0} y={0} w={CW} h={CH} tone="green" r={18} glow={glow} />
+      <Txt x={26} y={78} size={60} mono anchor="start" color={GREEN} weight={800}>
+        9734
+      </Txt>
+      <Txt x={28} y={126} size={26} anchor="start" weight={600}>
+        zap request
+      </Txt>
+      <Seal x={CW - 54} y={CH / 2} r={30 * (1 + 0.2 * bump(sealGlow))} glow={sealGlow} />
+    </g>
+  );
+}
+
+function Lens({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <circle cx={0} cy={0} r={46} fill="rgba(186,230,253,0.08)" stroke={SLATE_LIT} strokeWidth={6} />
+      <line x1={33} y1={33} x2={72} y2={72} stroke={SLATE_LIT} strokeWidth={11} strokeLinecap="round" />
+    </g>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Render
+// ---------------------------------------------------------------------------
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const jsonU = s.get(scene.jsonU);
-  const tagU = s.get(scene.tagU);
-  const tagF = Math.round(s.get(scene.tagF));
-  const lanesU = s.get(scene.lanesU);
-  const bounceU = s.get(scene.bounceU);
-  const sendU = s.get(scene.sendU);
-  const urlU = s.get(scene.urlU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+  const g = (c: ChannelRef<number>) => s.get(c);
+  const life = g(scene.life);
+  const march = life * 18;
+  const float = Math.sin(life * 0.9) * 3;
 
-  const mainOp = 1 - 0.85 * dimU;
-  const activeTag = tagU > 0 && tagF >= 0 ? TAG_NOTES[Math.min(tagF, TAG_NOTES.length - 1)] : null;
+  const cardIn = g(scene.cardIn);
+  const compose = g(scene.compose);
+  const digits = Math.round(g(scene.kindDigits));
+  const zapName = g(scene.zapName);
+  const nums = g(scene.nums);
+  const seal = g(scene.seal);
+  const condense = g(scene.condense);
+  const cc = s.get(scene.cc);
+  const drawer = g(scene.drawer);
+  const tagHi = scene.tagHi.map(g);
+  const callout = scene.callout.map(g);
+  const relaysLit = g(scene.relaysLit);
+  const amountLit = g(scene.amountLit);
+
+  const relay = g(scene.relay);
+  const road = g(scene.road);
+  const note = g(scene.note);
+  const tryGo = g(scene.tryGo);
+  const block = g(scene.block);
+  const never = g(scene.never);
+  const eyes = g(scene.eyes);
+
+  const unroll = g(scene.unroll);
+  const enc = g(scene.enc);
+  const tuck = g(scene.tuck);
+  const url1 = g(scene.url1);
+  const srv = g(scene.srv);
+  const srvLit = g(scene.srvLit);
+  const ride = g(scene.ride);
+  const nostrLit = g(scene.nostrLit);
+  const urlOp = 1 - g(scene.urlGone);
+
+  const sealGlow = g(scene.sealGlow);
+  const inv = g(scene.inv);
+  const anyone = g(scene.anyone);
+  const lens = g(scene.lens);
+  const check = g(scene.check);
+  const envelope = g(scene.envelope);
+  const stamps = scene.stamps.map(g);
+  const back = g(scene.back);
+  const prTag = g(scene.prTag);
+
+  // the card: full until it condenses, then the compact card at cc
+  const cu = smooth(condense);
+  const tryDx = 110 * smooth(tryGo) - 24 * bump(block) * (tryGo > 0.01 ? 1 : 0);
+  const ccp: Pos = { x: cc.x + tryDx, y: cc.y + float, k: cc.k };
+  const frame = {
+    x: lerp(CARD.x, ccp.x, cu),
+    y: lerp(CARD.y, ccp.y, cu),
+    w: lerp(CARD.w, CW * ccp.k, cu),
+    h: lerp(CARD.h, CH * ccp.k, cu),
+  };
+  const fullOp = 1 - clamp(cu * 2.2);
+  const compactOp = clamp((cu - 0.5) * 2.5) * (1 - clamp(smooth(envelope) * 1.6));
+
+  // the stringified block
+  const totalChars = PER * 3;
+  const encChars = Math.round(enc * totalChars);
+  const tu = smooth(tuck);
+  const encX = lerp(BLOCK_X0, URL_X + monoW(URL_SIZE, QUERY.length), tu);
+  const encY = lerp(BLOCK_Y[0], URL_Y2, tu);
+  const encSize = lerp(BLOCK_SIZE, URL_SIZE, tu);
+  const encShown = Math.round(lerp(PER, 20, tu));
 
   return (
-    <>
-      <rect width={1280} height={720} fill={colors.BG} />
+    <Camera {...s.get(scene.cam)}>
+      <CastDefs />
 
-      <g opacity={mainOp}>
-        <Camera {...cam}>
-          <JsonDoc
-            layout={LAYOUT}
-            reveal={jsonU}
-            focus={activeTag ? [activeTag.path] : undefined}
-            focusU={tagU}
-          />
-          {activeTag && (() => {
-            // callout sits just right of the focused line, clear of the JSON text
-            const a = LAYOUT.anchor(activeTag.path);
-            const bx = a.x + a.w + 28;
-            const by = a.cy - 28;
+      {/* ============ line 0: the full card ============ */}
+      {cu < 0.999 && cardIn > 0.01 && (
+        <g opacity={cardIn} transform={`translate(0,${float * (1 - cu)})`}>
+          <Card x={frame.x} y={frame.y} w={frame.w} h={frame.h} tone="green" glow={0.3} />
+          {fullOp > 0.01 && (
+            <g opacity={fullOp}>
+              <Txt x={CARD.x + CARD.w - 26} y={CARD.y + 38} size={22} anchor="end" color={DIM} weight={500}>
+                made-up example
+              </Txt>
+              {digits > 0 && (
+                <Txt x={CARD.x + 32} y={CARD.y + 112} size={84} mono anchor="start" color={GREEN} weight={800}>
+                  {'9734'.slice(0, digits)}
+                </Txt>
+              )}
+              <Txt x={CARD.x + 260} y={CARD.y + 106} size={30} anchor="start" weight={700} opacity={zapName}>
+                zap request
+              </Txt>
+              <line x1={CARD.x + 24} x2={CARD.x + CARD.w - 24} y1={CARD.y + 132} y2={CARD.y + 132} stroke={GREEN} strokeOpacity={0.35} strokeWidth={1.5} />
+              {ROWS.map((r, i) => {
+                const u = clamp(compose * 7.6 - i);
+                if (u <= 0) return null;
+                const nu = clamp(nums * 8 - i);
+                const isKind = i === 3;
+                return (
+                  <g key={r.k}>
+                    {nu > 0.01 && <circle cx={NUM_X} cy={ROW_Y[i] - 9} r={15 * (0.6 + 0.4 * smooth(nu))} fill="none" stroke={GREEN} strokeWidth={2} opacity={nu} />}
+                    <text y={ROW_Y[i]} fontFamily={MONO} fontSize={26} opacity={clamp(u * 3)}>
+                      {nu > 0.01 && (
+                        <tspan x={NUM_X} y={ROW_Y[i] - 2} textAnchor="middle" fontSize={21} fontWeight={700} fill={GREEN} fillOpacity={nu}>
+                          {String(i + 1)}
+                        </tspan>
+                      )}
+                      <tspan x={KEY_X} y={ROW_Y[i]} textAnchor="start" fontSize={26} fontWeight={500} fill={DIM}>
+                        {r.k}
+                      </tspan>
+                    </text>
+                    <Txt x={VAL_X} y={ROW_Y[i]} size={26} mono anchor="start" weight={600} halo={false} color={isKind ? GREEN : INK} opacity={clamp(u * 3)}>
+                      {isKind ? '9734'.slice(0, digits) : typed(r.v, u)}
+                    </Txt>
+                  </g>
+                );
+              })}
+              <Seal x={SEAL.x} y={SEAL.y} r={20 * (0.5 + 0.5 * smooth(seal))} opacity={clamp(seal * 2)} glow={bump(seal) * 0.8} />
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* ============ line 2: the relay, the road, the eyes ============ */}
+      {relay > 0.01 && (
+        <g>
+          <Arc x1={AT_RELAY.x + CW + 14} y1={RELAY.y} cx={800} cy={RELAY.y} x2={RELAY.x - 80} y2={RELAY.y} u={road} color={SLATE} width={3} opacity={relay} />
+          {eyes > 0.01 &&
+            Array.from({ length: 9 }, (_, i) => {
+              const a = (i / 9) * Math.PI * 2 - Math.PI / 2 + 0.35;
+              const r = 165;
+              const blink = 0.75 + 0.25 * Math.sin(life * 3 + i * 1.7);
+              return (
+                <g key={i} opacity={eyes}>
+                  <Eye x={RELAY.x + Math.cos(a) * r} y={RELAY.y + Math.sin(a) * r * 0.92} s={1.05} open={smooth(eyes) * blink} />
+                </g>
+              );
+            })}
+          <Relay x={RELAY.x} y={RELAY.y} s={1.2} opacity={relay} lit={0.3 + 0.7 * bump(note) + eyes * 0.5} life={life} label="relay" labelSize={28} />
+          {note > 0.01 && note < 0.99 && (
+            <g opacity={clamp(bump(note) * 1.6)}>
+              {(() => {
+                const x = lerp(AT_RELAY.x + CW + 60, RELAY.x - 40, smooth(note));
+                return (
+                  <g>
+                    <rect x={x - 46} y={RELAY.y - 72} width={92} height={56} rx={10} fill="#1f2937" stroke={SLATE} strokeWidth={2.5} />
+                    <Txt x={x} y={RELAY.y - 36} size={22} color={SLATE_LIT} halo={false}>
+                      note
+                    </Txt>
+                  </g>
+                );
+              })()}
+            </g>
+          )}
+          {block > 0.01 && (
+            <g opacity={block}>
+              <rect x={BLOCK_X - 4} y={RELAY.y - 70} width={8} height={140} rx={4} fill={RED} opacity={0.8} />
+              <Cross x={BLOCK_X} y={RELAY.y - 110} s={1.3} u={block} />
+            </g>
+          )}
+          {never > 0.01 && (
+            <Txt x={BLOCK_X} y={RELAY.y + 112} size={30} color={RED} opacity={never} weight={700}>
+              never published
+            </Txt>
+          )}
+          {eyes > 0.01 && (
+            <g opacity={eyes}>
+              <Pill x={RELAY.x} y={RELAY.y - 98} text="amount 21000" size={24} mono color={YELLOW} edge={YELLOW} fill="#2a2410" />
+              <Txt x={RELAY.x} y={84} size={26} color={SLATE_LIT} weight={600}>
+                what publishing would reveal
+              </Txt>
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* ============ the tags drawer ============ */}
+      {drawer > 0.01 && (
+        <g opacity={clamp(drawer * 2)}>
+          <path d={`M${AT_TAGS.x + CW},${AT_TAGS.y + CH / 2} L${DR.x},${DR.y + DR.h / 2}`} stroke={GREEN} strokeWidth={2.5} strokeOpacity={0.6} strokeDasharray="4 6" strokeDashoffset={-march} />
+          <g transform={`translate(${DR.x},${DR.y + DR.h / 2 + float}) scale(${lerp(0.2, 1, smooth(drawer))}) translate(${-DR.x},${-(DR.y + DR.h / 2)})`}>
+            <Card x={DR.x} y={DR.y} w={DR.w} h={DR.h} tone="green" />
+            <Txt x={DR.x + 36} y={DR.y + 52} size={32} anchor="start" color={GREEN} weight={700} mono>
+              tags
+            </Txt>
+            <Txt x={DR.x + DR.w - 30} y={DR.y + 46} size={22} anchor="end" color={DIM} weight={500}>
+              made-up example
+            </Txt>
+            {[
+              { k: 'relays', v: 'relay.damus.io  nos.lol', c: 'publish my receipt here' },
+              { k: 'amount', v: '"21000"', c: '21000 msat' },
+              { k: 'p', v: RECIPIENT_SHORT, c: 'the person being zapped' },
+              { k: 'e', v: NOTE_SHORT, c: 'the note that earned it' },
+            ].map((t, i) => {
+              const lit = Math.max(tagHi[i], i === 0 ? relaysLit : i === 1 ? amountLit : 0);
+              const y = TAG_Y[i];
+              const color = i < 2 ? YELLOW : GREEN;
+              const text = i === 1 && g(scene.sum) > 0.5 ? '21000 msat ÷ 1000 = 21 sats' : t.c;
+              return (
+                <g key={t.k}>
+                  <Band x={TAG_KX - 16} y={y - 34} w={DR.w - 40} h={callout[i] > 0.01 ? 80 : 46} color={color} opacity={lit} />
+                  <Row x={TAG_KX} y={y} kw={TAG_VX - TAG_KX} k={t.k} v={t.v} kColor={lit > 0.3 ? color : DIM} size={30} />
+                  {callout[i] > 0.01 && (
+                    <Txt x={TAG_VX} y={y + 36} size={26} anchor="start" color={color} weight={600} opacity={callout[i]} halo={false}>
+                      {text}
+                    </Txt>
+                  )}
+                </g>
+              );
+            })}
+            {g(scene.delivery) > 0.01 && (
+              <g opacity={g(scene.delivery)}>
+                <rect x={TAG_KX - 24} y={TAG_Y[0] - 44} width={DR.w - 24} height={TAG_Y[1] - TAG_Y[0] + 92} rx={14} fill="none" stroke={YELLOW} strokeWidth={3} />
+                <Pill x={DR.x + DR.w - 180} y={TAG_Y[1] + 48} text="delivery instructions" size={24} color={YELLOW} edge={YELLOW} fill="#1c1806" />
+              </g>
+            )}
+          </g>
+        </g>
+      )}
+
+      {/* ============ the compact card ============ */}
+      <CompactCard p={ccp} opacity={compactOp} sealGlow={Math.max(sealGlow, check)} glow={0.3 + 0.7 * Math.max(relaysLit, amountLit)} />
+
+      {/* ============ line 3: the stringified block, then the URL ============ */}
+      {unroll > 0.01 && urlOp > 0.01 && (
+        <g opacity={urlOp}>
+          {tuck < 0.999 &&
+            [0, 1, 2].map((i) => {
+              const u = clamp(unroll * 3 - i);
+              if (u <= 0) return null;
+              const from = i * PER;
+              const encHere = clamp(encChars - from, 0, PER + 1);
+              const json = typed(jsonLine(i), u);
+              const encT = encLine(i).slice(0, encHere);
+              const rest = json.slice(encHere);
+              const n = Array.from(encT).length + Array.from(rest).length;
+              if (i === 0 && tuck > 0.001) return null;
+              return (
+                <g key={i} opacity={i > 0 ? 1 - clamp(tu * 2.5) : 1} transform={`translate(0,${i > 0 ? -tu * 40 : 0})`}>
+                  <Txt x={BLOCK_X0} y={BLOCK_Y[i]} size={BLOCK_SIZE} mono anchor="start" weight={600} fit={monoW(BLOCK_SIZE, n)}>
+                    <tspan fill={YELLOW}>{encT}</tspan>
+                    <tspan fill={GREEN}>{rest}</tspan>
+                  </Txt>
+                </g>
+              );
+            })}
+          {unroll > 0.01 && tuck < 0.999 && (
+            <path d={`M${ccp.x + CW * ccp.k * 0.5},${ccp.y + CH * ccp.k + 6} L${BLOCK_X0 + 120},${BLOCK_Y[0] - 36}`} stroke={GREEN} strokeWidth={2} strokeDasharray="3 7" opacity={0.6 * (1 - tu)} />
+          )}
+          {tuck > 0.001 && (
+            <>
+              <Txt x={encX} y={encY} size={encSize} mono anchor="start" weight={700} color={YELLOW} fit={monoW(encSize, encShown + 1)}>
+                {`${ENCODED.slice(0, encShown)}…`}
+              </Txt>
+              <Txt x={URL_X} y={URL_Y2} size={URL_SIZE} mono anchor="start" weight={700} opacity={tu} fit={monoW(URL_SIZE, QUERY.length)}>
+                <tspan fill={INK}>?amount=21000&amp;</tspan>
+                <tspan fill={nostrLit > 0.5 ? YELLOW : INK}>nostr</tspan>
+                <tspan fill={INK}>=</tspan>
+              </Txt>
+              {url1 > 0.01 && (
+                <Txt x={URL_X} y={URL_Y1} size={URL_SIZE} mono anchor="start" weight={700} color={INK} fit={monoW(URL_SIZE, Array.from(typed(URL1, url1)).length)}>
+                  {typed(URL1, url1)}
+                </Txt>
+              )}
+              {nostrLit > 0.01 && (
+                <g opacity={nostrLit}>
+                  <rect x={URL_X + monoW(URL_SIZE, 14) - 3} y={URL_Y2 - 31} width={monoW(URL_SIZE, 5) + 8} height={44} rx={8} fill="none" stroke={YELLOW} strokeWidth={3} />
+                  <Txt x={URL_X + monoW(URL_SIZE, 16.5)} y={URL_Y2 + 52} size={26} color={YELLOW} weight={600}>
+                    the signed zap request
+                  </Txt>
+                </g>
+              )}
+            </>
+          )}
+          {g(scene.cbLbl) > 0.01 && (
+            <Txt x={URL_X} y={URL_Y1 - 50} size={26} anchor="start" color={ORANGE} weight={600} opacity={g(scene.cbLbl)}>
+              the callback from chapter 1
+            </Txt>
+          )}
+          {ride > 0.01 && (
+            <g>
+              <Arc x1={URL_X + monoW(URL_SIZE, 41) + 20} y1={URL_Y2 - 10} cx={1000} cy={URL_Y2 - 20} x2={SERVER.x - 90} y2={SERVER.y - 10} u={smooth(ride)} color={GREEN} width={3} dash="3 8" march={march} />
+              {(() => {
+                const [px, py] = arcAt(URL_X + monoW(URL_SIZE, 41) + 20, URL_Y2 - 10, 1000, URL_Y2 - 20, SERVER.x - 90, SERVER.y - 10, smooth(ride));
+                return ride < 0.97 ? <Envelope x={px} y={py} w={64} h={42} seal={false} /> : null;
+              })()}
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* ============ the wallet server ============ */}
+      <WalletServer x={SERVER.x} y={SERVER.y} s={SERVER.s} lit={srvLit} life={life} opacity={srv} />
+
+      {/* ============ line 4: the invoice with its slot; anyone, later ============ */}
+      {inv > 0.01 && (
+        <g opacity={clamp(inv * 2)} transform={`translate(${lerp(SERVER.x - INV.x - INV.w / 2, 0, smooth(inv))},0) `}>
+          <g transform={`translate(${INV.x + INV.w / 2},${INV.y + INV.h / 2}) scale(${lerp(0.3, 1, smooth(inv))}) translate(${-(INV.x + INV.w / 2)},${-(INV.y + INV.h / 2)})`}>
+            <Card x={INV.x} y={INV.y} w={INV.w} h={INV.h} tone="orange" dashed march={march} />
+            <Bolt x={INV.x + 40} y={INV.y + 40} h={38} color={ORANGE} />
+            <Txt x={INV.x + 66} y={INV.y + 52} size={30} anchor="start" color={ORANGE} weight={700}>
+              invoice
+            </Txt>
+            <rect x={SLOT.x - 10} y={SLOT.y - 10} width={CW + 20} height={CH + 20} rx={22} fill="none" stroke={ORANGE} strokeWidth={2} strokeDasharray="8 7" strokeDashoffset={march} opacity={0.8} />
+            <Txt x={INV.x + INV.w / 2} y={INV.y + INV.h - 22} size={24} color={ORANGE} weight={600}>
+              this request, nothing else
+            </Txt>
+          </g>
+        </g>
+      )}
+      {anyone > 0.01 && (
+        <g opacity={anyone}>
+          <Person x={230} y={300} s={1.5} />
+          <Txt x={230} y={420} size={30} weight={600}>
+            anyone, later
+          </Txt>
+        </g>
+      )}
+      {lens > 0.01 && (
+        <g opacity={clamp(lens * 3)}>
+          {(() => {
+            const u = smooth(lens);
+            const sx = SLOT.x + CW - 54;
+            const sy = SLOT.y + CH / 2;
+            return <Lens x={lerp(310, sx, u)} y={lerp(280, sy, u) - Math.sin(u * Math.PI) * 50} />;
+          })()}
+        </g>
+      )}
+      {check > 0.01 && (
+        <g opacity={check}>
+          <Tick x={INV.x + 4} y={110} u={check} />
+          <Txt x={INV.x + 34} y={120} size={28} anchor="start" color={RIGHT}>
+            the signature proves the sender asked
+          </Txt>
+        </g>
+      )}
+
+      {/* ============ line 5: the letter of intent and the invoice that comes back ============ */}
+      {envelope > 0.01 && (
+        <g>
+          {(() => {
+            const u = smooth(envelope);
+            const x = lerp(SLOT.x + CW / 2, ENV.x, u);
+            const y = lerp(SLOT.y + CH / 2, ENV.y, u);
+            const w = lerp(CW, ENV.w, u);
+            const h = lerp(CH, ENV.h, u);
+            return <Envelope x={x} y={y + float} w={w} h={h} opacity={clamp(u * 2)} flap={u} />;
+          })()}
+          {[
+            { t: 'signed like a note', x: ENV.x - 30, y: ENV.y - 100, r: -5 },
+            { t: 'addressed like a receipt', x: ENV.x + 36, y: ENV.y + 8, r: 3 },
+            { t: 'delivered like a web request', x: ENV.x - 4, y: ENV.y + 112, r: -2 },
+          ].map((st, i) => {
+            const u = stamps[i];
+            if (u <= 0.01) return null;
+            const c = i === 0 ? GREEN : i === 1 ? YELLOW : SLATE_LIT;
             return (
-              <g opacity={tagU}>
-                <rect x={bx} y={by} width={330} height={56} rx={10} fill={colors.PANEL} stroke={colors.WARM} opacity={0.95} />
-                <text x={bx + 18} y={by + 24} fill={colors.WARM} fontSize={14} fontWeight={600}>
-                  {activeTag.label}
-                </text>
-                <text x={bx + 18} y={by + 44} fill={colors.TEXT} fontSize={14}>
-                  {activeTag.note}
-                </text>
+              <g key={st.t} opacity={clamp(u)} transform={`translate(${st.x},${st.y + float}) rotate(${st.r}) scale(${lerp(1.4, 1, clamp(u))})`}>
+                <Pill x={0} y={0} text={st.t} size={26} color={c} edge={c} fill="#0b1210" />
+              </g>
+            );
+          })}
+        </g>
+      )}
+      {back > 0.01 && (
+        <g>
+          {(() => {
+            const u = smooth(back);
+            const cx = lerp(SERVER.x, INV2.x + INV2.w / 2, u);
+            const cy = lerp(SERVER.y, INV2.y + INV2.h / 2, u);
+            const k = lerp(0.2, 1, u);
+            return (
+              <g opacity={clamp(back * 3)} transform={`translate(${cx},${cy + float}) scale(${k}) translate(${-(INV2.x + INV2.w / 2)},${-(INV2.y + INV2.h / 2)})`}>
+                <Card x={INV2.x} y={INV2.y} w={INV2.w} h={INV2.h} tone="orange" />
+                <Bolt x={INV2.x + 44} y={INV2.y + 46} h={42} color={ORANGE} />
+                <Txt x={INV2.x + 74} y={INV2.y + 60} size={34} anchor="start" color={ORANGE} weight={800}>
+                  invoice
+                </Txt>
+                <Txt x={INV2.x + 36} y={INV2.y + 134} size={28} anchor="start" color={DIM} mono weight={500}>
+                  description hash
+                </Txt>
+                <rect x={INV2.x + 30} y={INV2.y + 154} width={INV2.w - 60} height={50} rx={10} fill="none" stroke={YELLOW} strokeWidth={2.5} strokeDasharray="9 7" strokeDashoffset={-march} />
+                {prTag > 0.01 && <Pill x={INV2.x + INV2.w / 2} y={INV2.y + 248} text="pr = the invoice to pay" size={24} color={ORANGE} edge={ORANGE} opacity={prTag} />}
               </g>
             );
           })()}
-
-          {/* the two lanes */}
-          {lanesU > 0 && (
-            <g opacity={lanesU}>
-              <ServiceNode x={RELAY.x} y={RELAY.y} kind="server" label="relay" sublabel="the usual road" w={184} labelSize={16} u={lanesU} dim={0.2} />
-              <ServiceNode x={WALLET.x} y={WALLET.y} kind="server" label="wallet.example" sublabel="callback endpoint" w={184} labelSize={16} u={lanesU} />
-            </g>
-          )}
-
-          {/* bounce off the relay lane */}
-          {bounceU > 0 && bounceU < 1 && (
-            <TokenFlight
-              from={{ x: DOC_ANCHOR.x + DOC_ANCHOR.w - 20, y: 180 }}
-              to={{ x: RELAY.x - HALF_W - 24, y: RELAY.y }}
-              u={Math.min(1, bounceU * 1.6)}
-              text="kind 9734"
-              fill={colors.NEGATIVE}
-              fontSize={14}
-              lift={60}
-            />
-          )}
-          {bounceU >= 0.6 && (
-            <g opacity={Math.min(1, (bounceU - 0.6) / 0.4) * (1 - sendU)}>
-              <line x1={RELAY.x - HALF_W - 14} y1={RELAY.y - 16} x2={RELAY.x - HALF_W - 38} y2={RELAY.y + 16} stroke={colors.NEGATIVE} strokeWidth={3} />
-              <line x1={RELAY.x - HALF_W - 38} y1={RELAY.y - 16} x2={RELAY.x - HALF_W - 14} y2={RELAY.y + 16} stroke={colors.NEGATIVE} strokeWidth={3} />
-              <text x={RELAY.x - HALF_W - 26} y={RELAY.y + 44} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14}>
-                never published
-              </text>
-            </g>
-          )}
-
-          {/* the HTTP ride to the wallet */}
-          {sendU > 0 && (
-            <>
-              <Connection
-                from={{ x: 620, y: 470 }}
-                to={{ x: WALLET.x - HALF_W, y: WALLET.y }}
-                u={Math.min(1, sendU * 1.5)}
-                flow={sendU * 2}
-                label="GET ?amount=21000&nostr=…"
-                color={colors.WARM}
-                labelSize={14}
-              />
-              <TokenFlight
-                from={{ x: DOC_ANCHOR.x + DOC_ANCHOR.w - 40, y: 320 }}
-                to={{ x: 600, y: 440 }}
-                u={Math.min(1, sendU * 1.3)}
-                text="signed 9734, url-encoded"
-                fill={colors.WARM}
-                fontSize={14}
-                lift={84}
-              />
-            </>
-          )}
-          {urlU > 0 && (
-            <text x={430} y={540} fill={colors.TEXT} fontSize={14} fontFamily="ui-monospace, Menlo, monospace" opacity={urlU * 0.85}>
-              …/lnurlp/derek/cb?amount=21000&nostr=%7B%22kind%22%3A9734…
-            </text>
-          )}
-          {urlU > 0 && (
-            <text x={WALLET.x} y={WALLET.y + 100} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} opacity={urlU}>
-              ✓ signed by the payer&apos;s key
-            </text>
-          )}
-        </Camera>
-      </g>
-
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={220} y={230} width={840} height={190} rx={14} fill={colors.PANEL} opacity={0.96} stroke={colors.GRID} />
-          <text x={640} y={300} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={600}>
-            Signed like a note, delivered like a web request
-          </text>
-          <text x={640} y={344} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
-            kind 9734 carries relays · amount · p · e — and never touches a relay
-          </text>
-          <text x={640} y={384} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="ui-monospace, Menlo, monospace">
-            NIP-57 — the zap request
-          </text>
+          <Arc x1={ENV.x + ENV.w / 2 + 16} y1={ENV.y} cx={(ENV.x + ENV.w / 2 + INV2.x) / 2} cy={ENV.y - 40} x2={INV2.x - 14} y2={ENV.y} u={clamp((back - 0.6) * 2.5)} color={SLATE_LIT} width={4} />
         </g>
       )}
-    </>
+    </Camera>
   );
 }
 

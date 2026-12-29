@@ -1,0 +1,574 @@
+{
+ "version": 1,
+ "slug": "sds-scaling-aws",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Box",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The AWS deck's first picture for a small system is one instance and one DB instance, so many systems start this way.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "slide 18",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf#page=18",
+       "quote": "Elastic IP address Instance DB instance"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "An Elastic IP address is static and stays allocated until it is released, so it survives a reboot; a DNS record can point the domain at it, and remapping it replaces a failed instance.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Elastic IP address basics",
+       "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html",
+       "quote": "An Elastic IP address is static; it does not change over time"
+      },
+      {
+       "label": "Elastic IP address basics",
+       "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html",
+       "quote": "is yours until you release it"
+      },
+      {
+       "label": "Elastic IP addresses",
+       "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html",
+       "quote": "you can specify the Elastic IP address in a DNS record for your domain, so that your domain points to your instance"
+      },
+      {
+       "label": "Elastic IP addresses",
+       "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html",
+       "quote": "you can mask the failure of an instance or software by rapidly remapping the address to another instance in your account"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Security and access controls should be in place from the start.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "slide 'Layers of security'",
+       "url": "https://d1.awsstatic.com/events/Summits/reinvent2022/STP211-R1_Scaling-on-AWS-for-your-first-10-million-users-REPEAT.pdf",
+       "quote": "Layers of security and access controls from the start to establish good practices"
+      },
+      {
+       "label": "HTTP and HTTPS listener ports of a load balancer: 80 and 443",
+       "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-create-https-ssl-load-balancer.html",
+       "quote": "listens on both the HTTP (80) and HTTPS (443) ports"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Profiling a running system shows what is slow, and the work repeats as a measure, learn, build loop.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Design for profiling",
+       "url": "https://static.googleusercontent.com/media/research.google.com/en//people/jeff/stanford-295-talk.pdf",
+       "quote": "Support low-overhead online profiling"
+      },
+      {
+       "label": "slide 14",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Measure Learn Build"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Host-level metrics and good monitoring show how loaded a single machine is.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "slide 69",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Host-level metrics"
+      },
+      {
+       "label": "slide 102",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Make sure you have good metrics/monitoring/logging"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Vertical scaling adds CPU, memory or storage to a single machine; it is the simplest approach and eventually hits a limit.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Vertical or scale up",
+       "url": "https://en.wikipedia.org/wiki/Scalability",
+       "quote": "Scaling vertically (up/down) means adding resources to (or removing resources from) a single node, typically involving the addition of CPUs, memory or storage to a single computer"
+      },
+      {
+       "label": "slide 36",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Simplest approach"
+      },
+      {
+       "label": "slide 37",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Will eventually hit an endpoint"
+      },
+      {
+       "label": "Memory (GiB) column, m5.2xlarge row (8 vCPU). Columns: Instance Size | vCPU | Memory (GiB) | Instance Storage (GB) | Network Bandwidth (Gbps) | EBS Bandwidth (Mbps)",
+       "url": "https://aws.amazon.com/ec2/instance-types/m5/",
+       "quote": "| m5.2xlarge | 8 | 32 | EBS-Only | Up to 10 | Up to 4,750 |"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Each M5 size up doubles vCPUs and memory.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "M5 instance sizes",
+       "url": "https://aws.amazon.com/ec2/instance-types/m5/",
+       "quote": "m5.large | 2 | 8 | EBS-Only"
+      },
+      {
+       "label": "M5 instance sizes",
+       "url": "https://aws.amazon.com/ec2/instance-types/m5/",
+       "quote": "m5.xlarge | 4 | 16 | EBS-Only"
+      },
+      {
+       "label": "Memory (GiB) column, m5.2xlarge row (8 vCPU). Columns: Instance Size | vCPU | Memory (GiB) | Instance Storage (GB) | Network Bandwidth (Gbps) | EBS Bandwidth (Mbps)",
+       "url": "https://aws.amazon.com/ec2/instance-types/m5/",
+       "quote": "| m5.2xlarge | 8 | 32 | EBS-Only | Up to 10 | Up to 4,750 |"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "And there is a sharper problem. One box means one point of failure. When it goes down, and one day it will, everything you have goes down with it.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Single point of failure",
+       "url": "https://en.wikipedia.org/wiki/Single_point_of_failure",
+       "quote": "Component whose failure will disrupt the entire system"
+      },
+      {
+       "label": "Single point of failure",
+       "url": "https://en.wikipedia.org/wiki/Single_point_of_failure",
+       "quote": "that would provoke a total systems failure in case of malfunction"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Great Unbundling",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "Amazon S3 stores static content, is advertised as infinitely scalable, and encrypts new uploads at rest.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "slide 45",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Infinitely scalable"
+      },
+      {
+       "label": "slide 45",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Great for static assets"
+      },
+      {
+       "label": "Default encryption FAQ",
+       "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html",
+       "quote": "all new object uploads to Amazon S3 are automatically encrypted"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A managed relational database with a standby for failover lets the web tier and the data tier scale apart.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Multi-AZ deployments",
+       "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+       "quote": "A Multi-AZ DB instance deployment has one standby DB instance that provides failover support"
+      },
+      {
+       "label": "slide 80",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Scale them independently"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A private subnet has no direct route to an internet gateway, so the internet cannot reach resources in it directly.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Subnet types",
+       "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html",
+       "quote": "The subnet does not have a direct route to an internet gateway"
+      },
+      {
+       "label": "Subnet types",
+       "url": "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html",
+       "quote": "Resources in a public subnet can access the public internet"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Vertical scaling eventually hits an endpoint, so it cannot carry growth indefinitely.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "slide 37",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Will eventually hit an endpoint"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A load balancer in front of identical servers spread over availability zones adds fault tolerance and terminates SSL.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Horizontal or scale out",
+       "url": "https://en.wikipedia.org/wiki/Scalability",
+       "quote": "Horizontal scaling adds new nodes to a computing cluster"
+      },
+      {
+       "label": "Classic Load Balancer overview",
+       "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/introduction.html",
+       "quote": "A load balancer distributes incoming application traffic across multiple EC2 instances in multiple Availability Zones"
+      },
+      {
+       "label": "SSL server certificates",
+       "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-listener-config.html",
+       "quote": "The load balancer decrypts requests from clients before sending them to the back-end instances"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A database can keep a standby for failover, and the web tier can be split into tiers that scale on their own.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Multi-AZ deployments",
+       "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html",
+       "quote": "A Multi-AZ DB instance deployment has one standby DB instance that provides failover support"
+      },
+      {
+       "label": "slide 80",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Scale them independently"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Edge locations serve cached files; on a miss CloudFront fetches from the origin; default expiry is 24 hours.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "What is Amazon CloudFront?",
+       "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+       "quote": "If the content is not in that edge location, CloudFront retrieves it from an origin that you've defined"
+      },
+      {
+       "label": "CloudFront default: how long a file stays in an edge location before it expires",
+       "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html",
+       "quote": "By default, each file stays in an edge location for 24 hours before it expires."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Spreading infrastructure across availability zones, with redundancy at every level, is the AWS guidance.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "slide 101",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Multi-AZ your infrastructure"
+      },
+      {
+       "label": "slide 101",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Build in redundancy at every level"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Read Heavy",
+   "claims": [
+    {
+     "id": "c3-2",
+     "claim": "Application performance tuning, including reducing slow database queries, remains key.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "slide 'Application performance tuning'",
+       "url": "https://d1.awsstatic.com/events/Summits/reinvent2022/STP211-R1_Scaling-on-AWS-for-your-first-10-million-users-REPEAT.pdf",
+       "quote": "Application performance tuning remains key"
+      },
+      {
+       "label": "slide 'Application performance tuning'",
+       "url": "https://d1.awsstatic.com/events/Summits/reinvent2022/STP211-R1_Scaling-on-AWS-for-your-first-10-million-users-REPEAT.pdf",
+       "quote": "Reducing slow database queries"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Reading 1 MB in sequence takes 250,000 ns from memory and 30,000,000 ns from disk.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Jeff Dean, latency table",
+       "url": "https://static.googleusercontent.com/media/research.google.com/en//people/jeff/stanford-295-talk.pdf#page=13",
+       "quote": "Read 1 MB sequentially from memory 250,000 ns"
+      },
+      {
+       "label": "Jeff Dean, latency table",
+       "url": "https://static.googleusercontent.com/media/research.google.com/en//people/jeff/stanford-295-talk.pdf#page=13",
+       "quote": "Read 1 MB sequentially from disk 30,000,000 ns"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Session state is kept in a cache rather than in web servers, so the servers stay stateless and can be replaced; state-free tiers are what let them auto scale.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "VI. Processes",
+       "url": "https://12factor.net/processes",
+       "quote": "Twelve-factor processes are stateless and share-nothing"
+      },
+      {
+       "label": "VI. Processes",
+       "url": "https://12factor.net/processes",
+       "quote": "Session state data is a good candidate for a datastore that offers time-expiration, such as Memcached or Redis"
+      },
+      {
+       "label": "slide 93",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Moving state-off tiers that auto scale"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Read replicas take read queries off the primary database, and the application routes reads to them.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Working with DB instance read replicas",
+       "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+       "quote": "You can reduce the load on your primary DB instance by routing queries from your applications to the read replica"
+      },
+      {
+       "label": "Overview of Amazon RDS read replicas",
+       "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+       "quote": "Clients have read/write access to the primary DB instance and read-only access to the replica"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Read replicas accept only reads, so writes stay on the primary.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Overview of Amazon RDS read replicas",
+       "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+       "quote": "A read replica is a read-only copy of a DB instance"
+      },
+      {
+       "label": "Overview of Amazon RDS read replicas",
+       "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+       "quote": "Clients have read/write access to the primary DB instance and read-only access to the replica"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Frequently used data is cached in memory, session state is kept out of web servers, and reads are routed to replicas.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Amazon ElastiCache",
+       "url": "https://aws.amazon.com/elasticache/",
+       "quote": "caching frequently used data in memory"
+      },
+      {
+       "label": "VI. Processes",
+       "url": "https://12factor.net/processes",
+       "quote": "Session state data is a good candidate for a datastore that offers time-expiration, such as Memcached or Redis"
+      },
+      {
+       "label": "Working with DB instance read replicas",
+       "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html",
+       "quote": "routing queries from your applications to the read replica"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Breathing City",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Capacity provisioned for peak traffic sits idle off-peak, and Auto Scaling lets capacity follow traffic.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "slides 54-60",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Typical weekly traffic to Amazon.com"
+      },
+      {
+       "label": "slide 60",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Auto Scaling lets you do this"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "An auto scaling group keeps a minimum and maximum number of instances and spreads them across the availability zones it is given.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "slide 61",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf",
+       "quote": "Define minimum/maximum pool sizes"
+      },
+      {
+       "label": "Auto Scaling groups",
+       "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html",
+       "quote": "between the minimum and maximum capacity values that you specify"
+      },
+      {
+       "label": "Auto Scaling groups",
+       "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html",
+       "quote": "the desired capacity is distributed across these Availability Zones"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "CloudWatch metrics such as average CPU or load balancer request latency can trigger scale-out.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Target tracking scaling policies",
+       "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+       "quote": "Amazon EC2 Auto Scaling creates and manages the CloudWatch alarms that invoke scaling events when the metric deviates from the target"
+      },
+      {
+       "label": "Target tracking scaling policies",
+       "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+       "quote": "your Auto Scaling group will scale out, or increase capacity, when CPU exceeds 50 percent"
+      },
+      {
+       "label": "Target tracking scaling policies",
+       "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+       "quote": "Load balancer request latency"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A newly launched instance has a warmup time before it counts toward the group's metrics.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Target tracking scaling policies: instance warmup",
+       "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html",
+       "quote": "You can optionally specify the number of seconds that it takes for a newly launched instance to warm up."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Work that need not finish during a request can be decoupled behind a queue and done later by consumers.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "What is Amazon SQS?",
+       "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html",
+       "quote": "lets you integrate and decouple distributed software systems and components"
+      },
+      {
+       "label": "slide 'Moving from sync to async'",
+       "url": "https://d1.awsstatic.com/events/Summits/reinvent2022/STP211-R1_Scaling-on-AWS-for-your-first-10-million-users-REPEAT.pdf",
+       "quote": "Moving from sync to async"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Federation, sharding and moving some functions to NoSQL are the options named when the master is strained.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "slide 96",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf#page=96",
+       "quote": "Federation: Splitting into multiple databases based on function"
+      },
+      {
+       "label": "slide 96",
+       "url": "https://d1.awsstatic.com/events/reinvent/2019/REPEAT_1_Scaling_up_to_your_first_10_million_users_ARC211-R1.pdf#page=96",
+       "quote": "Sharding: Splitting one data set across multiple hosts"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

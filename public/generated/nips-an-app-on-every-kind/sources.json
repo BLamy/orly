@@ -1,0 +1,944 @@
+{
+ "version": 1,
+ "slug": "nips-an-app-on-every-kind",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Kind Number Is a Schema",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "NIP-01 says the event is the only object type, and its fields include an integer kind (seven fields in all: id, pubkey, created_at, kind, tags, content, sig).",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "15",
+       "quote": "The only object type that exists is the `event`"
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "22",
+       "quote": "<integer between 0 and 65535>"
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "of the signature of the sha256 hash of the serialized event data"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The kind number. Set it to one and clients read a short note. Set it to zero and they read a profile. Seven, a reaction. Thirty thousand twenty three, a long-form article.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "92",
+       "quote": "**user metadata**: the `content` is set to a stringified JSON object"
+      },
+      {
+       "label": "kind:1",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "10.md",
+       "lines": "9",
+       "quote": "This NIP defines `kind:1` as a simple plaintext note."
+      },
+      {
+       "label": "Reactions",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "25.md",
+       "lines": "12",
+       "quote": "conventionally `+`, `-`, or an emoji"
+      },
+      {
+       "label": "Abstract",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "9",
+       "quote": "This NIP defines `kind:30023` (an _addressable event_) for long-form text content"
+      },
+      {
+       "label": "Abstract",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "17",
+       "quote": "The `.content` of these events should be a string text in Markdown syntax."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A kind tells clients how to interpret the meaning of an event and its other fields, so it works as a shared schema identifier.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "88",
+       "quote": "Kinds specify how clients should interpret the meaning of each event and the other fields of each event"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "And there is not one schema — there are many. Pull back and the number line fills in: every kind a colony, every colony an agreement about a kind of thing you can say.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kinds section, 299 entries",
+       "repo": "nostr-protocol/registry-of-kinds@c3fb60fe13e9015f118f1f8df20c527cc51f9075",
+       "path": "schema.yaml",
+       "lines": "2999",
+       "quote": "description: Calendar Event RSVP"
+      },
+      {
+       "label": "Event format, kind field: an integer from 0 to 65535 (the picture's 0 … 65535 range)",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "22",
+       "quote": "\"kind\": <integer between 0 and 65535>,"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "NIP-01 sorts kinds into regular (stored), replaceable (latest kept), ephemeral (not stored) and addressable (kept per kind, pubkey and d tag).",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "96",
+       "quote": "events are **regular**, which means they're all expected to be stored by relays"
+      },
+      {
+       "label": "Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "97",
+       "quote": "for each combination of `pubkey` and `kind`, only the latest event MUST be stored by relays, older versions MAY be discarded"
+      },
+      {
+       "label": "Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "98",
+       "quote": "events are **ephemeral**, which means they are not expected to be stored by relays"
+      },
+      {
+       "label": "Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "events are **addressable** by their `kind`, `pubkey` and `d` tag value"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Kinds run from 0 to 65535 and the public registry lists 299 of them, so most of the line is unused; any reasonable definition can be added by pull request, and the event format carries any kind.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "22",
+       "quote": "<integer between 0 and 65535>"
+      },
+      {
+       "label": "How it works",
+       "repo": "nostr-protocol/registry-of-kinds@c3fb60fe13e9015f118f1f8df20c527cc51f9075",
+       "path": "README.md",
+       "lines": "5",
+       "quote": "Any reasonable event definition can be added here"
+      },
+      {
+       "label": "How to add a kind",
+       "repo": "nostr-protocol/registry-of-kinds@c3fb60fe13e9015f118f1f8df20c527cc51f9075",
+       "path": "README.md",
+       "lines": "13",
+       "quote": "Open a Pull Request adding it with maximum amount of detail possible"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Who Opens This?",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "An naddr link addresses one addressable event, and kind 30023 is a long-form article.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "naddr",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "19.md",
+       "lines": "37",
+       "quote": "a nostr _addressable event_ coordinate"
+      },
+      {
+       "label": "Abstract",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "9",
+       "quote": "This NIP defines `kind:30023` (an _addressable event_) for long-form text content"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A client asks the network for kind 31989 recommendations whose d tag is the wanted kind.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Recommendation event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "89.md",
+       "lines": "43",
+       "quote": "The `d` tag in `kind:31989` is the supported event kind this event is recommending."
+      },
+      {
+       "label": "Parties involved",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "89.md",
+       "lines": "25",
+       "quote": "Queries for `kind:31989` and, based on results, queries for `kind:31990`"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The recommendation carries an address tag. It does not contain the app — it points at one: a handler-information event, published by the app, at a lasting address.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Recommendation event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "89.md",
+       "lines": "45",
+       "quote": "Multiple `a` tags can appear on the same `kind:31989`."
+      },
+      {
+       "label": "Parties involved",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "89.md",
+       "lines": "21",
+       "quote": "Publishes `kind:31990`, detailing how apps should redirect to it"
+      },
+      {
+       "label": "Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "events are **addressable** by their `kind`, `pubkey` and `d` tag value"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Inside are address templates, one per platform and link type. Each has a hole in it — the word bech32 — a blank the client is required to fill with the exact entity the link was pointing at.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Handler information",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "89.md",
+       "lines": "77",
+       "quote": "`bech32` in a URL MUST be replaced by clients with the NIP-19-encoded entity that should be loaded by the application."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The client fills the placeholder so the handler's URL redirects the user to the app with that entity.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Handler information",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "89.md",
+       "lines": "130",
+       "quote": "redirect the user to the relevant URL with the desired entity replaced in the URL"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The right app opens, on the right screen, showing the exact event. No central registry matched them up. The recommendation came from a person you follow, as just another event.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "User flow",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "89.md",
+       "lines": "101",
+       "quote": "The client MIGHT query for the user's and the user's follows handler."
+      },
+      {
+       "label": "Parties involved",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "89.md",
+       "lines": "25",
+       "quote": "Queries for `kind:31989` and, based on results, queries for `kind:31990`"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Discovery can be social. Kinds you have never seen become openable because someone vouched for a handler — and the whole handshake is three ordinary events pointing one way.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Recommendation event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "89.md",
+       "lines": "45",
+       "quote": "Multiple `a` tags can appear on the same `kind:31989`."
+      },
+      {
+       "label": "Handler information",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "89.md",
+       "lines": "21",
+       "quote": "Publishes `kind:31990`, detailing how apps should redirect to it"
+      },
+      {
+       "label": "nostr: URI scheme",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "21.md",
+       "lines": "13",
+       "quote": "The identifiers that come after are expected to be the same as those defined in"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Your Relay, Your Database",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "Into an event. Kind 30078 is a blank slot for any app's data. The identifier tag names the app, so each app has its own corner, unless two pick one name.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Nostr event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "78.md",
+       "lines": "17",
+       "quote": "with a `d` tag containing some reference to the app name and context -- or any other arbitrary string"
+      },
+      {
+       "label": "Arbitrary custom app data",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "78.md",
+       "lines": "11",
+       "quote": "enable these apps to store application-specific data there"
+      },
+      {
+       "label": "Kind 30078: app-specific data, one record per d tag naming the app",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "78.md",
+       "lines": "17",
+       "quote": "use of event kinds `30078` (an _addressable_ event) with a `d` tag containing some reference to the app name"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "NIP-78 lets a user's relay hold app data whose content can be in any format, and relays serve it only to the authenticated owner, so every device of the owner can read the same settings while the relay need not understand them.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Arbitrary custom app data",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "78.md",
+       "lines": "29",
+       "quote": "allow users to use Nostr relays as their personal database"
+      },
+      {
+       "label": "Nostr event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "78.md",
+       "lines": "17",
+       "quote": "can be anything or in any format"
+      },
+      {
+       "label": "AUTH",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "78.md",
+       "lines": "23",
+       "quote": "SHOULD only serve these events to the authenticated owner"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Now turn it around. You want to upload a file to an ordinary web server, one that keeps nothing on nostr. How do you prove who you are, with no password and no account? Sign a second event.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Nostr event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "98.md",
+       "lines": "40",
+       "quote": "Servers MUST perform the following checks in order to validate the event:"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "This kind names the exact web address and the method — here, an upload. You sign it, and send it in the request's authorization header.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Nostr event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "98.md",
+       "lines": "21",
+       "quote": "`u` - absolute URL"
+      },
+      {
+       "label": "Nostr event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "98.md",
+       "lines": "22",
+       "quote": "`method` - HTTP Request Method"
+      },
+      {
+       "label": "Request Flow",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "98.md",
+       "lines": "54",
+       "quote": "the `kind 27235` event MUST be `base64` encoded and use the Authorization scheme `Nostr`"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "NIP-98 lists four checks (kind 27235, created_at within about 60 seconds, u matches the URL, method matches), and the signature is checked as part of the NIP-01 signed event format.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Nostr event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "98.md",
+       "lines": "41",
+       "quote": "The `kind` MUST be `27235`"
+      },
+      {
+       "label": "Nostr event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "98.md",
+       "lines": "42",
+       "quote": "The `created_at` timestamp MUST be within a reasonable time window (suggestion 60 seconds)"
+      },
+      {
+       "label": "Nostr event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "98.md",
+       "lines": "43",
+       "quote": "The `u` tag MUST be exactly the same as the absolute request URL"
+      },
+      {
+       "label": "Nostr event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "98.md",
+       "lines": "44",
+       "quote": "The `method` tag MUST be the same HTTP method used for the requested resource"
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "of the signature of the sha256 hash of the serialized event data"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Same key, two jobs: a relay you use as a database, and a web server you sign into with a throwaway event. One little schema, and any web service that runs those checks can trust you without ever storing a secret.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Nostr event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "98.md",
+       "lines": "11",
+       "quote": "This is useful for HTTP services which are built for Nostr and deal with Nostr user accounts"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "New Colonies",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A NIP can define the meaning of kinds not defined elsewhere, so a category of software can be described by agreed kinds.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "88",
+       "quote": "Each NIP may define the meaning of a set of kinds that weren't defined elsewhere."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The code forge is not an application anymore — it is several kinds. A repository announcement, and hanging off it, patches and issues. Pull requests and bug reports become events anyone can host.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Issues",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "34.md",
+       "lines": "175",
+       "quote": "Issues are Markdown text that is just human-readable conversational threads related to the repository"
+      },
+      {
+       "label": "Repository state",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "34.md",
+       "lines": "67",
+       "quote": "\"kind\": 30618,"
+      },
+      {
+       "label": "Status",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "34.md",
+       "lines": "205",
+       "quote": "\"kind\": 1632, // Closed"
+      },
+      {
+       "label": "Kind 30617, the repository: the d tag value of the kind 30617 event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "34.md",
+       "lines": "50",
+       "quote": "`<identifier>` is the `d` tag value of the kind `30617` event."
+      },
+      {
+       "label": "Kind 1621 (issue), kind 1617 (patch), kind 1618 (pull request), named in one sentence",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "34.md",
+       "lines": "195",
+       "quote": "`kind:1621` (_issue_), `kind:1617` (_patch_) or `kind:1618` (_pull request_)"
+      },
+      {
+       "label": "Status kind 1630: Open",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "34.md",
+       "lines": "203",
+       "quote": "\"kind\": 1630, // Open"
+      },
+      {
+       "label": "Status kind 1631: Applied / Merged (patches), Resolved (issues)",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "34.md",
+       "lines": "204",
+       "quote": "\"kind\": 1631, // Applied / Merged for Patches; Resolved for Issues"
+      },
+      {
+       "label": "Status kind 1633: Draft",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "34.md",
+       "lines": "206",
+       "quote": "\"kind\": 1633, // Draft"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The calendar is the same trick. A time-based event, an all-day variant, and a reply that says accepted, declined, or tentative. Invitations stop belonging to one company's servers and start belonging to you.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Time-Based Calendar Event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "52.md",
+       "lines": "86",
+       "quote": "This kind of calendar event spans between a start time and end time."
+      },
+      {
+       "label": "Calendar Event RSVP",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "52.md",
+       "lines": "186",
+       "quote": "`accepted`, `declined`, or `tentative`"
+      },
+      {
+       "label": "Calendar RSVP event kind 31925",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "52.md",
+       "lines": "177",
+       "quote": "The RSVP is an _addressable event_ of `kind:31925`."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Kind 30311 is a live streaming event whose tags advertise the stream address and participants with roles, and each live chat message is its own kind 1311 event.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Live Streaming",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "53.md",
+       "lines": "13",
+       "quote": "whose tags advertise the content and participants of a live stream"
+      },
+      {
+       "label": "Live Streaming",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "53.md",
+       "lines": "28",
+       "quote": "[\"streaming\", \"<url>\"]"
+      },
+      {
+       "label": "Live stream event, kind 30311",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "53.md",
+       "lines": "13",
+       "quote": "A special event with `kind:30311` \"Live Streaming Event\""
+      },
+      {
+       "label": "Live chat message, kind 1311",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "53.md",
+       "lines": "66",
+       "quote": "Event `kind:1311` is live chat's channel message."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Now the quiet miracle. A zap and a reaction each point at an event, whatever its kind. So they land on a git issue, a calendar event, and a live chat message alike. A follow still targets a person.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Follow List",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "02.md",
+       "lines": "9",
+       "quote": "one for each of the followed/known profiles one is following"
+      },
+      {
+       "label": "Appendix A",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "57.md",
+       "lines": "38",
+       "quote": "Clients MUST include this if zapping an event rather than a person."
+      },
+      {
+       "label": "Appendix A",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "57.md",
+       "lines": "39",
+       "quote": "`a` is an optional event coordinate that allows tipping addressable events such as NIP-23 long-form notes."
+      },
+      {
+       "label": "Tags",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "25.md",
+       "lines": "23",
+       "quote": "There MUST be always an `e` tag set to the `id` of the event that is being reacted to."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The forge, calendar and stream kinds are ordinary signed nostr events that refer to one another by a and e tags, as NIP-01 defines them.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Patches and issues",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "34.md",
+       "lines": "96",
+       "quote": "30617:<base-repo-owner-pubkey>:<base-repo-id>"
+      },
+      {
+       "label": "Live Streaming",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "53.md",
+       "lines": "54",
+       "quote": "The activity MUST be linked to using the [NIP-19](19.md) `naddr` code along with the `a` tag."
+      },
+      {
+       "label": "Tags",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "80",
+       "quote": "The `a` tag, used to refer to an addressable or replaceable event"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A new colony costs little: pick unused numbers, write down the agreement, have two clients and a relay build it, publish. The app is new; the plumbing — identity, signatures, relays — was already there and shared.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How to add a kind",
+       "repo": "nostr-protocol/registry-of-kinds@c3fb60fe13e9015f118f1f8df20c527cc51f9075",
+       "path": "README.md",
+       "lines": "13",
+       "quote": "Open a Pull Request adding it with maximum amount of detail possible"
+      },
+      {
+       "label": "Criteria for acceptance",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "README.md",
+       "lines": "153",
+       "quote": "They should be fully implemented in at least two clients and one relay"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "An App on Every Kind",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "NIP-01 says the event is the only object type in the protocol.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "15",
+       "quote": "The only object type that exists is the `event`"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Its id is a hash of its own contents, so it proves what was said. Its signature is made with your secret key, so it proves who said it. And its kind says how to read it. Relays only carry it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "19",
+       "quote": "<32-bytes lowercase hex-encoded sha256 of the serialized event data>"
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "13",
+       "quote": "Each user has a keypair"
+      },
+      {
+       "label": "Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "88",
+       "quote": "Kinds specify how clients should interpret the meaning of each event"
+      },
+      {
+       "label": "Communication",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "109",
+       "quote": "Relays expose a websocket endpoint to which clients can connect"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The core spec sets the first two for every client. The kind is open to new agreements.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Header",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "7",
+       "quote": "`draft` `mandatory` `relay`"
+      },
+      {
+       "label": "Is this repository a centralizing factor?",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "README.md",
+       "lines": "161",
+       "quote": "without ever hurting **backwards-compatibility**"
+      },
+      {
+       "label": "Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "88",
+       "quote": "Each NIP may define the meaning of a set of kinds that weren't defined elsewhere"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "So mint one. Pick an unused number, write what its tags mean, open a pull request. A spec should also be implemented in two clients and a relay, when applicable.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How to add a kind",
+       "repo": "nostr-protocol/registry-of-kinds@c3fb60fe13e9015f118f1f8df20c527cc51f9075",
+       "path": "README.md",
+       "lines": "13",
+       "quote": "Open a Pull Request adding it with maximum amount of detail possible"
+      },
+      {
+       "label": "Criteria for acceptance",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "README.md",
+       "lines": "153",
+       "quote": "They should be fully implemented in at least two clients and one relay"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "On the day it is born, its events can be signed, reacted to and zapped, and an app that publishes a handler can teach clients to open it. Nobody bridged to it; it never left the shared foundation.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Follow List",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "02.md",
+       "lines": "9",
+       "quote": "one for each of the followed/known profiles one is following"
+      },
+      {
+       "label": "Reactions",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "25.md",
+       "lines": "10",
+       "quote": "A reaction is a `kind 7` event that is used to indicate user reactions to other events"
+      },
+      {
+       "label": "Abstract",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "57.md",
+       "lines": "9",
+       "quote": "This NIP defines two new event types for recording lightning payments between users"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "That is the whole idea the protocol is defending. Not one app, or ten, but a number line where anyone can propose a kind, and maintainers keep the list. The cost is low enough that there can be an app on every kind.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Is this repository a centralizing factor?",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "README.md",
+       "lines": "165",
+       "quote": "the repository owner can revoke membership and rewrite history as they want"
+      },
+      {
+       "label": "Is this repository a centralizing factor?",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "README.md",
+       "lines": "165",
+       "quote": "There is a list of notable Nostr software developers who have commit access to this repository"
+      },
+      {
+       "label": "How it works",
+       "repo": "nostr-protocol/registry-of-kinds@c3fb60fe13e9015f118f1f8df20c527cc51f9075",
+       "path": "README.md",
+       "lines": "5",
+       "quote": "Any reasonable event definition can be added here"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "One little event, a key that is yours, relays you choose and can leave, and an open number line. That is nostr — and that is where this series of ten books finally rests.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Communication",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "172",
+       "quote": "blocked: you are banned from posting here"
+      },
+      {
+       "label": "Communication",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "177",
+       "quote": "restricted: not allowed to write."
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "13",
+       "quote": "Each user has a keypair"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
