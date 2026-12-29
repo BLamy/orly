@@ -1,80 +1,114 @@
-# The Work Ledger - visual plan
+# The Work Ledger: what is drawn
 
-Paper: "Apodex 1.1: Scaling Agentic Intelligence for Complex Work" (arXiv:2608.23283)
+The plan the scenes were drawn from. Words in [brackets] are the spoken words a change lands on.
 
-Official implementation: `ApodexAI/FrontierAgent` at commit `7d38394d939244d8df8ef39ed8618a45315ba8a9`.
+Dark navy stage (#0b1220), few large shapes, big white type of 28 px or more, nothing smaller than a short word. One large thing per chapter, and everything else is a small satellite around it. Items and tapes move smoothly along straight paths; nothing sits still for long, something is always sliding, filling or fading. Example items are always tagged "an example" and are not measurements. Accent colour crimson #a01f3c is used for the thing the line is about.
 
-Throughline: one amber work item enters as a fuzzy objective, gains durable state, passes through bounded parallel execution, returns as protected evidence, and crosses one exact publication aperture.
+- **coordinator**: a large rounded square with a small star on top, labelled "coordinator = the lead agent that plans and judges" the first time it appears (crimson #a01f3c)
+- **task board**: a tall ruled card with one row per work item; each row has a short id (t1, t2 …), a few words of description, and two chips side by side: RESOLUTION (written by the coordinator) and STATUS (written by the runtime) (warm white card on the dark stage)
+- **researcher**: a rounded session card with a round badge on its left edge (teal #1f9d9d)
+- **code-reader**: the same rounded session card (blue #4a7fd0)
+- **verifier**: the same rounded session card (green #3fa65a)
+- **publisher**: the same rounded session card, with a small gold key when it holds the lease (amber #e0982a)
+- **report**: a small envelope tag with a one-word stamp: COMPLETE, PARTIAL or FAILED (green, amber, red stamp)
+- **message**: a thin horizontal slate bar stacked into a vertical tape; tool results are wider, hatched bars (slate grey #6b7a90)
 
-## Chapter 1 - The Board Outside the Conversation
+## 1. The Board Outside Conversation
 
-Grounding: `plugins/tools/task_board.py`; paper section 3.3.2.
+The task board: one big warm-white card standing on the right two thirds of the stage. It starts empty, takes in rows, gets its columns labelled, splits into a coordinator half and a runtime half, gets locked and unlocked, has a row answered, is re-injected into a shrinking chat tape on its left, and ends as a fully resolved board in front of a two-check finish gate. A narrow chat tape of message bars stands on the left third.
 
-Visual machine: a single objective ribbon folds into four task-board rows. Each row gains a stable identifier, owner, and resolution mark while a pale conversation strip repeatedly compacts behind it. The board stays still and authoritative.
+0. “Long work begins as one objective, but the conversation carrying it will not stay small.”
+   On the left a single slate message bar slides onto an empty tape: the goal [one objective]. Then bars keep dropping in below it and the tape [will not stay small] grows taller until it runs off the top and bottom of the stage. The right side is still empty dark.
+1. “Tool results arrive, messages accumulate, and eventually old context must be compacted.”
+   Wide hatched tool-result bars [Tool results arrive] drop onto the tape between the thin message bars; the tape fills [messages accumulate] until a red level mark near the top is crossed. Then the oldest half of the tape [compacted] squeezes into one thin bar at the top.
+2. “Agent Team moves the plan into a run-scoped task board outside that message history.”
+   The warm-white board card slides in from the right and stands beside the tape, with a clear gap and a vertical divider between them [outside that message history]. Four rows [moves the plan] lift out of the tape's top summary bar and land on the board as t1 to t4. A small tag on the board reads "one board per run" [run-scoped]. The coordinator square sits above the board with its one-line explanation.
+3. “Every item gets a stable identifier and a concrete description. It may also have owners and a group, and it always has a resolution.”
+   Row t2 enlarges and its five fields light up one after another as each is spoken: [stable identifier] the id "t2" glows; [concrete description] "Trace the slow query"; [owners] a teal "researcher" badge; [a group] "database"; [a resolution] a chip "open". The other rows dim.
+4. “The coordinator owns semantic resolution. The runtime separately owns whether an execution is queued, running, or reported.”
+   The board's right edge splits with a vertical seam into two columns. Left column heading RESOLUTION with a crimson coordinator square above it [The coordinator owns semantic resolution]; the chip there reads open / resolved / cancelled. Right column heading STATUS with a small gear icon labelled runtime [the runtime separately owns]; its chip cycles through queued, running, reported on row t2, with a padlock showing the coordinator's pen cannot touch it.
+5. “Planning mode keeps dispatch and file mutation locked until the board is ready.”
+   A big translucent padlock drops over the board. Two buttons on the coordinator, "send work" and "change files", are greyed and crossed [dispatch and file mutation locked]. Two stay lit: "read" and "edit the board". A banner across the top reads PLANNING MODE. A small side note: finishing is refused while the board is empty [until the board is ready].
+6. “Finishing planning opens execution, while the same board can still absorb new subquestions.”
+   The padlock pops open [Finishing planning] and the banner flips to EXECUTION; the greyed buttons light up. Then a new row t5 "Check the cache" slides into the bottom of the same board [absorb new subquestions] with a small "added mid-run" tag.
+7. “A reported process does not resolve its item by itself. Returned work stays open until the coordinator judges it sufficient.”
+   Row t2: the STATUS chip turns to "reported" [A reported process] with a small report envelope landing on the row, but the RESOLUTION chip stays "open" [does not resolve its item by itself] and [Returned work stays open] with a pulsing outline. Then the coordinator square reads the envelope [judges it sufficient] and the RESOLUTION chip flips to "resolved" with a tick.
+8. “Every few turns, the runtime puts the board back into the conversation. So the plan stays visible, even after older messages are compacted.”
+   Back on the left, the chat tape shows a turn counter 1, 2, 3, 4, 5 ticking up [Every few turns]. At 5 the runtime drops a fresh copy of the board, a miniature card with the t1 to t5 rows, as a new bar at the bottom of the tape [puts the board back into the conversation]. Then the old bars above [older messages are compacted] squeeze into the summary bar, and the miniature board bar stays whole at the bottom [the plan stays visible]. The counter resets to 0.
+9. “The board is also a gate: every item ends resolved or cancelled. But nobody checks the coordinator's word. In planning mode the gate just wants any worker with verif in its name to have done some work.”
+   The tape fades back and the board fills the stage. A finish gate, a horizontal bar labelled FINISH, closes under it. First [every item ends resolved or cancelled] a row t4 still marked open turns the gate red with the words "Cannot finish: task board has unresolved item(s)"; the coordinator marks t4 resolved and t3 cancelled, and the first check lights green. Then [But nobody checks the coordinator's word] a second check appears: "a worker with verif in its name did work" with a green verifier card ticking it [the gate just wants]; beside it a dim question mark box "is resolved really true?" with no check attached. Last frame: the full board, all rows resolved or cancelled, the gate open with two green ticks and the dim question box.
 
-Beats:
+## 2. Finite Fan-Out
 
-1. Introduce one long-running objective as an amber ribbon.
-2. Show model history stretching and then compressing.
-3. Fold the ribbon into stable board rows stored in `_BOARDS`.
-4. Reveal the real item fields: description, owners, group, resolution.
-5. Separate coordinator-owned resolution from runtime execution status.
-6. Move from planning to execution through `finish_planning`.
-7. Resolve returned work while leaving incomplete work open.
-8. Compact history again; the board survives outside it.
-9. End on the board as external memory and a finalization gate.
+One big fan: the board's work items (t1 to t8, an example) stand in a column on the left, four specialist session cards stand in a column on the right, and between them hangs a large dashed gate ring that only exists when a spawn guard is attached. Items stream from the column through the ring into the sessions. The chapter ends with the ring fading to show what is left holding without it. The board column starts exactly as chapter 1 left it, rows t1 to t5 shown as small tabs, with t6 to t8 added.
 
-## Chapter 2 - Fan Out Through a Finite Gate
+0. “Once the board is ready, independent work items can leave the coordinator together.”
+   The board shrinks to a column of eight small item tabs t1 to t8 on the left, carried over from chapter 1 with three more added. Four of them [independent work items] lift off together and slide right along parallel lanes [leave the coordinator together]. The crimson coordinator square stays at their origin.
+1. “Agent Team first registers persistent sessions, so each specialist can receive a serial stream of follow-up work.”
+   The lifted items return to the column. Four session cards slide in on the right one by one [registers persistent sessions]: researcher (teal), code-reader (blue), verifier (green), publisher (amber). Each has a small conveyor tray beside it [serial stream of follow-up work] where work lines up to be done one after another. A tag "session = a specialist that keeps its memory between tasks".
+2. “If a spawn guard is attached, it checks each item's nesting depth and reserves its token budget before the item runs.”
+   A large dashed ring fades in between the column and the sessions, with a small plug icon and a label [If a spawn guard is attached]: an optional gatekeeper the team can plug in. As an item reaches it [checks each item's nesting depth] a small gauge reads depth 1 with a tick, then [reserves its token budget] a bar of tokens slides out of a jar marked "token budget" and is held by the item. A side note explains depth.
+3. “With a guard, a semaphore, a counter of free slots, lets only so many items run at once. Extra work queues instead of disappearing.”
+   Inside the ring appear a small counter showing free slots as three glowing sockets [a semaphore, a counter of free slots]. Items t1 to t3 fill the sockets one by one [only so many items run at once]. Items t4 to t8 stop outside the ring in a short waiting line [Extra work queues] and do not vanish; each one is still visible and numbered.
+4. “Admitted items run together, up to the parallel limit, if a guard is attached. It defaults to three. Each one runs in its own specialist session.”
+   The slot counter reads 3 of 3. Three items t1, t2, t3 [Admitted items run together, up to the parallel limit] pass the sockets and land one each in researcher, code-reader and verifier; each session card lights up and shows its item as running. The fourth card, publisher, stays dark, and t4 waits at the ring. A tag on the counter [It defaults to three] reads "default 3". Each card keeps its own colour so the three items clearly go to three different specialists [its own specialist session].
+5. “If a session is already busy, its next assignment waits first in, first out behind the current task.”
+   Item t5 for researcher arrives while t1 is still running [a session is already busy]. It does not enter a slot. It slides into the tray beside the researcher card and sits behind the running t1, with a small arrow showing the order t1 → t5 [waits first in, first out]. A tag on the tray reads FIFO = first in, first out.
+6. “A failed worker still returns its reservation in a finally block, so one exception cannot leak a slot.”
+   The ring stays up with its small tag "guard attached". Worker code-reader's card flashes red with × [A failed worker]. Its token bar and its socket both slide back into the ring's jar and counter [still returns its reservation in a finally block], the counter ticks from 3 busy to 2 busy, and t4 immediately steps from the waiting line into the free socket [one exception cannot leak a slot]. A small code tag "finally:" is shown by the returning bar.
+7. “Persistent sessions stop accepting new assignments after five tasks, before stale history can dominate fresh work.”
+   The researcher card's tray fills with tick marks one by one, 1 2 3 4 5 [after five tasks], like a counter of finished jobs. At 5 the card dims and a bar drops over its entrance: "full — no new assignments". A faded stack of old messages on the card's side, labelled stale history, shows why [before stale history can dominate fresh work]. A new item heading to it is turned away to another card.
+8. “Work can proceed together. With a guard, depth, tokens and parallelism stay finite. Without one, only depth, the five-task cap and each agent's turn limit do.”
+   Work flows through the fan together [Work can proceed together]. Then the stage splits down the middle. Left half titled WITH A GUARD: the ring is solid and three limit chips light: depth, tokens, parallel slots [With a guard, depth, tokens and parallelism stay finite]. Right half titled WITHOUT ONE: the ring is erased; only three chips stay lit: depth, five-task cap, each agent's turn limit [Without one, only depth, the five-task cap and each agent's turn limit do]. The slot counter and the shared token jar are crossed out on the right, with the words "no shared token or slot limit". Last frame: this split, holding still.
 
-Grounding: `frontier_agent/components/agent_bus/bus.py`; `frontier_agent/components/agent_bus/spawn_guard.py`; `plugins/tools/assign_task.py`; paper section 3.3.2.
+## 3. Protected Fan-In
 
-Visual machine: work-item beads queue at a four-slot rotating gate. The gate checks depth and token reservations before beads enter; a semaphore admits only the visible slots; completed beads return their slots. One session lane demonstrates FIFO reuse and the five-task cap.
+The coordinator's context as one long horizontal evidence tape running across the middle of the stage, left to right. At the left the four sessions from chapter 2 run as parallel lanes that feed it. Reports arrive from the lanes and are stamped and woven onto the tape. As the chapter goes, the tape fills, is blanked in places, is cut short by a deadline, and ends as a braid of labelled strands.
 
-Beats:
+0. “Parallel workers finish at different times, so fan-in begins as a race rather than a synchronized batch.”
+   Four lanes from the left, researcher (teal), code-reader (blue), verifier (green), publisher (amber), each with a runner dot moving right at a different pace toward a collector gate in the middle of the stage. The coordinator square sits on the right of the gate, waiting. The dots cross a finish line at [different times], one clearly ahead, one late, two bunched in between, so it looks like a race rather than a batch. A label: "an example: four workers".
+1. “The collector first drains reports that are already ready, without paying for a wait.”
+   Before the wait, researcher's report is already sitting on the gate's shelf, a stamped envelope. The collector [first drains reports that are already ready] scoops it straight onto the tape in one move, with the words "no waiting". A clock beside the gate stays still at 0 [without paying for a wait].
+2. “If work is still running, the bus waits for the first completion, not for every branch.”
+   The other three runners are still moving. The collector's clock starts [If work is still running, the bus waits] and the gate holds open, watching all three lanes. It is a single clock, not three: the runner that finishes first, code-reader, ends the wait [for the first completion, not for every branch] while the other two keep running, drawn slightly faded.
+3. “That first report wakes the coordinator, then the collector drains any companions that finished during the wait.”
+   The coordinator square lights up [That first report wakes the coordinator] as code-reader's envelope reaches the gate. In the moment the wait was ending, verifier crossed its finish line too; the collector [drains any companions that finished during the wait] picks it up with the first, so two envelopes enter the tape together. The publisher lane is still running, faded.
+4. “Incomplete and failed reports are not discarded. They remain labeled as partial evidence for the next decision.”
+   Three envelopes on the tape get their stamps [Incomplete and failed reports are not discarded]: report 1 COMPLETE (green); report 2 PARTIAL (amber) with the note "ran out of wall-clock time"; report 3 FAILED (red). None is thrown away; all three stay woven into the tape as strands, and a caption slides in under the amber one [remain labeled as partial evidence]. A bin icon with a cross over it sits near the tape.
+5. “A live follow-up can interrupt the wait and enter history before the next model call, while the workers keep running.”
+   The gate is waiting again on the last lane when a new slate message bar labelled "new user message" arrives from above [A live follow-up can interrupt the wait]. The waiting is cut: the gate flashes and the message drops onto the tape ahead of the next model call [enter history before the next model call]. The publisher lane keeps running unchanged, its runner dot still moving [while the workers keep running].
+6. “As context fills, the cheap compaction tier evicts old tool bodies but preserves protected fan-in reports.”
+   The tape grows longer and fuller until it nears the stage edge [As context fills]. Tier 1: the cheap pass sweeps from the left and blanks old hatched tool-result bodies into thin grey outlines [evicts old tool bodies], while the three stamped report strands stay solid with a small shield [preserves protected fan-in reports]. A small second note, dimmer: tier 2, only if that's not enough, can fold the middle into a summary.
+7. “Near the soft deadline, waits shrink to the remaining budget and the active agent is asked to consolidate.”
+   A deadline marker, a red vertical line labelled SOFT DEADLINE, glides in from the right toward the tape's end [Near the soft deadline]. The collector's clock arc visibly shrinks to fit the time left [waits shrink to the remaining budget]. A note arrives at the coordinator: "wrap up: write down what you found" [asked to consolidate].
+8. “A bounded finalization pass recovers useful partial work before hard cancellation becomes the last resort.”
+   The soft deadline line is reached and the loop ends normally. The tools on the coordinator go dark and a short final box [A bounded finalization pass] pulls the useful parts from the tape's strands into one result card: "partial result". Behind it, further right, a dashed outer line labelled HARD TIMEOUT stays untouched, with a red guillotine icon greyed [hard cancellation becomes the last resort].
+9. “The result is a braided evidence tape: asynchronous work returns early, stays labeled, and survives a long trajectory.”
+   The tape pulls tight into a [braided evidence tape]: strands of green COMPLETE, amber PARTIAL and red FAILED twist together, with the shield on them, running left to right. The strands slide in from the left, each ending at the moment it came back [asynchronous work returns early]; their stamps stay on them [stays labeled]; and the braid runs unbroken to the far right edge, past the blanked and deadline marks [survives a long trajectory]. Last frame: one clean braid on the dark stage with three words under it.
 
-1. Split the board into independent work-item beads.
-2. Register persistent sessions before dispatch.
-3. Run `pre_check` across depth and reserved tokens.
-4. Queue excess work at `acquire_slot` rather than dropping it.
-5. Send admitted items down four parallel lanes.
-6. Show a busy session taking a second item into its FIFO queue.
-7. Return a slot even when a worker fails, via `finally` and `release`.
-8. Stop a sticky session at `MAX_TASKS_PER_SESSION = 5`.
-9. End on bounded parallelism: more organization without unbounded work.
+## 4. The Exact Manifest
 
-## Chapter 3 - Fan In Without Erasing the Evidence
+The doorway into /outputs: a tall wall in the middle of the stage with a hole cut in it in the exact shape of the manifest (a stencil). On its left, /workspace is a messy pile of candidate files. On its right, a collection box. The hole's shape, who holds the key, and what is allowed through are what change. At the end the delivered file sits in the collection box.
 
-Grounding: `plugins/tools/collect_reports.py`; `frontier_agent/components/agent_bus/bus.py`; `frontier_agent/core/runtime/loop/tool_exec.py`; paper section 3.3.3.
-
-Visual machine: four colored report threads race toward a loom. The first completed thread wakes the coordinator; later reports braid in. An older observation tape is compressed, but protected fan-in bands remain full-width. A soft deadline folds useful partial evidence into the result instead of cutting it off.
-
-Beats:
-
-1. Begin with asynchronous reports finishing at different times.
-2. Drain anything already ready without blocking.
-3. Wait for `FIRST_COMPLETED` only when work is genuinely running.
-4. Wake on the first report, then drain companions that also finished.
-5. Distinguish incomplete and failed reports as partial evidence.
-6. Add live intervention before the next model call without killing workers.
-7. Compact old tool bodies while preserving protected fan-in results.
-8. Clamp waits at the soft deadline and consolidate useful work.
-9. End on a braided evidence tape that retains provenance through a long run.
-
-## Chapter 4 - One Manifest Owns the Finish
-
-Grounding: `plugins/tools/assign_task.py`; `tests/test_agent_team_publish_deadlock.py`; paper section 3.3.4 and Figure 3.
-
-Visual machine: candidate artifacts orbit one violet manifest stencil. Workspace candidates can approach but only the leased publisher and exact declared paths fit the aperture. A stale artifact and undeclared path visibly bounce. The final recap traces the amber work item through board, gate, reports, and manifest.
-
-Beats:
-
-1. Separate candidate production in `/workspace` from delivery in `/outputs`.
-2. Show `output_paths` itself becoming the publication grant.
-3. Lock the lease to one active publisher.
-4. Reject a second publisher racing the same deliverable.
-5. Bounce an undeclared output path at the aperture.
-6. Reject an empty or stale same-named artifact against the baseline.
-7. Move the lease only after the incumbent is capped or gone.
-8. Admit the declared manifest and collect the deliverables.
-9. Retrace objective to board to bounded work to evidence to publication.
-10. End on the paper's operational boundary: the runtime makes delivery checkable, not automatically correct.
+0. “The runtime separates making a candidate in the workspace from declaring a final deliverable.”
+   Left side titled /workspace holds three file cards, draft-a.md, draft-b.md and notes.txt, as loose candidates [making a candidate in the workspace]. The wall in the middle has a sign. The right side, titled /outputs, is empty and has a collection box [declaring a final deliverable]. Candidates are not delivered just by existing.
+1. “A publishing assignment names exact output paths, and that manifest itself becomes the grant.”
+   The publisher card (amber) holds up a short list: "/outputs/report.md" [names exact output paths]. As the list is read, the wall's hole is cut in exactly that shape [that manifest itself becomes the grant]: a one-file slot. A gold key appears and attaches to the list, with the words "the list is the permission".
+2. “A run-scoped lease gives commit authority to at most one active publisher at a time.”
+   The gold key rises into a single slot above the publisher, a clasp labelled LEASE [run-scoped lease]. Only one card at a time can hold it [at most one active publisher at a time]: the publisher card is lit, the others are dimmed behind it.
+3. “If a second publisher is assigned while the first can still take work, the lock refuses it before dispatch.”
+   A second card, a new publisher B (grey), slides toward the key [assigned while the first can still take work]. A bar drops in front of it before it reaches the wall [the lock refuses it before dispatch], stamped REFUSED, and a small note under reads "publisher A can still take work". B's task never starts.
+4. “Even the lease holder can write only declared paths. An undeclared output bounces at the aperture.”
+   The publisher card tries to push a second file, other.md, through the hole [Even the lease holder can write only declared paths]. The hole is the wrong shape; the file hits the wall and bounces back to the left with a red × [An undeclared output bounces at the aperture]. A small label names the hole: "aperture = the opening the manifest cuts". Beside the wall, a low open shelf labelled /outputs/scratch, shared and never collected, holds a few loose sticky notes anyone can write.
+5. “At termination, every manifest entry is compared with its baseline, so empty or stale files cannot impersonate delivery.”
+   The manifest's file report.md gets a snapshot: a faint ghost copy fixes a baseline when the lease is granted [every manifest entry is compared with its baseline]. At the end three candidates are held up to it: an EMPTY file (0 bytes) is rejected, ✗; a STALE same-named file from an older run is rejected, ✗ [empty or stale files cannot impersonate delivery]; a NEW file that differs from the baseline is accepted, ✓.
+6. “The lease may move only under controlled conditions, including when the incumbent is capped or gone.”
+   Publisher A's card turns grey, marked "5 of 5 tasks, full" and then a second copy of it fades to "missing". The gold key lifts off it and glides to publisher B [The lease may move only under controlled conditions, including when the incumbent is capped or gone]. A small gate in the key's path is shown closed while A still has publishing work running or queued, and opens only once that is done.
+7. “The authorized publisher now fits the declared artifact through the stencil and into final collection.”
+   The new holder, publisher B (amber now), carries report.md to the wall. This time the file's shape matches the hole exactly [fits the declared artifact through the stencil] and it slides through into the collection box on the right [into final collection]. The box shows "collected". The scratch shelf stays beside it, ignored by the box.
+8. “Trace the work item back: the board remembers it, the guard bounds it when one is attached, and fan-in keeps its evidence labeled.”
+   Three small badges tie back to the delivered file with thin lines, one for each earlier chapter [Trace the work item back]: BOARD with a miniature board row [the board remembers it]; GUARD, a dashed ring with an "if attached" tag [the guard bounds it when one is attached]; BRAID, three twisted strands [fan-in keeps its evidence labeled].
+9. “The manifest makes the final handoff explicit, scoped, and checkable.”
+   The delivered file in the collection box gets three tags one by one: EXPLICIT [explicit] named in the manifest; SCOPED [scoped] only its declared path; CHECKABLE [checkable] with a tick against the baseline. Under it a small line: "an incomplete or unverified delivery is shown, not hidden".
+10. “That contract does not prove the conclusion is correct. It proves which work was delivered and how the runtime admitted it.”
+   The delivered file stands in the box with a green DELIVERED stamp, and the three tags stay. Beside it a second, empty, dotted box is labelled CORRECT? and has no stamp and no arrow into it [does not prove the conclusion is correct]. Then a thin line runs from the stamp back along the lease key, the manifest and the baseline [proves which work was delivered and how the runtime admitted it]. Last frame: DELIVERED stamped, CORRECT? still empty.

@@ -7,7 +7,10 @@
   "accent": "#1f6fb2",
   "paper": {
     "title": "Does On-Policy Distillation Really Distill? From Noisy Teacher to Self-Improvement",
-    "authors": ["Yi Ding", "Ruqi Zhang"],
+    "authors": [
+      "Yi Ding",
+      "Ruqi Zhang"
+    ],
     "huggingFaceUrl": "https://huggingface.co/papers/2608.31046",
     "canonicalUrl": "https://arxiv.org/abs/2608.31046",
     "pdfUrl": "https://arxiv.org/pdf/2608.31046",
@@ -15,6 +18,43 @@
     "doi": "10.48550/arXiv.2608.31046",
     "officialRepository": "https://github.com/DripNowhy/On-Policy-Self-Adaptation",
     "sourceCommit": "822d3b152afe8e9d29c389c5ebc428414f97c10f"
+  },
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
   },
   "chapters": [
     {
@@ -25,16 +65,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        6.85,
-        13.886,
-        19.435,
-        24.636,
-        30.07,
-        35.921,
-        43.259,
-        50.155
+        7.492,
+        16.339,
+        26.285,
+        33.344,
+        39.677,
+        46.834,
+        54.665,
+        64.484
       ],
-      "duration": 57.771
+      "duration": 73.552
     },
     {
       "number": 2,
@@ -44,16 +84,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        7.663,
-        15.429,
-        22.442,
-        27.84,
-        32.949,
-        40.1,
-        46.776,
-        53.382
+        8.821,
+        17.841,
+        27.316,
+        34.025,
+        40.737,
+        49.683,
+        58.355,
+        67.003
       ],
-      "duration": 60.464
+      "duration": 75.582
     },
     {
       "number": 3,
@@ -63,16 +103,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        6.873,
-        14.222,
-        20.863,
-        28.456,
-        33.402,
-        40.17,
-        47.995,
-        54.799
+        7.77,
+        16.597,
+        24.048,
+        33.117,
+        39.091,
+        47.193,
+        56.071,
+        64.882
       ],
-      "duration": 62.09
+      "duration": 73.58
     },
     {
       "number": 4,
@@ -82,16 +122,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        6.153,
-        14.454,
-        20.631,
-        28.7,
-        35.306,
-        45.279,
-        52.292,
-        62.033
+        7.641,
+        16.882,
+        24.27,
+        35.893,
+        44.258,
+        54.94,
+        64.272,
+        75.194
       ],
-      "duration": 69.753
+      "duration": 85.852
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

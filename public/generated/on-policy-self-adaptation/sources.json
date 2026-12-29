@@ -1,0 +1,782 @@
+{
+ "version": 1,
+ "slug": "on-policy-self-adaptation",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Teacher Is Not the Signal",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "OPD uses a strong teacher to give token-level advantages on trajectories the student sampled itself.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "using a strong teacher to provide token-level advantages through reverse Kullback-Leibler (KL) optimization on student-sampled trajectories"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The teacher scores student-sampled trajectories that are off-policy for it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "the teacher scores student-generated trajectories that are inherently off-policy for it"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Teacher noise is a teacher score on a final answer whose sign disagrees with the verifier, and its rate rises with teacher size.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, definition",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "when incorrect answers receive positive advantages or correct answers receive negative ones"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "The noise rate increases with teacher size, from 30.6% for the 4B teacher to 34.7% for the 30B-A3B teacher and 50.6% for the 235B-A22B teacher"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Training on noisy-only, noise-removed, and standard OPD trajectories all converge to comparable performance.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "all three settings converge to comparable performance after a similar number of gradient steps"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "converging to comparable performance regardless of whether noisy supervision is retained or removed"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The paper concludes that OPD's gains may not come from knowledge transfer from the teacher.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "the gains may not come from knowledge transfer, the mechanism OPD is built on"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "OPD's learning concentrates on the student's low log-probability sampled tokens.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "learning concentrates on low log-probability tokens"
+      },
+      {
+       "label": "Section 3, Key Findings",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "OPD’s performance gains instead arise primarily from the small fraction of low-log-probability tokens"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "we restrict training to the 20% of tokens with the lowest student logp"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Give those same unlikely tokens one fixed push down, a negative advantage, and the teacher is no longer needed.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "using a single fixed negative advantage matches the performance of teacher-provided ones"
+      },
+      {
+       "label": "Section 3.2, Takeaway",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "suppressing low-probability tokens sampled by the student itself, an operation that requires no teacher at all"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "assign a fixed advantage of $-0.5$ or $+0.2$ to each selected token"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "On-Policy Self-Adaptation keeps that clue, then uses the student policy’s own entropy, its uncertainty, to vary the pressure.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "a supervision-free method using entropy-adaptive negative advantages"
+      },
+      {
+       "label": "opsa.md, Public interface",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "47",
+       "quote": "entropy-ranked advantage from `-0.5` to `-1.0`"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "OPSA needs no teacher, no reference answers and no reference model; it trains with zero task reward and no reference forward pass.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "It requires no external supervision of any kind, including teacher signals, ground-truth rewards, or reference answers"
+      },
+      {
+       "label": "opsa.md, Overview",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "27-28",
+       "quote": "OPSA performs neither a reference forward pass nor a KL loss"
+      },
+      {
+       "label": "reward_func",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/rollout/opsa.py",
+       "lines": "5",
+       "quote": "Return zero task reward; OPSA supplies the token-level learning signal."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Packed-Batch Selector",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The selector takes the response tokens of each sample on one data-parallel worker's packed batch.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "module docstring",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "3",
+       "quote": "OPSA operates on the response tokens in one data-parallel worker's local"
+      },
+      {
+       "label": "_compute_opsa_for_rollout",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "550",
+       "quote": "Run one OPSA selection over the complete DP-local packed batch"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The selector sees only the response-token log-probs and their loss masks, so prompt positions are never candidates.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "_extract_per_sample",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "305",
+       "quote": "Slice per-sample response log-probs/entropy from full-length 1-D tensors."
+      },
+      {
+       "label": "compute_opsa",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "143",
+       "quote": "valid_indices = torch.nonzero(flat_valid_mask, as_tuple=False).flatten()"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "On each data-parallel rank, the valid response tokens are concatenated into one sequence before selection.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "opsa.md, Overview",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "5-6",
+       "quote": "concatenates the valid response tokens in its own packed training batch"
+      },
+      {
+       "label": "compute_opsa",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "102-103",
+       "quote": "Valid response tokens from every sample in ``log_probs`` are concatenated conceptually"
+      },
+      {
+       "label": "opsa.md, Overview",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "12-13",
+       "quote": "does not gather token statistics across DP ranks"
+      },
+      {
+       "label": "module docstring",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "3",
+       "quote": "OPSA operates on the response tokens in one data-parallel worker's local"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The selector sorts the valid tokens by the actor's sampled-token log-probability, lowest first.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "opsa.md, Overview",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "12",
+       "quote": "tokens by ascending recomputed actor log probability"
+      },
+      {
+       "label": "compute_opsa",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "148",
+       "quote": "order = torch.argsort(flat_log_probs[valid_indices], stable=True)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The canonical fraction is f = 0.2, so with 20 valid tokens floor(0.2 x 20) = 4 tokens are selected.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "opsa.md, Overview",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "22",
+       "quote": "with `f=0.2`, `A_min=-1.0`, and `A_max=-0.5`"
+      },
+      {
+       "label": "compute_opsa",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "146",
+       "quote": "selected_count = max(1, math.floor(token_fraction * valid_count))"
+      },
+      {
+       "label": "Section 5.1, Implementation Details",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "The loss is computed only over the 20% of policy-sampled tokens with the lowest log-probabilities"
+      },
+      {
+       "label": "Section 5.3.3",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "OPSA is not highly sensitive to the exact token-selection ratio"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The count is floor(f times N), and at least one token is selected whenever N is above zero.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "compute_opsa",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "146",
+       "quote": "selected_count = max(1, math.floor(token_fraction * valid_count))"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The argsort is stable, so tokens with equal log-probability keep their original order.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "compute_opsa",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "148",
+       "quote": "order = torch.argsort(flat_log_probs[valid_indices], stable=True)"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Selected positions are set to 1 in the new mask, and every other valid response token is set to 0.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "compute_opsa",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "150",
+       "quote": "flat_opsa_mask[selected_indices] = 1.0"
+      },
+      {
+       "label": "opsa.md, Overview",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "23-24",
+       "quote": "Unselected tokens receive zero advantage and are excluded from the policy-loss mask and denominator"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "OPSA trains only on each batch's lowest-log-probability tokens, not on whole answers.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "OPSA updates only the lowest-logp tokens, assigns them negative advantages, and scales the magnitude with entropy"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Entropy Sets the Pressure",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Low log-probability chooses the tokens to train, and entropy sets how strongly each selected token is pushed.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "It assigns stronger learning signals to high-entropy positions, suppressing tail tokens"
+      },
+      {
+       "label": "opsa.md, Overview",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "15",
+       "quote": "Within the selected tokens, entropy is min-max ranked"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Entropy is computed from the same log-prob forward pass, at the response positions.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_compute_opsa_for_rollout",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "556",
+       "quote": "OPSA entropy mode requires actor entropy from the log-prob forward pass"
+      },
+      {
+       "label": "get_log_probs_and_entropy",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "443",
+       "quote": "log_prob_full, entropy_full = calculate_log_probs_and_entropy("
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Within the selected tokens, the lowest entropy maps to rank 0 and the highest to rank 1.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "compute_opsa",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "161",
+       "quote": "entropy_rank = (selected_entropies - selected_entropies.min()) / entropy_range"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The advantage moves linearly from -0.5 at rank 0 to -1.0 at rank 1, so higher entropy gets the stronger negative advantage.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "compute_opsa",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "162",
+       "quote": "flat_advantages[selected_indices] = advantage_max + (advantage_min - advantage_max) * entropy_rank"
+      },
+      {
+       "label": "opsa.md, Public interface",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "47",
+       "quote": "entropy-ranked advantage from `-0.5` to `-1.0`"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A negative advantage pushes the sampled tail token down rather than rewarding it.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "its policy update suppresses these sampled tail tokens"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Suppressing tail tokens moves their probability mass to higher-probability head tokens.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "reallocates their probability mass to higher-probability head tokens"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "When every selected entropy is equal, every selected token gets rank 1 and advantage -1.0.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "compute_opsa",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "159",
+       "quote": "entropy_rank = torch.ones_like(selected_entropies)"
+      },
+      {
+       "label": "opsa.md, Overview",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "22-23",
+       "quote": "If all selected entropies are equal, every selected token receives"
+      },
+      {
+       "label": "opsa.md, Overview",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "22-23",
+       "quote": "If all selected entropies are\nequal, every selected token receives `-1.0`."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "It only reshuffles probability the model already has, so very sharp, heavily post-trained models may gain little.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A, Limitations",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "Its benefits may therefore be limited for heavily post-trained models whose output distributions are already overly sharp and exhibit very low entropy"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The selector uses the actor's own sampled-token log-probs and entropy, with no external supervision.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "validate_opsa_args",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "31",
+       "quote": "OPSA requires log-probs recomputed by the current Megatron actor"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "It requires no external supervision of any kind, including teacher signals, ground-truth rewards, or reference answers"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Closed Training Loop",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The OPSA selection runs inside the actor's advantage step, before the policy loss is computed.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "compute_advantages_and_returns",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "623",
+       "quote": "advantages, returns = _compute_opsa_for_rollout("
+      },
+      {
+       "label": "_compute_opsa_for_rollout",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "550",
+       "quote": "Run one OPSA selection over the complete DP-local packed batch"
+      },
+      {
+       "label": "Section 5.1, Implementation Details",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "We implement OPSA using the slime ( Zhu et al., 2025 ) framework"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The actor recomputes sampled-token log-probs and, in entropy mode, entropy.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "validate_opsa_args",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/opsa.py",
+       "lines": "31",
+       "quote": "OPSA requires log-probs recomputed by the current Megatron actor"
+      },
+      {
+       "label": "_compute_opsa_for_rollout",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "556",
+       "quote": "OPSA entropy mode requires actor entropy from the log-prob forward pass"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "With context parallelism, log-probs and entropies are all-gathered before one selection runs.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_compute_opsa_for_rollout",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "561",
+       "quote": "all_gather_with_cp(log_prob, total_length, response_length)"
+      },
+      {
+       "label": "_compute_opsa_for_rollout",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "569",
+       "quote": "all_gather_with_cp(entropy, total_length, response_length)"
+      },
+      {
+       "label": "_compute_opsa_for_rollout",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "578",
+       "quote": "output = compute_opsa("
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The selector slices the advantages for each context-parallel rank itself; the standard reducer slices the mask.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_compute_opsa_for_rollout",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "589",
+       "quote": "Keep the full response mask so the standard CP-aware reducer can slice it"
+      },
+      {
+       "label": "_compute_opsa_for_rollout",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "228",
+       "quote": "slice_log_prob_with_cp("
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Only selected tokens enter the policy loss, and the updated actor generates the next rollout.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, Implementation Details",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "The loss is computed only over the 20% of policy-sampled tokens with the lowest log-probabilities"
+      },
+      {
+       "label": "policy_loss_function",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/slime/backends/megatron_utils/loss.py",
+       "lines": "904",
+       "quote": "response_mask.to(device=opsa_mask.device, dtype=opsa_mask.dtype) * opsa_mask"
+      },
+      {
+       "label": "Appendix C.8",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "each policy update changes the distribution from which subsequent trajectories are sampled"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Not shown: the experiments stop at 9 billion parameters, and mixture-of-experts models have not been tested.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A, Limitations",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "our experiments focus on relatively small models of up to 9B parameters"
+      },
+      {
+       "label": "Appendix A, Limitations",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "It therefore remains unclear whether OPSA scales effectively to larger models or mixture-of-experts architectures"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The paper reports large gains for Qwen3-1.7B on three math benchmarks: AIME24, AIME25 and HMMT25.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "Compared with the base Qwen3-1.7B , OPSA improves Avg@32 by 35.41 points on AIME24"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "three in-domain mathematical reasoning benchmarks, AIME24, AIME25, and HMMT25"
+      },
+      {
+       "label": "Table 2, Qwen3-1.7B base",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "| Qwen3-1.7B | 13.44 | 40.00 | 9.69 | 30.00 | 5.73 | 23.33 | 58.24 | 27.92 |"
+      },
+      {
+       "label": "Table 2, with OPSA",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "| w/ OPSA | 48.85 | 80.00 | 35.31 | 66.67 | 23.33 | 50.00 | 59.44 | 32.40 |"
+      },
+      {
+       "label": "Appendix B, evaluation",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "generate 32 responses per prompt with thinking mode disabled, and report both Avg@32 and Pass@32"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The release is checked on CPU and by command line; no end-to-end GPU training of the model presets was repeated.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "opsa.md, Validation boundary",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "81-82",
+       "quote": "launchers are checked using shell syntax validation and dry runs"
+      },
+      {
+       "label": "opsa.md, Validation boundary",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "82-83",
+       "quote": "No end-to-end GPU training of the three model presets was repeated during the cleanup"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The loop repeats: roll out, recompute actor log-probs and entropy, select the lowest 20%, set entropy-ranked advantages, then update.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.31046",
+       "quote": "OPSA updates only the lowest-logp tokens, assigns them negative advantages, and scales the magnitude with entropy"
+      },
+      {
+       "label": "opsa.md, Overview",
+       "repo": "DripNowhy/On-Policy-Self-Adaptation@822d3b152afe8e9d29c389c5ebc428414f97c10f",
+       "path": "slime/docs/en/advanced/opsa.md",
+       "lines": "12",
+       "quote": "tokens by ascending recomputed actor log probability"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

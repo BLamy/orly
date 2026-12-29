@@ -1,0 +1,818 @@
+{
+ "version": 1,
+ "slug": "explained-ssm",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Compressed Past",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A sequence model has to keep the context somewhere: attention stores all of it, while a recurrent model keeps a finite state.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "explicitly storing the entire context (i.e. the KV cache)"
+      },
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "recurrent models are efficient because they have a finite state"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "A transformer keeps all of it, verbatim. A state-space model promises less: a fixed summary of the past, six numbers here, that fades with distance.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HiPPO, introduction",
+       "url": "https://arxiv.org/abs/2008.07669",
+       "quote": "the history cannot be perfectly memorized and must be compressed"
+      },
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "explicitly storing the entire context (i.e. the KV cache)"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "At each step the state mixes its old value with the new input: a small step keeps the state and ignores the input, a large one resets the state to the input.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mamba, section 3.5.2",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "persists the state and ignores the current input"
+      },
+      {
+       "label": "Mamba, section 3.5.2",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "resets the state h and focuses on the current input"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A recurrent state has a fixed size whatever the sequence length: it is a finite state, and the model keeps no cache of previous elements.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "recurrent models are efficient because they have a finite state"
+      },
+      {
+       "label": "Mamba, introduction",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "does not require a cache of previous elements"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Each one is a decaying sum of the past, with its own horizon: one forgets in a few steps, one keeps about twenty.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mamba-2 (SSD), the scalar SSM recurrence",
+       "url": "https://arxiv.org/abs/2405.21060",
+       "quote": "the scalar SSM recurrence or the cumprodsum (cumulative product sum"
+      },
+      {
+       "label": "HiPPO, the LagT measures",
+       "url": "https://arxiv.org/abs/2008.07669",
+       "quote": "The translated Laguerre (LagT) measures instead use the exponentially decaying measure"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Together the decaying kernels act like overlapping windows onto the history: a compressed record that cannot be perfect.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "HiPPO, introduction",
+       "url": "https://arxiv.org/abs/2008.07669",
+       "quote": "projecting it onto a subspace of bounded dimension"
+      },
+      {
+       "label": "HiPPO, the LagT measures",
+       "url": "https://arxiv.org/abs/2008.07669",
+       "quote": "The translated Laguerre (LagT) measures instead use the exponentially decaying measure"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The present is easy: in this example, the readout recovers the current input to about two percent error. The teal curve sits right on top of the truth.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HiPPO, introduction",
+       "url": "https://arxiv.org/abs/2008.07669",
+       "quote": "projecting it onto a subspace of bounded dimension"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "In this example, ask for the input four steps ago and the error grows to about seventeen percent. Twelve steps back, the error reaches about a third of the signal's size.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Coefficient of determination, relation to unexplained variance",
+       "url": "https://en.wikipedia.org/wiki/Coefficient_of_determination",
+       "quote": "the unexplained variance (variance of the model's errors) with the total variance (of the data)"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "An exact cache keeps every past token, while a fixed-size state keeps a summary whose old content fades with distance.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "attention is both effective and inefficient because it explicitly does not compress context at all"
+      },
+      {
+       "label": "HiPPO, the LagT measures",
+       "url": "https://arxiv.org/abs/2008.07669",
+       "quote": "assigning more importance to recent history"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "With fixed dynamics the state's decay does not depend on the input: the model cannot affect the hidden state in an input-dependent way.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "affect the hidden state passed along the sequence in an input-dependent way"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Selectivity",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "With fixed dynamics the model cannot select inputs by their content, so it cannot tell signal from filler.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "cannot let them select the correct information from their context"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "With fixed gates the flagged token enters with weight 0.5 and the four tokens before it with weights 0.26 to 0.43, so the readout is a fixed blend; the scene's seeded run gives a cosine of about 0.67 at the flag.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "cannot let them select the correct information from their context"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "After fifteen more tokens the flag's weight is 0.5 times 0.85 to the fifteenth, about 0.04, so the readout is set by the tokens after it; the scene's seeded run gives about 0.05.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "cannot let them select the correct information from their context"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Selectivity makes the SSM parameters functions of the input, so the input decides what is propagated or forgotten.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mamba, abstract",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "simply letting the SSM parameters be functions of the input"
+      },
+      {
+       "label": "Mamba, abstract",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "allowing the model to selectively propagate or forget information along the sequence length dimension depending on the current token"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "In a gated recurrence a gate near zero filters an input out, and a gate near one overwrites the state with the input.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mamba, section 3.5.2",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "the model can mechanistically filter out any particular input"
+      },
+      {
+       "label": "Mamba, section 3.5.2",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "resets the state h and focuses on the current input"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "With write 1 and forget 0 on the flag the state becomes exactly that token; with forget 1 and write 0 afterwards it does not change, so recall stays at 1.00.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Mamba, section 3.5.2",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "persists the state and ignores the current input"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Same twenty tokens, same task: 0.05 against 1.00. The selective gates were set by hand to the flag's position, so 1.00 is what a perfect gate gives.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mamba, section 3.2",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "functions of the input, along with the associated changes to tensor shapes"
+      },
+      {
+       "label": "state-spaces/mamba, mamba_simple.py, the forward pass",
+       "repo": "state-spaces/mamba@e9594ce1c732d97440f0332fdc43170a2294dbfa",
+       "path": "mamba_ssm/modules/mamba_simple.py",
+       "lines": "183",
+       "quote": "dt, B, C = torch.split(x_dbl, [self.dt_rank, self.d_state, self.d_state], dim=-1)"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Selection lets the model focus on or filter out inputs by content while the state stays small.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "efficient models must have a small state, while effective models must have a state that contains all necessary information from the context"
+      },
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "the context-aware ability to focus on or filter out inputs into a sequential state"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Next: the fixed-gate recurrence can also be computed as one giant convolution. The selective one cannot.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "S4, background on the convolution",
+       "url": "https://arxiv.org/abs/2111.00396",
+       "quote": "there is a well-known connection between linear time-invariant (LTI) SSMs"
+      },
+      {
+       "label": "Mamba, section 3.2",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "This loses the equivalence to convolutions"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Convolution Duality",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A linear time-invariant state-space model has two equivalent forms: a discrete recurrence and a parallelizable convolution.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "S4, introduction",
+       "url": "https://arxiv.org/abs/2111.00396",
+       "quote": "the discrete-time recurrent representation, and the parallelizable convolution representation"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A small recurrent state is updated one step at a time, and an output is read from it at every step.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mamba, section 2",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "through an implicit latent state"
+      },
+      {
+       "label": "S4, introduction",
+       "url": "https://arxiv.org/abs/2111.00396",
+       "quote": "the discrete-time recurrent representation"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Thirty two steps, in order: each needs the step before. A plain loop is slow on modern hardware, though a parallel scan can speed it up.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mamba-2 (SSD), the scalar SSM recurrence",
+       "url": "https://arxiv.org/abs/2405.21060",
+       "quote": "The standard computation of an SSM as a recurrence (or parallel scan) can be applied"
+      },
+      {
+       "label": "S4, background on the convolution",
+       "url": "https://arxiv.org/abs/2111.00396",
+       "quote": "is not practical for training on modern hardware due to its sequentiality"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Unrolling a linear, time-invariant recurrence gives each output as a sum of past inputs, each weighted by how much of it survives the decay; those weights form a fixed kernel.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "S4, background on the convolution",
+       "url": "https://arxiv.org/abs/2111.00396",
+       "quote": "Then unrolling"
+      },
+      {
+       "label": "S4, background on the convolution",
+       "url": "https://arxiv.org/abs/2111.00396",
+       "quote": "This can be vectorized into a convolution … with an explicit formula for the convolution kernel"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The kernel is computed once from the model, and the convolution then runs over the whole input at once; computing the kernel is non-trivial.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "S4, background on the convolution",
+       "url": "https://arxiv.org/abs/2111.00396",
+       "quote": "can be computed very efficiently with FFTs, provided that"
+      },
+      {
+       "label": "S4, background on the convolution",
+       "url": "https://arxiv.org/abs/2111.00396",
+       "quote": "is non-trivial and is the focus of our technical contributions in Section 3"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Unrolling the recurrence and the kernel convolution give the same sum term by term, so the two outputs must agree.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "S4, background on the convolution",
+       "url": "https://arxiv.org/abs/2111.00396",
+       "quote": "This can be vectorized into a convolution … with an explicit formula for the convolution kernel"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The two computations are the same sum, so their gap is rounding: the scene's run gives 6.7e-16, and double precision carries about 16 decimal digits.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Double-precision floating-point format, precision",
+       "url": "https://en.wikipedia.org/wiki/Double-precision_floating-point_format",
+       "quote": "approximately 16 decimal digits"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Convolutions are efficient for training and recurrence for inference, so an SSM can use each form where it is cheap.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "S4, introduction",
+       "url": "https://arxiv.org/abs/2111.00396",
+       "quote": "Convolutions are efficient for training while recurrence is efficient for inference"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Making the parameters input-dependent breaks the convolution equivalence, and Mamba computes the recurrence with a hardware-aware parallel scan instead.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mamba, section 3.2",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "This loses the equivalence to convolutions"
+      },
+      {
+       "label": "Mamba, abstract",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "we design a hardware-aware parallel algorithm in recurrent mode"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "One model, two faces: a recurrence when you want cheap steps, a convolution when you want parallel training. Verified here to fifteen decimal places.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Double-precision floating-point format, precision",
+       "url": "https://en.wikipedia.org/wiki/Double-precision_floating-point_format",
+       "quote": "approximately 16 decimal digits"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Long-Context Trade",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "Every token it reads leaves a key and a value in every layer. Multiply it out and each token costs half a megabyte of cache, held while its request is decoding.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pope et al., introduction",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "must also be stored in memory for the duration of decoding"
+      },
+      {
+       "label": "vLLM paper, figure 1 caption",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "is (de)allocated per serving request"
+      },
+      {
+       "label": "Transformer layer count: 32 (GPT-3 2.7B, whose dimension is 2560)",
+       "url": "https://arxiv.org/abs/2405.21060",
+       "quote": "follow GPT3 specification (32 layers, dimension 2560)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Two times 32 layers times a width of 4096 times 2 bytes is 512 KiB per token, so 4k tokens take 2 GiB, 32k take 16 GiB and 128k take 64 GiB.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Pope et al., introduction",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "The attention key and value tensors of each layer"
+      },
+      {
+       "label": "vLLM paper, section 3",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the key and value tensors associated with the attention mechanism"
+      },
+      {
+       "label": "Pretraining context window, in tokens: 4,096",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "pretrained using a 4,096-token context window"
+      },
+      {
+       "label": "Inference sequence length, in tokens: 32,768 (upper end of the range)",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "sequence lengths of 8192–32,768 tokens"
+      },
+      {
+       "label": "Evaluation context length: 128k tokens (128k = 131,072)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "at 128k context length"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A serving box holds one cache per conversation in the batch. With long contexts and big batches, caches can outgrow the weights. At short ones, the weights are bigger.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "vLLM paper, introduction",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "Approximately 65% of the memory is allocated for the model weights, which remain static during serving"
+      },
+      {
+       "label": "Pope et al., introduction",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "for batch size 512 and context length 2048, the KV cache totals 3TB, which is 3 times the size of the model"
+      },
+      {
+       "label": "Pope et al., background on memory",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "the KV cache is unique for each sequence in the batch"
+      },
+      {
+       "label": "vLLM paper, introduction",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "Close to 30% of the memory is used to store the dynamic states of the requests."
+      },
+      {
+       "label": "vLLM paper, introduction",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "illustrates the memory distribution for a 13B-parameter LLM on an NVIDIA A100 GPU with 40GB RAM"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Here is the same bill for a state-space model of the same width and depth. Its state is thirty two layers of fixed size — in this example, sixty four megabytes. And that line does not move.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mamba, architecture details",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "We always fix to $E=2$ in our experiments"
+      },
+      {
+       "label": "Mamba-2 (SSD), introduction",
+       "url": "https://arxiv.org/abs/2405.21060",
+       "quote": "allowing for much larger recurrent state sizes"
+      },
+      {
+       "label": "Mamba, efficiency benchmarks",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "state expansion $N=16$"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A recurrent model has a finite state, so its memory per conversation does not grow with the context.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "recurrent models are efficient because they have a finite state"
+      },
+      {
+       "label": "Mamba, introduction",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "does not require a cache of previous elements"
+      },
+      {
+       "label": "Pretraining context window, in tokens: 4,096",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "pretrained using a 4,096-token context window"
+      },
+      {
+       "label": "Evaluation context length: 128k tokens (128k = 131,072)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "at 128k context length"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Side by side at the longest context, the difference in this example is a factor of one thousand twenty four. Much of that gap is headroom: bigger batches, longer sessions, cheaper serving.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mamba, efficiency benchmarks",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "since without the KV cache it can use much higher batch sizes"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Attention does not compress the context at all, so it keeps every token, while a finite state is limited by how well it compresses.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "attention is both effective and inefficient because it explicitly does not compress context at all"
+      },
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "their effectiveness is limited by how well this state has compressed the context"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "On recall-heavy tasks, yes: state size limits recall, so hybrids add attention layers across the stack, as Gated DeltaNet explores.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "DeltaNet, introduction",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "these models have been shown to underperform transformers on recall-intensive tasks"
+      },
+      {
+       "label": "DeltaNet, results on recall-intensive tasks",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "since state size plays an important role in recall-intensive tasks"
+      },
+      {
+       "label": "Gated DeltaNet, discussion",
+       "url": "https://arxiv.org/abs/2412.06464",
+       "quote": "we explore interleaving hybrid attention layers across layers"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Where This Sits",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "Attention stores the whole context as a key-value cache, so it keeps exact recall, and the cache grows with every token.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mamba, section 3.1",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "explicitly storing the entire context (i.e. the KV cache)"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Fixed-size states compress the history, and the delta rule gives a better recall-memory frontier at the same state size.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "DeltaNet, related work",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "given the fixed size recurrent state, using the delta rule is able to achieve a better frontier of the recall-memory tradeoff curve"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Plain linear attention adds new outer products with no erase step, and SSM-style models add a decay term so old content fades over time.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Gated DeltaNet, section 2.1",
+       "url": "https://arxiv.org/abs/2412.06464",
+       "quote": "it is common to add a decay term to forget historical information"
+      },
+      {
+       "label": "Mamba-2 (SSD), the cumprodsum",
+       "url": "https://arxiv.org/abs/2405.21060",
+       "quote": "it reduces to the cumsum (cumulative sum) when"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "With no erase, reading the key gives V0 plus V1, equally close to both values: cosine the square root of (1 + c) over 2 with each, where c is their overlap; 0.65 means c is about minus 0.15.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Gated DeltaNet, section 2.1",
+       "url": "https://arxiv.org/abs/2412.06464",
+       "quote": "it is common to add a decay term to forget historical information"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "The delta rule reads what the state holds under the key, subtracts it, and then writes the new value.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "DeltaNet, the update rule",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "It first retrieves the old value using the current key"
+      },
+      {
+       "label": "DeltaNet, the update rule",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "the old value is completely removed"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "With a unit key and full write strength the update leaves exactly the new value under that key, so it reads back at 1.00; the old value reads at about minus 0.16, the overlap of the two values.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "DeltaNet, the update rule",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "the old value is completely removed"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The delta rule forgets by content, replacing the value stored under the key being written, though overlapping keys interfere.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Gated DeltaNet, introduction",
+       "url": "https://arxiv.org/abs/2412.06464",
+       "quote": "the number of orthogonal key-value pairs they can store is bounded by the model's dimensionality"
+      },
+      {
+       "label": "Gated DeltaNet, introduction",
+       "url": "https://arxiv.org/abs/2412.06464",
+       "quote": "become inevitable, hindering exact retrieval"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Collisions are inevitable past the key dimension and hinder exact retrieval; Gated DeltaNet adds a decay gate that can promptly clear memory.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Gated DeltaNet, introduction",
+       "url": "https://arxiv.org/abs/2412.06464",
+       "quote": "the number of orthogonal key-value pairs they can store is bounded by the model's dimensionality"
+      },
+      {
+       "label": "Gated DeltaNet, introduction",
+       "url": "https://arxiv.org/abs/2412.06464",
+       "quote": "it can promptly clear memory"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

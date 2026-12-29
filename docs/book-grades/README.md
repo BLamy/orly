@@ -220,8 +220,8 @@ its reviewer's own field. The rubric and the bar are the same as before.
 These scores are not comparable with the ones above. The graders now see faults that a transcript hides, so older books
 come out lower: 6 older books that had a grade before were played as they were, 7.06 on average before and 6.70 played.
 
-[2026-12-29-watched.json](2026-12-29-watched.json) holds 102 books that were played and 83 that keep their grade of 2026-10-15
-(marked as read, not played). **0 of the 102 pass.** The bar is every dimension at 8 or more and a mean of 8.5.
+[2026-12-29-watched.json](2026-12-29-watched.json) holds 111 books that were played and 74 that keep their grade of 2026-10-15
+(marked as read, not played). **0 of the 111 pass.** The bar is every dimension at 8 or more and a mean of 8.5.
 
 ### The 28 daily papers of August and December 2026
 
@@ -275,11 +275,11 @@ average against the 7.91 published, no book more than 0.13 away. The published g
 | the-work-map | 7.75 | 7.69 |
 | sealed-exam | 7.69 | 7.75 |
 
-### 72 older books, renewed
+### 81 older books, renewed
 
 Each was brought up to date with `renew-book.mjs` ([older-books.md](../older-books.md)): every line given its source, the lines
 that were wrong said again and recorded, every scene drawn again by Opus 5.5 on the recording's clock, then played and graded by
-three graders who had never seen it. The 6 that were also played before they were renewed went from 6.70 to 7.76. All 72 had an October grade, given from the transcript (6.67 on average, not comparable), and get 7.46 now. None passes. A critical fault is counted once for each grader who named it.
+three graders who had never seen it. The 6 that were also played before they were renewed went from 6.70 to 7.76. All 81 had an October grade, given from the transcript (6.70 on average, not comparable), and get 7.47 now. None passes. A critical fault is counted once for each grader who named it.
 
 | book | October, read | old book, played | renewed, played | below 8 | critical faults |
 |---|---|---|---|---|---|
@@ -288,6 +288,7 @@ three graders who had never seen it. The 6 that were also played before they wer
 | differential-dataflow | 6.75 | — | **7.88** | depth 7.0, clarity 7.5, visual 7.5 | none |
 | explained-inference | 7.63 | 6.75 | **7.88** | accuracy 7.5, depth 7.5, sound 7.5 | none |
 | key-value-store | 6.81 | 6.88 | **7.81** | accuracy 7.0, depth 7.5, clarity 7.5, visual 7.5 | none |
+| composecl-memory | 6.88 | — | **7.75** | accuracy 7.5, depth 7.0, clarity 7.5, visual 7.5, sound 7.5 | none |
 | nips-the-relay | 6.38 | — | **7.75** | accuracy 7.5, depth 7.0, visual 7.5, sound 7.5 | none |
 | nips-who-you-are | 6.81 | — | **7.75** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.5, curiosity 7.5 | none |
 | react-server-components | 6.94 | 6.56 | **7.75** | accuracy 7.0, depth 7.5, sync 7.5 | none |
@@ -304,6 +305,7 @@ three graders who had never seen it. The 6 that were also played before they wer
 | memory-before-silence | 6.81 | — | **7.63** | accuracy 7.0, depth 7.5, clarity 7.0, sound 7.5 | none |
 | nips-proof-of-work | 6.75 | — | **7.63** | accuracy 7.0, depth 7.0, story 7.5, visual 7.5, sound 7.5 | none |
 | social-feed | 6.81 | 6.63 | **7.63** | accuracy 7.5, depth 6.5, visual 7.5, sound 7.5, curiosity 7.0 | none |
+| the-progress-judge | 6.88 | — | **7.63** | accuracy 7.0, depth 7.0, clarity 7.5, story 7.5, visual 7.5 | none |
 | arxiv-deeploop | 6.94 | 6.50 | **7.56** | accuracy 7.0, depth 7.0, clarity 7.5, sync 7.5, sound 7.5 | none |
 | cedar-garden-bench | 6.56 | — | **7.56** | accuracy 7.0, depth 6.5, visual 7.5, curiosity 7.5 | none |
 | celld | 6.63 | — | **7.56** | accuracy 6.5, clarity 7.5, visual 7.0, sound 7.5 | none |
@@ -313,15 +315,22 @@ three graders who had never seen it. The 6 that were also played before they wer
 | kt-expert-shuffle | 6.50 | — | **7.56** | accuracy 6.5, depth 6.5, clarity 7.5, sound 7.5 | none |
 | kt-first-token | 6.63 | — | **7.56** | accuracy 7.5, depth 6.5, clarity 7.5, story 7.5, visual 7.5 | none |
 | limix-2-contextual-mechanism | 6.69 | — | **7.56** | accuracy 7.0, depth 7.5, clarity 7.0, story 7.5, visual 7.0 | none |
+| ncp-archpreview | 6.88 | — | **7.56** | accuracy 7.0, clarity 7.0, story 7.5, visual 6.5, sound 7.5 | none |
+| on-policy-self-adaptation | 6.88 | — | **7.56** | accuracy 7.5, depth 7.5, clarity 6.5, story 7.5, visual 7.5 | none |
 | recordings-become-practice | 6.75 | — | **7.56** | depth 6.5, clarity 7.5, story 7.0, visual 7.5, curiosity 7.5 | none |
+| apodex-work-ledger | 6.88 | — | **7.50** | accuracy 7.0, depth 7.5, clarity 7.0, story 7.5, visual 7.5, sound 7.5 | none |
 | arxiv-latent-moe | 6.75 | — | **7.50** | accuracy 6.5, depth 7.5, clarity 7.0, visual 7.5, curiosity 7.5 | none |
 | explained-synthetic-data | 6.69 | — | **7.50** | accuracy 6.5, depth 6.5, clarity 7.5, visual 7.5 | none |
 | mental-world-modeling | 6.81 | — | **7.50** | accuracy 7.5, depth 7.5, clarity 7.0, story 7.0, visual 6.5 | none |
 | sds-load-balancer | 6.44 | — | **7.50** | accuracy 7.0, depth 6.5, clarity 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
 | sds-web-crawler | 6.81 | — | **7.50** | accuracy 6.0, depth 6.5, clarity 7.5, visual 7.5 | none |
 | slack-clone-replay-loop | 6.81 | — | **7.50** | accuracy 6.5, depth 7.0, clarity 7.5, visual 7.0, curiosity 7.5 | none |
+| askchem | 6.88 | — | **7.44** | accuracy 7.0, depth 7.0, clarity 7.5, story 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
 | effect-advanced | 6.56 | — | **7.44** | accuracy 7.0, depth 7.5, story 7.0, visual 7.5, sync 7.0, curiosity 7.5 | none |
 | electric-internals | 6.69 | — | **7.44** | accuracy 7.0, depth 6.5, clarity 7.5, story 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
+| explained-ml | 6.88 | — | **7.44** | accuracy 7.5, depth 7.0, story 7.0, visual 7.0, sound 7.5, curiosity 7.5 | none |
+| explained-ssm | 6.88 | — | **7.44** | accuracy 6.5, depth 6.5, clarity 7.5, story 7.0, visual 7.5, curiosity 7.5 | none |
+| next-useful-action | 6.88 | — | **7.44** | accuracy 7.0, depth 6.5, clarity 7.5, story 7.5, visual 7.5, sound 7.0 | none |
 | nips-an-app-on-every-kind | 6.56 | — | **7.44** | accuracy 7.0, depth 6.5, clarity 7.5, story 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
 | nips-long-form | 6.50 | — | **7.44** | accuracy 7.0, depth 6.5, clarity 7.0, story 7.0, visual 7.5 | none |
 | nips-the-event | 6.63 | — | **7.44** | accuracy 7.0, depth 7.0, clarity 7.5, story 7.5, visual 7.0, curiosity 7.5 | none |
@@ -356,7 +365,7 @@ three graders who had never seen it. The 6 that were also played before they wer
 | replay-qa-week | 6.69 | — | **6.88** | accuracy 6.0, depth 4.5, clarity 7.5, visual 7.5, sound 6.5, curiosity 6.5 | none |
 | agent-browser-replay-tape | 6.69 | — | **6.75** | accuracy 5.5, depth 6.0, clarity 6.5, story 7.0, visual 6.5, sound 7.5, curiosity 7.0 | none |
 
-By dimension: accuracy 6.88, depth 6.88, clarity 7.33, story 7.69, visual 7.38, sync 8.17, sound 7.75, curiosity 7.61.
+By dimension: accuracy 6.90, depth 6.91, clarity 7.33, story 7.67, visual 7.37, sync 8.17, sound 7.74, curiosity 7.64.
 
 ### One new book, added on December 26
 

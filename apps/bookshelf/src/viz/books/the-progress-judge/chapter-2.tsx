@@ -1,422 +1,739 @@
-// Rounds of Three, and the Judge
-//
-// Backed by: /Users/brettlamy/Dev/electric-forest .claude/workflows/work-queue.js —
-// roundSize = args?.roundSize ?? 3, maxAttempts = args?.maxAttempts ?? 10; the
-// judge convenes when `retries > 0 && retries % roundSize === 0` (attempts 3,
-// 6, 9); it is an agent labeled `progress-judge:<taskId>` with schema
-// PROGRESS_SCHEMA = { progressing: boolean, reason: string }; its prompt hands
-// it "the successive critic verdicts, oldest first" and instructs "Rule ONLY
-// on convergence: findings shrinking or shifting to new, shallower ground
-// (progress) vs same class of failure, cosmetic changes, growing scope
-// (circling). Do not fix anything." Only `judgment?.progressing` buys the
-// next round; anything else calls flipInvalid.
-//
-// ONE persistent object: the courtroom. The pip ledger runs along the top;
-// verdict documents fly from it onto the judge's desk, oldest first; the two
-// possible readings render as finding-set bars that shrink (progress) or
-// hold shape and widen (circling); the ruling is a single boolean chip.
-import { CAMERA_HOME, Camera, STAGE_H, STAGE_W, Timeline, cameraInterp, colors, ease } from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+// The Progress Judge, chapter 2: ten run slots fill red in rounds of three; after slot 3 a court opens below the strip,
+// where the teal judge reads the three reports, weighs converging against circling, and returns a fixed-shape ruling
+// that either buys three more runs or stops the loop.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-2.voice.json';
+import {
+  BLUE_T,
+  BuilderTag,
+  CARD,
+  CARD_EDGE,
+  CriticTag,
+  Cross,
+  DIM,
+  GREEN,
+  GREEN_T,
+  INK,
+  JudgeEye,
+  ORANGE_T,
+  Person,
+  RED,
+  RED_T,
+  RunSlot,
+  SOFT,
+  TEAL,
+  TEAL_T,
+  Txt,
+  bump,
+  clamp01,
+  lensPath,
+  lerp,
+  mix,
+  rgba,
+  span,
+  stag,
+  win,
+} from './cast';
 
-const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const UID = 'the-progress-judge-2';
+const TEAL_HI_TEXT = '#6fe3e0';
+const D = voice.duration;
 
-/* ---------------------------------------------------------------- layout */
-// ledger is centred on the stage (ten pips span 714px) so no camera crops its ends
-const LEDGER = { x: 283, y: 150, pipDX: 66, gapDX: 40 };
-const pipX = (i: number) => LEDGER.x + i * LEDGER.pipDX + Math.floor(i / 3) * LEDGER.gapDX;
+// ── the words ──────────────────────────────────────────────────────────────
+const W = {
+  rounds: voice.on(0, 'rounds of three'),
+  ten: voice.on(0, 'ten runs'),
+  noTab: voice.on(0, 'No task gets'),
+  each: voice.at(1),
+  refutation: voice.on(1, 'refutation'),
+  burns: voice.on(1, 'burns'),
+  oneSlot: voice.on(1, 'one slot'),
+  boundary: voice.on(1, 'boundary'),
+  divides: voice.on(1, 'divides evenly'),
+  stops: voice.on(1, 'stops building'),
+  court: voice.on(1, 'convenes a court'),
+  oneAgent: voice.on(2, 'one agent'),
+  charter: voice.on(2, 'strict charter'),
+  progressCritic: voice.on(2, 'progress critic'),
+  thisBook: voice.on(2, 'this book says'),
+  thirdParty: voice.on(2, 'third party'),
+  notBuilder: voice.on(2, 'not the builder'),
+  notCritic: voice.on(2, 'not the critic'),
+  l3: voice.at(3),
+  successive: voice.on(3, 'successive critic verdicts'),
+  oldest: voice.on(3, 'oldest first'),
+  sideBySide: voice.on(3, 'laid side by side'),
+  single: voice.on(3, 'single document'),
+  read: voice.on(4, 'read the three reports'),
+  oneQ: voice.on(4, 'one question'),
+  cites: voice.on(4, 'cites evidence'),
+  nextFocus: voice.on(4, 'names the next focus'),
+  l5: voice.at(5),
+  oldClose: voice.on(5, 'old findings close'),
+  narrow: voice.on(5, 'narrow'),
+  newOnes: voice.on(5, 'new ones move'),
+  compositional: voice.on(5, 'compositional'),
+  reworded: voice.on(5, 'Reworded'),
+  repeats: voice.on(5, 'repeats do not count'),
+  end5: voice.end(5),
+  l6: voice.at(6),
+  sameClass: voice.on(6, 'same class of failure'),
+  cosmetic: voice.on(6, 'cosmetic changes'),
+  scope: voice.on(6, 'scope that grows'),
+  movement: voice.on(6, 'Movement without progress'),
+  end6: voice.end(6),
+  l7: voice.at(7),
+  fixed: voice.on(7, 'fixed shape'),
+  progressing: voice.on(7, 'progressing'),
+  death: voice.on(7, 'death-spiral'),
+  insufficient: voice.on(7, 'insufficient-evidence'),
+  rationale: voice.on(7, 'rationale'),
+  evidence: voice.on(7, 'cited evidence'),
+  focus: voice.on(7, 'next focus'),
+  only: voice.on(8, 'Only a ruling of progressing'),
+  prog8: voice.on(8, 'progressing'),
+  buys: voice.on(8, 'buys'),
+  round8: voice.on(8, 'another round of three'),
+  attempts: voice.on(8, 'attempts four to six'),
+  sits: voice.on(8, 'sits again'),
+  six: voice.on(8, 'six and'),
+  nine: voice.on(8, 'nine'),
+  anything: voice.on(9, 'Anything else'),
+  stopsLoop: voice.on(9, 'stops the loop'),
+  unsure: voice.on(9, 'unsure ruling'),
+  cite: voice.on(9, 'cite evidence'),
+  catalog: voice.on(9, 'catalog fixed at one commit'),
+  person: voice.on(9, 'Only a person'),
+  reopen: voice.on(9, 'reopen the loop'),
+  three9: voice.on(9, 'three more runs'),
+  l10: voice.at(10),
+  design: voice.on(10, 'the design'),
+  ownsAttempt: voice.on(10, 'builder owns the attempt'),
+  ownsVerdict: voice.on(10, 'critic owns the verdict'),
+  judge: voice.on(10, 'judge owns'),
+  direction: voice.on(10, 'the direction'),
+};
 
-const DESK = { x: 120, y: 218, w: 420, h: 320 };
-const READ = { x: 620, y: 218, w: 580, h: 320 };
+// ── the strip ──────────────────────────────────────────────────────────────
+const SX = 85;
+const PITCH = 111;
+const SW = 100;
+const SY = 110;
+const SH = 84;
+const slotX = (i: number) => SX + i * PITCH; // i = 0..9
+const slotMid = (i: number) => slotX(i) + SW / 2;
+const gateX = (k: number) => SX + k * PITCH - (PITCH - SW) / 2; // after slot k
+const WALL_X = SX + 10 * PITCH - 5;
+const windowMid = (first: number) => (slotMid(first) + slotMid(first + 2)) / 2;
 
-// finding-set bars: converging (shrinks, shifts hue) vs circling (same, wider)
-const CONV_BARS = [5, 3, 1];
-const CIRC_BARS = [4, 4, 5];
-const findings = (n: number) => (n === 1 ? '1 finding' : `${n} findings`);
+// the court
+const EYE = { x: 640, y: 278, w: 250, h: 112 };
+const BENCH = { x: 500, y: 316, w: 280, h: 70 };
 
-const CAM_LEDGER: CameraState = { x: 640, y: 170, k: 1.3 };
-const CAM_DESK: CameraState = { x: 440, y: 350, k: 1.1 };
-const CAM_READ: CameraState = { x: 700, y: 360, k: 1.05 };
-const CAM_WIDE: CameraState = { x: 640, y: 340, k: 1.0 };
+// when each slot fills red
+const FILL_AT = [W.refutation, W.burns, W.oneSlot, W.attempts, W.attempts + 0.45, W.attempts + 0.85];
+const STOP_AT = W.stopsLoop;
+const OPEN_AT = W.reopen;
+const CLEAR_AT = W.design;
 
-/* -------------------------------------------------------------- timeline */
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  ledgerU: ChannelRef<number>;
-  burnU: ChannelRef<number>; // 0..6 pips burned across the chapter
-  gateU: ChannelRef<number>; // boundary highlight at attempt 3
-  judgeU: ChannelRef<number>; // the judge panel
-  docsU: ChannelRef<number>; // 0..3 verdicts fly to the desk
-  questionU: ChannelRef<number>;
-  convBarsU: ChannelRef<number>;
-  circBarsU: ChannelRef<number>;
-  schemaU: ChannelRef<number>;
-  ruleU: ChannelRef<number>; // progressing: true
-  gate2U: ChannelRef<number>; // the 6 and 9 gates light
-  haltU: ChannelRef<number>; // the false branch
-  endDim: ChannelRef<number>;
-  endU: ChannelRef<number>;
-}
+// converging and circling, example chips (column, row, width 0..1)
+type Chip = { col: number; row: number; key: string };
+const CONV_COL1: Chip[] = [
+  { col: 0, row: 0, key: 'a' },
+  { col: 0, row: 0, key: 'b' },
+  { col: 0, row: 0, key: 'c' },
+];
 
-export function buildScene(): Scene {
+const LEFT = { x0: 165, dx: 125 };
+const RIGHT = { x0: 865, dx: 125 };
+const ROWS = [322, 360, 398];
+
+// blinks, fixed
+const BLINKS = [24.5, 31.2, 39.0, 46.5, 53.2, 61.0, 75.5, 86.0, 93.5, 103.0, 114.5, 124.0];
+
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const ledgerU = tl.channel('ledgerU', 0);
-  const burnU = tl.channel('burnU', 0);
-  const gateU = tl.channel('gateU', 0);
-  const judgeU = tl.channel('judgeU', 0);
-  const docsU = tl.channel('docsU', 0);
-  const questionU = tl.channel('questionU', 0);
-  const convBarsU = tl.channel('convBarsU', 0);
-  const circBarsU = tl.channel('circBarsU', 0);
-  const schemaU = tl.channel('schemaU', 0);
-  const ruleU = tl.channel('ruleU', 0);
-  const gate2U = tl.channel('gate2U', 0);
-  const haltU = tl.channel('haltU', 0);
-  const endDim = tl.channel('endDim', 0);
-  const endU = tl.channel('endU', 0);
-
-  // — Beat 1 · the budget —
-  tl.caption({
-    at: 0.5,
-    dur: 7.5,
-    text: 'The work queue meters rework in rounds of three. Ten small slots is the entire budget — three rounds of three, then one final attempt at the end. No task gets an open tab.',
-  });
-  tl.tween(cam, CAM_LEDGER, { at: 0.7, dur: 1.4, ease: ease.move });
-  tl.tween(ledgerU, 1, { at: 1.1, dur: 2.4, ease: ease.draw });
-  tl.hold(8.0, 0.6);
-
-  // — Beat 2 · the boundary —
-  tl.caption({
-    at: 8.6,
-    dur: 7.5,
-    text: 'Each refutation burns one slot. The interesting moment is the boundary: when the count of retries divides evenly by the round size, the loop stops building and convenes a court.',
-  });
-  tl.tween(burnU, 3, { at: 9.2, dur: 3.0, ease: ease.linear });
-  tl.tween(gateU, 1, { at: 13.0, dur: 0.9, ease: ease.pop });
-  tl.hold(16.1, 0.6);
-
-  // — Beat 3 · the third party —
-  tl.caption({
-    at: 16.7,
-    dur: 7.5,
-    text: 'The court is one agent with a strict charter. It is called the progress judge, and it is deliberately a third party: not the builder defending its work, and not the critic that just refuted it.',
-  });
-  tl.tween(cam, CAM_DESK, { at: 16.9, dur: 1.4, ease: ease.move });
-  tl.tween(judgeU, 1, { at: 17.5, dur: 1.4, ease: ease.enter });
-  tl.hold(24.2, 0.6);
-
-  // — Beat 4 · what it reads —
-  tl.caption({
-    at: 24.8,
-    dur: 7,
-    text: 'What the judge receives is the evidence the other two never assemble: the successive critic verdicts, oldest first, laid side by side as a single document.',
-  });
-  tl.tween(docsU, 3, { at: 25.4, dur: 3.4, ease: ease.move });
-  tl.hold(31.8, 0.6);
-
-  // — Beat 5 · the one question —
-  tl.caption({
-    at: 32.4,
-    dur: 7,
-    text: 'It is told to read them and rule on exactly one question. Not whether the code is good. Not how to fix it. Are these reworks converging?',
-  });
-  tl.tween(questionU, 1, { at: 33.0, dur: 1.0, ease: ease.enter });
-  tl.hold(39.4, 0.6);
-
-  // — Beat 6 · what converging looks like —
-  tl.caption({
-    at: 40.0,
-    dur: 7.5,
-    text: 'Converging looks like this: the finding sets shrink, or they shift to new, shallower ground. The critic keeps finding things — but smaller things, in fresher places.',
-  });
-  tl.tween(cam, CAM_READ, { at: 40.2, dur: 1.4, ease: ease.move });
-  tl.tween(convBarsU, 1, { at: 40.9, dur: 2.6, ease: ease.move });
-  tl.hold(47.5, 0.6);
-
-  // — Beat 7 · what circling looks like —
-  tl.caption({
-    at: 48.1,
-    dur: 7,
-    text: 'Circling looks like this: the same class of failure wearing cosmetic changes, or a scope that grows with every attempt. Movement without progress.',
-  });
-  tl.tween(circBarsU, 1, { at: 48.7, dur: 2.6, ease: ease.move });
-  tl.hold(55.1, 0.6);
-
-  // — Beat 8 · the ruling shape —
-  tl.caption({
-    at: 55.7,
-    dur: 6.5,
-    text: 'The ruling comes back in a fixed shape: a single boolean called progressing, plus a reason. There is no third option and no partial credit.',
-  });
-  tl.tween(schemaU, 1, { at: 56.3, dur: 1.0, ease: ease.enter });
-  tl.hold(62.2, 0.6);
-
-  // — Beat 9 · true buys a round —
-  tl.caption({
-    at: 62.8,
-    dur: 8,
-    text: 'Only a true buys the next round of three. The gate opens, the builder gets attempts four through six, and at six the judge sits again. The checks fire after attempts three, six, and nine.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 63.0, dur: 1.4, ease: ease.move });
-  tl.tween(ruleU, 1, { at: 63.6, dur: 0.7, ease: ease.pop });
-  tl.tween(burnU, 6, { at: 64.8, dur: 3.0, ease: ease.linear });
-  tl.tween(gate2U, 1, { at: 68.2, dur: 1.0, ease: ease.enter });
-  tl.hold(70.8, 0.6);
-
-  // — Beat 10 · anything else halts —
-  tl.caption({
-    at: 71.4,
-    dur: 7.5,
-    text: 'Anything else — a false, a missing ruling, a malformed answer — halts the task on the spot and flips the whole project to an invalid loop. The judge cannot fix the work, but it can stop it.',
-  });
-  tl.tween(haltU, 1, { at: 72.2, dur: 1.0, ease: ease.enter });
-  tl.hold(78.9, 0.6);
-
-  // — Beat 11 · the division of sight —
-  tl.caption({
-    at: 79.5,
-    dur: 7.5,
-    text: 'That is the design. The builder owns the attempt, the critic owns the verdict, and the judge owns the one thing neither of them can see — the direction the sequence is moving.',
-  });
-  tl.tween(endDim, 1, { at: 79.8, dur: 1.2, ease: ease.move });
-  tl.tween(endU, 1, { at: 80.8, dur: 0.9, ease: ease.enter });
-  tl.hold(87.0, 1.2);
-
-  return {
-    tl, cam, ledgerU, burnU, gateU, judgeU, docsU, questionU,
-    convBarsU, circBarsU, schemaU, ruleU, gate2U, haltU, endDim, endU,
-  };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  const cam = tl.channel<CameraState>('cam', { x: 646, y: 200, k: 1.04 }, cameraInterp);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  tl.tween(cam, CAMERA_HOME, { at: W.court - 0.3, dur: 1.4, ease: ease.move });
+  return { tl, clock, cam };
 }
-
 const scene = buildScene();
 
-/* ---------------------------------------------------------------- render */
-
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const ledgerU = s.get(scene.ledgerU);
-  const burnU = s.get(scene.burnU);
-  const gateU = s.get(scene.gateU);
-  const judgeU = s.get(scene.judgeU);
-  const docsU = s.get(scene.docsU);
-  const questionU = s.get(scene.questionU);
-  const convBarsU = s.get(scene.convBarsU);
-  const circBarsU = s.get(scene.circBarsU);
-  const schemaU = s.get(scene.schemaU);
-  const ruleU = s.get(scene.ruleU);
-  const gate2U = s.get(scene.gate2U);
-  const haltU = s.get(scene.haltU);
-  const endDim = s.get(scene.endDim);
-  const endU = s.get(scene.endU);
-
-  // the world clears fully under the closing panel, so no faded labels sit behind its text
-  const worldOp = 1 - endDim;
-  // the desk recedes once the readings take over, so the reading panel reads first
-  const deskFade = clamp01(convBarsU * 3);
-  const gate1X = (pipX(2) + pipX(3)) / 2;
-  const gate2X = (pipX(5) + pipX(6)) / 2;
-  const gate3X = (pipX(8) + pipX(9)) / 2;
-
+// ── pieces ─────────────────────────────────────────────────────────────────
+function chipRect(x: number, y: number, w: number, color: string, op: number, dashed = false, key?: string) {
+  if (op <= 0.01) return null;
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={worldOp}>
-          {/* ---- the pip ledger: ten slots, rounds of three ---- */}
-          {ledgerU > 0 && (
-            <g>
-              <text x={LEDGER.x} y={LEDGER.y - 50} fill={colors.MUTED} fontSize={14} opacity={ledgerU}>the rework budget</text>
-              <text x={LEDGER.x + 180} y={LEDGER.y - 50} fill={colors.MUTED} fontSize={13} fontFamily={MONO} opacity={ledgerU}>
-                roundSize: 3 · maxAttempts: 10
-              </text>
-              {Array.from({ length: 10 }, (_, i) => {
-                const u = clamp01(ledgerU * 12 - i);
-                if (u <= 0) return null;
-                const burned = clamp01(burnU - i);
-                const isCap = i === 9;
-                return (
-                  <g key={i} transform={`translate(${pipX(i)} ${LEDGER.y})`} opacity={u}>
-                    <circle r={13} fill={burned > 0.5 ? colors.NEGATIVE : colors.PANEL} stroke={isCap ? colors.WARM : burned > 0.5 ? colors.NEGATIVE : colors.MUTED} strokeWidth={2} />
-                    {burned > 0.5 ? (
-                      <g stroke={colors.BG} strokeWidth={2} strokeLinecap="round" opacity={burned}>
-                        <line x1={-4.5} y1={-4.5} x2={4.5} y2={4.5} />
-                        <line x1={4.5} y1={-4.5} x2={-4.5} y2={4.5} />
-                      </g>
-                    ) : (
-                      <text y={4} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO}>{i + 1}</text>
-                    )}
-                    {isCap && <text y={33} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO}>cap</text>}
-                  </g>
-                );
-              })}
-              {/* judge gates between rounds */}
-              {[gate1X, gate2X, gate3X].map((gx, gi) => {
-                const lit = gi === 0 ? Math.max(gateU, ruleU) : gate2U;
-                const open = gi === 0 ? ruleU : 0;
-                return (
-                  <g key={gi} transform={`translate(${gx} ${LEDGER.y})`} opacity={ledgerU}>
-                    <path d="M 0 -13 L 11 0 L 0 13 L -11 0 Z" fill={open > 0.5 ? colors.POSITIVE : lit > 0.3 ? colors.WARM : colors.PANEL} stroke={lit > 0.3 ? (open > 0.5 ? colors.POSITIVE : colors.WARM) : colors.MUTED} strokeWidth={1.6} opacity={0.9} />
-                    <text y={-24} textAnchor="middle" fill={lit > 0.3 ? colors.WARM : colors.MUTED} fontSize={13} fontFamily={MONO}>
-                      judge @ {(gi + 1) * 3}
-                    </text>
-                  </g>
-                );
-              })}
-              {gateU > 0 && (
-                <text x={gate1X} y={LEDGER.y + 42} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO} opacity={gateU * (1 - ruleU)}>
-                  retries % roundSize === 0
-                </text>
-              )}
-              {ruleU > 0 && (
-                <text x={gate1X} y={LEDGER.y + 42} textAnchor="middle" fill={colors.POSITIVE} fontSize={13} fontFamily={MONO} opacity={ruleU}>
-                  progressing: true — round two granted
-                </text>
-              )}
-            </g>
-          )}
-
-          {/* ---- the judge's desk ---- */}
-          {judgeU > 0 && (
-            <g opacity={judgeU * (1 - 0.8 * deskFade)}>
-              <rect x={DESK.x} y={DESK.y} width={DESK.w} height={DESK.h} rx={14} fill={colors.PANEL} stroke={haltU > 0.5 ? colors.NEGATIVE : colors.GRID} strokeWidth={1.5} />
-              <text x={DESK.x + 20} y={DESK.y + 32} fill={colors.TEXT} fontSize={16} fontWeight={700}>the progress judge</text>
-              <text x={DESK.x + 20} y={DESK.y + 54} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                agent · label progress-judge:taskId
-              </text>
-              <text x={DESK.x + 20} y={DESK.y + 72} fill={colors.MUTED} fontSize={13}>
-                neither the builder nor the refuting critic
-              </text>
-              {/* the three seats: shown while the judge is seated, cleared before the docket fills */}
-              {docsU < 0.25 && (
-                <g opacity={1 - clamp01(docsU * 4)}>
-                  {[
-                    { name: 'the builder', note: 'defends its work', stroke: colors.GRID, ink: colors.MUTED },
-                    { name: 'the critic', note: 'just refuted it', stroke: colors.NEGATIVE, ink: colors.NEGATIVE },
-                    { name: 'the judge', note: 'the third party', stroke: colors.ACCENT, ink: colors.ACCENT },
-                  ].map((seat, i) => (
-                    <g key={seat.name} transform={`translate(${DESK.x + 20} ${DESK.y + 108 + i * 50})`} opacity={clamp01(judgeU * 2 - i * 0.3)}>
-                      <rect width={DESK.w - 40} height={38} rx={9} fill={colors.BG} stroke={seat.stroke} strokeWidth={1.3} />
-                      <text x={14} y={24} fill={seat.ink} fontSize={14} fontWeight={700}>{seat.name}</text>
-                      <text x={DESK.w - 54} y={24} textAnchor="end" fill={colors.MUTED} fontSize={13}>{seat.note}</text>
-                    </g>
-                  ))}
-                </g>
-              )}
-              {/* the docket: verdicts, oldest first */}
-              {docsU > 0 && (
-                <g>
-                  <text x={DESK.x + 20} y={DESK.y + 104} fill={colors.MUTED} fontSize={13} opacity={Math.min(1, docsU)}>
-                    successive verdicts, oldest first
-                  </text>
-                  {[0, 1, 2].map((i) => {
-                    const u = clamp01(docsU - i);
-                    if (u <= 0) return null;
-                    const y = DESK.y + 118 + i * 46;
-                    return (
-                      <g key={i} opacity={u} transform={`translate(${DESK.x + 20 + (1 - u) * 60} ${y})`}>
-                        <rect width={DESK.w - 40} height={38} rx={8} fill={colors.BG} stroke={colors.GRID} />
-                        <text x={12} y={16} fill={colors.SECONDARY} fontSize={13} fontFamily={MONO}>--- attempt {i + 1} ---</text>
-                        <text x={12} y={31} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>refuted · findings + citations</text>
-                      </g>
-                    );
-                  })}
-                </g>
-              )}
-              {questionU > 0 && (
-                <g opacity={questionU}>
-                  <rect x={DESK.x + 20} y={DESK.y + 262} width={DESK.w - 40} height={40} rx={9} fill={colors.BG} stroke={colors.ACCENT} strokeWidth={1.3} />
-                  <text x={DESK.x + 36} y={DESK.y + 279} fill={colors.ACCENT} fontSize={14} fontWeight={700}>Rule ONLY on convergence.</text>
-                  <text x={DESK.x + 36} y={DESK.y + 295} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>Do not fix anything.</text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* ---- the two readings ---- */}
-          {(convBarsU > 0 || circBarsU > 0) && (
-            <g>
-              <rect x={READ.x} y={READ.y} width={READ.w} height={READ.h} rx={14} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} opacity={Math.min(1, convBarsU * 2)} />
-              {/* converging: finding sets shrink, hue shifts to shallower ground */}
-              {convBarsU > 0 && (
-                <g opacity={Math.min(1, convBarsU * 2)}>
-                  <text x={READ.x + 24} y={READ.y + 34} fill={colors.POSITIVE} fontSize={16} fontWeight={700}>progressing</text>
-                  <text x={READ.x + 24} y={READ.y + 54} fill={colors.MUTED} fontSize={13}>findings shrinking, or shifting to new, shallower ground</text>
-                  {CONV_BARS.map((n, i) => {
-                    const u = clamp01(convBarsU * 3.5 - i);
-                    const w = n * 40 * u;
-                    return (
-                      <g key={i} transform={`translate(${READ.x + 24} ${READ.y + 72 + i * 26})`}>
-                        <text x={-2} y={13} fill={colors.MUTED} fontSize={13} fontFamily={MONO} textAnchor="end" opacity={u}>{i + 1}</text>
-                        <rect x={8} width={w} height={16} rx={5} fill={colors.POSITIVE} opacity={0.35 + 0.25 * (i / 2)} />
-                        <text x={16 + w} y={13} fill={colors.MUTED} fontSize={13} fontFamily={MONO} opacity={u}>{findings(n)}</text>
-                      </g>
-                    );
-                  })}
-                  <text x={READ.x + 24} y={READ.y + 160} fill={colors.POSITIVE} fontSize={13} fontFamily={MONO} opacity={clamp01(convBarsU * 2 - 1)}>
-                    → shrinking toward zero
-                  </text>
-                </g>
-              )}
-              {/* circling: same class, cosmetic changes, growing scope */}
-              {circBarsU > 0 && (
-                <g opacity={Math.min(1, circBarsU * 2)}>
-                  <text x={READ.x + 24} y={READ.y + 196} fill={colors.NEGATIVE} fontSize={16} fontWeight={700}>circling</text>
-                  <text x={READ.x + 24} y={READ.y + 216} fill={colors.MUTED} fontSize={13}>same class of failure, cosmetic changes, growing scope</text>
-                  {CIRC_BARS.map((n, i) => {
-                    const u = clamp01(circBarsU * 3.5 - i);
-                    const w = n * 40 * u;
-                    return (
-                      <g key={i} transform={`translate(${READ.x + 24} ${READ.y + 232 + i * 26})`}>
-                        <text x={-2} y={13} fill={colors.MUTED} fontSize={13} fontFamily={MONO} textAnchor="end" opacity={u}>{i + 1}</text>
-                        <rect x={8} width={w} height={16} rx={5} fill={colors.NEGATIVE} opacity={0.4} />
-                        <text x={16 + w} y={13} fill={colors.MUTED} fontSize={13} fontFamily={MONO} opacity={u}>
-                          {i === 2 ? `${n} findings — wider` : `${n} findings — same class`}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </g>
-              )}
-              {/* the ruling schema */}
-              {schemaU > 0 && (
-                <g opacity={schemaU} transform={`translate(${READ.x + 330} ${READ.y + 84})`}>
-                  <rect width={224} height={78} rx={10} fill={colors.BG} stroke={colors.SECONDARY} strokeWidth={1.4} />
-                  <text x={14} y={22} fill={colors.SECONDARY} fontSize={13} fontFamily={MONO}>PROGRESS_SCHEMA</text>
-                  <text x={14} y={44} fill={colors.TEXT} fontSize={13.5} fontFamily={MONO}>{'{ progressing: boolean,'}</text>
-                  <text x={14} y={62} fill={colors.TEXT} fontSize={13.5} fontFamily={MONO}>{'  reason: string }'}</text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* ---- the halt branch ---- */}
-          {haltU > 0 && (
-            <g opacity={haltU} transform={`translate(640 588)`}>
-              <rect x={-330} y={-22} width={660} height={40} rx={20} fill={colors.PANEL} stroke={colors.NEGATIVE} strokeWidth={1.5} />
-              <text y={4} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontFamily={MONO}>
-                !judgment?.progressing → flipInvalid — no third option
-              </text>
-            </g>
-          )}
-        </g>
-
-        {/* ---- closing panel ---- */}
-        {endU > 0 && (
-          <g opacity={endU}>
-            <rect x={280} y={262} width={720} height={130} rx={16} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-            <text x={640} y={310} textAnchor="middle" fill={colors.TEXT} fontSize={18} fontWeight={700}>
-              the builder owns the attempt · the critic owns the verdict
-            </text>
-            <text x={640} y={346} textAnchor="middle" fill={colors.WARM} fontSize={14} fontStyle="italic">
-              the judge owns the direction
-            </text>
-          </g>
-        )}
-      </Camera>
-    </>
+    <g key={key} opacity={op}>
+      <rect x={x - (30 * w) / 2} y={y - 15} width={30 * w} height={30} rx={6} fill={rgba(color, 0.22)} stroke={color} strokeWidth={2.5} strokeDasharray={dashed ? '5 4' : undefined} />
+    </g>
   );
 }
 
+function Converging({ T }: { T: number }) {
+  const op = span(T, W.l5 - 0.1, W.end5 + 0.35, 0.5, 0.5);
+  if (op <= 0.01) return null;
+  const cx = (c: number) => LEFT.x0 + c * LEFT.dx;
+  const slotOf = (n: number, i: number) => cx(0) + (i - (n - 1) / 2) * 34;
+  const at = (c: number, n: number, i: number) => cx(c) + (i - (n - 1) / 2) * 34;
+  // column 2: copies arrive, a and b close, c narrows; d and e appear one row deeper
+  const copy2 = win(T, W.oldClose - 0.2, 0.6, ease.move);
+  const close2 = win(T, W.oldClose + 0.5, 0.5);
+  const narrow2 = win(T, W.narrow, 0.5, ease.move);
+  const new2 = win(T, W.newOnes, 0.5, ease.pop);
+  // column 3: the same again, faster
+  const copy3 = win(T, W.newOnes + 1.0, 0.5, ease.move);
+  const close3 = win(T, W.newOnes + 1.5, 0.45);
+  const new3 = win(T, W.compositional, 0.5, ease.pop);
+  const rew = win(T, W.reworded, 0.5, ease.pop);
+  const rewX = win(T, W.repeats, 0.5);
+  const c = RED;
+  return (
+    <g opacity={op}>
+      <Txt x={cx(1)} y={258} size={32} color={GREEN_T} weight={800}>
+        converging
+      </Txt>
+      {[0, 1, 2].map((k) => (
+        <Txt key={k} x={cx(k)} y={290} size={22} color={DIM} weight={600}>
+          run {k + 1}
+        </Txt>
+      ))}
+      {/* deeper, down the side */}
+      <path d={`M 96 ${ROWS[0] - 10} L 96 ${ROWS[2] + 8}`} stroke={DIM} strokeWidth={2.5} />
+      <path d={`M 89 ${ROWS[2]} L 96 ${ROWS[2] + 12} L 103 ${ROWS[2]}`} fill="none" stroke={DIM} strokeWidth={2.5} />
+      {/* column 1 */}
+      {CONV_COL1.map((_ch, i) => chipRect(slotOf(3, i), ROWS[0], 1, c, win(T, W.l5 + 0.2 + i * 0.12, 0.4), false, `c1${i}`))}
+      {/* column 2 */}
+      {[0, 1, 2].map((i) => {
+        const x = lerp(slotOf(3, i), at(1, 3, i), copy2);
+        const closing = i < 2 ? close2 : 0;
+        const w = i === 2 ? lerp(1, 0.5, narrow2) : 1;
+        const xx = i === 2 ? lerp(x, at(1, 1, 0), narrow2) : x;
+        return (
+          <g key={`c2${i}`}>
+            {chipRect(xx, ROWS[0], w, c, copy2 * (1 - closing))}
+            {i < 2 && close2 > 0 && close2 < 1 && <Cross x={x} y={ROWS[0]} s={12} u={clamp01(close2 * 2)} color={INK} width={3.5} />}
+          </g>
+        );
+      })}
+      {[0, 1].map((i) => chipRect(at(1, 2, i), ROWS[1], 1, c, new2, false, `n2${i}`))}
+      {/* column 3 */}
+      {chipRect(lerp(at(1, 1, 0), at(2, 1, 0), copy3), ROWS[0], 0.5, c, copy3 * (1 - close3))}
+      {[0, 1].map((i) => {
+        const x = lerp(at(1, 2, i), at(2, 1, 0) + (i === 0 ? -26 : 0), copy3);
+        const closing = i === 0 ? close3 : 0;
+        const w = i === 1 ? lerp(1, 0.5, close3) : 1;
+        const xx = i === 1 ? lerp(x, at(2, 1, 0), close3) : x;
+        return <g key={`c3${i}`}>{chipRect(xx, ROWS[1], w, c, copy3 * (1 - closing))}</g>;
+      })}
+      {chipRect(at(2, 1, 0), ROWS[2], 1, c, new3)}
+      {/* a reworded repeat: the same chip with new paint */}
+      {rew > 0.01 && (
+        <g>
+          {chipRect(at(2, 1, 0), ROWS[0], 1, '#b9a4f5', rew, true)}
+          <Cross x={at(2, 1, 0)} y={ROWS[0]} s={18} u={rewX} color={RED_T} width={5} />
+        </g>
+      )}
+      <Txt x={cx(1)} y={440} size={24} color={INK} weight={600} opacity={win(T, W.oldClose, 0.5)}>
+        old: closed or narrowed
+      </Txt>
+      <Txt x={cx(1)} y={468} size={24} color={INK} weight={600} opacity={win(T, W.newOnes, 0.5)}>
+        new: deeper
+      </Txt>
+      <Txt x={cx(1)} y={496} size={24} color={RED_T} weight={700} opacity={win(T, W.reworded, 0.5)}>
+        reworded ≠ progress
+      </Txt>
+    </g>
+  );
+}
+
+function Circling({ T }: { T: number }) {
+  const op = span(T, W.l6 - 0.1, W.l7 + 0.6, 0.5, 0.6);
+  if (op <= 0.01) return null;
+  const cx = (c: number) => RIGHT.x0 + c * RIGHT.dx;
+  const paints = [RED, '#b9a4f5', '#f2a948'];
+  const colIn = (k: number) => win(T, W.l6 + 0.2 + k * 0.5, 0.5, ease.move);
+  const paint = win(T, W.cosmetic, 0.6);
+  const scopeU = win(T, W.scope, 1.2, ease.move);
+  const loopU = win(T, W.movement - 0.1, 0.8, ease.draw);
+  const spin = (T - W.movement) * 2.2;
+  return (
+    <g opacity={op}>
+      <Txt x={cx(1)} y={258} size={32} color={RED_T} weight={800}>
+        circling
+      </Txt>
+      {[0, 1, 2].map((k) => (
+        <Txt key={k} x={cx(k)} y={290} size={22} color={DIM} weight={600}>
+          run {k + 1}
+        </Txt>
+      ))}
+      {[0, 1, 2].map((k) => {
+        const u = colIn(k);
+        const ring = stag(scopeU, k, 3, 1.2);
+        return (
+          <g key={k}>
+            {ring > 0.01 && (
+              <ellipse cx={cx(k)} cy={ROWS[0] + 6} rx={(56 + k * 9) * ring} ry={(26 + k * 9) * ring} fill="none" stroke="rgba(239,123,119,0.55)" strokeWidth={2.5} strokeDasharray="6 5" />
+            )}
+            {[0, 1, 2].map((i) => chipRect(cx(k) + (i - 1) * 34, ROWS[0], 1, mix(RED, paints[k], paint * (k > 0 ? 1 : 0)), u, false, `r${k}${i}`))}
+          </g>
+        );
+      })}
+      {loopU > 0.01 && (
+        <g opacity={loopU}>
+          <ellipse cx={cx(1)} cy={ROWS[0] + 40} rx={200} ry={56} fill="none" stroke="rgba(230,237,246,0.45)" strokeWidth={3} pathLength={100} strokeDasharray={`${loopU * 100} 100`} />
+          {[0, 1].map((j) => {
+            const a = spin + j * Math.PI;
+            const x = cx(1) + 200 * Math.cos(a);
+            const y = ROWS[0] + 40 + 56 * Math.sin(a);
+            const ang = (Math.atan2(56 * Math.cos(a), -200 * Math.sin(a)) * 180) / Math.PI;
+            return <path key={j} d="M -12 -10 L 10 0 L -12 10 Z" fill="rgba(230,237,246,0.85)" transform={`translate(${x} ${y}) rotate(${ang})`} />;
+          })}
+        </g>
+      )}
+      <Txt x={cx(1)} y={440} size={24} color={INK} weight={600} opacity={win(T, W.sameClass, 0.5)}>
+        same class of failure
+      </Txt>
+      <Txt x={cx(1)} y={468} size={24} color={INK} weight={600} opacity={win(T, W.scope, 0.5)}>
+        growing scope
+      </Txt>
+      <Txt x={cx(1)} y={496} size={24} color={RED_T} weight={700} opacity={win(T, W.movement, 0.5)}>
+        movement without progress
+      </Txt>
+    </g>
+  );
+}
+
+function RulingCard({ T }: { T: number }) {
+  const op = span(T, W.fixed - 0.2, CLEAR_AT, 0.6, 0.6);
+  if (op <= 0.01) return null;
+  const slide = win(T, W.fixed - 0.2, 0.8, ease.move);
+  const x = 190;
+  const y = lerp(BENCH.y + 20, 402, slide);
+  const w = 900;
+  const h = 104;
+  const opts = [
+    { name: 'progressing', at: W.progressing, x: x + 54 },
+    { name: 'death-spiral', at: W.death, x: x + 314 },
+    { name: 'insufficient-evidence', at: W.insufficient, x: x + 568 },
+  ];
+  // which option is chosen: progressing at line 8, then death-spiral, then insufficient-evidence
+  const chosen = T >= W.unsure ? 2 : T >= W.anything + 0.2 ? 1 : T >= W.prog8 ? 0 : -1;
+  const chooseU = chosen === 2 ? win(T, W.unsure, 0.4) : chosen === 1 ? win(T, W.anything + 0.2, 0.4) : chosen === 0 ? win(T, W.prog8, 0.4, ease.pop) : 0;
+  const fields = [
+    { name: 'rationale', at: W.rationale },
+    { name: 'evidence', at: W.evidence },
+    { name: 'next focus', at: W.focus },
+  ];
+  return (
+    <g opacity={op}>
+      <rect x={x + 6} y={y + 8} width={w} height={h} rx={16} fill="rgba(0,0,0,0.35)" />
+      <rect x={x} y={y} width={w} height={h} rx={16} fill={CARD} stroke={mix(CARD_EDGE, '#45c9c9', 0.5)} strokeWidth={2.5} />
+      {opts.map((o, i) => {
+        const u = win(T, o.at - 0.05, 0.4, ease.pop);
+        const sel = chosen === i ? chooseU : 0;
+        const selColor = i === 0 ? GREEN : RED;
+        const dim = chosen >= 0 && chosen !== i ? 0.45 : 1;
+        return (
+          <g key={o.name} opacity={u * dim}>
+            <circle cx={o.x} cy={y + 32} r={13} fill="none" stroke={mix(SOFT, selColor, sel)} strokeWidth={3} />
+            {sel > 0 && <circle cx={o.x} cy={y + 32} r={7.5 * sel} fill={selColor} />}
+            {sel > 0 && <circle cx={o.x} cy={y + 32} r={24} fill={rgba(selColor, 0.18 * sel)} />}
+            <Txt x={o.x + 24} y={y + 33} size={26} anchor="start" color={sel > 0.5 ? (i === 0 ? GREEN_T : RED_T) : INK} weight={700}>
+              {o.name}
+            </Txt>
+          </g>
+        );
+      })}
+      {fields.map((f, i) => {
+        const u = win(T, f.at, 0.4, ease.pop) * (f.name === 'evidence' ? 1 : 1 - win(T, W.anything, 0.5));
+        const fx = x + 150 + i * 215;
+        const lit = f.name === 'evidence' ? span(T, W.cite, W.person, 0.4, 0.5) : 0;
+        return (
+          <g key={f.name} opacity={u}>
+            <rect x={fx} y={y + 58} width={180} height={34} rx={17} fill={rgba('#45c9c9', 0.1 + 0.2 * lit)} stroke={mix('#5b6782', TEAL_T, 0.5 + 0.5 * lit)} strokeWidth={2} />
+            <Txt x={fx + 90} y={y + 76} size={22} color={INK} weight={600}>
+              {f.name}
+            </Txt>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+// ── the frame ──────────────────────────────────────────────────────────────
+export function Render({ s }: { s: SceneState }) {
+  const T = s.get(scene.clock);
+  const camState = s.get(scene.cam);
+
+  // strip
+  const unroll = win(T, 0, 0.8, ease.linear);
+  const groups = win(T, W.rounds, 0.6);
+  const tenLit = span(T, W.ten, W.noTab + 0.6, 0.3, 0.6);
+  const wallDrop = win(T, W.noTab, 0.45, ease.pop);
+  const roundsLabel = span(T, W.rounds, W.each + 0.4, 0.4, 0.5);
+  const tenLabel = span(T, W.ten, W.each + 0.4, 0.4, 0.5);
+  const tabLabel = span(T, W.noTab, W.each + 1.0, 0.4, 0.5);
+  const stopped = span(T, STOP_AT, CLEAR_AT, 0.35, 0.6);
+  const opened = span(T, OPEN_AT, CLEAR_AT, 0.6, 0.6);
+
+  // gates
+  const gate3Teal = win(T, W.boundary, 0.5);
+  const gate3Lift = win(T, W.buys, 0.8, ease.move);
+  const gate6Teal = win(T, W.six, 0.5);
+  const gate9Teal = win(T, W.nine, 0.5);
+
+  // court
+  const courtIn = win(T, W.court, 0.8, ease.move);
+  const eyeIn = win(T, W.oneAgent - 0.1, 0.7, ease.move);
+  const winMove = win(T, W.six, 0.7, ease.move);
+  const lensX = lerp(windowMid(0), windowMid(3), winMove);
+  let blink = 0;
+  for (const b of BLINKS) blink = Math.max(blink, bump(T, b, 0.13));
+  // where the judge looks
+  let lookX = 0.25 * Math.sin(T * 0.6);
+  let lookY = 0.15 * Math.sin(T * 0.43);
+  const readScan = span(T, W.read, W.oneQ, 0.3, 0.3);
+  lookX = lerp(lookX, Math.sin((T - W.read) * 3), readScan);
+  lookY = lerp(lookY, 0.8, readScan);
+  const toLeft = span(T, W.l5, W.l6, 0.6, 0.6);
+  const toRight = span(T, W.l6, W.l7, 0.6, 0.6);
+  lookX = lerp(lookX, -0.9, toLeft);
+  lookX = lerp(lookX, 0.9, toRight);
+  const toStrip = span(T, W.ownsAttempt, D, 0.8, 0.5);
+  lookY = lerp(lookY, -0.9, Math.max(toStrip, span(T, W.court, W.oneAgent + 1.2, 0.5, 0.5)));
+  lookX = lerp(lookX, lerp(-0.8, 0.2, win(T, W.direction, 1.2, ease.move)), toStrip);
+
+  // builder and critic
+  const tagsOp = span(T, 0.15, W.l5, 0.5, 0.5);
+  const criticOp = span(T, W.each, W.l3 + 0.3, 0.5, 0.5);
+  const hammerFreeze = W.stops;
+  const swingAt = (t: number) => -36 * (0.5 + 0.5 * Math.sin(t * 7));
+  const swing = T < W.each ? 0 : T < hammerFreeze ? swingAt(T) : -36;
+  const critLit = Math.max(...FILL_AT.slice(0, 3).map((a) => bump(T, a + 0.2, 0.45)));
+  const barrierOp = span(T, W.thirdParty, W.l3 + 0.3, 0.5, 0.5);
+  const bLit = span(T, W.notBuilder, W.notCritic, 0.3, 0.4);
+  const cLit = span(T, W.notCritic, W.l3, 0.3, 0.4);
+
+  // bench labels
+  const courtLabel = span(T, W.court + 0.3, W.progressCritic, 0.4, 0.3);
+  const nameLabel = span(T, W.progressCritic, W.l5, 0.4, 0.5);
+  const bookLabel = span(T, W.thisBook, W.l5, 0.4, 0.5);
+  const judgeLabel = win(T, W.judge, 0.5);
+  const directionLabel = win(T, W.direction, 0.5);
+  const charterOp = span(T, W.charter, W.l3 + 0.2, 0.5, 0.5);
+  const counterOp = span(T, W.divides, W.court + 0.2, 0.4, 0.5);
+  const oneSlotLabel = span(T, W.refutation, W.divides - 0.2, 0.4, 0.4);
+
+  // report cards
+  const cardsOp = span(T, W.successive - 0.1, W.oneQ - 0.1, 0.4, 0.4);
+  const absorb = win(T, W.oneQ - 0.5, 0.5, ease.move);
+  const docFrame = span(T, W.single, W.oneQ - 0.5, 0.4, 0.3);
+  const questionOp = span(T, W.oneQ, W.l5, 0.4, 0.5);
+  const citesOp = span(T, W.cites, W.l5, 0.4, 0.5);
+  const focusOp = span(T, W.nextFocus, W.l5, 0.4, 0.5);
+
+  // line 8 and 9 labels
+  const moreRuns = span(T, W.round8, W.anything, 0.4, 0.5);
+  const auditLabel = span(T, W.sits, W.anything, 0.4, 0.5);
+  const catOp = span(T, W.catalog - 0.9, CLEAR_AT, 0.5, 0.5);
+  const catArrow = span(T, W.catalog, CLEAR_AT, 0.4, 0.5) * win(T, W.catalog, 0.8, ease.draw);
+  const personOp = span(T, W.person, CLEAR_AT, 0.5, 0.5);
+
+  // line 10 owners
+  const bOwn = win(T, W.ownsAttempt, 0.55, ease.pop);
+  const cOwn = win(T, W.ownsVerdict, 0.55, ease.pop);
+  const dirU = win(T, W.direction, 1.0, ease.draw);
+
+  return (
+    <Camera {...camState}>
+      <defs>
+        <linearGradient id={`${UID}-bench`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="#1f5e5e" />
+          <stop offset="100%" stopColor="#0f3434" />
+        </linearGradient>
+        <linearGradient id={`${UID}-beam`} x1="0" x2="0" y1="1" y2="0">
+          <stop offset="0%" stopColor="#45c9c9" stopOpacity={0.28} />
+          <stop offset="100%" stopColor="#45c9c9" stopOpacity={0.04} />
+        </linearGradient>
+      </defs>
+
+      {/* ── the strip ── */}
+      <Txt x={SX} y={68} size={28} anchor="start" color={INK} opacity={roundsLabel}>
+        rounds of 3
+      </Txt>
+      {[0, 1, 2].map((g) => (
+        <path
+          key={g}
+          d={`M ${slotX(g * 3) + 4} ${SY - 10} L ${slotX(g * 3) + 4} ${SY - 18} L ${slotX(g * 3 + 2) + SW - 4} ${SY - 18} L ${slotX(g * 3 + 2) + SW - 4} ${SY - 10}`}
+          fill="none"
+          stroke={rgba('#c3cedd', 0.55 * span(T, W.rounds, W.each + 0.4, 0.4, 0.5))}
+          strokeWidth={2.5}
+        />
+      ))}
+      {Array.from({ length: 10 }, (_, i) => {
+        const u = stag(unroll, i, 10, 2);
+        const fill = i < 6 ? win(T, FILL_AT[i], 0.4, ease.move) : 0;
+        const flame = i < 6 ? span(T, FILL_AT[i], FILL_AT[i] + 1.2, 0.2, 0.5) : 0;
+        const lit = i === 9 ? tenLit : i >= 3 && i < 6 ? span(T, W.round8, W.attempts + 0.5, 0.4, 0.5) : i >= 6 && i < 9 ? opened : 0;
+        const locked = i >= 6 ? stopped * (i < 9 ? 1 - opened : 1) : 0;
+        const ownerLit = i === 0 ? span(T, W.ownsAttempt, D, 0.4, 0.4) * 0.8 : 0;
+        return (
+          <g key={i} opacity={u} transform={`translate(0 ${(1 - u) * 16})`}>
+            <RunSlot x={slotX(i)} y={SY} w={SW} h={SH} n={i + 1} fill={fill} color={RED} dashed={i >= 6 && i < 9 && opened > 0.5} lit={Math.max(lit, ownerLit)} locked={locked} />
+            {flame > 0.01 && (
+              <g opacity={flame} transform={`translate(${slotMid(i)} ${SY - 2})`}>
+                <path
+                  d={`M 0 ${-30 - 4 * Math.sin(T * 14 + i)} C 12 -16 10 -4 0 0 C -10 -4 -12 -16 0 ${-30 - 4 * Math.sin(T * 14 + i)} Z`}
+                  fill="#f59e0b"
+                  opacity={0.9}
+                />
+                <path d="M 0 -16 C 5 -9 4 -3 0 0 C -4 -3 -5 -9 0 -16 Z" fill="#fde68a" />
+              </g>
+            )}
+          </g>
+        );
+      })}
+      {/* red bar across the slots that are locked */}
+      {stopped > 0.01 && (
+        <g opacity={stopped}>
+          <rect x={slotX(lerp(6, 9, opened)) - 4} y={SY - 16} width={WALL_X - slotX(lerp(6, 9, opened)) + 4} height={12} rx={6} fill={RED} transform={`translate(0 ${(1 - win(T, STOP_AT, 0.35, ease.pop)) * -40})`} />
+          <Txt x={slotMid(7)} y={66} size={32} color={RED_T} weight={800} opacity={1 - win(T, W.unsure, 0.4)}>
+            stopped
+          </Txt>
+          <Txt x={slotMid(7)} y={66} size={32} color={RED_T} weight={800} opacity={win(T, W.unsure, 0.4)}>
+            unsure = stop
+          </Txt>
+        </g>
+      )}
+      {/* gates after 3, 6 and 9 */}
+      {[3, 6, 9].map((k) => {
+        const teal = k === 3 ? gate3Teal : k === 6 ? gate6Teal : gate9Teal;
+        const lift = k === 3 ? gate3Lift : 0;
+        const col = k === 3 && lift > 0 ? mix(TEAL_T, GREEN_T, lift) : mix('#7c8aa5', TEAL_T, teal);
+        return (
+          <g key={k} opacity={groups}>
+            {teal > 0 && <rect x={gateX(k) - 10} y={SY - 14 - lift * 56} width={20} height={SH + 28} rx={10} fill={rgba('#45c9c9', 0.18 * teal)} />}
+            <rect x={gateX(k) - 4} y={SY - 10 - lift * 56} width={8} height={SH + 20} rx={4} fill={col} />
+          </g>
+        );
+      })}
+      {/* the wall at the end */}
+      {wallDrop > 0.01 && (
+        <g transform={`translate(0 ${(1 - wallDrop) * -120})`} opacity={clamp01(wallDrop * 2)}>
+          <rect x={WALL_X} y={SY - 24} width={20} height={SH + 48} rx={4} fill="#d6dde8" />
+          <rect x={WALL_X + 3} y={SY - 20} width={5} height={SH + 40} rx={2} fill="rgba(255,255,255,0.5)" />
+        </g>
+      )}
+      <Txt x={640} y={244} size={30} color={INK} opacity={tenLabel}>
+        up to 10 runs for one task
+      </Txt>
+      <Txt x={WALL_X + 20} y={244} size={30} anchor="end" color={INK} weight={700} opacity={tabLabel * (1 - tenLabel * 0)}>
+        no open tab
+      </Txt>
+      <Txt x={slotMid(1)} y={244} size={28} color={INK} opacity={oneSlotLabel}>
+        1 refutation = 1 slot
+      </Txt>
+      <Txt x={gateX(3)} y={244} size={36} color={TEAL_T} weight={800} opacity={counterOp}>
+        3 ÷ 3 = 1 round
+      </Txt>
+      <Txt x={windowMid(3) + 40} y={56} size={26} color={GREEN_T} weight={700} opacity={moreRuns * (1 - stopped)}>
+        progressing = 3 more runs
+      </Txt>
+      <Txt x={SX} y={68} size={26} anchor="start" color={TEAL_T} weight={700} opacity={auditLabel}>
+        audit at 3, 6, 9
+      </Txt>
+
+      {/* ── the court ── */}
+      {courtIn > 0.01 && (
+        <g opacity={courtIn}>
+          {/* the beam from the judge to the window it reads */}
+          <path
+            d={`M ${EYE.x - 60} ${EYE.y - 20} L ${lensX - 150} ${SY + SH + 10} L ${lensX + 150} ${SY + SH + 10} L ${EYE.x + 60} ${EYE.y - 20} Z`}
+            fill={`url(#${UID}-beam)`}
+            opacity={eyeIn}
+          />
+          {/* the lens framing three runs */}
+          <g transform={`translate(${lensX} ${SY + SH / 2})`}>
+            <path d={lensPath(372 * courtIn, 158)} fill={rgba(TEAL, 0.1)} stroke={TEAL_T} strokeWidth={4} />
+          </g>
+          <JudgeEye id={`${UID}-eye`} x={EYE.x} y={EYE.y + (1 - eyeIn) * 30} w={EYE.w * eyeIn} h={EYE.h} open={clamp01(eyeIn * 1.2) * (1 - blink * 0.92)} lookX={lookX} lookY={lookY} opacity={eyeIn} />
+          {/* the bench */}
+          <g transform={`translate(0 ${(1 - courtIn) * 40})`}>
+            <rect x={BENCH.x - 8} y={BENCH.y + 6} width={BENCH.w + 16} height={BENCH.h} rx={10} fill="rgba(0,0,0,0.35)" />
+            <rect x={BENCH.x} y={BENCH.y} width={BENCH.w} height={BENCH.h} rx={10} fill={`url(#${UID}-bench)`} stroke={TEAL_T} strokeWidth={2.5} />
+            <rect x={BENCH.x + 6} y={BENCH.y + 5} width={BENCH.w - 12} height={10} rx={5} fill="rgba(255,255,255,0.08)" />
+            <Txt x={BENCH.x + BENCH.w / 2} y={BENCH.y + 32} size={28} color={INK} weight={700} opacity={courtLabel}>
+              court at run 3
+            </Txt>
+            <Txt x={BENCH.x + BENCH.w / 2} y={BENCH.y + 24} size={28} color={TEAL_HI_TEXT} weight={800} opacity={nameLabel}>
+              progress critic
+            </Txt>
+            <Txt x={BENCH.x + BENCH.w / 2} y={BENCH.y + 52} size={22} color={INK} weight={600} opacity={bookLabel}>
+              this book: the judge
+            </Txt>
+            <Txt x={BENCH.x + BENCH.w / 2} y={BENCH.y + 24} size={30} color={TEAL_HI_TEXT} weight={800} opacity={judgeLabel}>
+              Judge
+            </Txt>
+            <Txt x={BENCH.x + BENCH.w / 2} y={BENCH.y + 52} size={24} color={INK} weight={600} opacity={directionLabel}>
+              the direction
+            </Txt>
+          </g>
+        </g>
+      )}
+
+      {/* charter */}
+      {charterOp > 0.01 && (
+        <g opacity={charterOp}>
+          <rect x={350} y={420} width={580} height={54} rx={8} fill="#e9e1cf" opacity={0.95} />
+          <rect x={340} y={414} width={18} height={66} rx={9} fill="#cbbf9f" />
+          <rect x={922} y={414} width={18} height={66} rx={9} fill="#cbbf9f" />
+          <Txt x={640} y={448} size={26} color="#1d2433" weight={700}>
+            never built or judged these runs
+          </Txt>
+        </g>
+      )}
+
+      {/* builder and critic with the barriers */}
+      <BuilderTag x={200} y={318} size={64} swing={swing} opacity={tagsOp} labelText="Builder" labelSize={30} lit={bLit} />
+      <CriticTag x={1080} y={318} size={74} opacity={criticOp} labelText="Critic" labelSize={30} lit={Math.max(critLit, cLit)} />
+      {barrierOp > 0.01 &&
+        [
+          { x: 392, lit: bLit },
+          { x: 888, lit: cLit },
+        ].map((b) => (
+          <g key={b.x} opacity={barrierOp}>
+            {b.lit > 0 && <rect x={b.x - 10} y={232} width={20} height={180} rx={10} fill={rgba('#e6edf6', 0.15 * b.lit)} />}
+            <line x1={b.x} x2={b.x} y1={236} y2={408} stroke={mix('#8da2be', '#ffffff', b.lit)} strokeWidth={5} strokeDasharray="14 9" strokeLinecap="round" />
+          </g>
+        ))}
+
+      {/* the three reports, oldest first, as one document */}
+      {cardsOp > 0.01 &&
+        [0, 1, 2].map((i) => {
+          const u = win(T, W.successive + i * 0.3, 0.9, ease.move);
+          const tx = 520 + i * 120;
+          const ty = 452;
+          const x = lerp(slotMid(i), tx, u);
+          const y = lerp(SY + SH / 2, ty, u);
+          const ax = lerp(x, EYE.x, absorb);
+          const ay = lerp(y, EYE.y, absorb);
+          const k = lerp(1, 0.15, absorb);
+          return (
+            <g key={i} opacity={cardsOp * clamp01(u * 3) * (1 - absorb * 0.9)} transform={`translate(${ax} ${ay}) scale(${k})`}>
+              <rect x={-52} y={-34} width={104} height={68} rx={10} fill="#e6edf6" stroke={RED} strokeWidth={3} />
+              <Txt x={0} y={-12} size={22} color="#1d2433" weight={800}>
+                run {i + 1}
+              </Txt>
+              {[0, 1].map((r) => (
+                <rect key={r} x={-34} y={6 + r * 12} width={68 - r * 20} height={5} rx={2.5} fill="rgba(29,36,51,0.4)" />
+              ))}
+            </g>
+          );
+        })}
+      {docFrame > 0.01 && <rect x={452} y={410} width={376} height={84} rx={14} fill="none" stroke={TEAL_T} strokeWidth={3} opacity={docFrame} />}
+      <Txt x={444} y={452} size={26} anchor="end" color={INK} opacity={span(T, W.oldest, W.single, 0.4, 0.4)}>
+        oldest first →
+      </Txt>
+      <Txt x={840} y={452} size={26} anchor="start" color={TEAL_T} weight={700} opacity={docFrame}>
+        one document
+      </Txt>
+
+      {/* the one question */}
+      <Txt x={640} y={450} size={56} color={INK} weight={800} opacity={questionOp}>
+        Converging?
+      </Txt>
+      {citesOp > 0.01 && (
+        <g opacity={citesOp}>
+          <rect x={870} y={430} width={196} height={42} rx={21} fill={rgba('#45c9c9', 0.14)} stroke={TEAL_T} strokeWidth={2.5} />
+          <Txt x={968} y={452} size={24} color={INK} weight={700}>
+            evidence cited
+          </Txt>
+        </g>
+      )}
+      {focusOp > 0.01 && (
+        <g opacity={focusOp}>
+          <rect x={268} y={430} width={156} height={42} rx={21} fill={rgba('#45c9c9', 0.14)} stroke={TEAL_T} strokeWidth={2.5} />
+          <Txt x={346} y={452} size={24} color={INK} weight={700}>
+            next focus
+          </Txt>
+          <path d={`M 300 426 L 262 386`} stroke={BLUE_T} strokeWidth={3.5} />
+          <path d="M 262 403 L 260 384 L 279 386" fill="none" stroke={BLUE_T} strokeWidth={3.5} strokeLinejoin="round" />
+        </g>
+      )}
+
+      <Converging T={T} />
+      <Circling T={T} />
+      <RulingCard T={T} />
+
+      {/* the evidence catalog */}
+      {catOp > 0.01 && (
+        <g opacity={catOp}>
+          <rect x={110} y={224} width={300} height={130} rx={12} fill="#1b2438" stroke="#5b6782" strokeWidth={2.5} />
+          {Array.from({ length: 9 }, (_, i) => (
+            <rect key={i} x={132 + i * 29} y={246} width={20} height={44 + ((i * 7) % 3) * 6} rx={3} fill={['#4a6fa5', '#5b8a72', '#8a6f9e', '#a5824a'][i % 4]} opacity={0.85} />
+          ))}
+          <Txt x={260} y={316} size={24} color={INK} weight={700}>
+            evidence catalog
+          </Txt>
+          <Txt x={260} y={340} size={21} color={SOFT} weight={600}>
+            fixed at one commit
+          </Txt>
+        </g>
+      )}
+      {catArrow > 0.01 && (
+        <g opacity={catArrow}>
+          <path d="M 380 358 L 560 398" fill="none" stroke={TEAL_T} strokeWidth={3} strokeDasharray="8 6" />
+          <path d="M 546 388 L 562 399 L 544 404" fill="none" stroke={TEAL_T} strokeWidth={3} strokeLinejoin="round" />
+        </g>
+      )}
+      {personOp > 0.01 && (
+        <g opacity={personOp}>
+          <Person x={1150} y={300} s={1.05} color={INK} />
+          <Txt x={slotMid(7) + 10} y={236} size={24} color={INK} weight={700}>
+            a person opens at most 3 more runs
+          </Txt>
+          <path d={`M 1150 262 L 1150 ${SY + SH + 8}`} stroke={SOFT} strokeWidth={2.5} strokeDasharray="6 5" />
+        </g>
+      )}
+
+      {/* owners */}
+      {bOwn > 0.01 && (
+        <g opacity={bOwn}>
+          <line x1={slotMid(0)} y1={SY + SH + 6} x2={slotMid(0)} y2={244} stroke={BLUE_T} strokeWidth={3} />
+          <BuilderTag x={slotMid(0)} y={270} size={50} label={false} />
+          <Txt x={slotMid(0)} y={320} size={30} color={BLUE_T} weight={800}>
+            Builder
+          </Txt>
+          <Txt x={slotMid(0)} y={350} size={24} color={INK} weight={600}>
+            the attempt
+          </Txt>
+        </g>
+      )}
+      {cOwn > 0.01 && (
+        <g opacity={cOwn}>
+          <line x1={slotMid(2)} y1={SY + SH + 6} x2={slotMid(2)} y2={240} stroke={ORANGE_T} strokeWidth={3} />
+          <CriticTag x={slotMid(2)} y={270} size={58} label={false} />
+          <Txt x={slotMid(2)} y={320} size={30} color={ORANGE_T} weight={800}>
+            Critic
+          </Txt>
+          <Txt x={slotMid(2)} y={350} size={24} color={INK} weight={600}>
+            the verdict
+          </Txt>
+        </g>
+      )}
+      {dirU > 0.01 && (
+        <g>
+          <line x1={slotX(0)} y1={214} x2={lerp(slotX(0), slotX(6) - 20, dirU)} y2={214} stroke={TEAL_T} strokeWidth={5} strokeLinecap="round" />
+          <path d={`M ${lerp(slotX(0), slotX(6) - 20, dirU) - 14} 204 L ${lerp(slotX(0), slotX(6) - 20, dirU) + 4} 214 L ${lerp(slotX(0), slotX(6) - 20, dirU) - 14} 224`} fill="none" stroke={TEAL_T} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" />
+        </g>
+      )}
+    </Camera>
+  );
+}
 export const vizScene = () => scene;

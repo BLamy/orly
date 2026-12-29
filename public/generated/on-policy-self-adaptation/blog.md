@@ -12,9 +12,9 @@ On-policy distillation appears to offer a dense teacher score for every token ge
 
 ### Teacher noise exposes a student-owned training signal
 
-The teacher evaluates trajectories sampled from the student, so those trajectories are on-policy for the student but off-policy for the teacher. The paper reports that teacher supervision becomes noisy and that larger teachers can produce more noise, yet removing noisy scores does not materially change the student's convergence. A fixed negative advantage on the same low-log-probability tokens can match the teacher-based behavior, which points away from privileged teacher knowledge and toward suppression of the student's own tail tokens.
+The teacher evaluates trajectories sampled from the student, so those trajectories are on-policy for the student but off-policy for the teacher. The paper reports that teacher supervision becomes noisy (on final answers, a right one scored down or a wrong one scored up) and that larger teachers can produce more noise, yet removing noisy scores does not materially change the student's convergence. A fixed negative advantage on the same low-log-probability tokens can match the teacher-based behavior, which points away from privileged teacher knowledge and toward suppression of the student's own tail tokens.
 
-{% viz scene="books/on-policy-self-adaptation/chapter-1" section="chapter-1-teacher-signal" cue="0" from="0.000" to="57.771" title="Teacher noise exposes a student-owned training signal." %}
+{% viz scene="books/on-policy-self-adaptation/chapter-1" section="chapter-1-teacher-signal" cue="0" from="0.000" to="73.552" title="Teacher noise exposes a student-owned training signal." %}
 {% endviz %}
 
 The repository encodes that boundary directly. [`requires_reference_model`](https://github.com/DripNowhy/On-Policy-Self-Adaptation/blob/822d3b152afe8e9d29c389c5ebc428414f97c10f/slime/slime/backends/megatron_utils/opsa.py) returns false for the OPSA estimator, while [`validate_opsa_args`](https://github.com/DripNowhy/On-Policy-Self-Adaptation/blob/822d3b152afe8e9d29c389c5ebc428414f97c10f/slime/slime/backends/megatron_utils/opsa.py) rejects reference-model Kullback-Leibler loss and the on-policy-distillation path. The final method therefore uses neither a teacher forward pass nor a task reward.
@@ -25,7 +25,7 @@ The repository encodes that boundary directly. [`requires_reference_model`](http
 
 [`compute_opsa`](https://github.com/DripNowhy/On-Policy-Self-Adaptation/blob/822d3b152afe8e9d29c389c5ebc428414f97c10f/slime/slime/backends/megatron_utils/opsa.py) treats all valid response tokens in one data-parallel worker's packed batch as a single ribbon. It concatenates actor log probabilities and the original loss masks, keeps only valid positions, and sorts them in ascending order with a stable sort. For (N) valid tokens and fraction (f), it selects `max(1, floor(fN))` whenever the batch is nonempty. The canonical launcher sets (f=0.2).
 
-{% viz scene="books/on-policy-self-adaptation/chapter-2" section="chapter-2-lowest-fifth" cue="0" from="0.000" to="60.464" title="A stable sort cuts one exact lowest-probability fifth." %}
+{% viz scene="books/on-policy-self-adaptation/chapter-2" section="chapter-2-lowest-fifth" cue="0" from="0.000" to="75.582" title="A stable sort cuts one exact lowest-probability fifth." %}
 {% endviz %}
 
 Selection is batch-local rather than answer-local. That matters because one unusually improbable token can compete with tokens from every other packed response on the same worker. The selected indices receive ones in a new OPSA mask; unselected response tokens and already-masked prompt positions receive zeros. The implementation then splits the flattened tensors back to the shapes of their original samples.
@@ -36,21 +36,21 @@ Selection is batch-local rather than answer-local. That matters because one unus
 
 Selection says where to train; actor entropy says how strong the negative advantage should be. Among the selected tokens, the implementation min-max normalizes entropy into a rank (r), then computes (A=A_{max}+(A_{min}-A_{max})r). The canonical values are (A_{max}=-0.5) and (A_{min}=-1.0), so a higher-entropy selected position receives the more negative signal. If every selected entropy is equal, the code assigns rank one and therefore negative one to every selected token.
 
-{% viz scene="books/on-policy-self-adaptation/chapter-3" section="chapter-3-entropy-pressure" cue="0" from="0.000" to="62.090" title="The actor's uncertainty grades each selected negative advantage." %}
+{% viz scene="books/on-policy-self-adaptation/chapter-3" section="chapter-3-entropy-pressure" cue="0" from="0.000" to="73.580" title="The actor's uncertainty grades each selected negative advantage." %}
 {% endviz %}
 
-The mechanism does not threshold entropy or add a separate entropy-reward term. Entropy only ranks the tokens that the actor-log-probability selector has already chosen. Negative advantage suppresses those sampled tail tokens; as their probability decreases, the policy distribution renormalizes. Every unselected token remains at zero advantage and is excluded from both the policy-loss mask and its denominator.
+The mechanism does not threshold entropy or add a separate entropy-reward term. Entropy only ranks the tokens that the actor-log-probability selector has already chosen. Negative advantage suppresses those sampled tail tokens; as their probability decreases, the policy distribution renormalizes. Every unselected token remains at zero advantage and is excluded from both the policy-loss mask and its denominator. The method only moves probability the model already has, so a very sharp, heavily post-trained model may gain little.
 
 ## 4. The Closed Training Loop
 
 ### The selector becomes one step inside ordinary actor training
 
-The integration lives in [`loss.py`](https://github.com/DripNowhy/On-Policy-Self-Adaptation/blob/822d3b152afe8e9d29c389c5ebc428414f97c10f/slime/slime/backends/megatron_utils/loss.py). The current Megatron actor recomputes sampled-token log probabilities and, in entropy mode, actor entropy. Context-parallel response tensors are gathered before `compute_opsa` runs over the complete local packed batch. Its advantages and `opsa_loss_mask` then flow through the standard context-parallel slicing and policy-loss reduction before the actor update produces the policy used for the next rollout.
+The integration lives in [`loss.py`](https://github.com/DripNowhy/On-Policy-Self-Adaptation/blob/822d3b152afe8e9d29c389c5ebc428414f97c10f/slime/slime/backends/megatron_utils/loss.py). The current Megatron actor recomputes sampled-token log probabilities and, in entropy mode, actor entropy. Context-parallel response tensors are gathered before `compute_opsa` runs over the complete local packed batch. The selector slices its advantages for each context-parallel rank itself, while the standard reducer slices `opsa_loss_mask`; policy-loss reduction follows, and the actor update produces the policy used for the next rollout.
 
-{% viz scene="books/on-policy-self-adaptation/chapter-4" section="chapter-4-training-loop" cue="0" from="0.000" to="69.753" title="The selector becomes one step inside ordinary actor training." %}
+{% viz scene="books/on-policy-self-adaptation/chapter-4" section="chapter-4-training-loop" cue="0" from="0.000" to="85.852" title="The selector becomes one step inside ordinary actor training." %}
 {% endviz %}
 
-The manuscript reports that Qwen3-1.7B rises from 13.44 to 48.85 Avg@32 on AIME24 and from 40.00 to 80.00 Pass@32, with gains on AIME25 and HMMT25 as well. Those are paper results, not a rerun performed for this explainer. The repository's own validation note is narrower: the selector and launchers are covered by processor and command-line checks, while the cleaned open-source configurations have not been freshly reproduced end to end on graphics processors.
+The manuscript reports that Qwen3-1.7B rises from 13.44 to 48.85 Avg@32 on AIME24 and from 40.00 to 80.00 Pass@32, with gains on AIME25 and HMMT25 as well. Those are paper results, not a rerun performed for this explainer. The experiments stop at 9 billion parameters, and mixture-of-experts models were not tested. The repository's own validation note is narrower: the selector and launchers are covered by processor and command-line checks, while the cleaned open-source configurations have not been freshly reproduced end to end on graphics processors.
 
 ---
 

@@ -1,0 +1,430 @@
+{
+ "slug": "composecl-memory",
+ "title": "The Three Anchors",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "c6634b548dd0aec8",
+ "watchedAt": "2026-12-29T09:40:04.665Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every line traces to a quote, and the arithmetic holds: (18.5 + 41.8 + 44.3) ÷ 3 = 34.9, and 34.9 ÷ 1.23 ≈ 28. The stage's 26.8% and 13.0% match the appendix figures, and the train.py lines match the narration. Held back by ch4 1:20–1:36, where 34.9%, the 28× ratio and the 'only cell in the top three' result are stated as settled with no seed count or spread, and by ch3 0:36, where the new adapter is drawn with both factors empty (in the LoRA method only B starts at zero).",
+  "depth": "The mechanisms are real and checkable: the merge-and-unload handoff with its code (ch3 0:28-1:24), forward KL applied only to current-task inputs (ch2 0:44-0:52), and the SI penalty formula (ch2 1:09). It is held back by missing edges. No spread or seed variance is shown for the headline numbers (ch4 0:59-1:20). The 28-fold figure divides averages without saying so (ch4 1:34). The general-skill cost is shown only for merged LoRA (ch4 2:00).",
+  "clarity": "Sentences are short, each beat carries one idea, and terms such as anchor, slot and merge are built up on screen before they are used. It is held back by O-LoRA, which is never expanded (ch3 1:03), by 'super-additive' and 'factorial', which go unexplained (ch4 1:36), and by 1.2% on screen in ch1 1:17 that the narration never says.",
+  "story": "A clear arc: a hook (ch1 0:00), a planted question (ch1 1:23, 'which protections... work together?'), three answers (ch2), a storage question that the merge answers (ch2 1:45 to ch3 0:28), a measured payoff (ch4), and a closing line that lands ('The memory has a price', ch4 2:00). The chapters explicitly hand off to each other.",
+  "visual": "Frames are legible at stage size, and most ideas hold without the caption, especially the merge-and-fold sequence (ch3 0:28–0:44) and the three-anchor pipeline (ch2 0:18–0:35). It is held back by ch1's accuracy matrix, the chapter's central object, which is a labelled sketch for 54 seconds and never shows data; and by unexplained zig-zags (ch2 1:36) and an unlabelled grey cap on a stacked bar (ch4 1:44) that suggest magnitudes the book never gives.",
+  "sync": "Cues land on their words: DATA, OUTPUTS and IMPORTANT WEIGHTS appear within a second of being named (ch2 1:13–1:19), the merge box appears on 'merge and unload' (ch3 0:28), and the bars grow on each figure (ch4 1:09–1:16). The sampled labels appear about 0.3 s after their word, and none is late. The flaws are small: a two-second stretch where the model stands alone while the three surfaces are named (ch2 0:09–0:11), and a crossfade where old and new labels overlap (ch3 1:15).",
+  "sound": "Loudness is steady at -17.4 to -17.5 LUFS in all four chapters, with peaks at -1.6 to -1.8 dB, and no slips were recorded. Chapter 4 is the slow one: 111 wpm across the chapter and one line at 87 wpm, below the rubric's 110 floor. Seven lines were time-stretched to fit (ch2 four, ch3 three), which the measured figures cannot show as audible or not.",
+  "curiosity": "It ends on an open design question and a costed trade-off. The cited train.py lines (ch3 0:28, 1:15) give a reason to open the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "The accuracy matrix, the chapter's central object, is an empty triangle with a diagonal and arrows. No cell ever shows a value, so a viewer never sees what a filled matrix or forgetting looks like.",
+   "fix": "Show a small matrix excerpt filled with values, labelled as illustrative. Let the diagonal fade and the lower-left cells darken as tasks are forgotten.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "'Three streams make the test harder to fake' and 'questions the base model failed in five tries' imply the items are unknown to the model. The paper's appendix says the filter is per base model and that it does not claim the model lacks this knowledge.",
+   "fix": "Add the caveat: items the base model failed five times, not proof it never saw them. Drop 'harder to fake' or qualify it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:13",
+   "severity": "major",
+   "problem": "One mechanism gets four names. 'Function' (0:14) becomes 'OUTPUTS' (1:16), the narration says 'distillation' (1:13), and chapter 4 says 'self-distillation' (0:45). 'Weights' becomes 'IMPORTANT WEIGHTS' (1:18), and chapter 4 later uses 'weight anchor' (0:42).",
+   "fix": "Use one on-screen name per mechanism and give the alias once, e.g. 'OUTPUTS = function anchor (distillation)' at 1:13, then keep that label in chapters 3 and 4.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:05",
+   "severity": "major",
+   "problem": "From about 1:05 the base-weights block has stacked coloured layers behind W, and by 1:15 it is a full stack. The narration says the merged learner keeps one fixed-size adapter. Nothing labels the stack, so it reads as accumulating dense copies, the opposite of the point. The code saves a merged checkpoint at every boundary (train.py:735), and the book never says whether those checkpoints are kept.",
+   "fix": "Label what is stored (one dense model plus one adapter pair, the paper's wording) or remove the stack. If per-task checkpoints are kept on disk, say so and scope the fixed-size claim to the adapter state.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "major",
+   "problem": "34.9%, the 28× ratio and the 'more than the sum' claim are shown as settled. The book never says how many runs each of 18.5, 41.8 and 44.3 averages, what their spread is, or whether the composed cell was picked on the sweep that then ranks it. A viewer cannot tell how firm 34.9% or 28× is.",
+   "fix": "Add one line on the stage saying how many seeds each number averages and the spread, or 'single run, no error bars'. If the paper reports spread, show it on the 34.9% bar.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "The 34.9% headline and the 28x ratio are the 'all four on' cell, which is ranked top on each dataset among 16 cells from the same runs. The stage and narration never say it was picked for ranking, so the number reads as an unselected result.",
+   "fix": "Say that it is the best of 16 cells on the same runs, and show the spread of the other cells or a held-out check. Attach the seed variance to the headline numbers.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "major",
+   "problem": "The replay × merged-LoRA interaction, the chapter's main factorial finding, is drawn as sketch heights ('heights: a sketch, not data') with no values, and the 'together: more than the sum' stack has no scale. Only the all-on cell is ever given numbers, so a viewer cannot see how large the gains or the interaction are, or how the other 15 cells compare.",
+   "fix": "Put the main-effect and interaction estimates on screen, with the all-on value beside the others, if the paper reports them. If it does not, say on screen that the interaction is shown only as a ranking.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "major",
+   "problem": "The same switch has several names: 'merged LoRA' on the switch and cell labels, 'merged allocation' in the narration (0:59 and 1:36), 'where it is kept' as its caption from 0:50, and 'merged low-rank adaptation' in chapter 3. A newcomer cannot tell whether 'merged allocation' is a different switch, and 'merged updates set where it is kept' (1:56) has no antecedent on screen.",
+   "fix": "Name the switch once in chapter 3 as 'merged LoRA (where it is kept)' and use only 'merged LoRA' after that, in the narration as well as on the labels.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Pace is uneven. The chapter averages 111 wpm, but single lines run from 87 to 168 wpm. Seven lines were hurried to fit the picture (four in chapter 2, three in chapter 3) and sit at the 168 ceiling. The evidence does not say which chapter 4 line runs at 87 wpm, so it cannot be pinned to a time here.",
+   "fix": "Re-time the slow line(s) to about 120–140 wpm. Shorten the scripts of the hurried lines so the voice is re-recorded at a natural rate rather than sped up.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The chapter's central object, the accuracy matrix, is a labelled sketch for about 54 seconds. Only a small grey pill says so, so the shape can be read as data.",
+   "fix": "Put the sketch label on the matrix itself, or show real values if they exist.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'Old examples: gone' appears one to two seconds before the narration says 'no old examples kept'.",
+   "fix": "Hold the label until the word 'examples' is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The 1.2% figure is shown on screen while the narration says only 'leaves almost nothing', so the number is never spoken.",
+   "fix": "Say '1.2%' in the narration, or remove the number from the stage until it is referenced in chapter 4.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The filter is presented as making the test 'harder to fake' ('kept only if the base model fails all 5 tries' on screen), but the paper's caveat is left out: the filter is per model and does not rule out that the model knew the answer during pretraining. A viewer may conclude the streams are free of prior knowledge.",
+   "fix": "Add one line: 'The filter is per model. It removes what this model got right in five tries, not everything it knows.'",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'The final row is the expensive claim' is unclear. The last row costs no more to compute than the others, so a newcomer cannot tell what is expensive about it.",
+   "fix": "Say 'the strongest claim' or 'the claim that needs the whole run'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "Orange, violet and pink zig-zags appear on the model at 1:36–1:39 with no legend, so a viewer cannot tell what they stand for.",
+   "fix": "Label them (e.g. 'drift') or remove them.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The model stands alone for about two seconds while the narrator names the three surfaces, and the first pill (data) arrives at 0:12.",
+   "fix": "Bring the data pill in at the start of the sentence that names it.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The 'one seed token' label is crossed by the wire and the soft-target bars, so it is hard to read.",
+   "fix": "Move the label above or below the wire with a clear margin.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The narration frames the composition benefit as the paper's hypothesis, and then the stage states 'composed beats any one, 100 tasks' as a result. A viewer may not know which it is.",
+   "fix": "Say 'the paper tested this and found' before the on-screen result, or put the hypothesis and the result in separate beats.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "At the 0:44 crossfade the old 'COPY' scene, the new KL title and 'compare all word chances' overlap for about half a second. At 1:09–1:12 the penalty formula sits over squiggle-marked squares, the most crowded frame in the chapter.",
+   "fix": "Hold the KL title until the old scene has cleared. Give the formula its own space, or drop the squiggles on the squares.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The weight anchor is drawn as springs on the model's own squares, which fits full fine-tuning. Chapter 3 then puts the protected numbers on the B and A factors, because W is frozen under LoRA. Nothing in chapter 2 says its picture is generic, so a viewer cannot reconcile the two.",
+   "fix": "Add '(full fine-tuning; LoRA in chapter 3)' to the chapter 2 caption, or add a line in chapter 3 saying the protected coordinates are B and A, not W.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The source for the function anchor's 'frozen copy of the model from before the task' is an Appendix B.4 quote about freezing the previous adapter in Shared LoRA. That quote does not say the frozen model is the pre-task model. Section 3.2 (the Learning without Forgetting reference) supports the line and should be cited for it.",
+   "fix": "Cite Section 3.2 for the frozen pre-task reference, and keep B.4 for the full-vocabulary KL point.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'The next task starts with an empty slot' and 'new slot starts at zero' are drawn with both B and A empty. In the LoRA method as published, only B starts at zero and A starts random, so only the product BA is zero. The picture overstates this. (This LoRA detail is from the method, not from the supplied evidence.)",
+   "fix": "Draw A filled with random values, label B as zero, and say 'the update starts at zero'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "'Rank = width of B and A' is loose: rank is B's width and A's height, not A's width. O-LoRA is named at 0:52 but never expanded or glossed, so a newcomer cannot tell what it is.",
+   "fix": "Label 'rank = B's width = A's height'. Gloss O-LoRA on screen at 0:52, e.g. 'O-LoRA: one adapter per task'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The new adapter is drawn with an empty A bar and zero B, but only B is zero, so the product is zero. A viewer may read A as empty too.",
+   "fix": "Draw A with its random values dimmed, and label B = 0 so that the product is zero.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'Task 3 paints over task 1' is not legible in the slot. Blue squares stay among the green, so the overwrite is hard to see.",
+   "fix": "Show a before and after frame in which task 1's squares are replaced by task 3's colour, one at a time.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "O-LoRA is named but never expanded. The narration says 'gives each task its own adapter', which describes it without naming it.",
+   "fix": "Give its full name once, on the stage or in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The new adapter is drawn with both factors empty. In LoRA only B starts at zero; A is randomly initialised, so the product BA is zero without A being empty. The narration ('starts with an empty slot') is loosely right, but the picture teaches the wrong detail.",
+   "fix": "Draw A with random-looking values and B at zero, and say 'B starts at zero, so the update is zero'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'Task 3 paints over task 1' is drawn as something that happened. The source is marked inferred: the paper does not show the repainting. The narration says 'can repaint', but the stage states it as fact.",
+   "fix": "Label the overwrite as a possibility ('can paint over') or cite a measurement that shows it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The new A strip slides in past the right edge of the stage (frame at 35.8 s) and stays cut off until it settles at about 37 s.",
+   "fix": "Slide or fade it in from inside the stage, or start the move after the B column has finished moving.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "'Factorial analysis' and 'super-additive interaction' are used with no plain-English gloss. The only gloss is the stage line 'together: more than the sum', which is not enough for a newcomer.",
+   "fix": "Add a gloss: each switch is on or off, and super-additive means the pair helps more together than the two helps added separately.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The stacked 'replay + merged' bar has an unlabelled grey cap under 'together: more than the sum'. It implies a size for the interaction that the book never gives. The 'heights: a sketch, not data' pill is small and easy to miss.",
+   "fix": "Draw the interaction as a dashed outline with no height, or label its value if the paper gives one.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "One line reads at 87 wpm, below the 110 floor of the rubric's band. The measurement does not say which line it is; line 11 is the densest sentence and the first place to check.",
+   "fix": "Cut words or pauses from the slow line, and split the long sentence in line 11 into two.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "'The memory has a price' is shown only for merged LoRA (13.0% and 13.4%). The chapter's subject is the four-switch composition, so a viewer may assume its general skill is measured here.",
+   "fix": "Say explicitly that the figure is for merged LoRA alone, and that the composition's general skill is not shown here.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "The narration says the weight and function anchors' effect 'depends on the dataset'. The source adds 'and the other active mechanisms', and that qualifier is dropped.",
+   "fix": "Restore 'and on the other active mechanisms' to the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "'Replay and merged: biggest gains' is shown as a bar sketch with no numbers and a 'sketch, not data' tag. The ranking claim has no visible size.",
+   "fix": "Label the bars with the main-effect values from the paper's tables, or state the ranking in words on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "'Super-additive' and 'factorial' are used without explanation. The 'together: more than the sum' picture helps, but the words are not defined.",
+   "fix": "Define the terms in the narration, for example 'together they add up to more than each one alone'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Chapter 4 runs at 111 words a minute overall, with the slowest lines at 87. The numbers section drags at the bottom of the rubric band.",
+   "fix": "Tighten the pauses in the numbers section, and split the long line at 1:48 so it reads faster.",
+   "grader": 2
+  }
+ ],
+ "bestMoment": "Chapter 3 at 1:31, 'same square, new meaning'. The merge reuses the same slot squares, so the old spring still pulls on a coordinate that now holds something else. It is the sharpest model in the book, and the picture makes it visible.",
+ "confidence": "High on the frame reading and sync: I read all 32 frame pages and the 11 per-second sheets, and checked them against the stage text log and the timed sources. Medium on sound: I worked from the measured figures and did not listen. Not judgeable from the material: how many seeds the chapter-4 numbers average over and their spread, since the sources do not say. The chapter-4 stage-text log stops listing items after about 2:01 (13.0%, 69.4% and 'where it is kept' appear in the frames but not in the log), so I checked those against the frames. I did not open evidence.json or the grader-*.jsonl files beside the pages.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 6.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every line traces to a quote, and the arithmetic holds: (18.5 + 41.8 + 44.3) ÷ 3 = 34.9, and 34.9 ÷ 1.23 ≈ 28. The stage's 26.8% and 13.0% match the appendix figures, and the train.py lines match the narration. Held back by ch4 1:20–1:36, where 34.9%, the 28× ratio and the 'only cell in the top three' result are stated as settled with no seed count or spread, and by ch3 0:36, where the new adapter is drawn with both factors empty (in the LoRA method only B starts at zero).",
+   "depth": "The mechanisms are explained rather than glossed: the merge-and-unload handoff (ch3 0:28–0:44), forward KL on current inputs only (ch2 0:44), SI as a diagonal quadratic spring (ch2 1:02–1:13), and successive halving over 90 configurations (ch4 0:09–0:38). Trade-offs are named: fixed-size versus growing state (ch3 1:06), the memory price (ch4 2:00), and dependence on dataset (ch4 1:48). It is held below 8 by the absence of any statistical footing for the headline numbers (ch4 1:20–1:36), which an expert would ask about first.",
+   "clarity": "The narration is short and speakable, and each beat carries one idea, so a newcomer can follow line by line. It is held back by naming drift: one mechanism is 'function' (ch2 0:14), 'OUTPUTS' (ch2 1:16), 'distillation' (ch2 1:13) and 'self-distillation' (ch4 0:45), and O-LoRA is never expanded (ch3 0:52). 'Factorial' and 'super-additive' (ch4 1:36) arrive without a gloss.",
+   "story": "The chapters pay each other off. Ch1 asks which protections work together (1:23); ch2 ends on 'where does the new update go?' (1:45), which ch3 answers with merged LoRA; ch3 ends on 'measure whether the composition lasts' (1:48), which ch4 answers. The closing line, 'The memory has a price' (ch4 2:00), turns the win into a cost, which is a strong last beat.",
+   "visual": "Frames are legible at stage size, and most ideas hold without the caption, especially the merge-and-fold sequence (ch3 0:28–0:44) and the three-anchor pipeline (ch2 0:18–0:35). It is held back by ch1's accuracy matrix, the chapter's central object, which is a labelled sketch for 54 seconds and never shows data; and by unexplained zig-zags (ch2 1:36) and an unlabelled grey cap on a stacked bar (ch4 1:44) that suggest magnitudes the book never gives.",
+   "sync": "Cues land on their words: DATA, OUTPUTS and IMPORTANT WEIGHTS appear within a second of being named (ch2 1:13–1:19), the merge box appears on 'merge and unload' (ch3 0:28), and the bars grow on each figure (ch4 1:09–1:16). The sampled labels appear about 0.3 s after their word, and none is late. The flaws are small: a two-second stretch where the model stands alone while the three surfaces are named (ch2 0:09–0:11), and a crossfade where old and new labels overlap (ch3 1:15).",
+   "sound": "Loudness is steady at -17.4 to -17.5 LUFS in all four chapters, with peaks at -1.6 to -1.8 dB, and no slips were recorded. Chapter 4 is the slow one: 111 wpm across the chapter and one line at 87 wpm, below the rubric's 110 floor. Seven lines were time-stretched to fit (ch2 four, ch3 three), which the measured figures cannot show as audible or not.",
+   "curiosity": "Each chapter leaves a sharp question or a mental model: 'learned once ≠ remembered' (ch1 0:55), 'where does the new update go?' (ch2 1:45), and 'measure whether the composition lasts' (ch3 1:48). The code on screen, such as 'merged = model.merge_and_unload()' (ch3 0:28), makes you want to open train.py."
+  },
+  {
+   "accuracy": "Nearly every number and quote checks out against the cited lines: 18.5, 41.8 and 44.3 (ch4 1:09-1:20), 34.9 and 1.23 (ch4 1:19-1:34), 26.8 and 13.0 (ch3 1:03-1:08), 69.4 (ch4 2:08). Held back by two overreaches. 'Harder to fake' (ch1 0:26) leaves out the paper's own caveat that the filter is per base model and does not prove the model never saw the items. The 34.9% composition (ch4 1:06-1:19) is presented as the result without saying it is the top-ranked of 16 cells on the same runs.",
+   "depth": "The mechanisms are real and checkable: the merge-and-unload handoff with its code (ch3 0:28-1:24), forward KL applied only to current-task inputs (ch2 0:44-0:52), and the SI penalty formula (ch2 1:09). It is held back by missing edges. No spread or seed variance is shown for the headline numbers (ch4 0:59-1:20). The 28-fold figure divides averages without saying so (ch4 1:34). The general-skill cost is shown only for merged LoRA (ch4 2:00).",
+   "clarity": "Sentences are short, each beat carries one idea, and terms such as anchor, slot and merge are built up on screen before they are used. It is held back by O-LoRA, which is never expanded (ch3 1:03), by 'super-additive' and 'factorial', which go unexplained (ch4 1:36), and by 1.2% on screen in ch1 1:17 that the narration never says.",
+   "story": "A clear arc: a hook (ch1 0:00), a planted question (ch1 1:23, 'which protections... work together?'), three answers (ch2), a storage question that the merge answers (ch2 1:45 to ch3 0:28), a measured payoff (ch4), and a closing line that lands ('The memory has a price', ch4 2:00). The chapters explicitly hand off to each other.",
+   "visual": "The frames are clean, each anchor keeps one colour (data orange, function violet, weights red), and the 16-cell grid and the merge sequence carry their ideas in the picture. It is held back by ch1 0:42-0:52, where the accuracy matrix the whole chapter depends on is an empty triangle with no values, and by ch4 1:39-1:47, where the bars are 'a sketch, not data', so the 'biggest gains' claim has no visible size.",
+   "sync": "Labels land within about a second of their words almost everywhere: the KL panel at ch2 0:44, the merge at ch3 0:28, 'same square, new meaning' at ch3 1:31, and the accuracies at ch4 1:10-1:16. Nothing is late. Two labels come one to two seconds ahead of the voice (ch1 0:16 'old examples: gone'; ch3 1:10 'merged: one slot, fixed size').",
+   "sound": "Pace is 125 to 128 words a minute for chapters 1 to 3, with no slips, -17.4 LUFS, no music, and clean pauses. Chapter 4 is slower at 111 words a minute overall, with lines down to 87, and it drags through the numbers section.",
+   "curiosity": "It ends on an open design question and a costed trade-off. The cited train.py lines (ch3 0:28, 1:15) give a reason to open the code."
+  },
+  {
+   "accuracy": "Nearly every number on the stage matches its quote: 1.2% (ch1 1:17), 18.5 / 41.8 / 44.3 (ch4 1:10–1:16), 34.9 = 104.6 ÷ 3 (ch4 1:20), 28× = 34.9 ÷ 1.23 (ch4 1:34), 26.8% vs 13.0% (ch3 1:03), 69.4% vs 13.0 / 13.4% (ch4 2:00), and the rank-32, scale-2 setting (α 64 ÷ r 32). The three merge / save / wrap lines match train.py:734, 735 and 743. Held back by ch3 0:13 ('task 3 paints over task 1' is inferred but stated as shown), ch3 0:37 (A drawn empty, though only B starts at zero), and ch1 0:34, where the paper's caveat that the filter does not rule out pretraining knowledge is left out.",
+   "depth": "The mechanisms are real: the accuracy matrix, the KL penalty meter, the SI quadratic, merge_and_unload, and the 16-cell factorial. The result that most needs depth, the replay × merged-LoRA interaction (ch4 1:39–1:47), is shown only as sketch heights with no values, and only the all-on cell ever gets numbers. The narration calls the interaction 'super-additive' without a magnitude or a mechanism, so an expert cannot judge it.",
+   "clarity": "Terms are defined on screen ('KL = how far apart two sets of chances are', 'weight = one number inside the model', 'rank = width of B and A'), and the sentences speak well. The naming drifts, though: 'merged LoRA', 'merged low-rank adaptation', 'merged allocation' (ch4 0:59) and 'where it is kept' are used for the same switch. 'The final row is the expensive claim' (ch1 1:00) is unclear to a newcomer.",
+   "story": "The arc is strong. The question at ch1 1:26–1:32 ('which protections... work together?') is answered in ch2 and ch4. The ch2 question 'where does the new update go?' (1:45) is paid off by merged LoRA in ch3. The book closes on a cost, 'the memory has a price', which suits an open problem. Not higher because the ch4 answer arrives as a bar chart with no mechanism behind it.",
+   "visual": "Most frames are clean and the pictures do the work: the matrix grows into a triangle, the KL bars converge until the penalty meter empties, the springs sit on the B and A squares, and the ch4 bars are drawn to scale (18.5 : 41.8 : 44.3 heights match the values). Held back by the stacked coloured layers behind W from ch3 1:05, which read as accumulating copies; by the crossfade at ch2 0:44, where two titles overlap; and by the new A strip sliding past the stage edge at ch3 0:35.",
+   "sync": "Measured sync is tight: the picture was never more than 33 ms from the sound, and labels appear a median 0.3 s after their word, never early. Ch4 numbers land on their words (18.5% at 1:10, 1.2% at 1:30, 28× at 1:34), and ch3's code lines appear as the narration names the merge, save and wrap. Nothing held still for more than a few seconds.",
+   "sound": "No slips, even levels (−17.4 LUFS, peaks −1.6 to −1.8 dB), and the terms are written for the ear: 'Kullback-Leibler', 'rank thirty-two', and the QA streams spoken as 'symbols', 'fictional facts' and 'real questions'. Held back by the pace. Chapters run at 111–128 wpm, but single lines range from 87 to 168 wpm, and seven lines (four in ch2, three in ch3) had to be hurried to fit the picture and sit at the 168 ceiling.",
+   "curiosity": "The book leaves sharp open questions: where the update should live, what happens when a saved importance points at a coordinate that now means something else, and whether the composition lasts. It also hands the viewer a line of code to check (merge_and_unload at train.py:734), and ends on the price of the memory, which sends a viewer to the paper's general-capability numbers."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

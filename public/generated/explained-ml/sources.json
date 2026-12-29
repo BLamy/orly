@@ -1,0 +1,667 @@
+{
+ "version": 1,
+ "slug": "explained-ml",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Gradient Descent: rolling downhill, three ways",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Loss is a landscape. Training looks for a low valley, and it can stop in a shallow one.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Backpropagation (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "is not guaranteed to find the global minimum of the error function, but only a local minimum"
+      },
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "It always converges, albeit to a local minimum."
+      },
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "The landscapes are often described as valleys, trenches, canals and ravines."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Gradient descent moves along the steepest path downhill, which is set by the slope of the loss at each point.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "Where gradient descent walks down a hill along the steepest path"
+      },
+      {
+       "label": "Backpropagation (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "the steepest descent direction is calculated of the loss function versus the present synaptic weights"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Gradient descent takes one step at a time, each following the steepest path downward from where it stands.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "He follows the steepest path downwards"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "In this narrow ravine, with steps this big, every step overshoots the wall. It rattles — and crawls.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Why Momentum Really Works, Choosing A Step-size",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "must be strictly less than 1. All workable step-sizes, therefore, fall in the interval"
+      },
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "The iterates either jump between valleys, or approach the optimum in small, timid steps."
+      },
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "Progress along certain directions grind to a halt."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Momentum keeps a velocity that accumulates across steps, so each step carries the push of the steps before it.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Sutskever et al. 2013, classical momentum",
+       "url": "https://proceedings.mlr.press/v28/sutskever13.pdf#page=2",
+       "quote": "is a technique for accelerating gradient descent that accumulates a velocity"
+      },
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "The added inertia acts both as a smoother and an accelerator"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Momentum damps the side-to-side swings and builds speed along the valley, so it can carry past the bottom of a valley before it settles, as in this scene's run with its own constants.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "We often think of Momentum as a means of dampening oscillations and speeding up the iterations"
+      },
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "causing us to barrel through narrow valleys, small humps and local minima"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Adam keeps two running averages for each parameter, of its gradient and of its squared gradient, and sizes that parameter's step from them.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Adam (Wikipedia, Adam section)",
+       "url": "https://en.wikipedia.org/wiki/Adam_(optimizer)",
+       "quote": "it keeps not just one, but two running averages for each parameter"
+      },
+      {
+       "label": "Section 8.5.3, Adam",
+       "url": "https://www.deeplearningbook.org/contents/optimization.html",
+       "quote": "is yet another adaptive learning rate optimization algorithm"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Timid across the steep walls, bold along the quiet valley. When the ravine lines up with the axes, as here, it cuts straight down.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "expand this class to allow different step-sizes for different directions"
+      },
+      {
+       "label": "Adam (Wikipedia, Adam section)",
+       "url": "https://en.wikipedia.org/wiki/Adam_(optimizer)",
+       "quote": "Later analysis showed that Adam does not converge for all convex objectives."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Same landscape, three searches. The shape of the loss and the size of the steps decide the race.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "The condition number is therefore a direct measure of pathological curvature."
+      },
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "It allows a larger range of step-sizes to be used"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "In this scene's run with its own constants, momentum reaches the deep basin quickly and overshoots, Adam settles into it, and plain descent is still mid-ravine after 400 steps.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "causing us to barrel through narrow valleys, small humps and local minima"
+      },
+      {
+       "label": "Why Momentum Really Works",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "Progress along certain directions grind to a halt."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Backpropagation: blame, passed backward",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A neural network is a chain of simple operations, and backpropagation uses the chain rule to pass derivatives back through them to the loss.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Backpropagation",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "It is an efficient application of the chain rule to neural networks"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A neuron multiplies its inputs by weights and adds a bias; the scene's network takes x = 1.5 and has three parameters: weights w1 and w2 and bias b1.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Artificial neuron",
+       "url": "https://en.wikipedia.org/wiki/Artificial_neuron",
+       "quote": "which makes it a bias input"
+      },
+      {
+       "label": "Artificial neuron",
+       "url": "https://en.wikipedia.org/wiki/Artificial_neuron",
+       "quote": "where w is a vector of synaptic weights and x is a vector of inputs"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The first neuron computes z = w1 times x plus b1 = 0.8 times 1.5 minus 0.2 = 1.0, and ReLU passes 1.0 through unchanged.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Rectified linear unit",
+       "url": "https://en.wikipedia.org/wiki/Rectifier_(neural_networks)",
+       "quote": "is an activation function defined as the non-negative part of its argument"
+      },
+      {
+       "label": "Artificial neuron",
+       "url": "https://en.wikipedia.org/wiki/Artificial_neuron",
+       "quote": "which makes it a bias input"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "With prediction 1.2 and target 1, the loss one half times the squared error is one half times 0.2 squared, which is 0.02.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Backpropagation (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "Assuming one output neuron"
+      },
+      {
+       "label": "Backpropagation (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "the squared error function is"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "For a squared-error loss one half times (prediction minus target) squared, its derivative with respect to the prediction is prediction minus target, here 1.2 minus 1 = 0.2.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Backpropagation (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "∂ ∂ y 1 2 ( t − y ) 2 = y − t"
+      },
+      {
+       "label": "Backpropagation",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "propagating derivatives backward, one layer at a time, from the output layer to the input layer"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The gradient of a weight is the upstream gradient times that edge's local slope; for w2 the local slope is the activation h = 1, so the gradient is 0.2 times 1 = 0.2.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Backpropagation (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "is done using the chain rule twice"
+      },
+      {
+       "label": "Backpropagation",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "propagating derivatives backward, one layer at a time"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Each layer uses only its own local derivative and the gradient passed back to it; for w1 that gives 0.2 times w2 (1.2) times the ReLU gate (1) times x (1.5) = 0.36.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Backpropagation",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "propagating derivatives backward, one layer at a time, from the output layer to the input layer, thereby avoiding redundant chain-rule calculations"
+      },
+      {
+       "label": "Backpropagation",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "It is an efficient application of the chain rule to neural networks"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Update: nudge both weights downhill by the learning rate times their gradients, here with a rate of point four. The bias stays put in this example.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Backpropagation",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "changing model parameters in the negative direction of the gradient"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "After one update, w1 = 0.8 minus 0.4 times 0.36 = 0.656 and w2 = 1.2 minus 0.4 times 0.2 = 1.12; then the prediction is 1.12 times 0.784 = 0.878 and the loss is one half times (0.878 minus 1) squared, about 0.0074.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Backpropagation",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "changing model parameters in the negative direction of the gradient"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Training repeats a forward pass, a backward pass and a parameter update, with the same steps each time.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Backpropagation",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "backpropagation is a gradient computation method commonly used for training a neural network in computing parameter updates"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "The loss per lap is 0.020, then about 0.0074, then about 0.0013: each lap is smaller than the last, and each shrinks by a larger factor (0.37, then 0.17).",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Backpropagation",
+       "url": "https://en.wikipedia.org/wiki/Backpropagation",
+       "quote": "changing model parameters in the negative direction of the gradient"
+      }
+     ]
+    },
+    {
+     "id": "c2-11",
+     "claim": "That's training — the chain rule, run once per step, over and over. The base Transformer took about 0.4 seconds per step.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2, Hardware and Schedule",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "each training step took about 0.4 seconds"
+      },
+      {
+       "label": "Section 5.2, Hardware and Schedule",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "We trained the base models for a total of 100,000 steps or 12 hours"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Attention: every token asks every other",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Each token is turned into a learned vector, its embedding, before attention runs.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4, Embeddings and Softmax",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "we use learned embeddings to convert the input tokens and output tokens to vectors of dimension"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each of the six tokens has its own embedding vector before attention mixes in any context, so no word has yet taken in its neighbours.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.4, Embeddings and Softmax",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "we use learned embeddings to convert the input tokens and output tokens to vectors of dimension"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Each word is multiplied by three learned matrices, giving a Query, a Key and a Value.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.2, Multi-Head Attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "with different, learned linear projections"
+      },
+      {
+       "label": "Section 3.2.2, Multi-Head Attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "Where the projections are parameter matrices"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The query, key and value roles: each query is compared with the keys, and the weights from that comparison combine the values.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.1, Scaled Dot-Product Attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "The output is computed as a weighted sum of the values, where the weight assigned to each value is computed by a compatibility function of the query with the corresponding key"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "To find how much a word should listen to each other word, compare its query with every key.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.1, Scaled Dot-Product Attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "compatibility function of the query with the corresponding key"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "In the scene's score matrix, sat's score for cat, 3.4, is the largest of all 36 scores, so it is the biggest compatibility of the query with a key.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2.1, Scaled Dot-Product Attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "compatibility function of the query with the corresponding key"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Softmax outputs are all positive and sum to 1, so they can be read as weights.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Softmax function",
+       "url": "https://en.wikipedia.org/wiki/Softmax_function",
+       "quote": "For any input, the outputs must all be positive and they must sum to unity."
+      },
+      {
+       "label": "Softmax function",
+       "url": "https://en.wikipedia.org/wiki/Softmax_function",
+       "quote": "the components will add up to 1, so that they can be interpreted as probabilities"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Softmax of sat's scores 0.3, 3.4, 1.6, 0.8, 0.2, 1.1 gives cat e^3.4 divided by the sum, 29.96 over 42.72, about 0.70, so 70%.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Softmax function",
+       "url": "https://en.wikipedia.org/wiki/Softmax_function",
+       "quote": "For any input, the outputs must all be positive and they must sum to unity."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The attention output is the weighted sum of the value vectors, each scaled by its weight.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.1, Scaled Dot-Product Attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "The output is computed as a weighted sum of the values"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "With weight 0.70 on cat's value and 0.30 spread over the other five, the output for sat is mostly cat's value plus a share of the rest.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Softmax function (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Softmax_function",
+       "quote": "outputs a softmax-weighted sum over value vectors"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Every word looks at every other word, so the work per layer grows with the square of the length.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1, self-attention row (complexity per layer)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "| Self-Attention | $O(n^{2}\\cdot d)$"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "Self-attention is a softmax-weighted lookup over value vectors, and softmax is differentiable, so the lookup can be trained by gradient descent.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Softmax function (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Softmax_function",
+       "quote": "outputs a softmax-weighted sum over value vectors"
+      },
+      {
+       "label": "Softmax function (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Softmax_function",
+       "quote": "The softmax function is also the gradient of the LogSumExp function"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Diffusion: drown it in noise, learn the way back",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Real data is expected to sit close to a thin curve in a huge space. These two moons stand in for photographs; most random pictures are unlike natural ones.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Representation Learning review, the manifold hypothesis",
+       "url": "https://arxiv.org/abs/1206.5538",
+       "quote": "real-world data presented in high dimensional spaces are expected to"
+      },
+      {
+       "label": "Representation Learning review, the manifold hypothesis",
+       "url": "https://arxiv.org/abs/1206.5538",
+       "quote": "for which most uniformly sampled input configurations are unlike natural stimuli"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Now drown it on purpose. Add a little noise, then a little more, a thousand times, and watch the structure melt until the moons are just a fog.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B, Experimental details",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "We set T=1000 without a sweep"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The network learns the score: a vector field at each noise level pointing toward where the data density grows, which is the direction of less noise.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Song and Ermon 2019, Introduction",
+       "url": "https://arxiv.org/abs/1907.05600",
+       "quote": "This is a vector field pointing in the direction where the log data density grows the most."
+      },
+      {
+       "label": "Ho et al. 2020, Section 3",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "which resembles denoising score matching over multiple noise scales indexed by"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "One network run per step: DDPM uses 1000 steps, and DDIM gives high-quality samples 10 to 50 times faster.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B, Experimental details",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "We set T=1000 without a sweep"
+      },
+      {
+       "label": "DDIM, Abstract",
+       "url": "https://arxiv.org/abs/2010.02502",
+       "quote": "require simulating a Markov chain for many steps in order to produce a sample"
+      },
+      {
+       "label": "DDIM, Abstract",
+       "url": "https://arxiv.org/abs/2010.02502",
+       "quote": "We empirically demonstrate that DDIMs can produce high quality samples $10\\times$ to $50\\times$ faster in terms of wall-clock time compared to DDPMs"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The fog condenses back onto the curve, and new moons appear. Sampling is denoising, but a real model can also reproduce a training image almost exactly.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Carlini et al. 2023, Abstract",
+       "url": "https://arxiv.org/abs/2301.13188",
+       "quote": "diffusion models memorize individual images from their training data and emit them at generation time"
+      },
+      {
+       "label": "Carlini et al. 2023, Introduction",
+       "url": "https://arxiv.org/abs/2301.13188",
+       "quote": "we extract over a hundred near-identical replicas of training images"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

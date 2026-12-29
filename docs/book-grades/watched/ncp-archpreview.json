@@ -1,0 +1,443 @@
+{
+ "slug": "ncp-archpreview",
+ "title": "Four Tokens Ahead",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "1c5184b17df0f843",
+ "watchedAt": "2026-12-29T09:48:33.562Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 8.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 6.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8.5
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers check out: 51.3%, 0.091, 1.95× (1/0.513), 2.45 and 5.99, 5.933 to 6.180, 4.17%, 14.82 s (40.87 − 26.05), −0.91 and −4.27 (both recomputed from the counts in the VALIDATION quote), 128^32 = 2^224, and 4,096 = 32 × 128. It is held back by ch2 1:06, where the 'paper: probabilities' label sits on signed bars; ch4 0:34, where 'the released toolkit judges models by benchmark scores' has no source; ch4 1:51, where the formal-use header sits over the paper's Table 9 numbers; and ch4 2:03, where 'with exact verification' is unsourced.",
+  "depth": "Ch2 gives the real product-quantization arithmetic and the difference between raw logits and softmax weights. Ch3 gives the zero prefix and the shift that keeps the target unseen, and ch4 gives the snapshot size (at most 4 encoder rows), the approximate-path loss and the load-time cost. It never says what the concept loss is, so the mechanism stops short of training.",
+  "clarity": "Terms are shown on screen before use (token, codebook, codeword, quantize, mean pooling, chunk boundary, drafter, target), and the lines are speakable. It loses ground at ch3 0:30 to 0:48, where bare integers 0, 1 and 2 are never named; at ch4 1:27, where a red '7 of 8 matched' has no referent in the narration; and at ch1 0:34, where 'folds toward its average rather than choosing a favorite token' is dense for a newcomer.",
+  "story": "The arc holds across chapters. Ch1 sets a slower concept clock, ch2 asks 'next target?' and answers it with the vocabulary, ch3's 'one chunk behind' pays off ch1's clock, and ch4 closes with 'four tokens become one concept', which returns to ch1's opening. Ch4 turns to evaluation, which reads more like an added essay than a fourth beat of the same mechanism.",
+  "visual": "Strong in ch1 (the 16-to-4 grouping, the tick cadence, the invariant frames) and in ch3's route diagrams, with clean last frames. It is held back by ch2 1:06 (signed bars labelled 'probabilities'), ch4 0:18 to 0:26 (the 'baseline's final loss' label overprints 'OLMo-3-7B (baseline)'), ch4 1:27 (an unexplained red cross), and ch4 text cards that repeat the narration ('model identity', 'source revision', the four-token checklist).",
+  "sync": "Labels appear 0.2 to 0.5 s after the spoken word and numbers never come early. The repeat-by-four at 0:17, the lock list at 0:51 to 0:57, the approximate warning at 1:22 and the GSM8K bars at 1:27 all change with the word. Ch4 has short empty panels at about 0:36 and 1:04 while the chart builds, and ch2 0:30 says 'light up row by row' where one cell per codebook lights.",
+  "sound": "Pace is 117 to 130 words a minute over each chapter, and lines run 97 to 168. There are no slips, pauses are 1.0 to 1.6 s, and loudness is about −17 LUFS. Acronyms such as NCP and DFlash are kept out of the narration. It is held back by ch4 0:26 ('a two point four five point macro-average gain'), by five hurried ch4 lines that were time-stretched to 168 wpm, and by long hyphenated numbers repeated across chapters. I judged this from the measurements and the transcript, not by listening.",
+  "curiosity": "Raw logits against softmax, 128 to the power 32, and 'the concept arrives one chunk behind' each leave a question the cited code answers. The speedup-against-load-time caveat models the habit of checking a claim. The narration never names the files, so a viewer has to go to the sources to follow the code thread."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "The labels 'paper: probabilities' and 'released code: raw scores' sit under the same signed bar chart, which has negative bars. A viewer learns that the paper's probabilities can be negative, which is false.",
+   "fix": "Draw the paper side as a separate non-negative bar set that sums to 1 (a softmax), and keep the signed bars only for the raw-score side.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The 'paper: probabilities' label sits under a signed bar chart whose bars drop below zero, which probabilities cannot do. The paper and released-code panels are drawn with identical bars, so the contrast the line describes is not shown.",
+   "fix": "Draw the paper panel as non-negative softmax weights that sum to one, and the released-code panel as signed raw scores. Or drop the 'paper' label.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The bar chart labelled 'paper: probabilities' shows bars that drop below the zero line, the same signed bars labelled 'released code: raw scores'. Probabilities cannot be negative, so the chart misdescribes the paper's output.",
+   "fix": "Draw the paper's distribution as non-negative bars that sum to one, beside the signed raw scores, or remove the 'paper' label from the signed chart.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The shift diagram uses bare integers (0, 1, 2) for concept states with no key. The mechanism the narration explains, zeros for the first three positions and the concept fed in at position 3, is hard to read because the values are never named.",
+   "fix": "Label the values as concept 1 and concept 2 with a short key, for example 'concept for tokens 4 to 7', and use the same labels in the repeat and shift frames.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:51",
+   "severity": "major",
+   "problem": "The header 'formal use: ≥ 8 prompts · ≥ 1,024 forced tokens' stays above the paper's Table 9 numbers (5.933 to 6.180) until 2:16. It implies those results meet the formal-use criteria, and the source does not show that.",
+   "fix": "Move the header off the Table 9 panel, or label the panel 'the paper's own measurement, not a formal-use artifact'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "'So the released toolkit judges models by benchmark scores' has no cited source. The cited paper passage (Section 7) recommends combining loss with downstream and proxy scores, and the 'So' presents a causal link the sources do not make.",
+   "fix": "Cite the toolkit file that does the scoring, or rewrite the line to what the paper says: loss alone misled, so checkpoint choice should combine loss with downstream scores.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "major",
+   "problem": "The 'baseline's final loss' label collides with 'OLMo-3-7B (baseline)' from 0:18 to 0:26, so the words overprint each other. The measurement that found no overlapping text was wrong here.",
+   "fix": "Move the 'baseline's final loss' label below the dashed line, and place the baseline legend clear of it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "A red cross beside 'exact · must match target · 7 of 8 matched' appears, but the narration never says what the 7 of 8 refers to. A viewer reads a failed correctness check on the exact path with no explanation.",
+   "fix": "Say in the narration or caption what was compared and why it is 7 of 8 prompts, or show the check as a neutral reference to the validation artifact.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:01",
+   "severity": "major",
+   "problem": "'+4.17% per check, exact verification' adds a qualifier that is not in the cited Table 9 quote, and the docs describe the tuned path as approximate. A viewer will read the 4.17% as an exact-mode result.",
+   "fix": "Name the verification mode the 5.933 to 6.180 comparison used, with its source, or drop 'with exact verification' from the narration and the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "'So the released toolkit judges models by benchmark scores' has no source line. The cited paper sentence only recommends combining loss with downstream and proxy scores.",
+   "fix": "Cite the toolkit's checkpoint-selection code for this claim, or reword it to what the paper argues: judge checkpoints on downstream scores as well as loss.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "major",
+   "problem": "The 'baseline's final loss' label runs into 'OLMo-3-7B (baseline)', and the '0.091 lower' leader line crosses it from 0:20 to 0:26. The measured overlap check reported none.",
+   "fix": "Put the baseline annotation below its curve and give the 0.091 callout its own clear space.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "A red '7 of 8 matched ✗' card sits under 'exact' (1:44–1:49). The narration never says what the 7 of 8 measures, and the cited quote ('matched 7/8 prompt streams in') is cut off in the brief. It reads as an exact-mode failure the script does not explain.",
+   "fix": "Say what was compared, in which mode, and what the one mismatch is, in the narration and on screen. If that cannot be stated, remove the card.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:52",
+   "severity": "major",
+   "problem": "The banner 'formal use: ≥ 8 prompts · ≥ 1,024 forced tokens' sits above the paper's 5.933 and 6.180 for about five seconds (1:52–1:58). It implies those figures meet the formal-use requirement, which the cited Table 9 does not establish.",
+   "fix": "Take the banner off this section, or label the figures as the paper's own results and not a release check.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "2:02",
+   "severity": "major",
+   "problem": "'That is a 4.17 percent relative gain in tokens kept per check, with exact verification' has no source for 'exact verification' (the line's sources cover Eq. 27, the load times and the 4.17% figure). The same chapter says the tuned path is approximate, so a viewer cannot tell which path the 4.17% comes from.",
+   "fix": "Cite the paper's verification mode for the Table 9 numbers, or drop 'with exact verification' from the line and the card.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "'So the released toolkit judges models by benchmark scores' is not supported by any source on line 4. The cited Section 7 says future checkpoint selection should combine loss with downstream and proxy scores, which is a recommendation, not a statement about the toolkit.",
+   "fix": "Cite the toolkit's selection code, or restate it as the paper's recommendation: 'the paper suggests choosing checkpoints by loss plus benchmark scores'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "'Loss' carries the whole chapter ('lower loss ≠ a better model') and is never defined. A curious newcomer cannot tell what lower means or why it matters.",
+   "fix": "Add one on-screen line at 0:35, for example 'loss: how badly the model predicted the next token; lower is better', and one spoken clause.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The '4,096 numbers per token' label is drawn over the top row of the hidden-state bars.",
+   "fix": "Move the label above the column stack.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'The extra scale simply makes the abstraction predictable' has no cited source. The cited passages support an explicit, harder objective, not a claim about predictability from scale.",
+   "fix": "Cite the supporting passage, or rewrite as 'the concept objective makes the abstraction an explicit target'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'Sequence length drops by exactly the compression factor' overstates the source, which gives M = T/k only after padding and masking.",
+   "fix": "Add 'after padding', or say 'drops by the compression factor'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "'4,096 numbers per token' is drawn as 16 striped columns over the column tops, so the picture reads as noise rather than 4,096 values.",
+   "fix": "Draw a few bars with a bracket and an ellipsis to show that there are many more, and keep the label clear of the columns.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'before: only a side effect' appears as text only. The before-state is never drawn beside the trained-target picture, so the contrast rests on words.",
+   "fix": "Show the token stream without the concept layer next to the trained-target version.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'Sequence length drops by exactly the compression factor' overstates the source, which gives M = T/k only after padding and masking.",
+   "fix": "Say 'drops by the compression factor, before padding'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Sequence length drops by exactly the compression factor' overstates the source, which says M = T/k 'after padding and masking'.",
+   "fix": "Say 'drops by the compression factor, padding aside'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'The extra scale simply makes the abstraction predictable' has no referent. Nothing on screen or in the script is called 'scale'.",
+   "fix": "Name the thing: 'The explicit concept target simply makes the abstraction predictable'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The narration says 'the selected pieces light up row by row', but each codebook shows a single lit cell, not a row.",
+   "fix": "Light a full row per segment, or change the words to 'one entry per codebook lights up'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The narration says 'the selected pieces light up row by row', but only one entry lights up in one codebook.",
+   "fix": "Light one entry in each of the 32 codebooks in sequence, or reword to 'each codebook picks one entry'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The narration says 'concatenate' while the on-screen step is labelled 'join'.",
+   "fix": "Use one word on both the screen and in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The red 'one big table' panel runs off the right edge of the stage from about 0:50 to 0:53. It may be intended to show overflow, but it reads as clipping.",
+   "fix": "Keep the panel inside the stage, or fade it out on purpose and say so visually.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The monolithic-table panel runs off the right edge of the stage with no border, so it reads as clipped rather than deliberately oversized.",
+   "fix": "Fit the panel inside the stage, or show a clear 'does not fit' marker at the edge.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The stage says 'join' while the narration says 'concatenate' for the same step, so a listener gets two names for one thing.",
+   "fix": "Use one word on both: 'join' or 'concatenate'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "'The second invariant is structure' sets up a numbered series, but chapter 3 never names a third invariant and the title 'Four Tokens Ahead' is never explained.",
+   "fix": "Name the third invariant at the end of chapter 3, or drop the numbering from chapters 1 and 2.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 'routes across depth' picture is four horizontal lines with +/− marks. It does not show which earlier layer a route reads from or where it goes.",
+   "fix": "Draw one route from a chosen earlier layer into the newest state, with its sign, and leave the others out.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The 'first invariant' (ch1 1:20) and 'second invariant' (ch2 1:23) promise a third that never arrives, and the title 'Four Tokens Ahead' is never tied to anything.",
+   "fix": "Name the third invariant in ch3's closing line, for example causality, or drop the numbering.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The bubbles numbered 1 and 2 are never explained. They are predicted-concept indices, but read as values.",
+   "fix": "Add a one-time label such as 'predicted concept 1' above the first repeated bubble.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "'With exact verification' is attached to the 4.17% gain, but no cited source says the paper's mean-accepted-length measurement used exact verification.",
+   "fix": "Cite the paper's verification method, or drop the qualifier.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'A two point four five point macro-average gain' has a double 'point' that is hard for the ear to parse. Five ch4 lines were also hurried and time-stretched to reach 168 wpm.",
+   "fix": "Read it as 'an average gain of two point four five points', with a short pause before 'average', and keep delivery at a steady pace rather than hurrying lines.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The stage is empty for about 2 s at the start of line 4 (0:36 to 0:38) and again at the start of line 10 (1:50 to 1:53), so the picture waits behind the voice.",
+   "fix": "Start the axes and bars together with the first word of each line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "'exact: must match target, 7 of 8 matched' with a red cross reads as the exact mode failing now. The narration does not say so.",
+   "fix": "Label the status plainly, for example 'current: 7 of 8 prompt streams match', or state it in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:58",
+   "severity": "minor",
+   "problem": "The two on-screen figures give 6.180 / 5.933 = 4.16%, but the narration and card say 4.17%.",
+   "fix": "Add a note that 4.17% is computed from unrounded values, or show more digits.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "Panels sit nearly empty while the voice speaks: a title alone at 0:36–0:38, a blank bar at 0:61–0:63, and a mostly blank panel at 1:51–1:53. These are 2–3 s stretches with nothing moving.",
+   "fix": "Bring the first element in on the line's first word, or fill the empty space with the drafter/target or the MAL bars.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'curve shapes: a sketch' is a small pill in the corner, so the curves look like measured data even though only the endpoints are real.",
+   "fix": "Put 'illustrative curves' in the caption or the narration at 0:00 and at the 1.95× card.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "'GSM8K' and 'HumanEval' are spoken raw in line 8, though line 3 expands the math benchmark for the ear.",
+   "fix": "Say 'the grade-school math benchmark' and 'the HumanEval coding benchmark' on first use in the script.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "Five hurried lines were time-stretched to 168 wpm before timing, which may colour the voice. Line-level pace varies from 125 to 168 wpm in this chapter.",
+   "fix": "Re-record or re-read those lines at the target pace rather than stretching the audio.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4, 2:08–2:16: 'It is not 4.17 percent faster', with the load-time bars (26.05 s against 40.87 s) and '+14.82 s'. It corrects the most flattering number in the chapter in the same breath, gives the viewer a figure they can check, and cites the release's own validation document. A reader's first guess (a 4% gain) is pulled apart on screen.",
+ "confidence": "High on the visual and sync reads: I went through all 29 pages and the nine second-by-second sheets, and read the sync figures against the frames. Medium on sound: I judged it from the measured figures and the transcript, not by listening. I did not check the quotes against the paper or the code; I relied on the matches in the brief. I could not judge the context of the '7 of 8 matched' result or whether the paper measured its 4.17% under exact verification. I did not open the grader-*.jsonl transcripts in the watched folder, so this grade comes from the frames and the brief alone.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 8.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 8.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers check out: 51.3%, 0.091, 1.95× (1/0.513), 2.45 and 5.99, 5.933 to 6.180, 4.17%, 14.82 s (40.87 − 26.05), −0.91 and −4.27 (both recomputed from the counts in the VALIDATION quote), 128^32 = 2^224, and 4,096 = 32 × 128. It is held back by ch2 1:06, where the 'paper: probabilities' label sits on signed bars; ch4 0:34, where 'the released toolkit judges models by benchmark scores' has no source; ch4 1:51, where the formal-use header sits over the paper's Table 9 numbers; and ch4 2:03, where 'with exact verification' is unsourced.",
+   "depth": "The chapter gives real mechanisms: group mean pooling, product quantization with 128^32 combinations, raw-score mixing versus the paper's expectation, the zero-prefixed causal shift, intra- and cross-module routes, and the cost caveat at ch3 1:24. Ch4 adds the approximate-path loss and the cold-load cost. It stays shallow where it matters most: ch1 1:11 ('simply makes the abstraction predictable') never says why the concept objective should help, and ch2 1:04 never explains what changing softmax to raw scores does to training.",
+   "clarity": "Terms are shown on screen before use (token, codebook, codeword, quantize, mean pooling, chunk boundary, drafter, target), and the lines are speakable. It loses ground at ch3 0:30 to 0:48, where bare integers 0, 1 and 2 are never named; at ch4 1:27, where a red '7 of 8 matched' has no referent in the narration; and at ch1 0:34, where 'folds toward its average rather than choosing a favorite token' is dense for a newcomer.",
+   "story": "The arc holds across chapters. Ch1 sets a slower concept clock, ch2 asks 'next target?' and answers it with the vocabulary, ch3's 'one chunk behind' pays off ch1's clock, and ch4 closes with 'four tokens become one concept', which returns to ch1's opening. Ch4 turns to evaluation, which reads more like an added essay than a fourth beat of the same mechanism.",
+   "visual": "Strong in ch1 (the 16-to-4 grouping, the tick cadence, the invariant frames) and in ch3's route diagrams, with clean last frames. It is held back by ch2 1:06 (signed bars labelled 'probabilities'), ch4 0:18 to 0:26 (the 'baseline's final loss' label overprints 'OLMo-3-7B (baseline)'), ch4 1:27 (an unexplained red cross), and ch4 text cards that repeat the narration ('model identity', 'source revision', the four-token checklist).",
+   "sync": "Labels appear 0.2 to 0.5 s after the spoken word and numbers never come early. The repeat-by-four at 0:17, the lock list at 0:51 to 0:57, the approximate warning at 1:22 and the GSM8K bars at 1:27 all change with the word. Ch4 has short empty panels at about 0:36 and 1:04 while the chart builds, and ch2 0:30 says 'light up row by row' where one cell per codebook lights.",
+   "sound": "Pace is 117 to 130 words a minute over each chapter, and lines run 97 to 168. There are no slips, pauses are 1.0 to 1.6 s, and loudness is about −17 LUFS. Acronyms such as NCP and DFlash are kept out of the narration. It is held back by ch4 0:26 ('a two point four five point macro-average gain'), by five hurried ch4 lines that were time-stretched to 168 wpm, and by long hyphenated numbers repeated across chapters. I judged this from the measurements and the transcript, not by listening.",
+   "curiosity": "'Raw scores, not probabilities' and '128^32 = 2^224 combinations, and no table would hold them' are sharp hooks, and 'lower loss is not a better model' and 'not 4.17% faster' send a viewer to the released code and the validation doc. It is held back by ch1, which never states why the concept objective should work beyond 'more challenging'."
+  },
+  {
+   "accuracy": "Most claims match their quotes and the cited code: 128^32 = 2^224 (ch2 0:46), 5.933 to 6.180 (ch4 1:54), the −0.91 and −4.27 rows in VALIDATION.md, and 14.82 s as 40.87 − 26.05 (ch4 2:01). Three points a viewer will take as fact are unsupported or mislabelled: 'exact verification' on the 4.17% (ch4 2:01), 'the toolkit judges models by benchmark scores' (ch4 0:44, no source line), and the 'paper: probabilities' label on signed bars (ch2 1:00).",
+   "depth": "Ch2 gives the real product-quantization arithmetic and the difference between raw logits and softmax weights. Ch3 gives the zero prefix and the shift that keeps the target unseen, and ch4 gives the snapshot size (at most 4 encoder rows), the approximate-path loss and the load-time cost. It never says what the concept loss is, so the mechanism stops short of training.",
+   "clarity": "Each beat carries one idea, and terms appear on screen as they are said ('token = a word-piece', 'codeword = one entry', 'mean accepted length = tokens kept per check'). 'Stage One/Two', 'macro-average' and 'product quantization' are used without definition, and ch3 0:52 ('mix earlier layers … starting from the newest state') needs a second hearing.",
+   "story": "The arc runs from mechanism (ch1 to ch3) to scepticism about the speedup (ch4), and the closer 'Four tokens become one concept… only a claim until it is checked' pays back the four-token motif. The 'first invariant' (ch1 1:20) and 'second invariant' (ch2 1:23) promise a third that never comes, and the title 'Four Tokens Ahead' is never explained.",
+   "visual": "Most frames carry the idea: the zero-prefix shift in ch3 (0:27 to 0:48) and the 4-to-1 braces in ch1 are clean and legible, and the caveats are labelled ('curve shapes: a sketch', 'not to scale', 'arrows only'). It is held back by the ch4 loss chart, where the baseline label collides at 0:18, by the ch2 probabilities bars at 1:00, and by the ch1 4,096-number stripe, which reads as noise.",
+   "sync": "Labels arrive 0.2 to 0.5 s after the word and none arrive early. The chunk-boundary snapshot (ch4 1:11 to 1:13), the shifted concept at positions 3 to 7 (ch3 0:30 to 0:38) and the 51.3% marker (ch4 0:13) all land on their words. It is held back a little by ch2 0:34, where 'light up row by row' shows one entry lit in one codebook, and by blank stages at ch4 0:36 to 0:38 and 1:50 to 1:53.",
+   "sound": "Overall pace is 118 words a minute, lines run 101 to 164 and most sit near 145, with no slips and steady loudness at −17.3 to −17.4 LUFS. Numbers are written for the ear ('four-thousand-ninety-six-dimensional', 'one point nine five times'). It is held back by ch4, where five lines had to be hurried to 168 words a minute, the top of the band. I judged this from the measurements, not by listening.",
+   "curiosity": "Raw logits against softmax, 128 to the power 32, and 'the concept arrives one chunk behind' each leave a question the cited code answers. The speedup-against-load-time caveat models the habit of checking a claim. The narration never names the files, so a viewer has to go to the sources to follow the code thread."
+  },
+  {
+   "accuracy": "Most claims trace to a quote, and the numbers recompute: 51.3%, 1 ÷ 0.513 ≈ 1.95, 0.091, 82.79→81.88 and 46.34→42.07 (−0.91, −4.27), 5.933→6.180, 26.05 s→40.87 s (+14.82 s). Held back by four things: 'with exact verification' (ch4 1:58–2:05) has no quote behind it; 'the released toolkit judges models by benchmark scores' (ch4 0:41–0:50) is not in the cited sources, which say to combine loss with downstream scores; the 'paper: probabilities' label sits on bars that go below zero (ch2 1:00–1:06); and the on-screen 6.180/5.933 gives 4.16%, not the narrated 4.17% (ch4 1:58).",
+   "depth": "Mechanisms with real numbers, not an overview: mean pooling over k=4, 32 × 128 = 4,096, 128^32 = 2^224, the one-chunk shift with zeros in the first three positions, the snapshot of at most four encoder rows (ch4 1:13), and the memory and kernel costs the paper's FLOP count leaves out (ch3 1:24). Edge cases are named rather than hidden: the approximate path loses points, and 'not 4.17% faster' is shown with the load time. Held back slightly by the 'exactly the compression factor' overclaim (ch1 0:43), which ignores the padding the source mentions.",
+   "clarity": "Narration is mostly speakable, one idea per beat, and most terms are defined on screen ('codeword = one entry', 'drafter', 'mean accepted length = tokens kept per check'). Held back by: 'loss' is never defined, though chapter 4's central argument rests on it (ch4 0:34–0:50); 'the extra scale' has no referent (ch1 1:11); the stage says 'join' where the narration says 'concatenate' (ch2 1:27–1:33); and the unexplained 0/1/2 bubbles (ch3 0:30–1:44) read as values, not concept indices.",
+   "story": "A clear four-part arc: clock, then vocabulary, then causal alignment, then proof. The opening 'four tokens' (ch1 0:08) returns as the closing line of chapter 4 ('Four tokens become one concept. A lower loss or a faster decoder is only a claim until it is checked'), which is a strong last beat. Held back because the 'first invariant' (ch1 1:20) and 'second invariant' (ch2 1:23) are never followed by a third, and the title 'Four Tokens Ahead' is never explained.",
+   "visual": "Frames are clean and legible, with no overlaps and nothing cut off in most of them. The token-row clock (ch1), the shift and leak diagrams (ch3), and the signed-bar and cost-stack pictures carry their ideas. Held back by: the 4,096-number textures are noise, not pictures (ch1 0:20–0:33, ch2 0:13–0:30); the probability chart mislabels signed bars (ch2 1:00); the monolithic-table panel runs off the stage edge (ch2 0:49–0:53); and chapter 4 has stretches where the picture is a list of words or a blank panel (0:36–0:38, 0:61–0:63, 1:51–1:53).",
+   "sync": "Measured lag is small: labels appear 0.2–0.5 s after the word and none appears early. The frames confirm it: the braces land with 'every' (ch1 0:26), 0.091 and 1.95× with their words (ch4 0:20–0:22), and the '+14.82 s' card with its line (ch4 2:15). Held back by 2–3 s stretches where the voice is speaking over an empty panel (ch4 0:36–0:38, 1:01–1:03, 1:51–1:53), and by the '7 of 8 matched' card, which appears without the narration saying what it measures (ch4 1:44).",
+   "sound": "118–130 words a minute per chapter, about −17 LUFS, no slips, and no music competing with the voice. Numbers are spelled for the ear ('four-thousand-ninety-six-dimensional', 'one point nine five'). Held back by five hurried chapter 4 lines that were time-stretched to 168 wpm before timing, which may colour the voice; line-level pace dips to 97 wpm (ch2); and 'GSM8K' and 'HumanEval' are spoken raw in ch4 line 8 (1:22), though 'math benchmark' is expanded in line 3.",
+   "curiosity": "It poses sharp questions and answers them with numbers: how can lower loss fail to mean a better model, and why would 4.17% more accepted tokens not mean 4.17% faster? The 128^32 count and the point that the released code uses raw scores where the paper uses probabilities make you want to open the repository, and each claim cites a file and line."
+  }
+ ]
+}

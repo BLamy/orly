@@ -1,0 +1,893 @@
+{
+ "version": 1,
+ "slug": "apodex-work-ledger",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Board Outside Conversation",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Long trajectories grow until the context exceeds what the inference endpoint can accept, so old context has to be compacted.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3.3, Context pressure and graceful budget exhaustion",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "Long trajectories fail in two characteristic ways: the context grows beyond"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Tool results and messages accumulate, and compaction runs when reported token usage crosses a threshold.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3.3, Context pressure and graceful budget exhaustion",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "Tiered compaction is triggered by the token usage reported by the inference"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The task board is kept per run, outside the model message history.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2, Figure 3 caption",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "The Task Board stores coordinator-owned resolution state outside"
+      },
+      {
+       "label": "_BOARDS, keyed by task id",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/task_board.py",
+       "lines": "26",
+       "quote": "_BOARDS: dict[str, dict[str, Any]] = {}"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Every item gets a stable identifier and a concrete description. It may also have owners and a group, and it always has a resolution.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "add_task, item record",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/task_board.py",
+       "lines": "345",
+       "quote": "tid = f\"t{b['seq']}\""
+      },
+      {
+       "label": "add_task, item record",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/task_board.py",
+       "lines": "349",
+       "quote": "\"owners\": _as_owner_list(it.get(\"owner\") or it.get(\"owners\")),"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The coordinator sets the resolution; the runtime derives queued, running or reported from the bus.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2, board and runtime split",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "The coordinator owns these semantic fields, while the runtime owns the status"
+      },
+      {
+       "label": "_exec_status_by_owner",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/task_board.py",
+       "lines": "221",
+       "quote": "This is the system-owned half of the board: the model never writes it, so"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "In Planning Mode only read-only tools and board tools are allowed, and planning ends only once the board has at least one item.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2, planning mode",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "inspection and board operations; team creation, dispatch, file mutation, and"
+      },
+      {
+       "label": "_PLANNING_ALLOWED and finish_planning",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/task_board.py",
+       "lines": "146",
+       "quote": "In Planning Mode the agent is a PLANNER, not a solver: it may use only"
+      },
+      {
+       "label": "finish_planning guard",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/task_board.py",
+       "lines": "466",
+       "quote": "if board_size(scope.task_id) == 0:"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "After finish_planning the board stays mutable, so new sub-questions can be added during execution.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2, planning mode",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "allowing new subquestions to be registered as evidence changes the plan"
+      },
+      {
+       "label": "finish_planning docstring",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/task_board.py",
+       "lines": "461",
+       "quote": "update_task to refine the plan as the investigation unfolds)."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A reported execution leaves its item open until the coordinator judges the result sufficient.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2, subagent execution lifecycle",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "and sufficiently checked, not merely that an associated process terminated."
+      },
+      {
+       "label": "Section 3.3.2, subagent execution lifecycle",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "remains open because the report is incomplete, contradicted, or"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Every few turns, the runtime puts the board back into the conversation. So the plan stays visible, even after older messages are compacted.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2: the runtime re-injects the board periodically",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "overwriting the state of a live asynchronous job. The runtime periodically"
+      },
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "re-injects a rendering of the board into the coordinator"
+      },
+      {
+       "label": "TaskBoardObserver",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/observers/task_board.py",
+       "lines": "17",
+       "quote": "Re-inject a non-empty task board after a configurable cooldown."
+      },
+      {
+       "label": "TaskBoardObserver.on_turn_end",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/observers/task_board.py",
+       "lines": "38",
+       "quote": "if ctx.turn - self._last_fired < self._cooldown:"
+      },
+      {
+       "label": "TaskBoardObserver cooldown default",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/observers/task_board.py",
+       "lines": "27",
+       "quote": "cooldown_turns: int = 5,"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Nothing checks the coordinator's word. The planning gate only asks that an agent with 'verif' in its name has done some work.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "verifier check",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/finalize_answer.py",
+       "lines": "96",
+       "quote": "verifiers = [s for s in worked if \"verif\" in (s.name or \"\").lower()]"
+      },
+      {
+       "label": "Section 3.3.2, finalization gate",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "requires at least one delegated branch to have run and an independent verifier"
+      },
+      {
+       "label": "unresolved items block finishing",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/finalize_answer.py",
+       "lines": "75",
+       "quote": "Cannot finish: task board has unresolved item(s)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Finite Fan-Out",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Once the board is ready, the coordinator dispatches the independent items together, in parallel.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "assign_task return text",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "802",
+       "quote": "Submitted {len(submitted)} task(s) in parallel"
+      },
+      {
+       "label": "assign_task return text",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "803",
+       "quote": "agents run concurrently in the background"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Each specialist is a persistent session, and a session runs its tasks strictly one after another.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "submit_task_to_session",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "982",
+       "quote": "Sessions execute tasks **strictly serially**"
+      },
+      {
+       "label": "create_session",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "871",
+       "quote": "Create (or return existing) persistent sub-agent session."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The spawn guard checks depth and reserves a token budget only when one is attached; without one, only basic depth checking applies.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SpawnGuard.pre_check",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/spawn_guard.py",
+       "lines": "216",
+       "quote": "Non-blocking pre-check: depth + budget. Called at submit time."
+      },
+      {
+       "label": "AgentBus docstring",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "305",
+       "quote": "Without a guard, only basic depth checking applies."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A semaphore limiting parallel slots lives inside the SpawnGuard, which is attached only when someone calls set_spawn_guard.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SpawnGuard semaphore",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/spawn_guard.py",
+       "lines": "167",
+       "quote": "self._semaphore = asyncio.Semaphore(max(b.max_parallel, 1))"
+      },
+      {
+       "label": "AgentBus docstring",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "305",
+       "quote": "Without a guard, only basic depth checking applies."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The default parallel limit is three, and each item runs in its own specialist session with a delegation prompt, not the board.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "default parallel limit",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/models/task_budget.py",
+       "lines": "19",
+       "quote": "max_parallel: int = 3"
+      },
+      {
+       "label": "persistent sessions",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "871",
+       "quote": "Create (or return existing) persistent sub-agent session."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A task sent to a busy session waits in its pending queue and runs after the current task, first in, first out.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "submit_task_to_session",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "985",
+       "quote": "joins ``session.pending_tasks`` (FIFO) and runs as soon as the"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A failed worker returns its guard reservation in a finally block, so an exception cannot leak a slot.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "_run_and_finalize, finally block",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "1356",
+       "quote": "if the inner loop crashed before entry.status was set."
+      },
+      {
+       "label": "AgentBus docstring",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "305",
+       "quote": "Without a guard, only basic depth checking applies."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A session accepts no new assignment once five tasks are dispatched or queued.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MAX_TASKS_PER_SESSION",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "62",
+       "quote": "MAX_TASKS_PER_SESSION = 5"
+      },
+      {
+       "label": "_session_at_task_cap",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "79",
+       "quote": ">= MAX_TASKS_PER_SESSION"
+      },
+      {
+       "label": "rationale",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "56",
+       "quote": "Past ~5 reuses the message history is"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Without a guard: the five-task session cap, the depth check and each agent's turn limit. A token budget per agent exists only when max_tokens is set, and by default it isn't.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "five-task session cap",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "62",
+       "quote": "MAX_TASKS_PER_SESSION = 5"
+      },
+      {
+       "label": "only the depth check without a guard",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "305",
+       "quote": "Without a guard, only basic depth checking applies."
+      },
+      {
+       "label": "the turn limit is the only bound by default",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "workflows/agent_team/subagent_runtime.py",
+       "lines": "519",
+       "quote": "``None`` (default) disables BudgetObserver — max_turns is the only bound."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Protected Fan-In",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Workers run concurrently and finish at different times, so the first completion cannot be known in advance.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "collect_reports docstring",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/collect_reports.py",
+       "lines": "149",
+       "quote": "for the FIRST completion, then drain any others that"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The collector first takes every report that is already ready, without waiting.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "non-blocking drain",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/collect_reports.py",
+       "lines": "210",
+       "quote": "1) Drain anything already ready, non-blocking."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "When work is still running, the wait returns on the first completion, not on all of them.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "wait_any_session_detailed",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "1617",
+       "quote": "return_when=asyncio.FIRST_COMPLETED,"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "After the first report wakes the coordinator, the collector also drains reports that finished during the wait.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "post-wait drain",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/collect_reports.py",
+       "lines": "149-150",
+       "quote": "Drain any others that completed during the wait."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Incomplete and failed reports are returned, labeled as partial, and are not dropped.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "collect_reports docstring",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/collect_reports.py",
+       "lines": "155",
+       "quote": "partial evidence, not a final answer."
+      },
+      {
+       "label": "_INCOMPLETE_NOTES",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/fan_in.py",
+       "lines": "75",
+       "quote": "agent ran out of wall-clock time; report is partial"
+      },
+      {
+       "label": "failed sessions are still queued",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "1345",
+       "quote": "Enqueue for wait_any_session regardless of success/failure"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A live follow-up interrupts the wait while the workers keep running, and enters history before the next model call.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.3, Agent Team fan-in",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "waiting for subagent reports can be woken while those subagents continue"
+      },
+      {
+       "label": "interrupted fan-in wait",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/core/runtime/loop/tool_exec.py",
+       "lines": "230",
+       "quote": "cancelled because a new user message arrived."
+      },
+      {
+       "label": "interrupted fan-in wait",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/core/runtime/loop/tool_exec.py",
+       "lines": "256",
+       "quote": "to inject the already-claimed user message before its next"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The cheap first compaction tier blanks older tool bodies but leaves protected fan-in reports in place; a second, summarizing tier can still fold them.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.3, tiered compaction",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "bodies of older tool observations while preserving message structure, recent"
+      },
+      {
+       "label": "Section 3.3.3, tiered compaction",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "results, and protected fan-in reports; only if the measured relief is"
+      },
+      {
+       "label": "PROTECTED_FANIN_TOOLS in tier 1",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "workflows/agent_team/nodes/main_agent.py",
+       "lines": "1084",
+       "quote": "pinned out of Tier1 age-based blanking so a sub-agent's"
+      },
+      {
+       "label": "tier 2 can fold them",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "workflows/agent_team/nodes/main_agent.py",
+       "lines": "1086",
+       "quote": "Tier2 can still fold them into a"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "As the soft deadline nears, the wait is clamped to the remaining time and the agent is asked to finalize.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.3, wall-clock exhaustion",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "As the soft deadline approaches, an observer asks"
+      },
+      {
+       "label": "wait clamp",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/collect_reports.py",
+       "lines": "195",
+       "quote": "clamped = max(0, int(remaining))"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "After the soft deadline, a bounded tool-free finalization call recovers partial work, and hard cancellation is the last resort.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.3, wall-clock exhaustion",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "loop normally, after which a bounded, tool-free finalization call recovers a"
+      },
+      {
+       "label": "Section 3.3.3, wall-clock exhaustion",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "useful partial result from work already completed; hard cancellation remains"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Asynchronous reports return early, keep their partial labels, and remain protected in tier 1 through a long trajectory.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3.3, tiered compaction",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "results, and protected fan-in reports; only if the measured relief is"
+      },
+      {
+       "label": "collect_reports docstring",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/collect_reports.py",
+       "lines": "155",
+       "quote": "partial evidence, not a final answer."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Exact Manifest",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The runtime separates producing a candidate in the workspace from declaring a final deliverable.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.4, Controlled Artifact Delivery",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "AgentOS separates producing an artifact from declaring it as a final"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Naming output paths in an assignment is what grants it publication; the manifest is the grant.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.4",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "A publishing execution declares an exact manifest of paths under"
+      },
+      {
+       "label": "output_paths field",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "189",
+       "quote": "the publication grant, so set them on exactly one final-publisher"
+      },
+      {
+       "label": "can_publish",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "206",
+       "quote": "Derived from the manifest alone: a path list is the grant."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A run-scoped lease grants commit authority to at most one active publisher at a time.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.4",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "a run-scoped lease grants commit authority to at most one"
+      },
+      {
+       "label": "Section 3.3.4",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "active session at a time. This distinction applies to any artifact-producing"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A second publisher is refused only while the incumbent can still take work (is not at the task cap).",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "publisher refusal",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "665",
+       "quote": "publisher already assigned to"
+      },
+      {
+       "label": "refusal only if the incumbent is not capped",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "663",
+       "quote": "if not _session_at_task_cap(incumbent):"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Even the lease holder can write only its declared paths, and an undeclared output bounces at the aperture.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3.4, write surfaces",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "and the publisher may write only its declared paths. At"
+      },
+      {
+       "label": "Section 3.3.4, shared scratch",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "products that must survive across rounds. It is writable by all assignments"
+      },
+      {
+       "label": "Section 3.3.4, shared scratch",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "and excluded from collection, supporting collaboration without conflating"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "At termination each manifest entry is compared with a baseline snapshot taken when the lease was granted, so an empty or stale file does not count as delivered.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.4, baseline reconciliation",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "termination, each manifest entry is reconciled against a baseline snapshot"
+      },
+      {
+       "label": "Section 3.3.4, baseline reconciliation",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "taken when the lease was granted, so an empty file—or a stale same-named"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The lease moves only when the incumbent is capped or gone and has no publishing task left running or queued.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.4, lease may move",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "revise the manifest, only under controlled conditions; superseded entries"
+      },
+      {
+       "label": "missing session counts as capped",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "71",
+       "quote": "A missing session counts as capped"
+      },
+      {
+       "label": "transfer waits for publish work",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/assign_task.py",
+       "lines": "674",
+       "quote": "still has a publishing task running or queued;"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The authorized publisher writes its declared artifact under /outputs, and that is what final collection gathers. 'Stencil' is the book's own metaphor; no source uses it.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3.4, declared artifact",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "A publishing execution declares an exact manifest of paths under"
+      },
+      {
+       "label": "Section 3.3.4, collection",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "and excluded from collection, supporting collaboration without conflating"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Trace the work item back: the board remembers it, the guard bounds it when one is attached, and fan-in keeps its evidence labeled.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2, external memory and gate",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "Thus the board is both external memory and a runtime"
+      },
+      {
+       "label": "AgentBus docstring",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "frontier_agent/components/agent_bus/bus.py",
+       "lines": "305",
+       "quote": "Without a guard, only basic depth checking applies."
+      },
+      {
+       "label": "collect_reports docstring",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/collect_reports.py",
+       "lines": "155",
+       "quote": "partial evidence, not a final answer."
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The manifest makes the handoff explicit, scoped and checkable, and an incomplete delivery is reported rather than counted as success.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.4, terminal answer check",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "cover; an incomplete or unverified delivery is surfaced explicitly instead of"
+      },
+      {
+       "label": "Table 2, shared delivery",
+       "url": "https://arxiv.org/abs/2608.23283",
+       "quote": "Single-publisher lease, exact manifest, scoped write policy, and baseline reconciliation"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "The finalization checks confirm that agents ran and that a verifier-named agent did work; they do not check that the conclusion is correct, and the manifest check reads files, not conclusions.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "verifier check",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/finalize_answer.py",
+       "lines": "96",
+       "quote": "verifiers = [s for s in worked if \"verif\" in (s.name or \"\").lower()]"
+      },
+      {
+       "label": "verifier message",
+       "repo": "ApodexAI/FrontierAgent@7d38394d939244d8df8ef39ed8618a45315ba8a9",
+       "path": "plugins/tools/finalize_answer.py",
+       "lines": "99",
+       "quote": "Cannot finish: the answer has not been independently verified."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

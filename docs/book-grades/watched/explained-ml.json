@@ -1,0 +1,478 @@
+{
+ "slug": "explained-ml",
+ "title": "Machine Learning",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "f50839c337102798",
+ "watchedAt": "2026-12-29T09:48:09.077Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7,
+  "clarity": 8,
+  "story": 7,
+  "visual": 7,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.44,
+ "pass": false,
+ "notes": {
+  "accuracy": "Chapter 2's worked numbers all check out: z = 1.0, loss 0.02, gradients 0.20 and 0.36, the update to 0.66 and 1.12, and the losses 0.020, 0.007, 0.001. Chapter 3's softmax weights (0.03, 0.70, 0.12, 0.05, 0.03, 0.07) recompute from the made-up scores and sum to 1. Deductions: chapter 4 at 0:22 glosses the score as 'which direction is less noisy', where the source says the direction in which data density grows; chapter 1 at 0:43 cites a non-convergence quote for the 'cuts straight down' claim; chapter 1 at 1:03 says plain descent is still mid-ravine while the picture has it on the valley floor.",
+  "depth": "Ch2 gives real mechanism: local slopes multiplied by the chain rule, with the 0.36 traced through each node, and ch1 explains why momentum and Adam differ. Held back by ch4 0:33 to 0:48, where DDIM is given as '10× to 50× faster' with no account of what it changes, and nothing says what the network is trained to predict. Ch3 stops at a single attention head with no scaling.",
+  "clarity": "Ch2 is the model: every number is spoken as a word ('point zero two'), and each term is named before it is used. Ch1's 'rattle', 'crawls' and 'glides' are vivid and still speakable. Points are lost at ch3 0:53 to 1:04, where the rows of the 6×6 grid are unlabelled colour chips with only 'sat' named, and at ch4 0:33, where 'DDIM' is never expanded.",
+  "story": "Ch3's closing callback 'differentiable = blame flows back' (1:08) pays off ch2 well. Ch1 opens on 'it can stop in a shallow one' (0:00) and never shows a run stuck there, so the planted question goes unpaid. Ch4 has no link back to the gradient training of ch2, though its close, 'reproduce a training image almost exactly' (0:48 to 1:01), is memorable.",
+  "visual": "Chapter 1's landscape, slope arrows and loss-chart race are clear and uncluttered, and chapter 2's circuit with its running loss readout carries the idea. The weaker spots are in chapter 3. The claim that sat's output is 'mostly cat' (0:47 to 0:53) is shown as a single gradient stripe with no visible comparison to cat's value, and the three matrices at 0:09 never visibly multiply anything. In chapter 4 at 0:55, 'over 100 near-identical copies' sits beside icons captioned 'a sketch, not the real images'.",
+  "sync": "Measured labels land within 0 to 0.7 s of their words, none late, and the frames I checked match their marked narration (chapter 2 at 0:30, 0:41, 0:57; chapter 3 at 0:32, 0:38, 1:05). Chapter 4 at 0:55 shows the '100 copies' figure about 5 s before the line that supports it. Chapter 1 at 1:03 contradicts its narration, which is the one clear sync failure.",
+  "sound": "The chapter-level pace is 138 wpm, with lines mostly within 131 to 175, no slips, -17.4 LUFS and peaks at -1.7 dB, and pauses up to 1.6 s. There is no music to compete with the voice. Pacing is uneven at the line level: four to five lines were time-stretched to 168 wpm, and chapter 3 has a 94 wpm line and a 187 wpm line. DDIM is not expanded for the ear.",
+  "curiosity": "Ch1's three-way race and its loss curves give a clear mental model of momentum and Adam, and ch2's worked chain rule invites the reader to check it. Held back by ch1's shallow-valley question going unanswered, and by ch4 ending on a sharp memorization fact while its earlier scenes give no mechanism to chase."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "The narration says plain descent is still mid-ravine after 400 steps, but the frames at 1:03 to 1:06 show the purple ball already on the valley floor, past the zigzag.",
+   "fix": "Say plain descent is still crawling along the floor, or re-time the frame so the ball is visibly still in the ravine.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The planted claim that training 'can stop in a shallow one' is never paid off. No run gets trapped in the shallow valley, and the shallow valley is never visited.",
+   "fix": "Show plain descent or momentum settling into the shallow valley at line 5 or 9, or drop the claim from the opening line.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The narration promises 'it can stop in a shallow one' and the shallow valley is labelled, but no run in the race stops there. The race only shows momentum and Adam reaching the deep valley and plain descent crawling.",
+   "fix": "Add a run that settles into the shallow valley, or drop the promise from line 0.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The race landscape appears clipped: its ridge contours end on straight edges at the top and right of the stage, unlike the full landscape before 0:52. Seen at page scale, not confirmed at full size.",
+   "fix": "Fit the landscape to the stage or widen the race viewport so no contour is cut.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "In the three-search section (about 0:53–1:06) the landscape is clipped by a flat horizontal edge near the top of the stage, so the contours and the bright wall end abruptly.",
+   "fix": "Keep the landscape inside the stage for the three-search view, or zoom it so the top of the basin is not cropped.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The opening promise 'it can stop in a shallow one' is never paid off. The shallow valley is labelled, but none of the three runs stops in it.",
+   "fix": "Show one run, plain descent or a start placed nearer the shallow basin, that settles there, and tie it to the 'it can stop' line in the closing beat.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "Line 7 is marked verified, but its cited quotes do not support the Adam claim: the Adam non-convergence quote and the Distill 'different step-sizes' quote are unrelated to 'bold along the quiet valley'. 'It cuts straight down' is also not clearly what the frames show, since Adam follows the ravine and climbs the far wall.",
+   "fix": "Cite a source that states per-parameter step sizes help on axis-aligned ravines, and soften 'cuts straight down' to what the zoomed frame shows.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "Narration says 'No node ever sees the whole network, only its local slope'. The on-screen '0.20 × 1.2 = 0.24' shows each node multiplying the gradient it receives from the node after it by its own local slope, so the claim contradicts the picture.",
+   "fix": "Say each node receives the gradient from the next node and multiplies it by its own local slope, then show the incoming 0.20 arriving at the node.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "The narration says sat's output is 'mostly cat', but the stage shows only a single gradient stripe for the new vector, with no comparison to cat's value. The idea the chapter is built on is not pictured.",
+   "fix": "Animate the 0.70 blend of cat's value bar into a new bar beside it, with a readout showing how close the result is to cat's value.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "Scores go straight into softmax. The cited scaled dot-product attention divides the scores by the square root of the key size before softmax, and the chapter never mentions it.",
+   "fix": "Add one beat about dividing by the square root of the key size, or label the scene as a simplification.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "'Learns exactly one thing: which direction is less noisy' misstates the source, which says the network points where data density grows. The arrows at 0:31 point at the centre of the fog, not at the curve.",
+   "fix": "Say the network learns which way the data lies, the direction in which the noisy picture is more likely to be a real image, and draw the arrows toward the curve.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "DDIM is cited as '10× to 50× faster' with no explanation of what it changes. The chapter also never says what the network is trained to predict, so 'learns exactly one thing' has nothing under it.",
+   "fix": "Add one sentence on what DDIM changes and one on what the network predicts at each noise level.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The 'timid across the walls, bold along the floor' claim is cited to a verified quote about Adam not converging for all convex objectives, which does not support it.",
+   "fix": "Cite the distill sentence about allowing different step sizes for different directions.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'Then settles in' is not shown: the momentum ball leaves the deep valley's far wall and the landscape never shows it coming to rest there.",
+   "fix": "Hold the green ball in the deep valley for a beat, or narrate only the overshoot.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The three searches start on one point, so the momentum, Adam and plain-descent balls overlap into one clump until about 0:56.",
+   "fix": "Offset the markers slightly or label each ball at the start.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The loss-chart axis labels and the 'η step size · β share kept' key are about 8 px on the page, roughly 13 px on stage, too small to read comfortably.",
+   "fix": "Enlarge the chart text or put the legend into the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The chart labels 'η step size · β share kept', 'example settings' and the axis '0 / 400 steps' are about 12 px on the stage, and the loss axis has no values.",
+   "fix": "Enlarge the settings text to caption size and add a loss scale or tick values.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "Line 9 says 'Adam glides in', but the loss curve shows a near-vertical drop around step 330, and the momentum and Adam balls overlap at 66.8 s, so 'momentum swings past' is hard to see.",
+   "fix": "Describe Adam's drop as a sudden fall, or separate the balls and loss traces so each run can be followed.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'A neural network is just a chain of tiny computations' is not true of attention, which chapter 3 then shows is a grid of all-to-all links.",
+   "fix": "Say a neural network is a chain of tiny computations, or a graph of them, and drop 'just'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'½ × 0.2² =' is left without a result on the stage. The 0.02 appears only in the corner readout.",
+   "fix": "Write '= 0.02' at the end of the equation as it is spoken.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "'The bias stays put in this example' is given with no reason, although its gradient is not zero (0.20).",
+   "fix": "Say the bias is held fixed to keep the example small, not because its gradient is zero.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "'The bias stays put in this example' gives no reason, though by the rule just taught the bias also has a gradient (0.24).",
+   "fix": "Say the bias is held fixed for clarity and that its gradient would be 0.24.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:05",
+   "severity": "minor",
+   "problem": "'Clamp' is used for ReLU ('negatives become 0'). A clamp usually limits a value on both sides, so readers who know the term may be confused.",
+   "fix": "Call the unit ReLU, or say 'zero out negatives', and keep the picture.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'The base Transformer took about 0.4 seconds per step' is given without the setup it was measured on, so a reader may take it as a general speed.",
+   "fix": "Add the hardware or batch context, or say 'on the paper's hardware'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "Measured speech runs to 183 words a minute in ch2 and 187 in ch3, above the 170 top of the band, so some lines are rushed.",
+   "fix": "Find the lines over 170 words a minute and trim them or add a pause.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'A neural network is just a chain of ... multiply, add, clamp, compare' puts the comparison (the loss) inside the network.",
+   "fix": "Say the network is multiply, add and clamp, then the loss is a separate compare step.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The three learned matrices sit beside the words and never visibly multiply anything. The Query, Key and Value rows simply appear.",
+   "fix": "Animate a word vector passing through each matrix to produce its Query, Key and Value row.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The scaled value bars shrink to a '0' readout for small weights and overlap the 'new vector' label.",
+   "fix": "Keep the scaled bars at a readable size and move the 'new vector' label clear of them.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The source note says 3.4 is 'the largest of all 36 scores', but only sat's six scores appear on stage.",
+   "fix": "Drop 'of all 36', or show the full 6×6 score matrix.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The 'new vector' label sits over the scaled-value numerals, which are tiny (about 8 px on the page). Seen at page scale.",
+   "fix": "Move the label below the row of scaled values and enlarge the × labels.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The 6×6 grid has colour chips for its rows, but only 'sat' is named, so a viewer cannot tell which row is which word.",
+   "fix": "Put each word beside its row.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "'12 × 12 = 144' appears after '6 × 6 = 36' with no explanation of why the sentence length becomes 12, so the viewer cannot tell what is being doubled.",
+   "fix": "Label the second grid 'a 12-word sentence' or add 'double the words, four times the work' to the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The 'new vector' label sits on the scaled value bars and their '0' readouts, and the bars for small weights shrink to nothing, so they read as zeros.",
+   "fix": "Move the label clear of the bars and show a minimum bar height or a note that small weights are nearly zero.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "Source line 5 says sat's score for cat, 3.4, is 'the largest of all 36 scores'. The stage shows only sat's six scores, so the other 30 are never shown.",
+   "fix": "Change the claim to 'the largest of sat's six scores'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The step where each word is multiplied by the three learned matrices is not animated. The Query, Key and Value bars simply appear under each word.",
+   "fix": "Animate each word passing through the three matrix icons and the bars growing out of them.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The '100 near-identical copies' figure appears about 5 s before the narration says 'almost exactly', and the icons are captioned 'a sketch, not the real images' while being labelled near-identical.",
+   "fix": "Hold the figure until 'almost exactly' and caption the icons as an illustration of near-identical copies.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "DDIM is never expanded for the ear, and the source's 'in wall-clock time' qualifier for the 10x to 50x speed-up is dropped.",
+   "fix": "Say 'Denoising Diffusion Implicit Models' once, and 'in wall-clock time' with the speed-up.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "'Learns exactly one thing: which direction is less noisy' oversimplifies what is learned (a direction toward higher data density), and the stage's 'which way is less noisy?' repeats the gloss.",
+   "fix": "Say the network learns which way the moons lie, and name the score as the thing it learns.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The labels 'a thin curve in a huge space' and 'two moons = a stand-in for photographs' sit on the top border of the panel.",
+   "fix": "Move both labels inside the panel.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The chapter never ties its network back to the gradient training of chapter 2, so the series arc stops at chapter 3.",
+   "fix": "Add one sentence saying this network is trained the way chapter 2 trained its weights.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The DDIM track runs from 1000 to 0 in about 5 s, while the DDPM slider takes about 15 s to go from 972 to 138. That reads as roughly 3× faster, not the stated 10–50×, and the track has no step count.",
+   "fix": "Label the DDIM track with its step count, or drop the track and keep the spoken and printed '10× to 50× faster' claim without an implied timing.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "'A network ... learns exactly one thing' overstates the mechanism. The visual shows a direction field, but the networks also depend on the noise step, and the cited sources describe a score or noise prediction.",
+   "fix": "Say the network learns, at each noise level, which way the data lies, and drop 'exactly one thing'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The label 'a thin curve in a huge space' sits on the top border of the panel instead of inside it.",
+   "fix": "Move the label inside the panel.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch2, 0:43 to 1:02: the chain rule. The local-slope labels ('× 1.5', '× 1', '× 1.2') sit under each node, and '0.24 × 1 × 1.5 = 0.36' appears on screen, so a viewer watches blame pass back through the network. Every number on that stretch checks out.",
+ "confidence": "High on the arithmetic (every number in ch2 and ch3 checked by hand), on sync (labels checked against frames and the text list), and on the story and depth notes. Medium on the ch1 race clipping and the ch3 'new vector' overlap, both seen at page scale only. I could not judge the sound by ear, so the sound notes come from the measurement report. I did not open the grader-*.jsonl files in the folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 6,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 8,
+   "story": 7,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 8,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Chapter 2's worked numbers all check out: z = 1.0, loss 0.02, gradients 0.20 and 0.36, the update to 0.66 and 1.12, and the losses 0.020, 0.007, 0.001. Chapter 3's softmax weights (0.03, 0.70, 0.12, 0.05, 0.03, 0.07) recompute from the made-up scores and sum to 1. Deductions: chapter 4 at 0:22 glosses the score as 'which direction is less noisy', where the source says the direction in which data density grows; chapter 1 at 0:43 cites a non-convergence quote for the 'cuts straight down' claim; chapter 1 at 1:03 says plain descent is still mid-ravine while the picture has it on the valley floor.",
+   "depth": "Chapter 2 is the real strength: the chain rule is worked edge by edge, with each local slope shown on the stage. Chapter 1 gives an actual three-optimizer race on a loss chart. Chapter 3 leaves out the 1/sqrt(d) scaling and multi-head attention that the cited paper covers, and chapter 4 never shows the noise schedule or what the network predicts. The mechanisms are present, but the edges are thin.",
+   "clarity": "Terms are defined on stage before they are relied on: loss, slope, clamp, activation, embedding, softmax, chain rule, blame. The sentences are speakable and each beat carries one idea. Gaps: DDIM is never expanded (chapter 4 at 0:42), and in chapter 2 at 1:03 the bias 'stays put' with no reason given for holding it fixed.",
+   "story": "This is four separate lessons under one title. Chapter 1 plants 'it can stop in a shallow one' at 0:00 and never shows a run trapped there, so the shallow valley is never visited. The links are real: chapter 3's 'differentiable = blame flows back' at 1:08 depends on chapter 2's chain rule. Chapter 4 ends on a caption about a 'sketch' rather than on a closing line.",
+   "visual": "Chapter 1's landscape, slope arrows and loss-chart race are clear and uncluttered, and chapter 2's circuit with its running loss readout carries the idea. The weaker spots are in chapter 3. The claim that sat's output is 'mostly cat' (0:47 to 0:53) is shown as a single gradient stripe with no visible comparison to cat's value, and the three matrices at 0:09 never visibly multiply anything. In chapter 4 at 0:55, 'over 100 near-identical copies' sits beside icons captioned 'a sketch, not the real images'.",
+   "sync": "Measured labels land within 0 to 0.7 s of their words, none late, and the frames I checked match their marked narration (chapter 2 at 0:30, 0:41, 0:57; chapter 3 at 0:32, 0:38, 1:05). Chapter 4 at 0:55 shows the '100 copies' figure about 5 s before the line that supports it. Chapter 1 at 1:03 contradicts its narration, which is the one clear sync failure.",
+   "sound": "The chapter-level pace is 138 wpm, with lines mostly within 131 to 175, no slips, -17.4 LUFS and peaks at -1.7 dB, and pauses up to 1.6 s. There is no music to compete with the voice. Pacing is uneven at the line level: four to five lines were time-stretched to 168 wpm, and chapter 3 has a 94 wpm line and a 187 wpm line. DDIM is not expanded for the ear.",
+   "curiosity": "The chapter 4 turn from fog back to the curve, and then to near-identical copies of training images, is a sharp hook. The chapter 1 optimizer race and chapter 2's 'watch the corner' make a viewer want to look at the code. Nothing ends on an open question, and the book does not point to where to look next."
+  },
+  {
+   "accuracy": "Chapter 2's arithmetic checks out exactly: loss 0.02, gradients 0.20 and 0.36, weights 0.66 and 1.12, loss 0.007 then 0.001. Chapter 3's softmax gives 0.70 on cat with weights summing to 1. Held back by ch3 0:25 to 0:31, where scores go straight into softmax without the 1/√d_k scaling of the scaled dot-product attention the chapter cites, and by ch4 0:11 to 0:24, where 'learns exactly one thing' oversimplifies what the network learns.",
+   "depth": "Ch2 gives real mechanism: local slopes multiplied by the chain rule, with the 0.36 traced through each node, and ch1 explains why momentum and Adam differ. Held back by ch4 0:33 to 0:48, where DDIM is given as '10× to 50× faster' with no account of what it changes, and nothing says what the network is trained to predict. Ch3 stops at a single attention head with no scaling.",
+   "clarity": "Ch2 is the model: every number is spoken as a word ('point zero two'), and each term is named before it is used. Ch1's 'rattle', 'crawls' and 'glides' are vivid and still speakable. Points are lost at ch3 0:53 to 1:04, where the rows of the 6×6 grid are unlabelled colour chips with only 'sat' named, and at ch4 0:33, where 'DDIM' is never expanded.",
+   "story": "Ch3's closing callback 'differentiable = blame flows back' (1:08) pays off ch2 well. Ch1 opens on 'it can stop in a shallow one' (0:00) and never shows a run stuck there, so the planted question goes unpaid. Ch4 has no link back to the gradient training of ch2, though its close, 'reproduce a training image almost exactly' (0:48 to 1:01), is memorable.",
+   "visual": "Ch2's frames are clean: labelled nodes, local slopes ('× 1.5', '× 1', '× 1.2') and the loss read at a glance. Ch1's race (0:53 to 1:06) appears to show the landscape clipped at its top and right edges, and the three starting balls overlap into one clump; the loss-chart labels are small. Ch3 has a 'new vector' label that seems to sit on the scaled-value numerals at 0:44 to 0:47.",
+   "sync": "Labels land within about a second of the words across all four chapters: 'gradient descent' at 0:13, 'blame' at 0:36, 'DDIM' at 0:42, '70%' at 0:38. No number appears before its word. The one lag is ch3, where the scores appear about 2 to 3 s after 'sat and cat line up' is spoken (0:27 to 0:30), and nothing stays still for long.",
+   "sound": "The recording is in band over the chapters (129 to 142 words a minute including pauses), with no slips and a longest pause of 1.57 s, and the script is written for the ear. Held back by pace: ch2 reaches 183 words a minute and ch3 reaches 187 in its measured range, above the 170 top of the band.",
+   "curiosity": "Ch1's three-way race and its loss curves give a clear mental model of momentum and Adam, and ch2's worked chain rule invites the reader to check it. Held back by ch1's shallow-valley question going unanswered, and by ch4 ending on a sharp memorization fact while its earlier scenes give no mechanism to chase."
+  },
+  {
+   "accuracy": "The numbers recompute from the stage values: ch2 gives 0.36, 0.66, 1.12 and 0.007, and ch3 gives softmax 0.70 with the other five summing to 0.30. Held back by ch2 at 0:52, where 'No node ever sees the whole network, only its local slope' conflicts with the on-screen '0.20 × 1.2 = 0.24', which shows the incoming gradient. Also held back by ch1 at 0:42, where the Adam claim 'cuts straight down' is sourced to quotes that don't support it.",
+   "depth": "Ch2 works one neuron through forward pass, loss, backward pass and two updates with real numbers, and is the strongest chapter. Ch1 covers momentum and Adam's per-direction steps. Ch3 stops at a softmax over six invented scores, with no scaling by sqrt(d) and no multi-head attention. Ch4 stays at 'learns which way is less noisy', with DDIM named but not explained.",
+   "clarity": "Terms are defined on screen before use: Query/Key/Value at 0:16–0:22, η and β in ch1 at 0:58, the learning rate in ch2 at 1:09. Each beat carries one idea and the speech is easy to follow. It loses a little in ch3 at 1:03, where '12 × 12 = 144' follows '6 × 6 = 36' with no reason given for 12 words.",
+   "story": "There is a clear arc from optimisation to backprop to attention to diffusion. Ch2 ends on the Transformer's 0.4 s per step, and ch3 closes on 'differentiable = blame flows back', which ties back to ch2. Ch1's opening promise, 'it can stop in a shallow one' (0:00), is never paid off, since no run stops there. Ch4 closes strongly on memorisation at 0:55.",
+   "visual": "The frames are clean and the picture carries the idea in several places: the ch2 chain with its loss readout, the ch3 weight row, and the ch4 'which way is less noisy?' field at 0:33. It is held back in ch1 at 0:53–1:06, where the landscape is cut off by a flat edge near the top of the stage, and in ch3 at 0:44, where the 'new vector' label sits on the scaled values.",
+   "sync": "Labels land on their words: 'slope' at 0:10, 'Adam' at 0:37, '0.70' at 0:32, 'network' at 0:24, 'DDIM' at 0:42, 'sampling = denoising' at 0:53. Measured label lag is under a second and nothing appears early. The only gap is ch1 at 0:37, where 'it settles in' is narrated while the ball is still climbing the far wall.",
+   "sound": "No slips in any of the four chapters. Overall pace is 129–142 wpm and loudness is even at −17.3 to −17.4 LUFS. Numbers are spoken as words ('point zero zero seven', 'point three six'). It loses a little to pace swings within chapters, with a ch3 line at 94 wpm and a ch1 line at 175, and to several hurried lines that had to be slowed to 168.",
+   "curiosity": "The ch4 memorisation close and the ch1 shallow-valley hook both leave a real question open. The ch2 loss readout invites the reader to imagine the next lap. It stops short of 9 because it never points to code, and it ends on facts rather than a sharper question."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.06,
+   "scores": {
+    "accuracy": 6,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 6.5,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 8,
+    "story": 7,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

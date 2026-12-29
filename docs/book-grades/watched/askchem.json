@@ -1,0 +1,363 @@
+{
+ "slug": "askchem",
+ "title": "Search the Claim, Keep the Source",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "687164b3d2043f45",
+ "watchedAt": "2026-12-29T09:28:56.486Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.44,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most quoted claims are supported and the arithmetic holds: 2.4M ÷ 147K ≈ 16 (ch1 0:59), and the RRF sums at ch2 0:36–0:39 check out (0.0650, 0.0645, 0.0635, 0.0630). Held back by ch2 0:40, where a cross-encoder is drawn as a standing step although the source says it is opt-in and the live state is unknown, and by ch4 1:00–1:06, where 97.9% answers 'does an edge hold up?' with a relation-type-only audit.",
+  "depth": "Real mechanisms are shown: the validation rule, the RRF formula, the per-paper cap, alias resolution, edge types and the audit numbers. It stays shallow on how extraction actually reads a paper (ch1 0:17–0:51 is a card with fields) and on what the 97.9% does not cover. The limits the sources name (cross-encoder opt-in, pilot placement, string normalisation) are shown but not explained.",
+  "clarity": "Terms are introduced before use: atomic claim, DOI, quote or locator, typed edge, and MCP ('how an AI agent plugs in', ch4 0:42). Weak spots: the constant 60 and the rank base in 1/(60 + rank) are never explained (ch2 0:31–0:39); the narration says 'reaction type' while the screen shows by_reaction_type (ch3 0:45–0:52); the red mis-placement mark at ch3 0:57 is unexplained.",
+  "story": "The arc runs from claim (ch1) to retrieval (ch2) to organisation (ch3) to relations and verification (ch4), and it closes on the source-tether promise from ch1, which returns at ch4 1:06 to 1:15. The caveat planted in ch1 at 0:41 (the gate checks presence, not reading) is partly answered in ch4 0:55 by an audit that also checks only relation type. The closing line is a slogan, and the book never says that the ch1 gap is still open.",
+  "visual": "Ch1 builds one card step by step; a dashed locator line runs to Figure 3 at 0:39, and the final frame is clean. Ch3's tree metaphor and dashed broad, middle and specific guides read at a glance. Ch2 uses unlabelled shapes for lanes, so the 'vote' reads as columns rather than as anything about the search. Several transitional frames are cluttered: ch3 0:29 (alias arrows over the green label), ch3 0:52 (the old tree overlaps the living-taxonomy view), and ch4 0:31 (red arrows cross the D card and the 'other papers' heading).",
+  "sync": "Labels land within about half a second of their word in ch1, ch2 and ch4 (median -0.1 to 0.4 s), and no number appears before it is spoken. The clear outlier is ch3 0:52: 'claim store' is on stage about 11 s before 'one claim store' is said, and the five view names return unnarrated. No chapter has a long still stretch; each is 0% still.",
+  "sound": "Every word was heard as written, with no slips, and loudness is even at -17.3 to -17.4 LUFS. The chapter-level pace of 122 to 138 wpm is comfortable. But the usual line pace in ch1 (167) and ch4 (165) sits at the top of the 110 to 170 band, and four lines in ch1 and three in ch4 hurried and had to be time-stretched to 168 before they could be timed.",
+  "curiosity": "The on-screen caveats are sharp: 'reads it right? not checked' (ch1 0:49), 'audit: relation type only' (ch4 0:55) and 'pilot: mis-placed' (ch3 0:57) each make a viewer want to open the paper or the code. The ch2 worked example also gives a reader something concrete to check."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Sound: the voice is hurried. The average line runs at 167 wpm, and four lines went past 170 and had to be slowed to 168 to be timed. Several lines are dense with words to show at once, which leaves little time to read the picture.",
+   "fix": "Shorten the hurried lines or add about 0.3 s of breath per line, aiming for roughly 140–150 wpm.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "The narration says a cross-encoder 'adjusts the head of the ranking' as a standing step, and the stage shows it reordering Z and W. The source says the rerank is opt-in on v2, is disabled in the local dev script, and the repo does not show whether the live server runs it. A viewer would take it as how Ask Chem ranks results.",
+   "fix": "Say it is an optional reranker ('when it is switched on, a cross-encoder...'), or cut the step; keep the reorder frames only as a labelled example.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "The cross-encoder is drawn as a standing step ('reads query and card together', 'only this moves') while the source says it is opt-in to v2, the local dev server has it disabled, and the live server's setting is not shown. A viewer would learn that the live search reranks with a cross-encoder, which is unverified.",
+   "fix": "Say it is optional: 'the v2 retriever can add a cross-encoder that reorders the top few; this page does not say whether the live search uses it.' Or drop the step.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "The cross-encoder is drawn as a standing step that reorders the live results (Z and W swap). The source says the rerank is opt-in (only on v2), the local dev config disables it, and the repository does not show whether the live server runs it.",
+   "fix": "Label it 'optional reranker, when enabled' in the narration and on the stage, or state that the live setting is not shown here.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "The living taxonomy is narrated as a working feature that 'explores' principles, theories, models, mechanisms and phenomena. The stage shows the pilot's '[3+3] annulation, pilot: mis-placed' marker at 0:57 with no spoken explanation. The source says expert placement validation is future work and that the pilot's accuracy is mixed.",
+   "fix": "Narrate the status: a pilot that places leaves with mixed accuracy, with expert placement validation still to do. Say the mis-placement aloud where it appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The living-taxonomy pilot shows a red '[3+3] annulation ✗ pilot: mis-placed' with a dashed link to SN2, and the narration never explains it. The source says the pilot is read-only, that placements are mixed, and that expert validation is future work. The narration only says the taxonomy 'explores' these principles.",
+   "fix": "Narrate the caveat: 'This is a pilot. Its placements are mixed. [3+3] annulation landed under SN2, and expert checks are still to come.'",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "'Does an edge hold up?' is answered with '143 of 146 ... 97.9%', an audit of relation type only. The big green 97.9% stays on screen through the closing line, so a viewer leaves thinking edges are about 98% trustworthy. Ch1's open question 'reads it right? not checked' is never answered.",
+   "fix": "Reword to 'Does an edge's type hold up? 97.9% did. Whether the claims an edge links are supported was not audited.' and tie it back to ch1's 'reads it right?'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "The 97.9% figure is the largest number in the book, and it is headlined as the answer to 'Does an edge hold up?'. It measures only whether the relation label is right (143 of 146), not whether the edge is true, and it stays on screen through the closing promise (1:04–1:14).",
+   "fix": "Reword the question to 'Is the relation label right?', and take the 97.9% off the closing frames or add 'source reading not audited' on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Sound: the voice is hurried. The average line runs at 165 wpm, and three lines went past 170 and had to be slowed to 168 to be timed.",
+   "fix": "Cut words from the longest lines or add breath between the beats, aiming for roughly 140–150 wpm.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The 'DOI 10.xxxx/example' pill sits over the paper's own DOI badge, so the badge is half hidden for about 4 s.",
+   "fix": "Move the pill beside the card rather than on top of the document's badge.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The usual line pace is 167 wpm, at the top of the band, and four hurried lines were time-stretched to 168 to fit. Ch4 shows the same pattern at 165 wpm with three lines.",
+   "fix": "Re-render the hurried lines more slowly or trim words, so the target sits nearer 140 to 150 wpm.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The counters are still counting up when their final figures are spoken: '2.1M' shows as 'two point four million' is said, and '78K' as 'one hundred forty seven thousand' is said.",
+   "fix": "Let each counter finish before its number is spoken, or hold the figure until the word lands.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The 'DOI 10.xxxx/example' pill sits on top of the paper's own DOI badge and hides it for about a second.",
+   "fix": "Move the pill clear of the page's DOI badge.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The on-screen '2,400,000 ÷ 147,000 ≈ 16 claims per paper' is a derived average. It is not narrated and not in any quoted source. The arithmetic is right (16.3).",
+   "fix": "Say 'on average' in the narration, or cite the ratio as a derived figure.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The narration says paper diversity and the cap 'stop one prolific paper from filling every visible result'. The source's diversity step adds one claim from papers missing from the top; the cap is the part that limits a paper. The stage shows only the cap.",
+   "fix": "Say that a per-paper cap keeps one paper from filling the page, and drop the diversity wording or show the injection step.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The formula 1/(60 + rank) and the name 'reciprocal rank fusion' appear, but the 60 and the starting value of rank are never explained, and the narration does not say what rank 1 means.",
+   "fix": "Narrate it: 'a lane's top hit adds 1 divided by 61, its second hit 1 divided by 62, and so on'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The narration says 'paper diversity', but only the per-paper cap is drawn. The step that injects the missing paper's claim is not shown.",
+   "fix": "Draw the injection step, or drop the phrase and keep only the cap.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "A gold star sits on Z (the single top place in full text, which then loses). Nothing labels it, so the 'one lucky score' point is never shown.",
+   "fix": "Label the star 'one lucky #1' or remove it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The dense lane's ▲ and ◆ swap order between about 20 s and 23 s with no cue, so the lane looks re-sorted for no reason.",
+   "fix": "Fix the dense order for the whole sequence, or animate the swap with a label.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The narration names 'paper diversity', but the stage draws only the per-paper cap. The diversity step, which injects one claim from a paper missing from the top, is not shown.",
+   "fix": "Draw the injection (a claim from a missing paper enters the top window), or narrate only the cap.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'claim store' is on stage from 0:52, about 11 s before 'one claim store' is spoken at about 1:03. The five view names also return at 0:52, while the narration is on the living taxonomy, and they are not narrated there.",
+   "fix": "Introduce the claim store and the five views on their own beat, or fade the view names out before the living-taxonomy line.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "During the alias collapse, the grey variant labels and the green 'one standard name' text overlap for about a second.",
+   "fix": "Fade the variant labels out before the green canonical label appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The living-taxonomy frames show a red '[3+3] annulation, pilot: mis-placed' mark with an SN2 link, while the narration only says the taxonomy 'explores' principles. The error is unexplained and the word 'pilot' is never spoken.",
+   "fix": "Narrate it: 'This is a pilot. It has already put [3+3] annulation under SN2, and checking placements with experts is still future work.'",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The narration says 'reaction type' while the top node reads by_reaction_type. The 'reaction type' label appears only at 0:52, on the living-taxonomy diagram, 5.7 s after the word.",
+   "fix": "Label the top node 'reaction type' when it is spoken, or say 'by reaction type' so the screen and the voice match.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "During the alias merge the four variant names overlap into an unreadable stack for about a second.",
+   "fix": "Fade or slide the variants out one at a time before the standard name appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The 'broad, middle, and specific levels' scaffold is not in any quoted source. The quoted path coupling/cross_coupling/suzuki runs to a fourth level, so a fixed three-tier picture is an invented simplification.",
+   "fix": "Cite the taxonomy file for the level structure, or say 'levels such as broad, middle, and specific'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "During the fan-out the 'application' and 'substance class' labels sit on top of their node and the stem, so they overlap for a moment.",
+   "fix": "Hold the labels until the fan-out settles.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "While the variants merge into 'one standard name', the variant names and the check mark overlap for about a second.",
+   "fix": "Fade the variant names before the check mark appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The stage shows raw identifiers (by_reaction_type, cross_coupling) while the narration says 'reaction type' and 'cross coupling'. The 'reaction type' label also appears 5.7 s after its spoken word.",
+   "fix": "Put the spoken term beside the identifier, e.g. 'reaction type (by_reaction_type)', and show the label when the word is said.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The 97.9% figure is shown in large green type from 1:04 and stays on screen through the closing promise, while the 'relation type only' caveat is small grey text. The number can read as edge correctness rather than edge-type precision.",
+   "fix": "Put the scope beside the figure ('97.9% of edge types right') and drop the number from the closing frames.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The red 'claim → paper (DOI)' label runs across the D card's paper outline and the 'other papers' heading, and the two red arrows overlap, which makes the frame hard to read.",
+   "fix": "Place the DOI label off the paper icon, and give each relation its own arrow.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The narration says an agent can 'inspect one claim in full', but the card shows only a type, a source and an elided quote.",
+   "fix": "Say 'inspect one claim's type, source and quote' to match what is drawn.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The 'claim → paper (DOI)' label collides with the 'other papers' heading and the DOI badge sits on the paper corner, so the frame is cluttered at 31–34 s.",
+   "fix": "Move the label clear of the 'other papers' heading and the DOI badge.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1, 0:48–0:51: the card with its evidence removed, then 'evidence is there / reads it right? not checked / community flags'. It states the book's thesis in one picture and shows its limits plainly, and it is the promise the rest of the book has to keep.",
+ "confidence": "High on visual, sync and sound, from the pages, the per-second sheets and the measured figures. Medium on accuracy: I checked the quotes as given and the arithmetic, not the repository. I could not judge whether the live server runs the cross-encoder, what the alias table contains, whether RRF ranks start at 1, or how the voice sounds beyond the measured figures. I did not read the grader-*.jsonl files in the folder, since they are not part of the evidence.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers match their quotes: 2.4M claims from 147K papers (ch1 0:56), and 143 of 146 judgeable edges, 97.9% (ch4 0:58 to 1:04). Ch1 0:45 to 0:51 correctly says the gate checks that evidence is present, not that it is read right. Two overstatements: ch2 0:40 presents the cross-encoder as a standing step, but the source says it is opt-in and the repo does not show the live server runs it; ch3 0:45 to 1:09 says the living taxonomy 'explores' the principles, while the stage shows a pilot 'mis-placed' marker at 0:57 and the source says placement validation is future work.",
+   "depth": "Ch2 gives a real mechanism with a checkable worked example: 1/62 + 1/61 + 1/62 + 1/61 = 0.0650 follows from k=60 and the ranks shown. Ch1 explains each card field and the validation gate, and ch4 0:55 states the audit's limit (relation type only). It is thinner where it matters most: the per-paper cap and the diversity step (ch2 0:47) share one sentence, and the alias mechanism and its trade-offs in ch3 get one sentence each.",
+   "clarity": "Ch1 is easy to follow for a newcomer: terms are glossed on screen as they are spoken (DOI as 'a paper's permanent address', MCP as 'how an AI agent plugs in' at ch4 0:42), and the sentences are short and speakable. Ch2 packs reciprocal rank fusion, dense retrieval, taxonomy and cross-encoder into one chapter, and the cross-encoder is defined only by its label. 'Living taxonomy' and 'alias map' in ch3 are never explained.",
+   "story": "The arc runs from claim (ch1) to retrieval (ch2) to organisation (ch3) to relations and verification (ch4), and it closes on the source-tether promise from ch1, which returns at ch4 1:06 to 1:15. The caveat planted in ch1 at 0:41 (the gate checks presence, not reading) is partly answered in ch4 0:55 by an audit that also checks only relation type. The closing line is a slogan, and the book never says that the ch1 gap is still open.",
+   "visual": "Ch1 builds one card step by step; a dashed locator line runs to Figure 3 at 0:39, and the final frame is clean. Ch3's tree metaphor and dashed broad, middle and specific guides read at a glance. Ch2 uses unlabelled shapes for lanes, so the 'vote' reads as columns rather than as anything about the search. Several transitional frames are cluttered: ch3 0:29 (alias arrows over the green label), ch3 0:52 (the old tree overlaps the living-taxonomy view), and ch4 0:31 (red arrows cross the D card and the 'other papers' heading).",
+   "sync": "Labels land within about half a second of their word in ch1, ch2 and ch4 (median -0.1 to 0.4 s), and no number appears before it is spoken. The clear outlier is ch3 0:52: 'claim store' is on stage about 11 s before 'one claim store' is said, and the five view names return unnarrated. No chapter has a long still stretch; each is 0% still.",
+   "sound": "Every word was heard as written, with no slips, and loudness is even at -17.3 to -17.4 LUFS. The chapter-level pace of 122 to 138 wpm is comfortable. But the usual line pace in ch1 (167) and ch4 (165) sits at the top of the 110 to 170 band, and four lines in ch1 and three in ch4 hurried and had to be time-stretched to 168 before they could be timed.",
+   "curiosity": "The on-screen caveats are sharp: 'reads it right? not checked' (ch1 0:49), 'audit: relation type only' (ch4 0:55) and 'pilot: mis-placed' (ch3 0:57) each make a viewer want to open the paper or the code. The ch2 worked example also gives a reader something concrete to check."
+  },
+  {
+   "accuracy": "Most quoted claims are supported and the arithmetic holds: 2.4M ÷ 147K ≈ 16 (ch1 0:59), and the RRF sums at ch2 0:36–0:39 check out (0.0650, 0.0645, 0.0635, 0.0630). Held back by ch2 0:40, where a cross-encoder is drawn as a standing step although the source says it is opt-in and the live state is unknown, and by ch4 1:00–1:06, where 97.9% answers 'does an edge hold up?' with a relation-type-only audit.",
+   "depth": "Real mechanisms are shown: the validation rule, the RRF formula, the per-paper cap, alias resolution, edge types and the audit numbers. It stays shallow on how extraction actually reads a paper (ch1 0:17–0:51 is a card with fields) and on what the 97.9% does not cover. The limits the sources name (cross-encoder opt-in, pilot placement, string normalisation) are shown but not explained.",
+   "clarity": "Terms are introduced before use: atomic claim, DOI, quote or locator, typed edge, and MCP ('how an AI agent plugs in', ch4 0:42). Weak spots: the constant 60 and the rank base in 1/(60 + rank) are never explained (ch2 0:31–0:39); the narration says 'reaction type' while the screen shows by_reaction_type (ch3 0:45–0:52); the red mis-placement mark at ch3 0:57 is unexplained.",
+   "story": "Each chapter closes on the same promise, keeping the route back to evidence (ch1 1:07, ch2 0:54, ch3 1:03, ch4 1:07), and the title pays it off. Ch1 plants 'reads it right? not checked' at 0:49, but ch4 never answers it; the 97.9% audit stands in for the answer. The final line is generic.",
+   "visual": "Each beat has a picture that carries the idea: paper-to-claim cards with the DOI lock and locator (ch1 0:17–0:45), lanes voting with the formula and the starred Z (ch2 0:36–0:40), the tree and the alias convergence (ch3 0:27–0:33), and the edge graph with its contradiction arrow (ch4 0:26–0:31). Frames are uncluttered, last frames are clean and nothing is clipped. Held back by abstract letter and shape placeholders and by brief collisions (ch1 0:28 pill over the DOI badge, ch3 0:29 stacked names).",
+   "sync": "Motion lands on the named word almost everywhere: the evidence row empties at 0:43 and the card is rejected at 0:46 (ch1), the lanes light as they are named (ch2 0:10, 0:16, 0:24), and the path highlights on 'coupling' and 'cross coupling' (ch3 0:48, 0:51). Lags: the ch3 'reaction type' label appears 5.7 s after its word, and the ch1 counters are still climbing when their final figure is spoken. Nothing sits still for long.",
+   "sound": "Every line falls in the 110–170 wpm band (119–168), with no slips, consistent loudness near -17.3 LUFS, pauses under 1.5 s and no music. Held back by spread: ch3 averages 122 wpm, and several lines in ch1 and ch4 were time-stretched to 168 to fit the frames, which may sound hurried. Identifiers are spoken as plain words.",
+   "curiosity": "The hook works: 2.4M claims from 147K papers is about 16 each, and 'reads it right?' is a real open question that makes you want the repo. The cited files are specific. The closing line is generic, so the book does not land a sharp last thought."
+  },
+  {
+   "accuracy": "Most lines trace to quotes that match: ch1 0:52–1:09 (2.4M claims from 147K papers), ch2 0:27–0:31 (author lane only for person names), ch2 0:31–0:39 (RRF formula matches _rrf_merge, and the sums 0.0650/0.0645/0.0635/0.0630 check out). Held back by three things: ch4 1:04–1:14 headlines 97.9%, which measures only the relation label, as the answer to 'Does an edge hold up?'; ch2 0:40–0:47 draws the cross-encoder as a standing step, while the source says it is opt-in and the dev config disables it; ch3 0:57–1:09 shows the pilot's '[3+3] annulation' mis-placement without the caveat that placements are mixed and not expert-checked.",
+   "depth": "There are real mechanisms and numbers: the DOI and quote gates (ch1 0:24–0:51), RRF worked through per rank (ch2 0:36–0:39), and the audit counts 143 of 146 (ch4 0:55–1:06). The trade-offs are thin, though. Nothing says why k=60, what the cross-encoder costs or whether the live server runs it, or what the per-paper cap gives up. The limit of the quote gate is stated once (ch1 0:49) and never weighed against the audit.",
+   "clarity": "The narration is mostly speakable and terms come before use: DOI is explained at ch1 0:24, and 'typed edge = a labelled arrow' at ch4 0:10. The gaps are 'reciprocal rank fusion' (ch2 0:31) and 'cross encoder' (ch2 0:40), which are named but never explained in words. The ch3 0:45 stage also shows raw identifiers (by_reaction_type, cross_coupling) where the narration says 'reaction type' and 'cross coupling'.",
+   "story": "The provenance thread returns in every chapter's close: 'route back kept' (ch1 1:07), 'the evidence does not change' (ch2 0:56), 'never requires detaching it from the paper' (ch3 1:09), and 'keep the source close enough to verify' (ch4 1:14). ch1 0:49 plants 'reads it right? not checked', and ch4 only partly answers it, since the audit checks edge labels, not how a source is read. The closing line restates the chapter rather than opening a new question.",
+   "visual": "The single worked card (ch1 0:13–0:51) carries its idea well, and the text stays legible. The weak spots: at ch4 1:04–1:14 the 97.9% stays on screen behind the closing promise, so the last frame is not clean; at ch4 0:31–0:34 the 'claim → paper (DOI)' label collides with the 'other papers' heading; at ch2 0:37–0:40 a gold star sits on Z with no label; at ch3 0:29–0:30 the merge text overlaps for about a second.",
+   "sync": "Measured labels land within about 0.5 s of their word (median), no number comes early, and nothing sits still for a long stretch (0% in every chapter). The exceptions are small. At ch3 0:52 the 'reaction type' label appears 5.7 s after its spoken word. At ch2 0:19–0:23 the dense lane's ▲ and ◆ swap order with no cue.",
+   "sound": "The delivery is clean: every word is heard as written with no slips, loudness is about -17.3 LUFS, and there is no music to fight the voice. The pace holds it back. ch1 averages 167 wpm, with four lines hurried past 170 (the audio had to be slowed to 168 to measure them). ch4 averages 165, with three hurried lines. That leaves little room for a viewer to read the picture while listening.",
+   "curiosity": "Two new mental models land clearly: the claim as the unit of retrieval (ch1 0:07) and typed edges between claims (ch4 0:08–0:24). The RRF arithmetic invites checking it yourself. Beyond the ch1 'not checked' line nothing is left open, and the closing promise restates the book rather than pointing the viewer to the code."
+  }
+ ]
+}
