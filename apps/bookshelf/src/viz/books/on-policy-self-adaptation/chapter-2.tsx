@@ -1,126 +1,563 @@
-// Grounding: slime/backends/megatron_utils/opsa.py compute_opsa; tests/test_opsa.py.
-import { CAMERA_HOME, Camera, Timeline, cameraInterp, colors, ease } from '../../core';
-import type { CameraState, SceneState } from '../../core';
+// The Lowest Fifth, chapter 2: one worker's packed batch becomes one ribbon, sorted, cut at a fifth.
+import { Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-2.voice.json';
+import {
+  AMBER,
+  BLUE_LIT,
+  CORAL,
+  CastDefs,
+  DIM,
+  ExampleBadge,
+  Label,
+  Motes,
+  Pool,
+  SOFT,
+  TokenCard,
+  clamp01,
+  lerp,
+  makeMotes,
+  mono,
+  neg,
+  smooth,
+  stag,
+  ui,
+} from './cast';
 
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const TOKENS = [
-  { id: 'p0', sample: 0, logp: -0.1, valid: false }, { id: 'p1', sample: 0, logp: -0.2, valid: false },
-  { id: 'a', sample: 0, logp: -0.8, valid: true }, { id: 'b', sample: 0, logp: -2.7, valid: true }, { id: 'c', sample: 0, logp: -1.2, valid: true }, { id: 'd', sample: 0, logp: -3.8, valid: true }, { id: 'e', sample: 0, logp: -1.6, valid: true }, { id: 'f', sample: 0, logp: -2.1, valid: true }, { id: 'g', sample: 0, logp: -0.5, valid: true }, { id: 'h', sample: 0, logp: -2.7, valid: true }, { id: 'i', sample: 0, logp: -1.9, valid: true }, { id: 'j', sample: 0, logp: -0.9, valid: true },
-  { id: 'p2', sample: 1, logp: -0.1, valid: false }, { id: 'p3', sample: 1, logp: -0.2, valid: false },
-  { id: 'k', sample: 1, logp: -3.2, valid: true }, { id: 'l', sample: 1, logp: -1.1, valid: true }, { id: 'm', sample: 1, logp: -2.4, valid: true }, { id: 'n', sample: 1, logp: -0.7, valid: true }, { id: 'o', sample: 1, logp: -4.2, valid: true }, { id: 'q', sample: 1, logp: -1.4, valid: true }, { id: 'r', sample: 1, logp: -2.0, valid: true }, { id: 's', sample: 1, logp: -0.6, valid: true }, { id: 't', sample: 1, logp: -1.7, valid: true }, { id: 'u', sample: 1, logp: -2.2, valid: true },
-] as const;
-const VALID = TOKENS.filter((t) => t.valid);
-const ORDER = [...VALID].sort((a, b) => a.logp - b.logp);
-const RANK = new Map(ORDER.map((t, i) => [t.id, i]));
-const PROMPT_SLOT = new Map(TOKENS.filter((t) => !t.valid).map((t, i) => [t.id, i]));
+const voice = voiceTrack(recording);
+const ID = 'on-policy-self-adaptation-2';
 
-export function buildScene() {
+// ── the batch: two answers, ten response tokens each (made-up log probabilities) ──
+const LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'q', 'r', 's', 't', 'u'];
+const LP = [-0.8, -2.7, -1.2, -3.8, -1.6, -2.1, -0.5, -2.7, -1.9, -0.9, -3.2, -1.1, -2.4, -0.7, -4.2, -1.4, -2.0, -0.6, -1.7, -2.2];
+const NV = 20;
+// a stable sort: equal values keep their original order (b before h)
+const ORDER = LP.map((v, j) => ({ v, j })).sort((p, q) => p.v - q.v || p.j - q.j).map((e) => e.j);
+const RANK: number[] = [];
+ORDER.forEach((j, r) => (RANK[j] = r));
+const K = Math.max(1, Math.floor(0.2 * NV)); // 4
+const SEL = ORDER.slice(0, K); // o, d, k, b
+const SHOW_NUM = new Set([...ORDER.slice(0, 5), ORDER[NV - 1]]);
+// only the tokens the voice will name carry their letter
+const NAMED = new Set(['o', 'd', 'k', 'b', 'h', 'g']);
+
+// rows: 2 prompt + 10 response cards each
+const RW = 78;
+const RG = 12;
+const RX0 = 640 - (12 * RW + 11 * RG) / 2;
+const RTOP = [168, 338];
+const RH = 130;
+// the ribbon
+const BW = 54;
+const BG = 5;
+const BX0 = 640 - (NV * BW + (NV - 1) * BG) / 2;
+const BTOP = 190;
+const BH = 210;
+const ribX = (r: number) => BX0 + r * (BW + BG);
+const CUT_X = ribX(K) - BG / 2;
+
+type Cam = { x: number; y: number; k: number };
+const HOME: Cam = { x: 640, y: 360, k: 1 };
+const toS = (c: Cam, x: number, y: number): [number, number] => [640 + (x - c.x) * c.k, 360 + (y - c.y) * c.k];
+
+const motes = makeMotes(mulberry32(72), 34);
+const OTHER = Array.from({ length: NV }, (_, i) => 0.08 + ((i * 37) % 11) / 20);
+
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('camera', CAMERA_HOME, cameraInterp);
-  const rowsU = tl.channel('packed samples', 0);
-  const maskU = tl.channel('response masks', 0);
-  const flattenU = tl.channel('flatten valid tokens', 0);
-  const sortU = tl.channel('stable ascending sort', 0);
-  const cutU = tl.channel('lowest fraction cut', 0);
-  const oneU = tl.channel('at least one token', 0);
-  const splitU = tl.channel('split masks back', 0);
-  const closeU = tl.channel('selector close', 0);
+  voice.captions(tl);
+  const D = voice.duration;
+  const life = tl.channel('life', 0);
+  tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
+  const cam = tl.channel<Cam>('cam', HOME);
 
-  tl.caption({ at: 0.4, dur: 5.8, text: 'A training worker receives a packed batch: several sampled responses, each with prompt tokens and response tokens.' });
-  tl.tween(rowsU, 1, { at: 0.9, dur: 1.5, ease: ease.enter });
+  // line 0
+  const draw = tl.channel('draw', 0);
+  tl.tween(draw, 1, { at: 0.1, dur: 2.6, ease: ease.linear });
+  const badge = tl.channel('badge', 0);
+  tl.tween(badge, 1, { at: voice.on(0, 'worker') - 0.1, dur: 0.5, ease: ease.enter });
+  const grey = tl.channel('grey', 0);
+  tl.tween(grey, 1, { at: voice.on(0, 'prompt'), dur: 0.6, ease: ease.move });
+  const greyLbl = tl.channel('greyLbl', 0);
+  tl.tween(greyLbl, 1, { at: voice.on(0, 'prompt'), dur: 0.5, ease: ease.enter });
+  const barLbl = tl.channel('barLbl', 0);
+  tl.tween(barLbl, 1, { at: voice.on(0, 'sampled'), dur: 0.5, ease: ease.enter });
+  const blueLbl = tl.channel('blueLbl', 0);
+  tl.tween(blueLbl, 1, { at: voice.on(0, 'response tokens'), dur: 0.5, ease: ease.enter });
 
-  tl.caption({ at: 6.5, dur: 5.8, text: 'The original loss masks mark which positions are valid response tokens. Prompt positions never enter the selection.' });
-  tl.tween(maskU, 1, { at: 7.1, dur: 1.4, ease: ease.draw });
+  // line 1: the original mask
+  const mask = tl.channel('mask', 0);
+  tl.tween(mask, 1, { at: voice.on(1, 'masks'), dur: 1.2, ease: ease.linear });
+  const mask1 = tl.channel('mask1', 0);
+  tl.tween(mask1, 1, { at: voice.on(1, 'valid response'), dur: 0.5, ease: ease.move });
+  const sink = tl.channel('sink', 0);
+  tl.tween(sink, 1, { at: voice.on(1, 'Prompt positions'), dur: 0.9, ease: ease.move });
 
-  tl.caption({ at: 12.6, dur: 5.8, text: 'Conceptually, the selector concatenates every valid token on this data-parallel worker into one ribbon.' });
-  tl.tween(flattenU, 1, { at: 13.2, dur: 1.5, ease: ease.move });
-  tl.tween(cam, { x: 640, y: 360, k: 1.06 }, { at: 15.0, dur: 1.3, ease: ease.move });
+  // line 2: one ribbon; each worker on its own
+  tl.tween(badge, 0, { at: voice.at(2) + 0.6, dur: 0.5, ease: ease.move });
+  tl.tween(barLbl, 0, { at: voice.at(2) + 0.6, dur: 0.5, ease: ease.move });
+  tl.tween(greyLbl, 0, { at: voice.on(2, 'concatenates') - 0.3, dur: 0.4, ease: ease.move });
+  tl.tween(blueLbl, 0, { at: voice.on(2, 'concatenates') - 0.3, dur: 0.4, ease: ease.move });
+  tl.tween(mask, 0, { at: voice.on(2, 'concatenates') - 0.3, dur: 0.4, ease: ease.move });
+  const rib = tl.channel('rib', 0);
+  tl.tween(rib, 1, { at: voice.on(2, 'concatenates'), dur: 1.8, ease: ease.linear });
+  const fall = tl.channel('fall', 0);
+  tl.tween(fall, 1, { at: voice.on(2, 'concatenates'), dur: 1.0, ease: ease.move });
+  const brace = tl.channel('brace', 0);
+  tl.tween(brace, 1, { at: voice.on(2, 'every valid token'), dur: 0.5, ease: ease.enter });
+  const other = tl.channel('other', 0);
+  tl.tween(cam, { x: 640, y: 425, k: 1 }, { at: voice.on(2, 'data-parallel') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(other, 1, { at: voice.on(2, 'data-parallel'), dur: 0.8, ease: ease.enter });
 
-  tl.caption({ at: 18.7, dur: 5.8, text: 'It sorts that ribbon by the current actor’s sampled-token log probability, lowest first.' });
-  tl.tween(sortU, 1, { at: 19.3, dur: 2.5, ease: ease.move });
+  // line 3: sort, lowest first
+  tl.tween(other, 0, { at: voice.at(3), dur: 0.5, ease: ease.move });
+  tl.tween(brace, 0, { at: voice.at(3), dur: 0.5, ease: ease.move });
+  tl.tween(cam, HOME, { at: voice.at(3), dur: 0.9, ease: ease.move });
+  const sort = tl.channel('sort', 0);
+  tl.tween(sort, 1, { at: voice.on(3, 'ribbon') , dur: 2.4, ease: ease.linear });
+  const actor = tl.channel('actor', 0);
+  tl.tween(actor, 1, { at: voice.on(3, 'actor'), dur: 0.5, ease: ease.enter });
+  const nums = tl.channel('nums', 0);
+  tl.tween(nums, 1, { at: voice.on(3, 'log probability'), dur: 0.6, ease: ease.enter });
+  const closer = tl.channel('closer', 0);
+  tl.tween(closer, 1, { at: voice.on(3, 'probability') + 0.1, dur: 0.5, ease: ease.enter });
+  const lowest = tl.channel('lowest', 0);
+  tl.tween(lowest, 1, { at: voice.on(3, 'lowest first'), dur: 0.5, ease: ease.enter });
 
-  tl.caption({ at: 24.8, dur: 5.8, text: 'The canonical fraction is one fifth, so four of these twenty valid tokens cross the cut.' });
-  tl.tween(cutU, 1, { at: 25.4, dur: 1.2, ease: ease.draw });
-  tl.tween(cam, { x: 640, y: 350, k: 1.06 }, { at: 27.2, dur: 1.2, ease: ease.move });
+  // line 4: one fifth, the cut
+  tl.tween(actor, 0, { at: voice.at(4), dur: 0.4, ease: ease.move });
+  tl.tween(closer, 0, { at: voice.at(4) + 0.6, dur: 0.4, ease: ease.move });
+  tl.tween(lowest, 0, { at: voice.at(4) + 0.6, dur: 0.4, ease: ease.move });
+  const fifth = tl.channel('fifth', 0);
+  tl.tween(fifth, 1, { at: voice.on(4, 'one fifth'), dur: 0.6, ease: ease.pop });
+  const cut = tl.channel('cut', 0);
+  tl.tween(cut, 1, { at: voice.on(4, 'four'), dur: 0.7, ease: ease.draw });
+  const sel = tl.channel('sel', 0);
+  tl.tween(sel, 1, { at: voice.on(4, 'four') + 0.2, dur: 1.0, ease: ease.linear });
+  const sum = tl.channel('sum', 0);
+  tl.tween(sum, 1, { at: voice.on(4, 'twenty'), dur: 0.5, ease: ease.enter });
 
-  tl.caption({ at: 30.9, dur: 5.8, text: 'The count is the floor of the fraction times the valid count, but any nonempty batch still selects at least one token.' });
-  tl.tween(oneU, 1, { at: 31.5, dur: 0.8, ease: ease.pop });
+  // line 5: the floor, and at least one
+  tl.tween(fifth, 0, { at: voice.at(5), dur: 0.5, ease: ease.move });
+  tl.tween(cam, { x: 640, y: 440, k: 0.86 }, { at: voice.at(5), dur: 1.0, ease: ease.move });
+  tl.tween(sum, 0, { at: voice.on(5, 'floor') - 0.3, dur: 0.4, ease: ease.move });
+  const floorF = tl.channel('floorF', 0);
+  tl.tween(floorF, 1, { at: voice.on(5, 'floor'), dur: 0.6, ease: ease.enter });
+  const tiny = tl.channel('tiny', 0);
+  tl.tween(tiny, 1, { at: voice.on(5, 'any nonempty'), dur: 0.6, ease: ease.enter });
+  const tinySel = tl.channel('tinySel', 0);
+  tl.tween(tinySel, 1, { at: voice.on(5, 'at least one'), dur: 0.5, ease: ease.move });
 
-  tl.caption({ at: 37.0, dur: 5.8, text: 'A stable sort keeps equal log probabilities in their original order, making the boundary deterministic.' });
-  tl.tween(cam, { x: 640, y: 350, k: 1.06 }, { at: 37.6, dur: 1.2, ease: ease.move });
+  // line 6: the tie at −2.7
+  tl.tween(floorF, 0, { at: voice.at(6), dur: 0.5, ease: ease.move });
+  tl.tween(tiny, 0, { at: voice.at(6), dur: 0.5, ease: ease.move });
+  tl.tween(cam, { x: 360, y: 320, k: 1.5 }, { at: voice.at(6) + 0.2, dur: 1.3, ease: ease.move });
+  const tie = tl.channel('tie', 0);
+  tl.tween(tie, 1, { at: voice.on(6, 'equal'), dur: 0.5, ease: ease.enter });
+  const keep = tl.channel('keep', 0);
+  tl.tween(keep, 1, { at: voice.on(6, 'keeps'), dur: 1.2, ease: ease.linear });
+  const first = tl.channel('first', 0);
+  tl.tween(first, 1, { at: voice.on(6, 'original order'), dur: 0.5, ease: ease.enter });
+  const settle = tl.channel('settle', 0);
+  tl.tween(settle, 1, { at: voice.on(6, 'making'), dur: 0.8, ease: ease.linear });
+  tl.tween(tie, 0, { at: voice.on(6, 'original order') - 0.2, dur: 0.3, ease: ease.move });
+  const same = tl.channel('same', 0);
+  tl.tween(same, 1, { at: voice.on(6, 'deterministic'), dur: 0.4, ease: ease.pop });
 
-  tl.caption({ at: 43.1, dur: 5.8, text: 'Selected positions receive ones in a new training mask. Every other valid response token receives zero.' });
-  tl.tween(splitU, 1, { at: 43.7, dur: 1.6, ease: ease.move });
-  tl.tween(cam, CAMERA_HOME, { at: 46.0, dur: 1.2, ease: ease.move });
+  // line 7: the new mask
+  tl.tween(first, 0, { at: voice.at(7), dur: 0.5, ease: ease.move });
+  tl.tween(same, 0, { at: voice.at(7), dur: 0.5, ease: ease.move });
+  tl.tween(cam, HOME, { at: voice.at(7), dur: 1.1, ease: ease.move });
+  const numsOff = tl.channel('numsOff', 0);
+  tl.tween(numsOff, 1, { at: voice.at(7), dur: 0.5, ease: ease.move });
+  const ones = tl.channel('ones', 0);
+  tl.tween(ones, 1, { at: voice.on(7, 'ones'), dur: 0.6, ease: ease.linear });
+  const newLbl = tl.channel('newLbl', 0);
+  tl.tween(newLbl, 1, { at: voice.on(7, 'new training mask'), dur: 0.5, ease: ease.enter });
+  const zeros = tl.channel('zeros', 0);
+  tl.tween(zeros, 1, { at: voice.on(7, 'Every other'), dur: 1.8, ease: ease.linear });
+  const zeroLbl = tl.channel('zeroLbl', 0);
+  tl.tween(zeroLbl, 1, { at: voice.on(7, 'Every other'), dur: 0.5, ease: ease.enter });
+  const count = tl.channel('count', 0);
+  tl.tween(count, 1, { at: voice.on(7, 'receives zero'), dur: 0.5, ease: ease.enter });
 
-  tl.caption({ at: 49.2, dur: 6.2, text: 'The selector does not chase whole answers. It focuses one packed batch on the actor’s least expected sampled tokens.' });
-  tl.tween(closeU, 1, { at: 50.0, dur: 1.2, ease: ease.move });
-  tl.hold(55.4, 1.2);
+  // line 8: where the four came from
+  tl.tween(newLbl, 0, { at: voice.at(8) - 0.2, dur: 0.4, ease: ease.move });
+  tl.tween(zeroLbl, 0, { at: voice.at(8) - 0.2, dur: 0.4, ease: ease.move });
+  tl.tween(count, 0, { at: voice.at(8) - 0.2, dur: 0.4, ease: ease.move });
+  tl.tween(cam, { x: 640, y: 525, k: 0.82 }, { at: voice.at(8), dur: 1.1, ease: ease.move });
+  const ghosts = tl.channel('ghosts', 0);
+  tl.tween(ghosts, 1, { at: voice.on(8, 'whole answers'), dur: 0.7, ease: ease.enter });
+  const links = tl.channel('links', 0);
+  tl.tween(links, 1, { at: voice.on(8, 'focuses'), dur: 1.4, ease: ease.linear });
+  const each = tl.channel('each', 0);
+  tl.tween(each, 1, { at: voice.on(8, 'packed batch'), dur: 0.5, ease: ease.enter });
+  const fin = tl.channel('fin', 0);
+  tl.tween(fin, 1, { at: voice.on(8, 'least expected'), dur: 0.6, ease: ease.enter });
 
-  return { tl, cam, rowsU, maskU, flattenU, sortU, cutU, oneU, splitU, closeU };
+  return {
+    tl, life, cam, draw, badge, grey, greyLbl, blueLbl, mask, mask1, sink, rib, fall, brace, other, barLbl, sort,
+    actor, nums, closer, lowest, fifth, cut, sel, sum, floorF, tiny, tinySel, tie, keep, first, settle, same, numsOff,
+    ones, newLbl, zeros, zeroLbl, count, ghosts, links, each, fin,
+  };
 }
-
 const scene = buildScene();
 
-function lerp(a: number, b: number, u: number) { return a + (b - a) * u; }
+/** A row of digits, one under each card, as a single piece of text. */
+function Digits({ x, y, pitch, text, color, opacity = 1, size = 28 }: { x: number; y: number; pitch: number; text: string; color: string; opacity?: number; size?: number }) {
+  if (opacity <= 0.01 || !text) return null;
+  const xs = Array.from(text, (_, i) => (x + i * pitch).toFixed(1)).join(' ');
+  return (
+    <text x={xs} y={y} fontSize={size} fontFamily={mono} fontWeight={800} fill={color} textAnchor="middle" opacity={opacity}>
+      {text}
+    </text>
+  );
+}
 
 export function Render({ s }: { s: SceneState }) {
-  const flat = s.get(scene.flattenU);
-  const sort = s.get(scene.sortU);
-  const cut = s.get(scene.cutU);
-  const split = s.get(scene.splitU);
-  const close = s.get(scene.closeU);
-  return <><text x="640" y="76" textAnchor="middle" fill={colors.TEXT} fontSize="34" fontWeight="850" opacity={1 - close}>select the lowest fifth, across the batch</text><Camera {...s.get(scene.cam)}>
-    <g opacity={1 - close}>
-      {[0, 1].map((sample) => <g key={sample} opacity={(1 - flat) * s.get(scene.rowsU)}>
-        <text x="24" y={218 + sample * 154} fill={colors.MUTED} fontSize="14" fontFamily={colors.font.mono}>{`sample ${sample}`}</text>
-        <rect x="112" y={174 + sample * 154} width="1054" height="94" rx="22" fill="#101a2b" stroke={colors.GRID} />
-      </g>)}
-      {TOKENS.map((token) => {
-        const rowIndex = TOKENS.filter((t) => t.sample === token.sample).findIndex((t) => t.id === token.id);
-        const ox = 150 + rowIndex * 84;
-        const oy = 220 + token.sample * 154;
-        const rank = token.valid ? (RANK.get(token.id) ?? 0) : PROMPT_SLOT.get(token.id) ?? 0;
-        const fx = token.valid ? 156 + rank * 51 : 1050 + rank * 56;
-        const fy = token.valid ? 354 : 490;
-        const x = token.valid ? lerp(ox, fx, flat * (1 - sort)) + (fx - lerp(ox, fx, flat * (1 - sort))) * sort : lerp(ox, fx, flat);
-        const y = lerp(oy, fy, flat);
-        const selected = token.valid && rank < 4;
-        const active = token.valid ? 1 : 1 - s.get(scene.maskU) * 0.75;
-        return <g key={token.id} transform={`translate(${x} ${y + split * (token.sample === 0 ? -110 : 110)})`} opacity={s.get(scene.rowsU) * active * (token.valid ? 1 : 1 - split)}>
-          <rect x="-21" y="-28" width="42" height="56" rx="12" fill={selected && cut ? '#341923' : token.valid ? '#13243b' : '#202332'} stroke={selected && cut ? colors.NEGATIVE : token.valid ? colors.ACCENT : colors.MUTED} strokeWidth={selected && cut ? 3 : 1.5} />
-          <text y="-3" textAnchor="middle" fill={selected && cut ? colors.WARM : colors.TEXT} fontSize="14" fontWeight="800">{token.id}</text>
-          <text y="16" textAnchor="middle" fill={colors.MUTED} fontSize="13" fontFamily={colors.font.mono}>{token.logp.toFixed(1)}</text>
-          {split > 0 && <g opacity={split}>
-            <circle cx="0" cy="-42" r="12" fill={selected ? colors.POSITIVE : colors.GRID} stroke={selected ? colors.POSITIVE : colors.MUTED} />
-            <text y="-37" textAnchor="middle" fill={selected ? colors.BG : colors.TEXT} fontSize="14" fontWeight="800">{selected ? '1' : '0'}</text>
-          </g>}
-        </g>;
-      })}
-      <g opacity={cut * (1 - split)}>
-        <line x1="335" y1="274" x2="335" y2="438" stroke={colors.WARM} strokeWidth="4" strokeDasharray="8 6" />
-        <rect x="222" y="434" width="226" height="42" rx="18" fill="#2b2415" stroke={colors.WARM} />
-        <text x="335" y="460" textAnchor="middle" fill={colors.WARM} fontSize="14" fontFamily={colors.font.mono}>K = floor(0.2 × 20) = 4</text>
+  const t = s.get(scene.life);
+  const cam = s.get(scene.cam);
+  const camT = `translate(640 360) scale(${cam.k}) translate(${-cam.x} ${-cam.y})`;
+  const S = (x: number, y: number) => toS(cam, x, y);
+  const draw = s.get(scene.draw);
+  const grey = s.get(scene.grey);
+  const mask = s.get(scene.mask);
+  const sink = s.get(scene.sink);
+  const rib = s.get(scene.rib);
+  const fall = s.get(scene.fall);
+  const sort = s.get(scene.sort);
+  const nums = s.get(scene.nums) * (1 - s.get(scene.numsOff));
+  const sel = s.get(scene.sel);
+  const ones = s.get(scene.ones);
+  const zeros = s.get(scene.zeros);
+  const keep = s.get(scene.keep);
+  const settle = s.get(scene.settle);
+  const cut = s.get(scene.cut);
+  const sweep = BX0 - 200 + ((t * 120) % 1700);
+
+  // where response card j is now
+  const place = (j: number) => {
+    const a = j < 10 ? 0 : 1;
+    const i = j % 10;
+    const u1 = smooth(stag(rib, j, NV, 6));
+    const u2 = smooth(stag(sort, RANK[j], NV, 8));
+    const rx = RX0 + (i + 2) * (RW + RG);
+    const ry = RTOP[a];
+    const ux = ribX(j);
+    const sx = ribX(RANK[j]);
+    let x = lerp(lerp(rx, ux, u1), sx, u2);
+    let y = lerp(ry, BTOP, u1);
+    // moving left lifts a card, moving right dips it, so they pass each other
+    y += Math.sin(Math.PI * u2) * (sx < ux ? -46 : 30) * Math.min(1, Math.abs(sx - ux) / 200);
+    // the tie: h nudges toward b and is held back
+    if (LETTERS[j] === 'h') x += Math.sin(Math.PI * clamp01(keep * 2)) * -14;
+    const w = lerp(RW, BW, u1);
+    const h = lerp(RH, BH, u1);
+    return { x, y, w, h };
+  };
+
+  const isSel = (j: number) => SEL.includes(j);
+  const selU = (j: number) => smooth(stag(sel, SEL.indexOf(j), K, 1));
+
+  return (
+    <g>
+      <CastDefs id={ID} />
+      <Motes pts={motes} t={t} />
+      <g transform={camT}>
+        <Pool id={ID} cx={640} cy={BTOP + BH / 2 + 10} rx={680} ry={230} />
+
+        {/* prompt cards: grey, mask 0, they sink and fall away */}
+        {[0, 1].map((a) =>
+          [0, 1].map((i) => {
+            const n = a * 2 + i;
+            const x = RX0 + i * (RW + RG);
+            const y = RTOP[a] + smooth(sink) * 18 + smooth(fall) * 160;
+            const show = stag(draw, a * 12 + i, 24, 4) * (1 - smooth(fall));
+            return (
+              <g key={`p${n}`}>
+                <TokenCard id={ID} x={x} y={y} w={RW} h={RH} text="" textSize={30} bar={[0.9, 0.82][i]} barGrow={show} grey={grey} show={show} bright={lerp(1, 0.4, smooth(sink))} sheen={(sweep - x) / RW} />
+              </g>
+            );
+          }),
+        )}
+
+        {/* the second worker, alone */}
+        {s.get(scene.other) > 0.01 && (
+          <g opacity={s.get(scene.other)}>
+            {OTHER.map((b, i) => (
+              <TokenCard key={i} id={ID} x={ribX(i)} y={470} w={BW} h={100} text="" bar={b} barGrow={1} bright={0.45} textSize={16} />
+            ))}
+            <line x1={640} y1={404} x2={640} y2={458} stroke={DIM} strokeWidth={3} strokeDasharray="6 6" />
+            <path d="M626,417 L654,445 M654,417 L626,445" stroke={CORAL} strokeWidth={5} strokeLinecap="round" />
+          </g>
+        )}
+
+        {/* the response cards */}
+        {LETTERS.map((L, j) => {
+          const { x, y, w, h } = place(j);
+          const a = j < 10 ? 0 : 1;
+          const i = j % 10;
+          const show = stag(draw, a * 12 + i + 2, 24, 4);
+          const su = isSel(j) ? selU(j) : 0;
+          const dim = isSel(j) ? 0 : smooth(stag(zeros, RANK[j] - K, NV - K, 4));
+          const inRows = rib < 0.01;
+          return (
+            <g key={L}>
+              <TokenCard
+                id={ID}
+                x={x}
+                y={y}
+                w={w}
+                h={h}
+                text={NAMED.has(L) ? L : ''}
+                textSize={inRows ? 30 : 28}
+                bar={Math.exp(LP[j])}
+                barGrow={show}
+                show={show}
+                bright={lerp(1, 0.25, dim)}
+                coral={su}
+                glow={su * 0.9}
+                sheen={(sweep - x) / w}
+                textTop={1}
+              />
+              {SHOW_NUM.has(j) && nums > 0.01 && (
+                <text
+                  x={x + w / 2}
+                  y={y - 12}
+                  fontSize={LETTERS[j] === 'b' || LETTERS[j] === 'h' ? 24 + 0 : 24}
+                  fontFamily={ui}
+                  fontWeight={700}
+                  textAnchor="middle"
+                  fill={(LETTERS[j] === 'b' || LETTERS[j] === 'h') && s.get(scene.tie) + s.get(scene.first) > 0.01 ? AMBER : isSel(j) && su > 0.5 ? CORAL : SOFT}
+                  opacity={nums * (s.get(scene.cam).k < 0.84 ? 0 : 1)}
+                >
+                  {neg(LP[j])}
+                </text>
+              )}
+            </g>
+          );
+        })}
+
+        {/* the original mask, one digit under each card */}
+        {mask > 0.01 &&
+          [0, 1].map((a) => {
+            const y = RTOP[a] + RH + 31;
+            const pitch = RW + RG;
+            const yP = y + smooth(sink) * 18 + smooth(fall) * 160;
+            return (
+              <g key={a} opacity={smooth(mask)}>
+                <Digits x={RX0 + RW / 2} y={yP} pitch={pitch} text="00" color={DIM} opacity={1 - smooth(fall)} />
+                <Digits x={RX0 + 2 * pitch + RW / 2} y={y} pitch={pitch} text="1111111111" color={BLUE_LIT} opacity={1 - smooth(fall)} />
+              </g>
+            );
+          })}
+        {/* the new mask: ones under the four, zeros under the rest */}
+        {ones > 0.01 && <Digits x={ribX(0) + BW / 2} y={BTOP + BH + 34} pitch={BW + BG} text={'1'.repeat(Math.min(K, Math.ceil(ones * K)))} color={CORAL} />}
+        {zeros > 0.01 && <Digits x={ribX(K) + BW / 2} y={BTOP + BH + 34} pitch={BW + BG} text={'0'.repeat(Math.min(NV - K, Math.ceil(zeros * (NV - K))))} color={DIM} />}
+
+        {/* the cut */}
+        {cut > 0.01 && (
+          <g>
+            <line
+              x1={CUT_X}
+              y1={BTOP - 40}
+              x2={CUT_X}
+              y2={lerp(BTOP - 40, BTOP + BH + 40, smooth(cut))}
+              stroke={AMBER}
+              strokeWidth={3 + Math.sin(Math.PI * settle) * 3}
+              strokeDasharray="10 7"
+            />
+          </g>
+        )}
       </g>
-      <g opacity={s.get(scene.oneU) * (1 - split)} transform="translate(650 468)">
-        <rect x="-180" y="-28" width="360" height="56" rx="20" fill="#102a22" stroke={colors.POSITIVE} />
-        <text y="7" textAnchor="middle" fill={colors.POSITIVE} fontSize="14" fontFamily={colors.font.mono}>max(1, floor(f × N)) when N &gt; 0</text>
-      </g>
-      <g opacity={s.get(scene.maskU) * (1 - flat)}>
-        <text x="640" y="548" textAnchor="middle" fill={colors.MUTED} fontSize="14">prompt mask 0 · valid response mask 1</text>
-      </g>
+
+      {/* ── labels, in stage coordinates ── */}
+      {(() => {
+        const u = s.get(scene.badge);
+        if (u <= 0.01) return null;
+        return (
+          <g opacity={u}>
+            <Label x={RX0} y={78} text="one worker's batch" size={34} color={SOFT} anchor="start" weight={750} />
+             <Label x={RX0} y={112} text="worker = one copy of the model" size={24} color={DIM} anchor="start" />
+          </g>
+        );
+      })()}
+      {(() => {
+        const g = s.get(scene.greyLbl);
+        const m = s.get(scene.mask1);
+        const k0 = s.get(scene.sink);
+        return (
+          <g>
+            <Label x={RX0} y={152} text="grey = prompt" size={26} color={DIM} anchor="start" opacity={g * (1 - k0)} />
+            <Label x={RX0} y={152} text="mask 0: never selected" size={26} color={DIM} anchor="start" opacity={g * k0} />
+            <Label x={RX0 + 12 * RW + 11 * RG} y={152} text="blue = response" size={26} color={BLUE_LIT} anchor="end" opacity={s.get(scene.blueLbl) * (1 - m)} />
+            <Label x={RX0 + 12 * RW + 11 * RG} y={152} text="mask 1: can be selected" size={26} color={BLUE_LIT} anchor="end" opacity={s.get(scene.blueLbl) * m} />
+          </g>
+        );
+      })()}
+
+      {/* line 2: the brace over the ribbon, and the other worker */}
+      {(() => {
+        const u = s.get(scene.brace);
+        if (u <= 0.01) return null;
+        const [x1, y] = S(BX0, BTOP - 18);
+        const [x2] = S(BX0 + NV * (BW + BG) - BG, BTOP);
+        return (
+          <g opacity={u}>
+            <path d={`M${x1},${y + 8} q0,-12 12,-12 L${(x1 + x2) / 2 - 12},${y - 4} q12,0 12,-12 q0,12 12,12 L${x2 - 12},${y - 4} q12,0 12,12`} fill="none" stroke={SOFT} strokeWidth={2.5} opacity={0.8} />
+            <Label x={(x1 + x2) / 2} y={y - 26} text="20 tokens, one ribbon" size={30} color={SOFT} />
+          </g>
+        );
+      })()}
+      {(() => {
+        const u = s.get(scene.other);
+        if (u <= 0.01) return null;
+        const [, y] = S(0, 432);
+        return (
+          <g opacity={u}>
+            <Label x={680} y={y + 10} text="each worker does this alone" size={28} color={SOFT} anchor="start" />
+            <Label x={600} y={y + 10} text="another worker" size={26} color={DIM} anchor="end" />
+          </g>
+        );
+      })()}
+
+      {/* line 3 */}
+      <Label x={RX0 + 12 * RW + 11 * RG} y={124} text="bar = how likely" size={26} color={SOFT} anchor="end" opacity={s.get(scene.barLbl)} />
+      <Label x={BX0} y={130} text="actor = the model being trained" size={26} color={DIM} anchor="start" opacity={s.get(scene.actor)} />
+      <Label x={BX0} y={462} text="← lowest first" size={30} color={SOFT} anchor="start" opacity={s.get(scene.lowest)} />
+      <Label x={BX0 + NV * (BW + BG) - BG} y={462} text="closer to 0 = more likely" size={26} color={DIM} anchor="end" opacity={s.get(scene.closer)} />
+
+      {/* line 4 */}
+      {(() => {
+        const u = s.get(scene.fifth);
+        if (u <= 0.01) return null;
+        return (
+          <g opacity={clamp01(u)} transform={`translate(${BX0 + 6} 140) scale(${lerp(0.7, 1, clamp01(u))})`}>
+            <text x={0} y={0} fontSize={84} fontFamily={ui} fontWeight={800} fill={AMBER}>
+              1/5
+            </text>
+          </g>
+        );
+      })()}
+      {(() => {
+        const u = s.get(scene.sum);
+        if (u <= 0.01) return null;
+        return (
+          <g opacity={u}>
+            <Label x={640} y={478} text="0.2 × 20 = 4" size={58} color={SOFT} weight={800} />
+          </g>
+        );
+      })()}
+
+      {/* line 5: the floor rule, and a batch of three */}
+      {(() => {
+        const u = s.get(scene.floorF);
+        if (u <= 0.01) return null;
+        return (
+          <g opacity={u}>
+            <Label x={330} y={410} text="count = floor(0.2 × N)" size={40} color={SOFT} weight={750} />
+            <Label x={330} y={452} text="floor = round down" size={26} color={DIM} />
+          </g>
+        );
+      })()}
+      {(() => {
+        const u = s.get(scene.tiny);
+        if (u <= 0.01) return null;
+        const tb = [0.25, 0.6, 0.45];
+        const ts = s.get(scene.tinySel);
+        return (
+          <g opacity={u}>
+            {tb.map((b, i) => (
+              <TokenCard key={i} id={ID} x={850 + i * 72} y={336} w={60} h={96} text="" bar={b} barGrow={1} textSize={14} coral={i === 0 ? ts : 0} glow={i === 0 ? ts * 0.9 : 0} />
+            ))}
+            <Label x={958} y={476} text="floor(0.2 × 3) = 0 → 1" size={28} color={SOFT} />
+          </g>
+        );
+      })()}
+
+      {/* line 6: the tie */}
+      {(() => {
+        const u = s.get(scene.tie);
+        const f = s.get(scene.first);
+        const sm = s.get(scene.same);
+        const [cx] = S(CUT_X, 0);
+        const [, yb] = S(0, BTOP + BH);
+        return (
+          <g>
+            <Label x={cx} y={88} text="tie at −2.7" size={36} color={AMBER} weight={800} opacity={u} />
+            <Label x={cx} y={88} text="b came first, so b is in" size={34} color={SOFT} weight={700} opacity={f} />
+            {sm > 0.01 && (
+              <g transform={`translate(${cx} ${yb - 70}) rotate(-4) scale(${lerp(1.4, 1, clamp01(sm))})`} opacity={clamp01(sm)}>
+                <rect x={-190} y={-30} width={380} height={50} rx={8} fill="rgba(20,14,2,0.6)" stroke={AMBER} strokeWidth={3} />
+                <text x={0} y={8} fontSize={30} fontFamily={ui} fontWeight={800} fill={AMBER} textAnchor="middle">
+                  same input, same cut
+                </text>
+              </g>
+            )}
+          </g>
+        );
+      })()}
+
+      {/* line 7 */}
+      <Label x={BX0} y={118} text="new mask: 1 = trained on" size={30} color={CORAL} anchor="start" opacity={s.get(scene.newLbl)} />
+      <Label x={BX0} y={154} text="0 = ignored" size={26} color={DIM} anchor="start" opacity={s.get(scene.zeroLbl)} />
+      <Label x={640} y={486} text="4 ones, 20 − 4 = 16 zeros" size={40} color={SOFT} weight={750} opacity={s.get(scene.count)} />
+
+      {/* line 8: back to the two answers */}
+      {(() => {
+        const g = s.get(scene.ghosts);
+        if (g <= 0.01) return null;
+        const lk = s.get(scene.links);
+        const gw = 50;
+        const gg = 8;
+        const gx0 = 640 - (10 * gw + 9 * gg) / 2;
+        const gy = [318, 384];
+        const gh = 52;
+        return (
+          <g opacity={g}>
+            {[0, 1].map((a) => (
+              <Label key={a} x={gx0 - 18} y={gy[a] + 36} text={`answer ${a + 1}`} size={26} color={DIM} anchor="end" />
+            ))}
+            {LETTERS.map((L, j) => {
+              const a = j < 10 ? 0 : 1;
+              const i = j % 10;
+              const x = gx0 + i * (gw + gg);
+              const lit = isSel(j) ? smooth(stag(lk, SEL.indexOf(j), K, 1)) : 0;
+              return (
+                <g key={L}>
+                  <rect x={x} y={gy[a]} width={gw} height={gh} rx={10} fill={lit > 0 ? 'rgba(251,113,133,0.18)' : 'rgba(31,111,178,0.16)'} stroke={lit > 0.3 ? CORAL : 'rgba(98,180,240,0.5)'} strokeWidth={lit > 0.3 ? 3 : 1.5} />
+                  {isSel(j) && (
+                    <text x={x + gw / 2} y={gy[a] + 36} fontSize={26} fontFamily={ui} fontWeight={700} textAnchor="middle" fill={lit > 0.3 ? CORAL : DIM}>
+                      {L}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            {SEL.map((j, n) => {
+              const u = smooth(stag(lk, n, K, 1));
+              if (u <= 0.01) return null;
+              const p = place(j);
+              const [sx, sy] = S(p.x + p.w / 2, p.y + p.h + 44);
+              const a = j < 10 ? 0 : 1;
+              const ex = gx0 + (j % 10) * (gw + gg) + gw / 2;
+              const ey = gy[a];
+              return <line key={j} x1={sx} y1={sy} x2={lerp(sx, ex, u)} y2={lerp(sy, ey, u)} stroke={CORAL} strokeWidth={2.5} opacity={0.85} />;
+            })}
+            {s.get(scene.each) > 0.01 && (
+              <text x={940} y={366} fontSize={28} fontFamily={ui} fontWeight={650} fill={SOFT} opacity={s.get(scene.each)}>
+                <tspan x={940}>two from</tspan>
+                <tspan x={940} dy={36}>each answer</tspan>
+              </text>
+            )}
+            <Label x={640} y={478} text="the four least expected tokens in the batch" size={32} color={CORAL} weight={700} opacity={s.get(scene.fin)} />
+          </g>
+        );
+      })()}
+
+      <ExampleBadge opacity={clamp01(draw * 4)} x={1236} y={72} />
     </g>
-    <g opacity={close}>
-      <rect x="170" y="120" width="940" height="438" rx="46" fill={colors.BG} stroke={colors.WARM} strokeWidth="4" />
-      <text x="640" y="194" textAnchor="middle" fill={colors.TEXT} fontSize="40" fontWeight="850">one batch becomes one ordered ribbon</text>
-      {ORDER.map((t, i) => <g key={t.id} transform={`translate(${222 + i * 44} 344)`}>
-        <rect x="-19" y="-34" width="38" height="68" rx="11" fill={i < 4 ? '#341923' : '#15243a'} stroke={i < 4 ? colors.NEGATIVE : colors.ACCENT} strokeWidth={i < 4 ? 3 : 1.5} />
-        <text y="-5" textAnchor="middle" fill={i < 4 ? colors.WARM : colors.TEXT} fontSize="16" fontWeight="800">{t.id}</text>
-        <text y="18" textAnchor="middle" fill={colors.MUTED} fontSize="13" fontFamily={colors.font.mono}>{t.logp.toFixed(1)}</text>
-      </g>)}
-      <text x="640" y="488" textAnchor="middle" fill={colors.MUTED} fontSize="17">valid only · stable ascending sort · exact loss mask</text>
-    </g>
-  </Camera></>;
+  );
 }
 
 export const vizScene = () => scene;

@@ -1,0 +1,366 @@
+{
+ "slug": "explained-ssm",
+ "title": "State-Space Models",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "dfec56b0bc44cfd4",
+ "watchedAt": "2026-12-29T10:05:16.471Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 7,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.44,
+ "pass": false,
+ "notes": {
+  "accuracy": "The core arithmetic holds: 512 KiB per token (ch4 0:17-0:35), 64 GiB at 128k (ch4 1:07), the 6.7e-16 gap (ch3 1:09), and the delta-rule readings 0.65, -0.16 and 1.00 (ch5 1:05-1:26) are consistent with each other. Several headline results rest on one toy: ch2 0:36 'about point zero five' is a single seeded run, and ch2 1:20 '0.05 against 1.00' compares fixed gates with gates set by hand to the answer. The ch4 1:12 '1,024x' rests on N=128 per channel, while the Mamba source cited at ch4 0:46 gives N=16, which is 8 MiB, not 64.",
+  "depth": "Mechanisms are drawn rather than asserted: the decay curves and the bar readout (ch1 0:45-0:54), the recurrence-convolution overlay (ch3 0:34-1:09), and erase-then-write in the delta rule (ch5 1:05-1:26). It stops where an expert would press. ch2 0:46 says the input sets the gates, but no function from token to gate ever appears. ch3 0:47 says the kernel is 'computed once', while its own S4 source calls that computation non-trivial, and the book never says so.",
+  "clarity": "Terms are defined on screen before the narration leans on them: 'KV cache = saved keys and values' (ch4 0:12), 'cosine: 1 = same, 0 = unrelated' (ch5 0:51), and 'state: 6 numbers'. Sentences are short and speakable, with one idea per beat. Held at 7.5 because the delta-rule formula S ← S − k(kᵀS) + k v′ᵀ (ch5 1:08) uses S, k and v′ with no on-screen definition.",
+  "story": "The arc holds across five chapters: a fixed summary (ch1), selectivity as the fix (ch2), the duality (ch3), the memory bill (ch4), and a map (ch5). Ch1's 'where does the past go?' is answered within the chapter, and ch3 1:32 returns to ch2's selectivity as a caveat. Ch4 closes on 'which conversations actually need the expensive kind of memory?', and ch5 never answers it, so the ending is a teaser rather than a payoff.",
+  "visual": "Most frames carry the idea without the caption: the recall meter filling (ch2 0:25-0:47), the error readouts for four and twelve steps back (ch1 1:28-1:37), and the two outputs laid on each other (ch3 0:58-1:09). It is held back by stacked and clipped labels: the 'state-space' ghost text during the ch1 0:19 crossfade, the 'an example signal' label clipped by the box edge throughout ch1, the '1 distractors' stage text (ch2 1:10), and the ch5 1:46 chart, where caption and plot disagree.",
+  "sync": "Labels land 0.1-0.3 s after their word, and the frames agree: the transformer stack appears as it is named (ch1 0:12), the readout fan forms on 'readout' (ch1 1:09), and the recall meter fills on 'point six seven' (ch2 0:29). The one 'early' flag is a matcher artifact: the 1.00 shown at ch2 1:10 is the value line 6 speaks ('one point zero'), not a cue ahead of line 7. Nothing sits still for long.",
+  "sound": "Pace stays inside the 110-170 wpm band on every line measured (128-174 line by line, 140-148 over each chapter), with no slips, pauses under 1.5 s, and no music to fight the voice. Numbers are spoken for the ear ('one point zero', 'minus point one six'). It loses a little only at ch3 1:09, where the voice says 'about seven times ten to the minus sixteen' while the stage shows 6.7.",
+  "curiosity": "The sharpest hooks are 'let the input set the gates' (ch2 0:46), the two computations landing on each other (ch3 0:58), and the delta-rule fix (ch5 1:05), which gives a new model to want. Ch4's closing question and ch5's 'the delta rule earned its own book' keep the viewer going. Held at 7.5 because no narration points to a paper section or line of code where the mechanism can be checked."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "'recall has collapsed to about point zero five. Essentially noise.' presents one seeded run of random example vectors as what fixed gates do in general. The screen says 'this example run', but the narration drops that qualifier.",
+   "fix": "Say 'in this example run', or report the mean and spread over many seeds before calling it a collapse.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:20",
+   "severity": "major",
+   "problem": "'0.05 against 1.00' compares fixed gates with gates set by hand to the flag's position, so the 1.00 is an oracle. The narration says the input sets the gates, but no function from token to gate is shown.",
+   "fix": "Compute each gate from the token (for example a dot product through a sigmoid), show the per-token values, and report the recall that results. Or label 1.00 as an oracle and stop presenting it as evidence.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "The 64 MiB state uses N = 128 per channel. The Mamba source cited on that line gives N = 16, which is 8 MiB and an 8,192x ratio. The on-screen 'is an example' hedge does not explain the choice, so the 1,024x headline is set by an unexplained parameter.",
+   "fix": "Use N = 16 to match the cited model, or say why 128 was chosen and state that the ratio scales with N.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "The 64 MiB state uses 128 numbers per channel, but the sources printed beside it give Mamba's E=2 and N=16. For this width and depth, N=16 gives 8 MiB, so the 1,024x gap shown at 1:18 would be about 8,000x. The 'in this example' label keeps the picture from being false, but the cited numbers point elsewhere.",
+   "fix": "Use the cited configuration (N=16, 8 MiB, about 8,192x), or keep 128 and say it is not the Mamba default. Either way, the 1,024x line must match the state size on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:55",
+   "severity": "major",
+   "problem": "The closing question, 'which conversations actually need the expensive kind of memory?', is never answered. Chapter 5 turns to how three designs forget, so the question stays open.",
+   "fix": "Answer it in ch5 (exact recall for retrieval and copying; a fixed state for streaming and summarizing), or change ch4's last line to match what ch5 covers.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "The state is 32 × 8,192 × 128 × 2 bytes = 64 MiB, using 128 numbers per channel. The cited Mamba default is N=16, which gives 8 MiB, so the 1,024× at 1:12 becomes about 8,192×. The chapter's headline ratio depends on an example the cited paper does not use.",
+   "fix": "Use N=16 and show 8 MiB, or say the ratio depends on N and show the N=16 case next to the 128 case.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:46",
+   "severity": "major",
+   "problem": "The caption says 'at most 16 exact pairs, with keys at right angles', but the plotted curve uses random keys and is already 0.80 at 11 pairs, before the marker at 16. A viewer sees a 16-pair cliff that the plotted data do not show.",
+   "fix": "Plot an orthogonal-key run beside the random-key run, or drop the 'exact up to 16' wording.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "The state-space demo has no decay between its two writes, so 0.65 with the new value and 0.65 with the old is what linear attention gives, not a decaying SSM. The narration says decay 'cleans up eventually', and the cited Gated DeltaNet paper names the decay term as what SSMs add. A viewer learns that state-space models keep both facts equally; with decay the newer value would win.",
+   "fix": "Add a decay step before the second write (for example, multiply the old content by 0.5). The new value then reads about 0.88 and the old about 0.33, using the same -0.16 overlap. Or relabel the left column as linear attention (no decay).",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "The 'state-space' column is said to accumulate, and the two readouts both come out at 0.65. The demo has no decay between the two writes, and ch2 showed that a selective gate can reset the state, so a viewer leaves thinking state-space models cannot overwrite a fact.",
+   "fix": "Label the column as plain linear or fixed-gate accumulation, show the decay that would fade the first pair, and say that selective SSMs can reset their state.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "'That is the entire memory system.' overstates a toy. The selective model in chapter 2 changes this update.",
+   "fix": "Say 'That is the whole memory update in this toy.'",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The two 'state-space' labels stack into ghost text during the crossfade, and the 'an example signal' label is clipped by the box edge on frames from 0:01 onward.",
+   "fix": "Swap the labels after the fade, and move the caption and the box clear of each other.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "For about a second the 'state-space' title and 'state-space: 6 numbers, an example' overlap as they crossfade.",
+   "fix": "Fade the old label out before the new one fades in.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The stage shows '37%' left after 20 steps for the ×0.95 gate, but 0.95^20 is about 36%.",
+   "fix": "Print a more precise gate (×0.952) or change the label to 'about 36%'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The stage reads '1 distractors bounced off'.",
+   "fix": "Use the singular 'distractor' when the count is 1.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The 1.00 'perfect recall' comes from gates set by hand to the flag's position, so it is an upper bound by construction. The book never shows a learned or noisy gate, and the on-screen 'Perfect recall' still reads as the method's result.",
+   "fix": "Show a learned gate, or a noisy-gate run next to the 1.00, or label 1.00 as an oracle.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The 1.00 comes from gates set by hand to the flag's position. The narration says so, but no learned gate is shown, so a viewer may read 1.00 as what selection achieves.",
+   "fix": "Add a frame or line where a learned gate lands between 0.05 and 1.00, or call the 1.00 a ceiling rather than a result.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The stage prints '1 distractors bounced off', a singular count with a plural noun.",
+   "fix": "Use a count-aware label such as '1 distractor bounced off'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The stage reads 6.7 × 10⁻¹⁶ while the voice says 'about seven times ten to the minus sixteen'.",
+   "fix": "Say 'six point seven times ten to the minus sixteen'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The kernel is drawn as a rising bar ramp that never connects to the spike at step 10, so the viewer cannot see how the weights produce the output.",
+   "fix": "Show one output sample as a sum of input × weight terms, with the spike's term highlighted.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The kernel bars have no axis: nothing says which end is the newest input, and the step-10 spike is never traced through the weights.",
+   "fix": "Label the lag axis ('now' at the right, '10 steps ago' at the spike) and highlight the spike's weight.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The kernel is drawn as a rising ramp with no lag axis or 'further back / now' labels, unlike ch1, so the viewer cannot see that the weights decay with distance.",
+   "fix": "Add the same 'further back ← → now' axis to the kernel bars and label the decay.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The output curve sits still for about seven seconds (0:59 to 1:06) while the narration reads the two-computations line; the match counter does not start until about 1:07.",
+   "fix": "Start the match counter, or draw the second curve over the words, from the start of the line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The 32-layer citation (GPT-3 2.7B, dimension 2560) does not support a 4,096-wide model.",
+   "fix": "Cite the 4,096-wide configuration, or label the 32-layer model as hypothetical.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The 'does not move' label sits over the orange cache bars and is hard to read at stage size.",
+   "fix": "Put it on a dark chip, or move it beside the state.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "'At a hundred twenty eight thousand, sixty four' drops the unit (gigabytes), which the listener has to carry over from the sentence before.",
+   "fix": "Say 'sixty four gigabytes'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "Line 1 cites GPT-3 2.7B (32 layers, dimension 2560) for a 32-layer, width-4,096 example. The citation supports the layer count but not the 4,096 width.",
+   "fix": "Cite a model with 32 layers and width 4,096, or mark the 4,096 as hypothetical.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'computed for real' describes hand-picked values, and the 'made-up example values' label disappears after 0:36.",
+   "fix": "Keep the 'made-up example values' label on the delta-rule frames and say 'same made-up values, same update rule'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:51",
+   "severity": "minor",
+   "problem": "The decay gate sits beside the same collision curve, and nothing shows it helping. The narration says it clears old facts, not collisions.",
+   "fix": "Show a gated run in which an old fact is cleared, with the recall curve changing.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "'rows kept' counts something the viewer was never told about; the attention grid is never tied to tokens.",
+   "fix": "Add 'one row = one token' on the first frame.",
+   "grader": 2
+  }
+ ],
+ "bestMoment": "Chapter 3 at 0:58 to 1:23: the recurrence and the convolution are drawn one after the other, then 32 of 32 values match and the largest gap is shown as 6.7 × 10⁻¹⁶. The claim is checked on screen, and the overlaid outputs show why the two are the same sum.",
+ "confidence": "High on the visuals, timing and arithmetic, which I checked against the frames and the per-second sheets. Medium on the source judgments: I could not hear the recording, I judged each source only from the quoted lines, and I did not run the seeded demo. I did not open the grader-1, grader-2 or grader-3 files in the folder, so the scores are my own.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The core arithmetic holds: 512 KiB per token (ch4 0:17-0:35), 64 GiB at 128k (ch4 1:07), the 6.7e-16 gap (ch3 1:09), and the delta-rule readings 0.65, -0.16 and 1.00 (ch5 1:05-1:26) are consistent with each other. Several headline results rest on one toy: ch2 0:36 'about point zero five' is a single seeded run, and ch2 1:20 '0.05 against 1.00' compares fixed gates with gates set by hand to the answer. The ch4 1:12 '1,024x' rests on N=128 per channel, while the Mamba source cited at ch4 0:46 gives N=16, which is 8 MiB, not 64.",
+   "depth": "Mechanisms are drawn rather than asserted: the decay curves and the bar readout (ch1 0:45-0:54), the recurrence-convolution overlay (ch3 0:34-1:09), and erase-then-write in the delta rule (ch5 1:05-1:26). It stops where an expert would press. ch2 0:46 says the input sets the gates, but no function from token to gate ever appears. ch3 0:47 says the kernel is 'computed once', while its own S4 source calls that computation non-trivial, and the book never says so.",
+   "clarity": "Terms are defined on screen before the narration leans on them: 'KV cache = saved keys and values' (ch4 0:12), 'cosine: 1 = same, 0 = unrelated' (ch5 0:51), and 'state: 6 numbers'. Sentences are short and speakable, with one idea per beat. Held at 7.5 because the delta-rule formula S ← S − k(kᵀS) + k v′ᵀ (ch5 1:08) uses S, k and v′ with no on-screen definition.",
+   "story": "The arc holds across five chapters: a fixed summary (ch1), selectivity as the fix (ch2), the duality (ch3), the memory bill (ch4), and a map (ch5). Ch1's 'where does the past go?' is answered within the chapter, and ch3 1:32 returns to ch2's selectivity as a caveat. Ch4 closes on 'which conversations actually need the expensive kind of memory?', and ch5 never answers it, so the ending is a teaser rather than a payoff.",
+   "visual": "Most frames carry the idea without the caption: the recall meter filling (ch2 0:25-0:47), the error readouts for four and twelve steps back (ch1 1:28-1:37), and the two outputs laid on each other (ch3 0:58-1:09). It is held back by stacked and clipped labels: the 'state-space' ghost text during the ch1 0:19 crossfade, the 'an example signal' label clipped by the box edge throughout ch1, the '1 distractors' stage text (ch2 1:10), and the ch5 1:46 chart, where caption and plot disagree.",
+   "sync": "Labels land 0.1-0.3 s after their word, and the frames agree: the transformer stack appears as it is named (ch1 0:12), the readout fan forms on 'readout' (ch1 1:09), and the recall meter fills on 'point six seven' (ch2 0:29). The one 'early' flag is a matcher artifact: the 1.00 shown at ch2 1:10 is the value line 6 speaks ('one point zero'), not a cue ahead of line 7. Nothing sits still for long.",
+   "sound": "Pace stays inside the 110-170 wpm band on every line measured (128-174 line by line, 140-148 over each chapter), with no slips, pauses under 1.5 s, and no music to fight the voice. Numbers are spoken for the ear ('one point zero', 'minus point one six'). It loses a little only at ch3 1:09, where the voice says 'about seven times ten to the minus sixteen' while the stage shows 6.7.",
+   "curiosity": "The sharpest hooks are 'let the input set the gates' (ch2 0:46), the two computations landing on each other (ch3 0:58), and the delta-rule fix (ch5 1:05), which gives a new model to want. Ch4's closing question and ch5's 'the delta rule earned its own book' keep the viewer going. Held at 7.5 because no narration points to a paper section or line of code where the mechanism can be checked."
+  },
+  {
+   "accuracy": "Most of the arithmetic holds: 512 KiB per token and 2/16/64 GiB (ch4 0:27-0:36), the 6.7e-16 gap (ch3 1:11), and the delta-rule readings of 1.00 and -0.16 (ch5 1:19-1:26) all follow from the stated setup. Two claims fail for the mechanism they name. The ch5 state-space demo (0:47-0:56) has no decay between its two writes, so its 0.65/0.65 result is linear attention, not the decay the narration describes. The ch4 state figure (0:56-1:18) assumes 128 numbers per channel, but the Mamba config cited beside it (E=2, N=16) gives 8 MiB, so the 1,024x gap would be about 8,000x.",
+   "depth": "The mechanisms come with numbers: the decay rule and its gate values (ch1 0:24-0:45), fixed versus selective gates (ch2 0:47-1:20), the recurrence/convolution equivalence checked on 32 values (ch3 0:58-1:23), and the delta-rule update (ch5 1:05-1:12). It stays shallow where it matters most. The 1.00 'selective' result is a hand-set gate (ch2 1:20), no learned gate or its input-dependent computation is shown, and the state size rests on an assumed 128 numbers per channel (ch4 0:56).",
+   "clarity": "Terms are defined on the stage before they are used (state, decay, gate, and 'cosine: 1 = same, 0 = unrelated'), and each beat carries one idea that a newcomer can follow. It is held back by 'rows kept' in ch5 0:14-0:25, which is never tied to tokens, by the unlabelled kernel direction in ch3 0:34-0:47, and by the dense cosine line at ch5 0:47-0:56.",
+   "story": "The arc is good. ch1's 'next: let the input decide' (1:46) is paid off in ch2 (0:47-1:20), ch2's 'next: a convolution' (1:47) in ch3 (0:34-1:23), and ch3's caveat leads into the cost of ch4. It is held back by ch4's closing question at 1:55-1:59, 'which conversations actually need the expensive kind?', which ch5 never answers. ch5 switches to how each design forgets.",
+   "visual": "The frames are legible at stage size and the pictures carry most of the ideas: the recall meter (ch2 0:25-0:47), the matrix states (ch5 0:26-0:36), and the magnifier on the 6.7e-16 check (ch3 1:07-1:23). It is held back by the unlabelled kernel bars in ch3 0:34-0:47, the 'does not move' label sitting on the orange cache bars in ch4 0:59-1:00, and the attention 'rows' in ch5 0:14-0:25 with no legend.",
+   "sync": "Labels appear 0.1-0.3 s after the words they show and no number comes early. Examples: the 17% and 33% errors (ch1 1:30-1:34), the 1.00 jump at 1:10 with 'one point zero' (ch2), and the 32-of-32 counter (ch3 1:07-1:09). Motion follows the narration in the bar and curve diagrams. It is held back only by short still stretches, such as ch3 0:59-1:06, where the two curves sit on each other while the narrator makes the claim.",
+   "sound": "Pace is steady at 129-174 wpm, most lines at 160-170. Loudness is even (-17.3 to -17.5 LUFS, peaks near -1.7 dB), pauses are at most 1.5 s, and nothing was mis-heard. Numbers are spelled out for the ear. Small deductions: 'At a hundred twenty eight thousand, sixty four' (ch4 0:22) drops its unit, and the ch5 cosine line (0:47) packs several figures into one breath.",
+   "curiosity": "Most chapters end on a hook: the 'next' lines in ch1, ch2 and ch5 are sharp, and the collision chart (ch5 1:43-1:55) shows recall falling as pairs are added, which makes you want the code. It is held back by the open ch4 question, which is posed but not answered, and by the ch2 1.00 that makes the selective idea look finished."
+  },
+  {
+   "accuracy": "The arithmetic and derivations check out: 512 KiB per token, and 2, 16 and 64 GiB at 4k, 32k and 128k (ch4 0:27 to 0:36); the 0.65 readouts follow from an overlap of about minus 0.15 (ch5 0:47); the 6.7 × 10⁻¹⁶ gap is double-precision rounding (ch3 1:11). Two claims pull it down. Ch5 0:36 calls state-space models accumulators that smear a rewritten key, which ch2 contradicts because a selective gate can reset the state. Ch4 0:46 gives the state 128 numbers per channel, but the cited Mamba default is N=16; that gives 8 MiB, so the 1,024× at ch4 1:12 becomes about 8,192×.",
+   "depth": "The mechanisms are real: decay and write (ch1 0:24), the unrolled kernel that equals the recurrence (ch3 0:34 to 0:58), the KV-cache bill (ch4 0:00 to 0:35), and the delta-rule update written on screen (ch5 1:08). The selective mechanism is never shown as a function of the input: ch2 1:20 sets the gates by hand, and the input-dependent step size, the B and C parameters, discretisation and the scan (ch3 1:32) are never explained. An expert would want at least one of those.",
+   "clarity": "Each chapter has one idea, and terms are defined on the stage before use: token (ch2 0:03), gate (ch2 0:14), cosine with '1 = same' (ch5 0:51), KV cache and decoding (ch4 0:12 to 0:19). Sentences are short and speakable. Density peaks at ch5 0:47 and 1:08, where two cosines or a formula arrive in one line, and a newcomer may need to replay those.",
+   "story": "The arc is real. 'Where does the past go?' (ch1 0:09) is answered by selectivity in ch2; the 'secret identity' reveal (ch3 0:00) leads into the cost bill of ch4; ch5 returns to 'how do you forget?' (ch5 0:10). Each chapter ends on a line that sets up the next, and 'The delta rule earned its own book' (ch5 1:55) is a close worth remembering.",
+   "visual": "Most frames carry the idea without the caption: decay bars with their multipliers (ch1 0:24 to 0:35), the recall meter falling to 0.05 (ch2 0:38 to 0:47), the magnifier on 6.7 × 10⁻¹⁶ with 'same function' (ch3 1:11 to 1:23), and the cache and state bars (ch4 1:01 to 1:13). The weakest frames: the ch3 kernel is a plain rising ramp with no 'further back / now' axis as in ch1, so the decay does not show; and ch2 1:09 prints '1 distractors bounced off'.",
+   "sync": "Labels land on the spoken word, or within the measured 0.3 s, across the book, and the caption highlight agrees with the frames. Two tool flags ('1.00' at ch2 1:10 and 'set by hand' at ch2 1:36) do not hold up against the frames. The real gap is ch3 0:59 to 1:06, where the output curve sits still for about seven seconds while the narration reads the two-computations line.",
+   "sound": "Whole chapters run 140 to 148 wpm, and line by line most lines sit at 160 to 168 within a 128 to 174 spread. Loudness is steady at −17.3 to −17.5 LUFS, there are no slips, and no pause runs past 1.5 s. The script is written for the ear, though 6.7 is spoken as 'about seven' (ch3 1:11) and the fastest lines sit at the top of the band. This is judged from the measurements, not by listening.",
+   "curiosity": "The questions are sharp: 'where does the past go?' (ch1 0:09), 'which conversations actually need the expensive kind of memory?' (ch4 1:55), and 'The delta rule earned its own book' (ch5 1:55). The sources name mamba_simple.py, which a viewer would want to open, but the book never shows code, so the pull to read it is left to the reader."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 7,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

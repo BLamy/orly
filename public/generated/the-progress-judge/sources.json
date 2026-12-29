@@ -1,0 +1,835 @@
+{
+ "version": 1,
+ "slug": "the-progress-judge",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Loop That Lies to Itself",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "A critic's job is to refuse the builder's word and try to falsify the claim, so its findings are fair by design.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, The three roles (critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "47",
+       "quote": "Its job is to NOT take the builder at its word:"
+      },
+      {
+       "label": "loop.md, The three roles (critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "48",
+       "quote": "it tries to falsify the evidence (find one point where the program contradicts the claim)"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A healthy rework narrows. Old findings close, and new ones move to deeper, more compositional cases, until no blocking finding stands and the critic writes verified. Follow-ups can still be logged.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "67",
+       "quote": "closed or narrowed by a general invariant, permanent tests/evidence compound, newly found"
+      },
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "68",
+       "quote": "failures move to deeper or more compositional cases"
+      },
+      {
+       "label": "verify-task.js, verdict rule in the verifier prompt",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/verify-task.js",
+       "lines": "160",
+       "quote": "verified when no blocking item stands. Follow-ups are logged as non-refuting and do not block."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Circling is reworded findings or a surviving identical counterexample, and those are not progress.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "69",
+       "quote": "Reworded findings, one-off exceptions, weakened gates, a surviving identical"
+      },
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "70",
+       "quote": "counterexample, or regressions are not progress."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "And here is the gap. A rework builder reads the whole Verification log, so every verdict is in front of it. Nobody is asked to plot them. The progress critic reads one three-run window at a time.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "implement-task.js, rework note",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/implement-task.js",
+       "lines": "139",
+       "quote": "The critic's report is in the task readme's Verification log — read it first; every finding there is your work list."
+      },
+      {
+       "label": "verify-task.js, Orient step",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/verify-task.js",
+       "lines": "102",
+       "quote": "Read the task readme (claims in its Verification log, acceptance criteria, Adversarial verification section)"
+      },
+      {
+       "label": "work-queue.js, progress audit window",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "574",
+       "quote": "const window = snapshot.runs"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Convergence is not a property of any verdict. It is a property of the trajectory, and the progress critic reads it only in three-run windows.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "64",
+       "quote": "After every third non-verified run of one task, it"
+      },
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "65",
+       "quote": "receives the complete reports from those three runs and decides whether the"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Without a check, an orbiting task keeps spending until something stops it; this loop has audits after runs 3, 6 and 9 and a ceiling.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "work-queue.js, run ceiling",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "676",
+       "quote": "if (snapshot.runCount >= configuredMaxRuns) {"
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "99",
+       "quote": "Audits are mandatory after failed runs 3, 6, and 9."
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "A third critic, separate from the builder and from the refuting critic, reads the trajectory and decides whether the loop is converging.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "63",
+       "quote": "A separate fresh session that never implemented or judged"
+      },
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "66",
+       "quote": "loop is genuinely converging or death-spiraling."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Rounds of Three, and the Judge",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Rework is metered in three-run rounds with audits after failed runs 3, 6 and 9, and ten is the ceiling for one task shape.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "99",
+       "quote": "Audits are mandatory after failed runs 3, 6, and 9."
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "102",
+       "quote": "Ten is the absolute ceiling for one task shape, not a default allocation."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Each refutation burns one slot. The interesting moment is the boundary: when the count of refutations divides evenly by the round size, the loop stops building and convenes a court.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "98",
+       "quote": "refutation may start another run only while the most recent three-run progress audit says"
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "99",
+       "quote": "Audits are mandatory after failed runs 3, 6, and 9."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The court is one agent with a strict charter. The repo calls it the progress critic; this book says the judge. It is a third party: not the builder defending its work, and not the critic that just refuted it.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "work-queue.js, progress audit prompt",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "581",
+       "quote": "You are the independent PROGRESS CRITIC defined by AGENTS.md and .eforest/loop.md"
+      },
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "63",
+       "quote": "A separate fresh session that never implemented or judged"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The progress critic receives the successive critic verdicts, oldest first, as one document.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "work-queue.js, progress audit prompt",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "581",
+       "quote": "Audit the COMPLETE commit-bound official reports for"
+      },
+      {
+       "label": "work-queue.js, progress audit window",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "574",
+       "quote": "const window = snapshot.runs"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "It is told to read the three reports and rule on one question: are these reworks converging? Its answer cites evidence and names the next focus for the builder.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "work-queue.js, PROGRESS_SCHEMA",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "38",
+       "quote": "required: ['assessment', 'rationale', 'evidence', 'nextFocus']"
+      },
+      {
+       "label": "work-queue.js, progress audit prompt",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "581",
+       "quote": "Decide convergence versus death spiral."
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "212",
+       "quote": "and at least one actionable next focus."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Converging looks like this: old findings close or narrow, and new ones move to deeper, more compositional cases. Reworded findings and repeats do not count.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "67",
+       "quote": "closed or narrowed by a general invariant, permanent tests/evidence compound, newly found"
+      },
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "68",
+       "quote": "failures move to deeper or more compositional cases"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Circling is reworded findings or a surviving identical counterexample, and those are not progress.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "69",
+       "quote": "Reworded findings, one-off exceptions, weakened gates, a surviving identical"
+      },
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "70",
+       "quote": "counterexample, or regressions are not progress."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The ruling comes back in a fixed shape: one of three assessments, progressing, death-spiral or insufficient-evidence. It comes with a rationale, cited evidence and a next focus.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "work-queue.js, PROGRESS_SCHEMA",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "40",
+       "quote": "enum: ['progressing', 'death-spiral', 'insufficient-evidence']"
+      },
+      {
+       "label": "work-queue.js, PROGRESS_SCHEMA",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "38",
+       "quote": "required: ['assessment', 'rationale', 'evidence', 'nextFocus']"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Another run after a refutation is allowed only while the latest three-run audit says progressing, and audits happen after failed runs 3, 6 and 9.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "98",
+       "quote": "refutation may start another run only while the most recent three-run progress audit says"
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "99",
+       "quote": "Audits are mandatory after failed runs 3, 6, and 9."
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "A progressing ruling must cite evidence from a catalog fixed at a commit, an uncertain audit stops the loop, and only a person can open a recovery window of at most three more runs.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "work-queue.js, progress audit prompt",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "581",
+       "quote": "Every evidence kind/ref MUST be selected byte-for-byte from this catalog already resolved at commit"
+      },
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "70",
+       "quote": "An uncertain audit stops the loop; it"
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "128",
+       "quote": "authorization may open a bounded recovery window ending at most three runs after the"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "The builder owns the attempt, the critic owns the verdict, and the progress critic decides whether the loop is converging.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "65",
+       "quote": "receives the complete reports from those three runs and decides whether the"
+      },
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "66",
+       "quote": "loop is genuinely converging or death-spiraling."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Thrash, the Cap, and the Loud Stop",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The plan is that the loop fingerprints every refutation and stops on a repeat. That check is written down but not built yet.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "E6-T10 readme, front matter",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/tasks/epic-6-the-loop/E6-T10-retry-and-thrash-guard/readme.md",
+       "lines": "6",
+       "quote": "status: pending"
+      },
+      {
+       "label": "E6-T10 readme, acceptance criteria",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/tasks/epic-6-the-loop/E6-T10-retry-and-thrash-guard/readme.md",
+       "lines": "51",
+       "quote": "The second refutation with the same canonical finding fingerprint appends"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The planned guard keys a finding on its cited location and on what was expected and observed.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "E6-T10, acceptance criteria",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/tasks/epic-6-the-loop/E6-T10-retry-and-thrash-guard/readme.md",
+       "lines": "54",
+       "quote": "cited location/expected-observed tuple does not collide."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The loop keeps every fingerprint it has seen for this task and checks each new key against that list before anything else.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "E6-T10 readme, Context",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/tasks/epic-6-the-loop/E6-T10-retry-and-thrash-guard/readme.md",
+       "lines": "30",
+       "quote": "already seen on a prior attempt is `repeated-finding`."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Two refutations with the same finding set show the rework changed nothing that mattered.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "E6-T10 readme, acceptance criteria",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/tasks/epic-6-the-loop/E6-T10-retry-and-thrash-guard/readme.md",
+       "lines": "51",
+       "quote": "The second refutation with the same canonical finding fingerprint appends"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "So a repeat skips any court still ahead. No judge is convened, no next attempt is granted — the loop flips straight to invalid, immediately.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "E6-T10 readme, acceptance criteria",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/tasks/epic-6-the-loop/E6-T10-retry-and-thrash-guard/readme.md",
+       "lines": "49",
+       "quote": "then every automatic launch or"
+      },
+      {
+       "label": "E6-T10 readme, acceptance criteria",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/tasks/epic-6-the-loop/E6-T10-retry-and-thrash-guard/readme.md",
+       "lines": "51",
+       "quote": "The second refutation with the same canonical finding fingerprint appends"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A task still non-verified at run ten starts a decomposition probation: one global budget of three runs across all children, and if no child is verified by the third probation run the loop records invalid_loop.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "101",
+       "quote": "starts one fail-closed **decomposition probation** instead of immediately stopping the"
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "104",
+       "quote": "The decomposition probation is one global budget of three verification runs across all"
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "118",
+       "quote": "if no child is verified by the third probation run"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Every stop sets the project to invalid_loop, writes the reason in full and commits the change.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "101",
+       "quote": "starts one fail-closed **decomposition probation** instead of immediately stopping the"
+      },
+      {
+       "label": "work-queue.js, flipInvalid",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "444",
+       "quote": "record this exact statusReason"
+      },
+      {
+       "label": "work-queue.js, flipInvalid",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "444",
+       "quote": "commit the actual generated diff"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Project state is one of four: building, complete, paused or invalid_loop, and loop.md calls invalid_loop a loud stop.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, Project states",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "231",
+       "quote": "the queue has eligible work and the loop may run."
+      },
+      {
+       "label": "loop.md, Project states",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "234",
+       "quote": "a human halted the loop. The loop must not self-resume"
+      },
+      {
+       "label": "loop.md, Project states",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "247",
+       "quote": "`invalid_loop` is a loud stop"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Routing around an invalid_loop stop is itself a refutation of the loop.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, Project states",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "248",
+       "quote": "Routing around it is itself a refutation of the loop."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "An invalid loop records the reason in statusReason, commits it, and waits for a human.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, Project states",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "247",
+       "quote": "record the reason in `statusReason`, commit, and wait for"
+      },
+      {
+       "label": "work-queue.js, flipInvalid",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "444",
+       "quote": "commit the actual generated diff"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "When to Stop Honestly",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "A loop with no run ceiling and no progress audit would never stop on an orbiting task; this loop has both, so an orbit stops.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "work-queue.js, run ceiling",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "676",
+       "quote": "if (snapshot.runCount >= configuredMaxRuns) {"
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "98",
+       "quote": "refutation may start another run only while the most recent three-run progress audit says"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Circling is caught at the audit after run three, so runs beyond that happen only for work audited as progressing.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "98",
+       "quote": "refutation may start another run only while the most recent three-run progress audit says"
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "99",
+       "quote": "Audits are mandatory after failed runs 3, 6, and 9."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The budget is three rounds of three, audits after runs three, six and nine, and a hard ceiling of ten.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "102",
+       "quote": "Ten is the absolute ceiling for one task shape, not a default allocation."
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "145",
+       "quote": "nondefault ceilings are valid only with the"
+      },
+      {
+       "label": "E2-T01 readme, run 12 entry",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/tasks/epic-2-the-gates/E2-T01-identity-event-model/readme.md",
+       "lines": "1046",
+       "quote": "under the human-authorized ceiling of 13"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "So count the critics. The builder makes the claim, and on a rework it reads the whole Verification log. The refuting critic attacks that claim.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "implement-task.js, rework note",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/implement-task.js",
+       "lines": "139",
+       "quote": "The critic's report is in the task readme's Verification log — read it first; every finding there is your work list."
+      },
+      {
+       "label": "verify-task.js, ctx given to the critics",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/verify-task.js",
+       "lines": "121",
+       "quote": "Builder claims:"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "And the progress critic watches three runs at a time. It reads their reports together, then returns one of three assessments, with a rationale, cited evidence and a next focus.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "work-queue.js, PROGRESS_SCHEMA",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "40",
+       "quote": "enum: ['progressing', 'death-spiral', 'insufficient-evidence']"
+      },
+      {
+       "label": "work-queue.js, progress audit window",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "574",
+       "quote": "const window = snapshot.runs"
+      },
+      {
+       "label": "loop.md, Verification runs",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "212",
+       "quote": "and at least one actionable next focus."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A stopped loop records a state, a reason, a commit and a human.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "loop.md, Project states",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "247",
+       "quote": "record the reason in `statusReason`, commit, and wait for"
+      },
+      {
+       "label": "work-queue.js, flipInvalid",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".claude/workflows/work-queue.js",
+       "lines": "444",
+       "quote": "commit the actual generated diff"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Detecting a stuck loop takes a third critic, separate from the builder and the refuting critic, that watches the trajectory.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "63",
+       "quote": "A separate fresh session that never implemented or judged"
+      },
+      {
+       "label": "loop.md, The three roles (progress critic)",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".eforest/loop.md",
+       "lines": "66",
+       "quote": "loop is genuinely converging or death-spiraling."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

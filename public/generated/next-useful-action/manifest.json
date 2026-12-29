@@ -5,6 +5,44 @@
   "subtitle": "A product vision for a browser that keeps up",
   "animal": "animal.webp",
   "accent": "#38bdf8",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,15 +52,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        7.001,
-        16.23,
-        24.833,
-        33.727,
-        43.676,
-        51.49,
-        58.85
+        9.281,
+        20.646,
+        31.654,
+        41.528,
+        52.356,
+        61.959,
+        71.165
       ],
-      "duration": 68.266
+      "duration": 83.313
     },
     {
       "number": 2,
@@ -32,15 +70,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        8.858,
-        16.951,
-        25.681,
-        36.258,
-        46.057,
-        55.496,
-        63.89
+        11.73,
+        21.612,
+        32.314,
+        44.367,
+        56.303,
+        67.949,
+        78.579
       ],
-      "duration": 70.682
+      "duration": 89.254
     },
     {
       "number": 3,
@@ -50,15 +88,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.022,
-        16.394,
-        25.368,
-        34.076,
-        44.688,
-        54.428,
-        64.854
+        9.569,
+        19.823,
+        29.854,
+        39.83,
+        51.731,
+        61.611,
+        76.665
       ],
-      "duration": 70.172
+      "duration": 86.263
     }
   ]
 }

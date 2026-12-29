@@ -986,7 +986,8 @@ const done = {
   audit: (s) => existsSync(in_(s, 'audit.json')) && audited(read(in_(s, 'audit.json')), changedLines(s)),
   draw: (s) => existsSync(in_(s, 'drawing-notes.md')),
   // played, and graded, as it is now: the same sound, cues, scenes and sources
-  watch: (s) => asItIsNow(s, join(ROOT, '.orly-work/watched', s, 'evidence.json')),
+  // (its sources are bound when it's played, so a source corrected in the plan since then means playing it again)
+  watch: (s) => age(join(ROOT, 'public/generated', s, 'sources.json')) > age(in_(s, 'plan.json')) && asItIsNow(s, join(ROOT, '.orly-work/watched', s, 'evidence.json')),
   grade: (s) => asItIsNow(s, join(ROOT, 'docs/book-grades/watched', `${s}.json`)),
 };
 function asItIsNow(slug, f) {

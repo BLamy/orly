@@ -1,0 +1,382 @@
+{
+ "slug": "next-useful-action",
+ "title": "The Next Useful Action",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "c10c9eed7389d065",
+ "watchedAt": "2026-12-29T10:09:36.360Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 7,
+  "curiosity": 8
+ },
+ "mean": 7.44,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to their quotes. The 54.9% figure matches the WebArena quote (\"erroneously identifies 54.9% of feasible tasks as impossible\") and its \"told it may stop\" condition (ch2 1:10–1:18). The revalidate-then-don't-retry line matches \"Never automatically retry a mutation\" (ch3 1:01–1:17). Held back by the invented \"about half\" pause share from made-up widths (ch1 0:19–0:21), and by the on-stage 30.091 s and 5,663 ms figures (ch2 0:53–0:57): four decisions at 5.66 s is about 22.7 s, not 30.1 s, and the narration never says what the gap is.",
+  "depth": "Real mechanisms are shown: candidates as a finite set (ch2 0:01 to 0:20), one forward pass with single-token codes, the host assembling the action, revalidation of document, values, geometry and occlusion before input, and no automatic retry of a mutation (ch3 1:02 to 1:17). Held at 6.5 because the scoring itself is never explained (what the points are, how a score becomes a rank). The one hard number on the 'unsure' point is a WebArena figure from a different prompt, and nothing measures how often this menu misses the useful action (ch2 1:10 to 1:29).",
+  "clarity": "Each term is shown before it is named, and the menu metaphor holds across all three chapters. Held back by ch3 0:29, where 'candidate construction, a small ranking model' is a dense list for a newcomer; by ch3 0:52, 'a constrained decision engine', never glossed; by the '44 of 66 points' and '42 of 66 points' labels (ch2 0:40 to 0:56, ch3 0:00), which are never explained as the made-up scores summed; and by 'Qwen', which is never said or explained in the narration.",
+  "story": "The 'Brett' task from ch1 runs through ch2 and ch3, the same four-button menu is reused, and each chapter ends on a hook ('next in the series: One Read, Many Decisions'). Held at 7.5 because the planted question 'how quickly ... how reliably?' (ch1 0:28 to 0:31) gets only the 30.091 s and 5,663 ms figures, with no baseline, in ch2 0:51 to 0:57, and is left open rather than answered.",
+  "visual": "The key state changes read at a glance: dashed suggestion against solid focus (ch1 0:54 to 1:02), 'wrong' on Sign out, 'not in the menu' for name, 'gone / disabled / covered → fails', and the lock on 'done once'. Held back by the ch3 decision-engine frames (1:20 to 1:26), which are unlabelled dot clouds that show no mechanism; by the ch2 0:53 to 0:57 stat block, which the stage flags as crowded (18 labels at once); and by ch1's timeline bars, which are a sketch rather than a picture of the idea.",
+  "sync": "Highlights and labels land within about a second of the word they match: 'next' with the purple links, 'how quickly?' at 0:28, 'Tab' accepts at 0:57, 'our plan starts here' at 0:52 and the check mark with 'accomplishes'. Held back only by ch1 0:20 to 0:21, where the typed name is wiped to 'B' and then blank while the narrator is still on the pause line.",
+  "sound": "The recording is clean. No slips in any chapter, loudness steady at -17.4 LUFS, peaks below -1.5 dB, longest pause 1.76 s. Pace is the weak point: the whole-chapter rate of 132-138 wpm is in band only because of pauses. Lines are usually spoken at 164-167 wpm (ch1, ch2) and 155 (ch3), and ten lines were hurried and then time-stretched to 168 before measurement. That is the top of the 110-170 band and will sound rushed to a newcomer. 'Qwen' (ch3 0:54) appears with no pronunciation guide.",
+  "curiosity": "The 'legal but wrong' beat, the 'a score ranks; it is not a chance' beat and the ch3 closing question about how the decision engine produces an answer each leave a sharp question. Held back only by the decision-engine picture, which shows no mechanism yet."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "major",
+   "problem": "\"About half\" and \"3 pauses × 1.4 = 4.2 of 8.2 units\" come from invented widths with no source and unexplained units. The narration says \"in our sketch\", but a viewer can still take away a time share.",
+   "fix": "Drop the unit arithmetic, or show it as an explicit illustration with no implied measurement. Cite a measured pause if one exists.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Narration pace runs about 155–168 wpm, and four ch1 lines were hurried and slowed to 168. That is the top of the 110–170 band for a newcomer following new terms.",
+   "fix": "Re-time the narration to about 140–150 wpm and add a half-second pause after each new term such as \"executor\", \"candidate\" and \"decision engine\".",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "major",
+   "problem": "The one timing claim, 'the pauses after each find take about half', comes from invented widths (3 x 1.4 of 8.2 units). The on-screen 'made-up' tag is easy to miss while the narration states it flatly.",
+   "fix": "Make the spoken line say it is an illustrative sketch, or drop 'about half' until real timings from the player are available.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Narration runs at 164-167 wpm in most lines (ch1 usually 167, ch2 usually 164, ch3 usually 155). Ten lines were hurried and time-stretched to 168 before measurement, which will sound rushed to a newcomer. The evidence does not say which lines.",
+   "fix": "Re-record or rewrite the hurried lines to about 145-155 wpm and stop time-stretching, so the pace lands in the middle of the band.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The 54.9% WebArena figure is the only evidence for the 'unsure' point, but the narration never mentions it or WebArena. The on-screen 'told it may stop' is the only context, so a listener hears 'say it is unsure' next to a number with no link.",
+   "fix": "Add one spoken sentence at about 1:11 that ties the figure to the claim: GPT-4, allowed to stop, wrongly called 54.9% of feasible web tasks impossible.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "\"5,663 ms per decision\" × 4 decisions ≈ 22.7 s, against \"30.091 s whole task\". The ~7 s gap is unexplained. The quoted excerpt also does not say the 5,663 ms figure is per decision.",
+   "fix": "Label the gap on stage (for example \"+7.4 s navigation and other\"), and check the \"per decision\" label against the source before publishing.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "The four stacked boxes (\"read the page\", \"build the menu\", \"rank with a small model\", \"check the target is still there\") repeat the narration and show no candidate moving through the stages. This is a box of words, not a picture of the idea.",
+   "fix": "Show the A–D candidates from ch2 moving through the four stages, with one candidate dropping out at the final check, so the viewer sees what each stage does.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The label 'most common without a task: 20' reads a made-up score as a frequency. Chapter 2 (1:11) says a score ranks and is not a chance, so a viewer leaves with a false idea of what the scores mean.",
+   "fix": "Relabel as 'ranks first without a task: 20' and add a spoken line that the score is a rank, not a count of clicks.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The typed 'Brett' is erased to 'B' and then blank at about 20.4 s, while the narrator is still on the pause line. The task is never shown finished, and the reset looks like a glitch.",
+   "fix": "Hold the filled form until the line ends, then fade the reset to a new scene.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The narration runs at a brisk 155 to 167 wpm for much of the chapter, and four lines were time-stretched to 168 to fit. A newcomer may find the pace hard, and the stretched audio can sound unnatural.",
+   "fix": "Shorten the longest lines rather than speeding up the recording, and keep the pace near 150 wpm.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The \"shorten this distance\" bar has unlabelled segments, and the last ten seconds are nearly still.",
+   "fix": "Label each segment with the step name from the earlier pause/open/focus bar, and add a moving element to the final beat.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The closing 'shorten this distance' bar has no legend, so the hatched and blue segments are not explained. It is also nearly static for about 11 seconds under narration.",
+   "fix": "Label the segments (hatched = waiting, blue = work) and animate the hatched part shrinking to show the goal.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "30.091 s 'whole task' and 5,663 ms 'per decision' appear right after the narration says whether the whole experience is faster 'is something we must measure'. There is no baseline, so the numbers look like proof of speed. '4-bit' and 'the middle of three runs' are not explained.",
+   "fix": "Mark the figures 'no baseline yet' on screen, or show the comparison they are meant to beat. Say what '4-bit' and 'run locally' mean in the stat block.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "'44 of 66 points' (and '42 of 66 points' in ch2 1:21 and ch3 0:00) is never explained. The four or five made-up scores sum to 66, but a viewer cannot tell what 'points' means.",
+   "fix": "Add a line such as 'the scores add up to 66; the top path gets 44' the first time the total appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The stat block at 0:53 to 0:57 puts about 18 labels and 46 words on the stage at once (flagged), with the small 'Qwen3.5-9B, 4-bit' line hard to read.",
+   "fix": "Split the stat block into two beats, one for the timing and one for the model details.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The 54.9% figure appears only on screen and is never spoken. The narration of line 6 does not connect the unsure option to its cost.",
+   "fix": "Speak it in line 6, for example: \"In one study, GPT-4 told it could stop called 54.9% of doable tasks impossible.\"",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The unsure bar rises 10→38→7 across about 10 seconds with no narration, so the viewer cannot tell why it swells and shrinks.",
+   "fix": "Hold the unsure bar steady, or narrate that unsure takes the points the other candidates lose.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "Between 54.0 and 56.5 s the stage carries the stopwatch block, four bars, a footnote and more than 18 labels at once. It is readable but crowded.",
+   "fix": "Give the timing block its own beat, with the bars removed or dimmed while it shows.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The 'name' card is marked 'not in the menu' and then reappears by about 1:19 with no explanation, so the missing-action beat is undone just as it lands.",
+   "fix": "Hold the missing state until the unsure path is shown, or add a caption explaining why the name action comes back.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The 'last action' chip is shown with no content, unlike the task chip, so the viewer cannot tell what the last action was or why it matters.",
+   "fix": "Put the actual last action on the chip, such as 'opened Profile'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The 30.091 s whole-task figure sits next to the claim that speed 'must be measured', with no baseline. 'Qwen3.5-9B, 4-bit' does not appear in the quoted sources.",
+   "fix": "Add a comparison point for the 30 s figure, or cite the source for the 4-bit setting.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The 54.9% over-refusal figure is from a 2023 GPT-4 study, shown beside 2026 local-model numbers with no date, so it can read as current.",
+   "fix": "Add the date and model generation to the stage label.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'most common without a task: 20' with 'a poor answer here' presents invented scores as a fact about what people click. The only disclosure is the small 'made-up scores' caption.",
+   "fix": "Say 'in this made-up example' in the label or the narration, or change 'most common' to 'top-scored'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'Qwen' is said with no pronunciation help, and 'constrained decision engine' is never glossed in the narration. A newcomer cannot tell how to say the name or what the engine is constrained by.",
+   "fix": "Say the name once with its pronunciation, and add a short gloss: 'a small model that picks one action from the menu'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The closing picture of the decision engine is an unlabelled cloud of dots. The narration promises to 'watch how it produces an answer', and the chapter ends on a question mark, so the picture shows no mechanism.",
+   "fix": "Show one candidate going in and one ranked code coming out, even as a stylised sketch, before the series hook.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "\"most common without a task: 20\" runs into the glow ring of the task-automation icon at the right edge.",
+   "fix": "Move the label to the left of the glow, or shorten it to \"most common: 20\".",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "\"Qwen\" is spoken with no pronunciation guidance, and it is a name a listener may not know how to say.",
+   "fix": "Add a short pronunciation note in the narration, or gloss it on stage as \"(pronounced ...)\".",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'Candidate construction' is used in the narration without being defined. Chapter 2 calls the same thing a 'menu' and never ties the two terms together.",
+   "fix": "Say 'building the list of candidate actions', or link it to the menu from chapter 2 in one clause.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "'Qwen' is spoken with no pronunciation guide, which is a pronunciation risk for a listener.",
+   "fix": "Give its pronunciation once in the narration, or add a short on-screen spelling guide.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:40-0:44. The page, the buttons and the disabled Save stay the same. When the task chip 'task: set display name to Brett' lands, the bars reshuffle so that B 'name' rises to 44 of 66, and 'same page, same buttons' stays on screen. It is the clearest picture of the book's central claim, shown rather than explained.",
+ "confidence": "High for visual, sync and the measured sound figures: I read all 18 pages and the 6 second-by-second strips. Medium for accuracy: I checked each spoken claim against the quoted text in the evidence, not the papers or the repository. Low on how the audio sounds, since I judged it from the measurements and did not listen. I did not open the grader-*.jsonl files in the folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 6.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every claim is tied to a quote that supports it: the Anthropic computer-use docs in ch1 (0:09 to 0:52), the WHATWG click() and Playwright checks behind ch2's disabled Save, the design.md 'not calibrated' line for the scores, and the WebArena 54.9% figure in ch2 (1:12). Sketches are labelled ('made-up widths', 'made-up scores'). Held back by ch3 0:27 'most common without a task: 20', which turns invented scores into a claim about what people click, and by ch2 0:51 to 0:57, where '4-bit' and 'the middle of three runs' rest on a performance table I could not check against its column headings.",
+   "depth": "Real mechanisms are shown: candidates as a finite set (ch2 0:01 to 0:20), one forward pass with single-token codes, the host assembling the action, revalidation of document, values, geometry and occlusion before input, and no automatic retry of a mutation (ch3 1:02 to 1:17). Held at 6.5 because the scoring itself is never explained (what the points are, how a score becomes a rank). The one hard number on the 'unsure' point is a WebArena figure from a different prompt, and nothing measures how often this menu misses the useful action (ch2 1:10 to 1:29).",
+   "clarity": "Each term is shown before it is named, and the menu metaphor holds across all three chapters. Held back by ch3 0:29, where 'candidate construction, a small ranking model' is a dense list for a newcomer; by ch3 0:52, 'a constrained decision engine', never glossed; by the '44 of 66 points' and '42 of 66 points' labels (ch2 0:40 to 0:56, ch3 0:00), which are never explained as the made-up scores summed; and by 'Qwen', which is never said or explained in the narration.",
+   "story": "The 'Brett' task from ch1 runs through ch2 and ch3, the same four-button menu is reused, and each chapter ends on a hook ('next in the series: One Read, Many Decisions'). Held at 7.5 because the planted question 'how quickly ... how reliably?' (ch1 0:28 to 0:31) gets only the 30.091 s and 5,663 ms figures, with no baseline, in ch2 0:51 to 0:57, and is left open rather than answered.",
+   "visual": "The key state changes read at a glance: dashed suggestion against solid focus (ch1 0:54 to 1:02), 'wrong' on Sign out, 'not in the menu' for name, 'gone / disabled / covered → fails', and the lock on 'done once'. Held back by the ch3 decision-engine frames (1:20 to 1:26), which are unlabelled dot clouds that show no mechanism; by the ch2 0:53 to 0:57 stat block, which the stage flags as crowded (18 labels at once); and by ch1's timeline bars, which are a sketch rather than a picture of the idea.",
+   "sync": "Highlights and labels land within about a second of the word they match: 'next' with the purple links, 'how quickly?' at 0:28, 'Tab' accepts at 0:57, 'our plan starts here' at 0:52 and the check mark with 'accomplishes'. Held back only by ch1 0:20 to 0:21, where the typed name is wiped to 'B' and then blank while the narrator is still on the pause line.",
+   "sound": "The measured recording is clean: every word heard as written, no slips, -17.4 LUFS with a -1.5 dB peak, and no music to compete with the voice. Held at 7.5 because the pace sits near the top of the band (per-line usually 155 to 167 wpm), in 4 lines of ch1, 3 of ch2 and 3 of ch3 the voice was time-stretched to 168 to fit, and 'Qwen' is never glossed for pronunciation.",
+   "curiosity": "The 'legal but wrong' beat, the 'a score ranks; it is not a chance' beat and the ch3 closing question about how the decision engine produces an answer each leave a sharp question. Held back only by the decision-engine picture, which shows no mechanism yet."
+  },
+  {
+   "accuracy": "Most claims trace to their quotes. The 54.9% figure matches the WebArena quote (\"erroneously identifies 54.9% of feasible tasks as impossible\") and its \"told it may stop\" condition (ch2 1:10–1:18). The revalidate-then-don't-retry line matches \"Never automatically retry a mutation\" (ch3 1:01–1:17). Held back by the invented \"about half\" pause share from made-up widths (ch1 0:19–0:21), and by the on-stage 30.091 s and 5,663 ms figures (ch2 0:53–0:57): four decisions at 5.66 s is about 22.7 s, not 30.1 s, and the narration never says what the gap is.",
+   "depth": "The mechanisms are real: candidate tuples, one-token scoring, revalidation before input, and the cost of an unsure option. But the book stays at overview level. Ch2 never explains how the ranking is produced, and ch3 defers that to the next book (ch3 1:16–1:26). The numbers that would show depth, such as 54.9% and 30.091 s, appear only on screen, and the paper's conditions are in small text.",
+   "clarity": "Terms are shown before use: \"menu\" and \"legal\" (ch2 0:15–0:22), \"executor\" (ch1 0:32), and \"decision engine\" glossed as \"picks 1 action from a menu\" (ch3 0:55). Sentences are short and speakable, with one idea per beat. Held back by stage labels the narration never explains: \"per decision\", and the unsure bar rising 10→38→7 (ch2 1:02–1:22).",
+   "story": "A clear arc: the pause (ch1), the menu and its escape route (ch2), then two products on one foundation with a teaser (ch3 1:22: \"next in the series\"). The planted \"how quickly? how reliably?\" (ch1 0:28–0:31) returns in part: unsure at ch2 1:10, speed as \"something we must measure\" at ch2 0:44. The closing line lands. Held back because the speed question never gets a plain answer in the narration.",
+   "visual": "Ch2 0:40–0:44 is the strongest picture: the same four buttons re-rank when the task chip appears, and B climbs to 44 of 66 points under the caption \"same page, same buttons\". Ch3 0:31–0:41 is a stack of labelled boxes that repeat the narration (\"read the page\", \"rank with a small model\"), which is a box of words rather than a picture of the idea. The ch1 1:12–1:23 \"shorten this distance\" bar has unlabelled segments.",
+   "sync": "Labels land within about 0.1–0.2 s of the words (median 0.1 s in ch1, 0.2 s in ch3). \"Gone\", \"disabled\" and \"covered\" arrive with their spoken words (ch3 1:08–1:11), and the Tab focus move lines up with \"Pressing Tab\" (ch1 0:57–0:59). Held back by the last ten seconds of ch1 (1:12–1:23) and ch3 0:45–0:52, where the picture barely changes behind a long narrated line.",
+   "sound": "Words are heard as written with no slips, loudness is -17.4 LUFS with peaks at -1.5 to -1.8 dB, and the longest pause is 1.76 s (ch2). But line pace runs about 155–168 wpm, and four ch1 lines were hurried and slowed to 168, the top of the band for a newcomer. \"Qwen\" is spoken at ch3 0:54 with no pronunciation help.",
+   "curiosity": "The chapter ends on a real question (ch3 1:22–1:26: how does the decision engine produce its answer?). The 54.9% \"giving up too often\" line (ch2 1:10) is a genuine surprise that makes a viewer want to check the source. Held back because most questions are answered by teaser rather than by mechanism."
+  },
+  {
+   "accuracy": "Most spoken claims match their quoted sources: ch1 0:32-0:52 (route A), ch2 0:21-0:32 (legal menu, disabled Save), ch3 1:01-1:16 (check before acting). Two points hold it back. Ch3 0:25 labels a made-up score 'most common without a task: 20', which contradicts ch2 1:11 'a score ranks; it is not a chance'. Ch1 0:19 says the pauses 'take about half', but that comes from invented widths (3 x 1.4 of 8.2 units), although the frames say 'made-up'. The 54.9% figure (ch2 1:12) matches its quote but is a 2023 GPT-4 result shown without a date.",
+   "depth": "Real mechanisms appear: the candidate list, one scoring pass, disabled controls dropped (ch2 0:21-0:32), revalidation before input (ch3 1:01-1:16), and the trade-off between wrongly refusing and wrongly acting (ch2 1:10-1:18). The decision engine's own accuracy is never measured; ch1 0:52-1:23 says 'not measured yet'. The only performance figures are timings (ch2 0:53-0:57: 30.091 s whole task, 5,663 ms per decision), with no baseline to compare them against.",
+   "clarity": "Most terms are defined before use: 'legal = allowed on this page now' (ch2 0:17), 'a score ranks; it is not a chance' (ch2 1:11), 'picks 1 action from a menu' (ch3 0:55). 'Candidate construction' (ch3 0:34) is never defined. Narration pace (see sound) makes the densest lines hard for a newcomer to follow, though each beat carries one idea.",
+   "story": "The 'Display name to Brett' task runs through all three chapters. The question 'how quickly? how reliably?' (ch1 0:28-0:31) is set up, partly answered in ch2 (time per decision, the 54.9% over-refusal rate, the unsure escape), and handed on to ch3 with a clear teaser, 'next in the series: One Read, Many Decisions' (ch3 1:22). The chapters connect well.",
+   "visual": "The strongest frames show the idea directly: the Tab focus ring with 'focus moved, nothing clicked' (ch1 0:57-1:02), the buttons and bars reshuffling when the task chip appears (ch2 0:40-0:44), and the gone, disabled and covered failures (ch3 1:08-1:17). Weaker: the closing 'shorten this distance' bar (ch1 1:12-1:23) has no legend, so the hatched and blue segments are not explained. The ch3 pipeline stack mostly repeats its narration as labels. The decision-engine particle box (ch3 1:20-1:26) is texture, not content. Small italic labels such as 'made-up widths, not measured' stay legible at stage size.",
+   "sync": "Motion lands on the words: 'not in the menu' appears on 'missing' (ch2 1:15), the unsure card on 'say it is unsure' (ch2 1:10), the Brett check on 'judged by what it actually accomplishes' (ch3 0:48-0:52), and the focus ring on 'Pressing Tab' (ch1 0:54-0:59). Live playback stayed within 28-30 ms of the sound. Quiet stretches under narration: ch1 1:12-1:23 and ch3 1:17-1:26.",
+   "sound": "The recording is clean. No slips in any chapter, loudness steady at -17.4 LUFS, peaks below -1.5 dB, longest pause 1.76 s. Pace is the weak point: the whole-chapter rate of 132-138 wpm is in band only because of pauses. Lines are usually spoken at 164-167 wpm (ch1, ch2) and 155 (ch3), and ten lines were hurried and then time-stretched to 168 before measurement. That is the top of the 110-170 band and will sound rushed to a newcomer. 'Qwen' (ch3 0:54) appears with no pronunciation guide.",
+   "curiosity": "The 54.9% stat (ch2 1:12) is a sharp hook. The 'how quickly? how reliably?' question sets up a clear test. The closer 'check, act once, then look again' (ch1 1:09) and the teaser 'what does the decision engine do?' (ch3 1:22) both make you want to look at the code."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 6.88,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 6.5,
+    "visual": 7,
+    "sync": 7.5,
+    "sound": 7,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.19,
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

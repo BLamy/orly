@@ -2726,17 +2726,17 @@
         {
           "number": 1,
           "title": "The pause between intention and action",
-          "duration": 68.266
+          "duration": 83.313
         },
         {
           "number": 2,
           "title": "A small decision inside a large world",
-          "duration": 70.682
+          "duration": 89.254
         },
         {
           "number": 3,
           "title": "Two experiences, one foundation",
-          "duration": 70.172
+          "duration": 86.263
         }
       ],
       "createdAt": "2026-09-18T17:24:46.167Z"
@@ -2755,22 +2755,22 @@
         {
           "number": 1,
           "title": "One Hundred Ways to Forget",
-          "duration": 76.486
+          "duration": 92.461
         },
         {
           "number": 2,
           "title": "Three Anchors, One Update",
-          "duration": 87.12
+          "duration": 108.811
         },
         {
           "number": 3,
           "title": "Fold, Then Make Room",
-          "duration": 88.189
+          "duration": 111.694
         },
         {
           "number": 4,
           "title": "Halve the Field",
-          "duration": 106.16
+          "duration": 134.11
         }
       ],
       "createdAt": "2026-09-17T16:37:46.626Z"
@@ -2789,22 +2789,22 @@
         {
           "number": 1,
           "title": "The Concept Clock",
-          "duration": 72.911
+          "duration": 89.733
         },
         {
           "number": 2,
           "title": "A Vocabulary of Products",
-          "duration": 77.602
+          "duration": 95.874
         },
         {
           "number": 3,
           "title": "One Chunk Behind",
-          "duration": 81.549
+          "duration": 104.456
         },
         {
           "number": 4,
           "title": "Proof Before Speed",
-          "duration": 97.199
+          "duration": 145.896
         }
       ],
       "createdAt": "2026-09-12T10:32:22.608Z"
@@ -2925,22 +2925,22 @@
         {
           "number": 1,
           "title": "The Teacher Is Not the Signal",
-          "duration": 57.771
+          "duration": 73.552
         },
         {
           "number": 2,
           "title": "The Packed-Batch Selector",
-          "duration": 60.464
+          "duration": 75.582
         },
         {
           "number": 3,
           "title": "Entropy Sets the Pressure",
-          "duration": 62.09
+          "duration": 73.58
         },
         {
           "number": 4,
           "title": "The Closed Training Loop",
-          "duration": 69.753
+          "duration": 85.852
         }
       ],
       "createdAt": "2026-09-02T10:25:41.448Z"
@@ -3134,22 +3134,22 @@
         {
           "number": 1,
           "title": "The Board Outside Conversation",
-          "duration": 62.601
+          "duration": 85.11
         },
         {
           "number": 2,
           "title": "Finite Fan-Out",
-          "duration": 60.279
+          "duration": 79.378
         },
         {
           "number": 3,
           "title": "Protected Fan-In",
-          "duration": 66.874
+          "duration": 82.895
         },
         {
           "number": 4,
           "title": "The Exact Manifest",
-          "duration": 69.102
+          "duration": 84.135
         }
       ],
       "createdAt": "2026-08-26T10:30:41.539Z",
@@ -3839,22 +3839,22 @@
         {
           "number": 1,
           "title": "Cut Papers Into Verifiable Claims",
-          "duration": 58.236
+          "duration": 69.91
         },
         {
           "number": 2,
           "title": "Let Five Search Signals Vote",
-          "duration": 53.452
+          "duration": 63.872
         },
         {
           "number": 3,
           "title": "Stabilize the Taxonomy",
-          "duration": 57.074
+          "duration": 69.417
         },
         {
           "number": 4,
           "title": "Follow the Evidence",
-          "duration": 60.371
+          "duration": 75.079
         }
       ],
       "createdAt": "2026-08-01T10:22:29.049Z",
@@ -5838,27 +5838,27 @@
         {
           "number": 1,
           "title": "The Compressed Past",
-          "duration": 95.898
+          "duration": 117.281
         },
         {
           "number": 2,
           "title": "Selectivity",
-          "duration": 98.871
+          "duration": 115.245
         },
         {
           "number": 3,
           "title": "The Convolution Duality",
-          "duration": 99.799
+          "duration": 117.514
         },
         {
           "number": 4,
           "title": "The Long-Context Trade",
-          "duration": 107.09
+          "duration": 119.441
         },
         {
           "number": 5,
           "title": "Where This Sits",
-          "duration": 112.106
+          "duration": 128.368
         }
       ],
       "createdAt": "2026-07-17T01:31:36.802Z"
@@ -6291,22 +6291,22 @@
         {
           "number": 1,
           "title": "The Loop That Lies to Itself",
-          "duration": 103.375
+          "duration": 124.282
         },
         {
           "number": 2,
           "title": "Rounds of Three, and the Judge",
-          "duration": 116.565
+          "duration": 133.417
         },
         {
           "number": 3,
           "title": "Thrash, the Cap, and the Loud Stop",
-          "duration": 98.129
+          "duration": 125.097
         },
         {
           "number": 4,
           "title": "When to Stop Honestly",
-          "duration": 101.099
+          "duration": 118.243
         }
       ],
       "createdAt": "2026-07-16T23:27:20.689Z",
@@ -7765,22 +7765,22 @@
         {
           "number": 1,
           "title": "Gradient Descent: rolling downhill, three ways",
-          "duration": 50.898
+          "duration": 67.05
         },
         {
           "number": 2,
           "title": "Backpropagation: blame, passed backward",
-          "duration": 85.263
+          "duration": 106.57
         },
         {
           "number": 3,
           "title": "Attention: every token asks every other",
-          "duration": 56.888
+          "duration": 71.021
         },
         {
           "number": 4,
           "title": "Diffusion: drown it in noise, learn the way back",
-          "duration": 46.858
+          "duration": 61.521
         }
       ],
       "createdAt": "2026-07-15T22:01:46.700Z",

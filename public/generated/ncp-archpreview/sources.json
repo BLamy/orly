@@ -1,0 +1,937 @@
+{
+ "version": 1,
+ "slug": "ncp-archpreview",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Concept Clock",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "In standard next-token training, supervision is confined to the granular token positions.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "supervision is strictly confined to granular tokens"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The concept model keeps a token-level stream and also compresses contiguous groups of tokens into a shorter concept sequence.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1 Overview",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "then the model compresses contiguous groups of tokens into continuous concept representations"
+      },
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "maintains token-level representations, ensuring the overall input and output remain consistent with canonical autoregressive decoding"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The token encoder has 16 layers and gives each token position a 4,096-dimensional hidden state.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1 Configuration",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "including a hidden size of 4,096"
+      },
+      {
+       "label": "Section 4.1 Configuration",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "divided evenly into a 16-layer Token Encoder and a 16-layer Token Decoder"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Each concept is formed from a contiguous group of k=4 token states, one concept per group.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2, Eq. 2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "we aggregate a contiguous group of $k$ token states using mean pooling:"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The paper and the released backend both pool each group of token states by its mean, and the backend refuses any other pooling.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, Eq. 2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "we aggregate a contiguous group of $k$ token states using mean pooling:"
+      },
+      {
+       "label": "model init, chunk_merge_method check",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/model.py",
+       "lines": "141",
+       "quote": "the first Stage3 backend requires meanpooling chunks"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The concept sequence is the token sequence divided by the compression factor.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2, after Eq. 2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "which is shorter than the token sequence by a factor of $k$"
+      },
+      {
+       "label": "Appendix B.1, Table 10, concept sequence length",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "$M=T/k$ after padding and masking"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Concept m averages token states (m-1)k+1 to mk, so it exists once the fourth token of its group has been processed; the concept clock therefore ticks once every four token ticks.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2, Eq. 2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "we aggregate a contiguous group of $k$ token states using mean pooling:"
+      },
+      {
+       "label": "Section 5.3, Baseline+Concept",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "from the last fully completed Target chunk"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Each concept summarizes several token positions, so the concept objective supervises dependencies that span multiple tokens.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "Because each concept summarizes multiple token positions, this objective provides supervision over dependencies spanning multiple tokens."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The token decoder predicts the next token from token-level representations together with the predicted concepts, so the token stream continues.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1 Overview",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "the Token Decoder uses the predicted concepts together with token-level representations to predict the next token"
+      },
+      {
+       "label": "Section 2.4",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "we directly fuse the two embeddings, with an element-wise residual addition"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Standard next-token training yields abstractions only as a side effect, and the concept objective adds an explicit, more demanding target.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "these abstractions arise purely as an indirect byproduct"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "introducing an explicit and more challenging concept-level objective"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "The input and output stay token-level and consistent with canonical autoregressive decoding.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "maintains token-level representations, ensuring the overall input and output remain consistent with canonical autoregressive decoding"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Vocabulary of Products",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A direct regression over continuous concepts would let the model output arbitrary vectors, so the next target is hard to define.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "would allow the model to produce arbitrary vectors in the representation space"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "instead of regressing to an unconstrained, freely drifting continuous target"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Each 4,096-dimensional concept is partitioned into equal segments, one per product-quantization segment.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, Eq. 3",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "Each concept vector is partitioned into $S$ feature segments:"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "4,096 dimensions divided across 32 segments gives 128 dimensions per segment.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix B.1, Table 10",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "PQ segments $S$ | 32"
+      },
+      {
+       "label": "Section 2.2, Eq. 3",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "Each concept vector is partitioned into $S$ feature segments:"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Each of the 32 segments has its own codebook of 128 learned entries.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1 Configuration",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "The VQ module contains 32 codebooks, each with 128 entries of dimension 128."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Quantization assigns every segment to its nearest codeword.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, Eqs. 4-5",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "We assign each continuous segment to its nearest codeword:"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The quantized segments are concatenated into one product-quantized concept.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, Eq. 6",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "The complete quantized concept is obtained by concatenating the quantized"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Thirty-two segments with 128 entries each give 128^32 possible combinations, without one monolithic codebook.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "without using a large monolithic codebook"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "product quantization defines $N^{S}$ possible combinations of segment codewords"
+      },
+      {
+       "label": "Appendix B.1, Table 10",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "$N^{S}=128^{32}$ possible code combinations"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Prediction does not take a hard winner. One linear head per codebook scores every entry, and the released code uses those raw scores as weights.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, Eq. 8",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "a segment-specific prediction head produces a distribution over the codebook entries"
+      },
+      {
+       "label": "ConceptLMHighLevelBranch.advance",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/hlm.py",
+       "lines": "1117",
+       "quote": "torch.einsum(\"bhk,hkd->bhd\", logits, codebook)"
+      },
+      {
+       "label": "vq_merge_mode choices",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/contract.py",
+       "lines": "289",
+       "quote": "{\"raw_logits\", \"softmax\", \"hard_top1\"}"
+      },
+      {
+       "label": "released model contract fixture",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "tests/vllm_plugin/test_contract.py",
+       "lines": "42",
+       "quote": "\"conceptlm_v22_vq_merge_mode\": \"raw_logits\","
+      },
+      {
+       "label": "test_raw_logits_codebook_does_not_apply_softmax",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "tests/vllm_plugin/test_hlm.py",
+       "lines": "307",
+       "quote": "def test_raw_logits_codebook_does_not_apply_softmax(self) -> None:"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The code adds codewords together, each scaled by its raw score. That keeps the prediction trainable, but it is no longer an average of the learned entries.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, Eq. 9",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "Rather than taking an argmax or sampling a codeword, we form a differentiable predicted segment by taking the expectation under this distribution:"
+      },
+      {
+       "label": "ConceptLMHighLevelBranch.advance",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/hlm.py",
+       "lines": "1117",
+       "quote": "torch.einsum(\"bhk,hkd->bhd\", logits, codebook)"
+      },
+      {
+       "label": "test_raw_logits_codebook_does_not_apply_softmax",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "tests/vllm_plugin/test_hlm.py",
+       "lines": "307",
+       "quote": "def test_raw_logits_codebook_does_not_apply_softmax(self) -> None:"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The product codebooks and the prediction heads are explicit modules in the released backend.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ConceptLMProductCodebook",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/hlm.py",
+       "lines": "940",
+       "quote": "Native ParameterList layout for the product codebooks."
+      },
+      {
+       "label": "ConceptLMConceptPredictor prediction_heads",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/hlm.py",
+       "lines": "907",
+       "quote": "nn.Linear(hidden_size, backend_config.codebook_size)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "One Chunk Behind",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The concept module reads the history of concepts, and each concept exists only after its chunk of tokens has completed.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "During training, it consumes the continuous concept history"
+      },
+      {
+       "label": "Section 5.3, Baseline+Concept",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "from the last fully completed Target chunk"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The concept module has eight transformer layers and works at a chunk size of four tokens.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1 Configuration",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "The Concept Module consists of 8 Transformer layers and uses a chunk size of 4 tokens."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Each predicted concept is repeated k times at token resolution and then shifted.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.4",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "We first repeat every predicted concept $k$ times and then apply a causal shift."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The shift keeps a predicted concept from being injected before the token states needed for its target are processed.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.4",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "The shift is introduced to prevent information leakage: each predicted concept is injected only after the token states used to predict its target have been processed."
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "The zero prefix and shift ensure that the NTP loss never conditions on a concept computed from the tokens whose prediction it is meant to supervise."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Each predicted concept is fed in at the last token of the chunk before the one it describes. The first three positions get zero.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_concept_index_for_position",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/model.py",
+       "lines": "540",
+       "quote": "shifted_chunk = (position + 1) // self.backend_config.chunk_size"
+      },
+      {
+       "label": "_concept_index_for_position",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/model.py",
+       "lines": "543",
+       "quote": "return shifted_chunk - 1 if shifted_chunk > 0 else None"
+      },
+      {
+       "label": "released model contract fixture",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "tests/vllm_plugin/test_contract.py",
+       "lines": "33",
+       "quote": "\"conceptlm_shift_feature\": True,"
+      },
+      {
+       "label": "Section 2.4",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "Let $\\Delta=k$ denote the shift used by our implementation"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The shifted concept is added to token states before the sixteen-layer decoder, and the decoder reads it again after every one of those layers.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1 Configuration",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "Concept representations are incorporated through normalized residual connections at every decoder layer."
+      },
+      {
+       "label": "decoder forward, fusion before layer 0",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/model.py",
+       "lines": "681",
+       "quote": "hidden_states = self.routes.fuse(encoder_hidden, final_concepts)"
+      },
+      {
+       "label": "decoder_after_layer",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/routes.py",
+       "lines": "259",
+       "quote": "hidden_states = self.decoder_read_concept_routes[layer_index]("
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Intra-module routes can mix states from earlier layers with learned weights, starting from the newest state.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.5.1",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "while training can learn to incorporate information from earlier layers"
+      },
+      {
+       "label": "Section 2.5.1",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "The coefficients are not normalized, so IRC can represent signed combinations of states from different depths."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Cross-module routes run from the encoder to the concept module, from the encoder to the decoder, and from the concept module to the decoder.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.1, Table 10",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "Token Encoder $\\rightarrow$ Concept Module, Token Encoder $\\rightarrow$ Token Decoder, and Concept Module $\\rightarrow$ Token Decoder"
+      },
+      {
+       "label": "Section 2.5.2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "the source representations are first aligned by chunking or repetition"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Training jointly optimizes the next-token, next-concept, and vector-quantization objectives.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "The three objectives are jointly optimized during training."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The token loss gives dense supervision to every weight, and the concept loss also updates the token encoder.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "NTP provides dense supervision for every weight in the model."
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "The NCP loss updates both the Concept Module and the Token Encoder."
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "More than the FLOP count shows. The paper's count leaves out memory traffic, copies, reductions and kernel launches, so the full design may cost more runtime and memory.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "may therefore incur additional runtime and memory costs beyond those reflected in the analytical FLOPs"
+      },
+      {
+       "label": "Section 4.4",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "These analytical FLOPs do not account for source-state materialization, memory traffic, reduction operations, or small-kernel launch overhead."
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "The concept-to-decoder path follows the same causal shift, so it does not expose future tokens.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.5.2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "The ConceptModule-to-TokenDecoder connection follows the same causal shift as the predicted-concept pathway and therefore does not expose future-token information."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Proof Before Speed",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Both models are trained on the same data in Stage One.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "Both models are trained on the same data."
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "Despite trained on exactly the same data"
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "across all 5.73T pretraining tokens"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "NCP-ArchPreview reaches OLMo-3-7B's final loss after 51.3% of the training tokens.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "reaches the final loss of OLMo-3-7B after consuming only 51.3% of the training tokens"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The Stage-One final loss is 0.091 lower, and the token-convergence speedup is 1.95 (1 / 0.513 = 1.949).",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "reaching 0.091 by the end of the stage"
+      },
+      {
+       "label": "Section 4.2.2",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "faster convergence in terms of training tokens"
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "converges 1.95× faster and achieves a 0.091 lower loss over the final steps"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The Stage-One macro-average rises by 2.45 points, and GSM8K, a math benchmark, rises by 5.99 points.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2.3",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "with an average score that is 2.45 points higher across all evaluated datasets"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "including a notable 5.99-point gain on GSM8K"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Not always. In Stage 2, three configurations reached lower final loss but scored worse downstream, so the paper says future checkpoint choice should combine loss with downstream and proxy scores.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.4",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "their downstream performance becomes progressively worse"
+      },
+      {
+       "label": "Section 7 (Limitations)",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "selection criteria that combine language-modeling loss with downstream and"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The toolkit records immutable model and source identity, prepared data, prompts and the fixed seed, and checks them before a run.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Register and emit evaluation tasks",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/SPECULATIVE_DECODING.md",
+       "lines": "147",
+       "quote": "The registration stores immutable target, draft, comparison, and operating"
+      },
+      {
+       "label": "evaluation_cli.py schema and seed",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/evaluation_cli.py",
+       "lines": "59",
+       "quote": "DEFAULT_GLOBAL_SEED = 42"
+      },
+      {
+       "label": "prepared GSM8K inputs check",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/core88_workflow.py",
+       "lines": "849",
+       "quote": "actual_prompt_sha256 = _prompt_sha256(prompts)"
+      },
+      {
+       "label": "source_state",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/source_identity.py",
+       "lines": "68",
+       "quote": "\"source_tree_sha256\": tree_sha256,"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "In speculative decoding a drafter proposes tokens and the target's own verifier decides which are accepted.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "opening",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/SPECULATIVE_DECODING.md",
+       "lines": "4",
+       "quote": "It uses vLLM's upstream speculative scheduler and"
+      },
+      {
+       "label": "opening",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/SPECULATIVE_DECODING.md",
+       "lines": "5",
+       "quote": "rejection sampler, but replaces the n-gram proposer with the NCP DFlash draft"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Before a speculative pass that crosses a chunk boundary, the backend snapshots the pending encoder rows and buffer lengths.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_begin_dflash_transaction",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/model.py",
+       "lines": "199",
+       "quote": "snapshot=(snapshot_request_state(segment.state) if crosses_chunk_boundary else None)"
+      },
+      {
+       "label": "snapshot_request_state",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/vllm_plugin/state.py",
+       "lines": "142",
+       "quote": "Capture mutable lengths plus the at-most-one-chunk pending encoder rows."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The tuned path is approximate; in the release's own matched check it lost 0.91 points on GSM8K and 4.27 on HumanEval.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Downstream quality boundary",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/VALIDATION.md",
+       "lines": "41",
+       "quote": "`segmented_kv_approx` is intentionally approximate."
+      },
+      {
+       "label": "Downstream quality boundary, GSM8K row",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/VALIDATION.md",
+       "lines": "46",
+       "quote": "| GSM8K | 1092/1319 (82.79%) | 1080/1319 (81.88%) | -0.91 pp |"
+      },
+      {
+       "label": "Downstream quality boundary, HumanEval row",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/VALIDATION.md",
+       "lines": "47",
+       "quote": "| HumanEval | 76/164 (46.34%) | 69/164 (42.07%) | -4.27 pp |"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Formal use requires a comparison artifact covering at least eight prompts and 1,024 forced generated tokens. Exact modes must match the target; approximate runs need an explicit opt-in.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Speculative decoding, formal inference",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/SPECULATIVE_DECODING.md",
+       "lines": "25",
+       "quote": "the artifact must cover at least eight prompts and 1,024 forced generated"
+      },
+      {
+       "label": "Speculative decoding, formal inference",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/SPECULATIVE_DECODING.md",
+       "lines": "32",
+       "quote": "the approximate mode requires an explicit opt-in"
+      },
+      {
+       "label": "NCP DFlash registration check",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "src/ncp_olmo_eval/evaluation_cli.py",
+       "lines": "455",
+       "quote": "APPROXIMATE_AB_VERIFIED"
+      },
+      {
+       "label": "Current correctness boundary",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/SPECULATIVE_DECODING.md",
+       "lines": "41",
+       "quote": "matched 7/8 prompt streams in"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "With concept conditioning, the macro-average mean accepted length rises from 5.933 to 6.180 in the paper's Table 9.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3, Table 9 text",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "The macro-average MAL increases from 5.933 to 6.180"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "No. That figure counts tokens committed per verification round. In the release's own runs, loading the draft added 14.82 seconds, which can erase the gain in a short run.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3, Eq. 27",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "is the number of tokens committed in verification round"
+      },
+      {
+       "label": "Continuous-batching throughput",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/VALIDATION.md",
+       "lines": "34-35",
+       "quote": "The additional 14.82 seconds can erase the steady-state gain"
+      },
+      {
+       "label": "Continuous-batching throughput",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/VALIDATION.md",
+       "lines": "33",
+       "quote": "Cold model loading took 26.05 seconds for target-only and 40.87 seconds for"
+      },
+      {
+       "label": "Section 5.3, Table 9 text",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "improves the mean accepted length of a DFlash2-based speculative drafter by 4.17%"
+      }
+     ]
+    },
+    {
+     "id": "c4-12",
+     "claim": "Lower loss does not always mean better scores, and the approximate decoding path lost points on GSM8K.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.4",
+       "url": "https://arxiv.org/abs/2609.10715",
+       "quote": "their downstream performance becomes progressively worse"
+      },
+      {
+       "label": "Downstream quality boundary, GSM8K row",
+       "repo": "LUMIA-Group/ncp_olmo_eval@e9e4ff4b443bb3c321030a9a437be216dc7d6722",
+       "path": "docs/VALIDATION.md",
+       "lines": "46",
+       "quote": "| GSM8K | 1092/1319 (82.79%) | 1080/1319 (81.88%) | -0.91 pp |"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

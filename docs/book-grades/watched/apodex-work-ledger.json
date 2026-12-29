@@ -1,0 +1,414 @@
+{
+ "slug": "apodex-work-ledger",
+ "title": "The Work Ledger",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "2120e283e17ea3cd",
+ "watchedAt": "2026-12-29T09:27:41.747Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines are backed by a code or paper quote that says what the line says (the board, the semaphore, FIRST_COMPLETED, the lease and baseline). Two lines overreach. Ch3 at 0:28 says failed reports 'remain labeled as partial evidence', but the screen labels them FAILED and the cited sources only support 'partial' for incomplete reports. Ch3 at 1:13 says tool-compacted reports 'survive a long trajectory', yet the cited paper says a second tier can still fold protected fan-in reports, and the book shows that tier at 0:54. Ch1 at 1:19 ties the verifier-name check to 'planning mode', while ch4 at 1:20 calls the same check a finalization check.",
+  "depth": "Real mechanisms with numbers and edge cases: the 5-task session cap, the default of 3 parallel slots, the FIFO queue, the finally release, FIRST_COMPLETED, the soft deadline and bounded final pass, the single-publisher lease, and baseline reconciliation. The closing 'proves how it got in, not that it is correct' is the expert-grade point. It is held back by thin trade-off analysis: why 3 and why 5 are asserted rather than argued, and the cost of a single publisher is not discussed.",
+  "clarity": "Most terms are defined on screen (session, fan-in, semaphore, FIFO, aperture, baseline), and the sentences are speakable. It slips in ch2 at 0:22, where the label 'depth = agents starting agents' is cryptic, and in ch4 at 0:57, where 'stencil = the manifest's shape' is defined but never drawn, so a newcomer cannot picture it. Ch1 at 0:40 says planning ends 'when the board is ready' without saying that ready means at least one item.",
+  "story": "The arc runs from a growing context (ch1) through fan-out, fan-in and publishing, and ch4 at 1:02 recaps the three earlier mechanisms. Ch1's 'nobody checks the coordinator's word' (1:09) is paid off by ch4's 'does not prove the conclusion is correct' (1:14), the strongest payoff in the book. The weakness is that each chapter is largely a feature tour, and little is carried between chapters beyond that one thread.",
+  "visual": "The frames are clean and the visual grammar repeats well: the board, runtime gear, lock, key and tape. Ch1 is the strongest, and the ch2 guard split and the ch3 tape read at a glance. Collisions are brief: ch2 at 1:05 (new title over old labels during the cross-fade), ch3 at 0:54 (the Tier 2 label runs into the coordinator icon), and ch4 at 0:14 (caption sits on the new lease tag). The 'stencil' and 'aperture' pictures are less legible than the rest, and the ch4 final frame is busier than a clean last frame should be.",
+  "sync": "Labels land within about 0.4 s of their word, no number appears early, and nothing sits still for long. The sheets show motion following the narration beat for beat. The one clear early cue is the ch4 'DELIVERED' stamp at 1:15, which appears about 4 s before 'delivered' is spoken at about 1:19.",
+  "sound": "Pace is in band overall (122 to 135 wpm), with no slips and a clean -17 LUFS. Some lines were hurried to the top of the band, and the audio was slowed to 168 wpm to fit them (ch2, four lines; ch4, three lines), which a listener can hear. 'verif' is spoken as a code fragment in ch1 at 1:19. Otherwise the script is written for the ear, with 'FIFO' and 'semaphore' expanded.",
+  "curiosity": "'Reported is not resolved' (ch1, 0:53) and 'a race, not a batch' (ch3, 0:04) are sharp mental models. Each chapter's cited code gives a reason to open the repository. The closing line leaves the viewer asking what would prove a conclusion correct, which is the right question to leave them with."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "'In planning mode the gate just wants any worker with verif in its name' is not supported by the cited check. finalize_answer.py:96 is the general finish gate, and its quote does not restrict it to planning mode. The planning-mode guard quoted (task_board.py:466) only checks board size.",
+   "fix": "Drop 'in planning mode', or cite the code path that applies the verifier check only in planning mode.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "The narration says the verifier-name check applies 'in planning mode'. The source puts it at finish (finalize_answer.py:96). Planning only requires a non-empty board (task_board.py:466). A viewer would learn a false rule.",
+   "fix": "Say the verifier-name check runs at FINISH, and that planning mode only requires the board to have at least one item.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:13",
+   "severity": "major",
+   "problem": "The closing braid says protected fan-in reports 'survive a long trajectory'. The cited paper says the second, summarizing compaction tier can still fold them, and the book itself shows that tier at 0:54. A viewer would learn the reports are safe for any run length.",
+   "fix": "Say that the first compaction pass leaves reports alone, and that a second pass can still summarize them. Show that caveat in the braid, or narrow the claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "The narration says incomplete and failed reports 'remain labeled as partial evidence'. The screen labels the failed one FAILED, and the sources support 'partial' only for incomplete reports (the failed sessions are just queued).",
+   "fix": "Say that incomplete reports are kept and marked partial and failed reports are kept and marked failed, and cite the failure-handling code.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:13",
+   "severity": "major",
+   "problem": "The closing line says the tape 'survives a long trajectory', but the cited paper and code say a second, summarizing compaction tier can still fold protected fan-in reports. The on-screen 'Tier 2, only if needed' at 0:54 contradicts the absolute claim. The protection only holds for the cheap tier.",
+   "fix": "Say reports are protected from the cheap compaction tier, and that the summarizing tier can still fold them when needed.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:13",
+   "severity": "major",
+   "problem": "The tape says asynchronous work 'survives a long run' and reports stay protected. The source says tier 1 keeps protected reports, but a second summarizing tier can still fold them. The on-stage 'Tier 2' label never says it can fold reports.",
+   "fix": "Say tier 1 keeps protected reports and that a second, summarizing tier can still fold them. Drop 'survives a long run' or qualify it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "'Stencil' is a coined metaphor that the source does not use. 'Fits the declared artifact through the stencil' is hard to follow, and the visual of a file passing a wall gate does not explain it. This holds clarity below 8.",
+   "fix": "Replace 'stencil' with 'the manifest's paths'. Show the file matched against the listed names, not just passing through a gap.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The verifier-name gate is attributed to 'planning mode'. The cited check is in finalize_answer, and ch4 at 1:20 calls the same check a finalization check.",
+   "fix": "Make the scope match the code. Say the gate applies at finish, or cite the planning-mode path if there is one.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'verif' is spoken as a code fragment ('a worker with verif in its name').",
+   "fix": "Say 'a worker whose name says it verifies' or 'a verifier-named worker'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "'Until the board is ready' is vague. The code and the on-screen note say planning ends once the board has at least one item.",
+   "fix": "Say 'until the board has at least one item'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The example goal 'find why checkout is slow' is set up and never paid off.",
+   "fix": "Return to it in ch4 with a line on how the same guarantees would handle it, or drop the example.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'Semantic resolution' is used without definition, and 'Agent Team' (0:13) is never explained for a newcomer.",
+   "fix": "Define semantic as 'whether the item is actually done', and introduce Agent Team once in full.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'Semantic resolution' is used in the narration and never defined.",
+   "fix": "Define it in the same beat, e.g. 'the coordinator's judgement that an item is done or cancelled'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The example goal 'find why checkout is slow' is set up in the first seconds and never returns, so the story leaves its planted example unpaid.",
+   "fix": "Tie the ch 4 'trace the work item back' beat to the t2 'trace the slow query' item, or add a closing line on what the board found.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The claim that a failed worker returns its reservation in a finally block cites a quote about crash handling before entry.status is set. The release itself is not in the quote, so the claim is only partly backed.",
+   "fix": "Cite the line where the reservation is released in the finally block.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The label 'depth = agents starting agents' is cryptic, and 'depth 1 ✓' is never explained.",
+   "fix": "Write something like 'depth 1 = started directly by the coordinator'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "Several lines in ch2 and ch4 were hurried to the 168 wpm ceiling, and the audio was slowed to fit. A listener hears a rushed delivery.",
+   "fix": "Re-record those lines at about 150 wpm and let the scenes run longer.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The label 'depth = agents starting agents' is cryptic, so a newcomer cannot tell what 'depth 1' means.",
+   "fix": "Give one plain example, such as 'depth 1: the coordinator started it'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'With a guard, depth, tokens and parallelism stay finite' goes beyond the quotes. They show a budget reservation when a guard is attached, but the token-budget quote says a per-agent token budget exists only when max_tokens is set, and that is off by default.",
+   "fix": "Say a guard reserves a token budget. State a default token cap only if the code sets one.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "During the cross-fade, the 'WITH A GUARD' title is drawn over the old diagram's 'optional: if attached' and 'spawn guard' labels.",
+   "fix": "Fade the old labels out before the new title enters.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The queued t5 chip is partly hidden behind the 'spawn guard' label as it moves in.",
+   "fix": "Route the queued chip below the spawn-guard label.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The guard 'reserves its token budget', but the viewer is never told what the budget is or that it exists only when max_tokens is set (the source says it is off by default).",
+   "fix": "Add one line: a per-agent token budget exists only when max_tokens is set, and it is off by default.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The 'Tier 2, only if needed: summarize the middle' label runs into the coordinator icon.",
+   "fix": "Shorten the label or move it left of the icon.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "Failed reports are described as 'labeled as partial evidence'. The partial-label quote covers incomplete reports only. Failed reports are queued and shown with a FAILED tag on screen.",
+   "fix": "Say incomplete reports are labeled partial, and failed reports are kept with a FAILED label.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The 'Tier 2, only if needed: summarize the middle' label runs into the coordinator icon.",
+   "fix": "Move the label above the tape or shorten it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'Stencil' is a metaphor that no source uses, and the stage defines it as 'the manifest's shape' without ever drawing a shape. Viewers have nothing to picture.",
+   "fix": "Draw the manifest as a cut-out that the artifact must pass through, or replace 'stencil' with 'manifest'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The 'DELIVERED ✓' stamp appears about 4 s before 'delivered' is spoken at about 1:19.",
+   "fix": "Hold the stamp until 'proves which work was delivered'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The REFUSED stamp sits across the words 'still take work', which makes that line hard to read.",
+   "fix": "Move the stamp off the caption line.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The panel 'the lease can move when:' reads as a complete list, but the narration says 'including', so the screen and the voice disagree on whether the list is exhaustive.",
+   "fix": "Make the narration say 'only when', or label the panel 'for example'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The narration says the lease moves 'when the incumbent is capped or gone'. The on-screen rule and the code also require that the old publisher has no publishing work left running or queued.",
+   "fix": "Add 'and has no publishing work left' to the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'Fits the declared artifact through the stencil' uses an unsourced metaphor. The word is spoken before the stage defines it at 0:57, and the picture shows a wall gap rather than anything stencil-like.",
+   "fix": "Say 'fits through the opening, shaped like the manifest', and show the shape matching before the word is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The 'the list is the permission' caption and the key sit on top of the new LEASE tag for about two seconds.",
+   "fix": "Fade the caption out before the lease tag appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The REFUSED stamp sits on top of the 'because publisher A can still take work' caption.",
+   "fix": "Move the stamp off the caption or place the caption below the workspace label.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "In the final frame, the connector lines cross the DELIVERED stamp, and the stamp hides the report icon.",
+   "fix": "End on the stamp alone, or remove the connectors before the closing caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The label 'the list is the permission' overlaps the LEASE badge and the key while the key moves, so the text collides with the badge for about 2 s.",
+   "fix": "Hold the label until the key lands on the LEASE badge, or move it clear of the wall.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4 at 1:14-1:23: 'That contract does not prove the conclusion is correct', with 'CORRECT? not proven here' beside the DELIVERED stamp. It is an honest close that pays off chapter 1's 'nobody checks the coordinator's word'.",
+ "confidence": "medium. High on the visuals, sync and on-screen text, since I read all 33 frame pages and the 8 small-picture sheets. Medium on accuracy, since I judged claims against the quotes in the brief and did not open the cited code. I could not hear the audio, so sound rests on the measurements. Not judged: whether the 'in planning mode' restriction and the default token cap are true in the code.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines are backed by a code or paper quote that says what the line says (the board, the semaphore, FIRST_COMPLETED, the lease and baseline). Two lines overreach. Ch3 at 0:28 says failed reports 'remain labeled as partial evidence', but the screen labels them FAILED and the cited sources only support 'partial' for incomplete reports. Ch3 at 1:13 says tool-compacted reports 'survive a long trajectory', yet the cited paper says a second tier can still fold protected fan-in reports, and the book shows that tier at 0:54. Ch1 at 1:19 ties the verifier-name check to 'planning mode', while ch4 at 1:20 calls the same check a finalization check.",
+   "depth": "Real mechanisms with numbers and edge cases: the 5-task session cap, the default of 3 parallel slots, the FIFO queue, the finally release, FIRST_COMPLETED, the soft deadline and bounded final pass, the single-publisher lease, and baseline reconciliation. The closing 'proves how it got in, not that it is correct' is the expert-grade point. It is held back by thin trade-off analysis: why 3 and why 5 are asserted rather than argued, and the cost of a single publisher is not discussed.",
+   "clarity": "Most terms are defined on screen (session, fan-in, semaphore, FIFO, aperture, baseline), and the sentences are speakable. It slips in ch2 at 0:22, where the label 'depth = agents starting agents' is cryptic, and in ch4 at 0:57, where 'stencil = the manifest's shape' is defined but never drawn, so a newcomer cannot picture it. Ch1 at 0:40 says planning ends 'when the board is ready' without saying that ready means at least one item.",
+   "story": "The four chapters chain well: the same t1 to t5 items and the same four workers carry through, and the close ('nobody checks the coordinator's word' in ch1, 'does not prove the conclusion is correct' in ch4) pays off an earlier line. The one planted thread is the example goal 'find why checkout is slow' in ch1 (0:00 to 0:11). The book never returns to it, so that thread is left open.",
+   "visual": "A consistent, legible design with no clipping, and the big frames carry the ideas: the board's reported-versus-resolved split, the semaphore slots, the collector's envelopes, the braided tape. Weak spots: the ch1 FINISH checklists and the ch4 EXPLICIT/SCOPED/CHECKABLE pills restate the caption rather than picture it; the stencil is not drawn; and the transitional frames are crowded (ch2 at 1:07 has two overlapping circles and labels; ch4 at 0:15 has the key over the LEASE label; ch4 at 0:28 has the REFUSED stamp across 'still take work'; ch3 at 0:54 has the Tier 2 label running into the coordinator icon).",
+   "sync": "Labels land within about 0.4 s of their word, no number appears early, and nothing sits still for long. The sheets show motion following the narration beat for beat. The one clear early cue is the ch4 'DELIVERED' stamp at 1:15, which appears about 4 s before 'delivered' is spoken at about 1:19.",
+   "sound": "Pace is in band overall (122 to 135 wpm), with no slips and a clean -17 LUFS. Some lines were hurried to the top of the band, and the audio was slowed to 168 wpm to fit them (ch2, four lines; ch4, three lines), which a listener can hear. 'verif' is spoken as a code fragment in ch1 at 1:19. Otherwise the script is written for the ear, with 'FIFO' and 'semaphore' expanded.",
+   "curiosity": "Lines a viewer would repeat: 'reported is not resolved' (ch1, 0:53), the braided tape with its three labels (ch3, 1:14), and the close that the contract proves delivery, not correctness (ch4, 1:14). The source citations invite a reader to open the code. The unanswered checkout example and the thin trade-off discussion keep it from going higher."
+  },
+  {
+   "accuracy": "Most lines are backed by quotes that support them, and ch1 lines 2-5, ch2 lines 1-5 and ch4 lines 2-5 hold up well. Two claims go past their evidence. Ch3 at 1:13 says the tape 'survives a long trajectory', but the cited paper and code say a second compaction tier can still fold protected reports, which the 0:54 frame itself shows. Ch1 at 1:09 limits the 'verif' name check to planning mode, but the cited finalize_answer.py:96 quote is the general finish gate and says nothing about planning mode. Ch3 at 0:28 also calls failed reports 'partial', which only the incomplete-report quote supports.",
+   "depth": "The mechanisms are concrete and mostly traceable: three parallel slots, a five-task cap, FIFO queues, a finally-block release, and a baseline that rejects a 0 B file. The guard versus no-guard split in ch2 at 1:08-1:19 is the best depth moment. The book stops short of costs: what happens to queued work at the cap, how partial reports are weighed, and the lease-transfer rule, which the narration cuts to 'capped or gone' (ch4 at 0:45).",
+   "clarity": "The lines are short and speakable, with one idea per beat in most of them. Several terms are used before they are defined: 'Agent Team' (ch1 at 0:13, never explained), 'semantic resolution' (ch1 at 0:29), and 'aperture' (ch4 at 0:28, defined only at 0:34). The ch2 label 'depth = agents starting agents' (0:18) is cryptic for a newcomer.",
+   "story": "The arc runs from a growing context (ch1) through fan-out, fan-in and publishing, and ch4 at 1:02 recaps the three earlier mechanisms. Ch1's 'nobody checks the coordinator's word' (1:09) is paid off by ch4's 'does not prove the conclusion is correct' (1:14), the strongest payoff in the book. The weakness is that each chapter is largely a feature tour, and little is carried between chapters beyond that one thread.",
+   "visual": "The frames are clean and the visual grammar repeats well: the board, runtime gear, lock, key and tape. Ch1 is the strongest, and the ch2 guard split and the ch3 tape read at a glance. Collisions are brief: ch2 at 1:05 (new title over old labels during the cross-fade), ch3 at 0:54 (the Tier 2 label runs into the coordinator icon), and ch4 at 0:14 (caption sits on the new lease tag). The 'stencil' and 'aperture' pictures are less legible than the rest, and the ch4 final frame is busier than a clean last frame should be.",
+   "sync": "Nearly every label and motion lands within about half a second of its word: the lease at 0:14-0:16, FIFO at 0:46, the failed-slot release at 0:54, and the braid words at 1:17-1:20. The clearest mismatch is ch4 'stencil', spoken around 0:52 and defined only at 0:57. In ch2 at 0:24 the counter reads '0 of 3 busy' while t1 already sits in a slot.",
+   "sound": "Pace is in band (114-168 wpm, usually 150-162), even, with no slips, pauses near a second, and steady loudness. I could not listen to the audio, so this rests on the measurements. Four ch2 lines and three ch4 lines were time-stretched to fit the band, which may sound slowed. 'Verif' is spoken as a bare fragment in ch1 at 1:09.",
+   "curiosity": "'Reported is not resolved' (ch1, 0:53) and 'a race, not a batch' (ch3, 0:04) are sharp mental models. Each chapter's cited code gives a reason to open the repository. The closing line leaves the viewer asking what would prove a conclusion correct, which is the right question to leave them with."
+  },
+  {
+   "accuracy": "Ch 1 at 1:09 says 'in planning mode the gate just wants any worker with verif in its name to have done some work'. The source puts that check at finish (finalize_answer.py:96); planning only requires a non-empty board (task_board.py:466). Ch 3 at 1:13 says reports 'survive a long trajectory', but the source says a second summarizing tier can still fold protected reports. The other numbers and names (3 parallel, 5 tasks, 5-turn cooldown, FIFO, baseline, lease transfer) match the quotes given.",
+   "depth": "Real mechanisms: semaphore slots with a finally release, FIFO queueing behind a busy session, baseline reconciliation, and a lease that moves only when the holder is capped or gone. An expert would respect the lease and baseline sections. Held back by unsized budgets: ch 2 at 0:14 reserves a 'token budget' that is never sized, and the soft deadline in ch 3 at 0:54 has no value.",
+   "clarity": "Most terms are defined on stage (semaphore, FIFO, session, fan-in, aperture). The main drag is ch 4 at 0:52, where 'stencil' is a coined metaphor that the source does not use, so 'fits the declared artifact through the stencil' is hard to follow. Ch 1 at 0:29 introduces 'semantic resolution' without defining it. Most sentences are speakable.",
+   "story": "The arc runs from state outside the chat, to finite fan-out, to protected fan-in, to delivery. The verifier gate from ch 1 returns in ch 4 as 'CORRECT? not proven here', and the closing line lands. The 'Goal: find why checkout is slow' set up in ch 1 at 0:00 is never picked up again, so the example is not paid off.",
+   "visual": "Frames are clean and legible at stage size, and the braided tape in ch 3 at 1:14 is a strong picture. Ch 4 at 0:52 to 0:59 is muddled: a file passing a wall gate does not show what the 'stencil' is. In ch 4 at 0:15 the 'the list is the permission' label collides with the LEASE badge as the key moves.",
+   "sync": "Motion lands on the words: the REFUSED stamp (ch 4 at 0:26), the undeclared file (ch 4 at 0:32), the baseline checks (ch 4 at 0:41 to 0:43), and the 'reported' status (ch 1 at 0:52) all arrive within a beat of their words. Labels arrive about 0.4 s after the word, and there are no long still stretches.",
+   "sound": "Measured pace is 122 to 135 wpm over the whole book and 114 to 168 wpm line by line, mostly around 150. There are no slips, loudness is -17.3 to -17.4 LUFS, and the longest pause is 1.5 s. Ch 2 and ch 4 each had lines sped up to the 168 ceiling, so the voice sounds hurried there, and dense terms such as 'aperture' and 'stencil' are hard for the ear.",
+   "curiosity": "'Reported ≠ resolved', 'the list is the permission' and 'CORRECT? not proven here' each leave a mental model to take to the code. The ending asks what the runtime cannot prove, which makes a viewer want to read the verifier and manifest checks themselves."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

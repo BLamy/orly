@@ -4,6 +4,43 @@
   "title": "The Progress Judge",
   "animal": "animal.webp",
   "accent": "#198a8a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -13,17 +50,17 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        14.141,
-        22.675,
-        32.67,
-        40.577,
-        51.815,
-        63.24,
-        75.244,
-        82.535,
-        92.392
+        14.874,
+        24.513,
+        35.843,
+        45.384,
+        59.618,
+        72.228,
+        86.757,
+        97.518,
+        109.963
       ],
-      "duration": 103.375
+      "duration": 124.282
     },
     {
       "number": 2,
@@ -33,18 +70,18 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        11.505,
-        22.895,
-        34.494,
-        44.002,
-        53.197,
-        64.227,
-        74.211,
-        83.848,
-        95.435,
-        106.871
+        8.834,
+        21.371,
+        36.601,
+        47.098,
+        58.895,
+        70.642,
+        81.922,
+        96.941,
+        106.71,
+        120.883
       ],
-      "duration": 116.565
+      "duration": 133.417
     },
     {
       "number": 3,
@@ -54,17 +91,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        7.663,
-        17.949,
-        28.19,
-        38.789,
-        47.938,
-        57.865,
-        68.453,
-        77.904,
-        88.399
+        9.172,
+        24.146,
+        35.486,
+        48.613,
+        58.905,
+        74.647,
+        87.083,
+        99.174,
+        112.573
       ],
-      "duration": 98.129
+      "duration": 125.097
     },
     {
       "number": 4,
@@ -74,16 +111,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        11.703,
-        23.196,
-        34.841,
-        46.927,
-        58.618,
-        67.605,
-        78.611,
-        90.116
+        14.603,
+        27.574,
+        40.679,
+        54.175,
+        67.611,
+        77.475,
+        89.822,
+        102.887
       ],
-      "duration": 101.099
+      "duration": 118.243
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

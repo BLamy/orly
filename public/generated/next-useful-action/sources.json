@@ -1,0 +1,402 @@
+{
+ "version": 1,
+ "slug": "next-useful-action",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The pause between intention and action",
+   "claims": [
+    {
+     "id": "c1-2",
+     "claim": "A computer-use model assesses whether acting on the screen can help with the user's task, and then chooses the next action.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "How computer use works, step 2",
+       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+       "quote": "Claude assesses whether acting on the desktop can help with the user"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "In the usual loop the model returns a tool-use request naming an action, the application runs it, and a 'wait' action pauses for the page to load.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "How computer use works, step 2",
+       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+       "quote": "signaling a tool use request"
+      },
+      {
+       "label": "How computer use works, step 3",
+       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+       "quote": "Your application runs each call in order in your own environment"
+      },
+      {
+       "label": "Available actions table, wait row",
+       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+       "quote": "Pause before the next action, for example, while an application loads"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The HTML spec orders focus by the sequential focus navigation order, which is what Tab steps through; a suggestion beside a field can move focus there only if that field is next in the order.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Focusable areas: sequentially focusable",
+       "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+       "quote": "A focusable area is said to be sequentially focusable if it is"
+      },
+      {
+       "label": "Focusable areas: last paragraph",
+       "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+       "quote": "Elements which are not focusable are not focusable areas"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "An agent's step can be checked before it runs, and a screenshot after each step shows whether it worked, because a model can act as if a step succeeded without checking.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Prompting tips, step verification",
+       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+       "quote": "After each step, take a screenshot and carefully evaluate if you have achieved the right outcome"
+      },
+      {
+       "label": "Prompting tips, step verification",
+       "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+       "quote": "Claude sometimes acts as if its actions succeeded without explicitly checking their results"
+      },
+      {
+       "label": "Auto-waiting, introduction",
+       "url": "https://playwright.dev/docs/actionability",
+       "quote": "Playwright performs a range of actionability checks on the elements before making actions"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A small decision inside a large world",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A page exposes a finite list of visible, interactable elements, and the model picks one candidate action from that set.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Architecture & Deep Dive, point 1",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "README.md",
+       "lines": "50",
+       "quote": "Fast Browser Use scans the rendered DOM tree, extracts only visible, interactable elements, and formats them into discrete candidate tuples"
+      },
+      {
+       "label": "Architecture & Deep Dive, point 1",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "README.md",
+       "lines": "101",
+       "quote": "The model selects an action from this finite set."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Fast Browser Use turns the page into a menu of legal candidate actions and ranks them with one forward pass of the model.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Architecture & Deep Dive, point 2",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "README.md",
+       "lines": "51",
+       "quote": "Legal candidate actions are dynamically mapped to single discrete tokens"
+      },
+      {
+       "label": "One action selection, step 5",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "67",
+       "quote": "Read next-token logits and normalize over the candidate codes"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A disabled control does not act: the browser's click method does nothing on a disabled form control, and Playwright treats a disabled element as not enabled.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "click() method, step 1",
+       "url": "https://html.spec.whatwg.org/multipage/interaction.html",
+       "quote": "If this element is a form control that is disabled"
+      },
+      {
+       "label": "Enabled",
+       "url": "https://playwright.dev/docs/actionability",
+       "quote": "Element is considered enabled when it is not disabled"
+      },
+      {
+       "label": "Guarded Loop Engineering, point 3",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "README.md",
+       "lines": "131",
+       "quote": "Intercepts disabled or read-only controls before mutations occur."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The scorer's prompt includes the goal, recent history, current values and candidates, so each of those can change which candidate scores highest even when the controls look the same.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "One action selection, step 4",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "66",
+       "quote": "Format the goal, recent history, current values and candidates"
+      },
+      {
+       "label": "Full-goal execution, paragraph 3",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "28",
+       "quote": "Page prose, current values, recent actions,"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Fast Browser Use scores one token for structural choices, so generated text is used only for typing, and the host assembles the action's syntax; a short output alone does not make a step fast, because navigation time still counts.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "'Bringing the Paradigm 100% On-Device', bullet 3",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "README.md",
+       "lines": "52",
+       "quote": "generative text completion is invoked only when typing content into fields"
+      },
+      {
+       "label": "Comparison table, Syntax Validity row",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "README.md",
+       "lines": "65",
+       "quote": "Deterministic host assembly"
+      },
+      {
+       "label": "Boundaries",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "111",
+       "quote": "A short output alone does not imply"
+      },
+      {
+       "label": "Boundaries",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "112",
+       "quote": "navigation time remains part of task latency."
+      },
+      {
+       "label": "Qwen3.5-35B-A3B comparison, table",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/performance.md",
+       "lines": "37",
+       "quote": "| Qwen3.5-9B | 30.079 s | 30.440 s | 30.091 s | 30.091 s |"
+      },
+      {
+       "label": "Qwen3.5-35B-A3B comparison, latency paragraph",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/performance.md",
+       "lines": "52",
+       "quote": "and **5,663 ms (9B)**"
+      },
+      {
+       "label": "Wikipedia Live Task Performance, compact decision path",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/performance.md",
+       "lines": "27",
+       "quote": "4 single-token forward passes"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A model's choice is a claim until a separate check confirms the outcome, since a legal action can still miss the goal.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction, evaluation paragraph",
+       "url": "https://arxiv.org/abs/2307.13854",
+       "quote": "does the result of the execution actually achieve the desired goal"
+      },
+      {
+       "label": "Boundaries",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "109",
+       "quote": "A task-specific independent check is required to claim success."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A score is only a relative preference, not a probability of being right, and a candidate list can miss a useful element, so the system needs a way to say unsure and a way to notice what is missing.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Caching and model compatibility",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "99",
+       "quote": "Candidate softmax is a relative model preference, not calibrated"
+      },
+      {
+       "label": "definition of miscalibration",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "One notion of miscalibration is the difference in expectation between confidence and accuracy"
+      },
+      {
+       "label": "Boundaries",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "108",
+       "quote": "No iframe traversal, shadow-root traversal, canvas grounding, file upload, or new-tab orchestration."
+      },
+      {
+       "label": "Prompting strategies, UA hint ablation",
+       "url": "https://arxiv.org/abs/2307.13854",
+       "quote": "GPT-4 erroneously identifies 54.9% of feasible tasks as impossible"
+      },
+      {
+       "label": "Prompting strategies, UA hint ablation",
+       "url": "https://arxiv.org/abs/2307.13854",
+       "quote": "eliminating this instruction led to a performance boost in achievable tasks"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Two experiences, one foundation",
+   "claims": [
+    {
+     "id": "c3-2",
+     "claim": "Task automation picks actions for a stated goal (WebArena turns a natural-language command into concrete interactions), so a click chosen only by how often it happens ignores the goal.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction, paragraph on the benchmark",
+       "url": "https://arxiv.org/abs/2307.13854",
+       "quote": "interpreting high-level realistic natural language command to concrete web-based interactions"
+      },
+      {
+       "label": "One action selection, step 4",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "66",
+       "quote": "Format the goal, recent history, current values and candidates"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "One public browser agent has these pieces in one engine: it reads the visible page, builds candidate actions from it, scores them, and checks the chosen element is still valid before input.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "One action selection, step 1",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "63",
+       "quote": "Atomically read visible DOM text and controls"
+      },
+      {
+       "label": "One action selection, step 2",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "64",
+       "quote": "Enumerate compatible"
+      },
+      {
+       "label": "One action selection, step 6",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "68",
+       "quote": "Revalidate its document, values, semantic context, geometry and occlusion before input."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "An agent's success is judged by whether the outcome was achieved, and a model's own 'done' is only a claim. (The acceptance measure for focus is the project's own choice; no outside source covers it.)",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction, evaluation paragraph",
+       "url": "https://arxiv.org/abs/2307.13854",
+       "quote": "does the result of the execution actually achieve the desired goal"
+      },
+      {
+       "label": "Boundaries",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "109",
+       "quote": "A task-specific independent check is required to claim success."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Each target is checked again just before the action. If it is gone, disabled or covered, the action fails instead of landing somewhere else, and a change that went through is not retried.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Auto-waiting, introduction",
+       "url": "https://playwright.dev/docs/actionability",
+       "quote": "If the required checks do not pass within the given timeout"
+      },
+      {
+       "label": "One action selection, step 6",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "68",
+       "quote": "Revalidate its document, values, semantic context, geometry and occlusion before input."
+      },
+      {
+       "label": "One action selection, step 7",
+       "repo": "APUS-AI-Lab/fast-browser-use@59f28463f29020925e006a99f67e40949fc02218",
+       "path": "docs/design.md",
+       "lines": "69",
+       "quote": "Never automatically retry a mutation."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

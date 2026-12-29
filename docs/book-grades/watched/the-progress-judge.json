@@ -1,0 +1,395 @@
+{
+ "slug": "the-progress-judge",
+ "title": "The Progress Judge",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "c29c26ea0a31bcbc",
+ "watchedAt": "2026-12-29T10:07:02.976Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines carry a quote that supports them, and the chapter 3 guard is honestly tagged 'planned, not built yet' on screen. The weak points are overreach: ch3 0:35 calls a repeated fingerprint 'a proof, not an opinion' that 'the rework changed nothing that mattered', which the spec does not establish. ch3 0:48 narrates the unbuilt guard in the present tense ('flips straight to invalid'), and ch4 0:40 states as fact that circling 'is caught at attempt three'; the sources only support this as a possible judge ruling. ch4 1:42 ('a loop that can prove it is stuck earns the right to run unattended') has no source.",
+  "depth": "The mechanisms are concrete and sourced: the fingerprint key, the judge's fixed verdict shape, unsure-means-stop, the evidence catalog, and the three-run recovery window. The book never tests the judge it proposes. Ch4 at 0:40 justifies a generous ten-run cap on the judge catching circling at attempt three, with no account of how often the judge is wrong or what a wrong 'progressing' costs. Ch2 at 0:41 also leaves the judge reading only three runs at a time.",
+  "clarity": "The narration is short and speakable, with one idea per beat, and the roles (builder, refuting critic, progress critic) are set up clearly in ch1 and ch2. Some terms are never defined for a newcomer: 'compositional', 'verification log', and what the 'how deep' axis measures (it has no scale). The fingerprint 'kind' field appears in the narration without support in the cited text.",
+  "story": "The arc is clear: the question in ch1 (a loop that 'never notices') is answered in ch4 (a third pair of eyes watching the trajectory), and each chapter hands off to the next. It is held back by the judge gap (ch1 at 1:26 against ch2 at 2:00) and by ch4's recap from 1:07 to 1:42, which restates ch1 to ch3, including a halt checklist that repeats ch3 at 2:01.",
+  "visual": "The big frames are legible and uncluttered, and the scatter-plot and orbit metaphors carry the argument (the orbit, the gap to zero, the third eye over the trajectory). ch3 leans on text in boxes (JSON cards, STOP stamps, key chips) that mostly repeat the narration, so it shows less of the idea than ch1, ch2 and ch4. Nothing is clipped, and the per-second sheets show no stray or leftover elements.",
+  "sync": "Labels land within about 0.2 to 0.4 s of the words that name them, and no number appears early. The judge's eye appears on 'court' (ch2 0:24), 'Converging?' lands on the question (ch2 0:50), and the 10-run ceiling appears as the narration names it (ch4 0:54). The stage never goes still for long, and the picture never leads the sound.",
+  "sound": "Measured pace is 115 to 178 wpm, usually around 165, so most lines sit in the band. A few lines run above 170 and some were time-stretched to fit, which means the delivery was adjusted after recording rather than written to length. No slips and a longest pause of 1.35 s. Identifiers are expanded for the ear (invalid loop, not invalid_loop).",
+  "curiosity": "The reframe that convergence belongs to the trajectory rather than to any single verdict is sharp and transferable. The sources invite the viewer to open the repo files, and the open question of what the judge does with a non-monotone curve is left hanging. The one limit is that the central mental model depends on a repo the viewer may not know."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "'The progress critic' is spoken at 1:12 and labeled at 1:22, before ch2 0:26 defines it. The viewer hears an unnamed role for about 15 seconds, and it is the central new concept.",
+   "fix": "Introduce it in ch1 as 'the third critic, which the repo calls the progress critic', or hold the term until ch2.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "Both scatter plots have no run order. The healthy path climbs from 1 to 4 findings along the axis, which reads as more findings, while the narration says old findings close. The viewer cannot tell which end is the start.",
+   "fix": "Label the points run 1 to n and draw the path in run order, with an arrow for time, or put the run number on the x-axis and show the findings count falling.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "2:00",
+   "severity": "major",
+   "problem": "The judge is presented as owning 'the one thing neither of them can see', but the book never says how its ruling could be wrong or what limits it beyond the evidence catalog. Depth is held under 8 by this missing failure mode.",
+   "fix": "Add one beat on how the judge can misread a trajectory and what the catalog and insufficient-evidence ruling do about it.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "The judge is handed a three-run document (runs 1 to 3 at 0:41 to 0:49, and runs 4 to 6 at 1:41). Chapter 1 at 1:26 names that three-run window as the gap ('reads it only in three-run windows'), and chapter 2 at 2:00 then says the judge owns 'the direction the sequence is moving'. The design shown keeps the gap it diagnoses.",
+   "fix": "Show what carries past a window, such as the judge's earlier rulings or the fingerprint list from ch3. Otherwise say the judge narrows the gap rather than closing it, and drop 'owns the direction' at 2:00.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:00",
+   "severity": "major",
+   "problem": "The judge is said to own 'the direction the sequence is moving' (2:10), but it reads only three reports at a time (0:41 to 0:49). Ch1 1:12 to 1:38 names exactly that three-run window as the gap, so the proposed fix does not close the gap the book names.",
+   "fix": "Either show what gives the judge the full sequence (the quoted source says it reads three runs), or reword ch1's 'gap' and ch2's 'owns the direction' so they match the three-run window.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "Says two refutations with the same finding set 'are a proof, not an opinion: the rework changed nothing that mattered'. A matching fingerprint only shows the same cited location and expected/observed pair recurred. It does not show that nothing else changed, and the rule is still planned.",
+   "fix": "Reword to say a repeated fingerprint is strong evidence of no progress under the planned rule, and state what it does not cover.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "The unbuilt guard is narrated in the present tense ('a repeat skips any court still ahead... the loop flips straight to invalid'), so after the first line the viewer hears it as running. Only the on-screen tag says 'planned'.",
+   "fix": "Say 'the planned rule flips...' in the narration, or keep the 'planned' framing in the voice for the whole chapter.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "'Two refutations with the exact same finding set are a proof, not an opinion: the rework changed nothing that mattered.' A matching fingerprint shows that a coarse key (cited location plus expected and observed values) recurred. It does not prove that nothing that mattered changed. The quoted source only says a repeat is appended and stops the loop.",
+   "fix": "Say the match is strong evidence that the same failure came back, and that the rule stops on it because it is cheap and repeatable. Drop 'proof'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:59",
+   "severity": "major",
+   "problem": "The 'planned, not built yet' tag is removed at 0:59, but the ten-run split and 'none verified, so invalid' (1:00 to 1:18) are then shown as live behaviour. The only source quoted for the probation is loop.md, and the E6-T10 readme that is marked pending is the one quoted for the fingerprint. The viewer cannot tell which parts exist.",
+   "fix": "Verify whether the decomposition probation is implemented. If it is not, keep the 'planned' tag on it at 1:00 to 1:18, as the book does for the fingerprint.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "'Two refutations with the exact same finding set are a proof... the rework changed nothing that mattered' is not in the E6-T10 source, which says only that a second refutation with the same fingerprint appends. A matched key shows the same finding came back, not that nothing else changed.",
+   "fix": "Say the same defect came back, and name what the key misses, such as fixes to other findings or changed expected and observed values.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "Only the repeat check is labeled 'planned, not built yet' (0:07 to 0:59). The ten-run split, the probation and the invalid_loop stops are then shown as running, with sources that are design text in loop.md. The stage also drops 'planned' after 0:59 except on 'repeat (planned)' at 1:15.",
+   "fix": "Tag the split and probation as specified, or cite the code that runs them, and keep one consistent planned tag on every part that is not built.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "Claims the progress judge 'dissolves that tradeoff' and that circling 'is caught at attempt three'. The sources only allow a judge ruling after run 3, which may or may not come back death-spiral. The claim is an outcome stated as fact.",
+   "fix": "Say the judge can catch circling at attempt three if it rules death-spiral, and name what happens when it misjudges.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "major",
+   "problem": "'A loop that can prove it is stuck earns the right to run unattended' has no source. The sources only support that a stop is recorded and a human decides, so the closing claim is a non sequitur that a viewer would take away.",
+   "fix": "Cite a source for the unattended claim, or soften it to something the stop mechanism actually supports, such as 'a loop that halts reliably when stuck is safer to leave running'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "'A hard ceiling at ten' contradicts the book. Ch3 at 0:58 says a task still open at run ten gets three probation runs, and the source cited for this line includes 'the human-authorized ceiling of 13'. A viewer leaves thinking the loop stops at ten.",
+   "fix": "Say 'a default ceiling of ten, plus three probation runs, and more only with human authority', and make ch3 at 0:58 use the same numbers.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "The 'generous cap' argument rests on the judge catching circling at attempt three (0:40 to 0:48), but the book never says how often the judge is wrong or what a wrong 'progressing' costs. The only guards shown are the evidence catalog and the unsure-stop. Ch4 at 1:42 then says detecting a stuck loop takes 'a third pair of eyes', without saying who checks the judge.",
+   "fix": "Add one beat on the judge's failure: what a false 'progressing' costs (up to ten runs), what catches it, and what the cap is for when the judge is wrong.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "'A hard ceiling at ten' is stated as absolute. The cited loop.md:145 says nondefault ceilings need human authorization, and the E2-T01 entry the book cites ran under a human-authorized ceiling of 13.",
+   "fix": "Say 'a ceiling at ten that a person can raise', and point to the authorization path in ch2 1:46 to 2:01.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Deeper' and 'more compositional' are used, and the chart's 'how deep' axis is labelled, but the axis has no scale and the terms are never defined for a newcomer.",
+   "fix": "Define depth in one line when the axis first appears, for example 'deeper: the failure needs more parts working together'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'The loop books on this shelf all teach one shape' is a generalization about the other books that is not checked or sourced.",
+   "fix": "Say 'the loop books on this shelf so far teach one shape', or cite the books.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "Plotting findings against depth is a teaching model, but 'Give every verdict a point' reads as the loop's own procedure. The judge in ch2 rules on cited evidence, not on a plotted score.",
+   "fix": "Say the plot is a way to picture the sequence, not a number the loop computes.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'The loop books on this shelf all teach one shape' is a claim about other books that neither the screen nor the sources support.",
+   "fix": "Point to those books, or soften it to 'Many loop designs follow one shape'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "Narration line 4 is one long sentence with three clauses ('Old findings close, and new ones move to deeper, more compositional cases, until no blocking finding stands and the critic writes verified'). It is hard to follow by ear.",
+   "fix": "Split it into two or three sentences, with the 'until' clause as its own sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The red X sign sits over the word 'Builder' at 0:10 and hides part of the label.",
+   "fix": "Move the X beside the arrow rather than onto the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The 'looks plausible' bubble covers the 'how deep' axis label from 1:46 to 1:49.",
+   "fix": "Place the bubble above the orbit, clear of the axis label.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Measured pace is 115 to 178 wpm, and three lines had to be slowed to 168 after recording. Some lines in chapters 1 to 4 run above the 170 band. The fix is to rewrite the long lines rather than stretch the audio.",
+   "fix": "Split the longest sentences in the lines that run above 170 wpm and re-record them without time-stretching.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "Converging and circling are shown as one to three tiny chips, about 11 px in the reduced frames. 'Deeper' appears only as a bare arrow, and 'old: closed or narrowed' is barely legible from 1:01 to 1:10.",
+   "fix": "Enlarge the mini-charts, give them the same labelled depth axis as chapter 1, and hold the captions on screen longer.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Oldest first, laid side by side as a single document' is not in the quoted sources, which show only that the judge audits the complete reports.",
+   "fix": "Cite the code that orders and joins the reports, or soften the claim.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:56",
+   "severity": "minor",
+   "problem": "The label 'a person opens at most 3 more runs' runs across the eye and the lock on stage 10.",
+   "fix": "Move the label above the stage or onto its own line.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The fingerprint is said to reduce each finding to its 'kind', but the cited acceptance criterion only mentions the cited location and the expected/observed pair.",
+   "fix": "Drop 'kind', or cite the source that defines it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The key is said to join each finding's 'kind, citation, and expected and observed values'. The quoted source defines the tuple only as 'cited location/expected-observed', and 'kind' is not in the quoted text.",
+   "fix": "Confirm that 'kind' is part of the key in the spec and cite it, or drop it from the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The 'expected / observed' chip text runs past the edges of its box.",
+   "fix": "Widen the chip or shorten the label to 'expected/observed'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "This chapter restates the builder and critic roles, the rounds and the audit schedule from chapters 1 and 2 almost verbatim, which adds length and weakens the close.",
+   "fix": "Cut the recap to one line and spend the time on a new point, such as what a human does at the stop.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The naming drifts. The judge is 'progress judge' at 0:41 and 'progress critic' at 1:17. Ch1 uses 'third critic' (1:54) and 'progress critic' (1:22) before ch2 introduces 'judge'.",
+   "fix": "After ch2, use 'the judge' in the narration and on the stage label, and keep 'progress critic' only in the ch2 mapping line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "Lines 5 to 7 (1:07 to 1:42) recap the critics and the HALT checklist already shown in ch1 and ch3. 'A state, a reason, a commit, a human' at 1:29 repeats ch3 at 2:01.",
+   "fix": "Cut the recap, or use that time for the judge's failure mode raised at 0:40.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "The progress-critic lens sits over the axis numbers 3, 6 and 9 at 1:53 to 1:58, so they are hidden in the closing frames.",
+   "fix": "Lift the lens above the axis, or keep the numbers drawn on top of it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The narration says 'progress judge' (0:40) while the label says 'progress critic' (0:41 to 1:58), although ch2 told the viewer they are the same. 'Critic' also names the refuting critic.",
+   "fix": "Use one name for the third party in both narration and label, and keep 'critic' for the refuting role.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The progress critic's eye arcs cover the axis labels 3, 6, 9 and 10 for most of the closing sequence.",
+   "fix": "Draw the arcs above the axis line so the numbers stay readable.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Circling stopped at 3' sits over three points that rise and fall. That is not the same-class-of-failure pattern ch2 defines as circling.",
+   "fix": "Show the repeated failure markers from ch2 1:13, or use a sequence that actually repeats.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1 at 1:31: the progress critic's eye hangs over the orbit, the loop lights up white, and the caption reads 'the trajectory says it'. The picture makes the whole argument at once, that each verdict looks fine but the curve is what is stuck, without needing the words.",
+ "confidence": "High on visuals and sync: I read all 29 frame pages and all 9 per-second sheets. Medium on sound: I judged it from the measured pace, loudness and slip counts, not by listening. I did not check the quotes against the repo and relied on the reported matches. I did not open evidence.json or the grader-*.jsonl files in the folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines carry a quote that supports them, and the chapter 3 guard is honestly tagged 'planned, not built yet' on screen. The weak points are overreach: ch3 0:35 calls a repeated fingerprint 'a proof, not an opinion' that 'the rework changed nothing that mattered', which the spec does not establish. ch3 0:48 narrates the unbuilt guard in the present tense ('flips straight to invalid'), and ch4 0:40 states as fact that circling 'is caught at attempt three'; the sources only support this as a possible judge ruling. ch4 1:42 ('a loop that can prove it is stuck earns the right to run unattended') has no source.",
+   "depth": "The chapters give real mechanisms and numbers: rounds of three, audits after runs 3, 6 and 9, a ceiling of ten, a split with three shared runs, and a fixed ruling shape. The expert gaps are what keep this under 7: the book never says how a judge ruling could be wrong, what a fingerprint misses, or what the cost of judge runs is. 'Deeper, more compositional' is asserted, not shown.",
+   "clarity": "The narration is short and speakable, with one idea per beat, and the roles (builder, refuting critic, progress critic) are set up clearly in ch1 and ch2. Some terms are never defined for a newcomer: 'compositional', 'verification log', and what the 'how deep' axis measures (it has no scale). The fingerprint 'kind' field appears in the narration without support in the cited text.",
+   "story": "A clear arc runs from the orbit problem (ch1), through the judge (ch2) and the unbuilt guard (ch3), to the stop decision (ch4). The question 'when do you stop?' is planted in ch4 and answered, and the closing line ('the loop itself can fail') pays off the opening. ch4 re-explains material from ch1 and ch2 at some length, which dilutes the close.",
+   "visual": "The big frames are legible and uncluttered, and the scatter-plot and orbit metaphors carry the argument (the orbit, the gap to zero, the third eye over the trajectory). ch3 leans on text in boxes (JSON cards, STOP stamps, key chips) that mostly repeat the narration, so it shows less of the idea than ch1, ch2 and ch4. Nothing is clipped, and the per-second sheets show no stray or leftover elements.",
+   "sync": "Labels land within about 0.2 to 0.4 s of the words that name them, and no number appears early. The judge's eye appears on 'court' (ch2 0:24), 'Converging?' lands on the question (ch2 0:50), and the 10-run ceiling appears as the narration names it (ch4 0:54). The stage never goes still for long, and the picture never leads the sound.",
+   "sound": "Measured pace is 115 to 178 wpm, usually around 165, so most lines sit in the band. A few lines run above 170 and some were time-stretched to fit, which means the delivery was adjusted after recording rather than written to length. No slips and a longest pause of 1.35 s. Identifiers are expanded for the ear (invalid loop, not invalid_loop).",
+   "curiosity": "The reframe that convergence belongs to the trajectory rather than to any single verdict is sharp and transferable. The sources invite the viewer to open the repo files, and the open question of what the judge does with a non-monotone curve is left hanging. The one limit is that the central mental model depends on a repo the viewer may not know."
+  },
+  {
+   "accuracy": "Most claims trace to quoted text, and the sourced figures (3, 6 and 9 audits, the ten-run ceiling, the four states, the verdict schema) match their quotes. Two claims are overstated: ch3 at 0:35 calls a matching fingerprint 'a proof' that the rework 'changed nothing that mattered', and ch4 at 0:54 says 'a hard ceiling at ten' while ch3 at 0:58 adds three probation runs and the ch4 source cites a ceiling of 13. The 'kind' field of the key (ch3 at 0:09) is not in the quoted text.",
+   "depth": "The mechanisms are concrete and sourced: the fingerprint key, the judge's fixed verdict shape, unsure-means-stop, the evidence catalog, and the three-run recovery window. The book never tests the judge it proposes. Ch4 at 0:40 justifies a generous ten-run cap on the judge catching circling at attempt three, with no account of how often the judge is wrong or what a wrong 'progressing' costs. Ch2 at 0:41 also leaves the judge reading only three runs at a time.",
+   "clarity": "Each beat carries one idea, every role is drawn, and terms appear with their picture, so a newcomer can follow the whole thing. The judge's name drifts: ch1 at 1:22 says 'progress critic', ch1 at 1:54 says 'a third critic', ch2 at 0:28 says 'the judge', and ch4 at 0:41 says 'progress judge' before 'progress critic' again at 1:17. Ch3 at 0:19 packs key, fingerprint and sorting into one dense beat.",
+   "story": "The arc is clear: the question in ch1 (a loop that 'never notices') is answered in ch4 (a third pair of eyes watching the trajectory), and each chapter hands off to the next. It is held back by the judge gap (ch1 at 1:26 against ch2 at 2:00) and by ch4's recap from 1:07 to 1:42, which restates ch1 to ch3, including a halt checklist that repeats ch3 at 2:01.",
+   "visual": "Chapter 1's orbit, the verdict plot and the 'gap to 0' bracket, and chapter 4's eye-and-HALT frames tell the idea without the caption. Weaker spots: ch2 at 1:00 to 1:20 shows converging and circling as one to three tiny chips with 'deeper' as a bare arrow, ch1 at 0:10 has a red X over the word 'Builder', ch1 at 1:46 has a bubble over the 'how deep' axis, and ch4 at 1:53 has the judge lens over the axis numbers.",
+   "sync": "Labels land about 0.2 to 0.4 s after their word and motion starts on the spoken noun, so the picture and the voice agree. The one early label is 'Converging?' at ch2 0:50, about 2 s before 'converging' is said at 0:52. Nothing is cut off, every chapter ends on a settled frame, and nothing sits still for long.",
+   "sound": "The pace is brisk but inside the band: 143 to 150 words a minute per chapter, most lines at 164 to 168, and no slips in any line. Loudness is steady at about -17.5 LUFS. It is held back by lines at the top of the band (some at 177 to 178), by about ten lines in chapters 2 to 4 that were time-stretched rather than re-read, and by long stacked clauses such as ch1 at 0:45.",
+   "curiosity": "The opening question in ch4 ('when do you stop?') is sharp, the trajectory and the judge are new mental models, and the closing line is memorable. The sources name real files, so a viewer will want to open loop.md and the workflow scripts."
+  },
+  {
+   "accuracy": "Most lines match their quotes, for example ch2 0:41 (audits after failed runs 3, 6 and 9) and ch3 1:44 (routing around the stop refutes the loop). Three claims go past the sources: ch2 2:00 says the judge owns 'the direction the sequence is moving', but it reads three runs (0:41); ch4 0:56 says 'a hard ceiling at ten' with no mention of the human-authorized ceiling in the E2-T01 entry it cites; ch3 0:41 calls a repeated fingerprint 'a proof' that the rework changed nothing that mattered. The ch3 1:03 split and probation rest on the design text in loop.md alone.",
+   "depth": "Real mechanisms with numbers: the finding key (kind, citation, expected and observed), audits at 3, 6 and 9, the ten-run limit and split, four project states, unsure equals stop, and an evidence catalog fixed at one commit (ch2 1:46 to 2:01). Trade-offs are shown: too soon versus too late in ch4 0:07 to 0:15. Held back because it never says how the judge tells progressing from circling in practice, and the question of who checks the judge gets only 'a third pair of eyes' (ch4 1:49).",
+   "clarity": "Short, speakable sentences, one idea per beat, and clear step labels on the stage. Held back by terms: 'progress critic' is spoken at ch1 1:12 and labeled at 1:22, before ch2 0:26 defines it; ch4 0:40 says 'progress judge' while its label says 'progress critic'; and 'critic' names both the refuting critic and the third party. The ch1 0:47 and 1:02 charts have no run order, so the viewer can't tell which end is the start.",
+   "story": "A clear arc: the problem (ch1), the judge (ch2), the halt (ch3), and the stop question (ch1 0:14, answered in ch4). The closing line 'A loop that can prove it is stuck earns the right to run unattended' (ch4 1:45) lands. Held back because ch1 names the three-run window as the gap (1:12 to 1:38), and the judge that closes it (ch2 0:41) also reads only three runs.",
+   "visual": "Picture-first sequences that carry the idea: the orbit with 'gap to 0 never closes' (ch1 1:10), the rounds strip (ch2 0:02 to 0:19), and the HALT box with state, reason, commit and human (ch4 1:31). Frames are clean and legible at stage size, and captions are the narration. Held back by the ch1 0:47 scatter with no run order, the eye's arcs covering axis labels 3, 6 and 9 from ch4 1:18 to 1:58, and the expected-observed chip overrunning its box at ch3 0:15.",
+   "sync": "Labels appear 0.2 to 0.4 s after the word (median), and no number appears early: 'REFUTED' at 0:19 and '4 findings' at 0:20 (ch1), 'court at run 3' at 0:20 (ch2), 'invalid_loop' at 1:20 (ch3), 'HALT' at 1:31 (ch4). The picture kept up with the sound throughout, and nothing sat still for long. I found no timing fault.",
+   "sound": "Overall pace is in band: 143 to 150 wpm per chapter, usually 164 to 168 per line. Individual lines run from 115 to 178 wpm, so some lines go above 170 (ch1 to 177, ch2 to 178), and three or four lines per chapter were time-stretched to slow them. No slips, every word heard as written, -17 LUFS, pauses of 1.0 to 1.35 s. Identifiers are spoken for the ear ('invalid loop', 'three-run window'). I can't judge the stretched lines by ear from these numbers.",
+   "curiosity": "Gives a usable new model: convergence is a property of the trajectory, not of any verdict (ch1 1:31). The open question 'who checks the loop itself' (ch4 1:49) and the pointers to loop.md and work-queue.js make you want to read the code. Held back only in that the question stays open."
+  }
+ ]
+}

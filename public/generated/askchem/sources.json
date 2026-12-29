@@ -1,0 +1,662 @@
+{
+ "version": 1,
+ "slug": "askchem",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Cut Papers Into Verifiable Claims",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Literature-search tools mostly return ranked lists of documents, so the reader has to open each paper to find the one fact needed.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "Existing literature-search interfaces primarily return ranked lists of documents, leaving the scientist to open papers, locate relevant evidence, verify reported values, and assemble the answer by hand."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "AskChem changes the unit of retrieval from the paper to the claim, and each paper is converted into atomic, typed claims.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "AskChem changes the unit of retrieval from the paper to the provenance-carrying claim: each paper is converted into atomic, typed claims"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A claim has a type, an extraction confidence score, and a place where its evidence sits: a verbatim quote, or a locator in the paper.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "together with an extraction confidence score"
+      },
+      {
+       "label": "class Claim",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/models.py",
+       "lines": "58",
+       "quote": "location_in_paper: str"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Every claim is grounded by a source DOI, and claim validation rejects one whose source_doi field is empty.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "each grounded by a source DOI and a verbatim quote or an explicit evidence locator"
+      },
+      {
+       "label": "validate_claim",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/validation.py",
+       "lines": "137",
+       "quote": "add_error(\"source_doi\", \"Missing source_doi\")"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A claim carries a verbatim quote, or for a figure, table or structured result an evidence locator when no contiguous passage exists.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "validate_claim, source grounding",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/validation.py",
+       "lines": "145",
+       "quote": "Structured full-paper claims (figures/tables) may instead carry an"
+      },
+      {
+       "label": "Appendix B, Claim record",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "Structured full-paper claims that lack a contiguous quote instead carry an evidence_locator"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The gate only checks that a quote is there. The authors say it shows traceability, not that every claim reads its source right, and the interface takes community flags.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "validate_claim, source grounding",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/validation.py",
+       "lines": "160",
+       "quote": "Missing source grounding (verbatim_quote or evidence_locator required)"
+      },
+      {
+       "label": "Section 7, RQ1",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "These checks establish traceability and help detect unsupported generated text, but they do not prove that every extracted claim semantically interprets its source correctly"
+      },
+      {
+       "label": "Ethics and Broader Impact",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "The interface also supports community flagging"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The index holds about 2.4 million claims drawn from about 147 thousand papers.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "AskChem currently indexes 2.4M claims from 147K papers"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Each claim carries its source DOI and a verbatim quote, so a reader can check it against the original paper, which AskChem does not reproduce when it is paywalled.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Ethics and Broader Impact",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "Each claim therefore includes provenance: a source DOI and a verbatim quote, so users can verify it against the original paper"
+      },
+      {
+       "label": "Ethics and Broader Impact",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "The public index exposes claim text, source metadata, and provenance, but does not redistribute paywalled full text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Let Five Search Signals Vote",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Hybrid search combines lexical and semantic recall methods, so the answer does not rest on one search method.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4, Retrieval and browsing",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "Hybrid /search combines FTS5 claim-text retrieval, paper-level recall, taxonomy-node recall, and dense-vector recall using reciprocal rank fusion"
+      },
+      {
+       "label": "Section 4, Retrieval and browsing",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "In this design, lexical and semantic retrieval find candidate evidence"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "FTS5 matches a query's exact tokens and phrases, so a claim is found when its words match the query's words.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "FTS5 Extension, Phrase queries",
+       "url": "https://www.sqlite.org/fts5.html",
+       "quote": "A phrase matches a document if the document contains at least one sub-sequence of tokens that matches the sequence of tokens that make up the phrase."
+      },
+      {
+       "label": "Stages, 2d",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "docs/search-pipeline.md",
+       "lines": "74",
+       "quote": "Cascading FTS query (strict -> relaxed -> stemmed)"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Dense retrieval compares embeddings, and vectors that are close mean similar meaning, so related claims can match with different words.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/1908.10084",
+       "quote": "With semantically meaningful we mean that semantically similar sentences are close in vector space."
+      },
+      {
+       "label": "Stages, 2e",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "docs/search-pipeline.md",
+       "lines": "75",
+       "quote": "Matryoshka-truncated claim embeddings"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Taxonomy and paper recall add two more routes. Author recall joins only when the query looks like a person's name.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "search_claims, step 1c",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/db.py",
+       "lines": "3542",
+       "quote": "only when query looks like an author lookup"
+      },
+      {
+       "label": "Stages, 2b",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "docs/search-pipeline.md",
+       "lines": "72",
+       "quote": "Triggered when the query looks like a person name"
+      },
+      {
+       "label": "Section 7, RQ2",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "we do not yet isolate the retrieval gain from taxonomy-based recall"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Reciprocal rank fusion scores each claim as the sum of 1 divided by (60 plus its rank) over every list it appears in, so a high place on several lists beats one top place.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_rrf_merge",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/db.py",
+       "lines": "2976",
+       "quote": "Each item gets score = sum(1 / (k + rank_i)) across all lists it appears in."
+      },
+      {
+       "label": "_rrf_merge signature",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/db.py",
+       "lines": "2973",
+       "quote": "def _rrf_merge(ranked_lists: list[list[str]], k: int = 60)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "When the v2 retriever is on and the reranker is not disabled, a cross-encoder reorders the top of the fused list by reading the query beside each claim; the repository does not show whether the live server has it on.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "search_claims, step 5c",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/db.py",
+       "lines": "3850",
+       "quote": "Reorders only the top window"
+      },
+      {
+       "label": "cross_rerank_enabled",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/retrieval.py",
+       "lines": "137",
+       "quote": "Cross-encoder rerank is opt-in: only on v2"
+      },
+      {
+       "label": "local v2 dev server",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "scripts/start_server_v2.sh",
+       "lines": "2",
+       "quote": "cross-encoder rerank disabled"
+      },
+      {
+       "label": "search_claims, step 5c",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/db.py",
+       "lines": "3852",
+       "quote": "dense ANN candidates as the production config (Δ +0.022 nDCG@10"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Paper diversity injects one relevant claim from each paper that is missing from the top, and the per-paper cap keeps at most one claim per paper on the first page.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "search_claims, step 6 (diversity)",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/db.py",
+       "lines": "4018",
+       "quote": "we inject one claim from that paper so the"
+      },
+      {
+       "label": "search_claims, step 6b (per-paper cap)",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/db.py",
+       "lines": "4096",
+       "quote": "At most one claim per paper in the results so landmark papers"
+      },
+      {
+       "label": "search_claims, step 6b (per-paper cap)",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/db.py",
+       "lines": "4097",
+       "quote": "Extra claims from the same paper are"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The ranking changes, but the evidence does not. Every winning card keeps its source identifier and a quote or locator.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B, Claim record",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "Structured full-paper claims that lack a contiguous quote instead carry an evidence_locator"
+      },
+      {
+       "label": "validate_claim, source grounding",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/validation.py",
+       "lines": "147",
+       "quote": "Either satisfies grounding."
+      },
+      {
+       "label": "Section 3, Extracting provenance-carrying claims",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "100% of the 2.4M claims are source-grounded, carrying a claim type, a source DOI, and a verbatim quote"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Stabilize the Taxonomy",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The browsing views are five content lenses (reaction type, substance class, application, technique, mechanism), and each is a different way into the same claims.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4, Operational views over claims",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "Five content views capture what a claim is about: reaction type, substance class, application, technique, and mechanism topic"
+      },
+      {
+       "label": "Section 4, Operational views over claims",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "These facets are not treated as independent datasets; they are different navigational lenses over the same provenance-carrying claims"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The same claim sits in several view paths, and every view is a different lens over the same provenance-carrying claims.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, Operational views over claims",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "These facets are not treated as independent datasets; they are different navigational lenses over the same provenance-carrying claims"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Category paths are induced from extracted labels, so several names can describe one branch, and the authors stabilize the paths by normalizing synonyms and clustering near-duplicates.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4, Inducing stable search facets",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "We then stabilize the induced paths through canonical top-level routing, synonym normalization, and fuzzy clustering of near-duplicate subcategories"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The code resolves a variant taxonomy path to its canonical path by following an alias table, so variants do not create new branches; the alias table itself is not in the public repository.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "resolve_tree_path",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/taxonomy_aliases.py",
+       "lines": "21",
+       "quote": "Return canonical path and whether an alias was followed"
+      },
+      {
+       "label": "normalize_path",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/taxonomy.py",
+       "lines": "714",
+       "quote": "Resolve legacy/free-form aliases before validating canonical IDs."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The stabilized taxonomy is suitable for browsing, but string-based normalization can merge distinct categories or retain near-duplicates.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "String-based taxonomy normalization can merge distinct categories or retain near-duplicates"
+      },
+      {
+       "label": "Section 4, Inducing stable search facets",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "suitable for production retrieval and browsing"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The taxonomy has a coupling/cross_coupling path under by_reaction_type, so a browse can go from reaction type to coupling to cross coupling.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, Operational views over claims",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "coupling/cross_coupling/suzuki under by_reaction_type"
+      },
+      {
+       "label": "taxonomy_v2, by_reaction_type",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/taxonomy_v2.json",
+       "lines": "3649",
+       "quote": "coupling/cross_coupling\": ["
+      },
+      {
+       "label": "askchem_browse, path",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/mcp_server.py",
+       "lines": "62",
+       "quote": "e.g., 'coupling/cross_coupling'"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The living taxonomy places paper-grounded leaves under principles, theories, models, mechanisms and phenomena, and its pilot reads the same askchem database, read-only.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, Living taxonomy",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "It organizes paper-grounded leaves under principles, theories, models, mechanisms, and phenomena"
+      },
+      {
+       "label": "Phase 0 pilot, safety",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "living_taxonomy/README.md",
+       "lines": "8",
+       "quote": "reads `askchem.db` strictly read-only"
+      },
+      {
+       "label": "Leaves inserted onto the scaffold",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "living_taxonomy/FINDINGS.md",
+       "lines": "141-142",
+       "quote": "Accuracy is MIXED (e.g. \"[3+3] annulation\" mis-placed under SN2)"
+      },
+      {
+       "label": "Appendix B, Placement evidence",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "expert placement validation remains future work"
+      },
+      {
+       "label": "Appendix B, Living Taxonomy",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "if none fits, it abstains through a proposed branch"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Each view keeps the claim's source DOI and quote, so organizing the evidence never separates it from its paper.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Ethics and Broader Impact",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "Each claim therefore includes provenance: a source DOI and a verbatim quote, so users can verify it against the original paper"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Follow the Evidence",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Synthesis needs the relations between findings, such as support, extension and contradiction, not only isolated findings.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, Linking claims with an evidence graph",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "Cross-paper search often requires more than retrieving isolated findings: users also need to know how findings support, extend, derive from, or contradict one another"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Intra-paper edge types include supports, derives_from, interprets and sub_step_of, and derives_from means one claim is computed or derived from inputs or results in another.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "INTRA_PAPER_EDGE_TYPES",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/models.py",
+       "lines": "219-221",
+       "quote": "\"interprets\", \"derives_from\", \"sub_step_of\""
+      },
+      {
+       "label": "INTRA_PROMPT, edge types",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/pilot_edges.py",
+       "lines": "75",
+       "quote": "claim X is computed/derived from inputs/results in claim Y"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Cross-paper edge types include extends, contradicts and cites_as_evidence.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CROSS_PAPER_EDGE_TYPES",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/models.py",
+       "lines": "224-225",
+       "quote": "\"extends\", \"supersedes\","
+      },
+      {
+       "label": "CROSS_PAPER_EDGE_TYPES",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/models.py",
+       "lines": "226-227",
+       "quote": "\"contradicts\", \"cites_as_evidence\","
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A cross-paper edge can end at a claim or at a paper's DOI.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "class ClaimEdge",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/models.py",
+       "lines": "251",
+       "quote": "Cross-paper edges may target a DOI"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The same claim identities are served through the web UI, REST, the SDK (a Python library) and MCP.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6, One query across three structures",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "Human and agent interfaces retrieve the same claim identities through the web UI, REST, SDK, or MCP"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The MCP server offers search, get-claim, browse and source tools, and the source tool returns every claim extracted from a paper by its DOI.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "list_tools",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/mcp_server.py",
+       "lines": "79",
+       "quote": "Search AskChem for chemistry claims matching a query."
+      },
+      {
+       "label": "askchem_get_claim",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/mcp_server.py",
+       "lines": "107",
+       "quote": "Get the full details of a specific claim by ID."
+      },
+      {
+       "label": "askchem_source",
+       "repo": "bingyan4science/askchem@cbb612ab355cca0b9fbd23a457b42ae82c172a70",
+       "path": "src/askchem/mcp_server.py",
+       "lines": "146",
+       "quote": "Get all claims extracted from a specific paper by DOI."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The audit scored only the relation type: 143 of 146 judgeable edges had the right type, 97.9%.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, Linking claims with an evidence graph",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "143 of 146 decidable edges had the correct relation type, giving an edge-type precision of 97.9%"
+      },
+      {
+       "label": "Appendix B, Evidence graph",
+       "url": "https://arxiv.org/abs/2607.28618",
+       "quote": "The expert audit sampled 148 edges across relation types"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,970 +1,645 @@
-// The pause between intention and action
-//
-// Book 1 "The Next Useful Action", chapter 1 — PRODUCT VISION. Everything the
-// assistant does on screen is labelled proposed; nothing here is measured.
-// Sources: PROJECT_CHARTER.md — Mission; Browser-action invariants 2, 4, 10.
-//          docs/decisions/2026-09-16-browser-action-goal.md — Decision.
-//
-// ONE persistent mechanism: the fictional Profile page and, beneath it, an
-// UNSCALED work ribbon. The ribbon is traced by a person doing the task, its
-// pauses stretch, one pause lifts out and unfolds into two decision routes,
-// and at the close the same ribbon becomes the still-unfilled evidence bar.
-// Pointer, solid focus ring, dashed suggestion halo, activation ripple and
-// task state are five separate objects, each on its own channel.
-//
-// BEATS (captions are parent-authored and fixed verbatim)
-//  1 the goal; attention travels from the task to the page
-//  2 a person finds Profile, the field, types, finds Save — the ribbon records it; pauses stretch
-//  3 same task replayed; a proposed assistant would have to beat the pauses
-//  4 one pause lifts into route A: model writes an action, executor, wait
-//  5 route B (proposed): select among the actions available on the page now
-//  6 person: halo approaches the field, Tab accepts, ONLY focus moves
-//  7 agent: rank → check → one action → fresh observation
-//  8 pull back: proposed experiences, evidence gates still empty
-import { cumsum, curveBasis, interpolateBasis, interpolateObject, line, linkHorizontal, scaleLinear } from 'd3';
-import type { ReactNode } from 'react';
-import { Camera, Timeline, cameraInterp, colors, ease } from '../../core';
-import type { CameraState, SceneState } from '../../core';
+// The Next Useful Action, chapter 1: the work ribbon of one small task fills with pauses and actions, its middle pause
+// bulges open to hold two routes, the page shows a suggestion and then a checked action, and the ribbon returns under
+// a brace with two amber boxes for what is still to be proven.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-1.voice.json';
 import {
-  Activation,
+  AMBER,
+  BraceOver,
+  DIM,
+  ExampleTag,
   FocusRing,
+  GOOD,
+  Glow,
+  Halo,
+  HatchDefs,
+  INK,
   Keycap,
-  MONO,
-  PAGE,
-  Pointer,
+  NotYet,
+  PAGE_H,
+  PAGE_W,
+  PAUSE,
   ProfilePage,
-  ProposedTag,
-  ROLE,
-  SuggestHalo,
-  TaskChip,
-  captionPlan,
-  controlRect,
-  rectCenter,
-} from './shared/profile-page';
-import type { ControlId, ControlMark, PagePlacement, Rect } from './shared/profile-page';
+  RIBBON_UNITS,
+  Ribbon,
+  SEGS,
+  SEG_AT,
+  SKY,
+  SOFT,
+  TILES,
+  Tick,
+  Tile,
+  Txt,
+  VIOLET,
+  clamp01,
+  ctrlAt,
+  ctrlRect,
+  lerp,
+  mono,
+  ribbonRects,
+  span,
+  ui,
+  win,
+} from './cast';
+import type { Place, Seg } from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+const voice = voiceTrack(recording);
+const UID = 'next-useful-action-1';
+const D = voice.duration;
 
-/* ------------------------------------------------------------- narration */
-const CAPTIONS = [
-  'Think about changing your display name on a website you already know. The task is small, but your attention still has to travel.',
-  'Find the profile menu. Find the right field. Make the edit. Find save. Most of the effort lives between those little actions.',
-  'A browser assistant could help by understanding the task and choosing the next useful move. The interesting question is how quickly it can do that reliably.',
-  'Today, one possible approach asks a language model to describe an action, sends that answer to an executor, and waits for the page to respond.',
-  'Our product vision adds another route: recognize a familiar situation and select from the useful actions available on the page right now.',
-  'For a person, that might look like a subtle suggestion beside the next field. Pressing Tab would move focus there when the person accepts.',
-  'For an authorized agent, the same kind of decision could become a checked browser action, followed by a fresh look at the result.',
-  'These are proposed experiences. The project has to earn them by showing that people finish useful tasks faster, with mistakes kept within a declared budget.',
-] as const;
-const PLAN = captionPlan(CAPTIONS);
-const AT = PLAN.at;
-const END = PLAN.end + 1.0;
+// ── the words ──────────────────────────────────────────────────────────────
+const tThink = voice.on(0, 'Think');
+const tDisplay = voice.on(0, 'display');
+const tAttn = voice.on(0, 'attention');
+const tFind1 = voice.on(1, 'Find');
+const tMenu = voice.on(1, 'menu');
+const tFind2 = voice.on(1, 'Find#2');
+const tField = voice.on(1, 'field');
+const tMake = voice.on(1, 'Make');
+const tFind3 = voice.on(1, 'Find#3');
+const tSave = voice.on(1, 'save');
+const tPauses = voice.on(1, 'pauses');
+const tHalf = voice.on(1, 'about');
+const tAssist = voice.on(2, 'browser assistant');
+const tUnderstand = voice.on(2, 'understanding');
+const tChoose = voice.on(2, 'choosing');
+const tHow = voice.on(2, 'how');
+const tReliably = voice.on(2, 'reliably');
+const tL3 = voice.at(3);
+const tApproach = voice.on(3, 'one possible');
+const tLM = voice.on(3, 'language');
+const tExec = voice.on(3, 'executor');
+const tWaits = voice.on(3, 'waits');
+const tL4 = voice.at(4);
+const tAnother = voice.on(4, 'another');
+const tRecognize = voice.on(4, 'recognize');
+const tSelect = voice.on(4, 'select');
+const tL5 = voice.at(5);
+const tSubtle = voice.on(5, 'subtle');
+const tPressing = voice.on(5, 'Pressing');
+const tTab = voice.on(5, 'Tab');
+const tMove = voice.on(5, 'move');
+const tL6 = voice.at(6);
+const tAgent = voice.on(6, 'authorized');
+const tDecision = voice.on(6, 'same kind');
+const tChecked = voice.on(6, 'checked');
+const tFresh = voice.on(6, 'fresh');
+const tL7 = voice.at(7);
+const tProposed = voice.on(7, 'proposed');
+const tPeople = voice.on(7, 'people');
+const tMistakes = voice.on(7, 'mistakes');
 
-/* ---------------------------------------------------------------- layout */
-const PLACE: PagePlacement = { x: 60, y: 56, scale: 0.92 };
-const PAGE_H = PAGE.h * PLACE.scale;
-const R_MENU = controlRect('profile-menu', PLACE);
-const R_NAME = controlRect('display-name-field', PLACE);
-const R_SAVE = controlRect('save-button', PLACE);
-const C_MENU = rectCenter(R_MENU);
-const C_SAVE = rectCenter(R_SAVE);
-const P_NAME = { x: R_NAME.x + 130, y: R_NAME.y + R_NAME.h / 2 };
+// ── geometry ───────────────────────────────────────────────────────────────
+const RIB = { x: 90, y: 362, w: 1100, h: 96 };
+const RIB_END = { x: 90, y: 252, w: 1100, h: 96 };
+const U = RIB.w / RIBBON_UNITS;
+const P_START: Place = { x: 360, y: 136, s: 1.4 };
+const P0: Place = { x: 90, y: 46, s: 1.1 };
+const P1: Place = { x: 712, y: 190, s: 1 };
+const P2: Place = { x: 300, y: 68, s: 1.7 };
+const P3: Place = { x: 80, y: 120, s: 1.4 };
+const PAUSES = SEGS.map((s, i) => (s.kind === 'pause' ? i : -1)).filter((i) => i >= 0);
+const pauseMid = (i: number) => RIB.x + (SEG_AT[i] + SEGS[i].w / 2) * U;
 
-const TASK = { x: 640, y: 56, w: 580 };
-const LANE = { x: 640, w: 580, h: 36 };
-const LANE_A_Y = 214;
-const LANE_B_Y = 344;
-const RIB = { x: 60, y: 510, w: 1160, h: 28 };
-const RIB_CLOSE = { x: 260, y: 318, w: 760, h: 22 };
+// the middle pause, opened: it fills the stage while the other segments squeeze to slivers at the ends
+const OPEN: Seg = { x: 150, y: 128, w: 980, h: 364 };
+const OPEN_RECTS: Seg[] = (() => {
+  const mid = OPEN.y + OPEN.h / 2;
+  const left = [0, 1];
+  const right = [3, 4, 5, 6];
+  const out: Seg[] = SEGS.map(() => ({ x: 0, y: mid - RIB.h / 2, w: 0, h: RIB.h }));
+  const lw = left.reduce((a, i) => a + SEGS[i].w, 0);
+  let x = RIB.x;
+  for (const i of left) {
+    out[i] = { x, y: mid - RIB.h / 2, w: (SEGS[i].w / lw) * (OPEN.x - RIB.x), h: RIB.h };
+    x += out[i].w;
+  }
+  out[2] = OPEN;
+  const rw = right.reduce((a, i) => a + SEGS[i].w, 0);
+  x = OPEN.x + OPEN.w;
+  for (const i of right) {
+    out[i] = { x, y: mid - RIB.h / 2, w: (SEGS[i].w / rw) * (RIB.x + RIB.w - OPEN.x - OPEN.w), h: RIB.h };
+    x += out[i].w;
+  }
+  return out;
+})();
 
-// Screen y = 360 + k·(y − cam.y). Captions own screen y ≥ 575, so every camera
-// keeps the ribbon's lowest label (world y ≈ 573) and the page bottom (461) above it.
-// CAM_LANES and CAM_FIELD frame only part of the stage: whatever falls outside
-// them is faded to 0 BEFORE the camera moves, and restored after it returns.
-const CAM_PAGE: CameraState = { x: 318, y: 291, k: 1.25 };
-const CAM_WIDE: CameraState = { x: 640, y: 360, k: 1 };
-const CAM_RIBBON: CameraState = { x: 640, y: 368, k: 1.04 };
-const CAM_LANES: CameraState = { x: 930, y: 200, k: 1.35 };
-const CAM_BOTH: CameraState = { x: 640, y: 369, k: 1.05 };
-const CAM_FIELD: CameraState = { x: 392, y: 295, k: 1.28 };
-
-/* ---------------------------------------------- the work ribbon (unscaled) */
-type SegKind = 'gap' | 'act';
-const SEGS: { kind: SegKind; label: string }[] = [
-  { kind: 'gap', label: 'find the Profile menu' },
-  { kind: 'act', label: 'open' },
-  { kind: 'gap', label: 'find the right field' },
-  { kind: 'act', label: 'focus' },
-  { kind: 'act', label: 'type' },
-  { kind: 'gap', label: 'find Save' },
-  { kind: 'act', label: 'save' },
+// when each segment grows, and for how long
+const GROW: [number, number][] = [
+  [tFind1, 0.9],
+  [tMenu, 0.5],
+  [tFind2, 0.65],
+  [tField, 0.5],
+  [tMake, 0.6],
+  [tFind3, 0.4],
+  [tSave, 0.5],
 ];
-const W_TRACE = SEGS.map((s) => (s.kind === 'gap' ? 1.4 : 1));
-const W_STRETCH = SEGS.map((s) => (s.kind === 'gap' ? 2.6 : 0.45));
-const CUM_TRACE = [0, ...Array.from(cumsum(W_TRACE))];
-const TOT_TRACE = CUM_TRACE[CUM_TRACE.length - 1];
-const traceAt = (i: number) => CUM_TRACE[i] / TOT_TRACE;
-const LIFT_SEG = 2; // the pause that lifts out and becomes the routes
 
-/** Segment x/width for a stretch amount, mapped onto any ribbon frame by a d3 scale. */
-function ribbonLayout(stretch: number, x0: number, w: number): { x: number; w: number }[] {
-  const ws = W_TRACE.map((a, i) => lerp(a, W_STRETCH[i], stretch));
-  const cum = [0, ...Array.from(cumsum(ws))];
-  const sx = scaleLinear([0, cum[cum.length - 1]], [x0, x0 + w]);
-  return ws.map((_, i) => ({ x: sx(cum[i]), w: sx(cum[i + 1]) - sx(cum[i]) }));
-}
-const STRETCHED = ribbonLayout(1, RIB.x, RIB.w);
-const LIFT_FROM: Rect = { x: STRETCHED[LIFT_SEG].x, y: RIB.y, w: STRETCHED[LIFT_SEG].w, h: RIB.h };
-const LIFT_TO: Rect = { x: LANE.x, y: LANE_A_Y, w: LANE.w, h: LANE.h };
-const liftRect = interpolateObject(LIFT_FROM, LIFT_TO);
+// inside the opened pause
+const ROW_A = 246;
+const ORB_A = { x: 200, y: ROW_A };
+const HAND = { x: 636, y: ROW_A - 4 };
+const TYPED_PIECES = ['click', ' the', ' Display', ' name', ' box'];
+const TILE_W = 62;
+const TILE_Y = 386;
+const tileX = (i: number) => 190 + i * 80;
+/** where each control's letter sits on the page, in page units at scale 1 */
+const BADGE: Record<string, [number, number]> = { menu: [234, 37], name: [352, 97], email: [352, 155], signout: [262, 213] };
 
-/* ------------------------------------ the pointer's wandering search path */
-const P0 = { x: 330, y: 420 };
-const LEGS: { x: number; y: number }[][] = [
-  [P0, { x: 236, y: 300 }, { x: 430, y: 336 }, { x: 372, y: 176 }, C_MENU],
-  [C_MENU, { x: 470, y: 250 }, { x: 250, y: 330 }, { x: 140, y: 214 }, P_NAME],
-  [P_NAME, { x: 330, y: 300 }, { x: 420, y: 396 }, { x: 236, y: 410 }, C_SAVE],
+// the attention spark: it leaves the task chip, then rests on controls (in page units) and searches in between
+const CHIP_START = { x: 640, y: 82 };
+const CHIP_END = { x: 920, y: 108 };
+const SPARK_KEYS: [number, number, number][] = [
+  [tAttn + 1.5, 200, 140],
+  [tFind1, 200, 140],
+  [tMenu, 318, 37],
+  [tFind2, 318, 37],
+  [tField, 300, 97],
+  [tFind3, 300, 97],
+  [tSave, 75, 213],
 ];
-const LEG_FN = LEGS.map((pts) => ({
-  x: interpolateBasis(pts.map((p) => p.x)),
-  y: interpolateBasis(pts.map((p) => p.y)),
-}));
-const TRAIL_N = 40;
-const TRAIL: { p: number; x: number; y: number }[] = LEG_FN.flatMap((f, leg) =>
-  Array.from({ length: TRAIL_N + 1 }, (_, j) => ({ p: leg + j / TRAIL_N, x: f.x(j / TRAIL_N), y: f.y(j / TRAIL_N) })),
-);
-function pointerAt(p: number): { x: number; y: number } {
-  const leg = Math.min(LEGS.length - 1, Math.max(0, Math.floor(p)));
-  const u = clamp01(p - leg);
-  return { x: LEG_FN[leg].x(u), y: LEG_FN[leg].y(u) };
-}
-const pathOf = line<{ x: number; y: number; p?: number }>()
-  .x((d) => d.x)
-  .y((d) => d.y);
-const smooth = line<{ x: number; y: number }>()
-  .x((d) => d.x)
-  .y((d) => d.y)
-  .curve(curveBasis);
+const SEARCH: [number, number][] = [
+  [tAttn, tAttn + 1.5],
+  [tFind1, tMenu],
+  [tFind2, tField],
+  [tFind3, tSave],
+];
 
-/** Attention travels from the task to the page (beat 1). */
-const GAZE = {
-  x: interpolateBasis([930, 770, 520, 400, P0.x]),
-  y: interpolateBasis([84, 210, 250, 372, P0.y]),
+const lerpPlace = (a: Place, b: Place, u: number): Place => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), s: lerp(a.s, b.s, u) });
+/** where the page is at time T */
+function placeAt(T: number): Place {
+  let p = lerpPlace(P_START, P0, win(T, tFind1 - 0.1, 0.9, ease.move));
+  p = lerpPlace(p, P1, win(T, tL3, 1.4, ease.move));
+  p = lerpPlace(p, P2, win(T, tL5, 1.3, ease.move));
+  p = lerpPlace(p, P3, win(T, tL6, 1.2, ease.move));
+  return p;
+}
+const chipAt = (T: number) => {
+  const u = win(T, tFind1 - 0.1, 0.9, ease.move);
+  return { x: lerp(CHIP_START.x, CHIP_END.x, u), y: lerp(CHIP_START.y, CHIP_END.y, u) };
 };
-const GAZE_TRAIL = Array.from({ length: 41 }, (_, j) => ({ p: j / 40, x: GAZE.x(j / 40), y: GAZE.y(j / 40) }));
 
-/* ---------------------------------------------------- focus ring stations */
-const FOCUS_LEG = [interpolateObject(R_MENU, R_NAME), interpolateObject(R_NAME, R_SAVE)];
-function focusRectAt(pos: number): Rect {
-  const leg = Math.min(1, Math.max(0, Math.floor(pos)));
-  const r = FOCUS_LEG[leg](clamp01(pos - leg));
-  return { x: r.x, y: r.y, w: r.w, h: r.h };
+function sparkAt(T: number): [number, number] {
+  const p = placeAt(T);
+  let lx = SPARK_KEYS[0][1];
+  let ly = SPARK_KEYS[0][2];
+  for (let i = 0; i < SPARK_KEYS.length - 1; i++) {
+    const [a, ax, ay] = SPARK_KEYS[i];
+    const [b, bx, by] = SPARK_KEYS[i + 1];
+    if (T >= a) {
+      const u = ease.move(clamp01((T - a) / Math.max(0.01, b - a)));
+      lx = lerp(ax, bx, u);
+      ly = lerp(ay, by, u);
+    }
+  }
+  let x = p.x + lx * p.s;
+  let y = p.y + ly * p.s;
+  // the first leg: from the task chip onto the page
+  const first = ease.move(clamp01((T - tAttn) / 1.5));
+  const c = chipAt(T);
+  x = lerp(c.x - 200, x, first);
+  y = lerp(c.y + 34, y, first);
+  for (const [a, b] of SEARCH) {
+    if (T > a && T < b) {
+      const u = (T - a) / (b - a);
+      const env = Math.sin(Math.PI * u);
+      x += env * (38 * Math.sin(T * 7.3) + 16 * Math.sin(T * 13.1));
+      y += env * (26 * Math.cos(T * 5.9) + 10 * Math.sin(T * 11.7));
+    }
+  }
+  return [x, y];
 }
-const haloGlide = interpolateObject(R_MENU, R_NAME);
 
-/* ----------------------------------------------------------- the two routes */
-const ROUTE_A = [
-  { label: 'observe page', w: 90, color: ROLE.OBSERVE },
-  { label: 'model writes an action, piece by piece', w: 300, color: ROLE.MODEL },
-  { label: 'executor', w: 90, color: ROLE.OBSERVE },
-  { label: 'page responds', w: 100, color: ROLE.PENDING },
-];
-const ROUTE_B = [
-  { label: 'observe page', w: 90, color: ROLE.OBSERVE },
-  { label: 'rank the actions available now', w: 300, color: ROLE.MODEL },
-  { label: 'check', w: 90, color: ROLE.CHECKED },
-  { label: 'one action', w: 100, color: ROLE.OBSERVE },
-];
-const blockX = (blocks: { w: number }[], i: number) => LANE.x + blocks.slice(0, i).reduce((a, b) => a + b.w, 0);
-const TOKENS = ['click', ' the', ' “Display', ' name”', ' text', ' box', ' in', ' the', ' profile', ' form'];
-const TILE_CONTROLS: ControlId[] = ['profile-menu', 'display-name-field', 'email-field', 'sign-out-link'];
-const TAGGED: { id: ControlId; tag: string; color: string; dashed?: boolean }[] = [
-  ...TILE_CONTROLS.map((id, i) => ({ id, tag: `c${i + 1}`, color: ROLE.OBSERVE })),
-  { id: 'save-button', tag: 'disabled', color: colors.MUTED, dashed: true },
-];
-const TILE_W = 64;
-const tileX = (i: number) => blockX(ROUTE_B, 1) + 10 + i * (TILE_W + 8);
-const TILE_LINKS = TILE_CONTROLS.map((id, i) => {
-  const r = controlRect(id, PLACE);
-  const s = { x: r.x + r.w + 6, y: r.y + r.h / 2 };
-  const t = { x: tileX(i) + TILE_W / 2, y: LANE_B_Y - 2 };
-  return smooth([s, { x: s.x + 90, y: s.y }, { x: t.x, y: t.y - 74 }, t]) ?? '';
-});
-const LOOP_PATH =
-  smooth([
-    { x: LANE.x + LANE.w - 50, y: LANE_B_Y + LANE.h + 2 },
-    { x: LANE.x + LANE.w - 50, y: LANE_B_Y + LANE.h + 84 },
-    { x: LANE.x + 45, y: LANE_B_Y + LANE.h + 84 },
-    { x: LANE.x + 45, y: LANE_B_Y + LANE.h + 2 },
-  ]) ?? '';
-
-/* proposed assistant node (beat 3) */
-const ASST = { x: 800, y: 226, w: 260, h: 64 };
-const hlink = linkHorizontal<{ source: [number, number]; target: [number, number] }, [number, number]>();
-const PAGE_TO_ASST = hlink({ source: [PLACE.x + PAGE.w * PLACE.scale + 4, 258], target: [ASST.x, 258] }) ?? '';
-const GAP_IDX = [0, 2, 5];
-const ASST_TO_GAPS = GAP_IDX.map((gi) => {
-  const gx = STRETCHED[gi].x + STRETCHED[gi].w / 2;
-  return smooth([
-    { x: ASST.x + ASST.w / 2, y: ASST.y + ASST.h },
-    { x: ASST.x + ASST.w / 2, y: 400 },
-    { x: gx, y: 430 },
-    { x: gx, y: RIB.y - 6 },
-  ]) ?? '';
-});
-
-/* -------------------------------------------------------------- timeline */
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_PAGE, cameraInterp);
-  const phase = tl.channel('phase', 0);
-  tl.tween(phase, END / 2.4, { at: 0, dur: END, ease: ease.linear });
-
-  const pageU = tl.channel('pageU', 0);
-  const taskU = tl.channel('taskU', 0);
-  const taskP = tl.channel('taskP', 0);
-  const gazeU = tl.channel('gazeU', 0);
-  const gazeOp = tl.channel('gazeOp', 0);
-  const ribbonU = tl.channel('ribbonU', 0);
-  const traceU = tl.channel('traceU', 0);
-  const stretchU = tl.channel('stretchU', 0);
-  const ptrU = tl.channel('ptrU', 0);
-  const ptrOp = tl.channel('ptrOp', 0);
-  const trailU = tl.channel('trailU', 0);
-  const formU = tl.channel('formU', 0);
-  const menuOpenU = tl.channel('menuOpenU', 0);
-  const typeU = tl.channel('typeU', 0);
-  const savedU = tl.channel('savedU', 0);
-  const focusU = tl.channel('focusU', 0);
-  const focusPos = tl.channel('focusPos', 1);
-  const act1 = tl.channel('act1 open menu', 0);
-  const act2 = tl.channel('act2 focus field', 0);
-  const act3 = tl.channel('act3 save', 0);
-  const act4 = tl.channel('act4 agent fill', 0);
-  const rewindU = tl.channel('rewindU', 0);
-  const asstU = tl.channel('asstU', 0);
-  const asstLinkU = tl.channel('asstLinkU', 0);
-  const gapHatchU = tl.channel('gapHatchU', 0);
-  const askU = tl.channel('askU', 0);
-  const liftU = tl.channel('liftU', 0);
-  const subAU = tl.channel('subAU', 0);
-  const routeA = tl.channel('routeA', 0);
-  const laneADim = tl.channel('laneADim', 1);
-  const laneBU = tl.channel('laneBU', 0);
-  const laneBDim = tl.channel('laneBDim', 1);
-  const routeB = tl.channel('routeB', 0);
-  const marksU = tl.channel('marksU', 0);
-  const linksU = tl.channel('linksU', 0);
-  const noteU = tl.channel('noteU', 0);
-  const obsU = tl.channel('obsU', 0);
-  const obsV = tl.channel('obsV', 12);
-  const obsPop = tl.channel('obsPop', 0);
-  const personTagU = tl.channel('personTagU', 0);
-  const haloU = tl.channel('haloU', 0);
-  const haloMoveU = tl.channel('haloMoveU', 0);
-  const hintU = tl.channel('hintU', 0);
-  const tabPress = tl.channel('tabPress', 0);
-  const acceptedU = tl.channel('acceptedU', 0);
-  const agentTagU = tl.channel('agentTagU', 0);
-  const checkU = tl.channel('checkU', 0);
-  const loopU = tl.channel('loopU', 0);
-  const scanU = tl.channel('scanU', 0);
-  const closeU = tl.channel('closeU', 0);
-  const rowsU = tl.channel('rowsU', 0);
-  const braceU = tl.channel('braceU', 0);
-  const gatesU = tl.channel('gatesU', 0);
-  const ribOp = tl.channel('ribOp', 1);
-
-  CAPTIONS.forEach((text, i) => tl.caption({ at: AT[i], dur: PLAN.dur[i], text }));
-
-  /* — beat 1 · the goal; attention has to travel — */
-  let b = AT[0];
-  tl.tween(pageU, 1, { at: b + 0.2, dur: 0.9, ease: ease.enter });
-  tl.tween(cam, CAM_WIDE, { at: b + 2.0, dur: 1.6, ease: ease.move });
-  tl.tween(taskU, 1, { at: b + 3.3, dur: 0.7, ease: ease.enter });
-  tl.tween(gazeOp, 1, { at: b + 4.4, dur: 0.5, ease: ease.enter });
-  tl.tween(gazeU, 1, { at: b + 4.8, dur: 3.4, ease: ease.move });
-  tl.tween(ribbonU, 1, { at: b + 6.0, dur: 1.4, ease: ease.draw });
-
-  /* — beat 2 · a person does it; the ribbon records; pauses stretch — */
-  b = AT[1];
-  tl.tween(gazeOp, 0, { at: b, dur: 0.5, ease: ease.enter });
-  tl.tween(ptrOp, 1, { at: b, dur: 0.3, ease: ease.enter });
-  tl.tween(trailU, 1, { at: b, dur: 0.3, ease: ease.enter });
-  tl.tween(ptrU, 1, { at: b + 0.2, dur: 1.2, ease: ease.move });
-  tl.tween(traceU, traceAt(1), { at: b + 0.2, dur: 1.2, ease: ease.linear });
-  tl.tween(act1, 1, { at: b + 1.4, dur: 0.6, ease: ease.linear });
-  tl.tween(menuOpenU, 1, { at: b + 1.45, dur: 0.25, ease: ease.enter });
-  tl.tween(formU, 1, { at: b + 1.75, dur: 0.5, ease: ease.move });
-  tl.tween(menuOpenU, 0, { at: b + 1.9, dur: 0.3, ease: ease.enter });
-  tl.tween(traceU, traceAt(2), { at: b + 1.4, dur: 0.5, ease: ease.linear });
-  tl.tween(ptrU, 2, { at: b + 1.9, dur: 1.1, ease: ease.move });
-  tl.tween(traceU, traceAt(3), { at: b + 1.9, dur: 1.1, ease: ease.linear });
-  tl.tween(act2, 1, { at: b + 3.0, dur: 0.6, ease: ease.linear });
-  tl.tween(focusU, 1, { at: b + 3.05, dur: 0.3, ease: ease.enter });
-  tl.tween(taskP, 1, { at: b + 3.1, dur: 0.3, ease: ease.enter });
-  tl.tween(traceU, traceAt(4), { at: b + 3.0, dur: 0.3, ease: ease.linear });
-  tl.tween(typeU, 1, { at: b + 3.3, dur: 1.1, ease: ease.linear });
-  tl.tween(traceU, traceAt(5), { at: b + 3.3, dur: 1.1, ease: ease.linear });
-  tl.tween(taskP, 2, { at: b + 4.4, dur: 0.3, ease: ease.enter });
-  tl.tween(ptrU, 3, { at: b + 4.5, dur: 1.0, ease: ease.move });
-  tl.tween(traceU, traceAt(6), { at: b + 4.5, dur: 1.0, ease: ease.linear });
-  tl.tween(act3, 1, { at: b + 5.5, dur: 0.6, ease: ease.linear });
-  tl.tween(focusPos, 2, { at: b + 5.5, dur: 0.35, ease: ease.move });
-  tl.tween(traceU, 1, { at: b + 5.5, dur: 0.5, ease: ease.linear });
-  tl.tween(savedU, 1, { at: b + 5.9, dur: 0.4, ease: ease.pop });
-  tl.tween(taskP, 3, { at: b + 6.0, dur: 0.3, ease: ease.enter });
-  tl.tween(stretchU, 1, { at: b + 6.6, dur: 1.5, ease: ease.move });
-  tl.tween(cam, CAM_RIBBON, { at: b + 6.4, dur: 1.4, ease: ease.move });
-
-  /* — beat 3 · replay the task; a proposed assistant must beat the pauses — */
-  b = AT[2];
-  tl.tween(rewindU, 1, { at: b + 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(typeU, 0, { at: b + 0.3, dur: 0.5, ease: ease.linear });
-  tl.tween(savedU, 0, { at: b + 0.3, dur: 0.4, ease: ease.enter });
-  tl.tween(taskP, 0, { at: b + 0.3, dur: 0.5, ease: ease.enter });
-  tl.tween(focusPos, 0, { at: b + 0.3, dur: 0.9, ease: ease.move });
-  tl.tween(ptrOp, 0, { at: b + 0.3, dur: 0.5, ease: ease.enter });
-  tl.tween(trailU, 0.22, { at: b + 0.3, dur: 0.8, ease: ease.move });
-  tl.tween(rewindU, 0, { at: b + 3.4, dur: 0.6, ease: ease.enter });
-  tl.tween(asstU, 1, { at: b + 1.2, dur: 0.7, ease: ease.enter });
-  tl.tween(asstLinkU, 1, { at: b + 2.2, dur: 1.5, ease: ease.draw });
-  tl.tween(gapHatchU, 1, { at: b + 4.0, dur: 0.9, ease: ease.enter });
-  tl.tween(askU, 1, { at: b + 6.6, dur: 0.6, ease: ease.pop });
-
-  /* — beat 4 · one pause lifts out: route A, one possible approach today — */
-  b = AT[3];
-  tl.tween(asstU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(asstLinkU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(askU, 0, { at: b + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(gapHatchU, 0.3, { at: b + 0.3, dur: 0.8, ease: ease.move });
-  tl.tween(trailU, 0, { at: b + 0.3, dur: 0.6, ease: ease.enter });
-  tl.tween(liftU, 1, { at: b + 0.6, dur: 1.3, ease: ease.move });
-  // the page and the ribbon leave completely before the push-in, so nothing is cut at the frame edge
-  tl.tween(pageU, 0, { at: b + 1.1, dur: 0.7, ease: ease.enter });
-  tl.tween(ribOp, 0, { at: b + 1.2, dur: 0.7, ease: ease.enter });
-  tl.tween(cam, CAM_LANES, { at: b + 1.9, dur: 1.3, ease: ease.move });
-  tl.tween(subAU, 1, { at: b + 2.0, dur: 0.6, ease: ease.enter });
-  tl.tween(routeA, 1, { at: b + 2.4, dur: 0.8, ease: ease.linear });
-  tl.tween(routeA, 2, { at: b + 3.2, dur: 3.2, ease: ease.linear });
-  tl.tween(routeA, 3, { at: b + 6.4, dur: 1.4, ease: ease.linear });
-  tl.tween(routeA, 4, { at: b + 7.8, dur: 1.8, ease: ease.linear });
-
-  /* — beat 5 · route B, proposed: select among the actions available now — */
-  b = AT[4];
-  tl.tween(cam, CAM_BOTH, { at: b + 0.2, dur: 1.4, ease: ease.move });
-  tl.tween(laneBU, 1, { at: b + 0.5, dur: 1.2, ease: ease.draw });
-  // page and ribbon return only once the pull-back has them fully in frame
-  tl.tween(pageU, 1, { at: b + 1.4, dur: 0.6, ease: ease.enter });
-  tl.tween(ribOp, 1, { at: b + 1.4, dur: 0.6, ease: ease.enter });
-  tl.tween(noteU, 1, { at: b + 1.5, dur: 0.6, ease: ease.enter });
-  tl.tween(obsU, 1, { at: b + 1.4, dur: 0.5, ease: ease.enter });
-  tl.tween(marksU, 1, { at: b + 1.6, dur: 1.2, ease: ease.enter });
-  tl.tween(linksU, 1, { at: b + 2.6, dur: 1.4, ease: ease.draw });
-  tl.tween(routeB, 1, { at: b + 3.2, dur: 0.8, ease: ease.linear });
-  tl.tween(routeB, 2, { at: b + 4.0, dur: 2.2, ease: ease.linear });
-  tl.tween(routeB, 3, { at: b + 6.2, dur: 1.0, ease: ease.linear });
-  tl.tween(routeB, 4, { at: b + 7.2, dur: 1.0, ease: ease.linear });
-
-  /* — beat 6 · person: a suggestion approaches; Tab moves ONLY focus — */
-  b = AT[5];
-  // everything CAM_FIELD would cut (lanes, task, ribbon) fades to 0 first; the legend arrives after
-  tl.tween(laneADim, 0, { at: b + 0.1, dur: 0.6, ease: ease.move });
-  tl.tween(laneBDim, 0, { at: b + 0.1, dur: 0.6, ease: ease.move });
-  tl.tween(taskU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(ribOp, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(marksU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(linksU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(noteU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(cam, CAM_FIELD, { at: b + 0.7, dur: 1.3, ease: ease.move });
-  tl.tween(personTagU, 1, { at: b + 1.9, dur: 0.6, ease: ease.enter });
-  tl.tween(haloU, 1, { at: b + 2.1, dur: 0.6, ease: ease.enter });
-  tl.tween(haloMoveU, 1, { at: b + 2.5, dur: 1.6, ease: ease.move });
-  tl.tween(hintU, 1, { at: b + 4.2, dur: 0.6, ease: ease.enter });
-  tl.set(routeB, 0, b + 3.0);
-  tl.tween(tabPress, 1, { at: b + 5.6, dur: 0.18, ease: ease.enter });
-  tl.tween(tabPress, 0, { at: b + 6.0, dur: 0.3, ease: ease.enter });
-  tl.tween(focusPos, 1, { at: b + 5.85, dur: 0.9, ease: ease.move });
-  tl.tween(haloU, 0, { at: b + 6.6, dur: 0.6, ease: ease.enter });
-  tl.tween(taskP, 1, { at: b + 6.9, dur: 0.3, ease: ease.enter });
-  tl.tween(acceptedU, 1, { at: b + 7.0, dur: 0.5, ease: ease.pop });
-
-  /* — beat 7 · agent: rank → check → one action → fresh observation — */
-  b = AT[6];
-  tl.tween(acceptedU, 0, { at: b, dur: 0.5, ease: ease.enter });
-  tl.tween(personTagU, 0, { at: b, dur: 0.5, ease: ease.enter });
-  tl.tween(hintU, 0, { at: b, dur: 0.5, ease: ease.enter });
-  // person-mode chips are gone before the pull-back; offstage layers return once it has them in frame
-  tl.tween(cam, CAM_BOTH, { at: b + 0.5, dur: 1.2, ease: ease.move });
-  tl.tween(laneADim, 0, { at: b + 1.5, dur: 0.6, ease: ease.move });
-  tl.tween(laneBDim, 1, { at: b + 1.5, dur: 0.6, ease: ease.move });
-  tl.tween(taskU, 1, { at: b + 1.5, dur: 0.6, ease: ease.enter });
-  tl.tween(ribOp, 1, { at: b + 1.5, dur: 0.6, ease: ease.enter });
-  tl.tween(agentTagU, 1, { at: b + 1.7, dur: 0.6, ease: ease.enter });
-  tl.tween(marksU, 1, { at: b + 1.0, dur: 0.8, ease: ease.enter });
-  tl.tween(routeB, 1, { at: b + 1.8, dur: 0.5, ease: ease.linear });
-  tl.tween(routeB, 2, { at: b + 2.3, dur: 1.1, ease: ease.linear });
-  tl.tween(routeB, 3, { at: b + 3.4, dur: 1.4, ease: ease.linear });
-  tl.tween(checkU, 1, { at: b + 4.3, dur: 0.5, ease: ease.pop });
-  tl.tween(routeB, 4, { at: b + 4.8, dur: 1.2, ease: ease.linear });
-  tl.tween(act4, 1, { at: b + 5.1, dur: 0.7, ease: ease.linear });
-  tl.tween(typeU, 1, { at: b + 5.4, dur: 1.0, ease: ease.linear });
-  tl.tween(taskP, 2, { at: b + 6.4, dur: 0.3, ease: ease.enter });
-  tl.tween(loopU, 1, { at: b + 6.4, dur: 1.3, ease: ease.draw });
-  tl.tween(scanU, 1, { at: b + 7.2, dur: 1.6, ease: ease.linear });
-  tl.set(obsV, 13, b + 8.8);
-  tl.tween(obsPop, 1, { at: b + 8.8, dur: 0.3, ease: ease.pop });
-  tl.tween(obsPop, 0, { at: b + 9.3, dur: 0.6, ease: ease.enter });
-
-  /* — beat 8 · pull back: proposed, and still to be earned — */
-  b = AT[7];
-  tl.tween(cam, CAM_WIDE, { at: b + 0.2, dur: 1.4, ease: ease.move });
-  tl.tween(agentTagU, 0, { at: b + 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(marksU, 0, { at: b + 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(loopU, 0, { at: b + 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(gapHatchU, 0, { at: b + 0.2, dur: 0.6, ease: ease.enter });
-  tl.tween(closeU, 1, { at: b + 0.5, dur: 1.5, ease: ease.move });
-  tl.tween(rowsU, 1, { at: b + 1.6, dur: 1.6, ease: ease.enter });
-  tl.tween(braceU, 1, { at: b + 3.8, dur: 1.2, ease: ease.draw });
-  tl.tween(gatesU, 1, { at: b + 5.2, dur: 3.2, ease: ease.linear });
-  tl.hold(PLAN.end, 1.0);
-
-  return {
-    tl, cam, phase, pageU, taskU, taskP, gazeU, gazeOp, ribbonU, traceU, stretchU, ptrU, ptrOp, trailU, formU,
-    menuOpenU, typeU, savedU, focusU, focusPos, act1, act2, act3, act4, rewindU, asstU, asstLinkU, gapHatchU, askU,
-    liftU, subAU, routeA, laneADim, laneBU, laneBDim, routeB, marksU, linksU, noteU, obsU, obsV, obsPop, personTagU,
-    haloU, haloMoveU, hintU, tabPress, acceptedU, agentTagU, checkU, loopU, scanU, closeU, rowsU, braceU, gatesU, ribOp,
-  };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  return { tl, clock };
 }
-
 const scene = buildScene();
 
-/* ---------------------------------------------------- local subcomponents */
+const lerpSeg = (a: Seg, b: Seg, u: number): Seg => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), w: lerp(a.w, b.w, u), h: lerp(a.h, b.h, u) });
 
-/** A small labelled pill. */
-function Chip({ x, y, text, color, u, fill = '#0b1324', anchor = 'start' }: { x: number; y: number; text: string; color: string; u: number; fill?: string; anchor?: 'start' | 'middle' }) {
-  const o = clamp01(u);
-  if (o <= 0.002) return null;
-  const w = text.length * 7.8 + 22;
-  const x0 = anchor === 'middle' ? x - w / 2 : x;
+/** a pointer arrow, tip at x, y */
+function Pointer({ x, y, s = 1, opacity = 1 }: { x: number; y: number; s?: number; opacity?: number }) {
   return (
-    <g transform={`translate(${x0} ${y})`} opacity={o}>
-      <rect width={w} height={24} rx={12} fill={fill} stroke={color} strokeWidth={1.2} />
-      <text x={w / 2} y={16} textAnchor="middle" fill={color} fontSize={13} fontFamily={MONO}>
-        {text}
-      </text>
-    </g>
+    <path
+      d={`M ${x} ${y} l 0 ${34 * s} l ${9 * s} ${-8 * s} l ${7 * s} ${15 * s} l ${7 * s} ${-3 * s} l ${-7 * s} ${-15 * s} l ${12 * s} ${-1 * s} Z`}
+      fill={INK}
+      stroke="#0a0e1a"
+      strokeWidth={2}
+      strokeLinejoin="round"
+      opacity={opacity}
+    />
   );
 }
 
-/** Task state — its own object: three checkpoints that fill as the task advances. */
-function TaskState({ u, p }: { u: number; p: number }) {
-  const o = clamp01(u);
-  if (o <= 0.002) return null;
-  const steps = ['field reached', 'name edited', 'saved'];
-  return (
-    <g transform={`translate(${TASK.x} ${TASK.y + 66})`} opacity={o}>
-      <text x={0} y={16} fill={colors.MUTED} fontSize={13} fontFamily={MONO} letterSpacing={1}>
-        TASK STATE
-      </text>
-      {steps.map((label, i) => {
-        const done = clamp01(p - i);
-        const x = 124 + i * 150;
-        return (
-          <g key={label} transform={`translate(${x} 0)`}>
-            <rect width={142} height={24} rx={12} fill="#0b1324" stroke={done > 0.5 ? ROLE.CHECKED : '#334155'} strokeWidth={1.2} />
-            <circle cx={13} cy={12} r={5} fill="none" stroke={colors.MUTED} strokeWidth={1.4} opacity={1 - done} />
-            <path d="M8.5 12.2 L12 15.6 L18 8.6" fill="none" stroke={ROLE.CHECKED} strokeWidth={2} opacity={done} />
-            <text x={26} y={16} fill={done > 0.5 ? ROLE.CHECKED : colors.MUTED} fontSize={13} fontFamily={MONO}>
-              {label}
-            </text>
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-/** Legend for the three conventions — shape AND label, never colour alone. */
-function FocusLegend({ u }: { u: number }) {
-  const o = clamp01(u);
-  if (o <= 0.002) return null;
-  return (
-    <g transform={`translate(592 150)`} opacity={o}>
-      <rect width={164} height={168} rx={10} fill={colors.BG} stroke="#2a3754" />
-      <rect x={12} y={16} width={26} height={16} rx={5} fill="none" stroke="#f1f5f9" strokeWidth={2.4} />
-      <text x={48} y={27} fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-        solid ring
-      </text>
-      <text x={48} y={42} fill={colors.MUTED} fontSize={13}>
-        actual focus
-      </text>
-      <rect x={12} y={64} width={26} height={16} rx={6} fill="none" stroke={ROLE.MODEL} strokeWidth={2} strokeDasharray="5 4" />
-      <text x={48} y={75} fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-        dashed halo
-      </text>
-      <text x={48} y={90} fill={colors.MUTED} fontSize={13}>
-        suggestion only
-      </text>
-      <circle cx={25} cy={122} r={9} fill="none" stroke={ROLE.OBSERVE} strokeWidth={2} />
-      <path d="M19 122H31M25 116V128" stroke="#f1f5f9" strokeWidth={1.6} />
-      <text x={48} y={120} fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-        ripple
-      </text>
-      <text x={48} y={135} fill={colors.MUTED} fontSize={13}>
-        activation —
-      </text>
-      <text x={48} y={150} fill={colors.MUTED} fontSize={13}>
-        never from Tab
-      </text>
-    </g>
-  );
-}
-
-/** The unscaled work ribbon — the chapter's persistent object. */
-function WorkRibbon({ s }: { s: SceneState }) {
-  const ru = s.get(scene.ribbonU);
-  if (ru <= 0.002) return null;
-  const close = s.get(scene.closeU);
-  const stretch = s.get(scene.stretchU);
-  const trace = s.get(scene.traceU) * TOT_TRACE;
-  const hatch = s.get(scene.gapHatchU);
-  const lift = s.get(scene.liftU);
-  const x0 = lerp(RIB.x, RIB_CLOSE.x, close);
-  const y0 = lerp(RIB.y, RIB_CLOSE.y, close);
-  const w = lerp(RIB.w, RIB_CLOSE.w, close);
-  const h = lerp(RIB.h, RIB_CLOSE.h, close);
-  const segs = ribbonLayout(stretch, x0, w);
-  const labelsO = 1 - clamp01(close * 2.5);
-  return (
-    <g opacity={s.get(scene.ribOp)}>
-      <defs>
-        <pattern id="nua1-hatch" width={8} height={8} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width={3} height={8} fill={ROLE.PENDING} />
-        </pattern>
-      </defs>
-      {/* heading + honesty label */}
-      <g opacity={ru * labelsO}>
-        <text x={x0} y={y0 - 14} fill={colors.TEXT} fontSize={13} fontWeight={650}>
-          work ribbon
-        </text>
-        <text x={x0 + 96} y={y0 - 14} fill={ROLE.PENDING} fontSize={13} fontFamily={MONO}>
-          unscaled · widths are not measurements
-        </text>
-      </g>
-      {/* track */}
-      <rect x={x0} y={y0} width={w * clamp01(ru)} height={h} rx={h / 2} fill="#0b1324" stroke="#2a3754" strokeWidth={1.2} />
-      {segs.map((g, i) => {
-        const seg = SEGS[i];
-        const vis = clamp01((trace - CUM_TRACE[i]) / W_TRACE[i]);
-        if (vis <= 0.002) return null;
-        const isGap = seg.kind === 'gap';
-        const lifted = i === LIFT_SEG ? clamp01(lift * 3) : 0;
-        const fillO = lerp(isGap ? 0.55 : 0.95, 0.1, close);
-        return (
-          <g key={i}>
-            <rect
-              x={g.x + 1.5}
-              y={y0 + 3}
-              width={Math.max(0, g.w * vis - 3)}
-              height={h - 6}
-              rx={isGap ? 4 : 3}
-              fill={isGap ? '#334155' : ROLE.OBSERVE}
-              opacity={fillO * (1 - 0.6 * lifted)}
-            />
-            <rect
-              x={g.x + 1.5}
-              y={y0 + 3}
-              width={Math.max(0, g.w * vis - 3)}
-              height={h - 6}
-              rx={isGap ? 4 : 3}
-              fill="none"
-              stroke={isGap ? colors.MUTED : ROLE.OBSERVE}
-              strokeWidth={1}
-              strokeDasharray={close > 0.5 ? '4 3' : undefined}
-              opacity={0.8}
-            />
-            {isGap && hatch > 0.002 && (
-              <rect x={g.x + 1.5} y={y0 + 3} width={Math.max(0, g.w - 3)} height={h - 6} rx={4} fill="url(#nua1-hatch)" opacity={0.42 * hatch * (1 - close)} />
-            )}
-            {/* labels: actions above, pauses below */}
-            <text
-              x={g.x + (g.w * vis) / 2}
-              y={y0 + h + 16}
-              textAnchor="middle"
-              fill={isGap ? colors.MUTED : ROLE.OBSERVE}
-              fontSize={14}
-              fontFamily={isGap ? undefined : MONO}
-              fontStyle={isGap ? 'italic' : undefined}
-              opacity={labelsO * clamp01(vis * 3 - 1.6)}
-            >
-              {isGap ? `pause · ${seg.label}` : seg.label}
-            </text>
-          </g>
-        );
-      })}
-      {/* end labels */}
-      <text x={x0} y={y0 + h + 32} fill={colors.MUTED} fontSize={13} opacity={ru * labelsO}>
-        ● intention
-      </text>
-      <text x={x0 + w} y={y0 + h + 32} textAnchor="end" fill={colors.MUTED} fontSize={13} opacity={ru * labelsO * clamp01(trace / TOT_TRACE * 8 - 7)}>
-        task done ●
-      </text>
-    </g>
-  );
-}
-
-/** Text outlined in the background colour, so a link passing behind it stops at its edge. */
-const KNOCKOUT = { stroke: colors.BG, strokeWidth: 5, strokeLinejoin: 'round' as const, paintOrder: 'stroke' };
-
-/** A route lane: blocks that light up as a linear progress channel passes. */
-function RouteLane({
-  y, blocks, title, sub, titleColor, reveal, progress, dim, base, children,
-}: {
-  y: number;
-  blocks: { label: string; w: number; color: string }[];
-  title: string;
-  sub: string;
-  titleColor: string;
-  reveal: number;
-  progress: number;
-  dim: number;
-  base?: Rect;
-  children?: ReactNode;
-}) {
-  const live = clamp01(progress * 4) * clamp01((blocks.length - progress) * 4);
-  const r = clamp01(reveal);
-  if (r <= 0.002 && !base) return null;
-  const frame = base ?? { x: LANE.x, y, w: LANE.w * r, h: LANE.h };
-  return (
-    <g opacity={dim}>
-      <rect x={frame.x} y={frame.y} width={frame.w} height={frame.h} rx={8} fill="#0d1526" stroke="#33415f" strokeWidth={1.3} />
-      <g opacity={r}>
-        <text x={LANE.x} y={y - 26} fill={titleColor} fontSize={13} fontFamily={MONO} letterSpacing={0.8} {...KNOCKOUT}>
-          {title}
-        </text>
-        <text x={LANE.x} y={y - 9} fill={colors.MUTED} fontSize={13} {...KNOCKOUT}>
-          {sub}
-        </text>
-        {blocks.map((bk, i) => {
-          const x = blockX(blocks, i);
-          if (x - LANE.x > LANE.w * r) return null;
-          const active = live * clamp01(1.5 - Math.abs(progress - (i + 0.5)) * 2);
-          const done = clamp01(progress - i);
-          return (
-            <g key={bk.label}>
-              <rect x={x + 2} y={y + 2} width={bk.w - 4} height={LANE.h - 4} rx={6} fill={bk.color} opacity={0.08 + 0.1 * done + 0.2 * active} />
-              <rect x={x + 2} y={y + 2} width={bk.w - 4} height={LANE.h - 4} rx={6} fill="none" stroke={bk.color} strokeWidth={1 + active} opacity={0.45 + 0.55 * active} />
-              {bk.w < 200 && (
-                <text x={x + bk.w / 2} y={y + LANE.h / 2 + 4} textAnchor="middle" fill={colors.TEXT} fontSize={13} opacity={0.75 + 0.25 * active}>
-                  {bk.label}
-                </text>
-              )}
-            </g>
-          );
-        })}
-        {children}
-      </g>
-    </g>
-  );
-}
-
-/* ------------------------------------------------------------ the frame */
 export function Render({ s }: { s: SceneState }) {
-  const close = s.get(scene.closeU);
-  const quiet = 1 - close; // everything behind the closing panel fades out completely
-  const phase = s.get(scene.phase);
-  const marksU = s.get(scene.marksU);
-  const ptrU = s.get(scene.ptrU);
-  const ptr = pointerAt(ptrU);
-  const trailU = s.get(scene.trailU);
-  const gazeU = s.get(scene.gazeU);
-  const gazeOp = s.get(scene.gazeOp);
-  const focusRect = focusRectAt(s.get(scene.focusPos));
-  const haloR = haloGlide(s.get(scene.haloMoveU));
-  const haloRect: Rect = { x: haloR.x, y: haloR.y, w: haloR.w, h: haloR.h };
-  const routeA = s.get(scene.routeA);
-  const routeB = s.get(scene.routeB);
-  const lift = s.get(scene.liftU);
-  const lr = liftRect(lift);
-  const liftBase: Rect = { x: lr.x, y: lr.y, w: lr.w, h: lr.h };
-  const tokN = Math.floor(clamp01(routeA - 1) * TOKENS.length + 1e-6);
-  const asstU = s.get(scene.asstU);
-  const asstLinkU = s.get(scene.asstLinkU);
-  const scanU = s.get(scene.scanU);
-  const checkU = s.get(scene.checkU);
-  const selected = clamp01((routeB - 1.35) * 3);
-  const agent = s.get(scene.agentTagU);
-  const rowsU = s.get(scene.rowsU);
-  const gatesU = s.get(scene.gatesU);
-  const braceU = s.get(scene.braceU);
+  const T = s.get(scene.clock);
+  const hatch = T * 9;
+  const shimmer = (T / 5.5) % 1;
 
-  // tags are drawn here, not by the shared kit: right-aligned above each control at 12px,
-  // so they clear the "Display name" / "Email" labels that sit at the left of the same row
-  const marks: ControlMark[] = TAGGED.map((t, i) => ({ id: t.id, u: clamp01(marksU * 5 - i), color: t.color, dashed: t.dashed }));
+  // ── the page ──
+  const toP1 = win(T, tL3, 1.4, ease.move);
+  const base = placeAt(T);
+  const place = { ...base, y: base.y + Math.sin(T * 0.9) * 2.5 * (1 - toP1) };
+  const pageOp = span(T, tThink, tL7, 0.5, 0.5);
+  // the edit made in line 1, then rewound; the agent's edit in line 6
+  const typed1 = Math.floor(clamp01((T - tMake - 0.1) / 0.7) * 5);
+  const rewind = Math.ceil((1 - clamp01((T - (voice.end(1) + 0.3)) / 0.5)) * 5);
+  const typed6 = Math.floor(clamp01((T - (tChecked + 1.3)) / 0.7) * 5);
+  const typed = 'Brett'.slice(0, T < tL5 ? Math.min(typed1, rewind) : typed6);
+  const saveOn = T < tL5 ? win(T, tMake + 0.85, 0.3) * (1 - win(T, voice.end(1) + 0.7, 0.3)) : 0;
+  const glow = {
+    menu: span(T, tMenu, tMenu + 0.8, 0.2, 0.5),
+    name: span(T, tField, tFind3, 0.2, 0.4) + span(T, tExec + 0.55, tExec + 1.3, 0.15, 0.4) + span(T, tChecked + 1.1, tFresh, 0.2, 0.4),
+    save: span(T, tSave, tSave + 0.9, 0.15, 0.5),
+  };
+  const scan = T >= tFresh && T <= tFresh + 1.1 ? (T - tFresh) / 1.1 : -1;
+  const shot = T >= tFresh + 0.9 ? 'snapshot 2' : 'snapshot 1';
+  const shotOn = T > tAgent && T < tL7 + 0.3;
+
+  // ── the ribbon ──
+  const openU = win(T, tL3, 1.4, ease.move);
+  const grow = GROW.map(([a, d]) => win(T, a, d, ease.move));
+  const closed = ribbonRects(RIB.x, RIB.y, RIB.w, RIB.h, grow);
+  const back = win(T, tL7 + 0.25, 0.9, ease.move);
+  const rects =
+    T < tL7
+      ? closed.map((r, i) => (openU > 0 ? lerpSeg(r, OPEN_RECTS[i], openU) : r))
+      : ribbonRects(RIB_END.x, RIB_END.y + (1 - back) * 30, RIB_END.w, RIB_END.h, SEGS.map(() => 1));
+  const ribOp = T < tL7 ? 1 - win(T, tL5, 0.5, ease.move) : back;
+  const pauseLit = span(T, tPauses, tL3, 0.5, 0.6);
+  const lit = SEGS.map((sg) => (sg.kind === 'pause' ? pauseLit : 0));
+  const labelsOp = T < tL7 ? 1 - win(T, tL3, 0.4) : 0;
+  const madeUpOp = T < tL7 ? span(T, tFind1, tL3, 0.5, 0.4) : back;
+  const innerOp = win(T, tL3 + 0.5, 0.9) * (1 - win(T, tL5, 0.5));
+
+  // ── the gathered pauses, and "about half" ──
+  const gatherOp = span(T, tPauses, tAssist + 0.3, 0.3, 0.45);
+  const halfOp = span(T, tHalf - 0.1, tAssist + 0.3, 0.5, 0.45);
+
+  // ── the attention spark ──
+  const sparkOp = span(T, tAttn, tHalf, 0.3, 0.5);
+  const [sx, sy] = sparkAt(T);
+  const pageRight = place.x + PAGE_W * place.s;
+  const onPage = clamp01((pageRight + 30 - sx) / 40) * win(T, tAttn + 1.2, 0.4);
+
+  // ── the task chip and the assistant (line 2) ──
+  const asOp = span(T, tAssist - 0.1, tL3, 0.6, 0.5);
+  const asDrop = (1 - win(T, tAssist - 0.1, 0.7, ease.enter)) * -40;
+  const ORB = { x: 740, y: 250 + asDrop };
+  const absorb = win(T, tUnderstand, 0.8, ease.move);
+  const chipOp = span(T, tThink, tUnderstand + 0.55, 0.5, 0.25);
+  const exampleOp = span(T, tDisplay, tL3, 0.6, 0.4);
+  const chip = chipAt(T);
+  const qOp1 = span(T, tHow - 0.05, tL3, 0.5, 0.5);
+  const qOp2 = span(T, tReliably - 0.15, tL3, 0.5, 0.5);
+
+  // ── route A (line 3) ──
+  const titleA = win(T, tApproach, 0.5);
+  const lmOn = win(T, tLM - 0.05, 0.4);
+  const pieces = TYPED_PIECES.filter((_, i) => T >= tLM + 0.35 + i * 0.42).join('');
+  const typedOp = 1 - win(T, tL4, 0.5);
+  const execOn = win(T, tExec - 0.05, 0.4);
+  const clickU = T >= tExec + 0.35 && T < tExec + 1.35 ? T - tExec - 0.35 : -1;
+  const waitFill = clamp01((T - tWaits) / 2.4);
+  const waitOp = span(T, tWaits - 0.05, tL4 + 0.4, 0.4, 0.5);
+  const [nfx, nfy] = ctrlAt('name', P1, 0.18);
+
+  // ── route B (line 4) ──
+  const titleB = win(T, tAnother - 0.1, 0.5);
+  const tilesIn = (i: number) => win(T, tAnother + 0.3 + i * 0.12, 0.5, ease.pop);
+  const pulseB = span(T, tRecognize, tRecognize + 1.1, 0.25, 0.6);
+  const badge = (i: number) => win(T, tSelect + i * 0.3, 0.45, ease.pop);
+
+  // ── person mode (line 5) ──
+  const personOp = span(T, tL5 + 0.6, tL6, 0.6, 0.45);
+  const haloIn = win(T, tSubtle - 0.1, 0.5);
+  const haloGo = win(T, tSubtle + 0.4, 1.1, ease.move);
+  const ringGo = win(T, tMove, 0.8, ease.move);
+  const menuR = ctrlRect('menu', place);
+  const nameR = ctrlRect('name', place);
+  const haloR = menuR.map((v, i) => lerp(v, nameR[i], haloGo));
+  const ringR = menuR.map((v, i) => lerp(v, nameR[i], ringGo));
+  const keyOp = span(T, tPressing - 0.15, tL6, 0.4, 0.45);
+  const keyDown = span(T, tTab, tTab + 0.35, 0.1, 0.2);
+  const movedOp = span(T, tMove + 0.7, tL6, 0.5, 0.45);
+
+  // ── agent mode (line 6) ──
+  const agentOp = span(T, tAgent - 0.1, tL7, 0.6, 0.5);
+  const chosen = win(T, tDecision, 0.6);
+  const TILE6 = { x: 905, y: 236, w: 150, h: 112 };
+  const ring6 = win(T, tChecked - 0.05, 0.4);
+  const checks = [0, 1, 2].map((i) => win(T, tChecked + 0.05 + i * 0.22, 0.4));
+  const fly = win(T, tChecked + 0.75, 0.6, ease.move);
+  const [fx, fy] = ctrlAt('name', P3, 0.2);
+  const t6x = lerp(TILE6.x, fx - TILE6.w / 2, fly);
+  const t6y = lerp(TILE6.y, fy - TILE6.h / 2, fly);
+  const t6s = lerp(1, 0.35, fly);
+  const t6op = 1 - win(T, tChecked + 1.2, 0.25);
+  const lookOp = span(T, tFresh - 0.1, tL7, 0.5, 0.45);
+
+  // ── the close (line 7) ──
+  const braceU = win(T, tProposed - 0.1, 1.0, ease.draw);
+  const braceOp = win(T, tProposed - 0.1, 0.4);
+  const box1 = win(T, tPeople - 0.1, 0.6);
+  const box2 = win(T, tMistakes - 0.1, 0.6);
 
   return (
-    <Camera {...s.get(scene.cam)}>
-      <g opacity={quiet}>
-        {/* the recurring page */}
-        <ProfilePage
-          place={PLACE}
-          opacity={s.get(scene.pageU)}
-          formU={s.get(scene.formU)}
-          typeU={s.get(scene.typeU)}
-          savedU={s.get(scene.savedU)}
-          menuOpenU={s.get(scene.menuOpenU)}
-          marks={marks}
-          obsLabel={`observation v${Math.round(s.get(scene.obsV))}`}
-          obsU={s.get(scene.obsU)}
-        />
-        {marks.map((m, i) => {
-          if (m.u <= 0.002) return null;
-          const r = controlRect(m.id, PLACE);
-          return (
-            <text key={m.id} x={r.x + r.w - 2} y={r.y - 9} textAnchor="end" fill={m.color} fontSize={13} fontFamily={MONO} opacity={m.u}>
-              {TAGGED[i].tag}
-            </text>
-          );
-        })}
-        {s.get(scene.obsPop) > 0.002 && (
-          <rect
-            x={PLACE.x + 400 * PLACE.scale - 4}
-            y={PLACE.y + 8 * PLACE.scale - 4}
-            width={148 * PLACE.scale + 8}
-            height={20 * PLACE.scale + 8}
-            rx={13}
-            fill="none"
-            stroke={ROLE.OBSERVE}
-            strokeWidth={2.5}
-            opacity={s.get(scene.obsPop)}
-          />
-        )}
-        {/* fresh observation sweep */}
-        {scanU > 0.002 && scanU < 0.998 && (
-          <g opacity={Math.sin(scanU * Math.PI)}>
-            <rect x={PLACE.x} y={PLACE.y + scanU * PAGE_H - 26} width={PAGE.w * PLACE.scale} height={26} fill={ROLE.OBSERVE} opacity={0.12} />
-            <line x1={PLACE.x} x2={PLACE.x + PAGE.w * PLACE.scale} y1={PLACE.y + scanU * PAGE_H} y2={PLACE.y + scanU * PAGE_H} stroke={ROLE.OBSERVE} strokeWidth={2.2} />
-          </g>
-        )}
-        <Chip x={PLACE.x + 268} y={PLACE.y + 90} text="↺ same page, same task — replayed" color={colors.MUTED} u={s.get(scene.rewindU)} />
+    <g>
+      <HatchDefs uid={UID} phase={hatch} color={PAUSE} />
 
-        {/* attention, then the pointer and its search trail */}
-        {gazeOp > 0.002 && (
-          <g opacity={gazeOp}>
-            <path d={pathOf(GAZE_TRAIL.filter((d) => d.p <= gazeU)) ?? ''} fill="none" stroke="#f1f5f9" strokeWidth={1.4} strokeDasharray="2 6" strokeLinecap="round" opacity={0.6} />
-            <circle cx={GAZE.x(gazeU)} cy={GAZE.y(gazeU)} r={13} fill="#f1f5f9" opacity={0.1} />
-            <circle cx={GAZE.x(gazeU)} cy={GAZE.y(gazeU)} r={6} fill="none" stroke="#f1f5f9" strokeWidth={1.8} />
-            <text x={GAZE.x(gazeU) + 16} y={GAZE.y(gazeU) - 10} fill="#f1f5f9" fontSize={13} fontFamily={MONO} opacity={0.85}>
-              attention
-            </text>
-          </g>
-        )}
-        {trailU > 0.002 && ptrU > 0.002 && (
-          <path d={pathOf([...TRAIL.filter((d) => d.p <= ptrU), { p: ptrU, ...ptr }]) ?? ''} fill="none" stroke="#f1f5f9" strokeWidth={1.5} strokeDasharray="3 5" strokeLinecap="round" opacity={0.55 * trailU} />
-        )}
+      {/* the work ribbon */}
+      <Ribbon uid={UID} rects={rects} lit={lit} labels={labelsOp} shimmer={openU > 0.05 && T < tL7 ? -1 : shimmer} opacity={ribOp} labelSize={24} />
+      {innerOp > 0.01 ? (
+        <rect x={OPEN.x + 14} y={OPEN.y + 14} width={OPEN.w - 28} height={OPEN.h - 28} rx={14} fill="#0b111c" opacity={0.93 * innerOp} />
+      ) : null}
+      <ExampleTag x={RIB.x + RIB.w} y={RIB.y + RIB.h + 36} anchor="end" opacity={T < tL7 ? madeUpOp : 0}>
+        made-up widths, not measured
+      </ExampleTag>
+      <ExampleTag x={RIB_END.x + RIB_END.w} y={RIB_END.y + RIB_END.h + 30} anchor="end" opacity={T >= tL7 ? back : 0}>
+        made-up widths
+      </ExampleTag>
 
-        {/* actual keyboard focus (solid) · suggestion (dashed halo) · activation (ripple) */}
-        <FocusRing rect={focusRect} u={s.get(scene.focusU) * s.get(scene.pageU)} />
-        <SuggestHalo rect={haloRect} u={s.get(scene.haloU)} phase={phase} label="suggestion" />
-        {/* the hint sits in the page's reserved gutter, beside the field */}
-        <Keycap x={R_NAME.x + R_NAME.w + 26} y={R_NAME.y + R_NAME.h / 2 - 13} label="Tab ⇥" u={s.get(scene.hintU)} press={s.get(scene.tabPress)} />
-        <text x={R_NAME.x + R_NAME.w + 26} y={R_NAME.y + R_NAME.h / 2 + 34} fill={ROLE.MODEL} fontSize={13} fontFamily={MONO} opacity={s.get(scene.hintU)}>
-          accept → focus here
-        </text>
-        <Chip x={PLACE.x} y={24} text="person · assistive mode" color={colors.TEXT} u={s.get(scene.personTagU)} />
-        <ProposedTag x={PLACE.x + 206} y={25} u={s.get(scene.personTagU)} />
-        <Chip x={PLACE.x + 268} y={24} text="✓ focus moved · nothing activated" color={ROLE.CHECKED} fill="#062a1e" u={s.get(scene.acceptedU)} />
-        <FocusLegend u={s.get(scene.personTagU)} />
-        <Activation x={C_MENU.x} y={C_MENU.y} u={s.get(scene.act1)} label="click" />
-        <Activation x={P_NAME.x} y={P_NAME.y} u={s.get(scene.act2)} label="click" />
-        <Activation x={C_SAVE.x} y={C_SAVE.y} u={s.get(scene.act3)} label="click" />
-        <Activation x={P_NAME.x} y={P_NAME.y} u={s.get(scene.act4)} label="checked action: fill" />
-        <Pointer x={ptr.x} y={ptr.y} opacity={s.get(scene.ptrOp)} />
-
-        {/* the explicit task and its state */}
-        <TaskChip x={TASK.x} y={TASK.y} w={TASK.w} u={s.get(scene.taskU)} />
-        <TaskState u={s.get(scene.taskU)} p={s.get(scene.taskP)} />
-
-        {/* beat 3 — a proposed assistant, wired to the task, the page, and the pauses */}
-        {asstU > 0.002 && (
-          <g opacity={asstU}>
-            <path d={`M${ASST.x + ASST.w / 2} ${TASK.y + 96}V${ASST.y}`} stroke={ROLE.MODEL} strokeWidth={1.6} pathLength={1} strokeDasharray={`${clamp01(asstLinkU * 3)} 1`} fill="none" />
-            <path d={PAGE_TO_ASST} stroke={ROLE.OBSERVE} strokeWidth={1.6} fill="none" pathLength={1} strokeDasharray={`${clamp01(asstLinkU * 3)} 1`} />
-            {ASST_TO_GAPS.map((d, i) => (
-              <path key={i} d={d} stroke={ROLE.MODEL} strokeWidth={1.6} fill="none" pathLength={1} strokeDasharray={`${clamp01(asstLinkU * 1.6 - 0.3 - i * 0.12)} 1`} opacity={0.85} />
-            ))}
-            <rect x={ASST.x} y={ASST.y} width={ASST.w} height={ASST.h} rx={14} fill="#171335" stroke={ROLE.MODEL} strokeWidth={1.8} />
-            <text x={ASST.x + ASST.w / 2} y={ASST.y + 27} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontWeight={650}>
-              browser assistant
-            </text>
-            <text x={ASST.x + ASST.w / 2} y={ASST.y + 47} textAnchor="middle" fill={ROLE.MODEL} fontSize={11} fontFamily={MONO}>
-              understand task → next useful move
-            </text>
-            <ProposedTag x={ASST.x + ASST.w + 10} y={ASST.y + 4} u={1} />
-            {GAP_IDX.map((gi) => {
-              const gx = STRETCHED[gi].x + STRETCHED[gi].w / 2;
-              const du = clamp01(asstLinkU * 2 - 1);
-              return <path key={gi} d={`M${gx} ${RIB.y - 16}l7 7l-7 7l-7 -7Z`} fill="#171335" stroke={ROLE.MODEL} strokeWidth={1.6} opacity={du} />;
-            })}
-          </g>
-        )}
-        <Chip x={820} y={RIB.y - 52} anchor="middle" text="? how quickly — and how reliably — could a decision replace each pause" color={ROLE.PENDING} fill="#2a1f08" u={s.get(scene.askU)} />
-
-        {/* beats 4–5 — the lifted pause unfolds into two routes */}
-        {/* the page stays the anchor: tiles are tethered to live controls; drawn under the lane text, which has a knockout halo */}
-        {TILE_LINKS.map((d, i) => (
-          <path key={i} d={d} fill="none" stroke={ROLE.OBSERVE} strokeWidth={1.3} opacity={0.7} pathLength={1} strokeDasharray={`${clamp01(s.get(scene.linksU) * 1.5 - i * 0.12)} 1`} />
-        ))}
-
-        <RouteLane
-          y={LANE_A_Y}
-          blocks={ROUTE_A}
-          title="ROUTE A · one possible approach today"
-          sub="a language model describes an action → an executor runs it → wait"
-          titleColor={colors.TEXT}
-          reveal={s.get(scene.subAU)}
-          progress={routeA}
-          dim={clamp01(lift * 8) * s.get(scene.laneADim)}
-          base={liftBase}
-        >
-          {TOKENS.map((_, i) => {
-            const x = blockX(ROUTE_A, 1) + 9 + i * 28.4;
-            const on = i < tokN ? 1 : 0;
-            return <rect key={i} x={x} y={LANE_A_Y + 9} width={24} height={LANE.h - 18} rx={3} fill={ROLE.MODEL} opacity={0.14 + 0.76 * on} />;
+      {/* the three pauses, gathered end to end under the ribbon */}
+      {gatherOp > 0.01 ? (
+        <g opacity={gatherOp}>
+          {PAUSES.map((pi, k) => {
+            const u = win(T, tPauses + k * 0.25, 0.95, ease.move);
+            const x = lerp(RIB.x + SEG_AT[pi] * U, RIB.x + k * 1.4 * U, u);
+            const y = lerp(RIB.y, RIB.y + RIB.h + 14, u);
+            const h = lerp(RIB.h, 28, u);
+            return <rect key={pi} x={x + 1.5} y={y} width={1.4 * U - 3} height={h} rx={6} fill={`url(#${UID}-hatch)`} stroke="#cbd5e1" strokeOpacity={0.6} strokeWidth={1.5} />;
           })}
-          <text x={blockX(ROUTE_A, 1)} y={LANE_A_Y + LANE.h + 18} fill={ROLE.MODEL} fontSize={13} fontFamily={MONO} {...KNOCKOUT}>
-            {TOKENS.slice(0, tokN).join('')}
-            {tokN > 0 && tokN < TOKENS.length ? '▍' : ''}
-          </text>
-          <text x={blockX(ROUTE_A, 1)} y={LANE_A_Y + LANE.h + 35} fill={colors.MUTED} fontSize={13} fontFamily={MONO} opacity={clamp01(routeA - 1)} {...KNOCKOUT}>
-            illustrative output · not real tokenization
-          </text>
-        </RouteLane>
+        </g>
+      ) : null}
+      {halfOp > 0.01 ? (
+        <g opacity={halfOp}>
+          <line x1={640} x2={640} y1={RIB.y - 8} y2={RIB.y + RIB.h + 50} stroke={INK} strokeWidth={2.5} strokeDasharray="6 6" />
+          <Txt x={640} y={RIB.y - 16} size={30} weight={700}>
+            about half
+          </Txt>
+          <Txt x={RIB.x + RIB.w} y={RIB.y - 16} size={26} anchor="end" weight={600} color={SOFT}>
+            3 pauses × 1.4 = 4.2 of 8.2 units
+          </Txt>
+        </g>
+      ) : null}
 
-        <RouteLane
-          y={LANE_B_Y}
-          blocks={ROUTE_B}
-          title="ROUTE B · our product vision"
-          sub="recognize a familiar situation → select from the actions on the page right now"
-          titleColor={ROLE.MODEL}
-          reveal={s.get(scene.laneBU)}
-          progress={routeB}
-          dim={s.get(scene.laneBDim)}
-        >
-          {TILE_CONTROLS.map((id, i) => {
-            const sel = i === 1 ? selected : 0;
-            return (
-              <g key={id}>
-                <rect x={tileX(i)} y={LANE_B_Y + 6} width={TILE_W} height={LANE.h - 12} rx={5} fill={sel > 0.5 ? '#2a1f57' : '#0b1324'} stroke={sel > 0.5 ? ROLE.MODEL : ROLE.OBSERVE} strokeWidth={1.1 + sel * 1.2} />
-                <text x={tileX(i) + TILE_W / 2} y={LANE_B_Y + LANE.h / 2 + 4} textAnchor="middle" fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-                  c{i + 1}
-                </text>
-              </g>
-            );
-          })}
-          {/* check block turns into a checked outcome */}
-          <path
-            d={`M${blockX(ROUTE_B, 2) + 12} ${LANE_B_Y + 18}l5 5l9 -10`}
-            fill="none"
-            stroke={ROLE.CHECKED}
-            strokeWidth={2.4}
-            opacity={checkU}
-          />
-          <text x={blockX(ROUTE_B, 1)} y={LANE_B_Y + LANE.h + 18} fill={ROLE.MODEL} fontSize={13} fontFamily={MONO} opacity={selected} {...KNOCKOUT}>
-            {agent > 0.5 ? 'c2 → fill Display name ← “Brett” (from the task)' : 'ranked first: c2 · Display name'}
-          </text>
-          <text x={blockX(ROUTE_B, 1)} y={LANE_B_Y + LANE.h + 35} fill={ROLE.CHECKED} fontSize={13} fontFamily={MONO} opacity={checkU} {...KNOCKOUT}>
-            ✓ checked before acting: unique · present · editable
-          </text>
-          <ProposedTag x={LANE.x + 250} y={LANE_B_Y - 39} u={1} />
-        </RouteLane>
-        <Chip x={LANE.x + 330} y={LANE_B_Y - 41} text="authorized agent" color={colors.TEXT} u={agent} />
-
-        {/* one action, then a fresh look */}
-        {s.get(scene.loopU) > 0.002 && (
-          <g opacity={s.get(scene.laneBDim)}>
-            <path d={LOOP_PATH} fill="none" stroke={ROLE.OBSERVE} strokeWidth={2} pathLength={1} strokeDasharray={`${s.get(scene.loopU)} 1`} />
-            <path d={`M${LANE.x + 45} ${LANE_B_Y + LANE.h + 2}l-6 9h12Z`} fill={ROLE.OBSERVE} opacity={clamp01(s.get(scene.loopU) * 5 - 4)} />
-            <text x={LANE.x + LANE.w / 2} y={LANE_B_Y + LANE.h + 84} textAnchor="middle" fill={ROLE.OBSERVE} fontSize={13} fontFamily={MONO} opacity={clamp01(s.get(scene.loopU) * 2 - 0.6)}>
-              then a fresh observation — before any next decision
-            </text>
+      {/* route A, inside the opened pause */}
+      {innerOp > 0.01 ? (
+        <g opacity={innerOp}>
+          <Txt x={172} y={178} size={24} anchor="start" weight={700} color={SOFT} opacity={titleA}>
+            ROUTE A · one approach today
+          </Txt>
+          <g opacity={titleA}>
+            <Glow x={ORB_A.x} y={ORB_A.y} r={54 * (0.6 + 0.4 * lmOn) + 4 * Math.sin(T * 3)} color={VIOLET} opacity={0.4 + 0.6 * lmOn} />
+            <circle cx={ORB_A.x} cy={ORB_A.y} r={20} fill="#2e1f5e" stroke={VIOLET} strokeWidth={3} />
+            <circle cx={ORB_A.x - 6} cy={ORB_A.y - 6} r={6} fill="#ede9fe" opacity={0.7} />
           </g>
-        )}
-        <text x={LANE.x} y={488} fill={ROLE.PENDING} fontSize={13} fontFamily={MONO} opacity={s.get(scene.noteU)}>
-          unscaled sketch — block widths are not time · nothing here is measured
-        </text>
-      </g>
-
-      {/* beat 8 — opaque closing panel; the ribbon rises into it, unfilled */}
-      {close > 0.002 && (
-        <g opacity={clamp01(close * 1.4)}>
-          <rect x={160} y={64} width={960} height={452} rx={28} fill={colors.BG} stroke="#33415f" strokeWidth={1.6} />
-          <text x={640} y={118} textAnchor="middle" fill={colors.TEXT} fontSize={28} fontWeight={750}>
-            Two proposed experiences
-          </text>
-          {[
-            { t: 'Predictive focus', d: 'a person accepts with Tab · focus moves, nothing activates', c: ROLE.MODEL },
-            { t: 'Checked agent action', d: 'authorized task · one checked action, then observe', c: ROLE.OBSERVE },
-          ].map((row, i) => {
-            const u = clamp01(rowsU * 2 - i * 0.8);
-            return (
-              <g key={row.t} transform={`translate(${250 + (1 - u) * -14} ${150 + i * 50})`} opacity={u}>
-                <rect width={780} height={40} rx={10} fill="#0d1526" stroke={row.c} strokeWidth={1.2} />
-                <text x={18} y={25} fill={colors.TEXT} fontSize={15} fontWeight={650}>
-                  {row.t}
-                </text>
-                <text x={212} y={25} fill={colors.MUTED} fontSize={13}>
-                  {row.d}
-                </text>
-                <ProposedTag x={690} y={11} u={1} />
-              </g>
-            );
-          })}
-          {/* brace over the rising ribbon */}
-          <g opacity={clamp01(close * 2 - 1)}>
-            <path
-              d={`M${RIB_CLOSE.x} ${RIB_CLOSE.y - 10}v-10h${RIB_CLOSE.w / 2 - 8}l8 -8l8 8h${RIB_CLOSE.w / 2 - 8}v10`}
-              fill="none"
-              stroke={colors.TEXT}
-              strokeWidth={1.6}
-              pathLength={1}
-              strokeDasharray={`${braceU} 1`}
-            />
-            <text x={640} y={RIB_CLOSE.y - 36} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontWeight={650} opacity={clamp01(braceU * 2 - 1)}>
-              shorten this distance
-            </text>
-            <text x={RIB_CLOSE.x} y={RIB_CLOSE.y + RIB_CLOSE.h + 20} fill={colors.MUTED} fontSize={13}>
-              intention
-            </text>
-            <text x={RIB_CLOSE.x + RIB_CLOSE.w} y={RIB_CLOSE.y + RIB_CLOSE.h + 20} textAnchor="end" fill={colors.MUTED} fontSize={13}>
-              a useful, verified action
-            </text>
+          <Txt x={236} y={ROW_A - 8} size={24} anchor="start" weight={700} color="#ddd6fe" opacity={titleA * (0.45 + 0.55 * lmOn)}>
+            language model
+          </Txt>
+          {pieces ? (
+            <Txt x={236} y={ROW_A + 28} size={22} anchor="start" font={mono} color="#a5b4c8" weight={500} opacity={typedOp}>
+              {pieces}
+            </Txt>
+          ) : null}
+          <ExampleTag x={236} y={ROW_A + 62} opacity={win(T, tLM + 0.35, 0.4) * typedOp} size={20}>
+            an example, not real output
+          </ExampleTag>
+          <g opacity={titleA * (0.45 + 0.55 * execOn)}>
+            <Pointer x={HAND.x} y={HAND.y - 24} s={1.1} />
+            <Txt x={HAND.x + 6} y={HAND.y + 50} size={24} weight={700}>
+              executor
+            </Txt>
           </g>
-          {[
-            { t: 'people finish useful tasks faster', d: 'no measurement yet' },
-            { t: 'mistakes stay within a declared budget', d: 'wrong ÷ tried · TBD' },
-          ].map((g, i) => {
-            const u = clamp01(gatesU * 2 - i * 0.95);
+          {clickU >= 0 ? (
+            <g>
+              <line x1={HAND.x + 22} y1={HAND.y - 8} x2={lerp(HAND.x + 22, nfx, Math.min(1, clickU * 3))} y2={lerp(HAND.y - 8, nfy, Math.min(1, clickU * 3))} stroke={SKY} strokeWidth={2.5} strokeDasharray="5 6" opacity={1 - clickU} />
+              {clickU > 0.3 ? <circle cx={nfx} cy={nfy} r={6 + 30 * (clickU - 0.3)} fill="none" stroke={SKY} strokeWidth={3} opacity={1 - clickU} /> : null}
+            </g>
+          ) : null}
+          {waitOp > 0.01 ? (
+            <g opacity={waitOp}>
+              <rect x={P1.x + 2} y={P1.y + 2} width={(PAGE_W - 4) * waitFill} height={PAGE_H - 4} rx={16} fill={`url(#${UID}-hatch)`} opacity={0.45} />
+              <Txt x={P1.x + PAGE_W / 2} y={P1.y - 14} size={24} weight={700} color={SOFT}>
+                waiting for the page
+              </Txt>
+            </g>
+          ) : null}
+
+          {/* route B */}
+          <rect x={530} y={325} width={132} height={34} rx={17} fill="none" stroke={AMBER} strokeWidth={2} opacity={titleB} />
+          <Txt x={172} y={350} size={24} anchor="start" weight={700} color={SOFT} opacity={titleB}>
+            ROUTE B · our product vision
+            <tspan x={548} dy={-1} fontSize={20} fill={AMBER}>
+              PROPOSED
+            </tspan>
+          </Txt>
+          {TILES.map((t, i) => {
+            const u = tilesIn(i);
+            if (u <= 0.01) return null;
+            const x = tileX(i);
+            const g = Math.max(i === 1 ? pulseB : 0, span(T, tSelect + i * 0.3, tSelect + i * 0.3 + 0.6, 0.15, 0.4) * 0.7);
+            const cx = x + TILE_W / 2;
+            const cy = TILE_Y + TILE_W / 2;
             return (
-              <g key={g.t} transform={`translate(${250 + i * 400} 400)`} opacity={u}>
-                <rect width={380} height={72} rx={12} fill="#1a1405" stroke={ROLE.PENDING} strokeWidth={1.3} strokeDasharray="6 4" />
-                <rect x={16} y={16} width={18} height={18} rx={4} fill="none" stroke={ROLE.PENDING} strokeWidth={1.8} />
-                <text x={46} y={30} fill={colors.TEXT} fontSize={14} fontWeight={600}>
-                  {g.t}
-                </text>
-                <text x={46} y={54} fill={ROLE.PENDING} fontSize={13} fontFamily={MONO}>
-                  evidence gate · {g.d}
-                </text>
+              <g key={t.code} transform={`translate(${cx} ${cy}) scale(${u * (1 + 0.14 * g)}) translate(${-cx} ${-cy})`}>
+                <Tile x={x} y={TILE_Y} w={TILE_W} h={TILE_W} code={t.code} codeSize={30} glow={g} chosen={g} />
               </g>
             );
           })}
         </g>
-      )}
-      {/* the ribbon is drawn last so it can rise into the closing panel */}
-      <WorkRibbon s={s} />
-    </Camera>
+      ) : null}
+
+      {/* the page */}
+      <ProfilePage uid={UID} p={place} opacity={pageOp} typed={typed} caret={T > tL6 ? span(T, tChecked + 1.25, tFresh, 0.1, 0.3) : 0} saveOn={saveOn} glow={glow} scan={scan} stamp={shotOn ? shot : undefined} />
+      {/* route B's letters, on the controls they stand for (Save is disabled: no letter) */}
+      {innerOp > 0.01
+        ? TILES.map((t, i) => {
+            const u = badge(i);
+            if (u <= 0.01) return null;
+            const [bx, by] = [P1.x + BADGE[t.ctrl][0], P1.y + BADGE[t.ctrl][1]];
+            return (
+              <g key={`badge${i}`} opacity={innerOp * Math.min(1, u)} transform={`translate(${bx} ${by}) scale(${u})`}>
+                <circle r={17} fill="#0c2a40" stroke={SKY} strokeWidth={2.5} />
+                <text y={7.5} fontSize={21} fontWeight={800} textAnchor="middle" fill={INK} fontFamily={ui}>
+                  {t.code}
+                </text>
+              </g>
+            );
+          })
+        : null}
+      <ExampleTag x={pageRight + 18} y={place.y + PAGE_H * place.s * (T < tFind1 ? 0.96 : 0.6)} opacity={exampleOp}>
+        an example page and task
+      </ExampleTag>
+      <ExampleTag x={P1.x + PAGE_W / 2} y={P1.y + PAGE_H + 32} anchor="middle" opacity={win(T, tL3 + 1.2, 0.5) * (1 - win(T, tL5, 0.4))}>
+        an example page
+      </ExampleTag>
+      <ExampleTag x={P2.x - 24} y={P2.y + PAGE_H * P2.s - 10} anchor="end" opacity={span(T, tL5 + 1.0, tL6, 0.5, 0.4)}>
+        an example page
+      </ExampleTag>
+      <ExampleTag x={P3.x + PAGE_W * P3.s + 18} y={P3.y + PAGE_H * P3.s - 6} opacity={span(T, tL6 + 1.0, tL7, 0.5, 0.4)}>
+        an example page
+      </ExampleTag>
+
+      {/* the task chip */}
+      {chipOp > 0.01 ? (
+        <g opacity={chipOp} transform={`translate(${lerp(chip.x, ORB.x, absorb)} ${lerp(chip.y, ORB.y, absorb)}) scale(${1 - absorb * 0.92})`}>
+          <rect x={-240} y={-32} width={480} height={64} rx={32} fill="#122033" stroke="#94a3b8" strokeWidth={2} />
+          <text x={0} y={9} fontSize={26} textAnchor="middle" fill={INK} fontWeight={600} fontFamily={ui}>
+            <tspan fill={DIM}>Task: </tspan>change display name to Brett
+          </text>
+        </g>
+      ) : null}
+
+      {/* the attention spark */}
+      {sparkOp > 0.01 ? (
+        <g opacity={sparkOp}>
+          {Array.from({ length: 22 }, (_, k) => {
+            const tt = T - (k + 1) * 0.06;
+            if (tt < tAttn) return null;
+            const [px, py] = sparkAt(tt);
+            return <circle key={k} cx={px} cy={py} r={3.2 - k * 0.1} fill="#ffffff" opacity={0.6 * (1 - k / 22)} />;
+          })}
+          <Glow x={sx} y={sy} r={34} color="#ffffff" />
+          <circle cx={sx} cy={sy} r={9} fill="#ffffff" />
+          {onPage > 0.01 ? (
+            <line x1={sx + 12} y1={sy} x2={pageRight + 12} y2={sy} stroke="#ffffff" strokeWidth={1.5} strokeDasharray="2 5" opacity={0.6 * onPage} />
+          ) : null}
+          <Txt x={lerp(sx + 20, pageRight + 18, onPage)} y={lerp(sy - 22, sy + 8, onPage)} size={24} anchor="start" weight={700}>
+            attention
+          </Txt>
+        </g>
+      ) : null}
+
+      {/* the browser assistant */}
+      {asOp > 0.01 ? (
+        <g opacity={asOp}>
+          {PAUSES.map((pi, k) => {
+            const u = win(T, tChoose + k * 0.22, 0.9, ease.draw);
+            if (u <= 0.01) return null;
+            const x1 = pauseMid(pi);
+            const y1 = RIB.y - 10;
+            const lane = 336;
+            const dir = x1 < ORB.x ? -1 : 1;
+            const d = `M ${ORB.x} ${ORB.y + 30} L ${ORB.x} ${lane - 16} Q ${ORB.x} ${lane} ${ORB.x + dir * 16} ${lane} L ${x1 - dir * 16} ${lane} Q ${x1} ${lane} ${x1} ${lane + 12} L ${x1} ${y1}`;
+            return (
+              <g key={pi}>
+                <path d={d} fill="none" stroke={VIOLET} strokeWidth={2.5} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - u} />
+                {u > 0.95 ? <rect x={x1 - 8} y={y1 - 8} width={16} height={16} fill={VIOLET} transform={`rotate(45 ${x1} ${y1})`} /> : null}
+              </g>
+            );
+          })}
+          <Glow x={ORB.x} y={ORB.y} r={70 + 6 * Math.sin(T * 2.2)} color={VIOLET} />
+          <circle cx={ORB.x} cy={ORB.y} r={28} fill="#2e1f5e" stroke={VIOLET} strokeWidth={3} />
+          <circle cx={ORB.x - 8} cy={ORB.y - 9} r={8} fill="#ede9fe" opacity={0.75} />
+          <Txt x={ORB.x + 46} y={ORB.y + 11} size={32} anchor="start" weight={700} color="#ddd6fe">
+            browser assistant
+          </Txt>
+        </g>
+      ) : null}
+      {qOp1 > 0.01 ? (
+        <Txt x={640} y={96} size={46} anchor="start" weight={700} opacity={qOp1}>
+          how <tspan fill={AMBER}>quickly</tspan>?
+        </Txt>
+      ) : null}
+      {qOp2 > 0.01 ? (
+        <Txt x={640} y={152} size={46} anchor="start" weight={700} opacity={qOp2}>
+          how <tspan fill={AMBER}>reliably</tspan>?
+        </Txt>
+      ) : null}
+
+      {/* person mode: the suggestion, Tab, and focus */}
+      {personOp > 0.01 ? (
+        <g opacity={personOp}>
+          <Halo x={haloR[0]} y={haloR[1]} w={haloR[2]} h={haloR[3]} phase={T * 22} opacity={haloIn} />
+          <FocusRing x={ringR[0]} y={ringR[1]} w={ringR[2]} h={ringR[3]} />
+          <Txt x={1000} y={lerp(menuR[1] + menuR[3] / 2 + 9, nameR[1] + nameR[3] / 2 + 44, ringGo)} size={26} anchor="start" weight={700}>
+            keyboard focus
+          </Txt>
+          <Txt x={1000} y={lerp(menuR[1] - 22, nameR[1] + nameR[3] / 2 - 4, haloGo)} size={26} anchor="start" weight={700} color="#c4b5fd" opacity={haloIn}>
+            suggestion only
+          </Txt>
+          <Keycap x={120} y={nameR[1] - 4} w={130} h={74} label="Tab ⇥" down={keyDown} opacity={keyOp} />
+          <Txt x={185} y={nameR[1] + 108} size={24} opacity={keyOp} color={SOFT}>
+            accepts
+          </Txt>
+          <Txt x={185} y={nameR[1] + 186} size={24} color={GOOD} opacity={movedOp}>
+            focus moved
+          </Txt>
+          <Txt x={185} y={nameR[1] + 218} size={24} color={GOOD} opacity={movedOp}>
+            nothing clicked
+          </Txt>
+        </g>
+      ) : null}
+
+      {/* agent mode: a checked action, then a fresh look */}
+      {agentOp > 0.01 ? (
+        <g opacity={agentOp}>
+          <Txt x={TILE6.x + TILE6.w / 2} y={176} size={30} weight={700} color="#ddd6fe">
+            authorized agent
+          </Txt>
+          <Txt x={TILE6.x + TILE6.w / 2} y={208} size={21} weight={500} color={SOFT}>
+            software you allowed to act
+          </Txt>
+          {['1 match', 'enabled', 'editable'].map((w, i) => (
+            <g key={w} opacity={checks[i]}>
+              <Tick x={TILE6.x + 6} y={TILE6.y + TILE6.h + 50 + i * 36 - 8} r={13} u={checks[i]} />
+              <Txt x={TILE6.x + 30} y={TILE6.y + TILE6.h + 50 + i * 36} size={24} anchor="start" weight={600}>
+                {w}
+              </Txt>
+            </g>
+          ))}
+          {fly > 0.01 && t6op > 0.01 ? (
+            <path d={`M ${TILE6.x + TILE6.w / 2} ${TILE6.y + TILE6.h / 2} Q ${(TILE6.x + fx) / 2} ${TILE6.y - 40} ${fx} ${fy}`} fill="none" stroke={VIOLET} strokeWidth={2.5} strokeDasharray="4 6" opacity={0.7 * t6op} />
+          ) : null}
+          <g opacity={t6op} transform={`translate(${t6x + TILE6.w / 2} ${t6y + TILE6.h / 2}) scale(${t6s}) translate(${-t6x - TILE6.w / 2} ${-t6y - TILE6.h / 2})`}>
+            <Tile x={t6x} y={t6y} w={TILE6.w} h={TILE6.h} code="B" name={fly < 0.25 ? 'name' : undefined} codeSize={44} chosen={chosen} glow={chosen} />
+            {ring6 > 0.01 ? (
+              <rect x={t6x - 12} y={t6y - 12} width={TILE6.w + 24} height={TILE6.h + 24} rx={20} fill="none" stroke={GOOD} strokeWidth={4} opacity={ring6} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ring6} />
+            ) : null}
+          </g>
+          <Txt x={640} y={84} size={28} weight={700} opacity={lookOp}>
+            check, act once, then look again
+          </Txt>
+        </g>
+      ) : null}
+
+      {/* the close: the distance to shorten, and what is still to be proven */}
+      {T >= tL7 ? (
+        <g>
+          <BraceOver x0={RIB_END.x + 6} x1={RIB_END.x + RIB_END.w - 6} y={RIB_END.y - 14} depth={26} u={braceU} opacity={braceOp} />
+          <Txt x={640} y={RIB_END.y - 56} size={40} weight={700} opacity={braceOp}>
+            shorten this distance
+          </Txt>
+          <g opacity={braceOp}>
+            <rect x={566} y={100} width={148} height={38} rx={19} fill="none" stroke={AMBER} strokeWidth={2} />
+            <Txt x={640} y={127} size={22} weight={700} color={AMBER}>
+              PROPOSED
+            </Txt>
+          </g>
+          <Txt x={lerp(380, 640, box2)} y={392} size={24} weight={600} color={AMBER} italic opacity={box1}>
+            {box2 > 0.5 ? 'neither is measured yet' : 'not measured yet'}
+          </Txt>
+          <NotYet x={150} y={412} w={460} h={80} phase={T * 12} opacity={box1}>
+            <Txt x={380} y={460} size={30} weight={700}>
+              people finish faster
+            </Txt>
+
+          </NotYet>
+          <NotYet x={670} y={412} w={460} h={80} phase={T * 12} opacity={box2}>
+            <Txt x={900} y={460} size={30} weight={700}>
+              mistakes within budget
+            </Txt>
+
+          </NotYet>
+        </g>
+      ) : null}
+    </g>
   );
 }
 

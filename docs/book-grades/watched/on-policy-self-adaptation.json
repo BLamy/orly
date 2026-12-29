@@ -1,0 +1,395 @@
+{
+ "slug": "on-policy-self-adaptation",
+ "title": "The Lowest Fifth",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "23358f38c6a31099",
+ "watchedAt": "2026-12-29T09:46:38.948Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 6.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every number traces to the quoted sources: 30.6 / 34.7 / 50.6% (ch1 0:24–0:26), 13.44→48.85, 9.69→35.31, 5.73→23.33 (ch4 1:00–1:04). The rank values −0.50 / −0.61 / −0.79 / −1.00 (ch3 0:26–0:33) recompute correctly from entropies 0.3–1.7. Held back by the 'all end in the same place' sketch (ch1 0:28, the paper says 'comparable'), the stronger chapter title (ch1 0:00), and the invented '3% → 1%' figures (ch3 0:36), where 3% does not match the sampled token's log-probability of −3.8 (about 2.2%).",
+  "depth": "Code-level detail is real: ties keep original order (ch2 0:51-0:58), all-equal entropies give -1.0 (ch3 0:48-0:56), the context-parallel all-gather (ch4 0:16), and the cut that leaves 4 of 20 tokens counted (ch4 0:36). Held back by a gap: ch3 never shows that the entropy-scaled push does better than a fixed -0.5 (the fixed push is the only comparison, ch1 0:52), and the mass-shift in ch3 0:34-0:47 is illustrated with invented numbers, not explained.",
+  "clarity": "A newcomer loses the thread early: 'student' (ch1), 'policy' (ch1 0:55), and 'actor' (ch2 0:29) name one model, and 'on-policy' and 'Megatron' are never defined on screen. Chapters 2 and 4 stack compound terms (packed-batch, data-parallel, context parallelism) that cannot be followed in one pass. The labels help where they appear: 'bar = how likely', 'closer to 0 = more likely', 'entropy = how undecided the model was'.",
+  "story": "The arc holds. Chapter 1 asks 'so what is it learning from?' (0:39) and answers it across 0:39–0:54, then reframes at 1:04 with 'its own words are the signal'. Chapter 3 reuses chapter 2's four selected tokens o, d, k, b, so the chapters connect. Chapter 4 closes on a loop recap, and the opening surprise (noisy teacher scores don't matter) is never revisited.",
+  "visual": "Chapter 1 carries the idea best: the noisy-score cards (0:21–0:26), the 20% bar chart (0:43–0:48), and the struck-through teacher / reward / reference cards with arrows looping back to the tokens (1:04–1:13). Chapter 2's ribbon, mask and tie frames and chapter 3's rank line are clear. Weak spots: the small mask and advantage grids in ch4 (0:16–0:44), the empty chart at ch4 0:55–1:00, and unlabelled purple entropy bars in ch1 at 1:00.",
+  "sync": "Labels appear 0.3-0.4 s after their word (median), none late, and arrows, mask ones and rank labels land on the words they belong to. The one slip is ch3 0:49-0:52, where 'all equal' is narrated while the numbers still read 0.7, 0.8, 1.0 and 1.1 before settling at 0.9.",
+  "sound": "Chapter pace is 113-126 wpm with 0 slips; the peaks are -1.6 to -1.8 dB and pauses stay under 1.8 s. Identifiers are spoken as words ('nine billion parameters', 'one-point-seven-billion-parameter model', 'context-parallel rank'), so there is no pronunciation risk. Some lines run at 101-107 wpm, just under the band.",
+  "curiosity": "The closing limit (ch4 0:44–0:54: tested only up to 9B, bigger and mixture-of-experts models unknown) is a sharp open question. The code-level details (stable sort, all-equal rule, mask slicing) make a viewer want to open the repository."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "The sketch chart's caption 'all end in the same place' shows three identical endpoints. The paper only reports comparable performance after a similar number of steps. The 'a sketch, not data' tag is present, but the endpoint claim is stronger than the source.",
+   "fix": "Change the caption to 'end at comparable scores' and keep the sketch tag.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:24",
+   "severity": "major",
+   "problem": "The percentages 30.6%, 34.7% and 50.6% are printed beside the teacher names with no label for what they measure, and the narration does not say it. A viewer cannot tell they are the share of noisy teacher scores.",
+   "fix": "Label the bars 'share of noisy teacher scores' and say so in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "'on-policy' and 'off-policy' are central to the chapter and are never defined. The only gloss is the picture 'the student wrote these words'.",
+   "fix": "Add one beat: on-policy means sampled by the model being trained right now; off-policy means it came from somewhere else.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:51",
+   "severity": "major",
+   "problem": "The 20-token ribbon zooms in for the tie and runs off the right edge from about 0:51 to 0:59. The g token and its -0.5 label are cut off while the stable-sort explanation is given.",
+   "fix": "Fit the full 20-token ribbon in the 1280 px stage at the tie zoom, or pan so the tie sits centred with the high-log-probability end still in view.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "'two from each answer' is written beside 'the four least expected tokens in the batch'. The selector does not balance per answer; the 2+2 split is a coincidence in this example, so a viewer learns a per-answer quota that does not exist.",
+   "fix": "Drop 'two from each answer', or say the split is 2+2 here by coincidence and the selector ignores which answer a token came from.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The entropy-scaled push is presented as the method's advantage, but the book never shows it beating a fixed -0.5. The only comparison is the fixed push (ch1 0:52), and no source for an entropy-versus-fixed result is cited. Depth is held back by this.",
+   "fix": "Add one beat with the paper's fixed-versus-entropy comparison and its number, citing the source, or say plainly that the entropy ranking is the design and not a measured gain here.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "'the sampled token: 3%' is labelled on token d, which the same stage shows at −3.8 log-probability (about 2.2%), so the numbers do not reconcile. The 30→31% and 24→25% bars are also invented and carry no illustrative label, unlike the 'a sketch' charts.",
+   "fix": "Make the bar match the log-probability (about 2%), or label the chart as illustrative numbers, as the sketch charts are labelled.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "'reports large gains on three mathematical reasoning benchmarks' drops the source's 'in-domain' qualifier. AIME24, AIME25 and HMMT25 are printed with no gloss.",
+   "fix": "Say 'three in-domain math benchmarks' and gloss the names as competition-style math tests.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The title 'The Teacher Is Not the Signal' states as settled what the paper hedges ('perhaps the useful signal is not the teacher score'; 'the gains may not come from knowledge transfer').",
+   "fix": "Retitle as a question, for example 'Is the Teacher the Signal?'",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'the teacher is no longer needed' and 'same results as with a teacher' are stated generally. The paper's match is for its own tested setup, and the only scale caveat (9B maximum) arrives in chapter 4 at 0:44.",
+   "fix": "Add 'in these experiments' to line 6 and bring the scale caveat forward.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The purple bars under the tokens are never labelled as entropy on screen. Entropy first appears as a word here and as numbers only in chapter 3.",
+   "fix": "Add a small 'entropy' legend beside the first purple bar.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The 'a sketch, not data' curves draw the noisy-only line visibly lagging early. The paper reports only comparable performance after a similar number of steps, so the early gap is invented.",
+   "fix": "Draw the three curves overlapping until they converge, or label the early gap as illustrative.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'Reference forward pass' is used without a definition, and 'on-policy' is never defined for a newcomer.",
+   "fix": "Define each in one clause on first use.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "'the teacher would not have' is a sentence fragment on screen; the words it completes are missing.",
+   "fix": "Complete the phrase on screen, e.g. 'the teacher would not have generated these words'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'two from each answer' is a feature of this one example, but it reads as a rule of the selector.",
+   "fix": "Label it 'in this example'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'tie at −2.7' is shown to one decimal, so the stable-sort case rests on rounded values, and a viewer cannot tell whether the tie is exact.",
+   "fix": "Show two decimals with equal values, for example −2.70 for both.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "Tokens are shown as the letters b, d, g, h, k, o without saying they stand in for word-pieces. 'several sampled responses' is spoken over a frame that shows two.",
+   "fix": "Add 'letters stand in for tokens' and say 'two sampled responses'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'Two from each answer' reads as a per-answer quota. The selector ranks the whole ribbon, so the 2 and 2 split is a coincidence of this batch.",
+   "fix": "Drop the label or write '2 + 2 in this batch'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says 'several sampled responses', but only two are drawn.",
+   "fix": "Say 'two sampled responses', or draw three.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'floor(0.2 × 3) = 0 → 1' appears with three unlabelled tiles, so the viewer cannot tell what they are.",
+   "fix": "Label the tiles as the three valid tokens.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'pushed down: 3% → 1%', '30% → 31%' and '24% → 25%' are invented figures shown without the 'a sketch' tag used on the other bar charts. The sampled token d is labelled −3.8 elsewhere on screen, which is about 2.2%, not 3%.",
+   "fix": "Tag the chart 'illustrative numbers', or make the tail value match e^−3.8 ≈ 2%.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The green up-arrow in the 40s frame points at the seventh bar, near the tail, while the line says probability returns to the head tokens.",
+   "fix": "Point the arrow at bars 1 and 2.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'All equal' is narrated at 0:49, but the values still morph (0.7, 0.8, 1.0, 1.1) until about 0:52, so the picture and the words disagree for about three seconds.",
+   "fix": "Start the morph after the narration says 'equal', or show 0.9 on all four tokens at once.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The bars show 3% to 1% and 30% to 31% with no 'sketch' tag, unlike the post-trained chart at 1:00. These numbers come from no source.",
+   "fix": "Tag these bars 'illustrative numbers'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The entropies in the frame at about 9.5 s read 0.5, 1.4, 0.2, 0.9, then tick to 0.6, 1.7, 0.3, 1.1 by about 12 s. A viewer who reads them early learns different values.",
+   "fix": "Show the final numbers when the labels appear, or tween the bars without changing the printed values.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The title 'all equal, 0.9' sits over unequal values (0.7, 0.8, 1.0, 1.1) for about a second during the morph.",
+   "fix": "Hold the title until the values are equal, or retitle it during the morph.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'24% → 25%' is printed over the top of its bar, and the green and red arrows overlap near the 'pushed down' label.",
+   "fix": "Move the labels above the bars and separate the arrows.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The Qwen chart shows its title and nothing else for about five seconds (0:55–1:00) while the narrator says 'For the one-point-seven-billion-parameter model, the manuscript'.",
+   "fix": "Reveal the first bars on 'one-point-seven', or shorten the hold on the title.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The narration says 'large gains on three mathematical reasoning benchmarks' and drops the source's 'in-domain' qualifier (Section 5.1), which affects how far a viewer should generalise.",
+   "fix": "Say 'three in-domain mathematical benchmarks'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The label 'selector: tests on a CPU' is not in the quoted sources. The cited validation text covers the launchers and the absence of GPU training only.",
+   "fix": "Cite the selector test, or match the narration's 'processor' to the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'With context parallelism, those response values are gathered before one local packed-batch selection runs' packs too many compound nouns for the ear.",
+   "fix": "Split it into two sentences.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says OPSA joins 'at the response-token loss'. The code computes the selection inside the advantage step (loss.py:623) before the policy loss (loss.py:904), so a viewer may place it inside the loss function.",
+   "fix": "Say it joins as an advantage step, after log probabilities are recomputed and before the policy loss.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The Qwen3-1.7B chart is captioned 'average score over 32 tries' but leaves out that thinking mode was disabled (Appendix B). The 13.44 baseline then reads as the model's ability.",
+   "fix": "Add a caption such as 'thinking mode off, 32 samples per prompt' under the chart title.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "A ten-second text checklist carries no picture and repeats the narration. The advantage and mask grids (0:26-0:36) are about 13 px on the stage and hard to read.",
+   "fix": "Enlarge the grids, and show the four selected cells in the loop rather than a checklist.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says OPSA joins 'at the response-token loss'. The cited code (loss.py:623) computes it in compute_advantages_and_returns, before the policy loss, and the stage labels the diamond 'the loss step'.",
+   "fix": "Say 'at the advantage step, just before the policy loss'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'the tests used models up to nine billion parameters' uses 'tests' for experiments; at 1:06 'selector: tests on a CPU' means software tests.",
+   "fix": "Say 'experiments' at 0:45.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'context parallelism', 'reducer', 'Megatron' and 'cards' (for tokens, in 'only 4 of 20 cards count') are never glossed.",
+   "fix": "Gloss each once: cards are tokens; context parallelism splits one sequence across GPUs; the reducer combines the per-GPU results.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1, 1:04–1:13. The struck-through 'teacher model', 'reward model' and 'reference pass' cards, the −0.5 and −1.0 arrows looping back to the tokens, and the line 'its own words are the signal'. The idea reads without the caption, and it lands on the spoken words.",
+ "confidence": "High on the visual, sync and sound readings, which come from the frames, the small-picture sheets and the measurements. Medium on accuracy: I checked the numbers and the rank arithmetic against the quotes in the brief, but did not open the paper or the repository, so I took the quotes as given. I could not judge the voice by ear, only from the measurements. I did not read the grader-1/2/3 transcripts in the folder, so this grade is from the pages, sheets and brief alone.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every number traces to the quoted sources: 30.6 / 34.7 / 50.6% (ch1 0:24–0:26), 13.44→48.85, 9.69→35.31, 5.73→23.33 (ch4 1:00–1:04). The rank values −0.50 / −0.61 / −0.79 / −1.00 (ch3 0:26–0:33) recompute correctly from entropies 0.3–1.7. Held back by the 'all end in the same place' sketch (ch1 0:28, the paper says 'comparable'), the stronger chapter title (ch1 0:00), and the invented '3% → 1%' figures (ch3 0:36), where 3% does not match the sampled token's log-probability of −3.8 (about 2.2%).",
+   "depth": "Mechanisms are concrete and respectable to an expert: the min-max rank and its formula (ch3 0:16–0:33), the stable argsort tie rule (ch2 0:49–0:58), floor with a minimum of one (ch2 0:40–0:49), and the all-equal case (ch3 0:47–0:56). Missing: why low-log-probability tokens carry the learning signal, and the sensitivity to the 20% fraction. The book cites the paper's insensitivity result (Section 5.3.3) but never says it on screen.",
+   "clarity": "A newcomer loses the thread early: 'student' (ch1), 'policy' (ch1 0:55), and 'actor' (ch2 0:29) name one model, and 'on-policy' and 'Megatron' are never defined on screen. Chapters 2 and 4 stack compound terms (packed-batch, data-parallel, context parallelism) that cannot be followed in one pass. The labels help where they appear: 'bar = how likely', 'closer to 0 = more likely', 'entropy = how undecided the model was'.",
+   "story": "The arc holds. Chapter 1 asks 'so what is it learning from?' (0:39) and answers it across 0:39–0:54, then reframes at 1:04 with 'its own words are the signal'. Chapter 3 reuses chapter 2's four selected tokens o, d, k, b, so the chapters connect. Chapter 4 closes on a loop recap, and the opening surprise (noisy teacher scores don't matter) is never revisited.",
+   "visual": "Chapter 1 carries the idea best: the noisy-score cards (0:21–0:26), the 20% bar chart (0:43–0:48), and the struck-through teacher / reward / reference cards with arrows looping back to the tokens (1:04–1:13). Chapter 2's ribbon, mask and tie frames and chapter 3's rank line are clear. Weak spots: the small mask and advantage grids in ch4 (0:16–0:44), the empty chart at ch4 0:55–1:00, and unlabelled purple entropy bars in ch1 at 1:00.",
+   "sync": "Measured labels land about 0.4 s after the word, none early, and picture stays within 33 ms of the audio. Rank labels (ch3 0:20–0:25), the new mask ones (ch2 0:58–1:00) and the −1.0 arrow (ch1 1:03) follow the spoken words. Held back by the chart that sits blank for about five seconds (ch4 0:55–1:00) and by 'pushed down' appearing ahead of 'shrinks' (ch3 0:36 against 0:39).",
+   "sound": "Whole-chapter pace is 113–126 wpm, loudness is steady at −17.3 to −17.5 LUFS, pauses run 1.0–1.8 s, and there are no slips. Some single lines run at 101 and 107 wpm, under the 110 floor, though the measure does not say which lines. Some sentences are hard to follow by ear: ch2 0:17 ('concatenates every valid token on this data-parallel worker into one ribbon') and ch4 0:16 ('gathered before one local packed-batch selection runs').",
+   "curiosity": "The closing limit (ch4 0:44–0:54: tested only up to 9B, bigger and mixture-of-experts models unknown) is a sharp open question. The code-level details (stable sort, all-equal rule, mask slicing) make a viewer want to open the repository."
+  },
+  {
+   "accuracy": "The numbers check out: ch1 0:24 teacher noise 30.6/34.7/50.6%; ch3 0:23-0:33 ranks 0.21 and 0.57 give -0.61 and -0.79 under A = -0.5 - 0.5 x rank; ch4 1:00 AIME24 13.44 to 48.85, AIME25 9.69 to 35.31, HMMT25 5.73 to 23.33, all matching Table 2. The mechanisms match the cited code: stable argsort, floor with minimum one, min-max entropy rank, all-equal gives -1.0. Held back by ch4 0:00 saying OPSA joins 'at the response-token loss' when the code runs the selection in the advantage step before the loss, and by ch2 1:11 'two from each answer', which reads as a per-answer quota.",
+   "depth": "Code-level detail is real: ties keep original order (ch2 0:51-0:58), all-equal entropies give -1.0 (ch3 0:48-0:56), the context-parallel all-gather (ch4 0:16), and the cut that leaves 4 of 20 tokens counted (ch4 0:36). Held back by a gap: ch3 never shows that the entropy-scaled push does better than a fixed -0.5 (the fixed push is the only comparison, ch1 0:52), and the mass-shift in ch3 0:34-0:47 is illustrated with invented numbers, not explained.",
+   "clarity": "The hard ideas are defined on screen: 'bar = how likely' (ch2 0:03), 'closer to 0 = more likely' (ch2 0:33), 'entropy = how undecided the model was' (ch3 0:10), 'post-trained = already fine-tuned a lot' (ch3 1:02). Undefined for a newcomer: 'on-policy' (ch1 0:01), 'reference forward pass' (ch1 1:06), 'renormalizes' (ch3 0:40), 'context parallelism' (ch4 0:18). The ch4 0:24-0:35 line about slicing advantages versus the mask is dense for the ear.",
+   "story": "The same four tokens (o, d, k, b) carry through ch2 (sorted), ch3 (ranked) and ch4 (the loop). Ch1's question 'so what is it learning from?' (0:37) is answered at 1:05-1:13 with 'its own words are the signal'. Ch4 ends on limits (nine billion parameters, no mixture-of-experts test, no GPU rerun), which is honest, but the close is a checklist rather than a payoff.",
+   "visual": "Ch1 and ch3 carry the idea in the picture: bars, arrows and worked rank labels, with the curves and post-trained bars marked 'a sketch'. Held back by ch2 0:51-0:59, where the 20-token ribbon runs off the right edge and the -0.5 of token g is cut; by ch4 1:06-1:15, a ten-second text checklist with no picture; and by ch4 advantage and mask grids at roughly 13 px on the stage.",
+   "sync": "Labels appear 0.3-0.4 s after their word (median), none late, and arrows, mask ones and rank labels land on the words they belong to. The one slip is ch3 0:49-0:52, where 'all equal' is narrated while the numbers still read 0.7, 0.8, 1.0 and 1.1 before settling at 0.9.",
+   "sound": "Chapter pace is 113-126 wpm with 0 slips; the peaks are -1.6 to -1.8 dB and pauses stay under 1.8 s. Identifiers are spoken as words ('nine billion parameters', 'one-point-seven-billion-parameter model', 'context-parallel rank'), so there is no pronunciation risk. Some lines run at 101-107 wpm, just under the band.",
+   "curiosity": "Each chapter leaves a question the next one answers: if teacher noise barely changes convergence, is the teacher the signal at all? The book ends on an open question, whether this works on bigger or mixture-of-experts models. The mental model 'entropy grades the push' is easy to carry away. The sources point to the code, but the stage never shows it."
+  },
+  {
+   "accuracy": "Ch3 0:23–0:33 checks by hand: ranks 0.21 and 0.57, advantages −0.50, −0.61, −0.79, −1.00, all matching the cited code. Ch2 0:51–0:58 (stable-sort tie, one-token minimum) also matches the code. Held back by ch4 0:55, which says 'large gains on three mathematical reasoning benchmarks' without the source's 'in-domain'; by ch2 1:11, where 'two from each answer' implies a per-answer quota the selector does not have; and by ch3 0:34, where the token d is shown at −3.8 log-probability (about 2.2%) but labelled '3%'.",
+   "depth": "Mechanism-level detail: original-order tie-breaking, the one-token minimum, the all-equal-entropy case, the context-parallel gather, and the reducer slicing the mask (ch2 0:51–0:58, ch3 0:47–0:56, ch4 0:16–0:35). Missing: the paper's sensitivity result on the 20% fraction (Section 5.3.3 is cited in the sources but not used on screen), any in-domain caveat, and any statement that the stage's probabilities (3%, 30%, 24%) are invented illustrations rather than paper data.",
+   "clarity": "Good pacing with one idea per beat, and the visual terms are defined on screen ('bar = how likely', 'entropy = how undecided'). Held back: 'on-policy' and 'off-policy' are central and never defined (ch1 0:07); the percentages 30.6%, 34.7% and 50.6% (ch1 0:24) have no label for what they measure; 'tests' means experiments at ch4 0:45 but software tests at ch4 1:06; and 'context parallelism' and 'reducer' (ch4 0:16–0:35) go unglossed.",
+   "story": "Clear arc. The question planted at ch1 0:37 ('so what is it learning from?') is answered at ch1 1:13 ('its own words are the signal'), and chapters 2–4 each add one layer: selection, pressure, the loop. Held back because the question is resolved within the chapter that asks it, and chapter 4 closes on a recap, not an open question.",
+   "visual": "Frames are legible and consistent. The ribbon (ch2 0:21), the entropy-ranked arrows (ch3 0:23–0:33) and the loop (ch4 1:15) carry their ideas without the caption. Held back by one token strip reused across all four chapters, ch3 0:43–0:47 labels printed over bar tops, ch2 1:11 leader lines crossing the answer grid, and ch1 0:12 showing 'the teacher would not have' as a fragment.",
+   "sync": "Labels appear about 0.3–0.4 s after the word that names them, motion lands on the named token, nothing is clipped, and each line's last frame settles. Held slightly by ch3 at about 9.5 s, where the entropies read 0.5/1.4/0.2/0.9 before settling to 0.6/1.7/0.3/1.1 by 12 s, and by ch3 0:48, where the title 'all equal, 0.9' sits over unequal values for about a second.",
+   "sound": "Measured at 113–126 words a minute across the chapters, with most lines at 130–145. No slips, −17.3 to −17.5 LUFS, longest pause 1.79 s. Sentences are speakable, and the model name is spoken as 'one-point-seven-billion-parameter'. Held back by one ch4 line that reads at 101 words a minute, below the band, and by 'the tests used models' (ch4 0:45), which a listener can take as unit tests.",
+   "curiosity": "'Perhaps the useful signal is not the teacher score at all' (ch1 0:33–0:39) and a fixed −0.5 matching a teacher leave a sharp question. The 'policy as its own training signal' idea is memorable. The source links and the code-level detail (stable argsort, floor with a minimum of one) make a viewer want to open the repository."
+  }
+ ]
+}
