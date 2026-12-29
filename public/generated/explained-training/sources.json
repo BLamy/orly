@@ -1,0 +1,693 @@
+{
+ "version": 1,
+ "slug": "explained-training",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Ill-Conditioning",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "The two curvatures of the bowl are its eigenvalues, and their ratio, the condition number, is what sets the slowdown of gradient descent.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Eigenvector coordinates",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "where all the dimensions act independently"
+      },
+      {
+       "label": "Condition number",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "In fact, this ratio appears often enough that we give it a name, and a symbol — the condition number."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Plain gradient descent moves the parameters by the learning rate times the gradient, so the learning rate is its only setting.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, gradient descent update",
+       "url": "https://arxiv.org/abs/1609.04747",
+       "quote": "with the learning rate determining how big of an update we perform"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "At step 0.01 the shallow axis shrinks by 0.99 per step, so after 200 steps it still holds about 13 percent of its start (0.99 to the 200th is about 0.134, taking x from -2.6 to about -0.35), while the steep axis shrinks by 0.75 per step.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Choosing a step-size: small steps",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "approach the optimum in small, timid steps. Progress along certain directions grind to a halt."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Gradient descent converges on an axis only while each step size times its curvature stays below 2; past that, the error along the steep axis grows every step.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Choosing a step-size",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "All workable step-sizes, therefore, fall in the interval"
+      },
+      {
+       "label": "Section 4, learning rate",
+       "url": "https://arxiv.org/abs/1609.04747",
+       "quote": "cause the loss function to fluctuate around the minimum or even to diverge"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The best fixed step is 2/(1+25), about 0.077, just under 2/25 = 0.08; the rate per step is (25-1)/(25+1) = 0.923, and 0.923 to the 50th is about 0.018, so the shallow start of 2.6 is inside the scene's 0.05 tolerance by about step 50.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Optimal step-size",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "This overall rate is minimized when the rates for"
+      },
+      {
+       "label": "Optimal step-size",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "The overall convergence rate is determined by the slowest error component, which must be either"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "In the eigenvector coordinates each axis is a separate one-dimensional problem.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Eigenfeatures",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "Now our optimization problem breaks down, really, into"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Each axis needs its step below 2 divided by its curvature, so one shared rate must stay under 2/25 = 0.08, the steep axis's limit, and the shallow axis gets only a small step.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Choosing a step-size",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "All workable step-sizes, therefore, fall in the interval"
+      },
+      {
+       "label": "Section 4, learning rate",
+       "url": "https://arxiv.org/abs/1609.04747",
+       "quote": "Additionally, the same learning rate applies to all parameter updates."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Tuned for the steep axis, the steep coordinate lands in one step — and the shallow one takes ninety-seven. On a round bowl, one step would do. The condition number measures the slowdown.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Condition number",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "The condition number is therefore a direct measure of pathological curvature."
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "With the optimal momentum settings (step 1/9, momentum 4/9 for curvatures 1 and 25) each axis's error follows a closed form in the step count, and both are inside 0.05 from step 16 on, as the scene counts.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Optimal parameters",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "To get a global convergence rate, we must optimize over both"
+      },
+      {
+       "label": "Critical damping",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "A square root improvement over gradient descent,"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "With momentum at its optimal settings the rate becomes (sqrt(kappa)-1)/(sqrt(kappa)+1), a square-root improvement on gradient descent's (kappa-1)/(kappa+1).",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Optimal parameters",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "With barely a modicum of extra effort, we have essentially square rooted the condition number!"
+      },
+      {
+       "label": "Critical damping",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "A square root improvement over gradient descent,"
+      }
+     ]
+    },
+    {
+     "id": "c1-11",
+     "claim": "Adam scales each parameter's step by the size of its recent gradients, not by curvature, and adaptive methods can generalize worse than non-adaptive ones.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.6, Adam",
+       "url": "https://arxiv.org/abs/1609.04747",
+       "quote": "scales the gradient inversely proportionally to the"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1705.08292",
+       "quote": "adaptive methods generalize worse than their non-adaptive counterparts"
+      }
+     ]
+    },
+    {
+     "id": "c1-12",
+     "claim": "Momentum and per-axis steps cope with stretched valleys. Other tricks, like batch normalization or gradient noise, aim at other problems.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.3, batch normalization",
+       "url": "https://arxiv.org/abs/1609.04747",
+       "quote": "By making normalization part of the model architecture, we are able to use higher learning rates and pay less attention to the initialization parameters."
+      },
+      {
+       "label": "Section 6.4, gradient noise",
+       "url": "https://arxiv.org/abs/1609.04747",
+       "quote": "They suspect that the added noise gives the model more chances to escape and find new local minima"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Learning-Rate Schedules",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Gradient descent moves by the learning rate times the gradient, and that rate may be changed during training.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, learning rate",
+       "url": "https://arxiv.org/abs/1609.04747",
+       "quote": "with the learning rate determining how big of an update we perform"
+      },
+      {
+       "label": "Section 4.5, learning rate schedules",
+       "url": "https://arxiv.org/abs/1609.04747",
+       "quote": "try to adjust the learning rate during training"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A cosine schedule sets the rate at each batch by a cosine of the position in the run, from a high value down to a low one.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, cosine annealing",
+       "url": "https://arxiv.org/abs/1608.03983",
+       "quote": "we decay the learning rate with a cosine annealing for each batch as follows"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "At rate 0.2 the shallow axis shrinks by 0.8 per step and the steep one by 0.5; 0.8 to the 24th is about 0.005, so most of the distance is gone within a couple dozen steps.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4, fixed stepsize",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "When using a fixed stepsize, the initial gap appears with an exponentially decreasing factor"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "With a fixed step the expected gap tends to a floor set by the step, so the iterate keeps moving around the minimum instead of landing on it.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Theorem 4.6, fixed stepsize",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "Then, the expected optimality gap satisfies the following inequality for all"
+      },
+      {
+       "label": "Section 1, learning rate",
+       "url": "https://arxiv.org/abs/1609.04747",
+       "quote": "cause the loss function to fluctuate around the minimum or even to diverge"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Now the low rate, same start: steps twenty-five times smaller, so the bound on the loss floor falls twenty-five-fold.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Theorem 4.6, fixed stepsize",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "Then, the expected optimality gap satisfies the following inequality for all"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "On the shallow axis the low rate shrinks the distance by 0.992 per step; 0.992 to the 300th is about 0.09, so after 300 steps about a tenth of the start is left, which is still crawling.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4, fixed stepsize",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "When using a fixed stepsize, the initial gap appears with an exponentially decreasing factor"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The cosine rate falls from 0.2 to 0.004 over the run; since the floor is proportional to the rate, the noise floor falls as the run goes.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3, cosine annealing",
+       "url": "https://arxiv.org/abs/1608.03983",
+       "quote": "we decay the learning rate with a cosine annealing for each batch as follows"
+      },
+      {
+       "label": "Theorem 4.6, fixed stepsize",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "Then, the expected optimality gap satisfies the following inequality for all"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The cosine run ends at rate 0.004, below both constant rates (0.2 and 0.008), so by the floor rule it settles lower than either.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Theorem 4.6, fixed stepsize",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "Then, the expected optimality gap satisfies the following inequality for all"
+      },
+      {
+       "label": "Section 3, cosine annealing",
+       "url": "https://arxiv.org/abs/1608.03983",
+       "quote": "we decay the learning rate with a cosine annealing for each batch as follows"
+      }
+     ]
+    },
+    {
+     "id": "c2-11",
+     "claim": "On the steep rim the scene's landscape has curvature about 7.8; with a rate of 0.6, 0.6 x 7.8 is about 4.7, above 2, so each step overshoots by more than the last and the run diverges.",
+     "caption": 11,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Choosing a step-size",
+       "url": "https://distill.pub/2017/momentum/",
+       "quote": "All workable step-sizes, therefore, fall in the interval"
+      },
+      {
+       "label": "Section 1, learning rate",
+       "url": "https://arxiv.org/abs/1609.04747",
+       "quote": "cause the loss function to fluctuate around the minimum or even to diverge"
+      }
+     ]
+    },
+    {
+     "id": "c2-12",
+     "claim": "A warmup fixes it: ramp the rate up, then run at full speed. Large-batch ImageNet training warmed up for five epochs, five passes over the data.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, gradual warmup",
+       "url": "https://arxiv.org/abs/1706.02677",
+       "quote": "for the first 5 epochs"
+      },
+      {
+       "label": "Section 2.2, warmup",
+       "url": "https://arxiv.org/abs/1706.02677",
+       "quote": "Additionally we require an appropriate warmup strategy to avoid optimization difficulties in early training."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Batch Size and Noise",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "Training minimizes an average of the loss over all examples; the best fit is the lowest point of that average.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, empirical risk",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "The idea of minimizing such a function gives rise to interesting conceptual issues."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Each example gives its own gradient, a direction for the parameters to move.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 8, stochastic approximation of the gradient",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "by a stochastic approximation"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The full gradient is the average over the examples, and a minibatch gives an unbiased but noisier estimate of it.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, unbiased estimate",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "is an unbiased estimate of"
+      },
+      {
+       "label": "Section 4.4, variance of a minibatch",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "In return, the variance of the direction is reduced by a factor of"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The variance of a B-example average is 1/B of one example's variance, so its spread shrinks like 1/sqrt(B); the scene's measured 2.72, 0.93 and 0.34 roughly fit 2.72/sqrt(B) at B = 1, 8 and 64 (the middle value is 0.96 by the formula).",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.4, variance of a minibatch",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "In return, the variance of the direction is reduced by a factor of"
+      },
+      {
+       "label": "Section 4, mini-batch variance",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "the variance of the direction is reduced by a factor of $1/n_{\\rm mb}$"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Training cost is counted in examples processed, and a batch-64 step reads 64 of them, so steps are not the honest unit.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2, steps and examples",
+       "url": "https://arxiv.org/abs/1812.06162",
+       "quote": "the actual and minimum possible number of training examples processed"
+      },
+      {
+       "label": "Section 4.4, cost of a minibatch step",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "this amounts to effectively the same total computation as for the mini-batch SG method"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Per example processed, small batches are more compute-efficient; the turning point between time- and compute-efficiency is about batch 64 early in training.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 6 caption",
+       "url": "https://arxiv.org/abs/1812.06162",
+       "quote": "Small batch training is more compute-efficient (right), while large-batch training requires fewer optimizer steps (left)."
+      },
+      {
+       "label": "Figure 6 caption",
+       "url": "https://arxiv.org/abs/1812.06162",
+       "quote": "increases later in training"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Large GPU runs use far larger batches, but past a critical batch size a bigger batch costs extra examples for few steps saved, and that critical size grows during training.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, GPU",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "using sizeable mini-batches is often the only way to fully leverage a GPU processor"
+      },
+      {
+       "label": "Figure 6 caption",
+       "url": "https://arxiv.org/abs/1812.06162",
+       "quote": "Small batch training is more compute-efficient (right), while large-batch training requires fewer optimizer steps (left)."
+      },
+      {
+       "label": "Figure 6 caption, later in training",
+       "url": "https://arxiv.org/abs/1812.06162",
+       "quote": "increases later in training"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Batch size reduces the noise at a 1/sqrt(B) rate and costs B examples per step.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4, variance of a minibatch",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "In return, the variance of the direction is reduced by a factor of"
+      },
+      {
+       "label": "Section 4.4, cost of a minibatch step",
+       "url": "https://arxiv.org/abs/1606.04838",
+       "quote": "this amounts to effectively the same total computation as for the mini-batch SG method"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "Small noisy steps are more compute-efficient per example, so the extra noise buys data efficiency at the cost of steps.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 6 caption",
+       "url": "https://arxiv.org/abs/1812.06162",
+       "quote": "Small batch training is more compute-efficient (right), while large-batch training requires fewer optimizer steps (left)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Bias and Variance",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "The data are a smooth truth plus noise, and the noise is the unavoidable part of the error.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition 4, noise",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=2",
+       "quote": "noise is the unavoidable component of"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Variance is the average loss of a learner's predictions measured against their own average over training sets, so it grows with how much the fit depends on the sample.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition 3, variance",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=2",
+       "quote": "In words, the variance is the average loss incurred by"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Each training set gives its own degree-nine fit, and the curve depends on which points were drawn.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition 3, variance",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=2",
+       "quote": "In words, the variance is the average loss incurred by"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The spread of the fits across training sets is the variance; the average fit's gap from the truth is the bias, which the scene measures as small for the flexible model.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition 2, bias",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=2",
+       "quote": "In words, the bias is the loss incurred by the main"
+      },
+      {
+       "label": "Definition 3, variance",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=2",
+       "quote": "In words, the variance is the average loss incurred by"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Now give the same thirty datasets to a stiff model, a plain parabola. The fits land close together. Their spread is far smaller, but never zero.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, variance for squared loss",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=3",
+       "quote": "since variance for squared loss must be positive"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Bias is the error of the average prediction, and it does not depend on the training set, so more data does not remove it.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2, bias",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=2",
+       "quote": "The bias is independent of the training set"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The stiff fits sit together away from the truth, which is bias; the flexible fits scatter around it, which is variance.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition 2, bias",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=2",
+       "quote": "In words, the bias is the loss incurred by the main"
+      },
+      {
+       "label": "Definition 3, variance",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=2",
+       "quote": "In words, the variance is the average loss incurred by"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "For squared loss the expected loss decomposes into bias, variance and noise, with no leftover term.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, decomposition",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=2",
+       "quote": "decompose the expected loss into three terms: bias, variance and noise"
+      },
+      {
+       "label": "Section 2, decomposition",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=2",
+       "quote": "A standard such decomposition exists for squared loss"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "And the numbers really add up, to the third decimal. The stiff model's extra error is mostly bias; the flexible one's is mostly variance — and both carry the same noise floor.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, average loss",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=4",
+       "quote": "the average bias and what might be termed the net variance"
+      },
+      {
+       "label": "Section 2, squared loss constants",
+       "url": "https://homes.cs.washington.edu/~pedrod/papers/mlc00a.pdf#page=3",
+       "quote": "one for squared loss with c_1 = c_2 = 1"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "The classic bias-variance trade-off trades the two habits against each other, but past the point where a model fits its training data exactly, increasing capacity can lower test error again.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, the trade-off",
+       "url": "https://arxiv.org/abs/1812.11118",
+       "quote": "The bias-variance trade-off implies that a model should balance under-fitting and over-fitting"
+      },
+      {
+       "label": "Section 1, double descent",
+       "url": "https://arxiv.org/abs/1812.11118",
+       "quote": "increasing the function class capacity beyond this point leads to decreasing risk"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

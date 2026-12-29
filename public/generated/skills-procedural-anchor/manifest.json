@@ -10,9 +10,56 @@
   "sourceRepository": "https://github.com/zhiyuanjiang04/demystify-agent-skills",
   "selectedForDate": "2026-08-19",
   "popularityEvidence": "#1 Paper of the day; 152 visible Hugging Face upvotes when selected on 2026-08-20 America/New_York",
-  "paperAuthors": ["Zhiyuan Jiang", "Fangrui Huang", "Hanwen Xing", "Xander Wu", "Yipeng Gao", "Rui Cao", "Mengdi Wang", "Shilong Liu", "Yijiang Li"],
+  "paperAuthors": [
+    "Zhiyuan Jiang",
+    "Fangrui Huang",
+    "Hanwen Xing",
+    "Xander Wu",
+    "Yipeng Gao",
+    "Rui Cao",
+    "Mengdi Wang",
+    "Shilong Liu",
+    "Yijiang Li"
+  ],
   "animal": "animal.webp",
   "accent": "#d6202b",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -22,15 +69,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        6.536,
-        12.005,
-        18.495,
-        23.905,
-        30.453,
-        35.852,
-        43.909
+        7.295,
+        13.633,
+        22.467,
+        28.904,
+        36.527,
+        42.873,
+        52.059
       ],
-      "duration": 49.319
+      "duration": 60.591
     },
     {
       "number": 2,
@@ -40,15 +87,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        5.991,
-        10.832,
-        17.555,
-        23.035,
-        28.805,
-        35.423,
-        42.017
+        7.448,
+        13.788,
+        22.729,
+        29.157,
+        35.714,
+        46.427,
+        53.807
       ],
-      "duration": 47.091
+      "duration": 66.773
     },
     {
       "number": 3,
@@ -58,15 +105,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        5.41,
-        10.739,
-        16.788,
-        22.964,
-        27.806,
-        34.737,
-        40.786
+        6.524,
+        13.209,
+        20.204,
+        31.516,
+        43.657,
+        51.726,
+        59.529
       ],
-      "duration": 46.115
+      "duration": 67.778
     },
     {
       "number": 4,
@@ -76,15 +123,16 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        7.059,
-        14.199,
-        20.236,
-        25.484,
-        33.576,
-        39.207,
-        45.743
+        7.886,
+        21.265,
+        28.231,
+        34.423,
+        43.623,
+        50.756,
+        58.289
       ],
-      "duration": 52.245
+      "duration": 67.665
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

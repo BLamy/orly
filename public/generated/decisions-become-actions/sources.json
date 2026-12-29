@@ -1,0 +1,679 @@
+{
+ "version": 1,
+ "slug": "decisions-become-actions",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "From the page to a numbered action space",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Jev is a browser agent that is given one goal and picks the next operation and element.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "README.md",
+       "lines": "9",
+       "quote": "A browser agent with a dynamic, indexed action space."
+      },
+      {
+       "label": "README",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "README.md",
+       "lines": "11",
+       "quote": "Give it one goal."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The browser runs one page script that collects visible controls, their labels, current values, and visible text. Screenshots are optional, not the normal decision input.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "page script, controls",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/snapshot.js",
+       "lines": "56",
+       "quote": "for (const e of document.querySelectorAll(selector)) {"
+      },
+      {
+       "label": "guard, nearby text",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/snapshot.js",
+       "lines": "49",
+       "quote": "const scope=e.closest('form,dialog,[role=\"dialog\"],article,li,tr,[role=\"row\"]') || e.parentElement;"
+      },
+      {
+       "label": "visible text",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/snapshot.js",
+       "lines": "92",
+       "quote": "const text=words.join('\\n').slice(0,6000)"
+      },
+      {
+       "label": "Runtime",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "15",
+       "quote": "Screenshots are optional and disabled in library calls by default"
+      },
+      {
+       "label": "Boundaries",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "31",
+       "quote": "Up to 250 action candidates are retained; truncated candidates cannot be selected."
+      },
+      {
+       "label": "Boundaries",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "33",
+       "quote": "Shadow roots, frames, canvas, uploads, nested scrolling, pop-ups, and complex keyboard interactions can block progress."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The snapshot keeps live references to the real DOM elements for execution, and the model receives a numbered description of each element.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Runtime",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "13",
+       "quote": "a Map keeps the live references used for execution"
+      },
+      {
+       "label": "action_space",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "62",
+       "quote": "element.update(index=index, label="
+      },
+      {
+       "label": "act",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/browser.py",
+       "lines": "145",
+       "quote": "const e=window.__jevFast?.nodes.get(action.node);"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Element numbers are assigned in the order the elements are met within one observation, so each new observation numbers them again from one.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "action_space",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "59",
+       "quote": "index = str(len(elements) + 1)"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Each element gets one index, and each operation it supports (typing, clicking, selecting) is added to that one entry.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "action_space",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "72",
+       "quote": "element[\"operations\"].append(operation)"
+      },
+      {
+       "label": "page script, editable field",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/snapshot.js",
+       "lines": "79",
+       "quote": "label:'Open '+base.label"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "TYPE_TEXT targets are editable fields, CLICK targets are clickable controls, and SELECT targets are index and option pairs for native dropdowns.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "page script, editable field",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/snapshot.js",
+       "lines": "79",
+       "quote": "actions.push({...base,kind:editable?'fill':'click',value});"
+      },
+      {
+       "label": "action_space, select",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "75",
+       "quote": "target = f\"{index}:{len(element['options']) + 1}\""
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The request carries the goal, the page's visible text, recent actions, and the elements with their current values.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "choose, state",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "112",
+       "quote": "\"recent_actions\": ["
+      },
+      {
+       "label": "choose, goal in each question",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "92",
+       "quote": "\"instructions\": {\"goal\": goal, \"rules\": NEXT_ACTION}"
+      },
+      {
+       "label": "action_space, current values",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "61",
+       "quote": "element = {k: action[k] for k in (\"role\", \"value\", \"checked\", \"selected\", \"expanded\") if k in action}"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "After each action Jev observes the page again and builds the element table from that observation. A suggestion is offered only if it is visible when the page is read.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamic operation + target",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "3",
+       "quote": "Every page observation builds an indexed table of accessible elements and their current values."
+      },
+      {
+       "label": "act",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/agent.py",
+       "lines": "71",
+       "quote": "state[\"page\"] = state[\"browser\"].observe(screenshot=self.screenshots)"
+      },
+      {
+       "label": "observe, combobox settle",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/browser.py",
+       "lines": "63",
+       "quote": "if (++frames>=2 && (!autocomplete || options.some(e=>{"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "One request, several questions, one action",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The design replaces two serial model calls, one for the operation and one for the target, with a single request.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamic operation + target",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "5",
+       "quote": "This avoids serial operation-then-target calls and rejects targets incompatible with the operation."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "TypeSafe is a remote model service that the code calls with one request.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "choose, the one request",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "119",
+       "quote": "post_json(\"https://api.typesafe.ai/v1/systemone\""
+      },
+      {
+       "label": "Dynamic operation + target",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "5",
+       "quote": "One TypeSafe request asks which operation to perform"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "No target question takes the operation answer as input, so the service can answer each target without waiting for the operation result.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dynamic operation + target",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "7",
+       "quote": "The questions run independently: a target cannot read the operation answer, so its premise explicitly names the operation it assumes."
+      },
+      {
+       "label": "TARGET",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/questions.py",
+       "lines": "16",
+       "quote": "Choose the best observed target if the next operation is the one specified in this question."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "When the operation is TYPE_TEXT, only the type-text target answer is validated and used; a click target answer is not an instruction to click.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "choose, comment",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "126",
+       "quote": "Unused target heads cannot cause an action."
+      },
+      {
+       "label": "choose",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "127",
+       "quote": "target_answer = validate_choice(result[\"answers\"].get(operation.lower() + \"_target\", {}), targets[operation])"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Only the target answer for the chosen operation can cause an action; the other target answers are not executed.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "choose, comment",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "126",
+       "quote": "Unused target heads cannot cause an action."
+      },
+      {
+       "label": "The action space",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "README.md",
+       "lines": "49",
+       "quote": "If the operation is `CLICK`, only `click_target` can execute."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Nothing in the executor checks that the choice is right. A valid action can still be wrong, and an independent check, not the model's DONE, decides whether the task succeeded.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Boundaries",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "33",
+       "quote": "A valid action can still be wrong."
+      },
+      {
+       "label": "Boundaries",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "33",
+       "quote": "Independent checks, rather than the model's DONE choice, determine whether the demonstrated task succeeded."
+      },
+      {
+       "label": "validate_choice",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "38",
+       "quote": "and abs(sum(probabilities.values()) - 1) < 0.02"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The chosen index maps to an observed action id, and the executor uses the node retained for that id. The model supplies no selector, coordinates or code.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "choose",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "129",
+       "quote": "choice = targets[operation][target][\"id\"]"
+      },
+      {
+       "label": "act",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/agent.py",
+       "lines": "101",
+       "quote": "action = next(a for a in page[\"actions\"] if a[\"id\"] == selected)"
+      },
+      {
+       "label": "act, target lookup",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/browser.py",
+       "lines": "145",
+       "quote": "const e=window.__jevFast?.nodes.get(action.node);"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Operation and target are chosen in one network request, to one hosted endpoint whose internals are not in the repository.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The action space",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "README.md",
+       "lines": "49",
+       "quote": "Two decisions, **one network round trip**."
+      },
+      {
+       "label": "choose",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "119",
+       "quote": "post_json(\"https://api.typesafe.ai/v1/systemone\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Type, validate, act, observe again",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Only an action of kind fill calls the separate text helper.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "act",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/agent.py",
+       "lines": "106",
+       "quote": "if action[\"kind\"] == \"fill\":"
+      },
+      {
+       "label": "Dynamic operation + target",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "9",
+       "quote": "TYPE_TEXT sends the goal, selected field, visible page context, and recent actions to a small LLM."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The text helper receives the goal, the field, the page title and text, and recent actions, and must return a JSON object whose only key is text.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "field_context",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "156",
+       "quote": "\"recent_actions\": [{k: h.get(k) for k in (\"action\", \"text\")} for h in history[-6:]],"
+      },
+      {
+       "label": "TEXT_VALUE",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/questions.py",
+       "lines": "21",
+       "quote": "Return a JSON object with exactly one key, text: the exact string to enter in the selected field."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The helper output must parse as JSON with only a text key whose value is a nonempty string of at most 2000 characters. Click and select skip the helper entirely.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "field_text",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "190",
+       "quote": "if set(output) != {\"text\"} or not isinstance(value, str) or not value.strip() or len(value) > 2000:"
+      },
+      {
+       "label": "act",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/agent.py",
+       "lines": "106",
+       "quote": "if action[\"kind\"] == \"fill\":"
+      },
+      {
+       "label": "TEXT_VALUE",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/questions.py",
+       "lines": "24",
+       "quote": "If a required value is missing, return {\"text\": null}."
+      },
+      {
+       "label": "field_text",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/model.py",
+       "lines": "193",
+       "quote": "Text helper returned no valid field value; nothing typed."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Before input the executor re-checks the page: a whole-page marker for a fill, and the page key with the element's own guard for a click or select.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "act",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/browser.py",
+       "lines": "101",
+       "quote": "if not self.fresh(page, action):"
+      },
+      {
+       "label": "fresh, click and select",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/browser.py",
+       "lines": "97",
+       "quote": "return current == [page[\"page_key\"], page[\"guards\"].get(str(node))]"
+      },
+      {
+       "label": "fresh, fill",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/browser.py",
+       "lines": "98",
+       "quote": "return self.evaluate(MARKER) == page[\"marker\"]"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "If the page goes stale during text generation, the decision is dropped and the page is observed again; the generated text is reused only when the helper input is identical.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "act",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/agent.py",
+       "lines": "110",
+       "quote": "if self.pending_text and self.pending_text[0] == context:"
+      },
+      {
+       "label": "act",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/agent.py",
+       "lines": "108",
+       "quote": "raise StalePage(\"Page changed before text generation. Choose again.\")"
+      },
+      {
+       "label": "Dynamic operation + target",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "9",
+       "quote": "A value can be reused after a stale decision only while the entire helper input is identical, and is discarded after a successful mutation."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "For a click, the executor reads the retained element's current rectangle and checks that the element at its centre is the target or one of its descendants. Old screen coordinates are not trusted.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "act, target lookup",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/browser.py",
+       "lines": "149",
+       "quote": "const r=e.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;"
+      },
+      {
+       "label": "act, target lookup",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/browser.py",
+       "lines": "151",
+       "quote": "if (!e.contains(document.elementFromPoint(x,y))) return null;"
+      },
+      {
+       "label": "Runtime",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "13",
+       "quote": "Geometry is always read again immediately before input."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "After a fill, the action is recorded before the page is observed again, and that observation first waits up to 200 ms for visible options in an editable combobox.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "act",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/agent.py",
+       "lines": "120",
+       "quote": "Record execution before observing. A stale post-action observation must not erase the action."
+      },
+      {
+       "label": "observe, settle",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/browser.py",
+       "lines": "56",
+       "quote": "setTimeout(finish,autocomplete ? 200 : 50);"
+      },
+      {
+       "label": "Runtime",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "21",
+       "quote": "Editable ARIA comboboxes instead wait for visible options, capped at 200 ms."
+      },
+      {
+       "label": "Runtime",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "21",
+       "quote": "The next observation waits for up to two animation frames or 50 ms after an interaction."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A DONE decision stops the loop, and whether the task succeeded is decided by an independent check rather than by the DONE decision.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Boundaries",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/design.md",
+       "lines": "33",
+       "quote": "Independent checks, rather than the model's DONE choice, determine whether the demonstrated task succeeded."
+      },
+      {
+       "label": "act",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "jev_ultrafast/agent.py",
+       "lines": "97",
+       "quote": "state[\"status\"] = \"done\" if selected == \"DONE\" else \"blocked\""
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Three paired runs of one task on one browser profile: median 9.450 s before, 7.092 s after, with fewer browser calls and fewer model requests. The report says three pairs are too few for a strong claim (p = 0.25).",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Matched runtime comparison, median row",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/performance.md",
+       "lines": "16",
+       "quote": "| **Median** | **9.450 s** | **7.092 s** | **3/3 each** |"
+      },
+      {
+       "label": "Matched runtime comparison",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/performance.md",
+       "lines": "18",
+       "quote": "median TypeSafe requests fell **22 → 17**, and median browser protocol calls fell **1,092 → 101**"
+      },
+      {
+       "label": "Matched runtime comparison",
+       "repo": "browser-use/jev-ultrafast@1231850a0bf1a0c0341fe408ef1668dbbfdfac46",
+       "path": "docs/performance.md",
+       "lines": "18",
+       "quote": "Three pairs are too few for a strong statistical claim (two-sided sign-test p = 0.25)."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

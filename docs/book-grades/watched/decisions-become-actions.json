@@ -1,0 +1,299 @@
+{
+ "slug": "decisions-become-actions",
+ "title": "Decisions Become Actions",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "a9508fee6f88c4a1",
+ "watchedAt": "2026-12-29T11:20:46.400Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 8,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 7.5,
+  "sound": 8.5,
+  "curiosity": 8
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "Almost every claim traces to a quote that supports it: the page script, the numbered table, the one-request design, the 2000-character helper check, the stale-text reuse rule, and the 9.450 s / 7.092 s, 1,092 → 101 and 22 → 17 figures with the p = 0.25 caveat (ch3 1:28–1:46). Three gaps: ch1 1:14 says the request carries visible page text, but none of the cited lines shows page text being sent; ch3 0:34 shows three checks (document, form values, target) for typing, while the typing path compares a single whole-page marker; and ch2 uses 'probabilities add up' with only one probability visible, so the viewer cannot check the sum.",
+  "depth": "The chapters name real mechanisms: the index is rebuilt on each observation (ch1 1:24–1:35), only the chosen operation's target can act (ch2 0:47–0:59), and the executor re-reads geometry and checks for covering elements (ch3 0:57–1:04). Trade-offs get less room, though: the 200 ms settle wait is not weighed against what it buys, and no example shows a wrong but well-formed choice being caught or missed.",
+  "clarity": "Each beat is short and carries one idea, and the narration is speakable. Terms are mostly defined on screen (combobox, 'the executor keeps', 'the model gets'). Some terms are not: 'geometry' and 'centre' in ch3 0:53, 'validate' in the loop at ch3 1:17, and 'shape check' in ch2 1:01 with no gloss. The failing example in ch2 1:06 also muddles the lesson (see issues).",
+  "story": "The Zurich→London thread runs through all three chapters. ch2 opens 'rewind: before London', and ch3 answers 'what should we type?' with London. The planted question 'did the trip match?' (ch3 1:24) is never answered, and the book ends on the p = 0.25 caveat (ch3 1:41–1:46), which is honest but not a line a viewer will remember.",
+  "visual": "The frames carry the idea: the struck-through 'selector / coordinates / code to run' (ch2 1:21–1:26) and the covered-button 'no click' (ch3 0:59–1:04) show the point without the caption. Weak spots: the ch2 failing case keeps green ticks beside a rejection (ch2 1:06); the ch3 zoom crops the form off the right edge (ch3 0:53–1:04); and ch1 1:15–1:24 is a long, nearly static request panel.",
+  "sync": "Motion lands on the words within about half a second almost everywhere: the London suggestion appears as line 7 names it (ch1 1:14–1:26), the rejected choice '9' appears when line 5 says 'bad output' (ch2 1:06), and DONE lights as 'a done decision' is spoken (ch3 1:22). The exception is the wait bar: 'wait for options · at most 200 ms' stays on screen for about eight seconds (ch3 1:08–1:17) while the narration says 'briefly'.",
+  "sound": "Measured pace is 127, 133 and 133 wpm across the chapters, with line-by-line rates of 109–168, 122–168 and 133–168 wpm. The 109 wpm line in ch1 is just under the 110 floor, and it is the only dip. Loudness is steady at -17.4 LUFS with no slips and no pause over 2.2 s, and the script avoids reading identifiers like TYPE_TEXT aloud.",
+  "curiosity": "The open check ('did the trip match?', ch3 1:24) and the closing caveat that a valid action can still be wrong (ch2 1:14) both leave a sharp question. The viewer finishes wanting to see how the separate outcome check is done, and the source links make that easy to act on."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:24",
+   "severity": "major",
+   "problem": "The book never states the limits its own sources name: iframes, shadow roots, canvas, pop-ups, nested scrolling, and the 250-candidate cap (design.md:31–33). Depth is held back by that omission, and an expert would ask about it first.",
+   "fix": "Add a 15–20 s beat after the table or the observation loop covering those limits and the 250-candidate cap, sourced to design.md:31–33.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "When the 'choice \"9\" not offered' error appears, the two checks above it ('choice is an offered id' and 'probabilities add up') stay green. The failure case contradicts its own check, so the lesson that bad output stops before input is muddled.",
+   "fix": "Turn the 'offered id' tick into a cross for the failing case, and fade the passing ticks, so the rejection is the only thing visible.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The 'wait for options · at most 200 ms' bar runs on screen for about 8 seconds (1:08–1:16). A viewer sees a 200 ms cap take several seconds, and nothing says the animation is slowed down.",
+   "fix": "Show the real 200 ms cap as a brief flash at true speed, or label the bar 'slowed for the screen' with the real cap beside it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The 'wait for options · at most 200 ms' bar stays on screen from about 1:08 to 1:17 (the frames at 1:10, 1:13 and 1:16 barely move it), which is about eight seconds. That contradicts both the on-stage '200 ms' and the spoken 'briefly'.",
+   "fix": "Show the 200 ms cap as a short tick that completes in 0.2 s, or drop the bar and keep only the 'at most 200 ms' label beside the new row.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The spoken line says the executor checks that another element does not cover the button. The quoted code only tests the element at the box centre (elementFromPoint at x, y), so a pop-up covering an edge passes.",
+   "fix": "Say it checks the element at the middle of the box, and keep the centre caption: 'checks that the element at the centre of the box is this one, or inside it'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:24",
+   "severity": "major",
+   "problem": "'Separate check: did the trip match?' is raised and never shown. The book closes on the p-value card, so the planted question is not paid off.",
+   "fix": "Show the check in one beat (compare the trip in the results with one-way Zurich to London), or say in the narration that it is outside this book. Then end on a line that sums up the loop.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The claim that the request includes visible page text is not supported by the cited lines, which show the goal, recent actions and current values but not page text being sent.",
+   "fix": "Cite the line that sends page text, or drop the claim from the narration and the 'page text' chip.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The request panel sits nearly still for about 9 s (1:15–1:24) while the narrator speaks, apart from chip highlights. The 'still for 0%' measure misses this.",
+   "fix": "Reveal the request chips and the current values one after another so something moves on each clause.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "'Snapshot', 'observation' and 'executor' are used from the first minute with no plain definition. 'Geometry' in chapter 3 is also unexplained.",
+   "fix": "Define each once on first use, for example 'the snapshot, one look at the page's controls'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "One sentence joins three operations with semicolons, which is hard to follow by ear.",
+   "fix": "Split it into three short sentences, one per operation.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'answered without waiting' states a timing fact about the hosted service. The source for it is marked 'inferred', and the chapter itself says the service's internals are not exposed (1:32).",
+   "fix": "Say 'asked in the same request' instead, which is what the repository can show.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The shape check puts TYPE_TEXT 0.88 and [2] To 0.92 beside 'probabilities add up to 1 (±0.02)'. Those numbers do not sum to 1, so the screen shows the rule failing while it claims to pass.",
+   "fix": "Show one distribution over the offered options that sums to 1, or label the numbers as confidence rather than probability.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The 'probabilities add up to 1' check ticks while the numbers on screen (0.88, 0.92) plainly don't. Only one option of each answer is shown.",
+   "fix": "Show each answer's full distribution (for example From 0.08, To 0.92) so the sum is visible, or drop the check from the frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'It can be answered before the operation result comes back' is a timing claim about the hosted service, which the book says is not in the repository. The code only shows that the questions are independent.",
+   "fix": "Say the questions do not depend on each other, so one request can ask all of them, and leave out when the service answers.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The zoom for the click check crops the form off the right edge: 'To' and 'Ticket type' run past the stage through 0:53–1:04.",
+   "fix": "Frame the zoom on the Search button with its neighbours fully inside the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'Separate check: did the trip match?' gets a green tick at about 1:27, but the book never says what the check does. The question is planted and then dropped, and the tick reads as a pass.",
+   "fix": "Add one line on what the outcome check compares, or leave the tick out until it is explained.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The then≟now panel shows document, form values and target checks for typing. The typing path compares one whole-page marker (browser.py:98); the three-row split describes click and select.",
+   "fix": "For the typing case, show one page-marker check; keep the three-row version for click and select.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The book ends on the sample-size caveat rather than a closing line, and the one story question it raised (did the trip match?) is not paid off.",
+   "fix": "End on the one-request idea or on the answer to the outcome check; keep the caveat as the last line before it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "'p = 0.25 could happen by chance' appears only on screen, and the narration never explains the figure. 'By chance' is also a loose gloss for a two-sided sign test on three pairs.",
+   "fix": "Speak it in one sentence, for example: 'three runs all going the same way turns up about one time in four by luck'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'then ≟ now' uses a symbol a newcomer will not read. The 'an example change' banner sits over the top of the form from 0:37 to 0:46, and the dashed ghost outlines cross the From and To labels.",
+   "fix": "Label the comparison 'before / after', put the banner above the card, and fade the ghost outlines.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The camera pan for the click check crops the To field and Ticket type at the right edge of the stage from about 0:54 to 1:04, so the blocked Search button is seen without its neighbours.",
+   "fix": "Zoom less, or keep the whole form row in frame while the pop-up covers Search.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The 'wait for options · at most 200 ms' bar fills over about three seconds and stays on screen for about eight, so the picture shows a much longer wait than the caption.",
+   "fix": "Fill the bar within 200 ms, or show a 200 ms marker on a timeline and remove it when the wait ends.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The zoom for the click check runs the To and Ticket type fields off the right edge of the stage for about ten seconds.",
+   "fix": "Zoom less, or centre the zoom on Search so the form row stays on the stage.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The click example happens while To is still empty and before London is typed. Nothing says it is an alternative branch, so it reads as the next step after typing.",
+   "fix": "Open with 'if the next step were a click on Search', or move the click example after the London step.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The failure path ('{text: null}', 'nothing typed') is on screen from about 0:25 to 0:31, but the narration never says what happens when the helper output is bad.",
+   "fix": "Add one spoken clause: 'If the text is missing or empty, nothing is typed.'",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1 at 1:26 to 1:35. Typing London makes the suggestion '[3] London, United Kingdom' appear, and Ticket type and Search are renumbered to [4] and [5] on the same screen. The numbers visibly belong to this observation, which is the chapter's whole point, and the picture shows it before the voice says so.",
+ "confidence": "High on timing and layout: I read all 18 framed pages and the per-second sheets for all three chapters. Medium on accuracy: I judged the quotes as given in the brief and did not open the repository. Sound is judged from the measured figures and line pace, not by ear, so I could not assess tone or pronunciation. I did not open the grader-*.jsonl files in the watched folder, so this grade is my own.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 7,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Almost every claim traces to a quote that supports it: the page script, the numbered table, the one-request design, the 2000-character helper check, the stale-text reuse rule, and the 9.450 s / 7.092 s, 1,092 → 101 and 22 → 17 figures with the p = 0.25 caveat (ch3 1:28–1:46). Three gaps: ch1 1:14 says the request carries visible page text, but none of the cited lines shows page text being sent; ch3 0:34 shows three checks (document, form values, target) for typing, while the typing path compares a single whole-page marker; and ch2 uses 'probabilities add up' with only one probability visible, so the viewer cannot check the sum.",
+   "depth": "The mechanisms are real: the table is rebuilt after every observation, the target is conditioned on the operation, the answers are shape-checked, the stale-page rule is explicit, and the click is re-read at its centre before input. The book never gives the limits its own sources name: iframes, shadow roots, canvas, pop-ups, nested scrolling, and the 250-candidate cap (design.md:31–33). An expert would expect those, and they are the first thing they would ask. The trade-off of asking speculative target questions is also stated only as 'discarded', not as a cost.",
+   "clarity": "Each beat is short and carries one idea, and the narration is speakable. Terms are mostly defined on screen (combobox, 'the executor keeps', 'the model gets'). Some terms are not: 'geometry' and 'centre' in ch3 0:53, 'validate' in the loop at ch3 1:17, and 'shape check' in ch2 1:01 with no gloss. The failing example in ch2 1:06 also muddles the lesson (see issues).",
+   "story": "The Zurich→London thread runs through all three chapters. ch2 opens 'rewind: before London', and ch3 answers 'what should we type?' with London. The planted question 'did the trip match?' (ch3 1:24) is never answered, and the book ends on the p = 0.25 caveat (ch3 1:41–1:46), which is honest but not a line a viewer will remember.",
+   "visual": "The frames carry the idea: the struck-through 'selector / coordinates / code to run' (ch2 1:21–1:26) and the covered-button 'no click' (ch3 0:59–1:04) show the point without the caption. Weak spots: the ch2 failing case keeps green ticks beside a rejection (ch2 1:06); the ch3 zoom crops the form off the right edge (ch3 0:53–1:04); and ch1 1:15–1:24 is a long, nearly static request panel.",
+   "sync": "Labels land on the words: the median label delay is 0 s in ch1, 0.5 s in ch2 and 0.4 s in ch3, and no number appears early. The main failure is the ch3 'wait for options · at most 200 ms' bar, which is on screen for about 8 s (1:08–1:16), so a 200 ms cap looks like a multi-second wait. Between 0:54 and 0:59 and 1:15 and 1:24 in ch1, there are also several seconds of little change while the narrator speaks.",
+   "sound": "Measured and clean: 133 wpm over the chapters, every line between 109 and 168 wpm, no slips, -17.4 LUFS, pauses of 1.45–2.14 s, and no music. The script is written for the ear, with the identifiers kept on screen and spoken as 'the text helper' or 'the destination field'. I could not hear it, so pronunciation of Jev, TypeSafe and Zurich is unchecked.",
+   "curiosity": "Strong hooks: 'a valid action can still be wrong' (ch2 1:12), 'the numbers describe this observation, not permanent identifiers' (ch1 0:44), and the unanswered 'did the trip match?'. A viewer would want to open model.py and find the validator and the text-helper prompt."
+  },
+  {
+   "accuracy": "Nearly every claim is traceable to its quoted source, including the stale-page reuse rule (ch3 0:31–0:52), the geometry check before a click (ch3 0:55–1:04) and the three-run numbers (ch3 1:30–1:46). Two on-stage details are weaker than the text: 'answered without waiting' (ch2 0:32) states a timing fact the source only infers, and the shape check (ch2 1:02–1:14) shows 0.88 and 0.92 beside 'probabilities add up to 1', which those numbers do not do.",
+   "depth": "The chapters name real mechanisms: the index is rebuilt on each observation (ch1 1:24–1:35), only the chosen operation's target can act (ch2 0:47–0:59), and the executor re-reads geometry and checks for covering elements (ch3 0:57–1:04). Trade-offs get less room, though: the 200 ms settle wait is not weighed against what it buys, and no example shows a wrong but well-formed choice being caught or missed.",
+   "clarity": "Narration is short and speakable, and the terms are introduced before they are used: 'snapshot' and 'executor' in ch1 0:22–0:34, the helper in ch3 0:07. Chapter 3 is denser ('stale', 'retained element', 'geometry', 'speculative'), and the sign-test figure p = 0.25 appears only on screen with no spoken explanation.",
+   "story": "The chapters connect: ch2 rewinds to 'before London' and ch3 types London, so the suggestion that appears at ch1 1:26 is the one used. The book also plants a question, 'did the trip match?' (ch3 1:24), and then answers it honestly with 'a separate check'. The closing line, 'it does not expose that service's inference internals' (ch2 1:32), is a memorable sign-off.",
+   "visual": "Chapters 1 and 2 read clearly at full size: the labels, the numbered rows and the rebuilt menu all show the idea without relying on the caption. Chapter 3 is busier: the then/now ghost overlay on the form (ch3 0:34–0:46) is hard to parse, and the click check pans until the To field and Ticket type are cut at the right edge (ch3 0:55–1:04). The observe/choose/validate/act ring (ch3 1:17–1:28) holds with little change.",
+   "sync": "Motion lands on the words within about half a second almost everywhere: the London suggestion appears as line 7 names it (ch1 1:14–1:26), the rejected choice '9' appears when line 5 says 'bad output' (ch2 1:06), and DONE lights as 'a done decision' is spoken (ch3 1:22). The exception is the wait bar: 'wait for options · at most 200 ms' stays on screen for about eight seconds (ch3 1:08–1:17) while the narration says 'briefly'.",
+   "sound": "Measured pace is 127, 133 and 133 wpm across the chapters, with line-by-line rates of 109–168, 122–168 and 133–168 wpm. The 109 wpm line in ch1 is just under the 110 floor, and it is the only dip. Loudness is steady at -17.4 LUFS with no slips and no pause over 2.2 s, and the script avoids reading identifiers like TYPE_TEXT aloud.",
+   "curiosity": "The open check ('did the trip match?', ch3 1:24) and the closing caveat that a valid action can still be wrong (ch2 1:14) both leave a sharp question. The viewer finishes wanting to see how the separate outcome check is done, and the source links make that easy to act on."
+  },
+  {
+   "accuracy": "Most claims match their quotes, and the stage numbers agree with the narration: the 200 ms cap, the 2000-character bound, the ±0.02 check, and the 9.45 and 7.09 medians with the p = 0.25 caveat are all stated honestly. Held back by ch3 0:53, 'checks that another element does not cover it', where the quoted code only tests the element at the box's centre, and by ch2 0:32–0:38, 'can be answered before the operation result comes back', a timing claim about the hosted service that the book itself says is not visible.",
+   "depth": "Concrete mechanisms and numbers throughout: the 6000-character page-text cap (ch1 0:18), the 200 ms wait (ch3 1:08), the stale-text reuse rule (ch3 0:41–0:52), and the saving of one request of two (ch2 1:26). Held back by missing limits: docs/design.md lists what can block progress (frames, shadow roots, uploads, pop-ups), but no chapter says so, so the book reads as a tour of the happy path.",
+   "clarity": "Each chapter has one idea and the frames carry it, so a newcomer can follow one goal into one typed value. Held back by terms used before anything defines them: 'snapshot', 'observation' and 'executor' in ch1 0:22–0:44, and 'geometry' in ch3 0:53. Also by dense lists such as ch1 1:00, 'Typing can choose…; clicking can choose…; a native dropdown…'.",
+   "story": "The goal carries across: ch2 rewinds to 'before London', ch3 types London, and the now/then check returns in ch3. Held back by the close: the planted 'separate check: did the trip match?' (ch3 1:24) is raised and never shown, and the book ends on a p-value card (ch3 1:30–1:46) that is honest but not a line a viewer will carry away.",
+   "visual": "Frames are clean and legible at stage size. The numbered table (ch1 0:50–1:12), the one-request diagram (ch2 0:00–0:10) and the now/then comparison (ch3 0:34–0:46) show the idea rather than repeat the caption. Held back by the ch2 shape-check frames (ch2 1:01–1:14), which are two pillars with words beside them, and by the ch3 0:53–1:04 zoom, which runs the form off the right edge of the stage.",
+   "sync": "Motion lands on the words: labels and frames change within about half a second of the spoken word, and nothing shows early (ch2 0:21–0:35; ch3 0:34–0:46, where 'stale' appears at 0:39). Held back by the ch3 1:08–1:16 wait bar, which is on screen for about eight seconds and fills over about three under a caption that says 'at most 200 ms'.",
+   "sound": "The voice averages 149 words a minute, lines run from 109 to 168, and no slips were heard. Longest pause is 2.14 s (ch2), loudness is -17.4 LUFS, and there is no music to compete with the voice. Held back a little by ch1 1:00 and ch3 0:53, where long semicolon lists and 'geometry' are hard to take in by ear, and because the slowest line sits just under the 110 wpm band.",
+   "curiosity": "Each chapter ends on an open question: why a suggestion must actually appear before it can be used (ch1 1:24), what makes a well-formed choice wrong (ch2 1:12), and whether the task succeeded (ch3 1:24). The 200 ms wait and the reuse rule make a viewer want to read the code."
+  }
+ ]
+}

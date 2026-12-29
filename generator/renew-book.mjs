@@ -435,7 +435,8 @@ export function mergePlan(b, checked, direction, { most = MOST, locateIn } = {})
       if (fact.status === 'overstated' && fact.sources?.length) claim = { claim: fact.claim?.length >= 20 ? fact.claim : fact.instead, status: 'paraphrase', sources: fact.sources };
       if (isNew) {
         changed.push({ chapter: c.number, line: i, was: old, now: say, voice: g.voice, why: g.why ?? '', found: g.found });
-        if (say.length > LINE_CHARS) errors.push(`${where}: ${say.length} characters; at most ${LINE_CHARS}`);
+        // a caption that only spells a name as it is written keeps its old recording, so its length isn't asked again
+        if (say.length > LINE_CHARS && !(g.voice && !respelled)) errors.push(`${where}: ${say.length} characters; at most ${LINE_CHARS}`);
         for (const p of speakabilityProblems(spokenForm(g.voice ? { voice: g.voice } : say))) errors.push(`${where}: can't be read aloud: ${p}. Reword it, or add "voice" with the words to speak`);
         for (const o of g.voice ? otherWords(say, g.voice) : []) errors.push(`${where}: the caption says “${o.say}” where "voice" says “${o.voice}”; "voice" may only spell names and numbers for the ear`);
         if (!g.why) errors.push(`${where}: say why it changes ("why")`);

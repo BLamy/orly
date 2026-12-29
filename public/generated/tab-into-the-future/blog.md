@@ -8,44 +8,44 @@ Source note: the narration is pinned to the September 16, 2026 source snapshot. 
 
 ### A suggestion becomes focus only when accepted
 
-The proposed local assistant distinguishes a predicted-target halo from actual keyboard focus. In enabled contexts, Tab accepts the visible suggestion and moves focus; it does not activate the target or complete an autonomous task.
+The proposed local assistant distinguishes a predicted-target halo from actual keyboard focus. In opted-in contexts, the proposal is that Tab accepts the visible suggestion and moves focus; it does not activate the target or complete an autonomous task. The standard combobox pattern accepts with Enter instead, so this is a proposal, not a standard.
 
-{% viz scene="books/tab-into-the-future/chapter-1" section="chapter-1-a-suggestion-becomes-focus-only-when-accepted" cue="1" from="0.000" to="34.156" title="A suggestion becomes focus only when accepted" %}
+{% viz scene="books/tab-into-the-future/chapter-1" section="chapter-1-a-suggestion-becomes-focus-only-when-accepted" cue="1" from="0.000" to="43.609" title="A suggestion becomes focus only when accepted" %}
 {% endviz %}
 
 ### Helpful assistance preserves a way through the page
 
 Uncertainty and stale targets return control to ordinary navigation. Escape, reverse navigation, and application editing shortcuts retain their meaning. Site and context compatibility are part of the product's usefulness.
 
-{% viz scene="books/tab-into-the-future/chapter-1" section="chapter-1-helpful-assistance-preserves-a-way-through-the-page" cue="5" from="34.156" to="69.101" title="Helpful assistance preserves a way through the page" %}
+{% viz scene="books/tab-into-the-future/chapter-1" section="chapter-1-helpful-assistance-preserves-a-way-through-the-page" cue="5" from="43.609" to="87.787" title="Helpful assistance preserves a way through the page" %}
 {% endviz %}
 
 ### Separate human feedback from the system's own echo
 
 Showing a suggestion, moving focus, and seeing meaningful subsequent interaction are different events. Treating extension-produced focus as confirmation would manufacture a self-reinforcing training signal.
 
-{% viz scene="books/tab-into-the-future/chapter-2" section="chapter-2-separate-human-feedback-from-the-system-s-own-echo" cue="1" from="0.000" to="37.001" title="Separate human feedback from the system's own echo" %}
+{% viz scene="books/tab-into-the-future/chapter-2" section="chapter-2-separate-human-feedback-from-the-system-s-own-echo" cue="1" from="0.000" to="44.635" title="Separate human feedback from the system's own echo" %}
 {% endviz %}
 
 ### Evaluate each new personal checkpoint
 
-Acceptance alone can be ambiguous. Controlled feedback, retained provenance, separate recording and training controls, and rollback let personalization follow the person without requiring continuous background weight updates.
+Acceptance alone can be ambiguous. Keeping some suggestions random, and weighting each recorded action by how likely it was to be shown, lets the system learn from actions it shaped, at a deliberate cost in ranking quality. Controlled feedback, retained provenance, separate recording, training and use controls, and rollback let personalization follow the person.
 
-{% viz scene="books/tab-into-the-future/chapter-2" section="chapter-2-evaluate-each-new-personal-checkpoint" cue="5" from="37.001" to="75.465" title="Evaluate each new personal checkpoint" %}
+{% viz scene="books/tab-into-the-future/chapter-2" section="chapter-2-evaluate-each-new-personal-checkpoint" cue="5" from="44.635" to="93.545" title="Evaluate each new personal checkpoint" %}
 {% endviz %}
 
 ### Prove one useful workflow before broadening the scope
 
 Start on a limited site with a small ranking baseline. Shadow predictions reveal errors before anything moves; visible suggestions and opt-in acceptance follow only when evidence supports them.
 
-{% viz scene="books/tab-into-the-future/chapter-3" section="chapter-3-prove-one-useful-workflow-before-broadening-the-scope" cue="1" from="0.000" to="37.698" title="Prove one useful workflow before broadening the scope" %}
+{% viz scene="books/tab-into-the-future/chapter-3" section="chapter-3-prove-one-useful-workflow-before-broadening-the-scope" cue="1" from="0.000" to="43.026" title="Prove one useful workflow before broadening the scope" %}
 {% endviz %}
 
 ### The destination is useful work completed with less waiting
 
 The checked autonomous runner and explicit hybrid mode extend the same foundation. The final gate is faster completed tasks at a predeclared reliability level, while predictive Tab remains a small user-controlled moment built on that evidence.
 
-{% viz scene="books/tab-into-the-future/chapter-3" section="chapter-3-the-destination-is-useful-work-completed-with-less-waiting" cue="5" from="37.698" to="76.905" title="The destination is useful work completed with less waiting" %}
+{% viz scene="books/tab-into-the-future/chapter-3" section="chapter-3-the-destination-is-useful-work-completed-with-less-waiting" cue="5" from="43.026" to="90.169" title="The destination is useful work completed with less waiting" %}
 {% endviz %}
 
 The project charter and its dated scope decision distinguish the native Qwen reference, the current browser prototype, and the planned product. Source anchors and the fixed narration contract are retained with this series’s source files.

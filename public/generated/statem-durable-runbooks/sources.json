@@ -1,0 +1,876 @@
+{
+ "version": 1,
+ "slug": "statem-durable-runbooks",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "When the Trace Forgets",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A long run is planned, executed, verified and handed off, in that order.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Overview",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "README.md",
+       "lines": "38",
+       "quote": "prepare -> execute -> verify -> handoff"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "As commands, observations and repairs pile up, the compact plan is buried in the trace.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "01 Control signal dilution",
+       "url": "https://henryqin1997.github.io/statem/",
+       "quote": "A compact plan fades inside a growing trace of commands, observations, retries, and repairs."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Repeated attempts leave completed goals and failed attempts in an append-only history, and the agent must sort them out from it.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Why external control?",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=2",
+       "quote": "pending dependencies, failed attempts, and valid next actions must be reconstructed from an append-only"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The agent must rebuild what is done and what failed from append-only history, and a state-aware runbook exists to prevent drift.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "02 Mutable-state ambiguity",
+       "url": "https://henryqin1997.github.io/statem/",
+       "quote": "The agent must reconstruct what is done, what failed, and what remains from append-only history."
+      },
+      {
+       "label": "Motivation",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "17-18",
+       "quote": "to prevent drift, support redo loops, preserve progress, and resume long runs."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The shared runbook holds the phases and the edges, and goto may only follow an edge the runbook lists.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, transition protocol",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "verify that the requested edge from the current state to TARGET exists"
+      },
+      {
+       "label": "Section 1, StateM",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=2",
+       "quote": "Its control layer takes the form of a human-readable YAML runbook containing states, valid"
+      },
+      {
+       "label": "Overview",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "README.md",
+       "lines": "35",
+       "quote": "StateM moves that procedural state out of the model context and into a lightweight, versioned runbook."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The runbook is a static, shareable artifact, and each run keeps its own record of current state, entry, spec hash and history.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, Runtime and Control Profile",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=7",
+       "quote": "The base runbook is a static, shareable, and versionable artifact."
+      },
+      {
+       "label": "Runtime State",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "54",
+       "quote": "current state pointer and current node entry id"
+      },
+      {
+       "label": "Runtime State",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "53",
+       "quote": "spec path and spec hash"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A successful goto moves the current pointer to the target and mints a new entry id; the trace is not consulted to find the run's place.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "StatemRuntime.goto",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "statem/core.py",
+       "lines": "456",
+       "quote": "state[\"current\"] = target"
+      },
+      {
+       "label": "Recovery anchor",
+       "url": "https://henryqin1997.github.io/statem/",
+       "quote": "After interruption or compaction, the agent resumes from authoritative state — not a reconstructed transcript."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "cur returns the node's prompt, its before_transfer checks and its outgoing edges, read from the saved state.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "StatemRuntime.cur",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "statem/core.py",
+       "lines": "348",
+       "quote": "\"prompt\": spec.node_prompt(current),"
+      },
+      {
+       "label": "StatemRuntime.cur",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "statem/core.py",
+       "lines": "350",
+       "quote": "\"next\": [_edge_summary(edge) for edge in spec.outgoing.get(current, [])],"
+      },
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "It need not reconstruct the workflow solely from a long terminal transcript."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The design keeps the model free inside each phase and puts the run's position and obligations in a durable record.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2, States as Context-and-Contract Boundaries",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=8",
+       "quote": "invoke tools, edit files, and iterate within each state."
+      },
+      {
+       "label": "statem / hypothesis",
+       "url": "https://henryqin1997.github.io/statem/",
+       "quote": "Externalize procedural state."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Gate Before Goto",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The agent may work freely inside a phase, but leaving a phase requires a goto that the runtime checks against a listed edge.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, States as Context-and-Contract Boundaries",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=8",
+       "quote": "invoke tools, edit files, and iterate within each state."
+      },
+      {
+       "label": "Section 3.3, transition protocol",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "All phase changes use the core operation goto."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Before the source phase is left, goto runs the node's before_transfer checks, its current-entry dynamic checks, and the edge condition.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Transition Transaction",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "173",
+       "quote": "Run current node `before_transfer` checks."
+      },
+      {
+       "label": "Transition Transaction",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "175",
+       "quote": "Run edge `condition`."
+      },
+      {
+       "label": "Section 3.3, transition protocol",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "StateM executes an ordered transition protocol:"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Here, a host-run predicate checks that the receipt file is there. The file is missing, so the gate closes.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "StatemRuntime._run_predicate",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "statem/core.py",
+       "lines": "905",
+       "quote": "expected_exists = item.get(\"exists\", True)"
+      },
+      {
+       "label": "Evidence receipts, freshness paragraph",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "docs/verification-guide.md",
+       "lines": "138",
+       "quote": "A runbook can create a runtime anchor when the run starts and reject evidence older than that anchor."
+      },
+      {
+       "label": "Check and hook types",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "README.md",
+       "lines": "235",
+       "quote": "a bare path blocks when the file is missing."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A goto blocked before the source is left keeps the run in the source node with the same entry and records a goto_blocked event.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamic Before Transfer",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "141-142",
+       "quote": "the run stays on the same node with the same entry id"
+      },
+      {
+       "label": "Section 3.3, transition protocol",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "the run remains in the source state and records the failure"
+      },
+      {
+       "label": "StatemRuntime.goto",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "statem/core.py",
+       "lines": "530",
+       "quote": "_append_event(state, \"goto_blocked\", details)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Repair changes the evidence, and the shared rule stays as written. The receipt is written, and the transition can be tried again.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamic Before Transfer",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "143",
+       "quote": "or rewrite its dynamic check file and retry."
+      },
+      {
+       "label": "Section 3.5, Shared Control",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=10",
+       "quote": "Changes to user-owned invariants, permissions, or blocking checks should require a privileged policy decision."
+      },
+      {
+       "label": "Section 3.3, transition protocol",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "repair the underlying problem, and retry."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "After the pre-leave gates pass, goto runs the out hook and the edge hook, and only then commits the new state.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, transition protocol",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "evaluate edge guards and edge-specific transfer hooks;"
+      },
+      {
+       "label": "Section 3.3, transition protocol",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "commit the target state and append the transition event to history only if all required pre-commit steps"
+      },
+      {
+       "label": "Transition Transaction",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "178",
+       "quote": "Run current node `out_hook`."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "On success the current state becomes the target, a new entry id is created, and the target's in_hook runs.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "StatemRuntime.goto",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "statem/core.py",
+       "lines": "456",
+       "quote": "state[\"current\"] = target"
+      },
+      {
+       "label": "StatemRuntime.goto",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "statem/core.py",
+       "lines": "460",
+       "quote": "in_results = self._run_node_items(spec, state, target, \"in_hook\")"
+      },
+      {
+       "label": "02 The control surface, Context boundary",
+       "url": "https://henryqin1997.github.io/statem/",
+       "quote": "Entering a state refreshes the instructions, task facts, and durable progress relevant now."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "goto is checked, logged and recoverable: it delays its own state commit but cannot undo the external side effects of hooks.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, transition protocol",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "checked, logged, and recoverable, rather than fully transactional."
+      },
+      {
+       "label": "Section 3.3, transition protocol",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "the runtime-state commit until required pre-commit operations succeed"
+      },
+      {
+       "label": "Section 3.3, transition protocol",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "arbitrary external side effects produced by hooks."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Only partly. Command and predicate checks run on the host, but a checklist is the agent's own word, and an agent-written receipt passes whatever the predicate reads.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, States as Context-and-Contract Boundaries",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=8",
+       "quote": "command and predicate checks are evaluated by the host and can provide independently reproducible"
+      },
+      {
+       "label": "Section 3.2, States as Context-and-Contract Boundaries",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=8",
+       "quote": "checklist and message checks require the agent to acknowledge specified obligations"
+      },
+      {
+       "label": "Section 3.6, Scope of the Control Guarantee",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=10",
+       "quote": "and agent-authored receipts remain fallible."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Crash, Resume, Rebind",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A runbook is reusable control logic; each run has its own mutable record, so runs and agents do not share progress.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "A runbook describes reusable control logic, while each execution has its own runtime record."
+      },
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "allows one control profile to support multiple agents or concurrent runs without conflating their"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each transition creates a new state-entry record, and hook results and transition events accumulate in the run's history.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, transition protocol",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "StateM creates a new state-entry record"
+      },
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "transition history, hook and check"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The terminal transcript is useful evidence, but the run's position is kept in files and history rather than in it.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "It need not reconstruct the workflow solely from a long terminal transcript."
+      },
+      {
+       "label": "Motivation, Notes",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "22",
+       "quote": "Use the file system as external memory by default."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "After a restart or compaction the model context is gone, but the runbook and the run's state on disk remain.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "After a process restart, context refresh, or model-side"
+      },
+      {
+       "label": "Section 3.1, Runtime and Control Profile",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=7",
+       "quote": "the runtime maintains execution state outside"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "statem start with an existing run id loads the spec again, stores its path and hash, and appends a resume event.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "StatemRuntime.start",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "statem/core.py",
+       "lines": "217",
+       "quote": "spec = StatemSpec.load(spec_path, strict=self.options.strict)"
+      },
+      {
+       "label": "StatemRuntime.start",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "statem/core.py",
+       "lines": "296",
+       "quote": "state[\"spec_hash\"] = spec.spec_hash"
+      },
+      {
+       "label": "Graph Edits During A Run",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "430",
+       "quote": "resumes an existing run if the current node"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "cur returns the active prompt, the pending before_transfer checks and the legal next states, and history returns the recent transitions.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "StatemRuntime.cur",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "statem/core.py",
+       "lines": "348",
+       "quote": "\"prompt\": spec.node_prompt(current),"
+      },
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "prior transitions, unresolved checks, and"
+      },
+      {
+       "label": "Context and recovery",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "README.md",
+       "lines": "277",
+       "quote": "`statem history` for the durable transition record;"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The entry hook reloads compact durable context from files; the runtime does not recover the model's hidden thoughts.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Node",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "94",
+       "quote": "load durable context, remind the"
+      },
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "It cannot reconstruct work that was never persisted, restore hidden model context, or automatically"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A host stop hook uses the same record. Terminal runs may stop. Runs needing user input explain and stop. Others get their phase and obligations back.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5, Stop Hooks",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=10",
+       "quote": "blocked on an external dependency, the stop can proceed."
+      },
+      {
+       "label": "main",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "integrations/hooks/statem_stop_hook.py",
+       "lines": "54",
+       "quote": "if current in stop_states or not next_states:"
+      },
+      {
+       "label": "_continuation_reason",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "integrations/hooks/statem_stop_hook.py",
+       "lines": "182",
+       "quote": "If the current node requires user input or is ready for handoff, explain that and stop."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Recovery restores only recorded control state; unsaved work, hidden model context and external effects are not restored.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "StateM can restore its recorded control state"
+      },
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "It cannot reconstruct work that was never persisted, restore hidden model context, or automatically"
+      },
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "reverse arbitrary external actions."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The ledger survives because the runtime keeps it outside the trace: current phase, evidence, and history. Enough to resume the run without asking the trace to remember everything.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, Per-Run State and Recovery",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=9",
+       "quote": "outcomes, timestamps, and references to state-local evidence files."
+      },
+      {
+       "label": "Runtime State",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "design.md",
+       "lines": "70",
+       "quote": "The stored spec hash is a pin, not informational metadata."
+      },
+      {
+       "label": "StatemRuntime._load_runtime",
+       "repo": "henryqin1997/statem@51e4ae52b552d7e7fdd4383bc7377e421ea19967",
+       "path": "statem/core.py",
+       "lines": "1081",
+       "quote": "if pinned_hash != spec.spec_hash:"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What the Harness Learns",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Hold the model fixed. With the developed profile, model five point five reaches ninety-two point one percent. The published eighty-three point one was not rerun.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, Same Model, Better Harness",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=11",
+       "quote": "records 92.1% on Terminal-Bench 2.1, compared with the 83.1% GPT-5.5 Codex reference."
+      },
+      {
+       "label": "Section 4.2, footnote 3",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=11",
+       "quote": "rather than a newly rerun, agent-version-matched A/B"
+      },
+      {
+       "label": "Section 4.1, Development, freezing, and adaptation",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=11",
+       "quote": "We first develop the Terminal-Bench control profile with GPT-5.5."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "With the profile frozen from GPT-5.5, GPT-5.6 Sol xhigh scores 95.28% raw, and GPT-5.6 Luna rises from 76.7% to 85.4%.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, Development, freezing, and adaptation",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=11",
+       "quote": "the versioned profile and its activation policy are frozen"
+      },
+      {
+       "label": "03 Fixed-model lift, Figure 3",
+       "url": "https://henryqin1997.github.io/statem/",
+       "quote": "GPT-5.6 Sol xhigh + StateM records 424/445 = 95.28% raw"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=1",
+       "quote": "raises GPT-5.6 Luna from 76.7% to 85.4%, numerically above the 84.9% Sol xhigh reference."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Scoring the four rewarded trajectories that review flagged as zero gives 94.38%; scoring all nine flagged ones as zero gives 93.26%.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Evaluation and scope disclosure",
+       "url": "https://henryqin1997.github.io/statem/",
+       "quote": "Scoring four review-identified rewarded trajectories as zero yields 94.38%; scoring all nine currently flagged trajectories as zero yields 93.26%."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Applying the GPT-developed profile to DeepSeek-V4-Flash moves its score from 82.7% to 82.0%, so exact transfer across the provider boundary fails.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, Transfer Follows Model Distance",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=12",
+       "quote": "changes the full-suite score from 82.7% to 82.0%."
+      },
+      {
+       "label": "05 Cross-provider adapted transfer",
+       "url": "https://henryqin1997.github.io/statem/",
+       "quote": "Exact-profile transfer fails"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Keeping the runtime, runbook structure and failure-analysis loop, then adapting the practices, lifts DeepSeek-V4-Flash to 88.09% under standard timeouts.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "DeepSeek + StateM beats stronger closed systems",
+       "url": "https://henryqin1997.github.io/statem/",
+       "quote": "Under standard timeouts, DeepSeek-V4-Flash with an adapted StateM profile reaches 88.09%"
+      },
+      {
+       "label": "Section 4.3, Transfer Follows Model Distance",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=13",
+       "quote": "failure-analysis loop, and golden rules remain available."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Exact profiles carry to nearby models, development principles carry across providers, and model-dependent practices must be adapted.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3, Transfer Follows Model Distance",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=13",
+       "quote": "Transfer follows distance: exact profiles transfer across nearby GPT models"
+      },
+      {
+       "label": "Section 6, Conclusion",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=19",
+       "quote": "model-dependent practices must be adapted."
+      },
+      {
+       "label": "Section 4.7, Harness Learning as Selective Procedural Memory",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=18",
+       "quote": "experience must be filtered before it becomes memory."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Budget approval and machine operating gain 12.21 and 9.21 points on held-out tasks, while mismatched profiles lose ground on other families.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.5, Task Generalization Follows the Control Boundary",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=15",
+       "quote": "The largest gains are concentrated in two structurally matched families."
+      },
+      {
+       "label": "Section 4.5, Task Generalization Follows the Control Boundary",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=15",
+       "quote": "The first frozen profiles do not improve every family."
+      },
+      {
+       "label": "Section 4.5, Task Generalization Follows the Control Boundary",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=15",
+       "quote": "the equal-family macro average improves from 84.67% to 85.22%, a gain of 0.55 points."
+      },
+      {
+       "label": "Section 6, Conclusion",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=20",
+       "quote": "aggregate generalization is positive but modest"
+      },
+      {
+       "label": "Section 4.5, Task Generalization Follows the Control Boundary",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=15",
+       "quote": "62.91% to 75.12% (+12.21), and Machine Operating improves from 90.79% to 100.00% (+9.21). Their"
+      },
+      {
+       "label": "Section 4.5, Task Generalization Follows the Control Boundary",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=15",
+       "quote": "RefactorBench changes from 80.56% to 77.78% (−2.78), and WooCommerce Stock changes from 92.59% to"
+      },
+      {
+       "label": "Section 4.5, Task Generalization Follows the Control Boundary",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=15",
+       "quote": "88.89% (−3.70). In both cases, the problem is not simply too little control. The control is attached to the"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The harness should keep the consequential boundary and revise or remove procedure, rather than remember every failure.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.7, Harness Learning as Selective Procedural Memory",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=18",
+       "quote": "The objective is to remember the consequential boundary, not"
+      },
+      {
+       "label": "Section 4.7, Harness Learning as Selective Procedural Memory",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=18",
+       "quote": "addition, revision, and removal."
+      },
+      {
+       "label": "Section 4.7, Harness Learning as Selective Procedural Memory",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=18",
+       "quote": "WooCommerce improves when generic procedure is replaced by the actual"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Harness scaling is a separate axis that complements model scaling; it makes control explicit enough to test and reuse, and one runbook does not fit every workflow.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6, Conclusion",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=4",
+       "quote": "harness scaling as a capability axis complementary to model scaling."
+      },
+      {
+       "label": "Section 6, Conclusion",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=20",
+       "quote": "one runbook does not fit every workflow."
+      },
+      {
+       "label": "Section 6, Conclusion",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=20",
+       "quote": "to convert selected lessons into reusable control."
+      },
+      {
+       "label": "Section 4.2, Same Model, Better Harness",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=12",
+       "quote": "Under the reference harness, moving from GPT-5.5 to GPT-5.6 Sol changes the score from 83.1% to 84.9%, a"
+      },
+      {
+       "label": "Section 4.2, Same Model, Better Harness",
+       "url": "https://henryqin1997.github.io/statem/statem-paper.pdf#page=12",
+       "quote": "1.8-point model-generation shift. The StateM reference differences are +9.0 points on GPT-5.5 and +10.4"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,422 @@
+{
+ "slug": "explained-llms",
+ "title": "Language Models",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "1488b642afc998c5",
+ "watchedAt": "2026-12-29T11:53:50.399Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 7.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Almost every number I could recompute holds: the BPE counts (49 → 43 → 38 → 34 → 30 → 26 → 23 → 13, with 36 tokens removed, ch1 0:39–1:21), the bit costs (0.98, 5.6, 4.8 and 2.3 bits a character, ch2 0:48–1:28), the power-law values 2.66, 2.37 and 2.11 with a 0.89 factor per decade (ch3 1:06–1:13), and the least-squares answers 8.6 and the error path 6 → 1.5 → 0.9 → 0.4 (ch4 0:40–1:21). It is held back by ch4 1:06, where a contested mechanism is stated as fact, by ch3 1:27, where the −0.03 slope appears in no matched quote, and by the smoothing behind the ch2 counts, which is never disclosed.",
+  "depth": "The book goes past a glossy overview: merge counts, add-one smoothing, log-probabilities, the scaling exponent and its data limit, a least-squares fit with a noisy point, and the proxy-versus-true-score trade-off. It stops short of what an expert would want at the edges: the BPE tie-break is hidden (ch1 0:52, 't-h' is tied at four), the counting model is scored on text it has already seen, and the overoptimization limit appears only as a sketch (ch5 1:41 to 1:53).",
+  "clarity": "Each beat carries one idea in short, speakable sentences, and the picture does most of the explaining, especially in ch1 and ch4. Several terms arrive without a definition: 'nats per token' and 'petaflop-days' on the ch3 axes (0:01), 'least squares' (ch4 1:34), the σ formula and PPO (ch5 0:50 and 1:12), and 'held-out' (ch5 1:06). The bits formula is explained in ch2, but the counting rule behind its numbers is not.",
+  "story": "Tokenize, predict, compress, scale, adapt, align is a real arc. ch1 plants 'zorbix' and pays it off with the byte fallback at 1:37–1:47. ch3 asks 'plateau or keep paying?' at 0:13 and answers it at 0:41–1:13. The '2 → 5, 3 → 7' shown in ch3 at 1:59 returns as ch4's y = 2x + 1 task, ch4 hands off with 'next: make it helpful', and ch5 closes on 'five moves, one machine' at 2:17. The last line is a little flat, and ch2 opens on the ch1 end frame.",
+  "visual": "The central picture carries each idea: the token chips merging (ch1 0:39–1:21), the bar chart with the 0.98 and 5.6 bit costs and the 120-bit versus 57-bit bars (ch2), the log-log plot turning into a straight line (ch3 0:29–0:41), the regression line pivoting toward 8.6 (ch4 0:38–0:56), and the reward bars forming and sorting (ch5 0:41–0:55). It is held back by ch5 0:00–0:13, where eight letter boxes with words under three of them show no answer, and by label collisions at ch3 1:35–2:04 and ch4 0:37–0:56.",
+  "sync": "Labels land within roughly 0.1 to 0.5 s of their words, and captions and cues agree (ch1 0:39 'a-t' highlight; ch5 1:38 'the reward model never saw these numbers'). Played live, the picture was never more than 33 ms from the sound. The misfires are in ch4: all three example chips are up from 0:11, before the narrator says 'one example' at 0:27 or 'one at a time' at 0:38, and nothing moves from 0:00 to 0:15.",
+  "sound": "Pace stays in the band for every chapter (138–147 words a minute overall, lines from 114 to 169), with no slips, steady loudness at −17.3 to −17.4 LUFS, and peaks between −1.5 and −1.8 dB. The longest pause is 1.53 s (ch5 1:40). Numbers are spoken for the ear, as in 'minus point zero five' and 'base-two logarithm'. It loses a little where lines were hurried to fit the picture and then slowed to 168 words a minute (ch2 five lines, ch3 three, ch4 four), so the voice sits at the top of the band in those places.",
+  "curiosity": "The hooks are strong: the 'zorbix' fallback to bytes 122, 111, 114, 98, 105, 120; 'predict well = compress well'; the eleven percent per tenfold; and ch2's honest 'an argument, not a proof'. Nothing points to the code, the papers' own equations, or anything the viewer could run, so a curious viewer has no obvious next step."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "major",
+   "problem": "'Two point three bits a character' and the '57 bits' bar are the counting model scored on a sentence it was trained on. The only source quoted for the line warns that training on the test set biases the probabilities, and no computation is shown on screen.",
+   "fix": "Score the counting model on a held-out sentence, show the corpus or the formula behind 57 bits, and say on screen that 2.3 is a training-set score.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "major",
+   "problem": "The counting model's 2.3 bits/char is measured on the sentence its counts were built from. The narration says only 'close to its training text', and the source's own warning ('training on the test set introduces a bias') never reaches the viewer, so 2.3 reads as a fair result.",
+   "fix": "Say it outright ('the counts came from this sentence, so this is an optimistic, in-sample number'), or measure on held-out text.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "The narration says the paper gives a data-limited exponent of about −0.03 and a crossing at about 10⁴ PF-days. The matched quotes support 'once we are data-limited' and 'L* ~ 1.7 nats/token', but none contains −0.03. The 10⁴ point is consistent with the fitted law at 1.7 nats (about 7,700 PF-days), so only the slope is unsourced.",
+   "fix": "Quote the sentence that gives −0.03 and cite its section, or drop the slope and keep 'loss falls more slowly once data is the limit'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:59",
+   "severity": "major",
+   "problem": "The '2 → 5, 3 → 7' callout points at the loss curve at 'until the data runs out', which implies in-context learning sits at a point on the scaling curve. No cited measurement places it there, and the chart does not measure it.",
+   "fix": "Remove the arrow to the curve. Show in-context learning on its own panel, or say plainly that the link between the two is a hypothesis.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "The data-limited slope of −0.03 is on screen and narrated, but the cited quote ('once we are data-limited') does not contain the number, and the line is tagged 'verified'.",
+   "fix": "Quote the sentence that contains −0.03, or drop the figure and keep the crossing at about 10⁴ PF-days and 1.7 nats, which the quote does support.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:53",
+   "severity": "major",
+   "problem": "The callout 'a new task, in the prompt' is pinned to the loss curve, implying in-context learning appeared along the scaling line. Kaplan et al. measure loss, not task learning, and the GPT-3 source only says larger models use in-context information better. The emergence claim is stated as settled.",
+   "fix": "Say that in-context ability improved with scale (GPT-3 figure 1.2), mark emergence as contested, and move or drop the callout that sits on the loss curve.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "The narration states as fact that 'the whole adaptation happened inside a single forward pass', and the stage repeats it. The sources show only that a transformer can implement one gradient step (a construction). Line 6 at 1:21 then calls the mechanism 'one explanation', so the book contradicts itself on how contested it is.",
+   "fix": "Say that the examples are read with the weights unchanged. Move the mechanism into the hedged 'one explanation' line, and drop 'the whole adaptation' from line 5.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "All three example chips (1→3, −1→0, 2→5) are in the prompt from 0:11, but the narrator says 'one example in the prompt' at 0:27 and 'feed in more pairs, one at a time' at 0:38. The picture shows the whole prompt before the story has added it.",
+   "fix": "Add each chip only as its pair lands on the chart, so the chips and the narration agree.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The first 13 seconds show empty axes and a lock icon, with a '?' only from about 0:08. Nothing moves until the toy task appears at 0:15, so the chapter opens on a picture that carries nothing.",
+   "fix": "Open on the first example pair, or animate the frozen weights while the thesis line plays.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "'In-context learning is why prompting works at all' and 'an emergent skill that scale handed us for free' are unsourced, and they present emergence as settled when it is a contested claim.",
+   "fix": "Attribute the emergence claim, say that it is debated, and cut 'for free'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The opening shows eight letter boxes A–H with 'rude', 'useless' and 'wrong' under three of them. The answers have no content, so the viewer never sees what a rude or useless answer looks like, and the words just repeat the narration.",
+   "fix": "Show each of the eight answers as a short sample reply, with its verdict under it, so the odds attach to visible text.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "The label '600 comparisons (an example run)' shows over empty reward bars from 0:36 to 0:43. The counter then restarts from 0 (3 at 0:39, 44 at 0:48) and reaches 600 only at 0:51.",
+   "fix": "Start the label and the counter together when the run starts (about 0:44), or count up from 0 in the same frame. Don't show 600 before the run.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The narration says the winner is 't-h', but on screen 't-h' ties with 'h-e' and 'e-space' at four. The tie-break (first in the text) is never shown.",
+   "fix": "Put 'tied at four, first in the text wins' on screen when the merge is chosen.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The counter reads 23, then '19 − 2 = 17' at about 1:19, then '15 − 2 = 13' at 1:20. The 21 and the other steps between 19 and 15 never appear, so the on-screen arithmetic does not chain.",
+   "fix": "Show each merge's count (23 → 21 → 19 → 17 → 15 → 13), or combine the merges into a single step with its total.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The counting model's numbers (e: 37 ÷ 73 at 0:32, and b: 4 ÷ 189 at 0:57) are add-one smoothed counts; the source says 'plus one for smoothing'. The narration says the model 'just counts' and the stage never mentions the +1, so a viewer who counts the corpus gets a different figure.",
+   "fix": "Put the rule on the stage at 0:32 ('each count + 1') or say 'counts, plus one for every letter' in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapter opens on chapter 1's last frame (the 13-token row with a '?') for about seven seconds before the character row appears, with no label that it is a recap.",
+   "fix": "Label it 'last chapter: 13 tokens', or start straight on the character row.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "e after h is 37 ÷ 73 = 0.507, a raw ratio. The sources say the counts are add-one smoothed, which would give 38 ÷ 101 ≈ 0.38. The b figure (4 ÷ 189) then uses a smoothed count, so two methods are mixed in one chapter.",
+   "fix": "Pick one method. Use plain counts throughout and drop 'add-one' from the source note, or smooth throughout and recompute the bit totals.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The spelling/grammar/facts/reasoning bars have no defined height, while the caption 'more regularities exploited = fewer bits' implies a scale that is never shown.",
+   "fix": "Label the height axis ('how many regularities') and show the bits falling alongside it, or drop the bars and keep the list.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "The narration says 'the models began doing something no one trained them to do' and treats the new-task ability as appearing with scale. The cited GPT-3 figure shows only that larger models use in-context examples better. Emergence is presented as settled, not as debated.",
+   "fix": "Say that larger models got better at using the examples, cite that figure, and note that whether the ability appears suddenly is debated.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "Labels sit on lines: 'laws expected to break down at or before here' crosses the dashed compute line, and 'until the data runs out' sits on the dashed yellow line from 1:45 to 2:04.",
+   "fix": "Move both labels clear of the lines, above the chart with a short leader.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The pink data-limited line begins at 10 PF-days below the published fit, so before the crossing it looks like a lower loss than the fit. A viewer cannot tell which curve is the realized one.",
+   "fix": "Draw the realized curve in one colour: the fit up to 10⁴ PF-days, and the pink line after it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "'Loss, in nats per token' and 'petaflop-days' are used on the axes with no definition. Chapter 2 taught bits, so the switch to nats is unexplained.",
+   "fix": "Add one sentence: a nat is a bit with the natural log base, and a petaflop-day is a unit of compute.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "During the slope zoom the axes and tick labels disappear for about 8 seconds, so the viewer loses the log scale the sentence depends on.",
+   "fix": "Keep the axes and tick labels visible in the zoom, or cut the zoom.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:04",
+   "severity": "minor",
+   "problem": "'That line, more than any single idea, is why the models kept getting bigger' is an opinion stated as fact, with no source.",
+   "fix": "Hedge it ('a big reason') or cite a source that makes the claim.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "'until the data runs out' and the data-limited label sit on top of the curve and gridlines, so the text is hard to read at the crossing.",
+   "fix": "Offset the labels from the lines, with a small background or a leader line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "'An emergent skill that scale handed us for free' asserts 'emergent' and 'for free' without support, and the cited result does not show either.",
+   "fix": "Drop 'emergent … for free', or flag the word as debated.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The 'truth: 9' and 'fit says 8.6' labels collide with the fitted line near the query point in several frames (0:37–0:56 and 1:06–1:25).",
+   "fix": "Offset the labels below the query point, clear of the fitted line.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'The whole adaptation happened inside a single forward pass' states as observed what the cited paper shows a transformer can implement (a construction, not a measurement of GPT-3).",
+   "fix": "Say that the prompt is read in the forward pass and that the step-by-step mechanism is a hypothesis.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'The whole adaptation happened inside a single forward pass' states a mechanism that is a hypothesis. The chapter itself calls it 'one explanation' at 1:21.",
+   "fix": "Say that the weights stayed fixed and the answer came from one forward pass over the prompt, and leave the mechanism to the 'one explanation' line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "'An emergent skill that scale handed us for free' presents a contested idea of emergence as settled, with an overclaim ('for free').",
+   "fix": "Say 'an ability that appeared as models grew, and whose cause is debated'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The label 'toy run (made-up people): above 90%' is not true for the whole run. The curve ends near 89% and dips to the low 80s before that.",
+   "fix": "Say 'about 90%' or 'above 90% for most of the run'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The narration says the average climbs to 'almost the best answer's 0.95', but the best answer (D) reads 0.96 on screen. The 0.95 is the average, not an answer's score.",
+   "fix": "Say 'almost the best answer's 0.96', or 'an average of 0.95 against 0.96 for the best'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'72.4% training' appears on screen beside the 69.6% held-out figure, but no quoted source in the list supports the training-set number.",
+   "fix": "Add a quote for the training-set accuracy, or drop the figure.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "A '0.18 → 0.41' label flashes for about a second during the fade-out. The narration never mentions 0.41.",
+   "fix": "Hold the final value until the fade ends, or animate the fade without an intermediate number.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The true-quality numbers (0.96, 0.94, −0.99) come from a toy run but the panel is not labelled 'toy'. The narration says average quality climbed 'from near zero', while the screen shows 0.18.",
+   "fix": "Add 'toy run' to the true-quality panel, and say 'from about 0.2' to match the on-screen 0.18.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The 'sketch' chart's y-axis has no label, so the viewer cannot tell what is rising (score, quality, or reward).",
+   "fix": "Label the y-axis (for example 'score') and keep the 'sketch, not measured values' note beside it.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch4 0:38–0:56. The best-fit line pivots toward each new pair while the off-by meter falls 6 → 1.5 → 0.9 → 0.4. Then the hidden rule y = 2x + 1 appears and the fit lands at 8.6 against a truth of 9. A viewer watches the model learn from a handful of examples, with the weights frozen, which is the point of the chapter.",
+ "confidence": "High on every number I could recompute from the stage text and frames: the BPE counts, the bit costs, the power-law values and the least-squares fits. Medium on what I could not check: the −0.03 data-limited slope (no matched quote), the corpus counts behind 37 ÷ 73 and 4 ÷ 189 (the corpus is not in the evidence), and the toy run's exact accuracy at the end. I judged the sound from the measured numbers only, not by ear. I did not open the grader-*.jsonl files in the folder, because they are not part of the evidence the brief lists.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Almost every number I could recompute holds: the BPE counts (49 → 43 → 38 → 34 → 30 → 26 → 23 → 13, with 36 tokens removed, ch1 0:39–1:21), the bit costs (0.98, 5.6, 4.8 and 2.3 bits a character, ch2 0:48–1:28), the power-law values 2.66, 2.37 and 2.11 with a 0.89 factor per decade (ch3 1:06–1:13), and the least-squares answers 8.6 and the error path 6 → 1.5 → 0.9 → 0.4 (ch4 0:40–1:21). It is held back by ch4 1:06, where a contested mechanism is stated as fact, by ch3 1:27, where the −0.03 slope appears in no matched quote, and by the smoothing behind the ch2 counts, which is never disclosed.",
+   "depth": "Each chapter gives a real mechanism: merges whose counts add up, bits as −log₂ p, a log-log plot of the published fit, least squares, and pairwise reward comparisons. It stays an overview, though. The counting model's smoothing is hidden (ch2 0:32), ch4 offers one hypothesis at 1:21 without the competing ones, and ch5 shows PPO only on a toy, with no measured trade-off beyond the sketch. An expert would want one more layer at ch4 1:06 and ch5 1:40.",
+   "clarity": "Each beat carries one idea in short, speakable sentences, and the picture does most of the explaining, especially in ch1 and ch4. Several terms arrive without a definition: 'nats per token' and 'petaflop-days' on the ch3 axes (0:01), 'least squares' (ch4 1:34), the σ formula and PPO (ch5 0:50 and 1:12), and 'held-out' (ch5 1:06). The bits formula is explained in ch2, but the counting rule behind its numbers is not.",
+   "story": "Tokenize, predict, compress, scale, adapt, align is a real arc. ch1 plants 'zorbix' and pays it off with the byte fallback at 1:37–1:47. ch3 asks 'plateau or keep paying?' at 0:13 and answers it at 0:41–1:13. The '2 → 5, 3 → 7' shown in ch3 at 1:59 returns as ch4's y = 2x + 1 task, ch4 hands off with 'next: make it helpful', and ch5 closes on 'five moves, one machine' at 2:17. The last line is a little flat, and ch2 opens on the ch1 end frame.",
+   "visual": "The central picture carries each idea: the token chips merging (ch1 0:39–1:21), the bar chart with the 0.98 and 5.6 bit costs and the 120-bit versus 57-bit bars (ch2), the log-log plot turning into a straight line (ch3 0:29–0:41), the regression line pivoting toward 8.6 (ch4 0:38–0:56), and the reward bars forming and sorting (ch5 0:41–0:55). It is held back by ch5 0:00–0:13, where eight letter boxes with words under three of them show no answer, and by label collisions at ch3 1:35–2:04 and ch4 0:37–0:56.",
+   "sync": "The picture never runs more than 33 ms from the sound, and where I can see the timing, labels land 0.1–0.5 s after their word with no number early. Motion lands on the words: the a-t merge at ch1 0:40–0:52, the 0.98 bits at ch2 0:48, the 'slope = −0.050' label at ch3 0:58, and the reveal of y = 2x + 1 at ch4 0:56. Nothing sits still long enough to hurt, though ch4 holds a '?' on an empty axis for about ten seconds (0:06–0:17).",
+   "sound": "Pace stays in the band for every chapter (138–147 words a minute overall, lines from 114 to 169), with no slips, steady loudness at −17.3 to −17.4 LUFS, and peaks between −1.5 and −1.8 dB. The longest pause is 1.53 s (ch5 1:40). Numbers are spoken for the ear, as in 'minus point zero five' and 'base-two logarithm'. It loses a little where lines were hurried to fit the picture and then slowed to 168 words a minute (ch2 five lines, ch3 three, ch4 four), so the voice sits at the top of the band in those places.",
+   "curiosity": "The hooks are strong: the 'zorbix' fallback to bytes 122, 111, 114, 98, 105, 120; 'predict well = compress well'; the eleven percent per tenfold; and ch2's honest 'an argument, not a proof'. Nothing points to the code, the papers' own equations, or anything the viewer could run, so a curious viewer has no obvious next step."
+  },
+  {
+   "accuracy": "Most of the arithmetic holds when rebuilt by hand: the BPE counts (ch1 0:39 to 1:21: 49 → 43 → 38 → 34 → 30 → 26 → 23 → 15 → 13), the bit costs (ch2 0:48 0.98 bits, 1:01 5.6 bits, 1:17 4.8 bits), the least-squares answers (ch4 1:16 8.1 after three pairs, 8.6 after five), and the power-law values (ch3 1:06 2.66 / 2.37 / 2.11, −11% per tenfold, crossing near 10⁴ PF-days at about 1.7 nats). It is held back by claims the evidence doesn't carry: the counting model's 2.3 bits a character is scored on its own training sentence with no computation shown (ch2 1:23 to 1:33), the −0.03 data-limited slope is not in the quoted text (ch3 1:27), and the 2 → 5 callout is pinned to the loss curve at 'until the data runs out' (ch3 1:59).",
+   "depth": "The book goes past a glossy overview: merge counts, add-one smoothing, log-probabilities, the scaling exponent and its data limit, a least-squares fit with a noisy point, and the proxy-versus-true-score trade-off. It stops short of what an expert would want at the edges: the BPE tie-break is hidden (ch1 0:52, 't-h' is tied at four), the counting model is scored on text it has already seen, and the overoptimization limit appears only as a sketch (ch5 1:41 to 1:53).",
+   "clarity": "Most lines are speakable and the core terms (token, bits, the one-example-at-a-time loop, pretraining) are explained on screen. Gaps: ch3 uses 'nats per token' and 'petaflop-days' on its axes from 0:01 with no definition, after ch2 taught bits; PPO is named on screen without being spelled out; and ch4's three example chips appear at 0:11, which contradicts 'one example in the prompt' at 0:27.",
+   "story": "A clear five-move arc: the question planted in ch1 ('zorbix', 0:25) is paid off at 1:37; ch2's 'next: spend more' leads into ch3's scaling curve, ch3's 'a new task, in the prompt' into ch4, and ch4's 'next: make it helpful' into ch5. The closing 'five moves, one machine' board gathers the chapters into one picture. The ch3-to-ch4 bridge is asserted by a callout rather than shown.",
+   "visual": "The strongest frames carry the idea: the token chips and merges (ch1 0:39 to 1:21), the bit bars (ch2 0:51 to 1:26), the linear-to-log reveal (ch3 0:26 to 0:41), the least-squares fit with its error meter (ch4 0:37 to 0:50), and the reward-to-odds bars (ch5 1:12 to 1:30). It is held back by 13 seconds of empty axes at the start of ch4 (0:00 to 0:13), by boxes of words for the 'spelling → reasoning' ladder (ch2 1:38 to 1:48, labelled 'a sketch'), and by a slope zoom at ch3 0:57 to 1:05 that drops the axes and tick labels.",
+   "sync": "Labels land within roughly 0.1 to 0.5 s of their words, and captions and cues agree (ch1 0:39 'a-t' highlight; ch5 1:38 'the reward model never saw these numbers'). Played live, the picture was never more than 33 ms from the sound. The misfires are in ch4: all three example chips are up from 0:11, before the narrator says 'one example' at 0:27 or 'one at a time' at 0:38, and nothing moves from 0:00 to 0:15.",
+   "sound": "The recording is even: −17.3 to −17.4 LUFS, peaks at −1.5 to −1.8 dB, no slips, and pauses under 1.6 s. The whole-chapter pace of 138 to 147 wpm sits in the band, and the script is written for the ear ('minus point zero five', 'about eleven percent', 'rude, wrong, or useless'). Twelve lines in ch2 to ch4 were slowed in the audio to 168 wpm, which a listener may hear as stretched, and ch5 line 4 runs at 114 wpm.",
+   "curiosity": "Sharp questions stick: 'Does it plateau, or keep paying?' (ch3 0:00), 'predict well = compress well' (ch2 0:21), the made-up word 'zorbix' (ch1 0:25), and 'takes understanding? An argument, not a proof' (ch2 1:57). The toy regression invites a viewer to fiddle with the points, and the proxy curve that rises then falls (ch5 1:46) makes a viewer want to check the source."
+  },
+  {
+   "accuracy": "Most figures recompute: the BPE counts (a-t 6, 49 → 43 → … → 13 tokens, ch1 0:39–1:21), 0.98 and 5.6 bits (ch2 0:48, 1:01), the 4.8-bit blind cost, the 0.050 exponent and 11% per tenfold (ch3 0:58–1:13), the 10⁴ PF-day crossing at 1.7 nats (ch3 1:35), and the least-squares fits 7.5, 8.1, 8.2 and 8.6 (ch4 0:43–0:53). Ch3 1:53–2:04 pins 'a new task, in the prompt' to the loss curve as if the ability came with scale; Kaplan et al. measure loss, not task learning, and the GPT-3 source only says larger models use context better. Ch2 1:25 presents 2.3 bits as a result although the counts were built from that same sentence, and ch5 1:25–1:33 shows toy quality numbers without a 'toy' label.",
+   "depth": "Mechanisms are shown with numbers: merge counts (ch1 0:39–1:21), bits as −log₂ p (ch2 0:36–1:09), the power-law exponent and its extrapolation with the data-limit caveat (ch3 0:41–1:44), least squares as a tested hypothesis with clean and real lines (ch4 1:24–1:36), and proxy over-optimization (ch5 1:40–1:53). It is held back by the smoothing mismatch in ch2 (0:32 vs 0:57), by SFT being skipped between pretraining and the reward model (ch5 1:53), and by byte-level models being presented without their cost of longer sequences (ch1 1:35–1:47).",
+   "clarity": "Sentences are short and speakable, and several terms are glossed on screen: bits at ch2 0:39, least squares at ch4 1:02, policy at ch5 1:21. Some terms are never defined where a newcomer would hear them: 'nats per token' on the ch3 axis, 'gradient' on the ch4 weights label, 'PPO' at ch5 1:12, and σ in the ch5 comparison formula at 0:50.",
+   "story": "The spine is strong: ch2 asks how much better the bet gets as you scale (2:02), ch3 answers with the curve and hands off (2:00), ch4 ends on the missing alignment step (1:57), and ch5 closes 'Tokenize, predict, scale, adapt, align' (2:10). The zorbix byte fallback in ch1 returns, and the at_sat_on_the_ tokens carry into ch2's opening tape. It is held back by the ch3 1:53 bridge into in-context learning, which is asserted rather than earned.",
+   "visual": "The pictures carry the ideas: the BPE tape collapsing at once (ch1 0:39–0:55), the log-log chart with the 10⁴ crossing (ch3 1:35–1:44), the least-squares line with the noisy point (ch4 1:02–1:08), and the policy bars revealing D and E as the two best (ch5 1:26–1:31). Last frames are clean in all five chapters. It is held back by the unscaled spelling/grammar/facts/reasoning bars at ch2 1:38–1:48 and by labels that cross curves in ch3 (1:45–2:04) and ch5 (0:55–1:12).",
+   "sync": "Most cues land within about a second: the a-t merge at 0:39, the 0.98 bits at 0:48, the bars forming at ch5 0:41, and the ch4 fits updating with each pair. The clear fault is ch5 0:36–0:43, where '600 comparisons (an example run)' shows over empty bars and the counter then restarts from 0 (3 at 0:39, 44 at 0:48) before reaching 600 at 0:51. Ch1 1:17–1:20 also jumps from 23 to '19 − 2 = 17', so one step never shows.",
+   "sound": "Measured pace is 139–147 wpm across the chapters, inside the band, with no slips, steady loudness near −17.4 LUFS, and a longest pause of 1.53 s. The script is written for the ear: '−log₂ p' is spoken as 'minus the base-two logarithm', and 'zorbix' is flagged as a made-up word. It is held back by the 12 lines in ch2, ch3 and ch4 that were time-stretched up to 168 wpm, which may sound unnatural; I could not hear the recording to judge that.",
+   "curiosity": "Each chapter leaves a sharp question: whether loss plateaus or keeps paying (ch3 0:13), whether in-context learning is 'maybe other algorithms' on real text (ch4 1:34–1:36), and whether pushing the proxy keeps rising while true quality falls (ch5 1:42). The on-screen source names (least squares, Kaplan, InstructGPT) make it easy to go and read the papers."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 6,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

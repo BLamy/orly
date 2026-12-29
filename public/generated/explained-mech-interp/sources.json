@@ -1,0 +1,711 @@
+{
+ "version": 1,
+ "slug": "explained-mech-interp",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Opening the Black Box: Features as Directions",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Inside a neural network there are no words and no labels. Just long lists of numbers: activation vectors. Here are two hundred forty of them from a toy model, projected down so we can look.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Residual stream: vector space",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "the residual stream vector space"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "responding to several unrelated features"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Concepts are represented linearly, as directions in activation space.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2311.03658",
+       "quote": "high-level concepts are represented linearly as directions in some representation space"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A linear probe classifies by the sign of w.x + b, so it can only succeed where the attribute is separated along one direction. The step is from the linear classifier to that single direction.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1610.01644",
+       "quote": "We use linear classifiers, which we refer to as"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A probe's direction can be compared with a known direction by cosine similarity. The 0.993 comes from the book's own toy run; no published result gives it.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2311.03658",
+       "quote": "geometric notions (e.g., cosine similarity and projection) in the representation space"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A linear classifier's decision is one dot product plus a bias, so a concept that a hyperplane separates is one a linear probe can read.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1610.01644",
+       "quote": "we fit a linear classifier to predict the original classes"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A linear probe shows the information is readable; showing the model uses it needs an intervention such as steering.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Results: linear and bilinear probes",
+       "url": "https://arxiv.org/abs/1909.03368",
+       "quote": "Linear and bilinear probes achieve relatively high selectivity across a range of hyperparameters"
+      },
+      {
+       "label": "Introduction: intervention",
+       "url": "https://arxiv.org/abs/2311.03658",
+       "quote": "the value a concept takes on can be changed, without changing other concepts, by adding a suitable steering vector"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Linear representations can hold more features than there are dimensions; the next chapter takes up that problem.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Summary of findings",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "Linear representations can represent more features than dimensions"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Superposition: More Features than Neurons",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Superposition happens because networks want more features than neurons, and sparser features make it worthwhile.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "want to represent more features than they have neurons"
+      },
+      {
+       "label": "Empirical results: ReLU output models",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "as sparsity increases, we see superposition emerge"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "At high feature density the model keeps the top features, as a linear model keeps the top principal components, and drops the rest. The book's run shows two kept, three dropped.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Empirical results: ReLU output models",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "analogous to learning the top principal components"
+      },
+      {
+       "label": "Empirical results: ReLU output models",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "The ReLU output model behaves the same on dense features"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "That is the classical picture: one dimension per feature, and when dimensions run out, the least important features are nearly lost.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Visualizing the model",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "only representing as many features as it has dimensions"
+      },
+      {
+       "label": "Empirical results: ReLU output models",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "analogous to learning the top principal components"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "As features get rarer, storing them in superposition beats dropping them. The all-five result at 5% density is the book's own run of that rule.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Correlated features and PCA",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "As features become sparser, superposition becomes a better strategy"
+      },
+      {
+       "label": "Empirical results: ReLU output models",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "as sparsity increases, we see superposition emerge"
+      },
+      {
+       "label": "Five features in two dimensions; activation density (1-S) per feature in the uniform case, i.e. how often each one is active: 0.05 = 5%",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "we represent n=5 features in m=2 dimensions. In the uniform case, with importance I=1 and activation density 1-S=0.05 , we get a regular pentagon."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Five features in two dimensions form a pentagon, two fifths of a dimension each. Five equal arrows around a circle are 360/5 = 72 degrees apart.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dimensionality of features",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "⅖ (pentagon)"
+      },
+      {
+       "label": "Uniform superposition",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "uniform superposition has a surprising connection to the geometry of uniform polytopes"
+      },
+      {
+       "label": "Five features in two dimensions, uniform case, arranged as a regular pentagon",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "we represent n=5 features in m=2 dimensions. In the uniform case, with importance I=1 and activation density 1-S=0.05 , we get a regular pentagon."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The rent for this trick is interference. Here is the overlap between neighboring arrows in an ideal pentagon: when one feature fires, its neighbors each read a phantom third of a signal.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "that requires nonlinear filtering"
+      },
+      {
+       "label": "Visualizing the model",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "It will be 0 if the feature is orthogonal to other features"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Superposition compresses features when they are sparse, at the cost of interference, and the trade is feature benefit against interference.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "When features are sparse, superposition allows compression beyond what a linear model would do"
+      },
+      {
+       "label": "Mathematical understanding",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "feature benefit and interference"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A neuron can respond to several unrelated features, and features need not line up with neurons.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "responding to several unrelated features"
+      },
+      {
+       "label": "Background: superposition and bases",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "it can also occur in representations with an unprivileged basis"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Superposition packs more features than dimensions into a space, paying in interference.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Summary of findings",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "Linear representations can represent more features than dimensions"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "that requires nonlinear filtering"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Sparse Autoencoders: Unmixing the Stream",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "An activation is a sparse linear combination of feature directions, and superposition packs more features than dimensions into one space.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2: sparse autoencoder objective",
+       "url": "https://arxiv.org/abs/2309.08600",
+       "quote": "to be a sparse linear combination of the dictionary features"
+      },
+      {
+       "label": "Summary of findings",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "Linear representations can represent more features than dimensions"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A sparse autoencoder reconstructs activations as a sparse combination of an overcomplete dictionary of features.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2: sparse autoencoder objective",
+       "url": "https://arxiv.org/abs/2309.08600",
+       "quote": "to be a sparse linear combination of the dictionary features"
+      },
+      {
+       "label": "Dictionary learning",
+       "url": "https://transformer-circuits.pub/2023/monosemantic-features/index.html",
+       "quote": "the feature directions to form an overcomplete basis"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The autoencoder is trained only to reconstruct the activations, with an L1 penalty that keeps the code sparse; no labels are used.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2: sparse autoencoder objective",
+       "url": "https://arxiv.org/abs/2309.08600",
+       "quote": "encourages our reconstruction to be a sparse linear combination"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Why does the tax work? A dense code could rebuild the cloud in many ways. When true features are sparse and not too alike, the sparsest code is often the true one.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2: sparse autoencoder objective",
+       "url": "https://arxiv.org/abs/2309.08600",
+       "quote": "can recover the ground-truth features that generated the data"
+      },
+      {
+       "label": "Related work: compressed sensing",
+       "url": "https://transformer-circuits.pub/2022/toy_model/index.html",
+       "quote": "the embedding matrix (usually called the measurement matrix) have a certain"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Scale this up to a real language model and entries get names: a legal-terms feature, a Golden Gate Bridge feature, a deception feature.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table of interpreted features",
+       "url": "https://arxiv.org/abs/2309.08600",
+       "quote": "legal terms and court case references"
+      },
+      {
+       "label": "Feature table, Golden Gate Bridge",
+       "url": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
+       "quote": "Descriptions of or references to the Golden Gate Bridge"
+      },
+      {
+       "label": "Safety-relevant features",
+       "url": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
+       "quote": "deception and power seeking"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Matching a ground-truth direction does not show the model uses that feature; that needs experiments such as steering.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Feature steering",
+       "url": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
+       "quote": "We claim that it does, but will need to do different experiments to show this"
+      },
+      {
+       "label": "Feature steering",
+       "url": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html",
+       "quote": "The above experiments only support that the feature activates"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "A sparse, overcomplete dictionary trained to reconstruct can recover planted directions. The 0.96 to 1.00 match is the book's own toy run, not a published result.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2: sparse autoencoder objective",
+       "url": "https://arxiv.org/abs/2309.08600",
+       "quote": "encourages our reconstruction to be a sparse linear combination"
+      },
+      {
+       "label": "Dictionary learning",
+       "url": "https://transformer-circuits.pub/2023/monosemantic-features/index.html",
+       "quote": "we seek a decomposition which is sparse and overcomplete"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Circuits: Algorithms You Can Read",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "With repeated random tokens, a model can copy what came after the earlier occurrence.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Induction behaviour on repeated random sequences",
+       "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+       "quote": "when shown a repeated sequence of completely random tokens"
+      },
+      {
+       "label": "Induction heads",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "they then look at the next token and copy it"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Two attention heads, composed, create induction heads in small models, and full-scale models form them too.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Two-layer models: composition",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "two layer models use attention head composition to create"
+      },
+      {
+       "label": "Discussion: model size",
+       "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+       "quote": "All of them form induction heads"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The key a head reads is computed from the token one step back, so each position carries its predecessor.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Induction heads: keys",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "the key is computed from tokens shifted one token back"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The query matches keys that name the current token, and the match is the position after the earlier occurrence. Softmax then gives it about 0.99 to 1.00 of the weight, depending on position.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Induction heads: keys",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "because keys are shifted, finds the next token"
+      },
+      {
+       "label": "Induction heads",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "Induction heads search over the context for previous examples of the present token"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The induction head copies the token at the matched position into the prediction.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Induction heads",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "they then look at the next token and copy it"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "On the repeated half, copying by induction predicts the next token. The 9 of 9 is the book's own toy run of that rule.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Induction heads",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "This allows them to repeat previous sequences of tokens, both exactly and approximately"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A circuit's attention patterns can be read as an algorithm: find the earlier match, step forward, copy.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Circuits: reading algorithms off weights",
+       "url": "https://distill.pub/2020/circuits/zoom-in/",
+       "quote": "You can literally read meaningful algorithms off of the weights"
+      },
+      {
+       "label": "Looking at attention patterns",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "often attend back to previous instances of the token which will come next"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Induction heads appear abruptly during training, right when models suddenly get better at using context. Small circuit, large consequences.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Argument 1: phase change",
+       "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+       "quote": "during which induction heads form and simultaneously in-context learning improves dramatically"
+      },
+      {
+       "label": "Argument 1: phase change",
+       "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+       "quote": "all co-occur during the same abrupt window"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "A circuit is a computational subgraph whose algorithm can be read off the weights; reading is weaker evidence than ablation.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Circuits: definition",
+       "url": "https://distill.pub/2020/circuits/zoom-in/",
+       "quote": "is a computational subgraph of a neural network"
+      },
+      {
+       "label": "Argument 3: direct ablation",
+       "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+       "quote": "For the cases they cover, ablations are by far our strongest evidence"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Ablation: Proof by Removal",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "A circuit's mechanism needs causal intervention, because attention patterns alone do not show what a component does.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2211.00593",
+       "quote": "Thus mainline functionality of a component does not always give a full picture"
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2211.00593",
+       "quote": "using causal interventions, including both path patching and knockouts of attention heads"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Intervention, knocking out a part and checking the behavior, is the field's strongest evidence for a circuit.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Argument 3: direct ablation",
+       "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+       "quote": "For the cases they cover, ablations are by far our strongest evidence"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2211.00593",
+       "quote": "a causal intervention that we call"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The induction head reads keys built from the previous-token head, so zeroing that head leaves the keys without their note.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Induction heads: keys",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "the key is computed from tokens shifted one token back"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "That is the composition claim, shown here: head two depends on head one, and severing the wire kills the copying.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Argument 3: caveats",
+       "url": "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+       "quote": "the importance of individual heads may be masked"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2307.15771",
+       "quote": "ablations of one attention layer of a language model cause another layer to compensate"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "In a feedforward network a later head cannot change an earlier head's pattern, so head one's pattern is unchanged when head two is knocked out.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2: causal analysis",
+       "url": "https://arxiv.org/abs/2307.15771",
+       "quote": "Because the transformer network is a feedforward network, if a readout layer"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Sometimes another head takes over when one is removed, so a knockout can understate a head. Ablating the candidate heads as a group lets the backups show up too.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2307.15771",
+       "quote": "ablations of one attention layer of a language model cause another layer to compensate"
+      },
+      {
+       "label": "Table: backup name movers and the set ablated",
+       "url": "https://arxiv.org/abs/2211.00593",
+       "quote": "Backup Name Mover | All previous NMs and backup NMs"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The three scores show that each head is needed and nothing else breaks, in this toy model.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2211.00593",
+       "quote": "using causal interventions, including both path patching and knockouts of attention heads"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Use mean ablation: replace the head's output with its average over a reference set, so only the varying information is removed. Zero is an arbitrary value that later parts may rely on.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Methods: zero ablation",
+       "url": "https://arxiv.org/abs/2211.00593",
+       "quote": "0 is an arbitrary value, and subsequent nodes might rely on the average activation value as an implicit bias term"
+      },
+      {
+       "label": "Methods: mean ablation",
+       "url": "https://arxiv.org/abs/2211.00593",
+       "quote": "replacing them with their average activation value across some reference distribution"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,494 @@
+{
+ "slug": "arxiv-evoclaw",
+ "title": "Skills From Their Own Runs",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "9bdad547580be9e7",
+ "watchedAt": "2026-12-29T11:28:13.175Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Every number on the stage matches the cited Table 2, 6 or 7 rows, and the arithmetic holds (+3.53, +19.84, 77.5 vs 76.8, 2.5 to 4.8x from the ratios). Several claims go past their sources: 'Not more intelligence: verification' and 'Unchecked memory piles up bias' (ch5 0:32) have no source; 'skills can't explain that drop' (ch3 0:50) ignores the reuse-prompt and fresh-start changes the book itself flags in ch1; 'the spread is the finding' (ch3 1:26) is a gap between two models, not a skill effect; the toy's 'the loop can genuinely compound' (ch2 0:55) rests on the author's chosen 60% assumption-hold rate.",
+  "depth": "Real numbers and caveats are present: the empty-scaffold control that beats real skills (ch3 0:35), the 12-task cost breakeven at 9 and 14 repeats (ch4 1:05), the 60% assumption in the toy (ch2 1:02), and the 27-skill collapse (ch3 0:42). It is held back because the DeepSeek failure gets no mechanism and no example of what its skills said (ch5 0:14 says the cause is not isolated). The paper's over-specified case is only described (ch4 0:14), and the token-ratio reading is inferred rather than shown.",
+  "clarity": "Terms are built up in order: skill and the card anatomy (ch1 0:24 to 0:39), then Pre skill and Post skill (ch1 0:55), then the toy (ch2). Most narration is speakable. It is held back because 'nanobot' and 'OpenClaw' are never explained (ch3 0:00, 0:59), 'runtime' is only partly defined (ch4 0:00), and 'fixture' (ch2 0:25) and 'hash' (ch1 0:39) go undefined for a newcomer.",
+  "story": "The question planted in ch1 ('does that actually work?') is answered in ch3, and ch5 answers the title question at 1:20 with 'It is just never free'. The 'nowhere to hide' line from ch1 comes back through the toy in ch2, and the ch5 recap reuses the book's own pieces. The weak point is ch4, which is three causes and a bill, and the ch5 recap, which chains the toy to the measured spread.",
+  "visual": "Strong where the idea is a picture: the frozen file and the cracked toy card (ch2 0:39), the verifier arch (ch5 0:28 to 0:46), and the 2.5x bar drawn to scale (ch4 0:48). It is held back by the crowded OpenClaw chart labels (ch3 1:02), the unlabelled volume columns (ch4 0:36 to 0:45), and the small, dense dot grids in ch2 1:02 to 1:09.",
+  "sync": "Labels land 0.1 to 0.4 s after their word. Counts climb with the narration ('502' at ch1 1:25, '74' at ch2 0:47), and the chart cues follow the words ('+3.53' at ch3 0:30). It is held back by the ch4 0:29 transition, where the next slide's chip shows over the old slide while its narration still plays, and by ch1 1:34 to 1:47, where the ring and card barely change for 13 seconds.",
+  "sound": "Pace is 136 to 143 words a minute per chapter. Every word was heard, there are no slips, loudness is steady at -17.4 LUFS, and no pause runs past 1.5 s. Identifiers such as hashes and file names are kept off the voice. A few lines run to 173 words a minute in ch1, ch3 and ch4, just above the 170 band. I can't judge pronunciation from the measurements.",
+  "curiosity": "The sharp questions are which ending agents actually pick, what transfer to unseen tasks would look like, and what caused the DeepSeek collapse. The sources point to code (lib_agent.py line 50), but nothing on screen shows the code, so the pull toward the repo is weaker than the pull toward the paper."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "'The loop can genuinely compound' is asserted from toy results (95 / 74 / 64) that are set by the author's own inputs: 100 seeded tasks and a 60% assumption-hold rate. A viewer takes a designed simulation as evidence about the loop.",
+   "fix": "Say 'in this toy, with these assumptions, the general skill helps and the memorized one hurts'. Drop 'genuinely compound', and show the 60% input on screen as a parameter.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "'The loop can genuinely compound' follows the toy run, where the toy's numbers (74, 95, 64) were built to show that. A toy cannot show how often the loop compounds, and the viewer may take the line as evidence.",
+   "fix": "Say the toy shows the mechanism: a general skill can help, a memorized one can hurt. Leave the question of how often to ch3.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "'Its own run gave under one percent, but that run wrote no skills, so skills can't explain that drop' overreaches. The PostSkill run also changes the reuse prompt and fresh start, which ch1 (1:37) says can explain gains. The sentence leaves the 77-point drop looking unexplained.",
+   "fix": "Say that skill content can't explain the PostSkill drop, and that the reuse prompt and fresh start, which also change, could. Keep the PreSkill run (27 skills, 4.80) as the case skills might explain.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "major",
+   "problem": "'The spread from under one percent to ninety six is the finding' compares two different models in PostSkill mode (DeepSeek 0.99, GPT-5.4 96.17). Their baselines already differ (77.77 vs 96.13), so most of the spread is model difference, not a skill-loop result.",
+   "fix": "Show the within-model changes instead: DeepSeek 77.77 to 0.99, and GPT-5.4 96.13 to 96.17. Drop the 'spread is the finding' framing.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "major",
+   "problem": "'The spread from under one percent to ninety six is the finding' puts DeepSeek's post-skill score (0.99) beside GPT-5.4's (96.17). These are different models with different baselines (77.77 and 96.13), so the spread is between models, not a skill effect. The paper says results depend on the model, and the chart itself says 'not a ranking'.",
+   "fix": "State each model's own change: DeepSeek fell from 77.77 to 0.99 with its own skill runs, while GPT-5.4 stayed near 96. Drop 'the spread is the finding'. The same line recurs in the ch5 recap at 0:46 and 1:02.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "'Switching runtime moved that one about as far as DeepSeek's worst skill run did' sets GPT-5.4 moving from 96.13 to 18.63 across runtimes beside DeepSeek falling from 77.77 to 0.99 under its own skill run. The arithmetic (77.5 against 76.8) holds, but these are two models, two causes and two baselines, and the sentence invites a comparison the data does not make.",
+   "fix": "Say the runtime switch cost GPT-5.4 about 78 points, and that DeepSeek's skill run cost about 77, and stop there.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Nanobot and OpenClaw are the two runtimes the whole chapter rests on, yet neither is named or explained. 'Runtime' is only described in ch4 0:00 as prompt wrapping, workspace setup and tool plumbing. A newcomer cannot tell what switching runtime means.",
+   "fix": "Add one line at ch3 0:00, taken from the paper: a runtime is the agent harness that sets prompt wrapping, workspace setup and tool use, and the paper runs each model on nanobot and OpenClaw.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "major",
+   "problem": "'The spread from under one percent to ninety six is the finding' sets DeepSeek's post-skill 0.99 against GPT-5.4's 96.17. Those are different models, and the no-skill baseline already spans 56 to 96. The spread is mostly model and runtime, not the skill loop.",
+   "fix": "Compare within one model: DeepSeek 77.77 to 0.99 (or 4.80), GPT-5.4 96.13 to 96.17. Say that the spread is mostly across models and runtimes.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The recap diagram runs 'general vs memorized' (toy) into 'the spread' (measured across models), so it implies the toy mechanism explains the measured drop. ch4 0:14 says the paper shows the over-specification mechanism 'as one case, not as a measured drop'.",
+   "fix": "Separate the toy panel from the measured panel, and label the spread as not explained by the toy mechanism.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:32",
+   "severity": "major",
+   "problem": "'Not more intelligence: verification' and 'Unchecked memory piles up bias' follow 'The paper advises validation before reuse', so they read as the paper's words. Neither appears in the cited sources; only the validation advice is sourced.",
+   "fix": "Keep the sourced validation advice, and either cite the contrast and the bias claim or cut them.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'An agent that learns from its own runs can compound' is backed by the +3.53 on MiniMax-M2.7. Ch3 0:28 says that gain came from single runs and may be setup, but ch5 states it flat, so a viewer leaves thinking compounding has been shown.",
+   "fix": "Say 'one model gained 3.53 points on single runs, not yet shown to compound', or carry the ch3 caveat into this line.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "'The same loop can also wreck a run' is followed by DeepSeek's 77.77 to 4.80 drop, which is the pre-skill arm, where skills are written before any run. That arm never learns from its own run. Calling it 'the same loop' blurs the own-run loop the chapter is about. The own-run arm for DeepSeek also fell to 0.99, which the book never mentions here.",
+   "fix": "Say 'writing skills up front' for the 27-skill drop. Then add that DeepSeek's own-run arm also fell to 0.99, with zero skills written, so the loop's measured effect is not simply positive or negative.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "The recap repeats 'the measured spread from under one percent to ninety six' as a single finding, carrying the cross-model comparison from ch3 forward as if it were one measurement.",
+   "fix": "Replace with the within-model drop, or with 'the same model can swing from 77 to 1 or stay at 96 depending on how skills are made'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:20",
+   "severity": "major",
+   "problem": "'So yes, agents can write skills from their own runs... Compounding is possible' is the verdict, but the only positive own-run number is a single-run +3.53 on one model. ch3 0:28 says the tasks ran once and the gain may be setup.",
+   "fix": "State the evidence at its strength: compounding appeared once, for one model, in single runs, and is untested on new tasks.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The parse-csv skill and its 'skip the check' edit with a skill_mutation_violation hash mismatch are illustrations, but nothing on screen says so. Read as a harness log, they look like a real paper run.",
+   "fix": "Label the parse-csv panel 'illustration, not a run'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The card labelled SKILL.md shows a 'when:' line and hash values (9f3c a17e, 51d0 e88b) that look like real harness output. The cited file uses YAML frontmatter with a description field, and the hashes are illustrative.",
+   "fix": "Label the card as illustrative and show the real frontmatter field, description:.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "For most of the last 13 seconds the picture holds the same ring and notebook, with only a glow changing, while the narration covers the claim about the reuse prompt and fresh start.",
+   "fix": "Reveal the two things that change (reuse prompt, fresh start) one at a time over the ring, or shorten the hold.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The padlock and 'frozen' suggest the harness prevents rewrites, and 'cannot quietly rewrite' goes further than the source. The harness hashes each file and records a skill_mutation_violation when one changes; the write is not blocked.",
+   "fix": "Say 'the harness hashes each file before and after and records a violation if one changes'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The 'assumptions hold (60% chance)' ring is drawn over pass and fail dots, and the legend does not say what a ring means alongside the pass or fail colour. A viewer cannot read the memorized arm's dots.",
+   "fix": "Explain the ring in the legend, or remove it and show the 60% as a plain count.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines were hurried and then time-stretched to 168 words a minute, so the voice may sound unnatural on those lines. The measurement does not say which three lines.",
+   "fix": "Re-record those lines at a natural pace instead of stretching them.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The 4-task check (+19.84, model not named) sits in the MiniMax-M2.7 panel directly under its +3.53. The viewer will assume the same model.",
+   "fix": "Move the separate check into its own panel with its own heading.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The verdict sits inside quotation marks as 'the paper's verdict', but the words are the book's paraphrase. The paper's abstract text differs, and the closing words 'of adding skill authoring to an agent loop' are dropped without an ellipsis.",
+   "fix": "Quote the paper's words exactly, or drop the quote marks and attribute the paraphrase.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "'Switching runtime moved that one about as far as DeepSeek's worst skill run did' sets a runtime swap for one model beside a skill-mode collapse for another. The arithmetic (77.5 vs 76.8) is right, but the comparison is rhetorical.",
+   "fix": "Keep the arithmetic and say plainly that the two effects are different kinds of change.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "all",
+   "severity": "minor",
+   "problem": "Several lines are measured at 173 wpm, above the 170 top of the band. The ch2 hurried lines were also slowed to 168 to fit.",
+   "fix": "Re-record or trim the fastest lines to land under 170 wpm.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "On the OpenClaw chart the DeepSeek post-skill bar (0.00) is missing and unlabelled, and the 'nanobot 96.13' reference sits on top of the 100% tick label.",
+   "fix": "Label the DeepSeek post-skill row 0.00 and move the reference label off the 100% tick.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'Skills can't explain that drop' is correct for skill content, since zero skills were written. But the 77-point drop in the own-run arm is left unexplained, and the viewer is never told what else could have caused it. The paper does not isolate the cause.",
+   "fix": "Say the drop came with zero skills, so the reuse prompt or the fresh start, or something else, is the likely cause, and the paper does not isolate it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "On the OpenClaw chart the labels 18.63, 18.07 and 1.14 and the 'nanobot 96.13' reference crowd the 100% label, so the numbers are hard to read at stage size.",
+   "fix": "Spread the three labels vertically, or move the reference to its own row.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Runtime', 'nanobot' and 'OpenClaw' are never defined, so a newcomer cannot tell why the same models would behave differently across them.",
+   "fix": "Add one line the first time: a runtime is the harness that wraps the model, which changes the prompt and tools it sees.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'Volume is a decoy' is headlined, but all five models wrote 21 to 26 skills. Nothing varies across that band, so the chart cannot show that volume fails to predict gains; only the paper's sentence can.",
+   "fix": "Retitle to 'skill counts don't predict gains' and attribute it to the paper's Finding 4, or show a spread of skill counts.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The helps/wrecks curves are decorative. They carry no measured values, so the runtime claim, the book's first point, is not pictured.",
+   "fix": "Show the paper's runtime pair (GPT-5.4: 96.13 on nanobot, 18.63 on OpenClaw) as the picture for this line.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The 'repeats' label and the dashed time markers are dim grey on black and nearly disappear.",
+   "fix": "Raise the contrast of the label and the markers.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The headline reads '2.5x to 5x the tokens', but the figure beside it says about 4.8x. The ratios come from an efficiency ratio whose definition the quotes never give; the sources tag the 1 divided by ratio step as 'inferred'.",
+   "fix": "Say 'about two and a half to nearly five times', and either show the paper's definition of the ratio or mark the division as the book's own reading.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The 'OpenClaw · Pre skill · one column per model' chip and the new bars arrive while the previous slide's narration still runs ('The paper shows it as one case'), so two slides overlap for about a second.",
+   "fix": "Hold the new chip and bars until the next line starts, or cut at the end of the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The volume chart has five columns and says 'one column per model', but no column is labelled with a model name. A viewer cannot tell which model wrote 26 skills or scored 15.06.",
+   "fix": "Label each column with its model, or drop the 'one column per model' chip and say the columns are anonymous.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Why does the same loop help one run and wreck another?' repeats the ch5 0:14 conflation between the own-run loop and the write-first arm.",
+   "fix": "Fix together with the ch5 0:14 line, so 'the loop' means the same thing in both chapters.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Two and a half to five times the tokens' is generalised from two models' ratios (DeepSeek 0.40, MiniMax 0.21). The runtime behind those ratios is not named, and Qwen's reported ratios (0.30 to 0.38) give about 2.6 to 3.3 times.",
+   "fix": "Name the models and runtime, or give the range per model: '2.5 times for DeepSeek, nearly 5 for MiniMax'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "The chapter opens 'can compound' on MiniMax's +3.53 with no single-run caveat. Ch3 gave that caveat, and the closing 'Compounding is possible' leans on the same figure.",
+   "fix": "Repeat 'each task ran once' beside the +3.53 at ch5 0:04.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'The agents book from this shelf' refers to a book the viewer may not have seen, and it is unnamed on screen. The callback is opaque to a standalone viewer.",
+   "fix": "Name the other book on screen, or make the contrast without the reference.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The voice says 'prove it amortizes' while the stage says 'prove it pays back'. 'Amortizes' is jargon a newcomer may not parse.",
+   "fix": "Say 'prove it pays back' in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "'A research benchmark, not a deployment recipe' is the key caution, but it is small grey text on screen and is never spoken.",
+   "fix": "Say it in the voice, and set it at the same size as the checklist.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'Unchecked memory piles up bias' has no source and reads as a finding.",
+   "fix": "Cut it, or attribute the idea to the paper's 'validation before reuse' advice.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'This is the agents book from this shelf' refers to a book the viewer is never told about. Its central claim ('it works') is asserted without a citation.",
+   "fix": "Name the book, or cut the aside. If it stays, cite what the other book claims.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'A skill counts only if it survives a test it could fail: fresh workspace, frozen files, graded checks' presents the benchmark's run hygiene as validation of a skill's quality. The hash check only detects edits during a run. It does not show that a skill transfers.",
+   "fix": "Separate the two: freezing stops mid-run edits, and validation means graded reuse on tasks the skill was not written for, which the paper does not test.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The 'direct' and 'reuse' cost-per-run bars are drawn at identical length, with no axis and no values. The viewer reads them as equal cost, but the paper says only that reuse was 'not cheaper'.",
+   "fix": "Label the bars with the values, or drop them and keep the sentence.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The book's own opinion ('both get cheap the moment a verifier signs off') sits in the same breath as the paper's results, so it reads as a finding.",
+   "fix": "Mark it as the narrator's argument, for example 'I'd argue', so the viewer can tell it from the paper's claims.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:39. The general-lesson card and the memorized-fixture card look alike on the shelf. Then a fresh-run box takes both: one passes with a green tick, and the other cracks under a red cross. It shows the chapter's point in one picture ('only one survives a fresh workspace'), and it is clearly labelled as a toy.",
+ "confidence": "High on the figures and quotes: I checked them against the sources in the brief and they match. Medium on the framing and visual judgments. I judged the audio from the measured pace, loudness and transcript, not by ear, so pronunciation is unjudged. I did not open the linked code, nor evidence.json or the grader-*.jsonl files in the folder, so the grade rests only on the pages, the small-picture sheets and the brief.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Every number on the stage matches the cited Table 2, 6 or 7 rows, and the arithmetic holds (+3.53, +19.84, 77.5 vs 76.8, 2.5 to 4.8x from the ratios). Several claims go past their sources: 'Not more intelligence: verification' and 'Unchecked memory piles up bias' (ch5 0:32) have no source; 'skills can't explain that drop' (ch3 0:50) ignores the reuse-prompt and fresh-start changes the book itself flags in ch1; 'the spread is the finding' (ch3 1:26) is a gap between two models, not a skill effect; the toy's 'the loop can genuinely compound' (ch2 0:55) rests on the author's chosen 60% assumption-hold rate.",
+   "depth": "The cost ratios, the 9 and 14 repeat break-evens, the 12-task subset, the 4-task ablation and the single-run caveat are real substance. The mechanisms are listed rather than unpacked: nothing shows what an over-specified skill looks like in practice, or why DeepSeek collapsed. The 2.5 to 5x figure depends on an inferred definition of the token-efficiency ratio (ch4 0:48), shown on screen as settled fact. The toy adds illustration, not depth.",
+   "clarity": "Plain sentences, labels that match the narration, and skill, frozen, Pre skill, Post skill and baseline are defined when they first appear. A newcomer will not know 'verifier', 'tokens' or 'hash', and ch5 1:28 says 'amortizes' where the stage says 'pays back'. 'The agents book from this shelf' (ch5 1:05) points at nothing the viewer has seen.",
+   "story": "The question planted in ch1 ('does that actually work?') is answered in ch3, and ch5 answers the title question at 1:20 with 'It is just never free'. The 'nowhere to hide' line from ch1 comes back through the toy in ch2, and the ch5 recap reuses the book's own pieces. The weak point is ch4, which is three causes and a bill, and the ch5 recap, which chains the toy to the measured spread.",
+   "visual": "Frames are clean and legible, and the toy grids (ch2 0:40 to 1:09) and the 27-skill stack beside a 0-skill box (ch3 0:48 to 0:57) carry their ideas. Weaker spots: the helps/wrecks curves in ch4 0:02 have no data behind them; the verifier arches in ch5 are generic; the cost bars at ch5 0:10 have no values; the 'repeats' label in ch4 1:01 is nearly invisible; the crowded ring overlays on the memorized grid in ch2 1:02 to 1:09 are hard to read.",
+   "sync": "Labels land 0.1 to 0.4 s after the word, counters count up on cue, and the DeepSeek bar (ch3 0:43) and the OpenClaw bars (ch3 0:57) appear as they are named. The early labels (ch2 'no skill' at 0:40, 'general skill' at 0:41) are deliberate introductions. The stage stays within 30 to 40 ms of the sound.",
+   "sound": "Pace runs 134 to 173 wpm across the chapters, at 136, 140, 139, 139 and 143 wpm overall, with loudness steady at -17.4 LUFS, pauses under 1.5 s and no slips. Lines reaching 173 wpm exceed the top of the 110 to 170 band, and three hurried ch2 lines were slowed to 168. The script is written for the ear, with 'two and a half to five times' in place of the ratio. There is no music to fight the voice.",
+   "curiosity": "The sharp questions are which ending agents actually pick, what transfer to unseen tasks would look like, and what caused the DeepSeek collapse. The sources point to code (lib_agent.py line 50), but nothing on screen shows the code, so the pull toward the repo is weaker than the pull toward the paper."
+  },
+  {
+   "accuracy": "Almost every number matches the quoted table or abstract: +3.53 and the 19.84 empty-scaffold control (ch3 0:30 to 0:42), 77.77 to 4.80 to 0.99 (ch3 0:42), and 100 tasks and 502 sub-problems (ch1 1:19). It is held back by framing. 'The spread from under one percent to ninety six is the finding' (ch3 1:26, repeated in the ch5 0:46 recap) sets two different models side by side. Ch5 0:00 says 'can compound' on the single-run +3.53 that ch3 0:28 called unreliable. Ch3 0:57 compares a runtime switch on GPT-5.4 with a skill collapse on DeepSeek. Ch5 0:28 'unchecked memory piles up bias' has no source.",
+   "depth": "Real numbers and caveats are present: the empty-scaffold control that beats real skills (ch3 0:35), the 12-task cost breakeven at 9 and 14 repeats (ch4 1:05), the 60% assumption in the toy (ch2 1:02), and the 27-skill collapse (ch3 0:42). It is held back because the DeepSeek failure gets no mechanism and no example of what its skills said (ch5 0:14 says the cause is not isolated). The paper's over-specified case is only described (ch4 0:14), and the token-ratio reading is inferred rather than shown.",
+   "clarity": "Terms are built up in order: skill and the card anatomy (ch1 0:24 to 0:39), then Pre skill and Post skill (ch1 0:55), then the toy (ch2). Most narration is speakable. It is held back because 'nanobot' and 'OpenClaw' are never explained (ch3 0:00, 0:59), 'runtime' is only partly defined (ch4 0:00), and 'fixture' (ch2 0:25) and 'hash' (ch1 0:39) go undefined for a newcomer.",
+   "story": "A clean arc. The question from ch1 0:17 ('does that actually work?') is answered in ch3 1:11 ('selective and cost-sensitive') and returned to in ch5. The ch2 toy comes back in ch4 0:14 and ch5 0:46. The closing line 'It is just never free' is memorable. It is held back a little by the 'agents book from this shelf' aside (ch5 1:04), which points at a book the viewer may not know.",
+   "visual": "Strong where the idea is a picture: the frozen file and the cracked toy card (ch2 0:39), the verifier arch (ch5 0:28 to 0:46), and the 2.5x bar drawn to scale (ch4 0:48). It is held back by the crowded OpenClaw chart labels (ch3 1:02), the unlabelled volume columns (ch4 0:36 to 0:45), and the small, dense dot grids in ch2 1:02 to 1:09.",
+   "sync": "Labels land 0.1 to 0.4 s after their word. Counts climb with the narration ('502' at ch1 1:25, '74' at ch2 0:47), and the chart cues follow the words ('+3.53' at ch3 0:30). It is held back by the ch4 0:29 transition, where the next slide's chip shows over the old slide while its narration still plays, and by ch1 1:34 to 1:47, where the ring and card barely change for 13 seconds.",
+   "sound": "Pace is 136 to 143 words a minute per chapter. Every word was heard, there are no slips, loudness is steady at -17.4 LUFS, and no pause runs past 1.5 s. Identifiers such as hashes and file names are kept off the voice. A few lines run to 173 words a minute in ch1, ch3 and ch4, just above the 170 band. I can't judge pronunciation from the measurements.",
+   "curiosity": "Good open questions: why 27 skills sank DeepSeek and not GPT-5.4 (ch5 0:14), and whether reuse transfers, which ch2 1:11 leaves as 'new tasks: untested'. The 'general lesson versus memorized fixture' pair gives a model to carry away. It is held back because the sources link to code the book never shows, so there is little pull to open the repository."
+  },
+  {
+   "accuracy": "Every number I checked matches the quoted table or abstract: 96.13, 56.45, 77.77 to 4.80 and 0.99, +3.53, 19.84 and 4.05, 21 to 26 skills, 2.5 to 4.8 times the tokens, 9 and 14 repeats. The framing overreaches in three places. Ch5 0:14 says 'the same loop' wrecked DeepSeek, but that 27-skill arm is pre-skill, which never reads its own run. Ch3 1:26 and ch5 0:46 call the 0.99-to-96 spread 'the finding', yet it compares different models, and the no-skill baseline already spans 56 to 96. Ch2 0:39 says 'the loop can genuinely compound' on invented toy numbers.",
+   "depth": "The trade-offs are well covered: the hash check, the token bill, the 12-task breakeven at 9 and 14 repeats, the 4-task ablation where an empty skill beats real skills (+19.84 against +4.05), and the reuse-prompt caveat in ch1 0:51. Missing: how the runtime changes the regime beyond 'prompt wrapping' (ch4 0:00), and any explanation of DeepSeek's own-run arm falling to 0.99 with zero skills written (ch3 0:42). That is the strongest confound in the book, and it is dismissed rather than examined.",
+   "clarity": "Sentences are short, speakable, and mostly one idea per beat. 'Skill', 'baseline' and 'fresh run' are defined in ch1. 'Runtime', 'nanobot' and 'OpenClaw' are never defined; they first appear at ch3 0:00 and ch4 0:14, so a newcomer cannot tell why they should differ. 'Pre skill' and 'post skill' are only implied by the ch1 0:51 and 1:07 lines.",
+   "story": "The arc is clear: question (ch1), toy showing two outcomes (ch2), measured answer (ch3), causes and cost (ch4), verdict with a callback to the other book (ch5). The question planted at ch1 0:15, 'does that actually work?', is paid off in ch3 and ch5. The 'compounding' motif returns in the close. It is held back by the final verdict, 'Compounding is possible' (ch5 1:20), which rests on one single-run +3.53 that the book itself calls untested at ch3 0:28.",
+   "visual": "The frames are clean, legible and consistent, and the nanobot bar chart (ch3 0:00 to 0:42) carries its idea without the caption. The weak spots are the crowded OpenClaw labels at ch3 1:02, the unexplained 'assumptions hold' ring legend at ch2 1:02, and the ch5 0:10 direct and reuse bars drawn at identical length with no scale, which reads as 'equal cost'.",
+   "sync": "Labels land about 0.1 to 0.4 s after their words, and the count-ups in ch2 0:46 to 0:55 finish with 'seventy four' and 'ninety five'. The measured chapters have no long still stretches. I found no sync failure.",
+   "sound": "Overall pace is 136 words a minute, with lines from 115 to 173. The recording has no slips, sits at -17.4 LUFS, and the longest pause is 1.49 s (ch5). Numbers are spelled out, and no identifiers are spoken. Held back by ch2, where three lines were hurried and then time-stretched to 168 words a minute, and by the top of the ch1 range reaching 173.",
+   "curiosity": "'It is just never free' and 'the verifier signs off, not the agent' give a usable mental model. The sources panel points at lib_agent.py, but the narration never sends the viewer to the code, and it never names where the reuse prompt and fresh start (the paper's own confound) live. That leaves less pull toward the code than the material could create."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.31,
+   "scores": {
+    "accuracy": 5.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 7.5
+   },
+   "critical": 4,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

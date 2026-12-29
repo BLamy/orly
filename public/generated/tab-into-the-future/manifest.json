@@ -5,6 +5,43 @@
   "subtitle": "A browser that meets you halfway",
   "animal": "animal.webp",
   "accent": "#2dd4bf",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,15 +51,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        7.779,
-        17.147,
-        24.392,
-        34.156,
-        43.397,
-        53.695,
-        62.124
+        10.76,
+        21.485,
+        32.052,
+        43.609,
+        54.814,
+        66.292,
+        77.312
       ],
-      "duration": 69.101
+      "duration": 87.787
     },
     {
       "number": 2,
@@ -32,15 +69,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        9.172,
-        18.668,
-        27.945,
-        37.001,
-        46.092,
-        57.203,
-        66.85
+        11.456,
+        22.045,
+        32.396,
+        44.635,
+        56.58,
+        70.336,
+        80.61
       ],
-      "duration": 75.465
+      "duration": 93.545
     },
     {
       "number": 3,
@@ -50,15 +87,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.916,
-        17.879,
-        27.922,
-        37.698,
-        47.764,
-        58.294,
-        68.198
+        10.198,
+        20.447,
+        31.884,
+        43.026,
+        54.497,
+        66.759,
+        78.074
       ],
-      "duration": 76.905
+      "duration": 90.169
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

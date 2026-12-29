@@ -1,0 +1,801 @@
+{
+ "version": 1,
+ "slug": "explained-generative",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Density: Learning a Distribution",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A generative model only ever gets examples drawn from some unknown distribution that it cannot observe.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1606.05908",
+       "quote": "we get examples $X$ distributed according to some unknown distribution"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Learning a distribution means fitting a model that assigns probability to data and that can be sampled, as similar as possible to the true one.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1606.05908",
+       "quote": "our goal is to learn a model $P$ which we can sample from"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Pick a family of shapes for the guess. Ours is three round Gaussian bumps: each has a center, a width, and a share of the data. Eleven numbers to learn, from a deliberately terrible guess.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Definition: parameters",
+       "url": "https://en.wikipedia.org/wiki/Mixture_model",
+       "quote": "A set of K mixture weights, which are probabilities that sum to 1"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "EM alternates an E step, computing each point's responsibility for each component, and an M step, where each component's weight, mean and spread become weighted averages.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Parameter estimation",
+       "url": "https://en.wikipedia.org/wiki/Mixture_model",
+       "quote": "each component mean and covariance is the component specific weighted"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "That is expectation maximization. Watch it run: the bumps slide off each other, claim their clusters, and tighten. Each whole step is a real iteration; the frames between are blends.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Description",
+       "url": "https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm",
+       "quote": "The EM algorithm can be viewed as two alternating maximization steps"
+      },
+      {
+       "label": "EM alternates between the two sets of unknowns until they converge (the vote, then move steps)",
+       "url": "https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm",
+       "quote": "then keep alternating between the two until the resulting values both converge to fixed points"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Each EM iteration does not decrease the observed-data log-likelihood, so the score rises as the fit improves.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Properties",
+       "url": "https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm",
+       "quote": "an EM iteration does increase the observed data"
+      },
+      {
+       "label": "EM iterations and the likelihood (no -949 or -716 here)",
+       "url": "https://en.wikipedia.org/wiki/Mixture_model",
+       "quote": "each successive EM iteration will not decrease the likelihood"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "It climbs steeply while the bumps travel, then flattens: the run has stopped improving, which is not proof of the best possible fit.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Properties",
+       "url": "https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm",
+       "quote": "an EM algorithm may converge to a local maximum of the observed data likelihood function, depending on starting values"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A sample is made by choosing a component with its mixture weight and then drawing a point from that component.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition: parameters",
+       "url": "https://en.wikipedia.org/wiki/Mixture_model",
+       "quote": "prior probability of a particular component i"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "These bright points are brand new, drawn from the fitted model. They land where the data lived, because the eleven learned numbers now encode that shape.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Definition: parameters",
+       "url": "https://en.wikipedia.org/wiki/Mixture_model",
+       "quote": "A set of K mixture weights, which are probabilities that sum to 1"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Generative modeling chooses a family of distributions, fits it, and samples it to make new data.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1606.05908",
+       "quote": "our goal is to learn a model $P$ which we can sample from"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "Most models here, from the VAE to diffusion, play this same game with a richer family of shapes. The adversarial family plays a different one, with no likelihood. Next: squeezing data through a bottleneck.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "there is no explicit"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1606.05908",
+       "quote": "The mathematical basis of VAEs actually has relatively little to do with classical autoencoders"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Autoencoder: Compress, Then Reconstruct",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "An autoencoder's encoder and decoder are trained only to minimize reconstruction error.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1901.08168",
+       "quote": "The full network is trained to minimize reconstruction error, typically the squared Euclidean distance"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "With a one-number code, the decoder output is a multiple of one fixed vector, so everything rebuilt lies on one line through the origin; the linear case learns the subspace of the top principal directions.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1901.08168",
+       "quote": "learn the subspace spanned by the top principal directions"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Each segment joins a point to its reconstruction, so its length is that point's reconstruction error; the starting weights are arbitrary.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Undercomplete autoencoder: code smaller than the input",
+       "url": "https://www.deeplearningbook.org/contents/autoencoders.html",
+       "quote": "Undercomplete auto encoders, with co de dimension less than the input dimension,"
+      },
+      {
+       "label": "Training minimizes reconstruction error, the squared distance to the data",
+       "url": "https://arxiv.org/abs/1901.08168",
+       "quote": "The full network is trained to minimize reconstruction error, typically the squared Euclidean distance between the dataset"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Now descend the gradient of the average squared error. Watch the line swing: shrinking those segments is the whole training signal, and the loss curve records every step of it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Training minimizes reconstruction error, the squared distance to the data",
+       "url": "https://arxiv.org/abs/1901.08168",
+       "quote": "The full network is trained to minimize reconstruction error, typically the squared Euclidean distance between the dataset"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The principal direction is the eigenvector of the data's covariance with the largest eigenvalue, the direction where the data varies most.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1901.08168",
+       "quote": "The principal directions of $X$ are the eigenvectors of the"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "With a one-number code the learned subspace is a single line, the top principal direction, so the trained decoder lies on the PCA line.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1901.08168",
+       "quote": "learn the subspace spanned by the top principal directions"
+      },
+      {
+       "label": "Linear decoder with mean squared error: the undercomplete autoencoder spans the PCA subspace",
+       "url": "https://www.deeplearningbook.org/contents/autoencoders.html",
+       "quote": "auto enco der learns to span the same subspace as PCA."
+      },
+      {
+       "label": "Without regularization, linear autoencoders learn the PCA subspace but not the principal directions",
+       "url": "https://arxiv.org/abs/1901.08168",
+       "quote": "Without regularization, LAEs learn this subspace but cannot learn the principal directions themselves"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "And the loss does not reach zero. It settles near the floor that the best one-number code allows: the sideways scatter no single number could carry. The bottleneck kept the signal and paid the noise.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1901.08168",
+       "quote": "learn the subspace spanned by the top principal directions"
+      },
+      {
+       "label": "Undercomplete autoencoder is forced to keep the most salient features",
+       "url": "https://www.deeplearningbook.org/contents/autoencoders.html",
+       "quote": "forces the auto enco der to capture the most salient features of the"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Deep autoencoders use nonlinear encoders and decoders and aim to learn the structure of the data's manifold, a curved generalization of PCA.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 14.6",
+       "url": "https://www.deeplearningbook.org/contents/autoencoders.html",
+       "quote": "Auto enco ders take this idea further and aim to learn the structure of the manifold"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Compress, rebuild, and punish the gap: the autoencoder is trained to find a shape the data lies near, with no labels anywhere in sight.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 14.6",
+       "url": "https://www.deeplearningbook.org/contents/autoencoders.html",
+       "quote": "Auto enco ders take this idea further and aim to learn the structure of the manifold"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "A plain autoencoder's codes are only defined up to an invertible map, so nothing sets where a random code lands.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1901.08168",
+       "quote": "the learned latent representation is only defined up to deformation by invertible linear maps"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The VAE: a Latent Space You Can Walk",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A plain autoencoder's codes are only defined up to an invertible map, so their scale and spacing are whatever training produced.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1901.08168",
+       "quote": "the learned latent representation is only defined up to deformation by invertible linear maps"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "To generate you must sample a code, and plain autoencoders cannot be sampled directly, unlike the VAE.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1606.05908",
+       "quote": "unlike sparse and denoising autoencoders, we can sample directly from"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A VAE maps each input to a mean and a width, and its code is a sample from that Gaussian, written as the mean plus width times noise.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.4",
+       "url": "https://arxiv.org/abs/1312.6114",
+       "quote": "a valid reparameterization is $z=\\mu+\\sigma\\epsilon$"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Second, a penalty pulls each cloud toward one fixed target, the bell curve. It pulls the codes toward it, but they need not fill its whole shape.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/1312.6114",
+       "quote": "the prior over the latent variables be the centered isotropic multivariate Gaussian"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1511.05644",
+       "quote": "encourages $q(\\mathbf{z})$ to pick the modes of $p(\\mathbf{z})$"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Training minimizes reconstruction error plus a KL regularizer by gradient descent.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "VAE objective: KL term as regularizer plus expected reconstruction error",
+       "url": "https://arxiv.org/abs/1312.6114",
+       "quote": "The first term is (the KL divergence of the approximate posterior from the prior) acts as a regularizer, while the second term is a an expected negative reconstruction error."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Converged. The means spread to about point eight, and each cloud is fuzzy by about point six. Their squares add to one, so the codes match the prior's spread.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://en.wikipedia.org/wiki/Law_of_total_variance",
+       "quote": "the average of within-group variances"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://en.wikipedia.org/wiki/Law_of_total_variance",
+       "quote": "the variance of group means"
+      },
+      {
+       "label": "VAE prior is a standard normal",
+       "url": "https://arxiv.org/abs/1312.6114",
+       "quote": "both the prior $p_{\\boldsymbol{\\theta}}(\\mathbf{z})=\\mathcal{N}(0,\\mathbf{I})$ and the posterior approximation"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Not by itself: the penalty pulls each cloud toward the prior and favors its modes, so gaps can remain; matching the whole code distribution with an adversary is the fix.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1511.05644",
+       "quote": "encourages $q(\\mathbf{z})$ to pick the modes of $p(\\mathbf{z})$"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1511.05644",
+       "quote": "Matching the aggregated posterior to the prior ensures that generating from any part of prior space results in meaningful samples"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The decoded point glides along the line, smoothly because this decoder is straight. A curved decoder would bend that path.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/1511.05644",
+       "quote": "exhibits sharp transitions indicating that the coding space is filled"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Interpolating between two codes and decoding the points in between gives points on the data manifold.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/1511.05644",
+       "quote": "images generated by interpolating within"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The VAE's latent space can be sampled by decoding draws from a standard normal, and the KL term acts as a regularizer on the codes.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1606.05908",
+       "quote": "we simply input values of $z\\sim\\mathcal{N}(0,I)$ into the decoder"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1312.6114",
+       "quote": "acts as a regularizer, while the second term is a an expected negative reconstruction error"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The GAN Game: Forger versus Detective",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "A GAN trains a detective to tell real from fake while a forger learns to fool it.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "the probability that $\\bm{x}$ came from the data rather than $p_{g}$"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The detective's output D(x) is the probability that x came from the data, so one means real and zero means fake.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "the probability that $\\bm{x}$ came from the data rather than $p_{g}$"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "GAN training alternates k detective steps with one forger step, and the forger climbs log D(G(z)), moving toward regions the detective calls real and away from its valleys.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "we alternate between $k$ steps"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "we can train $G$ to maximize $\\log D(G(\\bm{z}))$"
+      },
+      {
+       "label": "GAN training alternates k discriminator steps with one generator step",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "of optimizing $D$ and one step of optimizing $G$"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Watch where this forger settles: it stretches itself into one wide blur draped across both neighborhoods. It partly fools the detective, which scores the gap between the humps lowest.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "For $G$ fixed, the optimal discriminator $D$ is"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "the probability that $\\bm{x}$ came from the data rather than $p_{g}$"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "With width fixed at 0.5 and the center at +2, the forger's mass at -2 is exp(-32), essentially zero, so the -2 hump is never produced again.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5.1.1",
+       "url": "https://arxiv.org/abs/1701.00160",
+       "quote": "Mode collapse, also known as the Helvetica scenario"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Mode collapse is when the generator maps several different inputs to one output region, so its center stays in one mode.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5.1.1",
+       "url": "https://arxiv.org/abs/1701.00160",
+       "quote": "the generator learns to map several different input"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "GAN training seeks a Nash equilibrium of a game rather than minimizing one loss, so the pair can fail to settle.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1606.03498",
+       "quote": "training GANs requires finding a Nash equilibrium of a non-convex game"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Minibatch discrimination: the critic looks at several samples together, so a forger that keeps repeating one output is caught.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/1606.03498",
+       "quote": "allow the discriminator to look at multiple data examples in combination"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Diffusion, Revisited From Here",
+   "claims": [
+    {
+     "id": "c5-2",
+     "claim": "The forward process gradually adds Gaussian noise, and its state at any step has a closed form in terms of the clean data.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "gradually adds Gaussian noise to the data according to a variance schedule"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "admits sampling $\\mathbf{x}_{t}$ at an arbitrary timestep $t$ in closed form"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The closed-form mean is sqrt(alpha-bar_t) times the data, which goes to zero as alpha-bar_t goes to zero, so after enough steps every dataset ends at the same standard normal.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "starting at $p(\\mathbf{x}_{T})=\\mathcal{N}(\\mathbf{x}_{T};\\mathbf{0},\\mathbf{I})$"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "admits sampling $\\mathbf{x}_{t}$ at an arbitrary timestep $t$ in closed form"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The original method needs a thousand network passes per sample; DDIM reaches comparable quality in twenty to a hundred steps, with no retraining.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "We set $T=1000$ for all experiments"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2010.02502",
+       "quote": "DDIM is able to produce samples with quality comparable to 1000 step models within $20$ to $100$ steps"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Diffusion training is a simplified denoising objective, with no bottleneck to design and no detective to balance.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "leads to a simplified, weighted variational bound objective for diffusion models"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Every branch answers the same question, how do you turn noise into data, and they differ in what they train for as well as where they spend compute.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "there is no explicit"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The VAE pays during training to organize a latent space, then decodes once. One pass, slightly blurry, with a likelihood bound, not exact probabilities.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1312.6114",
+       "quote": "this is a lower bound since the KL divergence is non-negative"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The adversarial family generates in one pass, with sharper samples, but has no explicit likelihood and its modes can vanish.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "there is no explicit"
+      },
+      {
+       "label": "Section 5.1.1",
+       "url": "https://arxiv.org/abs/1701.00160",
+       "quote": "partial mode collapse is common"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "Autoregressive models write the joint distribution as a product of conditionals, which gives exact likelihoods and sampling one piece at a time.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1601.06759",
+       "quote": "we write it as the product of the conditional distributions over the pixels"
+      },
+      {
+       "label": "Section 5 (limitations)",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "straightforward to both sample and compute likelihoods with this model class"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "an autoregressive language model with 175 billion parameters"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "And diffusion spends its compute at the end: up to a thousand denoising passes per sample. It buys the best of both, stable training and sharp output, by paying at generation time.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "but the latter yields the best sample quality"
+      },
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "We set $T=1000$ for all experiments"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "Each family trades stability, sample quality and compute differently: the adversarial family gives up a likelihood, diffusion gives up sampling time.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "there is no explicit"
+      },
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2006.11239",
+       "quote": "but the latter yields the best sample quality"
+      }
+     ]
+    },
+    {
+     "id": "c5-12",
+     "claim": "Most of them are the same move as chapter one: make the data likely under something you can sample. The adversarial family plays a different game, with a critic, not a likelihood.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/1406.2661",
+       "quote": "there is no explicit"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

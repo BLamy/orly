@@ -1,0 +1,574 @@
+{
+ "slug": "explained-durable-evals",
+ "title": "Durable Evals",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "ea3f6bf6e6bc8be5",
+ "watchedAt": "2026-12-29T12:00:08.885Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers match their quotes: 1.96% (ch3 0:16), 38.3% and 61.1% (ch3 0:43), 59.4% (ch3 1:13), 32.67% (ch2 1:57), 54.80 (ch4 1:48). Held back by the 18% expert-disagreement figure placed under 'about 29% likely wrong' as if it were the same measure (ch4 2:06); GSM8K's 'low start in 2021' with no number or source (ch1 1:00); and single-model standard errors used to judge gaps between two models (ch2 0:40). The ch4 toy curves (1:27) are drawn to show the point, then stated as a finding.",
+  "depth": "The mechanisms are real: the standard-error formula at 50% (ch5 0:59), the 13-gram overlap test (ch2 1:28), and the 38.3% and 61.1% audit split (ch3 0:45) are concrete. The HLE chapter treats adversarial sourcing as pure gain and never raises the trade-off its own numbers imply: questions picked because models fail them also collect the wrong answers, which the book cites at 29% and 18% (ch4 1:54 to 2:02). The made-up simulations are labelled honestly, but in ch3 and ch5 they carry the argument without the caveats an expert would ask for.",
+  "clarity": "Terms are defined on screen as they arrive: 'saturation = no room left at the top' (ch2 0:04), '13-gram = 13 words in a row' (ch2 1:28), 'noise floor = random wobble' (ch5 0:58). Sentences are short and speakable, one beat per frame. Held back by the unlabelled colours in the ch4 sieve (yellow, grey and green at 0:42 to 0:48, no legend) and by ch5 line 7's 'one book later', which a viewer of this book alone cannot place.",
+  "story": "The lifespan question is planted in ch1 ('how long?', 1:39), and the three tombstones answer it in ch2 ('any one ends it', 2:15). Ch3 carries the 1.96% to 80.9% arc, ch4 adds the sieve's half-life, and ch5 gives the design answer. Each chapter ends with a hook to the next, and the close ('harder to game than the task is to solve') rings back to ch1's 'instrument that wears out'. The four repeated simulations make the middle chapters feel alike.",
+  "visual": "Most frames carry the idea: the curve greyed out with a muted speaker at 'deaf' (ch2 0:45), the canary and 13-gram filter (ch2 1:17 to 1:31), and the sieve bins (ch4 0:20). Held back by the ch4 public-record chart, whose axis stops near 60% with no 100% line, so the 54.8% bar looks like it hits a ceiling (1:48 to 1:55). The ch3 fixed-pool chart never numbers generation seven (1:47), and the ch5 closing diagram of dots, a lock and a pencil is abstract.",
+  "sync": "Labels land near their words: median 0 to 0.4 s, no number early, and no still stretch in any chapter. The zoom at ch2 0:36 comes as 'zero point seven' is said, and 'deaf' (ch2 0:45) lands on the word. It is held back by ch3 0:51, where the unfair-tests counter reads 25.7%, then 54.6%, while the narrator says 'sixty one percent'; 61.1% appears only at about 0:53.",
+  "sound": "Pace is in band for every chapter (137 to 144 words a minute overall, lines 122 to 173), with no slips, a peak of -1.5 to -1.8 dB, and pauses of 1.1 to 1.3 s. The script is written for the ear: '1,699' becomes 'nearly seventeen hundred' and '1.96%' becomes 'one point nine six'. Held back by identifiers the ear cannot parse: MMLU (ch1 0:43), SWE-bench (ch3 0:00), HLE (ch4 0:47) and BIG-bench (ch2 1:13).",
+  "curiosity": "The closing question sends a viewer to the source: the BIG-bench canary README and its verify test (ch2 1:13), and the SWE-bench-Live monthly-update plan (ch3 2:07). The 'effort to game versus effort to solve' frame (ch5 2:04) is a model a viewer can take to any benchmark. It loses ground in ch4, where the sieve's half-life is asserted and not shown."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "'A low start in twenty twenty one' has no number or source. The GSM8K point sits below the 40% line from about 0:06 with no value, and the cited table gives only GPT-4 92.0%, GPT-3.5 57.1% and the prior best 58.8%.",
+   "fix": "Label the 2021 start with a sourced figure, or drop 'low start' from the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:30",
+   "severity": "major",
+   "problem": "The Goodhart line says labs choose architectures, data mixes and agent scaffolds by what moves the leaderboard. The cited paper covers only private variant selection (27 Meta variants before Llama 4).",
+   "fix": "Narrow the claim to what the source shows: labs test private variants and publish the best one.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "The noise used to judge the 13-point and 0.7-point gaps is one model's standard error (±2.9 at 50%, ±1.3 at 95%). A gap between two models has a larger noise term, about 1.4 times if the scores are independent. The verdicts survive (13 is still clear, 0.7 is still inside noise), but the stated figure is the wrong one.",
+   "fix": "Quote the noise on the difference (about 4 points at 50%, about 1.7 near 96 to 98%), or say the comparison is approximate.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:15",
+   "severity": "major",
+   "problem": "The promise is 'a benchmark that hit all three', and the next chapter is SWE-bench. Chapter 3 shows contamination and bad tests, but not leaderboard pressure (Goodhart) or a flattening curve, so half the promise goes unpaid.",
+   "fix": "Show the leaderboard climb set against the audit, or narrow the promise to the two the book demonstrates.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "Source line 4 paraphrases the GPT-4 report as BIG-bench 'was inadvertently mixed into GPT-4's training data'. The quoted sentence says 'portions of BIG-bench', so the paraphrase overstates the report.",
+   "fix": "Use 'portions of BIG-bench were inadvertently mixed into the training set', matching the quote.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:38",
+   "severity": "major",
+   "problem": "'Labs choose architectures, data mixes, and agent scaffolds by what moves the leaderboard' is not in the cited paper (2504.20879). That paper says labs test private variants and publish only the best one.",
+   "fix": "Narrow the claim to what the quote supports, or add a source on how architectures and data are chosen.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "2:03",
+   "severity": "major",
+   "problem": "'Thirty seven points, almost all contamination' follows from the model's own assumptions: memorized items are always right, and 12% more leak each generation. The 35.0 'contamination' is an input, not a finding, and the line presents it as one.",
+   "fix": "Say that in this made-up model contamination is the only thing that differs, by assumption, or show a measured case.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "major",
+   "problem": "The unfair-tests counter reads 25.7%, then 54.6%, while the narrator says 'sixty one percent' (about 0:50 to 0:52). 61.1% appears only at about 0:53.",
+   "fix": "Time the count so it lands on 61.1 as the number is said, or show the final figure from the first frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "2:10",
+   "severity": "major",
+   "problem": "'The fix: a refresh' follows the 29% and 18% wrong-answer figures, which implies HLE-Rolling corrects them. The cited read-me says only that some easy questions were replaced with harder ones.",
+   "fix": "Say what the refresh does and that the flagged answers are still in the exam, or cite a source showing the errors were corrected.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:53",
+   "severity": "major",
+   "problem": "The public-record chart's y-axis stops near 60% with no 100% line, so the 54.8% bar reaches the top and 'not forever' reads as a ceiling. A 55% score is far from saturation, and this chart cannot show that the sieve caused the rise.",
+   "fix": "Plot on a 0 to 100% axis with the ceiling drawn, and do not present this chart as evidence that adversarial sourcing buys time.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "Adversarial sourcing is presented as pure gain. Questions chosen because frontier models fail them also collect label errors, and the chapter's own 29% and 18% figures show it. The trade-off is never raised.",
+   "fix": "Add one beat: a filter that keeps only what models fail also keeps their mistakes. Say that the expert-review step is the check, and that the audit shows it was not enough.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:06",
+   "severity": "major",
+   "problem": "The authors' 18% expert-disagreement rate sits under 'about 29% likely wrong' with the heading 'text-only chemistry and biology', so it reads as the same measure on the same subset. The source (appendix B.3) gives 18% as expert disagreement across biology, chemistry and health.",
+   "fix": "Show the 18% as its own bar labelled 'expert disagreement: biology, chemistry, health', and say 'disagreement', not 'wrong'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "The toy curves are drawn so the adversarial set stays apart longer (4 points against 7 at generations 5 to 6), and the narration then states 'the benchmark's entire reason to exist' as a finding. The stage marks the toy, but unlike chapter 5 it does not say the curve shape is assumed.",
+   "fix": "Label the curves 'assumed shape, not measured', as chapter 5 does, and present the gap as an argument rather than evidence.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:05",
+   "severity": "major",
+   "problem": "The authors' check is shown as 'about 18%' under 'about 29% likely wrong' and narrated as 'the authors' own check, eighteen'. The cited HLE appendix reports an expert disagreement rate of about 18%, not an error rate, so a viewer learns that 18% of the answers were judged wrong.",
+   "fix": "Say that experts disagreed on about 18% of the sampled answers, label it as disagreement, and keep 'likely wrong' for the outside 29% estimate only.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "'A private test set alone does not keep a benchmark fresh' rests on 4 private benchmarks against 56 public. With only 4 in the private group, 'no meaningful difference' cannot show that private sets do nothing.",
+   "fix": "State the 4-versus-56 split and say the study could not detect a difference at that size. Drop 'does not keep a benchmark fresh'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "GSM8K's 'low start in twenty twenty one' has no number on screen and no source. The curve starts below the 40% gridline.",
+   "fix": "Cite the 2021 GSM8K score and plot it, or cut 'low start'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The stage's own timing puts the 'GPT-4 92%' tag 18.4 s after its word and 'GPT-4 86%' 5.9 s after its word, though the large numbers land on time.",
+   "fix": "Show each tag when its word is spoken, or drop the repeated tag.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "'nearly half ran out of room' fades in at the bottom edge of the 60-tile grid, where it overlaps the axis, and is barely legible.",
+   "fix": "Place it below the grid, clear of the axis, and hold it long enough to read.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'MMLU' is used as an acronym and never expanded for the ear. SWE-bench (ch3 0:00), HLE (ch4 0:47) and BIG-bench (ch2 1:13) have the same problem.",
+   "fix": "Expand each identifier once in the narration, e.g. 'MMLU, the massive multitask language understanding exam'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:56",
+   "severity": "minor",
+   "problem": "The last frame has overlapping green curves and three empty dashed placeholder boxes for 'three ways it stops', so it is not a clean last frame.",
+   "fix": "Remove the placeholders from the end of chapter 1 and show them at the start of chapter 2.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "MMLU is never spelled out for the ear, and SWE-bench (ch3 0:00) and BIG-bench (ch2 1:13) are never glossed. The on-screen names carry them; the voice does not.",
+   "fix": "Gloss each once in the narration, for example 'MMLU, a 57-subject exam benchmark'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'The first GLUE lasted about a year' cites a SuperGLUE sentence that says only that GLUE was introduced a little over a year earlier. It does not say how long GLUE stayed useful; the related-work quote in line 1 does.",
+   "fix": "Cite the related-work quote ('top models achieved superhuman performance within a year') for this claim.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "The caption 'nearly half ran out of room' sits under the grid and is almost invisible at 0:04 to 0:05.",
+   "fix": "Lift the caption above the grid, or fade it in once the grid has settled.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The source text for line 2 says SuperGLUE's first model passed the human baseline at 'the end of 2020'. The narration and stage say 'early twenty twenty one', and the DeBERTa quote only says 'as of January'.",
+   "fix": "Use one date everywhere, the one the quote supports: January 2021.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "'Nearly half ran out of room', the chapter's headline stat, sits in dim grey under the tile grid for about a second and is hard to read.",
+   "fix": "Raise its contrast and hold it longer.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:56",
+   "severity": "minor",
+   "problem": "The chapter ends on three empty dashed boxes ('3 ways it stops'), so the last frame reads as unfinished.",
+   "fix": "Fade the boxes out, or end on a frame where the three ways appear.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'MMLU' is spoken as a bare acronym, not expanded for the ear.",
+   "fix": "Say 'the MMLU benchmark, fifty seven subjects of exam questions' once.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The source gives SE 1.3 at 'near 95%', but the zoomed stage shows the two models at about 98.6% and 99.5%. At that level the SE is about 0.6 to 0.8 points, so the 0.7 gap still sits within noise, but the number and the picture disagree.",
+   "fix": "Quote the SE for the plotted scores so the number matches the zoomed chart.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The lab A, B and C bars have no values or axis, and the design, data and scaffold dials carry no numbers. The line 'labs choose by what moves the leaderboard' has no source beyond the Goodhart epigraph.",
+   "fix": "Replace the bars with a real tally, such as the 27 private variants, or cut the bars and keep the sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "'Half a point of ability' runs across the curve, and by 0:33 it runs into the dashed leakage and Goodhart tombstones. 'Model A' sits on the 0% axis label.",
+   "fix": "Move the labels off the curve and the axis.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The 61.1% counter reads 25.7% when 'sixty one percent' is spoken and reaches 61.1 about four seconds later.",
+   "fix": "Start the count-up on the word, or finish it before the word is spoken.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "The fixed-pool chart marks generation seven with an unlabelled triangle, and the generation axis carries no numbers, so a viewer cannot tell which generation is seven.",
+   "fix": "Number the axis 0 to 7 and label the 95% point with its generation.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "'134 memorized + 18 solved = 152 of 160' implies 18 of the 26 unmemorized items, about 69%, were solved, but the simulated true skill is 60%.",
+   "fix": "Solve 60% of the 26 (about 16), recompute the 95.0% and the 36.9 gap, and state the assumption.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "The fixed pool's 95.0% does not follow from the stated rule. 84% of 160 (134 items) memorised and always right leaves 26 items; at the 60% true skill that adds about 15.6, giving about 93.5%. The on-screen '18 solved' is 69% of those 26.",
+   "fix": "State the rule that yields 18, or hold the remaining items at 60% and report about 93%.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "'Older than every new model's training data' is stated as fact. The cited Epoch review says only that it 'can be assumed'. The source list also credits OpenAI with a finding that is Epoch's quote.",
+   "fix": "Say 'can be assumed', and attribute the Epoch quote to Epoch.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:09",
+   "severity": "minor",
+   "problem": "Sixteen monthly update cards run from Jan 2024 to Apr 2025 under the label 'monthly updates planned', so the picture shows past monthly releases. The Jan 2024 to Apr 2025 range is not in the cited sources.",
+   "fix": "Show the 1,319 tasks as a span of issue dates, and draw the planned updates as empty future slots.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "'Older than every new model's training data' is the wrong way round for the ear. The point is that the tasks are public and in new models' training data.",
+   "fix": "Say: 'All five hundred tasks are frozen and public, so newer models have probably trained on them.'",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The source line attributed to OpenAI ('frontier models had seen some of the problems') is quoted from an Epoch AI page.",
+   "fix": "Attribute the claim to Epoch AI, or quote OpenAI's own text on training-set exposure.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "2:09",
+   "severity": "minor",
+   "problem": "SWE-bench-Live's 'Jan 2024 to Apr 2025' date range is on the stage but is not in either quoted source.",
+   "fix": "Cite the date range or remove it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'SWE-bench' is spoken without expansion, and the narration never says what SWE stands for.",
+   "fix": "The first time, say 'SWE-bench, a benchmark of real software-engineering issues'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The toy bar 'our sieve' (7.5%) sits in the same chart as the real launch scores under 'real launch, % right', so a viewer may read the simulated bar as comparable.",
+   "fix": "Put the toy bar in its own panel, or label only the four real bars as real launch scores.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:02",
+   "severity": "minor",
+   "problem": "'the authors' own check, eighteen' is placed under chemistry and biology, but the paper's 18% covers biology, chemistry and health.",
+   "fix": "Say 'biology, chemistry and health' for the 18%.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:11",
+   "severity": "minor",
+   "problem": "'filters have a half life measured in model generations' is stated as fact. The arc on screen illustrates the idea and is not data, and no source is given.",
+   "fix": "Mark it as an assumption, or cite a measurement.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The toy 'our sieve' bar (7.5%) sits in the chart headed 'real launch, % right', beside real model scores. The 'manufactured' stamp helps, but toy and real numbers share one axis.",
+   "fix": "Put the toy bar in its own panel labelled 'toy'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "Line 3 is marked 'verified', but only the o3-mini 13.4 figure is quoted. The 8.0 (o1), 8.5 (DeepSeek-R1) and 2.7 (GPT-4o) bars are not in the sources list.",
+   "fix": "Add the o1, DeepSeek-R1 and GPT-4o rows of the exam's table to the sources list.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "'Sep 2026' is printed on the leaderboard bar, but the quoted leaderboard text gives only '54.80 ± 1.94'.",
+   "fix": "Cite the leaderboard's date or drop it from the bar.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The 'gap = what tells generations apart' label sits across the x-axis ticks and the curves. The random and adversarial curves merge at the top, so 'stays discriminative longer' shows only in the inset.",
+   "fix": "Move the label off the axis, and draw a gap bracket on the main chart at a late generation, not only in the inset.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "2:12",
+   "severity": "minor",
+   "problem": "'Half-life' and 'G1, G2, G3' are never explained, so the closing filter idea is hard to follow.",
+   "fix": "Add one line: each generation the filter catches fewer questions, so it loses bite. Label the axis as generations.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'± 2.9' is one standard error, not a margin of error. A 95% band would be about ±5.7, so the on-screen band reads as narrower than it is.",
+   "fix": "Label it 'SE ±2.9', or show the 95% band.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "The 'shelf's thesis' frame is a green grid of dots with a lock and a pencil. Nothing on screen links it to benchmarks, so the closing claim rests on the voice alone.",
+   "fix": "Show a real score grid with its test set locked, or cut the frame and let the closing line carry the thesis.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "Right after saying a private test set 'does not keep a benchmark fresh', the book recommends 'keep a private split'. It never says the split is for checking climbs and leakage rather than freshness, so the two lines seem to conflict.",
+   "fix": "Say what the private split is for: detecting leakage and checking that climbs are real.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "A purple dot cluster slides into the benchmark board and then shrinks, with no label. A viewer cannot tell what it stands for.",
+   "fix": "Label it or cut it.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The red 'can be gamed, and wrong' tag lands on 'score by tests, not judges', which reads as a contradiction before the audit step is stated.",
+   "fix": "Move the tag, or show 'audit the tests' on the same frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The checklist of text boxes ('private split: check climbs', 'plant a canary', 'noise floor') repeats the narration. The picture does not show the idea.",
+   "fix": "Show each step on the chart: the canary as a marker in the questions, the noise band around ±2.9.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "'The shelf's thesis, one book later' refers to other books the viewer may not have seen.",
+   "fix": "Name the earlier book, or cut the reference.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch2 0:31 to 0:46: the same half-point gap is 13 points mid-curve and 0.7 points near the ceiling, then the curve greys and 'deaf' appears. It is the book's clearest idea, drawn once, and it sets up the whole argument.",
+ "confidence": "High on what the frames and contact sheets show, and on the measured timings where they match the frames. Medium on the sources: I used the quotes as supplied and did not check them against the papers. I could not hear the audio, so sound rests on the measurements and the script. I did not open evidence.json or the grader-*.jsonl files in the folder, since they are other graders' output and outside the evidence I was asked to use. The timing tool's 'GPT-4' lags (up to 18 s) do not match the frames, and I did not use them.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 8.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most quoted figures match their quotes: 1.96% (ch3 0:21), 1,699 re-read and 500 verified (ch3 0:39 and 1:00), 32.67% (ch2 1:57), 2,500 questions and $500,000 (ch4 0:02 and 0:15), 54.80 (ch4 1:48). The simulation arithmetic holds (SE 0.029 at ch5 0:59, 152 of 160 at ch3 1:47). Held back by claims that outrun their quotes: 'the fix: a refresh' (ch4 2:10) implies HLE-Rolling corrects the wrong answers, which the cited read-me does not say; the Goodhart line (ch2 1:30) cites only private-variant selection but describes architectures, data mixes and scaffolds; and GSM8K's 'low start in 2021' (ch1 0:58) has no number or source.",
+   "depth": "The mechanisms are real: the standard-error formula at 50% (ch5 0:59), the 13-gram overlap test (ch2 1:28), and the 38.3% and 61.1% audit split (ch3 0:45) are concrete. The HLE chapter treats adversarial sourcing as pure gain and never raises the trade-off its own numbers imply: questions picked because models fail them also collect the wrong answers, which the book cites at 29% and 18% (ch4 1:54 to 2:02). The made-up simulations are labelled honestly, but in ch3 and ch5 they carry the argument without the caveats an expert would ask for.",
+   "clarity": "Terms are defined before use, often on screen: benchmark (ch1 0:00), saturation and leakage (ch2 0:04 and 0:48), frontier and adversarial (ch4 0:08 and 0:28). Each beat carries one idea, and the narration is speakable at 137 to 144 words a minute. Held back by acronyms the ear cannot place: MMLU is never expanded (ch1 0:43), and HLE is used after being named once (ch4 0:47). The ch4 sieve is the hardest sequence to follow.",
+   "story": "The arc pays off. Ch1 asks how long a benchmark keeps discriminating and shows three empty slots; ch2 fills them with saturation, leakage and Goodhart; ch3 and ch4 test them on SWE-bench and HLE; ch5 calls back to the canary from ch2 and the sieve from ch4. The closing line, 'harder to game than the task is to solve' (ch5 2:02), is one a viewer will repeat. Held back by ch4 ending on an unsupported fix and a chart that does not show the benchmark running out.",
+   "visual": "Most frames carry the idea: the curve greyed out with a muted speaker at 'deaf' (ch2 0:45), the canary and 13-gram filter (ch2 1:17 to 1:31), and the sieve bins (ch4 0:20). Held back by the ch4 public-record chart, whose axis stops near 60% with no 100% line, so the 54.8% bar looks like it hits a ceiling (1:48 to 1:55). The ch3 fixed-pool chart never numbers generation seven (1:47), and the ch5 closing diagram of dots, a lock and a pencil is abstract.",
+   "sync": "Labels land a median of 0.4 s after their word in ch1 and 0.2 s in ch5, and the live playback check holds within 30 ms. The misses: the ch3 '61.1%' counter reads 25.7% when 'sixty one percent' is spoken (0:51), and the stage's own timing puts the 'GPT-4 86%' and 'GPT-4 92%' tags 5.9 s and 18.4 s after their words (ch1 0:58 and 1:11), though the big numbers land on time. Nothing is still for long, so the lag is a tag problem, not a stall.",
+   "sound": "Pace is in band for every chapter (137 to 144 words a minute overall, lines 122 to 173), with no slips, a peak of -1.5 to -1.8 dB, and pauses of 1.1 to 1.3 s. The script is written for the ear: '1,699' becomes 'nearly seventeen hundred' and '1.96%' becomes 'one point nine six'. Held back by identifiers the ear cannot parse: MMLU (ch1 0:43), SWE-bench (ch3 0:00), HLE (ch4 0:47) and BIG-bench (ch2 1:13).",
+   "curiosity": "The closing question sends a viewer to the source: the BIG-bench canary README and its verify test (ch2 1:13), and the SWE-bench-Live monthly-update plan (ch3 2:07). The 'effort to game versus effort to solve' frame (ch5 2:04) is a model a viewer can take to any benchmark. It loses ground in ch4, where the sieve's half-life is asserted and not shown."
+  },
+  {
+   "accuracy": "Most numbers match their quotes: 1.96% (ch3 0:16), 38.3% and 61.1% (ch3 0:43), 59.4% (ch3 1:13), 32.67% (ch2 1:57), 54.80 (ch4 1:48). Held back by the 18% expert-disagreement figure placed under 'about 29% likely wrong' as if it were the same measure (ch4 2:06); GSM8K's 'low start in 2021' with no number or source (ch1 1:00); and single-model standard errors used to judge gaps between two models (ch2 0:40). The ch4 toy curves (1:27) are drawn to show the point, then stated as a finding.",
+   "depth": "Real mechanisms and numbers: standard error at 50% and 95% (ch2 0:21, ch5 0:59), 13-gram overlap and canary strings (ch2 1:17 to 1:31), the 25% sieve and its 228 survivors (ch4 0:32 to 0:47), and the 35.0 contamination plus 1.9 noise split (ch3 2:02). Held back because most of the argument rests on made-up curves (ch2, ch3, ch4, ch5), and nothing is said about the cost of refreshing (who writes the new questions) or about paired comparisons between models.",
+   "clarity": "Terms are defined on screen as they arrive: 'saturation = no room left at the top' (ch2 0:04), '13-gram = 13 words in a row' (ch2 1:28), 'noise floor = random wobble' (ch5 0:58). Sentences are short and speakable, one beat per frame. Held back by the unlabelled colours in the ch4 sieve (yellow, grey and green at 0:42 to 0:48, no legend) and by ch5 line 7's 'one book later', which a viewer of this book alone cannot place.",
+   "story": "Good arc. Ch1 asks 'will it still measure anything in two years?' and promises 'the three ways it stops'; ch2 pays off the three; ch5 answers the question with 'built to survive its own success' and ends on a memorable line. Held back by ch2's promise (2:15) of 'a benchmark that hit all three', since ch3 shows contamination and bad tests but not leaderboard pressure or a flattening curve. Ch3 and ch4 also repeat the same toy-simulation shape.",
+   "visual": "Legible and mostly uncluttered: the zoomed 0.7-point gap with 'deaf' (ch2 0:37 to 0:46), the fixed-versus-rolling pool chart (ch3 1:47 to 2:07), the sieve bins (ch4 0:20 to 0:33). Held back by the lab A/B/C bars with no values or axis (ch2 1:32), the unlabelled generation axis (ch3 1:30 to 2:07), an unexplained purple cluster (ch5 1:49), and a chapter 1 last frame of overlapping green curves with empty placeholder boxes (1:56).",
+   "sync": "Very tight. Labels land on the spoken word: '91%' with 'ninety one' (ch1 0:21), '0.7 points' with 'zero point seven' (ch2 0:37), 'assumed in this simulation' with 'assumed here' (ch5 0:25), 'plant a canary' with the narration (ch5 0:54). The one-per-second sheets show no motion arriving late and no chapter ending on something cut off. The timing tool's 'GPT-4' lags (up to 18 s) do not match the frames, so I did not count them.",
+   "sound": "The measured recording is clean: no slips, chapter pace 137 to 168 wpm, about -17 LUFS, pauses up to 1.3 s, no music to compete with the voice. Held back by identifiers the narration never expands (MMLU at ch1 0:43, SWE-bench at ch3 0:00, BIG-bench at ch2 1:13) and by line-level pace reaching 173 wpm in ch4.",
+   "curiosity": "Leaves sharp mental models: 'gap < noise' (ch2 0:40), 'an instrument that wears out' (ch1 1:33), 'effort to game' above 'effort to solve' (ch5 2:03). The 'harder to game than the task is to solve' line and the open question about the next two years send you to the canary code and the audits the sources cite."
+  },
+  {
+   "accuracy": "Most claims carry quotes that match the stage: GLUE 70% to 91% (ch1 0:09 to 0:28), Claude 2 at 1.96% (ch3 0:17), and OpenAI's 59.4% flawed-test audit (ch3 1:11). It is held back by ch4 2:05, where the authors' 18% expert disagreement is shown beside 'likely wrong' and read as an error rate. It is also held back by ch5 0:34, where 4 private benchmarks support 'a private test set alone does not keep a benchmark fresh', and by ch2 1:15, where the BIG-bench paraphrase drops 'portions of'. Ch2 1:38 and ch3 2:03 claim more than their sources or simulations show.",
+   "depth": "The real mechanisms are good: the standard-error arithmetic (ch5 0:59, 0.029 at 50% on 300 items), the 13-gram overlap audit (ch2 1:28), the launch-era sieve (ch4 0:47), and effort-to-game against effort-to-solve (ch5 2:03). But the quantitative spine is four made-up simulations (ch2, ch3, ch4, ch5) whose results follow from their own assumptions. No chapter takes on the obvious trade-off: an adversarial filter keeps only the questions today's models fail, so it can select against the models it is meant to measure.",
+   "clarity": "Terms are defined on the stage as they arrive (saturation, leakage, canary, 13-gram, scaffold, noise floor), and the sentences are mostly speakable. The 'steep part' idea (ch1 1:14) is easy to follow. It is held back by undefined 'half-life' and G1 to G3 (ch4 2:12) and by 'the shelf's thesis, one book later' (ch5 1:42), which assumes the viewer has seen the other books.",
+   "story": "The lifespan question is planted in ch1 ('how long?', 1:39), and the three tombstones answer it in ch2 ('any one ends it', 2:15). Ch3 carries the 1.96% to 80.9% arc, ch4 adds the sieve's half-life, and ch5 gives the design answer. Each chapter ends with a hook to the next, and the close ('harder to game than the task is to solve') rings back to ch1's 'instrument that wears out'. The four repeated simulations make the middle chapters feel alike.",
+   "visual": "The frames are clean and legible at stage size. The best are ch3 0:43 to 1:16 (the 1,699-item grid with flagged cells) and ch4 0:20 (the funnel of frontier models). It is held back by ch5 0:39 to 0:58, where checklists of text boxes repeat the narration, and by ch1 0:04, where the headline 'nearly half' is dim grey under the tile grid. The last frame of ch1 is three empty dashed boxes.",
+   "sync": "Labels land near their words: median 0 to 0.4 s, no number early, and no still stretch in any chapter. The zoom at ch2 0:36 comes as 'zero point seven' is said, and 'deaf' (ch2 0:45) lands on the word. It is held back by ch3 0:51, where the unfair-tests counter reads 25.7%, then 54.6%, while the narrator says 'sixty one percent'; 61.1% appears only at about 0:53.",
+   "sound": "The recording is clean: chapter averages of 138 to 150 wpm, line rates of 122 to 173, no slips, no music, about -17 LUFS, and a longest pause of 1.26 s (ch2). It is held back by acronyms not expanded for the ear (MMLU at ch1 0:43, SWE-bench at ch3 0:00, HLE at ch4 0:59) and by number-dense lines (ch1 0:43 to 0:58, ch3 0:43 to 0:57).",
+   "curiosity": "There are sharp new models to take away: a benchmark separates models only on the steep part (ch1 1:14), a filter has a half-life measured in generations (ch4 2:11), and effort to game versus effort to solve (ch5 2:03). The lifespan question stays open into the design chapter. The viewer is pointed at code only once, the BIG-bench canary link."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

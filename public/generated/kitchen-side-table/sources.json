@@ -1,0 +1,590 @@
+{
+ "version": 1,
+ "slug": "kitchen-side-table",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Mark Before You Mill",
+   "claims": [
+    {
+     "id": "c1-2",
+     "claim": "One triangle is drawn across a whole group of parts at once, by pressing the parts together and striking lines across their faces.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Triangle Marking System: the method",
+       "url": "https://www.woodcraft.com/blogs/magazine/triangle-marking-system-1",
+       "quote": "pressing the pieces together and striking a few lines across their faces to create a triangle"
+      },
+      {
+       "label": "Cabinetmaker's triangle: basic principle",
+       "url": "https://dictum.com/en/blog/tips-tricks/cabinetmaker-039-s-triangle-and-the-like",
+       "quote": "Draw one section of your triangle on each piece so that all the pieces together form a closed triangle."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Each part carries one section of the triangle, and the sections together form the closed triangle.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Cabinetmaker's triangle: basic principle",
+       "url": "https://dictum.com/en/blog/tips-tricks/cabinetmaker-039-s-triangle-and-the-like",
+       "quote": "Draw one section of your triangle on each piece so that all the pieces together form a closed triangle."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Each part carries only one section of the triangle, so a part turned the wrong way breaks the closed triangle for the whole group.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Cabinetmaker's triangle: basic principle",
+       "url": "https://dictum.com/en/blog/tips-tricks/cabinetmaker-039-s-triangle-and-the-like",
+       "quote": "Draw one section of your triangle on each piece so that all the pieces together form a closed triangle."
+      },
+      {
+       "label": "Cabinetmaker's triangle: lines on every part",
+       "url": "https://dictum.com/en/blog/tips-tricks/cabinetmaker-039-s-triangle-and-the-like",
+       "quote": "There are always at least two lines on every part that allow the workpiece to be clearly aligned."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Turn that board back and the lines meet again. One glance checked the whole assembly, without measuring anything at all.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Triangle Marking System: what the marks show",
+       "url": "https://www.woodcraft.com/blogs/magazine/triangle-marking-system-1",
+       "quote": "A glance at the markings immediately identifies"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "So every group of parts gets its own triangle: the top, the compartment bottoms, the side frames. It helps with marking, joinery, finishing and assembly.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cabinetmaker's triangle: advantages",
+       "url": "https://dictum.com/en/blog/tips-tricks/cabinetmaker-039-s-triangle-and-the-like",
+       "quote": "This helps with marking and making the joints as well as with surface finishing and assembly"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Wide From Narrow",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Tabletops and other wide panels are made by edge-gluing narrower boards into one flat panel.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Goof-Proof Clamping: edge-joining flat panels",
+       "url": "https://www.woodcraft.com/blogs/shop-knowledge-guides/goof-proof-clamping",
+       "quote": "Flat panels include table and cabinet tops"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "An excellent glue bond is at least as strong as solid wood. End-grain butt joints cannot be made that strong, and boards slide when clamp pressure goes on.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wood adhesives, chapter 10: excellent bonds",
+       "url": "https://research.fs.usda.gov/download/treesearch/62250.pdf#page=2",
+       "quote": "bond strength is equal to or greater than the strength of solid"
+      },
+      {
+       "label": "Wood adhesives, chapter 10: end-grain joints",
+       "url": "https://research.fs.usda.gov/download/treesearch/62250.pdf#page=16",
+       "quote": "It is practically impossible to make end-grain butt joints"
+      },
+      {
+       "label": "20 Tried and True Clamping Tips: keeping joints flush",
+       "url": "https://popularwoodworking.com/techniques/20-tried-and-true-clamping-tips",
+       "quote": "boards can slide every direction when you start applying clamp pressure"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Clamp pressure can lift a glued-up panel off the bar, and the panel is left cupped or twisted.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "20 Tried and True Clamping Tips: drive glued-up panels flat",
+       "url": "https://popularwoodworking.com/techniques/20-tried-and-true-clamping-tips",
+       "quote": "Applying clamp pressure often causes panels to lift off the bar and creep up the clamp head."
+      },
+      {
+       "label": "20 Tried and True Clamping Tips: drive glued-up panels flat",
+       "url": "https://popularwoodworking.com/techniques/20-tried-and-true-clamping-tips",
+       "quote": "Cupped or twisted panels are the result."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Cauls are the fix: stiff bars clamped above and below the panel. They keep it flat while the bar clamps close the joints.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Goof-Proof Clamping: caul clamps",
+       "url": "https://www.woodcraft.com/blogs/shop-knowledge-guides/goof-proof-clamping",
+       "quote": "tightening each in succession until all clamps are tight, the joints are closed"
+      },
+      {
+       "label": "Goof-Proof Clamping: cauls at the ends",
+       "url": "https://www.woodcraft.com/blogs/shop-knowledge-guides/goof-proof-clamping",
+       "quote": "Immediately clamp paired cauls to the ends of the panel."
+      },
+      {
+       "label": "20 Tried and True Clamping Tips: cauls above and below",
+       "url": "https://popularwoodworking.com/techniques/20-tried-and-true-clamping-tips",
+       "quote": "Notches allow clamping the panel between the top and bottom cauls, so the joints stay flush and the panel stays flat when the pipe clamps are tightened."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A scrap piece under the clamp spreads the force, so the clamp does not dent the wood. Clamps leave dimples that steam can pop out.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Hackaday: reader comment on scrap under the clamp",
+       "url": "https://hackaday.com/2015/08/18/woodworking-blemish-removal-technique-pops-your-clamping-dimples",
+       "quote": "I just put a scrap piece under the clamp to spread out the force and not dent the wood at all"
+      },
+      {
+       "label": "Hackaday: headline",
+       "url": "https://hackaday.com/2015/08/18/woodworking-blemish-removal-technique-pops-your-clamping-dimples",
+       "quote": "Pops Your Clamping Dimples"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A bead of squeeze-out at a joint shows the glue is complete. Dried glue left on the surface shows through stain or finish.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Glue Management: squeeze-out as evidence",
+       "url": "https://www.woodcraft.com/blogs/sanding-finishing/glue-management",
+       "quote": "You want to see a bit of squeeze-out at the joint as evidence of complete glue application."
+      },
+      {
+       "label": "How to Remove Wood Glue Squeeze-Out: spots",
+       "url": "https://www.woodsmith.com/article/dealing-with-excess-glue/",
+       "quote": "while allowing it to dry unnoticed can leave spots that show up when stain or finish is applied"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Glue makers often advise a damp cloth before water-based glue dries; smearing wet glue across bare wood can push it into the pores, so it can also be left to skin over and then scraped off.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Titebond FAQ: cleaning up glue",
+       "url": "https://titebond.com/resources/use/all/faqs",
+       "quote": "For most of our water-based wood glues, it is often best to use a damp cloth and remove excess glue before it has dried."
+      },
+      {
+       "label": "How to Remove Wood Glue Squeeze-Out: pores",
+       "url": "https://www.woodsmith.com/article/dealing-with-excess-glue/",
+       "quote": "Smearing wet glue across bare wood can push it into the pores"
+      },
+      {
+       "label": "How to Remove Wood Glue Squeeze-Out: gel first",
+       "url": "https://www.woodsmith.com/article/dealing-with-excess-glue/",
+       "quote": "Rather than immediately wiping away wet squeeze-out, allow the glue to begin to gel or skin over."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Edge-glued boards make a flat panel fit for a table top.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Goof-Proof Clamping: flat panels",
+       "url": "https://www.woodcraft.com/blogs/shop-knowledge-guides/goof-proof-clamping",
+       "quote": "Flat panels include table and cabinet tops"
+      },
+      {
+       "label": "20 Tried and True Clamping Tips: heading",
+       "url": "https://popularwoodworking.com/techniques/20-tried-and-true-clamping-tips",
+       "quote": "Clamped cauls assure flat panels."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "One Setting, Every Cut",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "The machine only knows one setting at a time: a fence height, a width, a depth. Changing the fence height is quick, and a height stop brings the fence back to a set height.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Domino XL DF 700 manual: height stop",
+       "url": "https://archive.org/download/manualsonline-id-7e8c0388-99a1-442f-853b-0ff3f67b3719/7e8c0388-99a1-442f-853b-0ff3f67b3719.pdf#page=8",
+       "quote": "The height stop provides quick access to repeatable height settings."
+      },
+      {
+       "label": "Domino XL DF 700 manual: contents",
+       "url": "https://archive.org/download/manualsonline-id-7e8c0388-99a1-442f-853b-0ff3f67b3719/7e8c0388-99a1-442f-853b-0ff3f67b3719.pdf#page=3",
+       "quote": "Setting the Mortise Width"
+      },
+      {
+       "label": "Do More with Domino: repeatable fence heights",
+       "url": "https://www.woodcraft.com/blogs/shop-knowledge-guides/do-more-with-domino",
+       "quote": "provides multiple stops that enable you to quickly return to a specific setting"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "In a run of twelve cuts in the order given, the machine setting changes eleven times, so there are eleven resets. The setting has three parts: fence height, width and depth.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Working with Loose Tenons: set the fence and bit",
+       "url": "https://www.woodworkersjournal.com/working-with-loose-tenons-festool-domino/",
+       "quote": "adjust the front fence for height and the bit for depth of cut"
+      },
+      {
+       "label": "Domino System User Manual: hole widths",
+       "url": "https://www.sitebox.ltd.uk/docs/FESTOOL_DF500Q_PLUS100Y/Festool%20DOMINO%20System%20User%20Manual.pdf#page=19",
+       "quote": "On the DF 500, three different hole widths can be selected"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "When the twelve cuts are grouped by setting, the setting changes only twice, and cuts made at one setting come out identical.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Working with Loose Tenons: identical mortises",
+       "url": "https://www.woodworkersjournal.com/working-with-loose-tenons-festool-domino/",
+       "quote": "Once set, each mortise will be identical."
+      },
+      {
+       "label": "Working with Loose Tenons: set the fence and bit",
+       "url": "https://www.woodworkersjournal.com/working-with-loose-tenons-festool-domino/",
+       "quote": "adjust the front fence for height and the bit for depth of cut"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Mortises marked separately on two parts need not line up. Marking opposing parts at the same time makes them line up.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Working with Loose Tenons: marking opposing workpieces",
+       "url": "https://www.woodworkersjournal.com/working-with-loose-tenons-festool-domino/",
+       "quote": "Mark the location for mortises on opposing workpieces at the same time to ensure that everything will line up."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Opposing pieces are marked together and clamped securely, so the mortises cut from one reference line up.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Working with Loose Tenons: marking opposing workpieces",
+       "url": "https://www.woodworkersjournal.com/working-with-loose-tenons-festool-domino/",
+       "quote": "Mark the location for mortises on opposing workpieces at the same time to ensure that everything will line up."
+      },
+      {
+       "label": "Working with Loose Tenons: clamping",
+       "url": "https://www.woodworkersjournal.com/working-with-loose-tenons-festool-domino/",
+       "quote": "As with the stiles, clamp the workpiece securely when cutting the rail mortises."
+      },
+      {
+       "label": "Do More with Domino: matching marks",
+       "url": "https://www.woodcraft.com/blogs/shop-knowledge-guides/do-more-with-domino",
+       "quote": "This attachment eliminates the need to make matching alignment marks across joining parts."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Button tongues fit into slots or a groove cut inside the apron. No source gives the 10 mm width or the upper aprons and back.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Designing for Wood Movement: cleat tongue",
+       "url": "https://www.core77.com/posts/71864/Designing-for-Wood-Movement-Part-2-Using-Cleats-or-Buttons-to-Attach-a-Tabletop",
+       "quote": "The tongue of the cleat fits into slots or a continuous groove cut into the inside of the apron."
+      },
+      {
+       "label": "Attaching Solid Wood Tabletops: apron groove",
+       "url": "https://www.popularwoodworking.com/techniques/power-tool-joinery-attaching-solid-wood-tabletops",
+       "quote": "But each has a tongue that projects into a groove in the apron"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Square, Round and Flat",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "Opposite members that are equal in length and parallel form a parallelogram, which can lean with every joint tight and every part the right length.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Parallelogram: definition",
+       "url": "https://en.wikipedia.org/wiki/Parallelogram",
+       "quote": "Two pairs of opposite sides are parallel (by definition)."
+      },
+      {
+       "label": "Parallelogram: equal opposite sides",
+       "url": "https://en.wikipedia.org/wiki/Parallelogram",
+       "quote": "Two pairs of opposite sides are equal in length."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "So you measure the diagonals, corner to corner both ways. If they differ, the frame is leaning. Nudge it in the clamps until they match.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Goof-Proof Clamping: checking a carcase",
+       "url": "https://www.woodcraft.com/blogs/shop-knowledge-guides/goof-proof-clamping",
+       "quote": "Check the carcase for square by measuring both diagonals. Adjust the carcase as needed until the measurements are equal."
+      },
+      {
+       "label": "Isosceles trapezoid: diagonals",
+       "url": "https://en.wikipedia.org/wiki/Isosceles_trapezoid",
+       "quote": "every isosceles trapezoid is an equidiagonal quadrilateral"
+      },
+      {
+       "label": "Secrets to Square Assemblies: corner to corner",
+       "url": "https://www.woodsmith.com/article/secrets-to-square-assemblies/",
+       "quote": "By measuring from corner to corner on opposite sides, you should get an identical measurement."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Equal diagonals prove square corners only when opposite sides are the same length. So check each corner with a square too.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Isosceles trapezoid: equal diagonals",
+       "url": "https://en.wikipedia.org/wiki/Isosceles_trapezoid",
+       "quote": "every isosceles trapezoid is an equidiagonal quadrilateral"
+      },
+      {
+       "label": "Secrets to Square Assemblies: square at the joints",
+       "url": "https://www.woodsmith.com/article/secrets-to-square-assemblies/",
+       "quote": "handy to check the joints"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A router blows out fibres at the end of a cross-grain cut, where the unsupported fibres have nothing to hold them.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Handheld Routing: blow-out at the end of a cut",
+       "url": "https://www.woodcraft.com/blogs/shop-knowledge-guides/handheld-routing",
+       "quote": "the unsupported fibers at the end of a cross-grain cut are likely to blow out"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "If the end-grain cut comes after the long-grain cuts, no later pass removes its blow-out, so the torn corner stays.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Handheld Routing: end-grain cuts first",
+       "url": "https://www.woodcraft.com/blogs/shop-knowledge-guides/handheld-routing",
+       "quote": "make the end-grain cuts first so that any tear-out will be removed by the subsequent long-grain cuts"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Routing the end grain first and the long grain after lets the long-grain cuts remove the tear-out at the ends.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Handheld Routing: the practice",
+       "url": "https://www.woodcraft.com/blogs/shop-knowledge-guides/handheld-routing",
+       "quote": "make it a practice to rout the end-grain edges of a workpiece first"
+      },
+      {
+       "label": "Handheld Routing: end-grain cuts first",
+       "url": "https://www.woodcraft.com/blogs/shop-knowledge-guides/handheld-routing",
+       "quote": "make the end-grain cuts first so that any tear-out will be removed by the subsequent long-grain cuts"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A dent is crushed wood, not missing wood. A damp cloth and a hot iron make the steam swell the fibres back up.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "How To Fix & Repair Dents In Wood: crushed fibres",
+       "url": "https://www.rockler.com/learn/how-to-fix-and-repair-dents-in-wood",
+       "quote": "With dents, the wood fibers are crushed, but not torn or missing."
+      },
+      {
+       "label": "How To Fix & Repair Dents In Wood: steam",
+       "url": "https://www.rockler.com/learn/how-to-fix-and-repair-dents-in-wood",
+       "quote": "the steam will expand and push the fibers back out into their original position"
+      },
+      {
+       "label": "Hackaday: the iron",
+       "url": "https://hackaday.com/2015/08/18/woodworking-blemish-removal-technique-pops-your-clamping-dimples",
+       "quote": "inflating the wood back into its original form"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Once a dent is steamed, the grain rises and the area is sanded to blend it into the surface. Sanding grit for softwood varies by source.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "getting the dent out: sand after steaming",
+       "url": "https://www.finewoodworking.com/forum/getting-the-dent-out",
+       "quote": "The area will then need to be sanded as the grain will raise"
+      },
+      {
+       "label": "Surface prep: final sanding blends",
+       "url": "https://www.woodsmith.com/article/4-easy-steps-for-perfect-surface-prep-how-to-remove-dents-with-steam/",
+       "quote": "A final sanding helps blend these areas together."
+      },
+      {
+       "label": "Surface prep: final grit",
+       "url": "https://www.woodsmith.com/article/4-easy-steps-for-perfect-surface-prep-how-to-remove-dents-with-steam/",
+       "quote": "For many woodworking projects, 180-grit sandpaper is a good choice for the final sanding."
+      },
+      {
+       "label": "Surface prep: the grit depends",
+       "url": "https://www.woodsmith.com/article/4-easy-steps-for-perfect-surface-prep-how-to-remove-dents-with-steam/",
+       "quote": "the ideal final grit depends on the wood species and the finish"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Buttons are rabbeted blocks ripped from a strip. Each has a tongue that goes into an apron groove and is screwed to the top. No source gives the 10 mm slot width.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Attaching Solid Wood Tabletops: rabbet",
+       "url": "https://www.popularwoodworking.com/techniques/power-tool-joinery-attaching-solid-wood-tabletops",
+       "quote": "Cut a rabbet across the end of a wide board"
+      },
+      {
+       "label": "Attaching Solid Wood Tabletops: rip the strips",
+       "url": "https://www.popularwoodworking.com/techniques/power-tool-joinery-attaching-solid-wood-tabletops",
+       "quote": "rip the strips into buttons"
+      },
+      {
+       "label": "Attaching Solid Wood Tabletops: screwed to the top",
+       "url": "https://www.popularwoodworking.com/techniques/power-tool-joinery-attaching-solid-wood-tabletops",
+       "quote": "into its groove and screw it to the tabletop"
+      },
+      {
+       "label": "Designing for Wood Movement: cleat tongue",
+       "url": "https://www.core77.com/posts/71864/Designing-for-Wood-Movement-Part-2-Using-Cleats-or-Buttons-to-Attach-a-Tabletop",
+       "quote": "The tongue of the cleat fits into slots or a continuous groove cut into the inside of the apron."
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "A button with a gap lets a wide top move with the seasons while it still holds the top down.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Attaching Solid Wood Tabletops: the gap",
+       "url": "https://www.popularwoodworking.com/techniques/power-tool-joinery-attaching-solid-wood-tabletops",
+       "quote": "natural movement can be accommodated."
+      },
+      {
+       "label": "Designing for Wood Movement: move and stay flat",
+       "url": "https://www.core77.com/posts/71864/Designing-for-Wood-Movement-Part-2-Using-Cleats-or-Buttons-to-Attach-a-Tabletop",
+       "quote": "This system not only allows the tabletop to move around, but also keeps it flat."
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "The top is screwed to the apron at only two points, both on the centre line of its width; the rest slides, so it grows evenly on both sides and stays flat.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Designing for Wood Movement: the fixed points",
+       "url": "https://www.core77.com/posts/71864/Designing-for-Wood-Movement-Part-2-Using-Cleats-or-Buttons-to-Attach-a-Tabletop",
+       "quote": "The tabletop is screwed directly to the apron at only two points, both along the centerline of the tabletop's width."
+      },
+      {
+       "label": "Designing for Wood Movement: even on both sides",
+       "url": "https://www.core77.com/posts/71864/Designing-for-Wood-Movement-Part-2-Using-Cleats-or-Buttons-to-Attach-a-Tabletop",
+       "quote": "the overhangs will still be even on both sides"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

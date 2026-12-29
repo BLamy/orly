@@ -1,0 +1,784 @@
+{
+ "version": 1,
+ "slug": "explained-durable-evals",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Lifespan of a Benchmark",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Many famous benchmarks run out of room. In one study of sixty, nearly half had. Here are four, year by year, redrawn roughly.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "We find that nearly half of our benchmarks exhibit saturation, with rates increasing with age."
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "the final dataset consists of 60 benchmarks"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The GLUE benchmark — the general language understanding suite — launched in twenty eighteen around seventy percent. BERT arrived months later, and within two years the frontier sat at ninety one — above the human baseline. Then the curve went flat, and the field stopped citing it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 4, multi-task BiLSTM + attention + ELMo, average",
+       "url": "https://arxiv.org/abs/1804.07461",
+       "quote": "+Attn, ELMo | 70.0 | 33.6"
+      },
+      {
+       "label": "Appendix Table 12, GLUE tasks by model size, average",
+       "url": "https://arxiv.org/abs/2006.03654",
+       "quote": "DeBERTa 1.5B | 72.0 | 92.7 | 91.7/91.9 | 97.2 | 92.9 | 96.0 | 93.9 | 92.0 | 91.17"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1905.00537",
+       "quote": "have clearly surpassed estimates of non-expert human performance on GLUE"
+      },
+      {
+       "label": "Related work",
+       "url": "https://arxiv.org/abs/2009.03300",
+       "quote": "was introduced in 2018 to evaluate performance on a wide range of NLP tasks, and top models achieved superhuman performance within a year"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "GLUE was introduced a little over a year before SuperGLUE, and by then a model was already above its human estimate. On SuperGLUE the first model passed the human baseline at the end of 2020, about a year and a half after launch.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SuperGLUE, abstract: how long GLUE lasted",
+       "url": "https://arxiv.org/abs/1905.00537",
+       "quote": "introduced a little over one year ago"
+      },
+      {
+       "label": "SuperGLUE, introduction: GLUE passed",
+       "url": "https://arxiv.org/abs/1905.00537",
+       "quote": "surpasses human performance"
+      },
+      {
+       "label": "DeBERTa, abstract: SuperGLUE passed",
+       "url": "https://arxiv.org/abs/2006.03654",
+       "quote": "sits atop the SuperGLUE leaderboard as of January"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "MMLU, fifty seven subjects of exam questions, launched in twenty twenty at forty four percent — real headroom. GPT-4 hit eighty six in twenty twenty three; a year later the frontier was parked around ninety.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2009.03300",
+       "quote": "By covering 57 subjects at varying levels of difficulty"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2009.03300",
+       "quote": "GPT-3 model reaches a much higher $43.9\\%$ accuracy"
+      },
+      {
+       "label": "Table 2, MMLU (5-shot); columns Llama 3 8B to Claude 3.5 Sonnet",
+       "url": "https://arxiv.org/abs/2407.21783",
+       "quote": "MMLU (5-shot) | 69.4 | 72.3 | 61.1 | 83.6 | 76.9 | 70.7 | 87.3 | 82.6 | 85.1 | 89.1 | 89.9"
+      },
+      {
+       "label": "Year the GPT-4 Technical Report is cited as (the report that gives GPT-4's MMLU score)",
+       "url": "https://arxiv.org/abs/2303.08774",
+       "quote": "Please cite this work as “OpenAI (2023)”."
+      },
+      {
+       "label": "MMLU row; columns GPT-4 | GPT-3.5 | LM SOTA | SOTA; GPT-4 is the first value",
+       "url": "https://arxiv.org/abs/2303.08774",
+       "quote": "| MMLU [ 49 ] | 86.4% | 70.0% | 70.7% | 75.2% |"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Grade school math told the same story faster: a low start in twenty twenty one, ninety two by twenty twenty three, then silence. Four instruments, one shape.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Year the GPT-4 Technical Report is cited as",
+       "url": "https://arxiv.org/abs/2303.08774",
+       "quote": "Please cite this work as “OpenAI (2023)”."
+      },
+      {
+       "label": "GSM-8K row; columns GPT-4 | GPT-3.5 | LM SOTA | SOTA; GPT-4 is the first value",
+       "url": "https://arxiv.org/abs/2303.08774",
+       "quote": "| GSM-8K [ 60 ] | 92.0% ∗ | 57.1% | 58.8% | 87.3% |"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Here is the part that matters: a benchmark only separates models on the steep part of its curve. Where it flattens, they all score about the same, and the leftover gap is smaller than the noise.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1, definition",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "A benchmark is saturated when top-performing models cannot be statistically distinguished and performance approaches the empirically observed ceiling of the benchmark"
+      },
+      {
+       "label": "Section 2, uncertainty",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "treat performance differences within this range as statistically indistinguishable"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A benchmark stops being useful once it loses reliable discriminative power among the top models.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "We define benchmark saturation as the loss of reliable discriminative power among top-performing models under comparison"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Three Ways Evals Die",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "On a 300-question benchmark, a score near 50% has a standard error of about 2.9 points, so a 13-point gap between two models is well above noise.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "We suggest reporting the standard error of the mean alongside (beneath) the mean when reporting eval scores"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "At a score near 95% on 300 questions, one model's standard error is about 1.3 points, so a 0.7-point gap sits inside run-to-run noise.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "We suggest reporting the standard error of the mean alongside (beneath) the mean when reporting eval scores"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The second death is leakage. A test question inside the training set measures memory, not skill. The longitudinal version is worse: it happens by default.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, contamination",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "it is possible that our model was trained on some of our benchmark test sets"
+      },
+      {
+       "label": "Section 4.1, contamination",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "Accurately detecting test contamination from internet-scale datasets is a new area of research without established best practices"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "BIG-bench, a public benchmark, was inadvertently mixed into GPT-4's training data, and GPT-4's report excludes it from the reported results.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, contamination",
+       "url": "https://arxiv.org/abs/2303.08774",
+       "quote": "portions of BIG-bench [ 48 ] were inadvertently mixed into the training set, and we excluded it from our reported results"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The defenses are longitudinal too. BIG-bench planted a canary — a unique marker string in every file, so trainers can filter it and auditors can probe for it. And overlap audits grep training corpora for test questions, n-gram by n-gram.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README",
+       "repo": "google/BIG-bench@092b196c1f8f14a54bbc62f24759d43bde46dd3b",
+       "path": "README.md",
+       "lines": "144",
+       "quote": "This is to prevent benchmark tasks from leaking into web-scraped training data"
+      },
+      {
+       "label": "verify_canary",
+       "repo": "google/BIG-bench@092b196c1f8f14a54bbc62f24759d43bde46dd3b",
+       "path": "bigbench/api/test_tasks.py",
+       "lines": "165",
+       "quote": "must appear in all files with extensions"
+      },
+      {
+       "label": "Section 4.1, clean subsets",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "examples that have a 13-gram overlap with anything in the pretraining set"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Labs privately test variants and publish only the best-scoring one, and Goodhart's law says a measure under control pressure stops tracking the capability it was meant to measure.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2504.20879",
+       "quote": "retains only the top-performing variant to be publicly published on the leaderboard"
+      },
+      {
+       "label": "Epigraph",
+       "url": "https://arxiv.org/abs/2504.20879",
+       "quote": "Any observed statistical regularity will tend to collapse once pressure is placed upon it for control purposes"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "In the SWE-bench+ audit, 32.67% of the successful patches it looked at involve solutions given directly in the issue report or the comments, so such a patch can pass by copying.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SWE-bench+, abstract",
+       "url": "https://arxiv.org/abs/2410.06992",
+       "quote": "32.67% of the successful patches"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "SWE-bench: A Case Study in Repair",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "SWE-bench asked a beautifully honest question: here are real GitHub issues from real repositories — can a model write the patch? Scoring is not an opinion. The repository’s own test suite runs, and it passes or it does not.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dataset construction",
+       "url": "https://arxiv.org/abs/2310.06770",
+       "quote": "We create candidate tasks by selecting the merged PRs that (1) resolve a GitHub issue"
+      },
+      {
+       "label": "Evaluation metric",
+       "url": "https://arxiv.org/abs/2310.06770",
+       "quote": "If the patch applies successfully and all of these tests pass we consider the proposed solution to have successfully resolved the issue"
+      },
+      {
+       "label": "Appendix",
+       "url": "https://arxiv.org/abs/2310.06770",
+       "quote": "we also include the full set of 2294 SWE-bench task instances"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Claude 2 resolved 1.96% of SWE-bench issues, the best result the paper reports, when the benchmark launched in October 2023.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2310.06770",
+       "quote": "The best-performing model, Claude 2, is able to solve a mere $1.96$ % of the issues"
+      },
+      {
+       "label": "Resolve rate of the best-performing model, Claude 2, on SWE-bench issues",
+       "url": "https://arxiv.org/abs/2310.06770",
+       "quote": "The best performing model, Claude 2, is only able to resolve $1.96\\%$ of the issues."
+      },
+      {
+       "label": "Claude 2 preference model, cited as Anthropic, 2023",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "trained on a mix of human preference judgments and AI preference judgments ( Anthropic, 2023 )"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Then the instrument itself came under review. In twenty twenty four, OpenAI and the original authors had three annotators re-read each of nearly seventeen hundred instances — and the audit was brutal.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Our Approach",
+       "url": "https://openai.com/index/introducing-swe-bench-verified/",
+       "quote": "We annotated 1,699 random samples from the SWE-bench test set to produce SWE-bench Verified"
+      },
+      {
+       "label": "Our Approach",
+       "url": "https://openai.com/index/introducing-swe-bench-verified/",
+       "quote": "each sample is labeled 3 times by separate annotators"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Thirty eight percent of instances were flagged as underspecified — you could not infer the fix from the issue. Sixty one percent had tests that could unfairly reject a valid patch. The repaired subset, SWE-bench Verified, kept just five hundred clean tasks.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Annotation Results",
+       "url": "https://openai.com/index/introducing-swe-bench-verified/",
+       "quote": "We see that 38.3% of samples were flagged for underspecified problem statements, and 61.1% were flagged for unit tests that may unfairly mark valid solutions as incorrect"
+      },
+      {
+       "label": "SWE-bench Verified",
+       "url": "https://openai.com/index/introducing-swe-bench-verified/",
+       "quote": "consisting of 500 samples verified to be non-problematic by our human annotators"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Verified went from 49.0% to 80.9%; OpenAI audited 138 problems models often failed, found at least 59.4% had flawed tests, and stopped reporting the scores.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix",
+       "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+       "quote": "We conducted an audit of 138 SWE-bench Verified problems"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+       "quote": "at least 59.4% of the audited problems have flawed test cases that reject functionally correct submissions"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+       "quote": "from 74.9% to 80.9% in the last 6 months"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+       "quote": "This is why we have stopped reporting SWE-bench Verified scores"
+      },
+      {
+       "label": "Claude 3.5 Sonnet announcement",
+       "url": "https://www.anthropic.com/news/3-5-models-and-computer-use",
+       "quote": "improves performance on SWE-bench Verified from 33.4% to 49.0%"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "All SWE-bench Verified tasks and solutions are public, and OpenAI found frontier models had seen some of the problems and solutions during training.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Evaluation Quality, contamination",
+       "url": "https://epoch.ai/benchmarks/swe-bench-verified/review",
+       "quote": "100% of tasks public"
+      },
+      {
+       "label": "Methodology",
+       "url": "https://epoch.ai/benchmarks/swe-bench-verified/review",
+       "quote": "have seen at least some of the problems and solutions during training"
+      },
+      {
+       "label": "Summary",
+       "url": "https://epoch.ai/benchmarks/swe-bench-verified/review",
+       "quote": "it can be assumed that all current and future models have been trained on the codebases used in its tasks"
+      },
+      {
+       "label": "Appendix",
+       "url": "https://arxiv.org/abs/2310.06770",
+       "quote": "we also include the full set of 2294 SWE-bench task instances"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Memorised items count as correct: at generation seven 0.12 × 7 = 84% of the 160-item pool is memorised, so the fixed pool reads well above the true skill of 60%.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+       "quote": "models that have seen the problems during training are more likely to succeed"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "In this simulation a pool of fresh questions reads 58.1% at generation 7, close to the true skill of 60%; 95.0 − 58.1 = 36.9 points, of which 35.0 come from memorized questions and 1.9 from the luck of the draw.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "We suggest reporting the standard error of the mean alongside (beneath) the mean when reporting eval scores"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "SWE-bench-Live collects new issues and keeps the same way of scoring: run the tests. Its first release has 1,319 tasks, and the authors plan monthly updates.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SWE-bench-Live: the first release",
+       "url": "https://arxiv.org/abs/2505.23419",
+       "quote": "consists of 1,319 task instances"
+      },
+      {
+       "label": "SWE-bench-Live: the plan",
+       "url": "https://arxiv.org/abs/2505.23419",
+       "quote": "We plan to update SWE-bench-Live on a monthly basis"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Humanity's Last Exam: Adversarial Sourcing",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "In January twenty twenty five, the Center for AI Safety and Scale AI shipped a benchmark designed against the frontier itself: Humanity’s Last Exam. Twenty five hundred expert written questions, half a million dollars in prizes.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2501.14249",
+       "quote": "consists of $2{,}500$ challenging questions across over a hundred subjects"
+      },
+      {
+       "label": "Dataset construction",
+       "url": "https://arxiv.org/abs/2501.14249",
+       "quote": "we establish a $ $500{,}000$ USD prize pool"
+      },
+      {
+       "label": "Dataset construction",
+       "url": "https://arxiv.org/abs/2501.14249",
+       "quote": "with prizes of $ $5{,}000$ USD for each of the top 50 questions and $ $500$ USD for each of the next 500 questions"
+      },
+      {
+       "label": "Dataset card",
+       "url": "https://huggingface.co/datasets/cais/hle-rolling/blob/main/README.md",
+       "quote": "Center for AI Safety & Scale AI"
+      },
+      {
+       "label": "Number of questions in Humanity's Last Exam",
+       "url": "https://huggingface.co/datasets/cais/hle-rolling/blob/main/README.md",
+       "quote": "Humanity's Last Exam consists of 2,500 questions"
+      },
+      {
+       "label": "Introduction, prize pool sentence",
+       "url": "https://scale.com/leaderboard/humanitys_last_exam",
+       "quote": "Participants competed for a $500,000 USD prize pool – $5,000 USD for each of the top 50 questions"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A submitted question was accepted only if frontier LLMs failed it, and accepted questions were then refined by expert peer reviewers.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2501.14249",
+       "quote": "We accept questions that make frontier LLMs fail, then iteratively refine them with the help of expert peer reviewers"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "In our sieve example generation zero scores 7.5% on the 228 questions that survive. In the exam's own table the best launch-era models score 8.0 (o1), 8.5 (DeepSeek-R1) and 13.4 (o3-mini, high); GPT-4o scores 2.7.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Humanity's Last Exam, table 1: o3-mini",
+       "url": "https://arxiv.org/abs/2501.14249",
+       "quote": "| o3-mini (high) ∗ | $13.4$ | $80$ |"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A random sample of a benchmark's items starts well above the adversarial floor and climbs toward the empirical ceiling as models improve.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "A benchmark is saturated when top-performing models cannot be statistically distinguished and performance approaches the empirically observed ceiling of the benchmark"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Items filtered to be hard for today's models start near the floor, and a benchmark loses discrimination as its top models saturate.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.2, accuracy",
+       "url": "https://arxiv.org/abs/2501.14249",
+       "quote": "the dataset collection process ( Section 3.1 ) attempts to filter out questions that existing models can answer correctly"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "loss of reliable discriminative power among top-performing models under comparison"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "At launch the best models scored 8.0 to 13.4%. Scale's leaderboard of September 2026 lists a best score of 54.80 ± 1.94.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Humanity's Last Exam, table 1: o3-mini",
+       "url": "https://arxiv.org/abs/2501.14249",
+       "quote": "| o3-mini (high) ∗ | $13.4$ | $80$ |"
+      },
+      {
+       "label": "Performance Comparison",
+       "url": "https://scale.com/leaderboard/humanitys_last_exam",
+       "quote": "54.80 ± 1.94 Calib Err: 39"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "FutureHouse estimates that about 29% of the exam's text-only chemistry and biology questions have answers scientists would likely call incorrect. The exam's authors found about 18% expert disagreement in biology, chemistry and health. HLE-Rolling is an updated copy with some easy questions replaced by harder ones.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "FutureHouse: the scope and the estimate",
+       "url": "https://futurehouse.org/research/hle-exam",
+       "quote": "Specifically in the text-only biology and chemistry subsets, we find that ~ 29% of the HLE questions have answers scientists would likely deem to be incorrect"
+      },
+      {
+       "label": "Humanity's Last Exam, B.3: the authors' own check",
+       "url": "https://arxiv.org/abs/2501.14249",
+       "quote": "found an expert disagreement rate of approximately 18%"
+      },
+      {
+       "label": "HLE-Rolling, read me",
+       "url": "https://huggingface.co/datasets/cais/hle-rolling/blob/main/README.md",
+       "quote": "We also replaced some easy questions with harder questions from our held out set"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Designing for Durability",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Here is saturation in one plot. On the made-up benchmark from chapter two, freeze the questions and let models improve: the gap between two models half a point apart collapses from thirteen points to under one.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "A benchmark is saturated when top-performing models cannot be statistically distinguished and performance approaches the empirically observed ceiling of the benchmark"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "In the simulation the refreshed gap is level by construction, and real refreshing takes continuing expert work.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Discussion & Limitations",
+       "url": "https://openai.com/index/introducing-swe-bench-verified/",
+       "quote": "This also elevates the level of expertise and care needed to curate and verify benchmarks"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Not by itself: among 60 benchmarks the study found no statistically meaningful difference in saturation between 56 public and 4 private ones. Expert-curated benchmarks showed lower saturation at comparable ages.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "section 4.1: public and private",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "We find no statistically meaningful difference in"
+      },
+      {
+       "label": "section 4.1: expert curation",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "Expert-curated benchmarks show lower saturation at comparable ages"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "the final dataset consists of 60 benchmarks"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Test suites can be gamed and can be wrong, so they need auditing too.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Notes",
+       "url": "https://epoch.ai/benchmarks/swe-bench-verified/review",
+       "quote": "RDI identified a reward hack that achieves a perfect score"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/",
+       "quote": "at least 59.4% of the audited problems have flawed test cases that reject functionally correct submissions"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Adversarial sourcing filters questions that frontier models fail, canary strings help filter benchmark data out of training, and error bars should be reported with each score.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2501.14249",
+       "quote": "We accept questions that make frontier LLMs fail"
+      },
+      {
+       "label": "Dataset card",
+       "url": "https://huggingface.co/datasets/cais/hle-rolling/blob/main/README.md",
+       "quote": "to aid model builders in filtering the dataset from future training"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "We suggest reporting the standard error of the mean alongside (beneath) the mean when reporting eval scores"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "$\\mathrm{SE}_{\\rm Bernoulli}=\\sqrt{\\bar{s}(1-\\bar{s})/n}$"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Chatbot Arena asks users to supply prompts and rates models by human preference votes, and an audit documented private variant testing that can game those scores.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix, arena description",
+       "url": "https://arxiv.org/abs/2504.20879",
+       "quote": "Chatbot Arena asks users to input prompts in battles"
+      },
+      {
+       "label": "Appendix, arena description",
+       "url": "https://arxiv.org/abs/2504.20879",
+       "quote": "LMArena operates based on human preferences"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2504.20879",
+       "quote": "At an extreme, we identify 27 private LLM variants tested by Meta in the lead-up to the Llama-4 release"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Meta tested 27 private variants before the Llama 4 release and Google 10, and human preference data can reward the sycophantic answers people prefer.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2504.20879",
+       "quote": "Meta and Google had the most active private models during this period, with 27 and 10 models"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2504.20879",
+       "quote": "retains only the top-performing variant to be publicly published on the leaderboard"
+      },
+      {
+       "label": "Summary of findings",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "sycophancy being preferred in human preference comparison data"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2504.20879",
+       "quote": "At an extreme, we identify 27 private LLM variants tested by Meta in the lead-up to the Llama-4 release"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Resilience to saturation comes from expert curation rather than public test data, so a durable benchmark has to be built that way.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2602.16763",
+       "quote": "resilience to saturation is impacted by expert-curation, not by public test data"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -5,6 +5,43 @@
   "subtitle": "Formal verification meets language models — tests sample, critics hunt, kernels cover",
   "animal": "animal.webp",
   "accent": "#6a3f9e",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,17 +51,17 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        8.87,
-        19.342,
-        31.056,
-        43.619,
-        54.335,
-        69.765,
-        85.751,
-        96.34,
-        112.477
+        11.094,
+        23.899,
+        37.422,
+        52.237,
+        64.667,
+        82.023,
+        100.045,
+        114.081,
+        132.214
       ],
-      "duration": 123.158
+      "duration": 145.316
     },
     {
       "number": 2,
@@ -34,17 +71,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        11.761,
-        21.537,
-        34.342,
-        47.148,
-        58.398,
-        69.277,
-        83.023,
-        97.315,
-        112.478
+        13.925,
+        25.968,
+        43.545,
+        57.914,
+        72.983,
+        85.221,
+        101.174,
+        117.647,
+        130.389
       ],
-      "duration": 126.085
+      "duration": 146.464
     },
     {
       "number": 3,
@@ -54,17 +91,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        13.212,
-        26.494,
-        45.859,
-        57.26,
-        72.725,
-        83.487,
-        97.419,
-        112.628,
-        128.023
+        15.29,
+        30.536,
+        52.185,
+        65.173,
+        82.486,
+        95.243,
+        110.995,
+        127.685,
+        145.145
       ],
-      "duration": 136.812
+      "duration": 156.639
     },
     {
       "number": 4,
@@ -74,17 +111,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        12.399,
-        28.049,
-        43.537,
-        57.028,
-        75.325,
-        89.965,
-        106.951,
-        122.914,
-        135.255
+        10.243,
+        27.678,
+        40.777,
+        53.128,
+        70.266,
+        82.644,
+        101.685,
+        115.106,
+        125.74
       ],
-      "duration": 143.127
+      "duration": 136.165
     },
     {
       "number": 5,
@@ -94,17 +131,18 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        11.61,
-        25.251,
-        41.83,
-        58.85,
-        71.25,
-        86.773,
-        99.718,
-        114.857,
-        127.907
+        12.882,
+        27.854,
+        42.918,
+        62.379,
+        76.254,
+        88.639,
+        104.272,
+        121.701,
+        132.382
       ],
-      "duration": 137.833
+      "duration": 144.081
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

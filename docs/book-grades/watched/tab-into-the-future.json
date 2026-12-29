@@ -1,0 +1,355 @@
+{
+ "slug": "tab-into-the-future",
+ "title": "Tab Into the Future",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "c7cdefd2c2254393",
+ "watchedAt": "2026-12-29T10:51:57.322Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7,
+  "sync": 7.5,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.31,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines trace to a quote the source supports, and the book labels its own choices ('our proposal, not a standard' at ch1 0:29; 'our own choice, and it still needs measuring' at ch2 0:40), which keeps it honest. Two things hold it back. At ch2 0:44 the narration says people follow a suggestion because it is 'convenient', but the cited trust-bias section (Joachims 5.4) is about position-based perceived relevance, not convenience. At ch1 0:21 the APG quote only places the combobox in the page's Tab order; it does not show what Tab does to an open suggestion.",
+  "depth": "Real mechanisms are named and sourced: position bias, trust bias, inverse-propensity weighting, direct feedback loops (ch2 0:00-1:09). The costs are asserted but not sized: 'randomizing costs some ranking quality' (ch2 1:06) has no magnitude, and the only number is a made-up 0.5, which is labelled as made up. Chapter 3 (0:33-1:18) is a project plan whose mechanism is mostly names, so an expert would want at least one trade-off shown in numbers.",
+  "clarity": "Narration sentences are short and mostly speakable, and chapters 1 and 2 build one idea per beat. Chapter 3 leans on undefined terms: 'bounded decisions' (ch3 1:11), 'checked runner' (0:45), 'gate' (0:56) and 'Qwen' (0:34) are never explained in narration. 'Trust bias' (ch2 0:50) and 'exposure' (ch2 0:30) appear on stage with no spoken definition.",
+  "story": "The arc is tight. The echo raised in ch2 (0:09-0:23) pays off in the closing title 'follow the person, not the echo' (ch2 1:25). The Profile form returns in ch3 and closes on a press of Tab (ch3 1:18-1:29), tying back to ch1. Held back by ch3 turning into a roadmap, and by the 'gate: not passed' tag (ch3 1:05-1:17), which is raised but never resolved in the narration.",
+  "visual": "Ch1 reads well from the frame: legible UI mockups, the focus ring, the dashed suggestion, Esc, Shift+Tab, and the text-editor case. Ch2's balls on tracks are abstract but labelled. In ch3 at 0:46–0:53, 'explicit instructions' and 'observed outcomes' are shown as an empty box. In ch1 at 0:21–0:25 the keyboard focus ring disappears with no key press.",
+  "sync": "Labels land a median 0.1-0.4 s after their words, no number appears early, and the picture never trails the voice by more than 28 ms. Two labels drift: 'needs interpretation' is on stage from ch2 0:30, but the word 'interpretation' is not spoken until 0:44. 'Trust bias' appears at 0:50 with no matching word at all. Nothing sits still for long in any chapter.",
+  "sound": "Measured pace is 132–141 wpm over whole chapters, and every line falls within 121–168 wpm. The loudness is steady at -17.3 LUFS, the peaks are clear, the pauses are short and there are no slips. The script is written for the ear: Shift+Tab becomes 'reverse navigation'. It is held back a little by 'Qwen', which is spoken with no gloss, and by a long chained sentence in ch2 line 5.",
+  "curiosity": "The echo loop in ch2 and the weighting by one over the chance of being shown leave a sharp mental model. The distinction between a suggestion, an accepted focus move and a real choice makes you want to read the Joachims and Sculley papers. Ch3 gives no number to test against, which takes away some of the pull."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "'Trust bias' is on stage from 0:50 to 0:57 but is never spoken or defined. The spoken line at 0:44 says the cause is convenience, while the cited Joachims 5.4 is about position-based perceived relevance.",
+   "fix": "Name trust bias in the narration and say what it is: a result placed first is trusted more, whatever its fit. Or drop the label and keep the 'it was just easy' / 'it was what I wanted' contrast.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The 'needs interpretation' label is on stage from 0:30, but the word 'interpretation' is not spoken until 0:44 ('careful interpretation'). It reads about 14 s early.",
+   "fix": "Show the label at 0:44, or change it to a word already spoken at 0:30.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "The line 'people follow a suggestion because it is convenient, not because it matches what they originally intended' is cited to Joachims' trust bias. The quoted source says a result's position changes its perceived relevance, not that people follow it for convenience. The 'it was just easy' / 'it was what I wanted' choices on stage are not from any source.",
+   "fix": "Say what the source supports: position makes a suggestion look more relevant. Drop 'convenient' or cite a source for it, and label the two on-stage choices as an illustration, not a finding.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "The U-shaped 'gate' appears at 0:56 and is never named in the narration. It looks like a hook or magnet, and the 'gate: not passed' tag at 1:05 is never spoken, so a viewer cannot tell what is being gated.",
+   "fix": "Narrate the gate once, for example 'the reliability bar is the gate, and it is not yet passed', and let the tag appear on that word.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "'Bounded decisions', 'eligible recordings' and 'live browser loop' are introduced as the three ideas, but 'bounded decisions' and 'checked runner' (0:45) are never defined on stage or in the narration. Chapter 3 is hard to follow for a newcomer.",
+   "fix": "Give each term one plain-English gloss on first use, such as 'bounded decisions: each model call answers one small question'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "The one picture for 'explicit instructions' and 'observed outcomes' is an empty dark box with a label, shown for about 7 seconds. The viewer sees nothing of an instruction or an outcome.",
+   "fix": "Show an instruction going into the box, then a concrete observed result (for example a field filled and a check mark) when the runner confirms it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "'Checked runner' is the central term of the autonomous half, and it is never defined on screen or in the narration. The viewer cannot tell what is checked before anything runs.",
+   "fix": "Define it in one plain line the first time it is named, saying what it checks before it acts, using the project's own documentation for the wording.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "The depth of the closing claim is missing. 'Reliability we chose before seeing the final results' has no threshold or number, and 'gate: not passed' at 1:05 is never explained. The chapter reads as a roadmap, not a mechanism.",
+   "fix": "Name one example task, the pass rule the gate applies, and the threshold that was set in advance, even as an illustrative made-up figure labelled as one.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "The chapter names bounded decisions, eligible recordings, a checked runner and a reliability bar, but gives no threshold, metric, gate criterion or example. 'Reliability we chose before seeing the final results' has no number and no source. This holds depth under 8.",
+   "fix": "Add one concrete example: a task, the success rate the gate requires, and what 'eligible' excludes. Or state the gate criterion as a number on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The on-stage text 'tell people how to leave' with the Esc key (1:12-1:16) adds a claim that the line at 1:06 does not make. The narration only talks about compatibility.",
+   "fix": "Say the leaving step in the narration, or remove the Esc panel from that moment.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "When the 'stale' box appears at 0:46, the Save button jumps from the left of the form to the right with no explanation. It reads as the form changing under the viewer, not as a stale suggestion.",
+   "fix": "Keep Save in place and show the stale box alone, or animate the move so it reads as the target changing.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The source for 'the standard combobox keeps Tab for moving on' quotes only 'The combobox is in the page Tab sequence'. That does not establish what Tab does to an open suggestion.",
+   "fix": "Quote the APG Tab row for list autocomplete, or narrow the claim to what Enter does, which the quote does support.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The keyboard focus ring leaves the Profile control at 0:21 with no Tab press shown, and no focus is visible until it lands on Display name at 0:25. The viewer cannot tell whether focus was lost or moved.",
+   "fix": "Keep the focus ring on Profile until the Tab press is drawn, then move it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The toggles 'made-up sites', 'mail' and 'editor' read as though the sites are fake, and 'tell people how to leave' beside Esc is never narrated.",
+   "fix": "Label the rows 'example sites (not real)', and either narrate the Esc line or remove it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "'Made-up sites' sits under the last two toggles, so it reads as a heading for those rows. The phrase is not explained, and a viewer may take 'mail' and 'editor' for real sites.",
+   "fix": "Say in the narration that the last two are placeholder examples, or change the label to 'example sites, not real'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The 'our choice · not yet measured' label is visible in the per-second sheet at about 36-38 s, before the narration says 'our own choice' (about 40 s). The text log puts it at 41-44 s, and the frames at 40.8 s and 44.4 s do not show it. The timing could not be settled from the evidence.",
+   "fix": "Check the label's start time against the narration and make it appear on the word 'own'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The Chaney quote supports the risk that recommender-shaped data homogenizes behaviour. It does not support the claim that personalization 'becomes useful when it follows the person's behavior faithfully'. That part is uncited design opinion presented as a finding.",
+   "fix": "Label the 'useful when' part as the project's design principle, as the book does elsewhere, or cite a source for the benefit.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'Randomizing costs some ranking quality' is stated with no size or example, so the trade-off is asserted rather than shown.",
+   "fix": "Add one sentence with a rough magnitude, or a labelled example of what the randomized slots look like to a viewer.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The narration says people follow a suggestion because it is convenient, and the 'trust bias' chip is shown beside it. The cited passage is about position changing perceived relevance, which is not the same claim.",
+   "fix": "Say that a suggestion's position can make people trust it, attribute that to Joachims, and keep 'convenient' as a separate point or drop it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'Trust bias' is on screen (0:50-0:57) but never spoken or defined, so it is jargon the viewer cannot follow.",
+   "fix": "Say the term once and define it in a clause, or remove the tag.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The two green balls for 'chance shown: 0.5' are not tied to any example, and the green colour matches the person's lane, so they read as the person rather than as examples.",
+   "fix": "Label the two balls (e.g. 'shown' and 'shown'), or draw them as the sampled examples the formula weights.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The 'does it help? measure it' dial is empty. It repeats the words and shows no measurement, so the picture does not carry the idea.",
+   "fix": "Show a simple comparison, such as two bars for with and without suggestions, or drop the dial.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'Qwen' is spoken in the narration without any expansion or pronunciation cue. The on-stage label 'Qwen = the local model' is the only gloss.",
+   "fix": "Say 'Qwen, a small local model' on first use so the ear gets the identifier and its role together.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The closing line does not refer to the 'gate: not passed' state shown from 0:56 to 1:17. The honest status the book raised is dropped at the end.",
+   "fix": "Add to the closing line that the gate is not yet passed, so the last words reflect the state the viewer saw.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The 'gate: not passed' label disappears in the closing seconds while the lane still stops at the gate, so the final state of the plan is left ambiguous.",
+   "fix": "Keep the gate label through the end, or add a line saying the gate has not yet been passed.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "'Qwen' is spoken in the narration with no gloss or respelling before the on-screen 'Qwen = the local model' appears.",
+   "fix": "Gloss it in the narration the first time, for example 'Qwen, a small local model'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The 'live browser loop' pill appears about a second before the narration says 'live browser'.",
+   "fix": "Delay the pill until the word 'live' is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Checked runner' and 'large-model fallback' are never explained, and the narration does not say they are this project's own design, though chapters 1 and 2 do flag their proposals.",
+   "fix": "Add one clause in the narration, e.g. 'our checked runner, which only acts on explicit instructions'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The 'evidence first' lock appears about five seconds after the narration says 'Only after the evidence supports it' (0:22-0:25), so the picture lags the word.",
+   "fix": "Show the lock on 'evidence' at about 0:23, or move the 'evidence first' caption to the sentence that names it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'Gate: not passed' is on screen from 1:05 to the end but never spoken, so listeners who do not read the stage may miss the chapter's honest status.",
+   "fix": "Speak it once, e.g. 'the gate is not passed yet', at about 1:05.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The stage label 'narrow baseline' appears from 0:01, but the narration never says 'narrow'; it says 'simple local ranking baseline' near 0:07-0:10. The label and the spoken words disagree.",
+   "fix": "Use 'simple ranking baseline' on the label, or say 'narrow baseline' in the narration at 0:07.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'Qwen' is said once with no pronunciation help. It was heard correctly here, but a text-to-speech voice may stumble on it.",
+   "fix": "Give a short phonetic spelling in the script notes, or name the model's role on first use ('Qwen, the local model').",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2, 0:09-0:23. The suggestion's arc leaves the personal model, reaches the feedback buffer, and folds back into a purple loop. A red '!' marks it as 'its own guess becomes its own proof', and at 0:21 the loop is labelled 'echo'. A feedback loop becomes a shape you can see before any term defines it, and it is the book's strongest single picture.",
+ "confidence": "medium. High confidence on the frames and per-second sheets, which I read in full, and on the sync measurements. Medium on sources: I checked the quoted text against each claim, not the full papers, and I could not see the APG Tab row. Sound rests on the measurements; I did not hear the audio. The 'our choice' label timing could not be settled, since the sheet and the text log disagree with the frames. I did not open the grader-*.jsonl files in the watched folder.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 6,
+   "clarity": 7,
+   "story": 7,
+   "visual": 6.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines trace to a quote the source supports, and the book labels its own choices ('our proposal, not a standard' at ch1 0:29; 'our own choice, and it still needs measuring' at ch2 0:40), which keeps it honest. Two things hold it back. At ch2 0:44 the narration says people follow a suggestion because it is 'convenient', but the cited trust-bias section (Joachims 5.4) is about position-based perceived relevance, not convenience. At ch1 0:21 the APG quote only places the combobox in the page's Tab order; it does not show what Tab does to an open suggestion.",
+   "depth": "Real mechanisms are named and sourced: position bias, trust bias, inverse-propensity weighting, direct feedback loops (ch2 0:00-1:09). The costs are asserted but not sized: 'randomizing costs some ranking quality' (ch2 1:06) has no magnitude, and the only number is a made-up 0.5, which is labelled as made up. Chapter 3 (0:33-1:18) is a project plan whose mechanism is mostly names, so an expert would want at least one trade-off shown in numbers.",
+   "clarity": "Narration sentences are short and mostly speakable, and chapters 1 and 2 build one idea per beat. Chapter 3 leans on undefined terms: 'bounded decisions' (ch3 1:11), 'checked runner' (0:45), 'gate' (0:56) and 'Qwen' (0:34) are never explained in narration. 'Trust bias' (ch2 0:50) and 'exposure' (ch2 0:30) appear on stage with no spoken definition.",
+   "story": "The arc is tight. The echo raised in ch2 (0:09-0:23) pays off in the closing title 'follow the person, not the echo' (ch2 1:25). The Profile form returns in ch3 and closes on a press of Tab (ch3 1:18-1:29), tying back to ch1. Held back by ch3 turning into a roadmap, and by the 'gate: not passed' tag (ch3 1:05-1:17), which is raised but never resolved in the narration.",
+   "visual": "The echo loop (ch2 0:09-0:23), the typing-versus-focus bars (ch2 0:33-0:44) and the recording/training/model-use toggles (ch2 1:12-1:20) carry their ideas without the caption. Weaker frames: the empty dial 'does it help? measure it' (ch3 0:28-0:32) shows no measurement, and the U-shaped gate reads as a hook or magnet (ch3 0:56-1:17). Labels are legible at stage size, and the last frame of each chapter is clean.",
+   "sync": "Labels land a median 0.1-0.4 s after their words, no number appears early, and the picture never trails the voice by more than 28 ms. Two labels drift: 'needs interpretation' is on stage from ch2 0:30, but the word 'interpretation' is not spoken until 0:44. 'Trust bias' appears at 0:50 with no matching word at all. Nothing sits still for long in any chapter.",
+   "sound": "Pace is in band: 133-141 wpm per chapter, lines 121-168 wpm, no slips, pauses under 1.5 s, and even loudness at -17.3 LUFS. Held back by 'Qwen' (ch3 0:34), which is never expanded or pronounced for the ear, and by some long, clause-heavy sentences that are hard to say well at this pace, such as the ch2 1:20 line 'Personalization becomes useful when it follows...'.",
+   "curiosity": "Each chapter leaves a sharp idea: a model's own guesses can become its evidence (ch2 0:09), accepted is not the same as wanted (ch2 0:45), and deliberately spending ranking quality to get unbiased data (ch2 1:03). The unresolved 'gate: not passed' tag leaves a real question about whether the goal has been met."
+  },
+  {
+   "accuracy": "Each cited line matches its quote: WCAG 2.4.7, 3.2.1 and 2.1.2, the APG combobox, Joachims (presentation bias, IPS, randomization cost), Sculley and Chaney. The book labels its own choices, as in ch1 at 0:29 ('our proposal, not a standard') and ch2 at 0:41 ('our choice · not yet measured'). Held back in ch2 at 0:44–0:56, where 'trust bias' is glossed as convenience, while the cited passage says position changes perceived relevance. Ch3's plan claims have no source and no figures.",
+   "depth": "Ch2 has real mechanism: presentation bias, the feedback loop, inverse weighting with a worked '1 ÷ 0.5 = 2' example, and the randomization cost stated. Ch1 covers real edge cases: a stale suggestion, and Shift+Tab in editors that already use Tab. Ch3 is a roadmap with no mechanism and no number. 'Reliability we chose before seeing the final results' (1:01) gives no level, and the gate at 1:05 is never explained.",
+   "clarity": "Ch1 is the best scaffolded: one form, one idea per beat, and each term appears on screen before it is needed. Ch2 is dense, but each abstract term gets a picture and a label. Ch3 introduces 'checked runner', 'bounded decisions', 'eligible recordings', 'live browser loop' and 'Qwen' in quick succession. Only 'eligible = allowed for learning' is defined.",
+   "story": "The arc holds. Ch1 sets up the Profile form and the Tab key. Ch2 plants the echo at 0:00 ('manufacture evidence') and answers it at 1:25 ('follow the person, not the echo'). Ch3 returns to the same form at 1:18 for the closing 'a press of Tab', and the last line lands. It is held back by the 'gate: not passed' state, which is neither resolved nor explained.",
+   "visual": "Ch1 reads well from the frame: legible UI mockups, the focus ring, the dashed suggestion, Esc, Shift+Tab, and the text-editor case. Ch2's balls on tracks are abstract but labelled. In ch3 at 0:46–0:53, 'explicit instructions' and 'observed outcomes' are shown as an empty box. In ch1 at 0:21–0:25 the keyboard focus ring disappears with no key press.",
+   "sync": "Labels land close to their words: a median of 0.1 s in ch1, 0.4 s in ch2 and 0.3 s in ch3. 'Echo' at 0:21 and 'trust bias' at 0:50 arrive on the word. Two small cases: the 'live browser loop' pill (1:16) comes about a second before 'live' is spoken, and the focus ring vanishes at 0:21 before any press. No number appears early.",
+   "sound": "Measured pace is 132–141 wpm over whole chapters, and every line falls within 121–168 wpm. The loudness is steady at -17.3 LUFS, the peaks are clear, the pauses are short and there are no slips. The script is written for the ear: Shift+Tab becomes 'reverse navigation'. It is held back a little by 'Qwen', which is spoken with no gloss, and by a long chained sentence in ch2 line 5.",
+   "curiosity": "The echo loop in ch2 and the weighting by one over the chance of being shown leave a sharp mental model. The distinction between a suggestion, an accepted focus move and a real choice makes you want to read the Joachims and Sculley papers. Ch3 gives no number to test against, which takes away some of the pull."
+  },
+  {
+   "accuracy": "Chapter 1's WCAG and APG lines match their quotes, and the book labels its own proposal honestly ('our proposal, not a standard', 0:30). Chapter 2 at 0:44-0:57 cites Joachims' trust bias for the claim that people follow a suggestion 'because it is convenient'. The quoted source says position changes perceived relevance, not convenience, and the 'it was just easy' / 'it was what I wanted' choices have no source. Chapter 3's Rules of ML #4, #13 and #39 paraphrases stretch to cover 'shadow mode' and 'reliability chosen in advance' (1:01-1:18).",
+   "depth": "Chapter 2 has the substance: inverse-propensity weighting ('weight = 1 ÷ chance shown', 1:03-1:09), presentation and trust bias, and the stated cost of randomizing. Chapter 1 is mostly accessibility rules and never explains how the model picks the field. Chapter 3 (0:56-1:18) names bounded decisions, eligible recordings, a gate and a reliability bar but gives no threshold, metric or example, so an expert would want more.",
+   "clarity": "Chapter 1 is easy to follow: each beat has one picture, and the solid focus ring is kept visibly apart from the dashed suggestion. Chapter 2 explains the weighting in plain words ('how likely it was to be shown'), but 'positive training label' and 'echo' carry the argument undefined. Chapter 3 stacks terms quickly (narrow baseline, checked runner, Qwen, gate), and 'made-up sites' at 1:10 is unexplained.",
+   "story": "Chapter 1 offers a helpful suggestion, chapter 2 turns it into the problem (an echo), and chapter 3 returns to the same form and the same Tab press. It closes honestly on 'gate: not passed' (1:05) and on 'the work underneath is what makes that small moment worth trusting'. The title 'follow the person, not the echo' pays off the chapter 2 argument, and the 'does it help? measure it' question from chapter 3 (0:28) answers the open doubt.",
+   "visual": "Chapter 1 carries its idea in pictures: the solid focus ring and the dashed purple suggestion on different fields (0:12-0:21), and the 'Tab indents here' editor (1:04-1:06). Chapter 2's tube-and-ball diagram shows the echo loop well (0:09-0:11). The dice and the two green balls at 1:03-1:09 do not show what 'chance shown: 0.5' means. Chapter 3 reuses a path-with-nodes diagram for three chapters, so its meaning sits mostly in the labels.",
+   "sync": "Most labels land on their words within about 0.1-0.4 s: 'local model' at 0:06 as the narration says 'recognizes' (0:07), 'bounded decisions' at 1:10 and 'eligible recordings' at 1:14. Two things hold it back: 'evidence first' (chapter 3, 0:29) appears about five seconds after the narration says 'the evidence' (0:22-0:25), and 'trust bias' (chapter 2, 0:50) and 'gate: not passed' (chapter 3, 1:05) are on stage but never spoken.",
+   "sound": "Every chapter's overall pace is 132-141 wpm and every line sits within 121-168 wpm, inside the 110-170 band. No slips, the longest pause is 1.48 s, and loudness holds at -17.3 LUFS. The script is written for the ear, with short clauses and 'Escape' spoken in full. 'Qwen' (chapter 3, 0:34) has no pronunciation help, though it was heard correctly here.",
+   "curiosity": "The echo problem and the randomized weighting in chapter 2 give a sharp, reusable idea: a suggestion you show can become the evidence that it was right. 'The browser offers, the person chooses' in chapter 1 is memorable. Chapter 3 reads more like a project status summary, and it ends on a gate that has not been passed, which raises a question but does not point the viewer at the code."
+  }
+ ]
+}

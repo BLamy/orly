@@ -1,0 +1,735 @@
+{
+ "version": 1,
+ "slug": "arxiv-evoclaw",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Compounding Dream",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "PostSkill has the agent solve the task first, then write skills from its own first-run evidence.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, PostSkill",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "the agent first solves the task without skills, receives a compact first-run context containing the prompt, grading summary, output previews, and transcript summary, then writes reusable skills that are copied into a fresh second execution"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The paper asks whether agents can learn reusable skills from their own runs, and measures it.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "This leaves a focused evaluation question: Can LLM agents learn reusable skills from their own runs?"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A skill is a lightweight procedural document, with optional scripts, injected into context without retraining the model; the SKILL.md format has a name and a description that says when to trigger it.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "lightweight, inspectable procedural documents with optional scripts, templates, and references"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "without retraining the model"
+      },
+      {
+       "label": "YAML frontmatter (description field)",
+       "repo": "pzy2000/EvoClawBench@73d827a41e1799a8f1e45c621a56216a6d0ffe35",
+       "path": "skills/skill-creator/SKILL.md",
+       "lines": "3",
+       "quote": "Use when users want to create a skill from scratch"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The harness hashes skill files before and after a reuse run, and records a violation if they changed.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "EvoClawBench hashes all non-seeded skill files before and after execution."
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "the benchmark records a skill_mutation_violation"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Then it isolates the loop with three modes. Baseline: just solve, no skills allowed. Pre skill: write your skills first, from the task prompt and its input files, and hand them to a fresh copy of yourself.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "The benchmark copies input assets from its fixture directory into that workspace"
+      },
+      {
+       "label": "prepare_workspace, copies task.workspace_files for every mode",
+       "repo": "pzy2000/EvoClawBench@73d827a41e1799a8f1e45c621a56216a6d0ffe35",
+       "path": "evoclawbench/scripts/lib_agent.py",
+       "lines": "938",
+       "quote": "for file_spec in task.workspace_files:"
+      },
+      {
+       "label": "PRESKILL_AUTHOR_PREFIX",
+       "repo": "pzy2000/EvoClawBench@73d827a41e1799a8f1e45c621a56216a6d0ffe35",
+       "path": "evoclawbench/scripts/lib_agent.py",
+       "lines": "50",
+       "quote": "Before solving the task, create a task-specific reusable skill."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "After the first run, the same model writes skills from that run's evidence; then a fresh workspace reruns the task with only those skills.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, PostSkill",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "the agent first solves the task without skills, receives a compact first-run context containing the prompt, grading summary, output previews, and transcript summary, then writes reusable skills that are copied into a fresh second execution"
+      },
+      {
+       "label": "Section 4.1, PostSkill",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "A fresh second workspace executes the same task using the summarized skills."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The suite has 100 tasks and 502 sub-problems across the families listed.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "The suite contains 100 tasks and 502 sub-problems across coding, data, office, security, operations, and domain-document workflows"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The skill loop is the main change, but the reuse prompt and context reset also change and can explain some gains.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, Baseline",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "The prompt prefix forbids creating, editing, or deleting skills."
+      },
+      {
+       "label": "Section 5.3, ablation",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "the reuse prompt, context reset, and run-to-run variance can explain some gains that might otherwise be attributed to skill content"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Loop, on a Toy Agent",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The paper's first-run context holds the grading summary and a transcript summary, which is the kind of evidence the toy gets back. The toy's failing row and its counts are the book's own example.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1, PostSkill",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "The benchmark writes a compact file containing the task prompt, grading details, output summaries, and transcript summaries."
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "receives a compact first-run context containing the prompt, grading summary, output previews, and transcript summary"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Evidence from one run can produce a skill that is too specific to that run's context, as in the paper's Figure 4 case. The two toy skills are the book's own example.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.2, Finding 4",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "that evidence can still make a generated skill too specific to one execution context"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A skill can look reasonable in its file and still fail when a fresh run reuses it, because it may keep an incidental assumption or route attention wrong.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.2, Finding 4",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "such a skill may preserve an incidental assumption, route attention to the wrong fixture pattern, or skip checks that the second execution still requires"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A skill is judged by a fresh reuse run, but the fresh run is the same task with the same fixtures, so transfer to unseen tasks is not tested.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limitations, Transfer scope",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "The v1 protocol evaluates PostSkill by rerunning the same task with the same fixtures"
+      },
+      {
+       "label": "Section 5.2, Finding 4",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "the question is not only whether a skill exists, but whether the procedure it encodes remains valid under reuse"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The question the book raises next is whether an agent can distill reusable procedural memory from its own completed run. The paper tests that directly with PostSkill.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, PostSkill",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "PostSkill most directly tests the title question: whether an agent can distill reusable procedural memory from its own completed run"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Measured Answer",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Here are the paper's numbers on the nanobot runtime, replotted. First the baselines, no skills: the strongest model near ninety six percent, the weakest at fifty six. Five models, a healthy spread.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | GPT-5.4 | 96.13 | 96.73 | 96.17 | 101 / 100 |"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | Qwen3.6-Plus | 56.45 | 59.90 | 54.33 | 70 / 39 |"
+      },
+      {
+       "label": "Section 5.2, Finding 1",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "It should not be read as a leaderboard claim that one runtime is inherently superior"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | MiniMax-M2.7 | 90.97 | 92.90 | 94.50 | 99 / 99 |"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | GPT-5.4 mini | 88.71 | 87.41 | 89.77 | 100 / 82 |"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | DeepSeek-V4-Pro | 77.77 | 4.80 | 0.99 | 27 / 0 |"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Now add the skill modes. Authoring skills up front, and learning them from your own run. For two models the bars barely move — a point up here, a point down there. The rest swing more.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | GPT-5.4 | 96.13 | 96.73 | 96.17 | 101 / 100 |"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | MiniMax-M2.7 | 90.97 | 92.90 | 94.50 | 99 / 99 |"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | GPT-5.4 mini | 88.71 | 87.41 | 89.77 | 100 / 82 |"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | Qwen3.6-Plus | 56.45 | 59.90 | 54.33 | 70 / 39 |"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | DeepSeek-V4-Pro | 77.77 | 4.80 | 0.99 | 27 / 0 |"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "One model gains 3.53 points with PostSkill, but each task ran once and on a four-task ablation an empty-skill scaffold gained 19.84 points versus 4.05 for real PreSkill skills.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | MiniMax-M2.7 | 90.97 | 92.90 | 94.50 | 99 / 99 |"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "Each task is run once per mode."
+      },
+      {
+       "label": "Section 5.3, ablation",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "but an empty-skill scaffold improves by 19.84 points"
+      },
+      {
+       "label": "Table 7 row (Variant | Score | Delta | Tokens | USD | Requests), 4-task ablation",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| PreSkill normal | 58.28 | 4.05 | 2.80M | 0.658 | 102 |"
+      },
+      {
+       "label": "Section 5.3, ablation",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "the reuse prompt, context reset, and run-to-run variance can explain some gains that might otherwise be attributed to skill content"
+      },
+      {
+       "label": "Table 7 row (Variant | Score | Delta | Tokens | USD | Requests), 4-task ablation",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Empty scaffold | 74.08 | 19.84 | 0.54M | 0.196 | 24 |"
+      },
+      {
+       "label": "Table 7 row (Variant | Score | Delta | Tokens | USD | Requests), 4-task ablation",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| PostSkill normal | 55.70 | 1.47 | 2.79M | 0.810 | 108 |"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "DeepSeek-V4-Pro falls from 77.77% to 4.80% with PreSkill (27 skills) and to 0.99% with PostSkill, whose run created 0 skills.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | DeepSeek-V4-Pro | 77.77 | 4.80 | 0.99 | 27 / 0 |"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "nanobot DeepSeek-V4-Pro drops from 77.77% to 4.80% with PreSkill and 0.99% with PostSkill"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "OpenClaw stays below 20% for every model, and the runtime gap for GPT-5.4 (about 78 points) is about as large as DeepSeek's drop under its own skills (73 to 77 points).",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "OpenClaw remains below 20% across models"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| OpenClaw | GPT-5.4 | 18.63 | 18.07 | 1.14 | 22 / 0 |"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | GPT-5.4 | 96.13 | 96.73 | 96.17 | 101 / 100 |"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | DeepSeek-V4-Pro | 77.77 | 4.80 | 0.99 | 27 / 0 |"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| OpenClaw | DeepSeek-V4-Pro | 19.99 | 15.06 | 0.00 | 21 / 0 |"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The paper's verdict: learning reusable skills from an agent's own runs is selective and cost sensitive, rather than an automatic benefit. In its tables the result changes with the model, and with the runtime.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "is selective and cost-sensitive, rather than an automatic benefit of adding skill authoring to an agent loop"
+      },
+      {
+       "label": "Section 5.2, Finding 2",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "Skill timing is model-dependent rather than monotonic."
+      },
+      {
+       "label": "Section 5.2, Finding 1",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "Runtime scaffolding strongly changes the execution regime."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "All runs use the same SKILL.md format and the same before-and-after hash check, and the spread runs from 0.99 to 96-plus percent on the nanobot runs.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "EvoClawBench represents reusable procedures with the standard SKILL.md format adopted by the supported runtimes."
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "nanobot GPT-5.4 stays above 96% in all modes"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "nanobot DeepSeek-V4-Pro drops from 77.77% to 4.80% with PreSkill and 0.99% with PostSkill"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Failure Modes and the Bill",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Why does the same loop help one run and wreck another? The paper gives clues, not one proven cause. First, the runtime. Prompt wrapping, workspace setup and tool plumbing strongly change the regime.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2, Finding 1",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "Runtime scaffolding strongly changes the execution regime."
+      },
+      {
+       "label": "Section 5.2, Finding 1",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "the runtime also determines prompt wrapping, workspace setup, tool invocation, and usage extraction"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Second, over specification, as in our toy. Evidence from a single run is full of incidental truths, and a skill that memorizes them can mislead the fresh run. The paper shows it as one case, not as a measured drop.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2, Finding 4",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "such a skill may preserve an incidental assumption, route attention to the wrong fixture pattern, or skip checks that the second execution still requires"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "it can also encode over-specific assumptions that interfere with the second execution context"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Third, volume is a decoy. On OpenClaw, each model wrote twenty something skills and scored fifteen to nineteen percent. Without skills, nineteen to twenty. Skill counts are not sufficient to predict gains.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2, Finding 4",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "Skill counts are not sufficient to predict gains."
+      },
+      {
+       "label": "Section 5.2, Finding 4",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "The OpenClaw rows create between 21 and 26 PreSkill skills, but their PreSkill scores range from 15.06 to 19.42."
+      },
+      {
+       "label": "Section 5.2, Finding 4",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "rows with many PostSkill skills can land below, near, or above their own Baseline scores"
+      },
+      {
+       "label": "Section 5.2, Finding 1",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "It should not be read as a leaderboard claim that one runtime is inherently superior"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Token-efficiency ratios of 0.21 to 0.40 mean the workflows use 1 / 0.40 = 2.5 to 1 / 0.21 = 4.8 times the baseline tokens, so 'two and a half to five times' is right.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5.2, Finding 3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "meaning the full workflows use substantially more tokens than direct Baseline execution"
+      },
+      {
+       "label": "Section 5.2, Finding 3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "For MiniMax-M2.7 , the corresponding ratios are 0.21 and 0.26"
+      },
+      {
+       "label": "Section 5.2, Finding 3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "for DeepSeek-V4-Pro , the corresponding ratio is 0.40"
+      },
+      {
+       "label": "Section 4.2, Metrics",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "End-to-end includes all workflow cost"
+      },
+      {
+       "label": "Section 4.2, Metrics",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "skill generation for PreSkill"
+      },
+      {
+       "label": "Section 4.2, Metrics",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "first execution and skill summary for PostSkill"
+      },
+      {
+       "label": "Section 5.2, Finding 3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "For Qwen3.6-Plus , end-to-end token-efficiency ratios are 0.38 for PreSkill and 0.30 for PostSkill"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "On the 12 hybrid tasks with OpenClaw and GPT-5.4 mini, neither workflow breaks even on tokens or cost, and wall-clock time breaks even after 14 PreSkill or 9 PostSkill executions.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "focused subset experiments on the 12 hybrid tasks using OpenClaw and GPT-5.4 mini"
+      },
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "neither PreSkill nor PostSkill breaks even on this subset because the reuse executions are not cheaper than direct execution"
+      },
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "only after 14 PreSkill executions or 9 PostSkill executions"
+      },
+      {
+       "label": "Table 6 row (Mode | Tokens | USD | Time), 12-task hybrid subset",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| PreSkill | never | never | 14 |"
+      },
+      {
+       "label": "Table 6 row (Mode | Tokens | USD | Time), 12-task hybrid subset",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| PostSkill | never | never | 9 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A skill must clear a quality bar and an amortized-cost bar; transfer to unseen related tasks is not tested because the fresh run repeats the same task with the same fixtures.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2, Finding 3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "skill creation needs to clear both a quality bar and an amortized-cost bar"
+      },
+      {
+       "label": "Limitations, Transfer scope",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "The v1 protocol evaluates PostSkill by rerunning the same task with the same fixtures"
+      },
+      {
+       "label": "Limitations, Transfer scope",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "does not yet test transfer to unseen related tasks"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Verified, Not Remembered",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "One model gained 3.53 points with PostSkill, and on the 12-task subset reuse executions were not cheaper than direct execution.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "neither PreSkill nor PostSkill breaks even on this subset because the reuse executions are not cheaper than direct execution"
+      },
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | MiniMax-M2.7 | 90.97 | 92.90 | 94.50 | 99 / 99 |"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "The same loop can also wreck a run. DeepSeek wrote twenty seven skills first and fell from seventy eight percent to under five. Each task ran once, and the paper does not isolate the cause.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2 row (Runtime | Model | Baseline | PreSkill | PostSkill | Skills)",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "| Nanobot | DeepSeek-V4-Pro | 77.77 | 4.80 | 0.99 | 27 / 0 |"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "Each task is run once per mode."
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The paper advises validation before reuse. Not more intelligence: verification. A skill counts only if it survives a test it could fail: fresh workspace, frozen files, graded checks. Unchecked memory piles up bias.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "Future skill systems should use selective creation policies and validation before reuse"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "graders inspect output artifacts rather than trusting the agent"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "hashes all non-seeded skill files before and after execution"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The spread runs from 0.99 to 96-plus percent on nanobot, and the paper's two bars are a quality bar and an amortized-cost bar.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "nanobot GPT-5.4 stays above 96% in all modes"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "nanobot DeepSeek-V4-Pro drops from 77.77% to 4.80% with PreSkill and 0.99% with PostSkill"
+      },
+      {
+       "label": "Section 5.2, Finding 3",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "skill creation needs to clear both a quality bar and an amortized-cost bar"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "So yes, agents can write skills from their own runs. Just make every skill earn its place: prove it transfers, prove it amortizes, and freeze it once it does. Compounding is possible. It is just never free.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Ethical Considerations",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "not as a deployment recipe for autonomous skill libraries"
+      },
+      {
+       "label": "Ethical Considerations",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "Systems using self-authored skills should include human review, privacy checks, provenance tracking"
+      },
+      {
+       "label": "Limitations, Transfer scope",
+       "url": "https://arxiv.org/abs/2607.09711",
+       "quote": "does not yet test transfer to unseen related tasks"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

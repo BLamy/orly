@@ -1,0 +1,274 @@
+{
+ "version": 1,
+ "slug": "tab-into-the-future",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Anticipation without taking over",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Keyboard focus has a visible focus indicator in any keyboard-operable interface, so the ring that marks keyboard position is a separate visual from any suggestion.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Understanding 2.4.7 Focus Visible, success criterion",
+       "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html",
+       "quote": "Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Accepting a suggestion with Tab is this project's own proposal; the standard combobox keeps Tab for moving on and accepts a suggestion with Enter.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "APG Combobox Pattern, Keyboard Interaction: Tab",
+       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+       "quote": "The combobox is in the page Tab sequence"
+      },
+      {
+       "label": "APG Combobox Pattern, Keyboard Interaction: Enter",
+       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+       "quote": "accepts the suggestion either by placing the input cursor at the end of the accepted value in the combobox"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Moving keyboard focus alone must not start a change of context, such as submitting a form or completing a purchase.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Understanding 3.2.1 On Focus, success criterion",
+       "url": "https://www.w3.org/WAI/WCAG22/Understanding/on-focus.html",
+       "quote": "When any user interface component receives focus, it does not initiate a change of context"
+      },
+      {
+       "label": "Understanding 3.2.1 On Focus, intent: examples of a change of context",
+       "url": "https://www.w3.org/WAI/WCAG22/Understanding/on-focus.html",
+       "quote": "forms submitted automatically when a component receives focus"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "If focus can be moved onto a component with the keyboard, it must be possible to move it away again with the keyboard alone, so an ignored or stale suggestion does not hold the keyboard.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Understanding 2.1.2 No Keyboard Trap, success criterion",
+       "url": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html",
+       "quote": "then focus can be moved away from that component using only a keyboard interface"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Escape dismisses a suggestion popup, and some applications use Tab for their own purposes, such as indenting text, so those uses have to keep working.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "APG Combobox Pattern, Keyboard Interaction: Escape",
+       "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/",
+       "quote": "Dismisses the popup if it is visible"
+      },
+      {
+       "label": "Understanding 2.1.2 No Keyboard Trap, example: a WYSIWYG rich text editor",
+       "url": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html",
+       "quote": "Shift+Tab are used to set the indentation of the current line being edited."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Keyboard behaviour that interferes with the rest of a page can stop a user from using the whole page, so a new keyboard behaviour has to be limited and compatible.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Understanding 2.1.2 No Keyboard Trap, Note",
+       "url": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html",
+       "quote": "Since any content that does not meet this success criterion can interfere with a user's"
+      },
+      {
+       "label": "Understanding 2.1.2 No Keyboard Trap, Success Criterion",
+       "url": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html",
+       "quote": "the user is advised of the method for moving focus away"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Learn from the person, not the echo",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A model can directly influence the selection of its own future training data, so its own outputs can end up as evidence for it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Sculley et al. 2015, 4 Feedback Loops, Direct Feedback Loops",
+       "url": "https://papers.nips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf#page=4",
+       "quote": "A model may directly influence the selection of its own future training"
+      },
+      {
+       "label": "Chaney et al., Abstract",
+       "url": "https://arxiv.org/abs/1710.11214",
+       "quote": "These systems are often evaluated or trained with data from users already exposed to algorithmic recommendations"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Implicit feedback such as an activation is distorted by how it was presented, so a focus move the model caused is not an independent label.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Joachims et al., Section 4 (Partial-Info Learning to Rank)",
+       "url": "https://arxiv.org/abs/1608.04468",
+       "quote": "implicit feedback is distorted by presentation bias"
+      },
+      {
+       "label": "Sculley et al. 2015, 4 Feedback Loops, Direct Feedback Loops",
+       "url": "https://papers.nips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf#page=4",
+       "quote": "A model may directly influence the selection of its own future training"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Clicks reflect where an item was shown as well as its relevance, so raw clicks used as a training signal give a biased result.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Joachims et al., Abstract",
+       "url": "https://arxiv.org/abs/1608.04468",
+       "quote": "position bias in search rankings strongly influences how many clicks a result receives"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A result's position can change how relevant people judge it to be, so a click on a suggested item can reflect trust in its place rather than its fit.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Joachims et al., Section 5.4 (Alternative Feedback Propensity Models), trust bias",
+       "url": "https://arxiv.org/abs/1608.04468",
+       "quote": "which affects perceived relevance of a result based on its position in the ranking"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Keep some suggestions random, and weight each recorded action by how likely it was to be shown. Randomizing costs some ranking quality, so that cost is paid on purpose.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Joachims et al., Section 1 (Introduction), randomization",
+       "url": "https://arxiv.org/abs/1608.04468",
+       "quote": "can overcome the problem of bias in click data in a principled manner"
+      },
+      {
+       "label": "Joachims et al., Section 1 (Introduction), cost of randomizing",
+       "url": "https://arxiv.org/abs/1608.04468",
+       "quote": "incurs a cost compared to observational data collection"
+      },
+      {
+       "label": "Joachims et al., Section 2 (Related Work), inverse propensity scoring",
+       "url": "https://arxiv.org/abs/1608.04468",
+       "quote": "Our approach uses inverse propensity scoring (IPS), originally employed in causal inference from observational studies"
+      },
+      {
+       "label": "Sculley et al. 2015, 4 Feedback Loops, Direct Feedback Loops",
+       "url": "https://papers.nips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf#page=4",
+       "quote": "It is possible to mitigate these effects by using some amount of randomization"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Training on data that the model's own recommendations shaped homogenizes user behaviour without increasing utility.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Chaney et al., Abstract",
+       "url": "https://arxiv.org/abs/1710.11214",
+       "quote": "homogenizes user behavior without increasing utility"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The first useful version",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A simple first model gives baseline behaviour that more complex models can be tested against.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Rules of ML, Rule #4: Keep the first model simple and get the infrastructure right",
+       "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+       "quote": "Keep the first model simple and get the infrastructure right."
+      },
+      {
+       "label": "Rules of ML, Rule #4, paragraph on baseline metrics",
+       "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+       "quote": "baseline behavior that you can use to test more complex models"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A side-by-side comparison of the old system and the new ML system is a standard way to check a new model against what happens now.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Rules of ML, Rule #13: Choose a simple, observable and attributable metric",
+       "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+       "quote": "side-by-side analysis of your old system and new ML"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A launch decision rests on live measurements, and those measurements are only proxies for the product's real goals.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Rules of ML, Rule #39: Launch decisions are a proxy for long-term product goals",
+       "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+       "quote": "launch decisions depend on multiple criteria, only some of which"
+      },
+      {
+       "label": "Rules of ML, Rule #39, on A/B tests as proxies",
+       "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+       "quote": "measureable in A/B tests in themselves are only a proxy for more"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
