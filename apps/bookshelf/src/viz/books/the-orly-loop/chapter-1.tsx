@@ -1,454 +1,667 @@
-// The Issue Is the Interface
-//
-// Backed by: .github/ISSUE_TEMPLATE/new-book.yml (the five-field form) and
-// .github/workflows/new-book.yml (the collaborator gate: author_association
-// OWNER/MEMBER/COLLABORATOR on `opened`, or a label event — only users with
-// triage/write can label at all — plus the ack comment and per-issue
-// concurrency). A form fills itself, folds into a book-token, and meets the
-// gate; a stranger's token waits until the `build` label drops onto it. The
-// closing beat plants the five-station ring the whole book travels.
-import { CAMERA_HOME, Camera, STAGE_H, STAGE_W, Timeline, cameraInterp, colors, ease } from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { ProgressRing, RING } from './ring';
+// ORLY Loop, chapter 1: one big Issue card fills in as a form, turns into an issue, passes the gate, and a run answers it.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-1.voice.json';
+import {
+  AMBER,
+  BAD,
+  Book,
+  Cross,
+  DIM,
+  GOOD,
+  Gate,
+  Glow,
+  Human,
+  INK,
+  IssueCard,
+  PAPER_INK,
+  Person,
+  Pill,
+  SLATE_HI,
+  Sheet,
+  Snake,
+  StationRing,
+  Strike,
+  T,
+  TEAL,
+  TEAL_GLOW,
+  TEAL_HI,
+  clamp01,
+  lerp,
+  pillWidth,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const ID = 'the-orly-loop-1';
 
-// ---------------------------------------------------------------------------
-// Layout — 1280×720 stage; captions own the bottom ~12% (y ≳ 633).
-// ---------------------------------------------------------------------------
+// ───────── geometry ─────────
+const CARD_W = 440;
+const CARD_H = 478;
+/** card position before and after it steps aside for the gate */
+const POS_A = { x: 420, y: 44, s: 1 };
+const POS_B = { x: 70, y: 80, s: 0.85 };
+const ROW_Y0 = 76;
+const ROW_P = 48;
+const ROW_H = 38;
+const SUBMIT = { y: 418, h: 44 };
 
-const FORM = { x: 130, y: 74, w: 400, h: 476 } as const;
-
-/** The real issue-form fields (new-book.yml) with this very book's answers. */
-const FIELDS: Array<{ label: string; value: string }> = [
-  { label: 'Repo or source', value: 'https://github.com/BLamy/orly' },
-  { label: 'What to explain', value: 'this repository itself' },
-  { label: 'Cover title', value: 'ORLY Loop' },
-  { label: 'Cover animal', value: 'ouroboros snake' },
-  { label: 'Model', value: 'Fable 5 (claude-fable-5)' },
-];
-const FIELD_H = 62;
-/** Stranger token sits a full row below the owner's, so its build chip clears the token above. */
-const STRANGER_DY = 72;
-const fieldY = (i: number) => FORM.y + 64 + i * (FIELD_H + 8);
-
-/** Where the folded form lands: a traveling book-token. */
-const TOKEN = { w: 168, h: 50, y: 330 } as const;
-const TOKEN_START = { x: FORM.x + FORM.w / 2, y: 320 };
-const TOKEN_WAIT_X = 700; // in front of the gate
-const TOKEN_DONE_X = 895; // parked in the Actions lane, clear of the panel edge
-
-/** The toll gate: pillar + swinging arm across the token lane. */
-const GATE = { x: 800, top: 240, bot: 425, armLen: 150 } as const;
-
-/** Stranger lane: same rail, later in time. */
-const STRANGER_WAIT_X = 682;
-
-const ACTIONS = { x: 990, y: 168, w: 270, h: 340 } as const;
-
-// camera marks — each frame keeps its subject above the caption band (y ≲ 630)
-const CAM_FORM: CameraState = { x: 336, y: 345, k: 1.2 };
-const CAM_GATE: CameraState = { x: 700, y: 330, k: 1.5 };
-const CAM_ACT: CameraState = { x: 1040, y: 330, k: 1.4 };
-
-// ---------------------------------------------------------------------------
-// Timeline
-// ---------------------------------------------------------------------------
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  formU: ChannelRef<number>;
-  fill: ChannelRef<number>;
-  pressU: ChannelRef<number>;
-  foldU: ChannelRef<number>;
-  tokX: ChannelRef<number>;
-  gateU: ChannelRef<number>;
-  gateOpen: ChannelRef<number>;
-  passFlash: ChannelRef<number>;
-  strangerX: ChannelRef<number>;
-  buildDrop: ChannelRef<number>;
-  gateOpen2: ChannelRef<number>;
-  strangerPass: ChannelRef<number>;
-  actU: ChannelRef<number>;
-  runP: ChannelRef<number>;
-  ackU: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  ringU: ChannelRef<number>;
-  litU: ChannelRef<number>;
+interface Row {
+  label?: string;
+  value?: string;
 }
+// The real form's seven fields; only three are written out, the others are plain grey bars.
+const ROWS: Row[] = [
+  { label: 'Repo or source', value: 'acme/queue' },
+  { label: 'What to explain', value: 'retries' },
+  { value: 'Try Again' },
+  {},
+  { label: 'Cover animal', value: 'snake' },
+  {},
+  {},
+];
 
-export function buildScene(): Scene {
+const GATE_X = 650;
+const COL_X = 548;
+const PASS_X = 760;
+const BADGE_Y = [175, 250, 325, 400];
+const BADGE_NAMES = ['Owner', 'Member', 'Collaborator'];
+
+const RUN = { x: 730, y: 170, w: 450, h: 250 };
+const RUN_ROW = (i: number) => RUN.y + 62 + i * 96;
+
+/** where a point in card space lands on the stage once the card sits at POS_B */
+const cardB = (cx: number, cy: number) => ({ x: POS_B.x + cx * POS_B.s, y: POS_B.y + cy * POS_B.s });
+const BUBBLE = { x0: 88, x1: 424, y0: 304, y1: 372 };
+
+const typed = (text: string, u: number) => text.slice(0, Math.round(text.length * clamp01(u)));
+
+// ───────── timeline ─────────
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const formU = tl.channel('formU', 0);
-  const fill = tl.channel('fill', 0); // 0..5 — fields typing in, staggered
-  const pressU = tl.channel('pressU', 0);
-  const foldU = tl.channel('foldU', 0); // form → token
-  const tokX = tl.channel('tokX', TOKEN_START.x);
-  const gateU = tl.channel('gateU', 0);
-  const gateOpen = tl.channel('gateOpen', 0);
-  const passFlash = tl.channel('passFlash', 0);
-  const strangerX = tl.channel('strangerX', -200);
-  const buildDrop = tl.channel('buildDrop', 0);
-  const gateOpen2 = tl.channel('gateOpen2', 0);
-  const strangerPass = tl.channel('strangerPass', 0);
-  const actU = tl.channel('actU', 0);
-  const runP = tl.channel('runP', 0);
-  const ackU = tl.channel('ackU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const ringU = tl.channel('ringU', 0);
-  const litU = tl.channel('litU', 0);
+  const life = tl.channel('life', 0);
+  tl.tween(life, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
 
-  // — Beat 1 · the form —
-  tl.caption({
-    at: 0.5,
-    dur: 7,
-    text: 'Nobody edits files to put a book on this shelf. The whole request is a form on the repository — five fields and a submit button.',
-  });
-  tl.tween(formU, 1, { at: 0.4, dur: 0.7, ease: ease.enter });
-  tl.tween(cam, CAM_FORM, { at: 0.6, dur: 1.4, ease: ease.move });
-  tl.tween(fill, 2, { at: 1.8, dur: 4.6, ease: ease.linear });
+  // line 0: the blank card, the crossed-out file, the form's rows, the submit button
+  const cardIn = tl.channel('cardIn', 0);
+  tl.tween(cardIn, 1, { at: 0, dur: 1.0, ease: ease.enter });
+  const file = tl.channel('file', 0);
+  tl.tween(file, 1, { at: 0.05, dur: 0.45, ease: ease.enter });
+  tl.tween(file, 0, { at: voice.at(1) - 0.2, dur: 0.5, ease: ease.move });
+  const fileX = tl.channel('fileX', 0);
+  tl.tween(fileX, 1, { at: voice.on(0, 'edits'), dur: 0.5, ease: ease.draw });
+  const title = tl.channel('title', 0);
+  tl.tween(title, 1, { at: voice.on(0, 'form'), dur: 0.5, ease: ease.linear });
+  const rows = tl.channel('rows', 0);
+  tl.tween(rows, 1, { at: voice.on(0, 'few') - 0.1, dur: 0.9, ease: ease.linear });
+  const submit = tl.channel('submit', 0);
+  tl.tween(submit, 1, { at: voice.on(0, 'submit'), dur: 0.5, ease: ease.pop });
 
-  // — Beat 2 · the fields —
-  tl.caption({
-    at: 8.0,
-    dur: 7,
-    text: 'You name a repo, the subsystem to explain, a cover title, even the cover animal. The last field picks which model will write the book.',
-  });
-  tl.tween(fill, 5, { at: 8.2, dur: 5.6, ease: ease.linear });
-  tl.hold(15.2, 0.6);
+  // line 1: example values type themselves in
+  const tRepo = tl.channel('tRepo', 0);
+  tl.tween(tRepo, 1, { at: voice.on(1, 'repo'), dur: 0.7, ease: ease.linear });
+  const tExpl = tl.channel('tExpl', 0);
+  tl.tween(tExpl, 1, { at: voice.on(1, 'explain'), dur: 0.5, ease: ease.linear });
+  const tTitle = tl.channel('tTitle', 0);
+  tl.tween(tTitle, 1, { at: voice.on(1, 'title'), dur: 0.6, ease: ease.linear });
+  const tAnimal = tl.channel('tAnimal', 0);
+  tl.tween(tAnimal, 1, { at: voice.on(1, 'animal'), dur: 0.45, ease: ease.linear });
+  const animalLabel = tl.channel('animalLabel', 0);
+  tl.tween(animalLabel, 1, { at: voice.on(1, 'cover animal'), dur: 0.4, ease: ease.enter });
+  const snake = tl.channel('snake', 0);
+  tl.tween(snake, 1, { at: voice.on(1, 'animal') + 0.2, dur: 0.6, ease: ease.pop });
+  const model = tl.channel('model', 0);
+  tl.tween(model, 1, { at: voice.on(1, 'last field'), dur: 0.6, ease: ease.enter });
+  const tPlan = tl.channel('tPlan', 0);
+  tl.tween(tPlan, 1, { at: voice.on(1, 'one plans'), dur: 0.5, ease: ease.linear });
+  const tAnim = tl.channel('tAnim', 0);
+  tl.tween(tAnim, 1, { at: voice.on(1, 'another'), dur: 0.6, ease: ease.linear });
+  const example = tl.channel('example', 0);
+  tl.tween(example, 1, { at: voice.on(1, 'repo'), dur: 0.5, ease: ease.enter });
 
-  // — Beat 3 · submit → issue + label —
-  tl.caption({
-    at: 15.8,
-    dur: 6,
-    text: 'Submit, and the form becomes an issue with a label on it. From here on, no human edits a single file.',
-  });
-  tl.tween(pressU, 1, { at: 16.2, dur: 0.4, ease: ease.pop });
-  tl.tween(foldU, 1, { at: 16.9, dur: 1.1, ease: ease.move });
-  tl.hold(21.8, 0.6);
+  // line 2: submit, flip into an issue, the label, no human edits
+  const press = tl.channel('press', 0);
+  tl.tween(press, 1, { at: voice.on(2, 'submit') - 0.05, dur: 0.18, ease: ease.enter });
+  tl.tween(press, 0, { at: voice.on(2, 'submit') + 0.25, dur: 0.35, ease: ease.move });
+  const flip = tl.channel('flip', 0);
+  tl.tween(flip, 1, { at: voice.on(2, 'becomes') - 0.3, dur: 0.9, ease: ease.move });
+  const pill = tl.channel('pill', 0);
+  tl.tween(pill, 1, { at: voice.on(2, 'label'), dur: 0.45, ease: ease.enter });
+  const human = tl.channel('human', 0);
+  tl.tween(human, 1, { at: voice.on(2, 'no human'), dur: 0.5, ease: ease.pop });
+  tl.tween(human, 0, { at: voice.at(3) - 0.15, dur: 0.5, ease: ease.move });
+  const humanX = tl.channel('humanX', 0);
+  tl.tween(humanX, 1, { at: voice.on(2, 'edits'), dur: 0.45, ease: ease.pop });
 
-  // — Beat 4 · the gate opens for the owner —
-  tl.caption({
-    at: 22.4,
-    dur: 7,
-    text: "Anyone can file one. But an issue only starts the machinery if the repo owner opened it — the first thing the pipeline checks is who's asking.",
-  });
-  tl.tween(cam, CAM_GATE, { at: 22.6, dur: 1.4, ease: ease.move });
-  tl.tween(gateU, 1, { at: 23.0, dur: 1.0, ease: ease.draw });
-  tl.tween(tokX, TOKEN_WAIT_X, { at: 24.2, dur: 1.4, ease: ease.move });
-  tl.tween(gateOpen, 1, { at: 26.2, dur: 0.8, ease: ease.move });
-  tl.tween(passFlash, 1, { at: 26.4, dur: 0.5, ease: ease.pop });
-  tl.tween(tokX, TOKEN_DONE_X, { at: 27.2, dur: 1.4, ease: ease.move });
-  tl.tween(gateOpen, 0, { at: 28.8, dur: 0.7, ease: ease.move });
-  tl.tween(passFlash, 0, { at: 27.6, dur: 0.8, ease: ease.move });
+  // line 3: the card steps aside, the gate, who may start a run
+  const phase = tl.channel('phase', 0);
+  tl.tween(phase, 1, { at: voice.on(3, 'anyone') - 0.1, dur: 1.0, ease: ease.move });
+  const gate = tl.channel('gate', 0);
+  tl.tween(gate, 1, { at: voice.on(3, 'anyone'), dur: 0.7, ease: ease.enter });
+  const badges = tl.channel('badges', 0);
+  tl.tween(badges, 1, { at: voice.on(3, 'anyone') + 0.3, dur: 0.7, ease: ease.enter });
+  const walk = tl.channel('walk', 0);
+  tl.tween(walk, 1, { at: voice.on(3, 'owner') - 0.1, dur: 0.75, ease: ease.move });
+  tl.tween(walk, 2, { at: voice.on(3, 'member') - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(walk, 3, { at: voice.on(3, 'collaborator') - 0.05, dur: 0.75, ease: ease.move });
+  const tryGo = tl.channel('tryGo', 0);
+  tl.tween(tryGo, 1, { at: voice.on(3, 'start a run'), dur: 0.35, ease: ease.move });
+  tl.tween(tryGo, 0, { at: voice.on(3, 'start a run') + 0.45, dur: 0.5, ease: ease.move });
+  const stop = tl.channel('stop', 0);
+  tl.tween(stop, 1, { at: voice.on(3, 'start a run') + 0.25, dur: 0.3, ease: ease.enter });
+  const scan = tl.channel('scan', 0);
+  tl.tween(scan, 1, { at: voice.on(3, 'read'), dur: 1.4, ease: ease.move });
+  const note = tl.channel('note', 0);
+  tl.tween(note, 1, { at: voice.on(3, 'not as commands'), dur: 0.5, ease: ease.enter });
+  tl.tween(note, 0, { at: voice.end(3) + 1.6, dur: 0.5, ease: ease.move });
+  const passedOut = tl.channel('passedOut', 0);
+  tl.tween(passedOut, 1, { at: voice.end(3) + 0.3, dur: 0.6, ease: ease.move });
 
-  // — Beat 5 · the stranger + the build label —
-  tl.caption({
-    at: 29.8,
-    dur: 7.5,
-    text: "A stranger's issue just waits at the gate. When the owner applies one small label — build — that is the approval, and the same machinery starts.",
-  });
-  tl.tween(strangerX, STRANGER_WAIT_X, { at: 30.0, dur: 1.6, ease: ease.move });
-  tl.tween(buildDrop, 1, { at: 33.4, dur: 0.9, ease: ease.pop });
-  tl.tween(gateOpen2, 1, { at: 34.8, dur: 0.8, ease: ease.move });
-  tl.tween(strangerPass, 1, { at: 35.8, dur: 1.3, ease: ease.move });
-  tl.tween(gateOpen2, 0, { at: 37.4, dur: 0.7, ease: ease.move });
+  // line 4: the stranger's issue waits; the build label is the approval
+  const park = tl.channel('park', 0);
+  tl.tween(park, 1, { at: voice.on(4, 'stranger'), dur: 0.9, ease: ease.move });
+  const waiting = tl.channel('waiting', 0);
+  tl.tween(waiting, 1, { at: voice.on(4, 'waits'), dur: 0.4, ease: ease.enter });
+  tl.tween(waiting, 0, { at: voice.on(4, 'build') + 0.5, dur: 0.4, ease: ease.move });
+  const human4 = tl.channel('human4', 0);
+  tl.tween(human4, 1, { at: voice.on(4, 'someone'), dur: 0.5, ease: ease.pop });
+  tl.tween(human4, 0, { at: voice.end(4) + 0.4, dur: 0.5, ease: ease.move });
+  const access = tl.channel('access', 0);
+  tl.tween(access, 1, { at: voice.on(4, 'label issues'), dur: 0.5, ease: ease.enter });
+  tl.tween(access, 0, { at: voice.end(4) + 0.4, dur: 0.5, ease: ease.move });
+  const buildPill = tl.channel('buildPill', 0);
+  tl.tween(buildPill, 1, { at: voice.on(4, 'small label'), dur: 0.45, ease: ease.pop });
+  const press4 = tl.channel('press4', 0);
+  tl.tween(press4, 1, { at: voice.on(4, 'build') - 0.1, dur: 0.6, ease: ease.move });
+  const pass = tl.channel('pass', 0);
+  tl.tween(pass, 1, { at: voice.on(4, 'approval'), dur: 0.4, ease: ease.enter });
+  tl.tween(stop, 0, { at: voice.on(4, 'approval'), dur: 0.3, ease: ease.move });
+  const through = tl.channel('through', 0);
+  tl.tween(through, 1, { at: voice.on(4, 'same machinery'), dur: 1.0, ease: ease.move });
 
-  // — Beat 6 · the workflow wakes —
-  tl.caption({
-    at: 37.9,
-    dur: 6.5,
-    text: 'On the other side, a workflow wakes up in continuous integration. One run per issue — relabeling cancels the old run and starts fresh.',
-  });
-  tl.tween(cam, CAM_ACT, { at: 38.1, dur: 1.4, ease: ease.move });
-  tl.tween(actU, 1, { at: 38.5, dur: 0.8, ease: ease.enter });
-  tl.tween(runP, 3, { at: 39.0, dur: 14, ease: ease.linear });
+  // line 5: the run panel opens; relabeling cancels the old run
+  const flow = tl.channel('flow', 0);
+  tl.tween(flow, 1, { at: voice.on(5, 'other side'), dur: 1.3, ease: ease.move });
+  const run = tl.channel('run', 0);
+  tl.tween(run, 1, { at: voice.on(5, 'workflow'), dur: 0.7, ease: ease.enter });
+  const server = tl.channel('server', 0);
+  tl.tween(server, 1, { at: voice.on(5, 'continuous'), dur: 0.5, ease: ease.enter });
+  const oneRun = tl.channel('oneRun', 0);
+  tl.tween(oneRun, 1, { at: voice.on(5, 'one run'), dur: 0.5, ease: ease.enter });
+  tl.tween(oneRun, 0, { at: voice.end(5) + 1.6, dur: 0.5, ease: ease.move });
+  const run2 = tl.channel('run2', 0);
+  tl.tween(run2, 1, { at: voice.on(5, 'relabeling'), dur: 0.5, ease: ease.enter });
+  const cancel = tl.channel('cancel', 0);
+  tl.tween(cancel, 1, { at: voice.on(5, 'cancels'), dur: 0.45, ease: ease.draw });
+  const run1Out = tl.channel('run1Out', 0);
+  tl.tween(run1Out, 1, { at: voice.on(5, 'and starts') - 0.4, dur: 0.6, ease: ease.move });
+  const run2Up = tl.channel('run2Up', 0);
+  tl.tween(run2Up, 1, { at: voice.on(5, 'starts fresh'), dur: 0.6, ease: ease.move });
+  const fresh = tl.channel('fresh', 0);
+  tl.tween(fresh, 1, { at: voice.on(5, 'fresh'), dur: 0.4, ease: ease.enter });
 
-  // — Beat 7 · the ack comment —
-  tl.caption({
-    at: 44.9,
-    dur: 5.5,
-    text: 'The first thing the run does is answer: a comment lands back on the issue, so you can watch the build live.',
-  });
-  tl.tween(ackU, 1, { at: 45.4, dur: 0.7, ease: ease.pop });
-  tl.hold(50.4, 0.6);
+  // line 6: the comment flies back to the issue; live
+  const bubble = tl.channel('bubble', 0);
+  tl.tween(bubble, 1, { at: voice.on(6, 'answers'), dur: 0.5, ease: ease.pop });
+  const fly = tl.channel('fly', 0);
+  tl.tween(fly, 1, { at: voice.on(6, 'comment'), dur: 1.1, ease: ease.move });
+  const live = tl.channel('live', 0);
+  tl.tween(live, 1, { at: voice.on(6, 'watch'), dur: 0.4, ease: ease.enter });
 
-  // — Beat 8 · the ring (plant the throughline) —
-  tl.caption({
-    at: 51.0,
-    dur: 7.5,
-    text: 'That form was station one. The book you asked for is about to travel a loop — and every station on it is a machine we can watch.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 51.2, dur: 1.6, ease: ease.move });
-  tl.tween(dimU, 1, { at: 51.4, dur: 1.2, ease: ease.move });
-  tl.tween(ringU, 1, { at: 52.4, dur: 2.2, ease: ease.draw });
-  tl.tween(litU, 1, { at: 55.2, dur: 0.8, ease: ease.pop });
-  tl.hold(58.5, 1.5);
+  // line 7: station one; the book is about to travel
+  const clear = tl.channel('clear', 0);
+  tl.tween(clear, 1, { at: voice.on(7, 'form'), dur: 0.8, ease: ease.move });
+  const ring = tl.channel('ring', 0);
+  tl.tween(ring, 1, { at: voice.on(7, 'form') + 0.3, dur: 0.6, ease: ease.enter });
+  const lit = tl.channel('lit', 0);
+  tl.tween(lit, 1, { at: voice.on(7, 'station'), dur: 0.6, ease: ease.enter });
+  const book = tl.channel('book', 0);
+  tl.tween(book, 1, { at: voice.on(7, 'book'), dur: 0.5, ease: ease.pop });
+  const arrow = tl.channel('arrow', 0);
+  tl.tween(arrow, 1, { at: voice.on(7, 'travel'), dur: 1.2, ease: ease.draw });
+  const travel = tl.channel('travel', 0);
+  tl.tween(travel, 1, { at: voice.on(7, 'travel'), dur: 2.0, ease: ease.move });
+  const next = tl.channel('next', 0);
+  tl.tween(next, 1, { at: voice.on(7, 'every station'), dur: 0.5, ease: ease.enter });
+  const shimmer = tl.channel('shimmer', 0);
+  tl.tween(shimmer, 1, { at: voice.on(7, 'machine'), dur: 1.0, ease: ease.linear });
 
   return {
-    tl, cam, formU, fill, pressU, foldU, tokX, gateU, gateOpen, passFlash,
-    strangerX, buildDrop, gateOpen2, strangerPass, actU, runP, ackU, dimU, ringU, litU,
+    tl, cam, life, cardIn, file, fileX, title, rows, submit, tRepo, tExpl, tTitle, tAnimal, animalLabel, snake, model, tPlan, tAnim,
+    example, press, flip, pill, human, humanX, phase, gate, badges, walk, tryGo, stop, scan, note, passedOut, park,
+    waiting, human4, access, buildPill, press4, pass, through, flow, run, server, oneRun, run2, cancel, run1Out, run2Up,
+    fresh, bubble, fly, live, clear, ring, lit, book, arrow, travel, next, shimmer,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
-
-/** One issue-form field; `u` 0..1 types the value in. */
-function Field({ i, u }: { i: number; u: number }) {
-  const f = FIELDS[i];
-  const y = fieldY(i);
-  const shown = f.value.slice(0, Math.round(clamp01(u) * f.value.length));
-  const active = u > 0 && u < 1;
+// ───────── pieces ─────────
+function FormFace({ s }: { s: SceneState }) {
+  const rows = s.get(scene.rows);
+  const values = [s.get(scene.tRepo), s.get(scene.tExpl), s.get(scene.tTitle), 0, s.get(scene.tAnimal), 0, 0];
+  const model = s.get(scene.model);
+  const submit = s.get(scene.submit);
+  const press = s.get(scene.press);
+  const life = s.get(scene.life);
   return (
     <g>
-      <text x={FORM.x + 22} y={y + 14} fill={colors.MUTED} fontSize={14}>
-        {f.label}
-      </text>
-      <rect
-        x={FORM.x + 20}
-        y={y + 22}
-        width={FORM.w - 40}
-        height={30}
-        rx={7}
-        fill={colors.BG}
-        stroke={active ? colors.ACCENT : colors.GRID}
-        strokeWidth={active ? 1.6 : 1}
-      />
-      <text x={FORM.x + 32} y={y + 42} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-        {shown}
-        {active ? '▏' : ''}
-      </text>
-      {i === 4 && <text x={FORM.x + FORM.w - 34} y={y + 42} fill={colors.MUTED} fontSize={12}>▾</text>}
-    </g>
-  );
-}
-
-/** The traveling book-token (an issue with its label). */
-function BookToken({ x, y, gray, label, labelU = 1, op = 1 }: { x: number; y: number; gray?: boolean; label: string; labelU?: number; op?: number }) {
-  if (op <= 0) return null;
-  const stroke = gray ? colors.MUTED : colors.ACCENT;
-  return (
-    <g opacity={op}>
-      <rect x={x - TOKEN.w / 2} y={y - TOKEN.h / 2} width={TOKEN.w} height={TOKEN.h} rx={10} fill={colors.PANEL} stroke={stroke} strokeWidth={1.5} />
-      <text x={x - TOKEN.w / 2 + 14} y={y + 6} fontSize={17}>📕</text>
-      <text x={x - TOKEN.w / 2 + 40} y={y + 6} fill={colors.TEXT} fontSize={15} fontFamily={MONO}>
-        {label}
-      </text>
-      {labelU > 0 && (
-        <g opacity={clamp01(labelU)}>
-          <rect x={x + TOKEN.w / 2 - 74} y={y - TOKEN.h / 2 - 12} width={80} height={22} rx={11} fill={gray ? colors.WARM : colors.TEAL} opacity={0.92} />
-          <text x={x + TOKEN.w / 2 - 34} y={y - TOKEN.h / 2 + 3} textAnchor="middle" fill={colors.BG} fontSize={12} fontFamily={MONO} fontWeight={700}>
-            {gray ? 'build' : 'new-book'}
-          </text>
+      {ROWS.map((r, i) => {
+        const u = clamp01(rows * 7.6 - i);
+        if (u <= 0) return null;
+        const y = ROW_Y0 + i * ROW_P + (1 - u) * 14;
+        const isModel = i === 6;
+        const mg = isModel ? model : 0;
+        const val = r.value ? typed(r.value, values[i]) : '';
+        return (
+          <g key={i} opacity={u}>
+            <rect x={20} y={y} width={CARD_W - 40} height={ROW_H} rx={9} fill={mg > 0 ? '#0f3a3d' : '#0d1a22'} stroke={mg > 0 ? TEAL_HI : '#3b4a5c'} strokeWidth={mg > 0 ? 2.5 : 1.5} />
+            {mg > 0 && <rect x={14} y={y - 6} width={CARD_W - 28} height={ROW_H + 12} rx={13} fill={TEAL_HI} opacity={0.12 * mg} />}
+            {r.label && (i !== 4 || s.get(scene.animalLabel) > 0) ? (
+              <T x={34} y={y + 26} size={22} color={DIM} weight={500} opacity={i === 4 ? s.get(scene.animalLabel) : 1}>
+                {r.label}
+              </T>
+            ) : isModel && mg > 0 ? (
+              <T x={34} y={y + 26} size={22} color={TEAL_GLOW} weight={600} opacity={mg}>
+                Model
+              </T>
+            ) : (
+              <rect x={34} y={y + 14} width={i === 2 ? 96 : i === 3 ? 120 : 84} height={10} rx={5} fill="#3a4757" />
+            )}
+            {val && (
+              <T x={i === 4 ? CARD_W - 64 : CARD_W - 34} y={y + 27} size={22} color={INK} weight={600} anchor="end" mono>
+                {val}
+              </T>
+            )}
+            {isModel && (
+              <T x={CARD_W - 34} y={y + 26} size={22} color={INK} weight={600} anchor="end">
+                {typed('one plans', s.get(scene.tPlan)) + (s.get(scene.tAnim) > 0 ? typed(' · one animates', s.get(scene.tAnim)) : '')}
+              </T>
+            )}
+          </g>
+        );
+      })}
+      {/* the cover animal: a small snake pops beside its value */}
+      {s.get(scene.snake) > 0 && (
+        <g transform={`translate(${CARD_W - 44} ${ROW_Y0 + 4 * ROW_P + ROW_H / 2}) scale(${s.get(scene.snake)})`}>
+          <Snake cx={0} cy={0} r={10} width={5} id={`${ID}-form-snake`} a0={-Math.PI / 2 + life * 0.6} />
+        </g>
+      )}
+      {submit > 0 && (
+        <g transform={`translate(${CARD_W / 2} ${SUBMIT.y + SUBMIT.h / 2}) scale(${(0.7 + 0.3 * submit) * (1 - 0.06 * press)})`} opacity={clamp01(submit * 1.5)}>
+          <rect x={-CARD_W / 2 + 20} y={-SUBMIT.h / 2 - 6} width={CARD_W - 40} height={SUBMIT.h + 12} rx={16} fill={TEAL_HI} opacity={0.1 + 0.06 * Math.sin(life * 3) + 0.4 * press} />
+          <rect x={-CARD_W / 2 + 26} y={-SUBMIT.h / 2} width={CARD_W - 52} height={SUBMIT.h} rx={12} fill={press > 0.3 ? TEAL_HI : TEAL} />
+          <T x={0} y={9} size={26} anchor="middle" weight={750} color="#ffffff">
+            Submit
+          </T>
         </g>
       )}
     </g>
   );
 }
 
+function IssueFace({ s }: { s: SceneState }) {
+  const pill = s.get(scene.pill);
+  const scan = s.get(scene.scan);
+  const note = s.get(scene.note);
+  const pw = pillWidth('new-book', 26);
+  return (
+    <g>
+      {pill > 0 && <Pill x={24 + pw / 2} y={94} text="new-book" scale={1 + 0.6 * (1 - pill)} opacity={clamp01(pill * 1.6)} />}
+      <Person x={50} y={158} r={24} color={TEAL_HI} />
+      <rect x={88} y={130} width={CARD_W - 112} height={140} rx={12} fill="#0d1a22" stroke="#33485a" strokeWidth={1.5} />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={i} x={108} y={152 + i * 22} width={[250, 200, 280, 170, 230][i]} height={9} rx={4.5} fill="#3f5366" />
+      ))}
+      {scan > 0 && scan < 1 && <rect x={92} y={134 + scan * 128} width={CARD_W - 120} height={6} rx={3} fill={TEAL_GLOW} opacity={0.7 * Math.sin(Math.PI * scan)} />}
+      {note > 0 && (
+        <g opacity={note} transform={`translate(0 ${(1 - note) * 10})`}>
+          <rect x={20} y={290} width={CARD_W - 40} height={62} rx={14} fill="#123a3c" stroke={TEAL_HI} strokeWidth={2} />
+          <T x={CARD_W / 2} y={330} size={26} anchor="middle" weight={650}>
+            a request, not commands
+          </T>
+        </g>
+      )}
+    </g>
+  );
+}
+
+function RunRow({ y, u, life, start, label, labelU, labelColor, struck, struckU }: { y: number; u: number; life: number; start: number; label?: string; labelU?: number; labelColor?: string; struck?: boolean; struckU?: number }) {
+  if (u <= 0.001) return null;
+  const x = RUN.x + 30;
+  const prog = clamp01((life - start) / 14);
+  const steps = 6;
+  return (
+    <g opacity={u}>
+      <rect x={x - 10} y={y - 38} width={RUN.w - 40} height={76} rx={14} fill="#0f1c26" stroke="#2f4456" strokeWidth={1.5} />
+      {/* the spinner */}
+      <g transform={`translate(${x + 24} ${y}) rotate(${struck ? 0 : life * 220})`}>
+        <circle r={16} fill="none" stroke="#2f4456" strokeWidth={5} />
+        <path d="M0,-16 A16,16 0 0 1 16,0" fill="none" stroke={struck ? '#6b7888' : TEAL_HI} strokeWidth={5} strokeLinecap="round" />
+      </g>
+      {Array.from({ length: steps }, (_, i) => {
+        const f = clamp01(prog * steps - i);
+        return (
+          <g key={i}>
+            <rect x={x + 58 + i * 38} y={y - 9} width={32} height={18} rx={5} fill="#22323f" />
+            <rect x={x + 58 + i * 38} y={y - 9} width={32 * f} height={18} rx={5} fill={struck ? '#6b7888' : TEAL} />
+          </g>
+        );
+      })}
+      {label && (labelU ?? 0) > 0 && (
+        <T x={x + 292} y={y + 9} size={26} weight={700} color={labelColor} opacity={labelU}>
+          {label}
+        </T>
+      )}
+      {struck && (struckU ?? 0) > 0 && <Strike x0={x - 4} y0={y + 16} x1={x + 280} y1={y - 16} u={struckU} width={6} />}
+    </g>
+  );
+}
+
+// ───────── render ─────────
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const formU = s.get(scene.formU);
-  const fill = s.get(scene.fill);
-  const pressU = s.get(scene.pressU);
-  const foldU = s.get(scene.foldU);
-  const tokX = s.get(scene.tokX);
-  const gateU = s.get(scene.gateU);
-  const gateOpen = s.get(scene.gateOpen);
-  const passFlash = s.get(scene.passFlash);
-  const strangerX = s.get(scene.strangerX);
-  const buildDrop = s.get(scene.buildDrop);
-  const gateOpen2 = s.get(scene.gateOpen2);
-  const strangerPass = s.get(scene.strangerPass);
-  const actU = s.get(scene.actU);
-  const runP = s.get(scene.runP);
-  const ackU = s.get(scene.ackU);
-  const dimU = s.get(scene.dimU);
-  const ringU = s.get(scene.ringU);
-  const litU = s.get(scene.litU);
+  const life = s.get(scene.life);
+  const cardIn = s.get(scene.cardIn);
+  const phase = s.get(scene.phase);
+  const flip = s.get(scene.flip);
+  const clear = s.get(scene.clear);
 
-  const open = Math.max(gateOpen, gateOpen2);
-  const armAngle = -78 * open; // degrees; 0 = barring the lane
-  // the old form and pipeline fade fully away so the ring finale is drawn on a clean stage
-  const worldOp = 1 - dimU;
+  const cx = lerp(POS_A.x, POS_B.x, phase);
+  const cy = lerp(POS_A.y, POS_B.y, phase) + (1 - cardIn) * 70;
+  const cs = lerp(POS_A.s, POS_B.s, phase);
+  const face = flip < 0.5 ? 'form' : 'issue';
+  const squash = Math.abs(Math.cos(Math.PI * flip));
 
-  // the stranger queues in the lane below the owner's token once through the gate
-  const strangerFinalX = strangerX + strangerPass * (TOKEN_DONE_X - STRANGER_WAIT_X);
-  // the build chip falls from above and lands straddling the stranger token's top edge, like new-book
-  const chipY = -40 + buildDrop * (STRANGER_DY - TOKEN.h / 2 - 12 + 40);
+  const titleU = s.get(scene.title);
+  const cardTitle = face === 'form' ? typed('New book', titleU) : 'Try Again';
+
+  // the crossed-out file (line 0)
+  const file = s.get(scene.file);
+  const fileX = s.get(scene.fileX);
+
+  // the Human who edits no file (line 2)
+  const human = s.get(scene.human);
+  const humanX = s.get(scene.humanX);
+
+  // gate and badges (lines 3–4)
+  const gate = s.get(scene.gate) * (1 - clear);
+  const badges = s.get(scene.badges);
+  const walk = s.get(scene.walk);
+  const tryGo = s.get(scene.tryGo);
+  const passedOut = s.get(scene.passedOut);
+  const park = s.get(scene.park);
+  const pass = s.get(scene.pass);
+  const stop = s.get(scene.stop);
+  const through = s.get(scene.through);
+  const human4 = s.get(scene.human4);
+  const access = s.get(scene.access);
+  const buildPill = s.get(scene.buildPill);
+  const press4 = s.get(scene.press4);
+  const waiting = s.get(scene.waiting);
+  // gate flashes green while each allowed badge crosses it
+  let crossing = 0;
+  for (let i = 0; i < 3; i++) {
+    const p = clamp01(walk - i);
+    crossing = Math.max(crossing, Math.sin(Math.PI * p));
+  }
+  const gatePass = Math.max(pass, crossing > 0.35 ? 1 : 0);
+
+  // the run (lines 5–6)
+  const run = s.get(scene.run) * (1 - clear);
+  const flow = s.get(scene.flow);
+  const run2 = s.get(scene.run2);
+  const cancel = s.get(scene.cancel);
+  const run1Out = s.get(scene.run1Out);
+  const run2Up = s.get(scene.run2Up);
+  const runStart = voice.on(5, 'workflow');
+  const run2Start = voice.on(5, 'relabeling');
+
+  // the comment
+  const bubble = s.get(scene.bubble);
+  const fly = s.get(scene.fly);
+  const live = s.get(scene.live);
+  const bFrom = { x: RUN.x + RUN.w / 2, y: RUN_ROW(0) + 70, s: 1 };
+  const bTo = { x: cardB((BUBBLE.x0 + BUBBLE.x1) / 2, 0).x, y: cardB(0, (BUBBLE.y0 + BUBBLE.y1) / 2).y, s: POS_B.s };
+  const bx = lerp(bFrom.x, bTo.x, fly);
+  const by = lerp(bFrom.y, bTo.y, fly) + Math.sin(Math.PI * fly) * 50;
+  const bs = lerp(bFrom.s, bTo.s, fly);
+  const BW = BUBBLE.x1 - BUBBLE.x0;
+  const BH = BUBBLE.y1 - BUBBLE.y0;
+
+  // the ending
+  const ring = s.get(scene.ring);
+  const lit = s.get(scene.lit);
+  const book = s.get(scene.book);
+  const arrow = s.get(scene.arrow);
+  const travel = s.get(scene.travel);
+  const next = s.get(scene.next);
+  const shimmer = s.get(scene.shimmer);
+
+  // "an example" rides beside the card
+  const exU = s.get(scene.example);
+  const exX = lerp(CARD_W + POS_A.x + 30, POS_B.x, phase);
+  const exY = lerp(118, POS_B.y - 18, phase);
+
+  const strangerX = COL_X + tryGo * 52;
+  const parkedX = lerp(COL_X, PASS_X + 80, through);
+  const pressU = clamp01(press4);
+  const pillPos = {
+    x: lerp(COL_X + 34, COL_X, pressU),
+    y: lerp(166, 300 - 26, pressU),
+  };
+
+  const arrowY = cardB(0, 236).y;
+  const arrowX0 = POS_B.x + CARD_W * POS_B.s + 26;
+  const arrowX1 = 1196;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={worldOp}>
-          {/* ---- the issue form (folds into the token as foldU rises) ---- */}
-          {formU > 0 && foldU < 1 && (
-            <g
-              opacity={formU * (1 - foldU)}
-              transform={`translate(${TOKEN_START.x} ${TOKEN_START.y}) scale(${1 - 0.82 * foldU}) translate(${-TOKEN_START.x} ${-TOKEN_START.y})`}
-            >
-              <rect x={FORM.x} y={FORM.y} width={FORM.w} height={FORM.h} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-              <text x={FORM.x + 22} y={FORM.y + 34} fill={colors.TEXT} fontSize={17} fontWeight={700}>
-                📕 New book
-              </text>
-              <text x={FORM.x + FORM.w - 22} y={FORM.y + 34} textAnchor="end" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                new-book.yml
-              </text>
-              {FIELDS.map((_, i) => (
-                <Field key={i} i={i} u={clamp01(fill - i)} />
-              ))}
-              {/* submit */}
-              <rect
-                x={FORM.x + FORM.w - 118}
-                y={FORM.y + FORM.h - 46}
-                width={96}
-                height={30}
-                rx={7}
-                fill={pressU > 0.5 ? colors.POSITIVE : colors.ACCENT}
-                opacity={0.4 + 0.6 * clamp01(fill / 5)}
-              />
-              <text x={FORM.x + FORM.w - 70} y={FORM.y + FORM.h - 26} textAnchor="middle" fill={colors.BG} fontSize={13.5} fontWeight={700}>
-                Submit
-              </text>
-            </g>
-          )}
+    <Camera {...s.get(scene.cam)}>
+      <defs>
+        <radialGradient id={`${ID}-halo`} cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor={TEAL} stopOpacity={0.16} />
+          <stop offset="1" stopColor={TEAL} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      {/* a soft pool of light under the card */}
+      <ellipse cx={cx + (CARD_W * cs) / 2} cy={cy + (CARD_H * cs) / 2} rx={CARD_W * cs * 0.95} ry={CARD_H * cs * 0.72} fill={`url(#${ID}-halo)`} opacity={cardIn * (0.85 + 0.15 * Math.sin(life * 1.3))} />
 
-          {/* lane hint — drawn under the tokens so the dashes never cut a label */}
-          {gateU > 0 && (
-            <line x1={560} y1={TOKEN.y} x2={ACTIONS.x - 12} y2={TOKEN.y} stroke={colors.GRID} strokeWidth={1} strokeDasharray="2 8" opacity={0.5 * gateU * (1 - dimU)} />
-          )}
-
-          {/* ---- the owner's token ---- */}
-          {foldU > 0.5 && <BookToken x={tokX} y={TOKEN.y} label="issue #78" labelU={(foldU - 0.5) * 2} />}
-
-          {/* ---- the stranger's token + falling build label ---- */}
-          {strangerX > -100 && (
-            <g>
-              <BookToken x={strangerFinalX} y={TOKEN.y + STRANGER_DY} gray label="issue #79" labelU={0} />
-              <text
-                x={strangerFinalX}
-                y={TOKEN.y + STRANGER_DY + 42}
-                textAnchor="middle"
-                fill={colors.MUTED}
-                fontSize={14}
-                fontStyle="italic"
-                opacity={1 - strangerPass}
-              >
-                opened by a stranger
-              </text>
-              {buildDrop > 0 && (
-                <g opacity={clamp01(buildDrop * 3)}>
-                  <rect x={strangerFinalX + TOKEN.w / 2 - 74} y={TOKEN.y + chipY} width={80} height={22} rx={11} fill={colors.WARM} />
-                  <text x={strangerFinalX + TOKEN.w / 2 - 34} y={TOKEN.y + chipY + 15} textAnchor="middle" fill={colors.BG} fontSize={12} fontFamily={MONO} fontWeight={700}>
-                    build
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* ---- the gate ---- */}
-          {gateU > 0 && (
-            <g opacity={gateU}>
-              <line x1={GATE.x} y1={GATE.top - 40} x2={GATE.x} y2={GATE.top + 24} stroke={colors.GRID} strokeWidth={3} strokeLinecap="round" opacity={0.9} />
-              <circle cx={GATE.x} cy={GATE.top + 30} r={9} fill={colors.PANEL} stroke={passFlash > 0.1 || open > 0.5 ? colors.POSITIVE : colors.MUTED} strokeWidth={2} />
-              <g transform={`rotate(${armAngle} ${GATE.x} ${GATE.top + 30})`}>
-                <line
-                  x1={GATE.x}
-                  y1={GATE.top + 30}
-                  x2={GATE.x}
-                  y2={GATE.top + 30 + GATE.armLen}
-                  stroke={open > 0.5 ? colors.POSITIVE : colors.WARM}
-                  strokeWidth={5}
-                  strokeLinecap="round"
-                />
-              </g>
-              <line x1={GATE.x} y1={GATE.bot} x2={GATE.x} y2={GATE.bot + 40} stroke={colors.GRID} strokeWidth={3} strokeLinecap="round" opacity={0.9} />
-              <text x={GATE.x} y={GATE.top - 54} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                author_association: OWNER | MEMBER | COLLABORATOR
-              </text>
-              <text x={GATE.x} y={GATE.bot + 62} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontStyle="italic">
-                the collaborator gate
-              </text>
-              {passFlash > 0 && <circle cx={GATE.x} cy={TOKEN.y} r={40} fill={colors.POSITIVE} opacity={0.25 * passFlash} />}
-            </g>
-          )}
-
-          {/* ---- the Actions panel ---- */}
-          {actU > 0 && (
-            <g opacity={actU}>
-              <rect x={ACTIONS.x} y={ACTIONS.y} width={ACTIONS.w} height={ACTIONS.h} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-              <text x={ACTIONS.x + 20} y={ACTIONS.y + 30} fill={colors.TEXT} fontSize={15} fontWeight={700}>
-                Actions
-              </text>
-              <text x={ACTIONS.x + 20} y={ACTIONS.y + 56} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                Book pipeline (issue → book)
-              </text>
-              {/* spinner: sweep angle is a pure function of runP */}
-              <g transform={`translate(${ACTIONS.x + 30}, ${ACTIONS.y + 84})`}>
-                <circle r={9} fill="none" stroke={colors.GRID} strokeWidth={2.5} />
-                <circle
-                  r={9}
-                  fill="none"
-                  stroke={colors.WARM}
-                  strokeWidth={2.5}
-                  pathLength={1}
-                  strokeDasharray="0.25 0.75"
-                  strokeDashoffset={-runP}
-                  strokeLinecap="round"
-                />
-              </g>
-              <text x={ACTIONS.x + 52} y={ACTIONS.y + 89} fill={colors.WARM} fontSize={13}>
-                in progress
-              </text>
-              <text x={ACTIONS.x + 20} y={ACTIONS.y + 118} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                concurrency: book-issue-78
-              </text>
-              <text x={ACTIONS.x + 20} y={ACTIONS.y + 136} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                cancel-in-progress: true
-              </text>
-              {/* the ack comment */}
-              {ackU > 0 && (
-                <g opacity={ackU} transform={`translate(0 ${(1 - ackU) * 14})`}>
-                  <rect x={ACTIONS.x + 16} y={ACTIONS.y + 158} width={ACTIONS.w - 32} height={128} rx={10} fill={colors.BG} stroke={colors.ACCENT} strokeWidth={1.4} />
-                  <circle cx={ACTIONS.x + 40} cy={ACTIONS.y + 184} r={12} fill={colors.PANEL} stroke={colors.GRID} />
-                  <text x={ACTIONS.x + 40} y={ACTIONS.y + 189} textAnchor="middle" fontSize={12}>🤖</text>
-                  <text x={ACTIONS.x + 60} y={ACTIONS.y + 182} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                    github-actions · now
-                  </text>
-                  <text x={ACTIONS.x + 32} y={ACTIONS.y + 218} fill={colors.TEXT} fontSize={13}>
-                    On it — generating in CI.
-                  </text>
-                  <text x={ACTIONS.x + 32} y={ACTIONS.y + 240} fill={colors.MUTED} fontSize={12}>
-                    Track progress in the Actions tab.
-                  </text>
-                  <text x={ACTIONS.x + 32} y={ACTIONS.y + 268} fill={colors.ACCENT} fontSize={12} fontFamily={MONO}>
-                    ▸ issue #78 · comment
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
+      {/* line 0: nobody edits files */}
+      {file > 0 && (
+        <g opacity={file}>
+          <Sheet x={240} y={250} w={96} h={124} lines={5} />
+          <Strike x0={182} y0={316} x1={298} y1={184} u={fileX} width={9} />
+          <T x={240} y={366} size={28} anchor="middle" color={DIM} weight={600}>
+            edit files
+          </T>
         </g>
+      )}
 
-        {/* ---- the ring finale ---- */}
-        <ProgressRing ringU={ringU} lit={1} litU={litU} />
-        {litU > 0 && (
-          <text x={RING.cx} y={RING.cy + 8} textAnchor="middle" fill={colors.MUTED} fontSize={16} fontStyle="italic" opacity={litU}>
-            station one of five
-          </text>
-        )}
-      </Camera>
-    </>
+      {/* line 2: no human edits a single file */}
+      {human > 0 && (
+        <g opacity={human}>
+          <Human x={210} y={250} r={40} scale={0.8 + 0.2 * human} />
+          <Sheet x={300} y={262} w={58} h={74} lines={3} />
+          <Cross x={300} y={262} r={22} u={humanX} />
+          <T x={250} y={350} size={28} anchor="middle" weight={650}>
+            no human edits
+          </T>
+        </g>
+      )}
+
+      {/* the gate */}
+      {gate > 0 && (
+        <g transform={`translate(0 ${(1 - s.get(scene.gate)) * -40})`}>
+          <Gate x={GATE_X} y0={140} y1={460} pass={gatePass} stop={stop} opacity={gate} mark={walk >= 3 || walk <= 0 || pass > 0} />
+        </g>
+      )}
+
+      {/* the four authors */}
+      {badges > 0 && park < 1 &&
+        BADGE_Y.map((y, i) => {
+          if (i < 3) {
+            const p = clamp01(walk - i);
+            const x = lerp(COL_X, PASS_X, p);
+            const o = badges * (1 - passedOut);
+            if (o <= 0.001) return null;
+            return (
+              <g key={i} opacity={o}>
+                <Person x={x} y={y} r={26} color={p > 0.5 ? TEAL_HI : SLATE_HI} ring={p > 0.5 ? '#0f3a3d' : '#0e151d'} />
+                <T x={PASS_X + 42} y={y + 10} size={30} weight={700} opacity={clamp01(p * 2 - 1)}>
+                  {BADGE_NAMES[i]}
+                </T>
+              </g>
+            );
+          }
+          const o = badges * (1 - park);
+          return (
+            <g key={i} opacity={o}>
+              <Person x={strangerX} y={y} r={26} />
+              <T x={COL_X} y={y + 62} size={28} anchor="middle" color={DIM} weight={600}>
+                stranger
+              </T>
+            </g>
+          );
+        })}
+
+      {/* line 4: the stranger's issue parks, gets the build label, goes through */}
+      {park > 0 && through < 1 && (
+        <g opacity={park * (1 - clamp01((through - 0.75) * 4))}>
+          <IssueCard x={parkedX - 80} y={lerp(380, 245, park)} w={160} h={110} bar={30} id={`${ID}-stranger`} grey={pass > 0.5 ? 0 : 1} scale={lerp(0.5, 1, park)}>
+            <Person x={34} y={66} r={20} />
+            <rect x={64} y={56} width={76} height={8} rx={4} fill="#5a6878" />
+            <rect x={64} y={72} width={56} height={8} rx={4} fill="#5a6878" />
+          </IssueCard>
+          <T x={COL_X} y={400} size={28} anchor="middle" color={DIM} weight={600} opacity={waiting}>
+            waiting
+          </T>
+        </g>
+      )}
+      {human4 > 0 && (
+        <g opacity={human4}>
+          <Human x={COL_X} y={166 - 34 * pressU * (1 - pressU) * 2} r={34} />
+          <T x={COL_X - 30} y={106} size={26} anchor="start" color={AMBER} weight={650} opacity={access}>
+            needs triage or write access
+          </T>
+        </g>
+      )}
+      {buildPill > 0 && through < 1 && (
+        <g opacity={1 - clamp01((through - 0.75) * 4)}>
+          <Pill x={pillPos.x + (parkedX - COL_X)} y={pillPos.y} text="build" size={24} scale={buildPill * (1 + 0.2 * Math.sin(Math.PI * pressU))} color={TEAL} />
+        </g>
+      )}
+
+      {/* line 5: the run */}
+      {flow > 0 && flow < 1 && run < 1.01 && (
+        <g>
+          <circle cx={lerp(POS_B.x + CARD_W * POS_B.s, RUN.x, flow)} cy={300} r={12} fill={TEAL_GLOW} opacity={Math.sin(Math.PI * flow)} />
+          <circle cx={lerp(POS_B.x + CARD_W * POS_B.s, RUN.x, flow)} cy={300} r={26} fill={TEAL_GLOW} opacity={0.2 * Math.sin(Math.PI * flow)} />
+        </g>
+      )}
+      {run > 0 && (
+        <g opacity={run} transform={`translate(${(1 - s.get(scene.run)) * 40} 0)`}>
+          <rect x={RUN.x} y={RUN.y} width={RUN.w} height={RUN.h} rx={20} fill="#0b141c" stroke="#3c5366" strokeWidth={2.5} />
+          <rect x={RUN.x} y={RUN.y} width={RUN.w} height={14} rx={7} fill={TEAL} opacity={0.5} />
+          <T x={RUN.x + RUN.w / 2} y={RUN.y - 22} size={26} anchor="middle" color={DIM} weight={600} opacity={s.get(scene.server)}>
+            a server that runs the build
+          </T>
+          <RunRow
+            y={lerp(RUN_ROW(0), RUN_ROW(0) - 30, run1Out)}
+            u={1 - run1Out}
+            life={life}
+            start={runStart}
+            label="cancelled"
+            labelU={cancel}
+            labelColor={BAD}
+            struck={cancel > 0}
+            struckU={cancel}
+          />
+          <RunRow y={lerp(RUN_ROW(1), RUN_ROW(0), run2Up)} u={run2} life={life} start={run2Start} label="fresh run" labelU={s.get(scene.fresh)} labelColor={GOOD} />
+          <T x={RUN.x + RUN.w / 2} y={RUN.y + RUN.h - 26} size={28} anchor="middle" weight={700} opacity={s.get(scene.oneRun)}>
+            one run per issue
+          </T>
+        </g>
+      )}
+
+      {/* the issue card itself */}
+      <IssueCard
+        x={cx}
+        y={cy}
+        w={CARD_W}
+        h={CARD_H}
+        scale={cs}
+        flip={squash}
+        opacity={clamp01(cardIn * 1.4)}
+        title={cardTitle}
+        id={`${ID}-card`}
+      >
+        {face === 'form' ? <FormFace s={s} /> : <IssueFace s={s} />}
+      </IssueCard>
+      <T x={exX} y={exY} size={24} color={DIM} italic weight={500} opacity={exU}>
+        an example
+      </T>
+
+      {/* line 6: the comment */}
+      {bubble > 0 && clear < 1 && (
+        <g transform={`translate(${bx} ${by}) scale(${bs * (0.6 + 0.4 * bubble)})`} opacity={clamp01(bubble * 1.5) * (1 - clear)}>
+          <rect x={-BW / 2} y={-BH / 2} width={BW} height={BH} rx={16} fill="#e9f3f3" />
+          <path d={`M${-BW / 2 + 10},${-6} L${-BW / 2 - 14},${4} L${-BW / 2 + 10},${14} Z`} fill="#e9f3f3" />
+          <T x={-BW / 2 + 16} y={9} size={25} color={PAPER_INK} weight={650}>
+            On it — generating in CI
+          </T>
+          {fly >= 1 && (
+            <g>
+              <rect x={-BW / 2 - 58} y={-20} width={40} height={40} rx={10} fill={TEAL} />
+              <circle cx={-BW / 2 - 45} cy={-3} r={4} fill="#ffffff" />
+              <circle cx={-BW / 2 - 31} cy={-3} r={4} fill="#ffffff" />
+            </g>
+          )}
+        </g>
+      )}
+      {live > 0 && clear < 1 && (
+        <g opacity={live * (1 - clear)}>
+          <circle cx={cardB(108, 0).x} cy={cardB(0, 410).y} r={9 + 5 * (0.5 + 0.5 * Math.sin(life * 5))} fill={BAD} opacity={0.3} />
+          <circle cx={cardB(108, 0).x} cy={cardB(0, 410).y} r={8} fill={BAD} />
+          <T x={cardB(128, 0).x} y={cardB(0, 410).y + 9} size={26} weight={700} color={INK}>
+            live
+          </T>
+        </g>
+      )}
+
+      {/* line 7: station one, and the book about to travel */}
+      {arrow > 0 && (
+        <g>
+          <path
+            d={`M${arrowX0},${arrowY} H${lerp(arrowX0, arrowX1, arrow)}`}
+            stroke={TEAL_HI}
+            strokeWidth={5}
+            strokeDasharray="4 14"
+            strokeDashoffset={-life * 30}
+            strokeLinecap="round"
+          />
+          {arrow > 0.95 && <path d={`M${arrowX1 - 20},${arrowY - 16} L${arrowX1 + 2},${arrowY} L${arrowX1 - 20},${arrowY + 16}`} fill="none" stroke={TEAL_HI} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />}
+          <T x={arrowX1} y={arrowY - 70} size={30} anchor="end" weight={700} color={TEAL_HI} opacity={next}>
+            Station 2 →
+          </T>
+        </g>
+      )}
+      {book > 0 && (
+        <g>
+          <Glow x={lerp(arrowX0 + 40, 880, travel)} y={arrowY - 4} r={90} color={TEAL_HI} opacity={book} />
+          <Book x={lerp(arrowX0 + 40, 880, travel)} y={arrowY - 4 + Math.sin(life * 2.2) * 4} s={0.95 * book} id={`${ID}-book`} />
+          <T x={lerp(arrowX0 + 40, 880, travel)} y={arrowY + 92} size={28} anchor="middle" weight={650} opacity={book}>
+            your book
+          </T>
+        </g>
+      )}
+      <StationRing
+        lit={lit}
+        opacity={ring}
+        label="Station 1: the form"
+        labelU={lit}
+        pulse={shimmer > 0 && shimmer < 1 ? 1 + Math.min(3, Math.floor(shimmer * 4)) : -1}
+        pulseU={shimmer > 0 && shimmer < 1 ? Math.sin(Math.PI * ((shimmer * 4) % 1)) : 0}
+      />
+    </Camera>
   );
 }
 

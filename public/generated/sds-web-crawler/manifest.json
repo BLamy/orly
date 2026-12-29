@@ -5,6 +5,43 @@
   "subtitle": "System Design, Solved №3",
   "animal": "animal.webp",
   "accent": "#3a8b3a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,20 +51,20 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        10.043,
-        20.724,
-        28.433,
-        34.993,
-        42.47,
-        49.32,
-        59.002,
-        63.936,
-        70.589,
-        76.208,
-        83.627,
-        92.613
+        11.244,
+        23.324,
+        33.585,
+        41.167,
+        50.052,
+        59.503,
+        71.526,
+        77.151,
+        84.297,
+        90.728,
+        99.051,
+        109.178
       ],
-      "duration": 100.682
+      "duration": 118.802
     },
     {
       "number": 2,
@@ -37,17 +74,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        9.137,
-        16.951,
-        23.382,
-        30.859,
-        39.184,
-        48.227,
-        57.515,
-        69.079,
-        75.905
+        10.343,
+        21.116,
+        30.679,
+        39.883,
+        50.827,
+        60.752,
+        70.916,
+        84.014,
+        91.857
       ],
-      "duration": 83.498
+      "duration": 102.079
     },
     {
       "number": 3,
@@ -57,17 +94,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        7.999,
-        18.088,
-        26.517,
-        32.148,
-        39.439,
-        47.519,
-        54.323,
-        63.797,
-        72.667
+        10.673,
+        22.108,
+        31.677,
+        38.622,
+        47.46,
+        56.636,
+        63.984,
+        75.672,
+        85.799
       ],
-      "duration": 79.83
+      "duration": 97.131
     },
     {
       "number": 4,
@@ -77,18 +114,18 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        7.361,
-        17.183,
-        25.821,
-        35.329,
-        42.353,
-        49.923,
-        57.26,
-        65.329,
-        71.598,
-        78.936
+        8.459,
+        19.1,
+        28.985,
+        39.76,
+        48.973,
+        57.83,
+        67.4,
+        74.759,
+        82.096,
+        94.111
       ],
-      "duration": 87.539
+      "duration": 104.249
     },
     {
       "number": 5,
@@ -98,20 +135,21 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        7.639,
-        16.695,
-        22.965,
-        30.523,
-        38.731,
-        44.211,
-        52.64,
-        59.13,
-        64.935,
-        73.968,
-        77.938,
-        91.244
+        8.821,
+        19.721,
+        28.096,
+        36.802,
+        46.308,
+        53.764,
+        63.426,
+        70.96,
+        77.81,
+        88.855,
+        94.5,
+        109.522
       ],
-      "duration": 96.828
+      "duration": 117.717
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

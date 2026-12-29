@@ -91,9 +91,9 @@ const READOUT = 60;
 const HAVE_FUTURE_DATA = 3;
 /** MediaError.MEDIA_ERR_DECODE */
 const CANNOT_DECODE = 3;
-/** Seconds. Wider than one frame of an MP3, too short to miss a word. */
+/** Seconds. Wider than any spot that trips a decoder, too short to miss a word. */
 const PAST_THE_SPOT = 0.06;
-/** How often one jump may trip the decoder before we stop trying. */
+/** How often in a row a recording is opened again before we do without it. */
 const MOST_RESCUES = 3;
 
 const nameOf = (error: unknown) => (error as { name?: string } | undefined)?.name;
@@ -119,7 +119,9 @@ export class PlaybackController {
   private silent = false;
   /** only the latest attempt to start the sound may report back */
   private attempt = 0;
-  /** times the recording was opened again since someone last moved the playhead */
+  /** where the recording went on after it was opened again */
+  private rescuedTo = -1;
+  /** how often in a row that has been necessary */
   private rescues = 0;
   private unfollow?: () => void;
 
@@ -238,7 +240,7 @@ export class PlaybackController {
     this.attempt++;
     this.media = media;
     this.silent = false;
-    this.rescues = 0;
+    this.rescuedTo = -1;
     if (this.snapshot.blocked || this.snapshot.broken)
       this.publish({ blocked: false, broken: false });
     if (media) {
@@ -300,11 +302,15 @@ export class PlaybackController {
    *  frame. The decoder then gives up on a recording that is fine everywhere
    *  else. Go on just past that spot; moving there opens the file again. */
   private rescue(media: MediaLike): boolean {
-    if (media.error?.code !== CANNOT_DECODE) return false;
-    if (this.silent || this.rescues >= MOST_RESCUES) return false;
-    this.rescues++;
+    if (media.error?.code !== CANNOT_DECODE || this.silent) return false;
     // Its own position: a jump made with a media key may not have reached us yet.
-    this.moveTo(Math.min(media.currentTime + PAST_THE_SPOT, this.snapshot.duration));
+    const { currentTime } = media;
+    const wentOn = currentTime - this.rescuedTo;
+    const noBetter = wentOn > -PAST_THE_SPOT / 2 && wentOn < 1;
+    this.rescues = noBetter ? this.rescues + 1 : 1;
+    if (this.rescues > MOST_RESCUES) return false;
+    this.rescuedTo = currentTime + PAST_THE_SPOT;
+    this.moveTo(Math.min(this.rescuedTo, this.snapshot.duration));
     if (this.wantsToPlay) void this.play();
     return true;
   }
@@ -414,7 +420,6 @@ export class PlaybackController {
   };
 
   readonly seek = (to: number): void => {
-    this.rescues = 0;
     this.moveTo(Math.max(0, Math.min(to, this.snapshot.duration)));
     // A recording that had run out needs starting again.
     if (this.wantsToPlay && this.sound?.paused) void this.play();

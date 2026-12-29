@@ -511,6 +511,9 @@ test('a recording is searched for bytes that look like frames of another kind', 
   assert.equal(frameAt(Buffer.from(other), 0).channels, 2);
   assert.deepEqual(deadSpots(sound({ [inside]: other, [inside + step]: other })), [], 'two are not enough');
   assert.deepEqual(deadSpots(sound({ [inside]: other, [inside + step]: other, [inside + 2 * step]: other })), [0.26]);
+  // two that end where the next real frame begins are three in a row as well; one is followed by two real ones, and does no harm
+  assert.deepEqual(deadSpots(sound({ [11 * size - 2 * step]: other, [11 * size - step]: other })), [0.26]);
+  assert.deepEqual(deadSpots(sound({ [11 * size - step]: other })), []);
 });
 
 test('a word that is only missing, or only added, is heard again in its own seconds', () => {

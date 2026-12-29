@@ -1,0 +1,411 @@
+{
+ "slug": "sds-web-crawler",
+ "title": "The Web Crawler",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "52344172eca175e8",
+ "watchedAt": "2026-12-29T09:13:38.397Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Ch3 1:24 puts 'or cosine similarity' under Jaccard's '3 ÷ 5 = 0.6' with the slider at 0.6, which implies cosine gives 0.6 for these sets; on these two four-element sets cosine is 3/√(4·4) = 0.75. Ch3 0:38 says the loop checks a content-based signature 'before crawling a link', but ch1 0:41–0:50 shows the content is only read after the fetch. Ch4 1:07 says an even schedule 'always' keeps more copies fresh, which is Cho and García-Molina's result inside their model, stated without that caveat. Most other claims trace cleanly to their quotes.",
+  "depth": "The numbers are real and sourced: 1,600 writes/s, 40,000 searches/s, about 300 connections, a 10× delay, DNS at 87% falling to 25%. The mechanisms stop at the diagram: how the per-host wait is enforced while the frontier keeps feeding that host, how a content signature is compared across billions of pages (Jaccard is named, but no way to compute it at scale), and how the query cache is invalidated. Trade-offs are almost absent; the sharpest one, stale copies versus fetch budget, is only gestured at in ch4.",
+  "clarity": "Terms are introduced with a picture before they are used (frontier, signature, crawled links, DNS as the phone book, handshake, the robots file), and the lines are short and speakable. The weak spots are ch3 0:38–1:25, where a viewer cannot tell how a signature exists before the fetch; ch4 1:07, where 'always' sits beside a popularity-based schedule that is not uniform and the book never reconciles the two; and ch2 1:12, where 'a quieter bottleneck' is said beside an 87% figure.",
+  "story": "The arc is built on purpose. The ch1 'Hold that thought' at 1:11 pays off in ch3 ('the signature says stop'). Ch2's politeness returns as the crawl-delay caveat in ch4 at 1:31. Ch4's 'clocks feed it too' at 1:37 closes the frontier thread. Ch5's 'one loop, kept honest' bookends ch1's 'one loop, two tables'. It loses a little for the ch5 query half, which reads as a coda rather than part of the crawl, and for 'That is the web crawler, solved' at 1:49, which overclaims.",
+  "visual": "Most frames carry the idea: the A→B→C→A cycle with its fetch counter (ch3 0:10), the one-host flood and load bar (ch2 0:20), the reverse-index board with hello AND world → 7, 9 (ch5 1:06), and the planned-route red X (ch1 1:30). Ch4 is weaker: long stretches of identical grey cards show freshness only as dimming, and the ch1 'signature' is drawn as a barcode, which reads as a product code. A label at ch2 0:54 runs into the server graphic.",
+  "sync": "Labels appear about 0.2–0.6 s after the word, and motion lands on the spoken verb: pop, fetch, harvest, stamp (ch1 1:18–1:28), the same six fetches spaced out (ch2 0:51–1:00), and 1,600 and 40,000 (ch5 1:25 and 1:51). The one early label, 'the web' at ch1 1:25, is the kind a name may do before it is said. The exception is ch2 1:18, where '25% after' appears with nothing in the voice saying what changed.",
+  "sound": "Pace runs 108–175 wpm, most lines at 157–168, and the chapter-level figures are 134–146 wpm. Loudness is about −17 LUFS, the longest pause is under 1.9 s, and no word slipped. Identifiers are spoken as words ('crawl delay field', 'name to address', 'ten times'). It loses points because 18 lines (four each in ch2 and ch3, seven in ch4, three in ch5) were hurried and then slowed in the mix. The time-stretch is not measured for artefacts, and a listener may hear it.",
+  "curiosity": "The hooks land: 'Hold that thought' (ch1 1:11), 'the frontier's ranking is the route' (ch1 1:30), 'Google ignores it' (ch4 1:31), and the popular-versus-quiet split. The takeaway that freshness is the same frontier fed by clocks is a real mental model. Sources are named on screen ('the primer's example', 'Google, 1998'), which points a curious viewer to the papers."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "'87%' and then '25% after' appear on the stage with no spoken cause. The narration calls DNS 'a quieter bottleneck' beside a figure that says it took 87% of each thread's time in Mercator, which is not quiet. The '25%' is only after a cache, and the voice never says so.",
+   "fix": "Say 'In Mercator's measurements, DNS lookups took 87% of each thread's time; a local cache cut that to 25%.' Drop 'quieter'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'Is indistinguishable from an attack' overstates the cited source, which says a crawl 'may be construed as' a denial-of-service attack. The on-screen text ('a crawl can look like an attack') is more accurate than the narration.",
+   "fix": "Narrate 'can look like an attack', matching the source and the caption.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:24",
+   "severity": "major",
+   "problem": "'or cosine similarity' is printed under 'Jaccard: 3 ÷ 5 = 0.6' with the slider at 0.6, so a viewer would take cosine to give 0.6 for these sets. Cosine on these two four-element sets is 3/√(4·4) = 0.75.",
+   "fix": "Give cosine its own line and its own value (0.75 for these sets), or drop it from this example and keep it as a name only in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "major",
+   "problem": "The loop is said to check the crawled links table for a similar signature 'before crawling a link', but the signature includes the page's contents (ch1 0:41–0:50 shows the content read only after the fetch). The chapter never says how a mirror is caught without fetching it.",
+   "fix": "Show the order: the address half is checked before the fetch, and the content half after it. If the content matches a stored page, the new link is demoted or dropped. Add a frame or caption that makes the order explicit.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "The Jaccard panel reads 'shared ÷ all / 3 ÷ 5 = 0.6 / or cosine similarity', and the 0.6 marker on the scale sits under the cosine line. For these two sets cosine is 3 ÷ √(4×4) = 0.75, so a viewer can take cosine to give 0.6.",
+   "fix": "Give cosine its own panel with its own value (0.75 for these sets), or remove it from the number panel and say only that other measures exist.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "The MapReduce step keeps only addresses seen exactly once. On the stage foo.com/b, seen three times, is dropped entirely ('total 3, dropped'). That deletes every copy of a repeated address, including the one the crawler still needs to fetch, and the book presents it as clean-up.",
+   "fix": "Have the reduce emit one copy per address and say that the extras are removed, or state that this pass only flags duplicates and a later step keeps one copy.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "Jaccard is computed on two whole sets, and nothing explains how a crawler would get a signature for a billion pages. Broder's approach estimates resemblance from min-hash sketches because exact Jaccard over full content is too costly. The book hides this trade-off.",
+   "fix": "Add a frame in which a short sketch of each page estimates Jaccard, and say why exact comparison is too expensive at this scale.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "'3 ÷ 5 = 0.6' sits beside 'or cosine similarity', which implies cosine gives the same value. For these two 4-element sets cosine gives 0.75, and cosine is never defined.",
+   "fix": "Drop 'or cosine similarity' from this slide, or compute cosine separately and say what it measures.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "Fingerprint signatures are said to be compared with the Jaccard index. A hash of a page cannot be scored for overlap, so the mechanism shown is muddled: Jaccard applies to sets of content features or sketches, not to a single fingerprint.",
+   "fix": "Say what is compared (for example shingle sets or a MinHash sketch) and keep the fingerprint only for exact matches.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "major",
+   "problem": "The loop checks 'have we seen something with a similar signature' before crawling a link, but the signature is built from the page's contents, which exist only after the fetch (Ch 1 stamps it after the fetch). The chapter never says where the signature for an unfetched link comes from.",
+   "fix": "Say the check uses the signature stored from an earlier crawl of that address, or move the check after the fetch and show it that way.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "The chapter opens by saying the cycle makes the loop never terminate. Demotion only moves the repeat to the bottom ('still in the list, just last'), so the loop still has no stopping rule, and the chapter does not say so.",
+   "fix": "State what ends the crawl (an empty frontier, a budget, or a depth limit), or show the loop ending.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "'Keeps only the addresses seen exactly once' drops every address that appears twice, including the one good copy. A page linked from two places disappears from the cleaned list, and the chapter presents this as the fix without its cost.",
+   "fix": "Show keeping one copy per address (count at least one, output once), or add a caveat that the counting trick is illustrative.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "'An even schedule always keeps more copies fresh than one that matches each page's pace of change' states Cho and García-Molina's model result without its model caveat. The same chapter then recommends a popularity-based, non-uniform schedule at 0:48–0:58 and never reconciles the two.",
+   "fix": "Say 'in Cho and García-Molina's model, an even schedule kept more copies fresh in their two-page example'. Add one line that the rank-aware policy optimises a different goal (popular pages matter more), so the two claims do not conflict.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "'An even schedule always keeps more copies fresh than one that matches each page's pace' rests on one two-page example in Cho and Garcia-Molina's model. It also contradicts the rank-aware refresh the chapter recommended at 0:48, and the paper's own optimum is non-uniform, which the book does not mention.",
+   "fix": "Say 'in Cho and Garcia-Molina's two-page example, the even schedule kept more copies fresh', drop 'always', and state that the best policy is neither even nor pace-matching.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "'copies kept fresh 1.00' is shown for the even schedule with no unit or explanation. It is the paper's normalized freshness score, so a viewer learns that an even revisit schedule keeps every copy fresh.",
+   "fix": "Label the value as normalized (say what 1.00 means) or show relative values, and show the proportional result as a number rather than 'lower'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "Rank-aware refresh (popular sites sooner) is recommended, then at 1:07 an even schedule is said to beat pace-matching. The chapter never explains how these two differ or which one the design uses, so a newcomer cannot tell which policy to adopt.",
+   "fix": "Add one beat separating the two axes (popularity versus change rate), and say the paper's result is about change rate.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The 'signature' is drawn as a barcode, which reads as a product code rather than a fingerprint of the page.",
+   "fix": "Draw the signature as a hash-like pattern, or label the barcode 'fingerprint' on first appearance.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "'The frontier's ranking is the route' conflicts with chapter 2, where politeness decides which hosts are fetched when. Ranking is not the only thing that orders the crawl.",
+   "fix": "Say the ranking sets the order and politeness can delay a host, so no full route is planned.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The 'the web' graph label appears about 9.5 s before the narration says 'the web' at line 10.",
+   "fix": "Hold the label until the word is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "A 'rail.net' chip flies over the 'jobs.net' row of the frontier stack and overlaps it for a few frames.",
+   "fix": "Delay the chip or route its flight path away from the stack.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'Sorted set = a list kept in rank order' is a loose definition. A sorted set holds members with scores and keeps them in score order.",
+   "fix": "Say 'each link carries a score, and the set stays in score order'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'How often a crawler may knock is not in the standard' is attached to the RFC abstract, which does not say that. The quote that backs it is Google's note that crawl-delay is unsupported, which is a different claim.",
+   "fix": "Cite the RFC for 'the standard does not define a crawl rate', and keep Google's note for 'Google ignores crawl-delay'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The label 'wait = 10 × last download' runs into the server graphic at its left edge.",
+   "fix": "Shorten the label or move it left of the server so it clears the drawing.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says a crawl loop 'is indistinguishable from an attack'. The cited survey says it 'may be construed as a denial-of-service attack', so the spoken claim is stronger than the source.",
+   "fix": "Say 'can look like an attack', which is what the stage text already says at 0:07.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'Handshake = the hello before each fetch' appears in no cited source. The sources only say connections are kept open. The handshake-per-fetch framing holds only without pooling.",
+   "fix": "Cite a source for the handshake cost, or describe it as the cost of setting up each connection.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The wait label 'wait = 10 × last download' runs into the server icon, and 'download' touches the server edge in the frames at 0:55 and 0:57.",
+   "fix": "Move the label above the timer or shorten it so it clears the server.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The label 'wait = 10 × last download' runs into the server graphic in the frames at 0:57 and 1:00.",
+   "fix": "Move the label above the timer track or to the left of the server.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'87%' and '25% after' appear on screen with no narration or caption saying what they measure (time spent on DNS lookups, before and after the cache).",
+   "fix": "Caption both numbers, for example 'share of crawl time spent on DNS lookups'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "'The crawler stays fast only while other hosts are waiting' reads as 'idle', but it means 'queued and ready'.",
+   "fix": "Say 'while other hosts have links ready to fetch'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Across chapters 2 to 5, three to seven lines per chapter were hurried past the target pace and then time-stretched back to 168 wpm, so the voice itself is stretched and can sound slightly unnatural.",
+   "fix": "Set the pace in the voice generation for those lines, or rewrite the longest sentences so they fit without stretching.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "During the demotion animation the 'FRONTIER' heading overlaps the top pill of the list.",
+   "fix": "Move the heading up or hold the list still until the demotion has settled.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "'One early study' is never named on screen, so a viewer cannot find the source of the formatting-ignored claim.",
+   "fix": "Name the paper (Broder et al. 1997) in the narration or caption.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The narration says freshness is 'fed by clocks instead of links', but the stage shows 'links feed the frontier' and then 'clocks feed it too'.",
+   "fix": "Say 'fed by clocks as well as links' to match the picture.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Seven lines in chapter 4 were hurried and then slowed to 168 wpm before timing. The script is too dense for its slot, so the listener hears a stretched recording rather than a natural pace.",
+   "fix": "Trim those lines so they fit the slot at about 150 wpm instead of stretching the audio.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The legend 'bright = fresh, dim = old' is removed and the same bright and dim grid now shows change speed, so a dim page can be read as stale.",
+   "fix": "Use a different encoding for change rate, or re-caption the grid.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The line says the query service strips markup and fixes typos, but the two quotes cited for it cover only splitting into terms and normalising capitalisation. The markup and typo steps are unsourced in the record.",
+   "fix": "Add the README lines for markup stripping and typo fixing to this line's sources, or cut those steps from the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "'That is the web crawler, solved' overclaims for a design exercise whose throughput figures are labelled '(assumed)' on the same stage.",
+   "fix": "Change to 'That is one workable design' or 'That is the skeleton, at scale'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Popular queries never travel that far again' is an overstatement. Caches miss and go stale, and the primer says only that popular queries 'can be served' from memory.",
+   "fix": "Say 'usually' or 'rarely'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "'That is the web crawler, solved ... at planetary scale' overclaims. The scale numbers are labelled assumed (1,600 pages per second, 40,000 searches per second), and the chapter shows no failure modes.",
+   "fix": "Replace 'solved' with 'the skeleton' and drop 'planetary scale', or qualify it with the assumed numbers.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch3 0:10–0:22: the A→B→C→A cycle turns while the fetch counter climbs 4, 6, 9, 11 … 21 and 'never ends' appears. A viewer feels the loop trap before any word about signatures, and the picture sets up the fix that follows.",
+ "confidence": "medium: high on visuals and sync, since I read every frame page and per-second sheet and checked the cosine arithmetic (0.75, not 0.6). Medium on sound, since I had the measured figures and no audio, so the time-stretch and slips are as measured. Medium on sources: I checked the quotes as given in the record and did not open the papers.",
+ "each": [
+  {
+   "accuracy": 6,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Ch3 1:24 puts 'or cosine similarity' under Jaccard's '3 ÷ 5 = 0.6' with the slider at 0.6, which implies cosine gives 0.6 for these sets; on these two four-element sets cosine is 3/√(4·4) = 0.75. Ch3 0:38 says the loop checks a content-based signature 'before crawling a link', but ch1 0:41–0:50 shows the content is only read after the fetch. Ch4 1:07 says an even schedule 'always' keeps more copies fresh, which is Cho and García-Molina's result inside their model, stated without that caveat. Most other claims trace cleanly to their quotes.",
+   "depth": "The numbers are real and sourced: 1,600 writes/s, 40,000 searches/s, about 300 connections, a 10× delay, DNS at 87% falling to 25%. The mechanisms stop at the diagram: how the per-host wait is enforced while the frontier keeps feeding that host, how a content signature is compared across billions of pages (Jaccard is named, but no way to compute it at scale), and how the query cache is invalidated. Trade-offs are almost absent; the sharpest one, stale copies versus fetch budget, is only gestured at in ch4.",
+   "clarity": "Terms are introduced with a picture before they are used (frontier, signature, crawled links, DNS as the phone book, handshake, the robots file), and the lines are short and speakable. The weak spots are ch3 0:38–1:25, where a viewer cannot tell how a signature exists before the fetch; ch4 1:07, where 'always' sits beside a popularity-based schedule that is not uniform and the book never reconciles the two; and ch2 1:12, where 'a quieter bottleneck' is said beside an 87% figure.",
+   "story": "The arc is built on purpose. The ch1 'Hold that thought' at 1:11 pays off in ch3 ('the signature says stop'). Ch2's politeness returns as the crawl-delay caveat in ch4 at 1:31. Ch4's 'clocks feed it too' at 1:37 closes the frontier thread. Ch5's 'one loop, kept honest' bookends ch1's 'one loop, two tables'. It loses a little for the ch5 query half, which reads as a coda rather than part of the crawl, and for 'That is the web crawler, solved' at 1:49, which overclaims.",
+   "visual": "Most frames carry the idea: the A→B→C→A cycle with its fetch counter (ch3 0:10), the one-host flood and load bar (ch2 0:20), the reverse-index board with hello AND world → 7, 9 (ch5 1:06), and the planned-route red X (ch1 1:30). Ch4 is weaker: long stretches of identical grey cards show freshness only as dimming, and the ch1 'signature' is drawn as a barcode, which reads as a product code. A label at ch2 0:54 runs into the server graphic.",
+   "sync": "Labels appear about 0.2–0.6 s after the word, and motion lands on the spoken verb: pop, fetch, harvest, stamp (ch1 1:18–1:28), the same six fetches spaced out (ch2 0:51–1:00), and 1,600 and 40,000 (ch5 1:25 and 1:51). The one early label, 'the web' at ch1 1:25, is the kind a name may do before it is said. The exception is ch2 1:18, where '25% after' appears with nothing in the voice saying what changed.",
+   "sound": "Pace runs 108–175 wpm, most lines at 157–168, and the chapter-level figures are 134–146 wpm. Loudness is about −17 LUFS, the longest pause is under 1.9 s, and no word slipped. Identifiers are spoken as words ('crawl delay field', 'name to address', 'ten times'). It loses points because 18 lines (four each in ch2 and ch3, seven in ch4, three in ch5) were hurried and then slowed in the mix. The time-stretch is not measured for artefacts, and a listener may hear it.",
+   "curiosity": "The hooks land: 'Hold that thought' (ch1 1:11), 'the frontier's ranking is the route' (ch1 1:30), 'Google ignores it' (ch4 1:31), and the popular-versus-quiet split. The takeaway that freshness is the same frontier fed by clocks is a real mental model. Sources are named on screen ('the primer's example', 'Google, 1998'), which points a curious viewer to the papers."
+  },
+  {
+   "accuracy": "Most numbers check out: 1,600 writes a second is 4 billion a month over 2.5 million seconds (ch1 1:39), 40,000 searches a second is 100 billion over 2.5 million seconds (ch5 1:25), and the quoted sources match. It is held back by the cosine panel at ch3 1:22, where cosine is shown beside the Jaccard result of 0.6, though cosine on these two sets is 0.75. It is also held back by the MapReduce dedupe at ch3 1:11, which drops every copy of a repeated address, and by the word 'always' at ch4 1:07, which turns one two-page example from a model paper into a general rule.",
+   "depth": "The book covers the primer's skeleton with some real mechanisms: DNS taking 87% of thread time and falling to 25% after caching (ch2 1:12 to 1:23), about 300 open connections (ch2 1:25), and Jaccard worked on two sets (ch3 1:17). It stops short where an expert would push. The signature is never computed, so exact Jaccard over a billion pages is implied, with no min-hash or sketch. Per-host queues are not shown, and the cost of demoting a link against keeping a dedupe table is not weighed.",
+   "clarity": "Terms are defined on screen before use: the frontier as 'every link still owed a visit' (ch1 0:21), the signature as 'a fingerprint of the page' (ch1 1:09), DNS as 'the web's phone book' (ch2 1:18), and the reverse index as 'word → its pages' (ch5 0:20). Most lines are short and speakable. It is held back by the dense run in ch3 from 1:03 to 1:25, which packs in the MapReduce step, the Jaccard index and Broder's canonical form in one breath.",
+   "story": "The arc is clear: a loop (ch1), politeness (ch2), duplicates (ch3), freshness (ch4), then search (ch5). The signature is planted at ch1 1:11 with 'Hold that thought' and paid off in ch3. The ch1 line 'one ranked list, one loop, two tables' and 'everything else keeps this loop honest' returns in the ch5 close at 1:28 to 1:57. It is held back only by 'solved' at ch5 1:49, which the design's own gaps have not earned.",
+   "visual": "Many frames carry the idea without the caption: the cycle with its fetch counter (ch3 0:08 to 0:22), the robots box with 'how often?' marked 'not in the standard' (ch2 0:47 to 0:50), the Venn diagram with b, c, d in the overlap (ch3 1:17 to 1:25), and the query tidy-up from '<b>Hello</b> Wrold' to 'hello world' (ch5 0:54 to 1:03). It is held back by the identical grey tiles in ch4 at 0:32 to 0:40, which stand for a billion links and show nothing about them, by a wait label running into the server icon (ch2 0:57), and by a chip that overlaps the frontier stack (ch1 1:32).",
+   "sync": "Labels land 0.2 to 0.6 s after the word, numbers never come early, and the picture stays within 31 ms of the sound. The motion follows the speech: the fetch counter climbs as 'never ends' is said (ch3 0:20), the fleet appears on 'crawler machines' (ch1 1:41), and five parts light up in order from 1:35 to 1:46 (ch5). The small deductions are the 'the web' graph label, which arrives about 9.5 s before the word (ch1 1:25), and the ch4 1:34 line 'fed by clocks instead of links', which the on-screen 'clocks feed it too' contradicts.",
+   "sound": "Every word was heard as written, with no slips. Loudness is about -17 LUFS and the longest pause is 1.8 s. The pace is brisk: the usual lines in chapters 2 to 4 run at 164 to 168 wpm, and 3 to 7 hurried lines per chapter were slowed to 168 before measuring, so a listener hears a script that did not fit its slot. Chapter 1 ranges from 108 to 175 wpm, which is uneven.",
+   "curiosity": "The hooks are sharp: 'Careful: an even schedule always keeps more copies fresh' (ch4 1:07), 'Google ignores it' against crawl-delay (ch4 1:31), and 'how often a crawler may knock is not in the standard' (ch2 0:39). Each leaves a concrete question a viewer would want to chase into the code, such as the reduce step or how the signature is built. It loses a little because the two points a curious expert would check first, the cosine panel and the dedupe, do not hold up."
+  },
+  {
+   "accuracy": "Ch 4 at 1:10 shows 'copies kept fresh 1.00' for an even schedule. That is the paper's normalized score with no unit, so a viewer would read it as 100% of copies fresh (critical). Ch 3 at 1:22 sets '3 ÷ 5 = 0.6' beside 'or cosine similarity', which implies cosine gives the same value (it gives 0.75 for these sets). Ch 2 at 0:00 says a crawl 'is indistinguishable from an attack' where the source says it 'may be construed as' one.",
+   "depth": "Mostly an overview of the primer's design, with papers cited as backing. Ch 2 at 1:12 shows the 87% DNS share, and Ch 3 at 1:22 shows Jaccard, but neither explains why lookups dominate or how a page becomes a set that can be compared. Ch 3 at 1:03 drops every address seen twice, a choice the chapter presents without its cost.",
+   "clarity": "Good for a newcomer: terms such as frontier, signature and reverse index are shown on screen, and the sentences are short and speakable. Gaps: 'cosine similarity' is named and never explained (Ch 3 at 1:15), 'stays fast only while other hosts are waiting' (Ch 2 at 1:31) reads as idle when it means queued, and 87% and 25% appear with no caption (Ch 2 at 1:12).",
+   "story": "Good arc: Ch 1 at 0:59 plants 'Hold that thought' and Ch 3 at 0:31 pays it off with the signature. 'The web feeds the crawler' and 'clocks feed it too' call back across chapters, and Ch 5 closes by recapping all the pieces. Two loose ends: Ch 3 at 0:56 says a cycle makes the loop never end, then only demotes the repeat, so the loop still never ends. Ch 4 at 0:48 recommends refreshing popular sites sooner, then at 1:07 says an even schedule beats matching each page's pace, and the two are never related.",
+   "visual": "Clean, legible frames with a consistent vocabulary: frontier stack, crawl ring, cycle, queues, index grid, cache. The 'no route is planned' X at Ch 1 at 1:36 and the frontier churn at 1:24 carry their ideas without relying on the caption. Deductions: at Ch 2 at 0:57 'wait = 10 × last download' runs into the server graphic, and at Ch 4 at 0:40 the 'bright = fresh' legend is dropped and bright and dim are reused for change speed.",
+   "sync": "Measured sync is excellent: labels land 0.2 to 0.6 s after their word, no number appears before it is said, and the pictures change on the named beat (Ch 3 at 0:49 'yes: don't fetch' on its word). The one deduction is Ch 2 at 1:35 to 1:42, where the same picture holds for about eight seconds while the narrator closes the chapter.",
+   "sound": "Pace and loudness are in band: 134 to 146 wpm per chapter, 108 to 175 wpm per line, about -17 LUFS, longest pause 1.8 s, and no slips. Deductions: three to seven lines per chapter were hurried past the target and then time-stretched back to 168 wpm, which can sound slightly unnatural, and technical terms such as Jaccard and cosine are not set up for the ear.",
+   "curiosity": "Several sharp hooks: 'the frontier's ranking is the route', the uniform-beats-proportional result, and 'Google ignores the crawl delay field' each leave a usable mental model. The book ends on a summary rather than an open question, and the Jaccard and freshness results are stated without the reasoning that would send a viewer to the paper."
+  }
+ ]
+}

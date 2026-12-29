@@ -1,7 +1,8 @@
-// Places in an MP3 a player must not jump to. A browser finds a moment by guessing the byte and then looking for three frame starts
-// in a row. Compressed sound now and then holds three look-alikes, with another rate or other channels, and a browser that locks on
-// to those gives up on the whole recording ("Unsupported midstream configuration change"). About one chapter in eighteen has such
-// a place, a fortieth of a second wide.
+// Places in an MP3 a player must not jump to. A browser finds a moment by guessing the byte, looking for three frame starts in a row
+// and beginning at the middle one. Compressed sound now and then holds look-alikes. When the middle one has another rate or other
+// channels, Chromium gives up on the whole recording ("Unsupported midstream configuration change"). About one chapter in twenty has
+// such a place, a thirtieth of a second wide. (Two real frames after one look-alike are far more common, and nearly always harmless.
+// The player gets past both: see `rescue` in the engine's controller.)
 //   node generator/dead-spots.mjs <file.mp3> …
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -40,10 +41,10 @@ export function deadSpots(b) {
   const spots = [];
   for (let t = 0, frame = own; frame; i += frame.size, t += frame.seconds, frame = frameAt(b, i)) {
     for (let k = i + 1; k < i + frame.size; k++) {
-      const one = frameAt(b, k);
-      const two = one && frameAt(b, k + one.size);
-      const three = two && frameAt(b, k + one.size + two.size);
-      if (three && (three.hz !== own.hz || three.layer !== own.layer || three.channels !== own.channels)) spots.push(Number(t.toFixed(2)));
+      const first = frameAt(b, k);
+      const middle = first && frameAt(b, k + first.size);
+      const last = middle && frameAt(b, k + first.size + middle.size);
+      if (last && (middle.hz !== own.hz || middle.layer !== own.layer || middle.channels !== own.channels)) spots.push(Number(t.toFixed(2)));
     }
   }
   return spots;

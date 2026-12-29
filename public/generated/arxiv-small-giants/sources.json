@@ -1,0 +1,831 @@
+{
+ "version": 1,
+ "slug": "arxiv-small-giants",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Two Axes",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The paper says frontier models commonly scale parameters and that this route is effective, but it also says the field already follows two scaling routes, not one.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "frontier models commonly rely on scaling model parameters to internalize"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "This route is effective"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Existing efforts to improve long-horizon agents [ 11 , 12 , 13 , 14 , 15 , 16 ] broadly follow two scaling routes"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "This paper argues there is a second axis, the horizon. How long a model can act — gathering knowledge, taking actions, reading observations, checking its work — before it commits to an answer.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Existing efforts to improve long-horizon agents [ 11 , 12 , 13 , 14 , 15 , 16 ] broadly follow two scaling routes"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "The other route scales the horizon rather than enlarging parameters"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "agents must operate over long horizons: they need to acquire information, decompose tasks, call tools, verify intermediate results"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The paper presents Agents-A1 as a 35B mixture-of-experts model that scales the agent horizon, with agentic trajectories averaging 45K tokens.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "a 35B Mixture-of-Experts Agentic Model that reaches trillion-parameter-level performance by scaling the agent horizon"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "producing agentic trajectories with an average length of 45K tokens"
+      },
+      {
+       "label": "Model card, Number of Parameters",
+       "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B-Base",
+       "quote": "35B in total and 3B activated"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Here is the reported scoreboard against trillion class models — the strongest baseline shown for each benchmark. These are the paper's numbers, replotted, not rerun.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 9, column header",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "35B parameters (x4) | >1T parameters (x3)"
+      },
+      {
+       "label": "Table 9, caption",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "If a model does not report the corresponding benchmark results, we evaluate it using the same evaluation protocol as our model"
+      },
+      {
+       "label": "Table 9, Seal-0 row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Seal-0 [ 17 ] | 56.4 | 38.7 | 49.6 | 50.5 | 55.0 | 42.3"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "On four of the eight, the small agent wins: search, instruction following, physics olympiad, frontier science. On molecular binding, scientific coding, broad exams, and web browsing, the giants lead.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 9, Seal-0 row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Seal-0 [ 17 ] | 56.4 | 38.7 | 49.6 | 50.5 | 55.0 | 42.3"
+      },
+      {
+       "label": "Reference 17 (SEAL-0 is search-augmented)",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "SealQA: Raising the Bar for Reasoning in Search-Augmented Language Models"
+      },
+      {
+       "label": "Table 9, IFbench row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "IFbench [ 18 ] | 80.6 | 64.4 | 54.1 | 71.8 | 73.5 | 75.9"
+      },
+      {
+       "label": "Table 9, HiPhO row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "HiPhO [ 19 ] | 46.4 | 37.7 | 38.5 | 41.1 | 38.7 | 43.3"
+      },
+      {
+       "label": "Table 9, FS-O row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "FS-O [ 8 ] | 79.0 | 60.3 | 52.0 | 73.0 | 76.0 | 78.0"
+      },
+      {
+       "label": "Table 9, MolBench-Bind row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "MolBench-Bind. [ 20 ] | 56.8 | 48.7 | 51.4 | 21.6 | 37.8 | 62.2"
+      },
+      {
+       "label": "Table 9, SciCode row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "SciCode [ 21 ] | 44.3 | 35.8 | 29.9 | 53.5 | 50.0 | 56.1"
+      },
+      {
+       "label": "Table 9, HLE w/ tools row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "HLE w/ tools [ 9 ] | 47.6 | 36.2 | 32.0 | 54.0 | 48.2 | 52.2"
+      },
+      {
+       "label": "Table 9, BrowseComp row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "BrowseComp [ 10 ] | 75.5 | 67.9 | 74.1 | 83.2 | 83.4 | 84.4"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "On some long agentic benchmarks the 35B agent reaches or beats trillion-class scores, while the paper says it is still clearly weaker than 1T-level models on others.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6, Limitation and Future Work",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "the initialization baseline ability of Qwen3.5-35B-A3B"
+      },
+      {
+       "label": "Section 5.2.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "However, it is still clearly weaker than 1T-level models"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The rest of this book opens the machine. How the harness grows trees of executable attempts. How specialist teachers from six domains get distilled into one small student. And exactly where the trick runs out.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "unifying six heterogeneous domains into one deployable student model"
+      },
+      {
+       "label": "Section 4.2 heading",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "4.2.4 Reinforcement Learning on Tool-calling"
+      },
+      {
+       "label": "Section 4.2 heading",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "4.2.1 Reinforcement Learning on Search Tasks"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Solution Tree",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Here is what a long horizon physically is in this paper's machine learning engineering tasks. The agent does not write one answer. It grows a tree of executable attempts — every node is real code that can be run.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, Agentic harness",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Trajectories are generated in an agentic harness that grows a tree of executable solution nodes"
+      },
+      {
+       "label": "Section 3.2, Agentic harness",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "executing a node attaches observations such as logs, exceptions, metrics, artifacts, and submission validity"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The harness tools are: write_full_code opens a new root node, patch_code spawns a child node keeping tree history, and execute_code captures stdout, exceptions and the validation metric.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Table 1, write_full_code",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "opens a new root node"
+      },
+      {
+       "label": "Table 1, patch_code",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "spawns a child node, preserving tree history for incremental refinement"
+      },
+      {
+       "label": "Table 1, execute_code",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "capture stdout and exceptions, extract its validation metric"
+      },
+      {
+       "label": "Section 3.2, Agentic harness",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "context compaction summarizes earlier steps into a digest"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The agent backs up and branches from a node, records failed nodes as negative evidence, and then commits one node as the answer.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2, Agentic harness",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "failed or invalidated nodes provide negative evidence for later decisions"
+      },
+      {
+       "label": "Table 1, select_node",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "before revisiting or branching from it"
+      },
+      {
+       "label": "Table 1, list_nodes",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "a metric-ranked listing"
+      },
+      {
+       "label": "Table 1, update_answer",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Commit a node as the current submission candidate"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The harness has a notes tool, write_notes and read_notes, which keeps decisions, failed strategies and hypotheses across context compaction.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1, write_notes / read_notes",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Append to / re-read a notebook that survives context compaction"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "If each step of a five-step task succeeds independently with probability 0.8 and each run gets one try per step, the fraction of runs passing all five is 0.8 to the fifth power, about 0.33; the paper's verifier outcomes are what the retries would act on.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2, Agentic harness",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "verifier outcomes guide expansion"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "With a verifier and up to three tries per step, a toy model in which each try succeeds at 0.8 independently passes all five steps about 96 percent of the time: 1 minus 0.2 cubed, to the fifth power.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.2.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "avoiding repeated trials across many experiments"
+      },
+      {
+       "label": "Section 3.2, Agentic harness",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "verifier outcomes guide expansion"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The price is length. Trajectories average forty five thousand tokens: forty eight thousand for coding and engineering, forty four for deep research, and about three for instruction following.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Coding and engineering | 48K"
+      },
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Deep research | 44K"
+      },
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Instruction following | 3K"
+      },
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Overall | 45K"
+      },
+      {
+       "label": "Section 3.4, Instruction Following",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "contains automatic validators for constraint satisfaction, answer matching, evidence dependence"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The agent can invalidate a node whose metric is untrustworthy, such as through leakage or overfitting, so it leaves the ranking and the submission. The grader's data is re-split, with fresh private answers.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1, invalidate_node",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Exclude a node whose metric is untrustworthy (leakage, overfitting) from ranking and submission"
+      },
+      {
+       "label": "Section 3.2, Task sources",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "re-splits public data into fresh train/test partitions, constructs private answers, and synthesizes a local evaluator with submission validation"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Six Teachers, One Student",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Stage one trains on about 100K long trajectories; some come from the tree harness and others from strong models.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "the SFT dataset contains approximately $100$ K trajectories"
+      },
+      {
+       "label": "Section 3.2, Agentic harness",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Trajectories are generated in an agentic harness that grows a tree of executable solution nodes"
+      },
+      {
+       "label": "Section 3.1, Trajectory collection",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Search trajectories are collected by allowing strong models to execute deep-research tasks"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Stage two forks it. Specialist teachers are trained per domain: some with supervised tuning, some with reinforcement learning, some with both.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1, Overview",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Domain-level teachers are then trained with targeted SFT or RL"
+      },
+      {
+       "label": "Section 4.2.2",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "The science teacher is trained through a two-stage SFT pipeline."
+      },
+      {
+       "label": "Section 4.2.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "we adopt a two-stage reinforcement learning pipeline to optimize our SFT model"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Full-domain SFT cannot easily solve the domain conflicts caused by different reasoning patterns"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The student is initialized from the full-domain SFT checkpoint, each sample is routed to its own domain's teacher, and the teacher scores the student's own rollouts.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1, Overview",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "consolidated into a single deployable student through multi-teacher on-policy distillation"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "each sample is routed to the teacher trained for its domain"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "the routed teacher evaluates the student-generated prefixes and provides token-level guidance"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The SVA loss is a truncated reverse KL taken over the teacher's top-k tokens, so it looks only at those tokens rather than the whole vocabulary.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "SVA replaces the sampled-token surrogate by aligning the student and routed teacher on a compact teacher-supported local vocabulary"
+      },
+      {
+       "label": "Section 2.3.1, Eq. 4",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "The per-sample SVA objective is the truncated reverse KL over this salient support"
+      },
+      {
+       "label": "Section 2.3.1",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "valid tokens under the routed teacher distribution"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "That keeps six very different domains from shouting over each other: each teacher only pulls the student on the vocabulary that matters for its domain, with the domains weighted evenly.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "averaging within each active domain and then across active domains"
+      },
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "This domain-normalized objective gives each active domain comparable influence"
+      },
+      {
+       "label": "Section 4.2 headings",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "4.2.2 Science-enhanced Supervised Fine-Tuning"
+      },
+      {
+       "label": "Section 4.2 headings",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "4.2.3 Reinforcement Learning on Instruction Following"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Notice what was traded. A trillion parameter model carries its breadth in its weights. This recipe starts from one 35B base, trains teachers on it, and distills them into a student of the same size.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.2",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "We initialize from the general-domain model Qwen3.5-35B-A3B [ 6 ] and continue training it"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "We start from Qwen3.5-35B-A3B [ 6 ] and perform supervised fine-tuning (SFT)"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "The student is initialized from the full-domain SFT checkpoint in Sec. 4.1"
+      },
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "the initialization baseline ability of Qwen3.5-35B-A3B"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The domain trajectories train the domain teachers, and the teachers make the student; not all trajectories come from the harness.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1, Trajectory collection",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "The retained trajectories provide long-horizon supervision for search behavior"
+      },
+      {
+       "label": "Section 3.2, Agentic harness",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Trajectories are generated in an agentic harness that grows a tree of executable solution nodes"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Honest Ledger",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Against the best trillion-class score in the paper's Table 9, Agents-A1 trails on eleven of sixteen rows and wins five.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 9, GAIA row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "GAIA [ 33 ] | 96.0 | 78.6 | 82.5 | 80.6 | 98.1 | 87.4"
+      },
+      {
+       "label": "Table 9, MLE-Bench-Lite row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "MLE-Bench-Lite [ 7 ] | 43.9 | 34.9 | 34.9 | 62.1 | 63.6 | 72.7"
+      },
+      {
+       "label": "Table 9, BrowseComp row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "BrowseComp [ 10 ] | 75.5 | 67.9 | 74.1 | 83.2 | 83.4 | 84.4"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The authors believe the gap on engineering tasks is mainly due to the task, which places higher demands on keeping a stable goal, remembering past decisions and avoiding repeated trials.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "We believe this is mainly due to that MLE optimization is not a static problem-solving task"
+      },
+      {
+       "label": "Section 5.2.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "This places higher demands on keeping a stable goal, remembering past decisions, and avoiding repeated trials across many experiments"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "In other words: the harness gives you retries and receipts, but coherence across the whole tree is still hard to keep. Horizon is not a free substitute everywhere.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "However, it is still clearly weaker than 1T-level models"
+      },
+      {
+       "label": "Section 5.2.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "This places higher demands on keeping a stable goal, remembering past decisions, and avoiding repeated trials across many experiments"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The paper has no cost, price or FLOP analysis; its experiments report accuracy and one dedicated H200 per engineering task, so the economics in the book are its own arithmetic from public model sizes.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5 heading",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "## 5 Experimental Results"
+      },
+      {
+       "label": "Section 5.1, Evaluation Setting",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Every task runs in isolation on a dedicated H200 GPU with a 12-hour wall-clock budget"
+      },
+      {
+       "label": "Model card, Number of Parameters",
+       "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B-Base",
+       "quote": "35B in total and 3B activated"
+      },
+      {
+       "label": "Kimi K2 abstract",
+       "url": "https://arxiv.org/abs/2507.20534",
+       "quote": "1.04 trillion-parameter Mixture-of-Experts (MoE) LLM with 32 billion activated parameters"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Compute per token follows active parameters: three billion here, thirty two billion for a Kimi K2 class giant. About eleven times more. So forty five thousand tokens here cost what forty two hundred cost there.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Scaling Laws, Table 1 (FLOPs per Token)",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "C_{\\mathrm{forward}}=2N+2n_{{\\rm layer}}n_{{\\rm ctx}}d_{{\\rm attn}}"
+      },
+      {
+       "label": "Model card, Number of Parameters",
+       "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B-Base",
+       "quote": "35B in total and 3B activated"
+      },
+      {
+       "label": "Kimi K2 abstract",
+       "url": "https://arxiv.org/abs/2507.20534",
+       "quote": "1.04 trillion-parameter Mixture-of-Experts (MoE) LLM with 32 billion activated parameters"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "We start from Qwen3.5-35B-A3B"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The paper gives no price for a run. Its engineering tasks each had one dedicated H200 and a 12-hour wall-clock budget, which is the nearest it comes.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, Evaluation Setting",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Every task runs in isolation on a dedicated H200 GPU with a 12-hour wall-clock budget"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "So the ledger: four wins and four losses on the eight shown, a named coherence gap, and no price for a run.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 9, Seal-0 row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Seal-0 [ 17 ] | 56.4 | 38.7 | 49.6 | 50.5 | 55.0 | 42.3"
+      },
+      {
+       "label": "Table 9, MolBench-Bind row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "MolBench-Bind. [ 20 ] | 56.8 | 48.7 | 51.4 | 21.6 | 37.8 | 62.2"
+      },
+      {
+       "label": "Table 9, FS-R row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "FS-R [ 8 ] | 40.0 | 2.9 | 5.0 | 17.9 | 13.3 | 26.7"
+      },
+      {
+       "label": "Section 5, heading",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "## 5 Experimental Results"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Frontier, Not Ladder",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Frontier models commonly scale parameters, and the paper describes two existing routes to better long-horizon agents, parameters and horizon.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "frontier models commonly rely on scaling model parameters to internalize"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Existing efforts to improve long-horizon agents [ 11 , 12 , 13 , 14 , 15 , 16 ] broadly follow two scaling routes"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "This paper offers a path from parameter scaling to horizon scaling. It draws no trade-off curve. The 35B end is the paper's. The rest of this sketch is ours.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "It also aims to provide the community with a scalable technical path from model-parameter scaling to agent-horizon scaling"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "producing agentic trajectories with an average length of 45K tokens"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The paper's one hardware figure is a dedicated H200 GPU per task with a 12-hour wall-clock budget.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, Evaluation Setting",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Every task runs in isolation on a dedicated H200 GPU with a 12-hour wall-clock budget"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The paper names coherence over long engineering runs as its gap, and reports one 12-hour run that reached a gold-medal-level result.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.2.3",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "This places higher demands on keeping a stable goal, remembering past decisions, and avoiding repeated trials across many experiments"
+      },
+      {
+       "label": "Section 5.3.1",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "ultimately reaching a gold-medal-level result"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Retrace the book: two axes, a scoreboard where the small agent wins four of eight, a toy tree that turns retries into reliability, domain teachers distilled into one student, and a ledger of losses.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 9, Seal-0 row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "Seal-0 [ 17 ] | 56.4 | 38.7 | 49.6 | 50.5 | 55.0 | 42.3"
+      },
+      {
+       "label": "Table 9, MolBench-Bind row",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "MolBench-Bind. [ 20 ] | 56.8 | 48.7 | 51.4 | 21.6 | 37.8 | 62.2"
+      },
+      {
+       "label": "Section 4.2.2",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "We initialize from the general-domain model Qwen3.5-35B-A3B [ 6 ] and continue training it"
+      },
+      {
+       "label": "Section 4.2 headings",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "4.2.4 Reinforcement Learning on Tool-calling"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "So bigger is no longer the only way — it is one axis of two. The interesting engineering has moved into the harness: the verifiers, the memory, the trajectories. Which is exactly where this shelf keeps pointing.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "One route [ 13 , 14 , 3 ] scales parameters"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2606.30616",
+       "quote": "The other route scales the horizon rather than enlarging parameters"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

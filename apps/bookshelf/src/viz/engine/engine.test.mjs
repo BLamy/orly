@@ -742,6 +742,14 @@ test('a jump made with a media key gets past such a spot as well', async () => {
   assert.equal(at().status, 'playing');
   near(audio.position, 6.06, 0.05);
   near(at().t, 6.06, 0.1);
+  for (let i = 0; i < 6; i++) {
+    audio.currentTime = 5.01;
+    await settle();
+    run(400);
+  }
+  assert.equal(at().broken, false, 'the same spot once more is no reason to give up');
+  assert.equal(audio.paused, false);
+  near(audio.position, 5.47, 0.05);
 });
 
 test('a paused player gets past such a spot as well, and stays paused', async () => {

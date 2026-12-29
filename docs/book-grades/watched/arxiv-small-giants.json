@@ -1,0 +1,427 @@
+{
+ "slug": "arxiv-small-giants",
+ "title": "Scaling the Horizon",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "63ed5dd05f1a44bf",
+ "watchedAt": "2026-12-29T09:16:31.422Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 7,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.38,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most scoreboard numbers match the quoted table rows (ch1 0:58 to 1:08, e.g. Seal-0 56.4 vs 55.0, MolBench-Bind 56.8 vs 62.2), and the ch4 5-wins/11-losses count agrees with the rows shown. Three claims drag it down: the 96% toy in ch2 1:14 to 1:30 is cited to paper sections that do not contain it; the instruction-following badge in ch3 0:14 to 0:21 says RL only, where the quoted source says RL 'to optimize our SFT model'; and the 11:1 per-token ratio in ch4 0:45 to 1:05 counts only the weight term, while the book's own cited formula adds a context term that is not small at 45K tokens.",
+  "depth": "The book shows real mechanisms: the tree tools (write_full_code, patch_code, execute_code, update_answer), the top-k reverse-KL support loss, per-domain routing with equal domain weights, and an honest ledger of losses. The loss, the routing and the teacher pipelines stay at diagram level, and the 'coherence gap' in ch4 0:11 to 0:32 is restated from the paper rather than explained. An expert would respect the ledger but would want the loss and the teacher training spelled out.",
+  "clarity": "Plain speech and clear stage tags carry most of the book; terms like horizon, harness and the teacher/student pair are set up before use. Two things hurt: ch3 0:51 introduces 'general agent' and 'ML engineering' as the sixth and fifth teachers after stage 2 showed four with no explanation, and ch3 0:34 to 0:49 stacks 'truncated reverse divergence on the teachers chosen support' into one sentence the ear cannot hold. The ch1 preview icons ('1 the tree', '2 six domains into one student') read as fragments.",
+  "story": "The arc is strong: ch1 plants 'where the trick runs out' and ch4 pays it off with the ledger; ch2 ends on 'how does a small model learn to drive this tree?' and ch3 answers it; ch5 says 'keep chapter four in your pocket', which ties back cleanly. The closing line, 'Which is exactly where this shelf keeps pointing', is vague and self-referential, and a viewer cannot tell what 'this shelf' is.",
+  "visual": "The ch2 tree, with the 0.97 node flagged and the ranking reshuffled, and the ch4 scale with its 'caveat' and 'a limit, not a price' tags are clear and honest. Weaker spots: ch3 0:02 to 0:05 trajectory ribbons cross the stage title; ch4 0:45 to 0:48 the '45,000 tokens' label sits over the 3B sphere; ch2 1:44 to 1:54 the struck-through 0.97 is hard to read; ch5 0:40 to 1:12 the rising curve reads as gain, not the 'leaking' the narration describes; and ch4's 16 bar rows are never named.",
+  "sync": "Labels land within about half a second of their spoken words, and numbers never arrive early (ch2 'exception: dead end' at 0:32, ch4 '11 losses' at 0:07, ch2 '96%' at 1:20). The early labels are names, not results (ch3 'teachers: 35B' 1.9 s early, 'student: 35B' 4.4 s early). The one dead spot is ch3 0:49 to 0:50, where the SVA chart clears to an empty stage for about a second before the domain diagram arrives.",
+  "sound": "Pace is 129 to 141 words a minute across the book, with every line inside the 116 to 174 band, no slips, and steady loudness at about -17 LUFS. Identifiers are spoken as words ('physics olympiad', 'frontier science', 'thirty five billion'). The weak spot is ch3 0:34 to 0:49, where the jargon is dense for the ear and 'SVA' appears on screen but is never spoken.",
+  "curiosity": "'Scores can lie' (ch2 1:42), 'does the loop buy anything' (ch2 0:56) and 'where does this hold up' (ch3 1:26) each leave a sharp question open. The ledger and the 'coherence gap' make a viewer want the paper's section 5.2.3. The book never points at code or an implementation, so it does not make a viewer want to look at the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The narration says the story 'has had one axis: parameters' and that 'this paper argues there is a second axis'. The paper's introduction says existing efforts 'broadly follow two scaling routes' (refs 11 to 16), and it describes its own aim as a path from parameter scaling to horizon scaling. A viewer would come away thinking the horizon axis is this paper's discovery.",
+   "fix": "Say the field already pursues both routes, and that the paper's claim is that a 35B model pushed along the horizon reaches trillion-class scores on some benchmarks.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "The 96% figure is our toy arithmetic (1 − 0.2³)⁵, which assumes independent tries and an exact verifier. The narration says 'three patches per step' (one attempt plus three more, i.e. four), while the formula uses three tries in total. The narration also states 'Nothing about the model got smarter — the harness converted retries plus verification into reliability' without the caveat, which appears only on screen at 1:17. The source panel cites paper sections for the number, and the ch5 retrace repeats 'a toy tree that turns retries into reliability' as a finding.",
+   "fix": "Say it in the narration: 'in our toy, if each try succeeds independently and the verifier is exact, three tries per step give 96%'. Use 'three tries' to match the formula, and label the source as our arithmetic, not the paper's.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "The 96% figure is arithmetic on independent tries with a perfect verifier (0.992^5). The narration says 'three patches per step... the harness converted retries plus verification into reliability', and the on-screen caveat ('our toy: independent tries, exact verifier') is dropped. The cited quote (Section 5.2.3, repeated trials on MLE tasks) does not support the number.",
+   "fix": "Say the assumption aloud: 'in a toy where every try is independent and the verifier never errs'. Drop 'converted' or cite a source for the conversion.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "major",
+   "problem": "The chapter is titled 'Six Teachers', but stage 2 at 0:11 to 0:20 shows four teachers (search, science, instruction following, tool calling). 'General agent' and 'ML engineering' appear at 0:51 with no introduction, and the narration never says where the other two come from.",
+   "fix": "Show all six teachers in stage 2, or say in narration that four are shown and two more (general agent, ML engineering) follow the same pattern, and introduce them before the routing diagram.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "The stage badge for instruction following reads 'RL' only (0:17 to 0:21). The cited paper text (section 4.2.3) says 'a two-stage reinforcement learning pipeline to optimize our SFT model', which implies SFT then RL. Search and tool calling are badged SFT + RL, so the badges are inconsistent with the source.",
+   "fix": "Check section 4.2.3. If the teacher starts from the SFT checkpoint, badge it 'SFT + RL' or write 'RL on the SFT model'. Make the badges follow the same rule for every domain.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "Stages 2 and 3 show four teachers (search, science, instruction following, tool calling). The narration says 'six domains' (ch1 1:28, ch3 0:49). ML engineering and general agent appear only as spokes at 0:51 and are never trained on screen, so the picture contradicts the count.",
+   "fix": "Show six teachers in stages 2 and 3, or name the four and say the other two are trained the same way. Name the six once, in order.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "The stage tags instruction following as RL only, with no SFT. The cited Section 4.2.3 says the RL pipeline is applied to 'our SFT model', which reads as SFT then RL. The sentence may refer to the shared stage-1 checkpoint, but the tag as drawn is not supported by the cited text.",
+   "fix": "Check 4.2.3. If the teacher starts from the shared SFT checkpoint, show that checkpoint as the shared base and tag the teacher accordingly, or footnote it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'Search and science come from strong models.' The cited quote (Section 3.1) supports only search. Nothing quoted says science trajectories came from strong models.",
+   "fix": "Cite the science source, or drop 'and science'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "Stages 2 and 3 show four teachers (search, science, instruction following, tool calling). ML engineering and general agent appear only in the spoke diagram at 0:51, and the narration says 'six domains' without naming them. The picture contradicts the count the narration gives.",
+   "fix": "Show all six teachers at stage 2 and name the two extra domains in the narration when they first appear.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "'Forty five thousand tokens here cost what forty two hundred cost there' comes from 3B vs 32B active parameters, i.e. per-token compute counted only from the weight term (2N). The book's own cited formula (Scaling Laws, Table 1) is 2N + 2·n_layer·n_ctx·d_attn, and at a 45K-token context the second term is not small. The caveat ('deliberately rough') is said once at 0:32 and not repeated before the 11:1 figure is stated flatly.",
+   "fix": "Say the ratio counts only the weight term and leaves out attention over the 45K context, which the cited formula shows is significant. Or drop the 4,200 figure and keep the honest 'no price in the paper' point.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "The narration says 'compute per token... cost what forty two hundred cost there', and the headline is 'about eleven to one per token'. The arithmetic is the active-parameter ratio (3B vs 32B) and ignores the context-length term in the cited formula (2·n_layer·n_ctx·d_attn). At 45K tokens that term is not obviously small for a large model. 'Kimi K2 class' also uses the K2 figure (32B active), not the K2.6 baseline named in the chart.",
+   "fix": "Say 'compute per token, roughly, ignoring context length' instead of 'cost', and show the attention term or a range. Name which baseline the 32B figure belongs to.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "'Compute per token follows active parameters', and 45,000 tokens here 'cost what forty two hundred cost there'. The cited formula is 2N + 2·n_layer·n_ctx·d_attn. The second term grows with context length, so at 45K tokens the parameter-only ratio is not what the formula gives, and the narration does not mention this.",
+   "fix": "Say that the ratio ignores attention cost, which rises with context length, or drop the 45K-token equivalence.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The closing line, 'Which is exactly where this shelf keeps pointing', is a pitch for a shelf the viewer has never been introduced to. The last thing a viewer keeps is the shelf, not the point about harness engineering.",
+   "fix": "End on the harness point (verifiers and memory are where the engineering is) and drop the shelf reference, or explain it in one clause.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The Seal-0 row quoted from Table 9 has six values ('56.4 | 38.7 | 49.6 | 50.5 | 55.0 | 42.3'), but the header quoted in the same panel is '35B parameters (x4) | >1T parameters (x3)', which is seven columns. The quote does not show which column is the strongest >1T baseline (55.0), so the scoreboard's 'strongest >1T' comparison cannot be checked from the sources.",
+   "fix": "Quote the full table header and row so each column can be mapped, or label the baseline as 'best of the paper's three >1T rows' with the row cited.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The chapter-preview icons are labelled '1 the tree', '2 six domains into one student' and '3 where it runs out'. The lowercase fragments read like typos, and the red-X icon for 'where it runs out' is the only picture of the idea.",
+   "fix": "Use short capitalised labels ('1 The solution tree', '2 Six teachers, one student', '3 Where the trick runs out') and give each a picture.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The Table 9 header lists seven columns (35B x4, >1T x3), but each quoted row has six numbers. The 'strongest >1T baseline' bars and the win and loss marks could be off if a >1T column is missing from the quote.",
+   "fix": "Confirm the row values against the paper before trusting the 4-4 scoreboard, and fix the quote if a cell was dropped.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The scoreboard shows four wins and four losses across eight benchmarks, and the screen does not say how those eight were chosen. The 5-wins, 11-losses count across all sixteen does not appear until ch4 at 0:12.",
+   "fix": "Say on the scoreboard that the eight are a selection, and show the full 5-11 count there.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The top node 0.97 is struck through in grey at 1:48 to 1:54 ('invalidated'), so its score is almost unreadable on the dark background at the moment the narration says the agent can invalidate it.",
+   "fix": "Keep the 0.97 legible under the strike, for example by dimming the node rather than striking the number, and leave the 'invalidated' tag readable.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The 'digest' box appears and is never explained; the narration covers only the notes file.",
+   "fix": "Add one line on context compaction and the digest, or remove the box.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "A 'digest' box appears at 0:28 and stays on stage until about 0:53. The narration never mentions context compaction or a digest.",
+   "fix": "Name it in the narration when it appears, for example 'the agent keeps a digest of older steps'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "'Nothing about the model got smarter, the harness converted retries plus verification into reliability' is spoken without the toy caveat. The 96% holds only if tries are independent and the verifier is exact. The stage label says so, but the voice does not.",
+   "fix": "Say 'in our toy, with independent tries and an exact verifier' in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:51",
+   "severity": "minor",
+   "problem": "The invalidated 0.97 node has a strike-through across its score, and the number cannot be read in the frames from 110 to 114 s.",
+   "fix": "Place the struck score beside the node, or fade the node instead of striking through the number.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'A trillion parameter model carries its breadth in its weights' is an interpretation, but the source list marks the whole line 'verified'. The quoted sections (4.2.2, 4.1, 4.3, 6) say the recipe starts from Qwen3.5-35B-A3B and does not mention trillion-parameter breadth.",
+   "fix": "Mark the breadth sentence as our reading in the source list, or cite a source for it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says 'Search and science come from strong models'. The only quote offered (section 3.1) covers search. Nothing quoted supports science.",
+   "fix": "Add a quote for the science trajectories, or drop 'and science' from the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The trajectory ribbons enter from the top and cross the stage title 'stage 1 · SFT: learn from worked examples' (frames at 1.7 s to 4.3 s), so the title is partly covered for about 3 seconds.",
+   "fix": "Start the ribbons below the title, or fade them out before they reach the title line.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "'SVA = salient vocabulary alignment' is on screen for about two seconds at 0:48 to 0:49. The narration never says it and never uses it again. The stage then goes blank for about a second (frame at 49.6 s) before the domain diagram appears.",
+   "fix": "Either say 'call it SVA' in the narration and keep the label up while the loss is explained, or drop the acronym. Fill the 49 s to 50 s gap with a continuous transition.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The line 'Search and science come from strong models' has a source for search only. Nothing cited supports science.",
+   "fix": "Cite the science source or soften the claim to search only.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "'SVA = salient vocabulary alignment' appears on screen for about one second and is never spoken, so the acronym does not stick.",
+   "fix": "Say the name once in the narration, or drop the acronym.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'A truncated reverse divergence on the teacher's chosen support' is dense for the ear, and the stage is blank for about a second at 0:49.",
+   "fix": "Split it: 'a one-sided divergence, computed only over the teacher's top tokens', and keep the chart on screen until the next beat.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'teachers: 35B' appears 1.9 s after its word and 'student: 35B' 4.4 s after (1:14), so the labels trail the narration.",
+   "fix": "Show each label when its word is spoken, or move the words to match the labels.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'Teachers: 35B' appears 1.9 s after its word, and 'student: 35B' appears 4.4 s after its word, at 1:14. The student node is still absent at the 72 s frame.",
+   "fix": "Bring up the student node as the narrator says 'student'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The '45,000 tokens' label sits over the orange 3B sphere on the balance (frame at 57.3 s), so the label and the sphere are hard to read together until the label moves above the stack at about 62 s.",
+   "fix": "Place the token label above the stack from the start.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The 16-row chart at 0:00 to 0:12 shows 16 unlabeled bar pairs, and only BrowseComp and SciCode are named, briefly at 0:09 to 0:11. A viewer cannot see which rows the giants win or lose, so 'eleven of sixteen' is unverifiable on screen.",
+   "fix": "Name each row briefly as its bar appears, or show the 16 names in a compact list while the count builds.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'H200' is read as an identifier, not spoken plainly, so it lands as a code name for the ear.",
+   "fix": "Say 'one H200 GPU' in full, or 'one Nvidia H200 GPU', and keep the on-screen label.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The 16-bar chart runs from 0:00 to 0:12 with names on only two rows (BrowseComp and SciCode). The viewer has to take '11 losses' on trust.",
+   "fix": "Name each row, or highlight the 11 losing rows one after another.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'A named coherence gap.' The paper offers a reason ('We believe this is mainly due to…') and does not name a gap.",
+   "fix": "Say 'a gap the authors attribute to long engineering runs'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The far-end curve rises steeply to the 1T sphere, so it reads as more gain at the far end. The narration says coherence 'starts leaking', and the picture never shows a leak; the crossed-out icons are too small to carry the point.",
+   "fix": "Draw the far end flattening or dropping, with the crossed-out goal, notes and repeated-trial icons large enough to read, so the picture matches 'coherence starts leaking'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The closing line 'Which is exactly where this shelf keeps pointing' refers to a 'shelf' the book never introduces, so it lands as an in-joke, not a memorable last line.",
+   "fix": "End on a line that names the takeaway, such as 'The next gains may come from the harness as much as from the weights,' and drop the shelf reference.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The one-rail ladder appears, the 35B ball climbs one rung, and the ladder dissolves by about 13 s. The 'one place to stand at every level' idea is not shown resolving.",
+   "fix": "Hold the ladder until the ball has moved to the path, or have it climb a rung clearly before it fades.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The closing line, 'Which is exactly where this shelf keeps pointing', is a promotion for the shelf and undercuts the ending on the harness.",
+   "fix": "End on 'the verifiers, the memory, the trajectories' and cut the shelf sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'A trillion parameter model is a data center purchase; a 35B agent is a lab budget' is the book's own view, and the stage labels it as such. But the source list attaches the H200 quote to this line, and that quote is about the evaluation setup, not cost.",
+   "fix": "Mark the line as the book's own opinion in the sources, or cite a source for the cost of the hardware.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2, 1:42 to 1:54, 'Scores can lie'. The top node (0.97) gets the label 'leakage? overfitting?', the ranking reshuffles and the node is struck through as 'invalidated', so the harness turns its own best score against itself. It is the clearest picture in the book of the agent doubting its own result, and it pays off the tree built in the previous minute.",
+ "confidence": "High on what the frames, sheets, stage text and measurements show; I read all 26 page images and 11 sheets. Medium on accuracy: I checked claims only against the quotes in the evidence and did not open the paper, so I could not confirm the Table 9 column mapping, the instruction-following training pipeline, or the 16-row count. I did not read evidence.json or the grader-*.jsonl files in the folder, so the grade comes from the evidence and images alone.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most scoreboard numbers match the quoted table rows (ch1 0:58 to 1:08, e.g. Seal-0 56.4 vs 55.0, MolBench-Bind 56.8 vs 62.2), and the ch4 5-wins/11-losses count agrees with the rows shown. Three claims drag it down: the 96% toy in ch2 1:14 to 1:30 is cited to paper sections that do not contain it; the instruction-following badge in ch3 0:14 to 0:21 says RL only, where the quoted source says RL 'to optimize our SFT model'; and the 11:1 per-token ratio in ch4 0:45 to 1:05 counts only the weight term, while the book's own cited formula adds a context term that is not small at 45K tokens.",
+   "depth": "The book shows real mechanisms: the tree tools (write_full_code, patch_code, execute_code, update_answer), the top-k reverse-KL support loss, per-domain routing with equal domain weights, and an honest ledger of losses. The loss, the routing and the teacher pipelines stay at diagram level, and the 'coherence gap' in ch4 0:11 to 0:32 is restated from the paper rather than explained. An expert would respect the ledger but would want the loss and the teacher training spelled out.",
+   "clarity": "Plain speech and clear stage tags carry most of the book; terms like horizon, harness and the teacher/student pair are set up before use. Two things hurt: ch3 0:51 introduces 'general agent' and 'ML engineering' as the sixth and fifth teachers after stage 2 showed four with no explanation, and ch3 0:34 to 0:49 stacks 'truncated reverse divergence on the teachers chosen support' into one sentence the ear cannot hold. The ch1 preview icons ('1 the tree', '2 six domains into one student') read as fragments.",
+   "story": "The arc is strong: ch1 plants 'where the trick runs out' and ch4 pays it off with the ledger; ch2 ends on 'how does a small model learn to drive this tree?' and ch3 answers it; ch5 says 'keep chapter four in your pocket', which ties back cleanly. The closing line, 'Which is exactly where this shelf keeps pointing', is vague and self-referential, and a viewer cannot tell what 'this shelf' is.",
+   "visual": "The ch2 tree, with the 0.97 node flagged and the ranking reshuffled, and the ch4 scale with its 'caveat' and 'a limit, not a price' tags are clear and honest. Weaker spots: ch3 0:02 to 0:05 trajectory ribbons cross the stage title; ch4 0:45 to 0:48 the '45,000 tokens' label sits over the 3B sphere; ch2 1:44 to 1:54 the struck-through 0.97 is hard to read; ch5 0:40 to 1:12 the rising curve reads as gain, not the 'leaking' the narration describes; and ch4's 16 bar rows are never named.",
+   "sync": "Labels land within about half a second of their spoken words, and numbers never arrive early (ch2 'exception: dead end' at 0:32, ch4 '11 losses' at 0:07, ch2 '96%' at 1:20). The early labels are names, not results (ch3 'teachers: 35B' 1.9 s early, 'student: 35B' 4.4 s early). The one dead spot is ch3 0:49 to 0:50, where the SVA chart clears to an empty stage for about a second before the domain diagram arrives.",
+   "sound": "Pace is 129 to 141 words a minute across the book, with every line inside the 116 to 174 band, no slips, and steady loudness at about -17 LUFS. Identifiers are spoken as words ('physics olympiad', 'frontier science', 'thirty five billion'). The weak spot is ch3 0:34 to 0:49, where the jargon is dense for the ear and 'SVA' appears on screen but is never spoken.",
+   "curiosity": "'Scores can lie' (ch2 1:42), 'does the loop buy anything' (ch2 0:56) and 'where does this hold up' (ch3 1:26) each leave a sharp question open. The ledger and the 'coherence gap' make a viewer want the paper's section 5.2.3. The book never points at code or an implementation, so it does not make a viewer want to look at the code."
+  },
+  {
+   "accuracy": "Most claims are sourced and the stage numbers match the cited table (ch1 0:55 to 1:08; ch4 0:12 to 1:22). Disclosure is strong: 'our toy', 'made-up scores', 'our rough sum', 'the paper prices no run'. Held back by three things: the 96% toy is narrated as a harness result (ch2 1:14), the instruction-following teacher is tagged RL-only against a cited sentence about RL on an SFT model (ch3 0:17), and the 11:1 'cost' ratio is a parameter-count FLOP ratio that drops the context term in the book's own cited formula (ch4 0:45 to 1:05).",
+   "depth": "The harness loop (write, patch, execute, dead end, back-up, notes file), the verifier arithmetic, the top-token loss and the coherence gap are real mechanisms, and the ledger names trade-offs with numbers. It stays thin on the training recipe: how the domain teachers are built, how routing and weighting behave in practice, and what the 'stable goal' gap looks like in a run. An expert would respect the honesty but want more of the machinery than the toy and the sketch give.",
+   "clarity": "Most beats are one idea with an on-screen definition: 'RL = trial and error, scored' (ch3 0:17), 'horizon: how long it works' (ch1 0:16), 'node = one version of the code' (ch2 0:12). Lost clarity in ch3, where the narration says 'six domains' but the stage shows four teachers; in the dense top-token sentence (ch3 0:34); and in 'SVA', shown for about a second and never spoken (ch3 0:48). 'Digest' (ch2 0:28) is never explained.",
+   "story": "Strong arc: one axis, then the mechanism, then the training, then the honest ledger, then the synthesis. Planted questions are paid off: 'how does a small model learn to drive this tree?' (ch2 1:42 to ch3 0:00), 'keep chapter four in your pocket' (ch5 0:40), and 'the next chapter asks the honest question' (ch3 1:16). The closer, 'which is exactly where this shelf keeps pointing' (ch5 1:12 to 1:28), is a sales line and weakens an otherwise good end.",
+   "visual": "Frames are clean, legible at stage size, and the last frames of each line are settled. The tree (ch2 0:14 to 0:45), the scoreboard with wins and losses (ch1 0:58 to 1:23), the scale for compute (ch4 0:45 to 1:05) and the falling-off curve (ch5 0:40 to 0:57) carry their ideas without the captions. Weaker in ch3, where generic orbs stand for the domains and a blank frame sits at about 0:49; in the one-rail ladder (ch5 0:00 to 0:13), which appears and dissolves; and in the awkward 'the tree / six domains' labels at ch1 1:25 to 1:36.",
+   "sync": "Measured landing is tight: median 0.2 to 0.9 s, no early numbers, and the stage numbers arrive with their spoken words (ch1 0:58 to 1:08; ch2 1:20 to 1:30; ch4 1:10 to 1:14). The exceptions are small: 'teachers: 35B' lands 1.9 s late and 'student: 35B' 4.4 s late (ch3 1:11 and 1:14), and the stage is empty for about a second near ch3 0:49. The score-invalidation beat (ch2 1:44 to 1:54) lands exactly on its words.",
+   "sound": "Pace is inside the band: 129 to 141 wpm overall, lines 116 to 174. The loudness is even (-17.3 LUFS, peaks at -1.3 to -1.8 dBFS), with no slips and short pauses (longest 1.46 s). The narration is written for the ear: '35B' is spoken as 'thirty five billion', 'IFbench' and 'HiPhO' become their plain names, and no acronyms are read aloud. 'H200' (ch4 1:02) and the dense reverse-divergence sentence (ch3 0:34) are the weak spots.",
+   "curiosity": "The two-axis model (parameters versus horizon) is a clean mental model. The sharpest open question is the coherence gap the authors name (ch4 0:11 to 0:32), which the ledger keeps alive. The book never points at the code or the harness, though, so the pull to go and look is weaker than the pull to think about it."
+  },
+  {
+   "accuracy": "The numbers hold up. The nine scoreboard pairs in ch1 (0:41 to 1:23), the 11-of-16 count in ch4 (0:00), the Table 2 token figures and the 32 ÷ 3 ≈ 10.7 arithmetic all match the quotes. The framing does not. Ch1 0:00 says the story 'has had one axis' and that the paper 'argues there is a second axis', but the paper's introduction says existing work 'broadly follow[s] two scaling routes'. Ch3 0:00 says search and science come from strong models; the quote supports only search. Ch4 0:45 says compute per token 'follows active parameters' and that 45K tokens cost what 4,200 cost on the giant, but the cited formula has a context-length term that matters at 45K tokens.",
+   "depth": "The book shows real mechanisms: a tree of executable nodes with write, patch, execute and select steps; a verifier-gated retry toy; a top-k reverse-KL loss with per-domain averaging; and a costed ledger with its caveat stated. It is held back because the cost sum counts compute only, and the ch3 loss at 0:34 to 0:49 is a single dense sentence ('a truncated reverse divergence on the teachers chosen support') with a bar chart standing in for the mechanism. The coherence gap in ch4 is named but not explained.",
+   "clarity": "The narration is speakable, and key terms get on-screen labels ('RL = trial and error, scored', 'an example: made-up scores'). Two things break the thread. Ch3 at 0:11 to 0:21 shows four teachers, and at 0:51 two more domains (general agent, ML engineering) appear with no spoken naming, even though the narration says 'six domains'. The 'digest' box in ch2 from 0:28 to 0:53 is never explained. 'Trajectory' is used throughout but never defined.",
+   "story": "The arc works. Ch1 promises the tree, the teachers and the limit. Ch2 ends on 'how does a small model learn to drive this tree?' and ch3 answers it. Ch3 ends on 'where does this hold up?' and ch4 answers. The ledger corrects the ch1 scoreboard (4-4 on eight becomes 5-11 on sixteen), which is a good turn. It is held back by the closing line at ch5 1:12, which ends on a pitch for 'this shelf' that the viewer has no context for, and by the four-versus-six teacher gap in ch3.",
+   "visual": "The flat style is consistent, legible and uncluttered, and the captions are large. Three frames carry their ideas well: the tree with its dead end and back-up arrow (ch2 0:30 to 0:53), the 64 to 192 bars (ch2 1:20), and the ladder that becomes a path (ch5 0:00 to 0:17). It is held back by the 16-bar chart at ch4 0:00 to 0:12, where only two rows are named; by the struck-through 0.97 score in ch2 at 1:51, which cannot be read; and by the ch4 balance scale, which does not say what is being weighed.",
+   "sync": "Most labels land close to their words. The ch1 median is 0.9 s after the word, ch2 and ch4 are on time or early, and ch5 is about 0.4 s. The exceptions are in ch3: 'teachers: 35B' lands 1.9 s late at 1:11, and 'student: 35B' lands 4.4 s late at 1:14, when the student is still absent from the stage at the 72 s frame. The stage also goes blank at about 0:49 to 0:51 while line 3 is still being spoken.",
+   "sound": "Chapter pace is 129, 135, 141, 140 and 139 words a minute, inside the 110 to 170 band, with line-level readings from 116 to 174. There are no slips, the longest pause is 1.46 s, and loudness holds at -17.3 to -17.4 LUFS. Numbers are said in full ('thirty five billion', 'forty five thousand tokens'). The one weak spot for the ear is ch3 line 3, where 'truncated reverse divergence on the teachers chosen support' comes in one breath.",
+   "curiosity": "The two-axis frame and the toy tree leave sharp open questions: where coherence leaks, and whether a small model can learn to drive the tree. The ledger makes the reader want to check the 16 rows. It is held back by the closing pitch, which hands the viewer a product line where a question to take away would do more."
+  }
+ ]
+}

@@ -1,0 +1,1136 @@
+{
+ "version": 1,
+ "slug": "sds-web-crawler",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Frontier: a billion links, one loop",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The design must handle a billion links to crawl.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "41",
+       "quote": "1 billion links to crawl"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The crawl starts from a list of links ranked by overall site popularity, and that ranked list is the frontier of links still to visit.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "80",
+       "quote": "We'll assume we have an initial list of `links_to_crawl` ranked initially based on overall site popularity"
+      },
+      {
+       "label": "URL frontier (Mercator, section 3.1)",
+       "url": "https://webpages.charlotte.edu/sakella/courses/cloud09/papers/Mercator.pdf#page=3",
+       "quote": "The URL frontier is the data structure that contains all the URLs that remain to be downloaded"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The crawler can be seeded with popular sites that link outward, and the ranked links are kept in a sorted set so the top one is always first.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "80",
+       "quote": "seed the crawler with popular sites that link to outside content"
+      },
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "84",
+       "quote": "with sorted sets to maintain a ranking of page links"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Each crawl step takes the highest-ranked link from the frontier.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "87",
+       "quote": "Takes the top ranked page link to crawl"
+      },
+      {
+       "label": "Crawler.crawl",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "73",
+       "quote": "page = self.data_store.extract_max_priority_page()"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Each fetched page gives the crawler its contents and its child links.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Page abstraction",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "135",
+       "quote": "encapsulates a page, its contents, child urls, and signature"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "add_link_to_crawl adds each child link to links_to_crawl, which is a ranked sorted set, so the child lands in its place by rank.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Crawler.crawl_page",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "58",
+       "quote": "self.data_store.add_link_to_crawl(url)"
+      },
+      {
+       "label": "PagesDataStore.add_link_to_crawl",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "11",
+       "quote": "Add the given link to `links_to_crawl`."
+      },
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "84",
+       "quote": "with sorted sets to maintain a ranking of page links"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Then the bookkeeping: the link comes off the to do list, and the page is stamped into a second table, crawled links, together with a signature of its address and content.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Crawler.crawl_page",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "61",
+       "quote": "self.data_store.remove_link_to_crawl(page.url)"
+      },
+      {
+       "label": "Crawler.crawl_page",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "62",
+       "quote": "self.data_store.insert_crawled_link(page.url, page.signature)"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The crawl is a loop that keeps taking the next top link, fetching it, and recording it.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Crawler.crawl",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "72",
+       "quote": "self.crawl_page(page)"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "The order of the crawl is set entirely by the ranking, since each step takes the highest-priority link.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "PagesDataStore.extract_max_priority_page",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "23",
+       "quote": "Return the highest priority link in `links_to_crawl`."
+      }
+     ]
+    },
+    {
+     "id": "c1-11",
+     "claim": "At scale the design sees 1,600 writes per second and 4 billion links crawled per month (2.5 million seconds a month makes 1,600 a second).",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "58",
+       "quote": "1,600 write requests per second"
+      },
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "44",
+       "quote": "4 billion links crawled each month"
+      },
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "63",
+       "quote": "2.5 million seconds per month"
+      },
+      {
+       "label": "4.3 Crawling the Web (Brin and Page)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=7",
+       "quote": "can crawl over 100 Web pages per second using four crawlers"
+      },
+      {
+       "label": "Crawler architecture (Olston and Najork survey)",
+       "url": "https://khoury.northeastern.edu/home/vip/teach/IRcourse/IR_surveys/olston-najork@web-crawling10.pdf#page=10",
+       "quote": "1998 paper outlining the architecture of the firstgeneration Google"
+      }
+     ]
+    },
+    {
+     "id": "c1-12",
+     "claim": "The design keeps two tables: links_to_crawl for the frontier and crawled_links for the pages done.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "84",
+       "quote": "We could store `links_to_crawl` and `crawled_links` in a key-value"
+      },
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "82",
+       "quote": "We'll use a table `crawled_links` to store processed links and their page signatures."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Politeness: never hammer one host",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A crawler that sends many requests to one server can look like a denial-of-service attack to it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "2.3 Key Design Points (Olston and Najork survey)",
+       "url": "https://khoury.northeastern.edu/home/vip/teach/IRcourse/IR_surveys/olston-najork@web-crawling10.pdf#page=15",
+       "quote": "may be construed as a denial-of-service attack on the web server"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A loop with no delay sends the next fetch straight after the last, so a run of links from one site goes out back to back.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "2.3 Key Design Points (Olston and Najork survey)",
+       "url": "https://khoury.northeastern.edu/home/vip/teach/IRcourse/IR_surveys/olston-najork@web-crawling10.pdf#page=15",
+       "quote": "long runs of URLs referring to pages on the same web server, resulting in the crawler issuing many consecutive"
+      },
+      {
+       "label": "Crawler.crawl",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "73",
+       "quote": "page = self.data_store.extract_max_priority_page()"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A fast crawl can overload a small host, and webmasters write to the crawler's operators.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "2.3 Key Design Points (Olston and Najork survey)",
+       "url": "https://khoury.northeastern.edu/home/vip/teach/IRcourse/IR_surveys/olston-najork@web-crawling10.pdf#page=15",
+       "quote": "may be construed as a denial-of-service attack on the web server"
+      },
+      {
+       "label": "5. Results and performance (Brin and Page)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=7",
+       "quote": "Almost daily we receive"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Good crawlers avoid issuing overlapping requests to the same server, which is the politeness constraint.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.2 URL frontier (Mercator)",
+       "url": "https://webpages.charlotte.edu/sakella/courses/cloud09/papers/Mercator.pdf#page=3",
+       "quote": "at most one worker thread will download documents from a given Web server"
+      },
+      {
+       "label": "2.3 Key Design Points (Olston and Najork survey)",
+       "url": "https://khoury.northeastern.edu/home/vip/teach/IRcourse/IR_surveys/olston-najork@web-crawling10.pdf#page=15",
+       "quote": "Most web crawlers obey a policy of not issuing multiple overlapping requests to the same server"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The robots standard lets owners control what automatic clients may access; the pacing field crawl-delay is not supported by Google.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract (RFC 9309)",
+       "url": "https://www.rfc-editor.org/rfc/rfc9309.txt",
+       "quote": "owners to control how content served by their services may be accessed, if at all, by automatic clients known as crawlers"
+      },
+      {
+       "label": "Supported fields",
+       "url": "https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt",
+       "quote": "other fields such as `crawl-delay` aren't supported"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A site's politeness rule can space visits, for example by delaying the next request ten times as long as the last download took, so the crawler takes a bounded share of the server.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "2.3 Key Design Points (Olston and Najork survey)",
+       "url": "https://khoury.northeastern.edu/home/vip/teach/IRcourse/IR_surveys/olston-najork@web-crawling10.pdf#page=15",
+       "quote": "delay subsequent requests to a server by a multiple (say 10×) of the time it took to download the last page from that server"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The crawler fetches many hosts in parallel, with at most one thread on any one host.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "2.3 Key Design Points (Olston and Najork survey)",
+       "url": "https://khoury.northeastern.edu/home/vip/teach/IRcourse/IR_surveys/olston-najork@web-crawling10.pdf#page=15",
+       "quote": "each crawling thread has a separate FIFO queue"
+      },
+      {
+       "label": "3.2 URL frontier (Mercator)",
+       "url": "https://webpages.charlotte.edu/sakella/courses/cloud09/papers/Mercator.pdf#page=3",
+       "quote": "at most one worker thread will download documents from a given Web server"
+      },
+      {
+       "label": "3.2 URL frontier (Mercator)",
+       "url": "https://webpages.charlotte.edu/sakella/courses/cloud09/papers/Mercator.pdf#page=7",
+       "quote": "all worker threads will be busy so long as the number of different hosts in the frontier is at least the number of worker threads"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "DNS lookup is a bottleneck, so the crawler keeps its own lookup table and refreshes it periodically.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.7 Domain name resolution (Mercator)",
+       "url": "https://webpages.charlotte.edu/sakella/courses/cloud09/papers/Mercator.pdf#page=5",
+       "quote": "DNS name resolution is a well-documented bottleneck of most Web crawlers"
+      },
+      {
+       "label": "4.3 Crawling the Web (Brin and Page)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=7",
+       "quote": "each crawler maintains a DNS cache"
+      },
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "286",
+       "quote": "can keep its own DNS lookup that is refreshed periodically"
+      },
+      {
+       "label": "3.7 Domain name resolution (Mercator)",
+       "url": "https://webpages.charlotte.edu/sakella/courses/cloud09/papers/Mercator.pdf#page=5",
+       "quote": "performing DNS lookups accounted for 87% of each thread"
+      },
+      {
+       "label": "3.7 Domain name resolution (Mercator)",
+       "url": "https://webpages.charlotte.edu/sakella/courses/cloud09/papers/Mercator.pdf#page=5",
+       "quote": "reduced that elapsed time to 25%"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The crawler keeps many connections open and reuses them, which is connection pooling.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "4.3 Crawling the Web (Brin and Page)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=7",
+       "quote": "Each crawler keeps roughly 300 connections open at once"
+      },
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "287",
+       "quote": "by keeping many open connections at a time, referred to as"
+      },
+      {
+       "label": "Crawler architecture (Olston and Najork survey)",
+       "url": "https://khoury.northeastern.edu/home/vip/teach/IRcourse/IR_surveys/olston-najork@web-crawling10.pdf#page=10",
+       "quote": "1998 paper outlining the architecture of the firstgeneration Google"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "A crawl waits when only one host is left; with many hosts, every thread stays busy.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "2.3 Key Design Points (Olston and Najork survey)",
+       "url": "https://khoury.northeastern.edu/home/vip/teach/IRcourse/IR_surveys/olston-najork@web-crawling10.pdf#page=15",
+       "quote": "it would be wasteful for the web crawler to space out requests to the same server without doing other useful work in the meantime"
+      },
+      {
+       "label": "3.2 URL frontier (Mercator)",
+       "url": "https://webpages.charlotte.edu/sakella/courses/cloud09/papers/Mercator.pdf#page=3",
+       "quote": "at most one worker thread will download documents from a given Web server"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Duplicates: the signature says stop",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The web graph contains cycles, for example pages that link to a previous and next page in a chain.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "6.2 Crawler Traps (Olston and Najork survey)",
+       "url": "https://khoury.northeastern.edu/home/vip/teach/IRcourse/IR_surveys/olston-najork@web-crawling10.pdf#page=54",
+       "quote": "with a hyperlink from each month to the next (and previous) month"
+      },
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "40",
+       "quote": "We get stuck in an infinite loop if the graph contains a cycle"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A crawler that follows links without a check gets stuck in an infinite loop when the graph has a cycle.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "40",
+       "quote": "We get stuck in an infinite loop if the graph contains a cycle"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Repeated content at different addresses is harder to detect than repeated addresses.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "1. Introduction (Broder et al. 1997)",
+       "url": "https://archives.iw3c2.org/www2010/pubs/77977/src-tn-1997-015.pdf#page=2",
+       "quote": "First, there are documents that are found in multiple places in identical form"
+      },
+      {
+       "label": "Handling duplicates",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "202",
+       "quote": "Detecting duplicate content is more complex."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Each fetched page gets a signature created from its url and its contents.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 3: Design core components (Crawler)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "158",
+       "quote": "Create signature based on url and contents."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Before crawling a link, the loop checks crawled_links for an entry with a similar signature.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "88",
+       "quote": "for an entry with a similar page signature"
+      },
+      {
+       "label": "Crawler.crawl",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "69",
+       "quote": "if self.data_store.crawled_similar(page.signature):"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "When a link's page is similar to one already crawled, the page is not fetched, and the link's priority is reduced.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "89",
+       "quote": "If we have a similar page, reduces the priority of the page link"
+      },
+      {
+       "label": "PagesDataStore.reduce_priority_link_to_crawl",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "19",
+       "quote": "Reduce the priority of a link in `links_to_crawl` to avoid cycles."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The primer lowers the priority of a repeated link to avoid cycles; the link stays in links_to_crawl, behind fresher ones.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "PagesDataStore.reduce_priority_link_to_crawl",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "119",
+       "quote": "Reduce the priority of a link in `links_to_crawl` to avoid cycles."
+      },
+      {
+       "label": "PagesDataStore.extract_max_priority_page",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "123",
+       "quote": "Return the highest priority link in `links_to_crawl`."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A MapReduce job keeps only the addresses that appear exactly once, by summing a count of one for each address.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "RemoveDuplicateUrls mapper and reducer",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_mapreduce.py",
+       "lines": "9",
+       "quote": "yield line, 1"
+      },
+      {
+       "label": "RemoveDuplicateUrls reducer",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_mapreduce.py",
+       "lines": "13",
+       "quote": "if total == 1:"
+      },
+      {
+       "label": "Handling duplicates",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "188",
+       "quote": "output only entries that have a frequency of 1"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Content similarity is a number between 0 and 1, and it is compared with measures such as the Jaccard index or cosine similarity.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Estimating the resemblance (Broder et al. 1997)",
+       "url": "https://archives.iw3c2.org/www2010/pubs/77977/src-tn-1997-015.pdf#page=4",
+       "quote": "Hence the resemblance is a number between 0 and 1"
+      },
+      {
+       "label": "Handling duplicates",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "202",
+       "quote": "Some potential algorithms are"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Compare the content alone. Broder's clustering ignores formatting in the text and keeps each URL in a separate lookup table.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "2. Canonical form (Broder et al. 1997)",
+       "url": "https://archives.iw3c2.org/www2010/pubs/77977/src-tn-1997-015.pdf#page=4",
+       "quote": "This canonical form ignores minor details such as formatting, html commands, and capitalization"
+      },
+      {
+       "label": "Auxiliary data structures (Broder et al. 1997)",
+       "url": "https://archives.iw3c2.org/www2010/pubs/77977/src-tn-1997-015.pdf#page=7",
+       "quote": "Fingerprint each URL and pair it with the document ID"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Freshness: re-crawled by popularity",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A stored copy can fall out of date, so pages need to be crawled again to keep their freshness.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Determining when to update the crawl results",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "206",
+       "quote": "Pages need to be crawled regularly to ensure freshness."
+      },
+      {
+       "label": "2.1 Freshness and age (Cho and Garcia-Molina)",
+       "url": "https://www.kth.se/social/files/554f1d5bf27654514fd00393/synchronizing-a-database-to-improve-freshness.pdf#page=2",
+       "quote": "Intuitively, the copy is considered fresh when it is"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Each crawled record can carry a timestamp of its last crawl, so the age of a copy can be measured.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Determining when to update the crawl results",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "206",
+       "quote": "Crawl results could have a `timestamp` field that indicates the last time a page was crawled."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "After a default period, say one week, every page is due again, and its link is added back to links_to_crawl.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Determining when to update the crawl results",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "206",
+       "quote": "After a default time period, say one week, all pages should be refreshed."
+      },
+      {
+       "label": "PagesDataStore.add_link_to_crawl",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "11",
+       "quote": "Add the given link to `links_to_crawl`."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A billion links refreshed about weekly is about 4.3 billion fetches a month, nearly all of them revisits, since the links were already crawled.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "43",
+       "quote": "Average refresh rate of about once per week, more frequent for popular sites"
+      },
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "44",
+       "quote": "4 billion links crawled each month"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Pages change at different rates, and the design gives popular sites shorter refresh intervals.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "2.3 Modeling the real-world database (Cho and Garcia-Molina)",
+       "url": "https://www.kth.se/social/files/554f1d5bf27654514fd00393/synchronizing-a-database-to-improve-freshness.pdf#page=6",
+       "quote": "In this model, we assume that the elements change at different rates"
+      },
+      {
+       "label": "Determining when to update the crawl results",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "206",
+       "quote": "Frequently updated or more popular sites could be refreshed in shorter intervals."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The refresh is rank-aware: popular sites come due sooner than the default period.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "43",
+       "quote": "Average refresh rate of about once per week, more frequent for popular sites"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Data mining the mean time before a page updates can set how often that page is re-crawled.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Determining when to update the crawl results",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "208",
+       "quote": "use that statistic to determine how often to re-crawl the page"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "In Cho and Garcia-Molina's model, an even revisit schedule keeps more copies fresh than one that follows each page's pace of change.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "5.1 Uniform and proportional allocation (Cho and Garcia-Molina)",
+       "url": "https://www.kth.se/social/files/554f1d5bf27654514fd00393/synchronizing-a-database-to-improve-freshness.pdf#page=11",
+       "quote": "The uniform policy is always better than the proportional policy"
+      },
+      {
+       "label": "5. Intuition check (Cho and Garcia-Molina)",
+       "url": "https://www.kth.se/social/files/554f1d5bf27654514fd00393/synchronizing-a-database-to-improve-freshness.pdf#page=12",
+       "quote": "Intuitively, we expected that the proportional policy would be better than the uniform policy"
+      },
+      {
+       "label": "5.2 Two element database (Cho and Garcia-Molina)",
+       "url": "https://www.kth.se/social/files/554f1d5bf27654514fd00393/synchronizing-a-database-to-improve-freshness.pdf#page=12",
+       "quote": "e_1 changes at 9 times/day and e_2 changes at once/day"
+      },
+      {
+       "label": "5.2 Two element database (Cho and Garcia-Molina)",
+       "url": "https://www.kth.se/social/files/554f1d5bf27654514fd00393/synchronizing-a-database-to-improve-freshness.pdf#page=14",
+       "quote": "We normalized the freshness so that"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "For simplicity, a changed page is counted as a new page.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "46",
+       "quote": "For simplicity, count changes the same as new pages"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "robots.txt can keep crawlers out of named paths; Google does not support the crawl-delay field.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract (RFC 9309)",
+       "url": "https://www.rfc-editor.org/rfc/rfc9309.txt",
+       "quote": "owners to control how content served by their services may be accessed, if at all, by automatic clients known as crawlers"
+      },
+      {
+       "label": "Supported fields",
+       "url": "https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt",
+       "quote": "other fields such as `crawl-delay` aren't supported"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "Freshness work runs on the same frontier loop, with refreshed links added back to links_to_crawl.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "PagesDataStore.add_link_to_crawl",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "11",
+       "quote": "Add the given link to `links_to_crawl`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Index: where search fits",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "The crawl exists to feed search: it builds the reverse index, and titles and snippets for pages.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "19",
+       "quote": "Generates titles and snippets for pages"
+      },
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "18",
+       "quote": "Generates reverse index of words to pages containing the search terms"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Each fetched page adds one job to the reverse index queue and one to the document queue.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Crawler.crawl_page",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "59",
+       "quote": "self.reverse_index_queue.generate(page)"
+      },
+      {
+       "label": "Crawler.crawl_page",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "60",
+       "quote": "self.doc_index_queue.generate(page)"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The reverse index maps each word to the pages that contain it.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "18",
+       "quote": "Generates reverse index of words to pages containing the search terms"
+      },
+      {
+       "label": "3.2 Inverted index / doclist (Brin and Page)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=6",
+       "quote": "This list is called a doclist and represents all the occurrences of that word in all documents"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A forward index lists each document's words; the inverted index lists each word's documents, so it is the forward index turned inside out.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.2 Forward index (Brin and Page)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=6",
+       "quote": "followed by a list of wordIDs with hitlists which correspond to those words"
+      },
+      {
+       "label": "3.2 Inverted index / doclist (Brin and Page)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=6",
+       "quote": "This list is called a doclist and represents all the occurrences of that word in all documents"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Titles and snippets are static, generated once at crawl time, and do not change with the query.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "20",
+       "quote": "Title and snippets are static, they do not change based on search query"
+      },
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "94",
+       "quote": "to generate a static title and snippet"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "A search request goes from the client through the web server to the query service.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User inputs a search term",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "215",
+       "quote": "The **Web Server** forwards the request to the **Query API** server"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The query service removes markup, breaks the text into terms, fixes typos, and normalizes case.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User inputs a search term",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "219",
+       "quote": "Breaks up the text into terms"
+      },
+      {
+       "label": "Use case: User inputs a search term",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "221",
+       "quote": "Normalizes capitalization"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The query is converted to a boolean query, which for two words means matching both, and the top results are returned.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Use case: User inputs a search term",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "222",
+       "quote": "Converts the query to use boolean operations"
+      },
+      {
+       "label": "Use case: User inputs a search term",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "224",
+       "quote": "ranks the matching results and returns the top ones"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The Document Service returns titles and snippets for the matching results.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User inputs a search term",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "225",
+       "quote": "to return titles and snippets"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "Popular queries never travel to the index again, because a memory cache serves every repeat from memory.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "281",
+       "quote": "Popular queries can be served from a"
+      },
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "59",
+       "quote": "40,000 search requests per second"
+      },
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "47",
+       "quote": "100 billion searches per month"
+      },
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "281",
+       "quote": "Reading 1 MB sequentially from memory takes about 250 microseconds, while reading from SSD takes 4x and from disk takes 80x longer"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "The whole machine: the ranked frontier, the politeness rule, the signature check, the timed refresh, and the feed into the index are each in the design.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "87",
+       "quote": "Takes the top ranked page link to crawl"
+      },
+      {
+       "label": "3.2 URL frontier (Mercator)",
+       "url": "https://webpages.charlotte.edu/sakella/courses/cloud09/papers/Mercator.pdf#page=3",
+       "quote": "at most one worker thread will download documents from a given Web server"
+      },
+      {
+       "label": "Use case: Service crawls a list of urls",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "89",
+       "quote": "If we have a similar page, reduces the priority of the page link"
+      },
+      {
+       "label": "Determining when to update the crawl results",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/README.md",
+       "lines": "206",
+       "quote": "After a default time period, say one week, all pages should be refreshed."
+      },
+      {
+       "label": "Crawler.crawl_page",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/web_crawler/web_crawler_snippets.py",
+       "lines": "59",
+       "quote": "self.reverse_index_queue.generate(page)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

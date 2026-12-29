@@ -1,0 +1,382 @@
+{
+ "slug": "mental-world-modeling",
+ "title": "Model the Mind",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "6befbd8de1d19626",
+ "watchedAt": "2026-12-29T09:12:27.488Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 7,
+  "visual": 6.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "The numbers check out against the quoted tables: 63.3, 87.9, 75.8, 71.4, 81.5, the gaps 12.1, 16.5, 6.4 and 7.8, 448 = 320 + 100 + 28, and 12 calls = 1+1+1+4×2+1, which matches the README. Points are lost where a label goes past its quote. Ch4 at 0:57 calls 90.7 'best single run (one model)', but the quoted text only says 'strongest predictive configuration'. Ch4 at 1:14 says the release leaves out 'gold annotations', and no quote says that; the nearest quote is about ablation and oracle probes. Ch2 at 1:03 says 'Mentis doesn't do that', which rests on a roadmap line, not on the code.",
+  "depth": "Ch1 to ch3 walk the real mechanism in order: parse, observation with two typed keys, one branch per option, physical then mental transition, successor state, batch scoring. Ch4 adds the ablation ladder, the oracle bottleneck, and the caveat that a right answer can rest on a wrong state. Held just under 8 because ch3 at 1:09 shows the 12-call cost without saying what the extra calls buy, and ch4 never says what F1 is measured over or how the 448 decisions were built.",
+  "clarity": "The narration is short and speakable, and ch1 defines 'belief' with the mug before the book uses the word again. Several labels are never explained: '+ 6 votes', '+ state notes' and '+ structured' (ch4 at 0:11) are model setups a newcomer cannot decode, and 'decoupled' (ch4 at 0:38) is shown but not said. The ch4 gains (+1.7, +2.8, +3.5) sit on a base the viewer is never told (see visual).",
+  "story": "Each chapter answers the one before: the hidden belief (1), what the target can see (2), the futures built before choosing (3), then the score and its caveat (4). The '?' planted at 0:03 of chapter 1 is paid off at 1:01 with 'searches the desk'. Held back by three different scenarios: the mug, then Alice and Bob with a gift, then hide-the-folder. The mug returns only as one illustration at 1:09. The last line is a caveat rather than a closing image.",
+  "visual": "Ch1 is the standard to hold the rest to: the mug moves, the world and mind panels split and couple, and at 0:40 the search arrow swings from the cabinet (red cross) to the desk (green check). Ch2 is almost all labelled cards (world state, physical_observation, Alice speaks) that repeat the narration, and the boundary itself is never drawn; this is the main drag on the score. Ch3's pipelines are clear but abstract. Ch4's bar charts are legible, and the closing mug frame is clean. Nothing clips off the stage.",
+  "sync": "Labels land within about half a second of their words: 'cabinet' at 0:11 as the mug enters, 'physical state' at 0:15 as the cabinet updates, 'searches the desk' at 0:40, 'human 98.5' at 1:01, and the bars move as the numbers are spoken. Every number on stage appears at or after its spoken word, and nothing is still for long. The only early label is 'the target' at 0:05, which is a name and so allowed.",
+  "sound": "Pace is 132 to 183 wpm per line, 134 overall, with no slips and every word heard as written. The longest pause is 1.64 s and the level is steady (-17 LUFS, peak -1.5 dB). Numbers are spelled out for the ear. Minor points: three ch1 lines were slowed to 168 wpm to fix hurried delivery, and 'three point five F one points' (ch4 at 0:46) is hard to follow by ear.",
+  "curiosity": "'A right answer can still rest on a wrong state' (ch4 at 1:09) is a sharp, transferable model, and the book says the release leaves out the probes that would test it, which makes a viewer want to look. The ch1 split between the world and what the target believes is a memorable frame. Sources carry file and line references, so the viewer is pointed at the code."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "The whole chapter is labelled cards (world state, physical_observation, mental_observation, Alice speaks, Bob goal) that repeat the narration. The boundary between what Bob can and cannot perceive is never drawn as a picture.",
+   "fix": "Draw Bob's hallway with a door and a closet. Send sound waves through the doorway for 'Alice speaks', keep the closet door shut around the gift for 'Bob can't see it', and show the guessed intention as a faded ghost card beside a cue icon.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:04",
+   "severity": "major",
+   "problem": "The scenario changes three times: the mug in chapter 1, Alice and Bob with a gift in chapter 2, and hide-the-folder in chapter 3. Alice and the gift never return, and the mug comes back only as one illustration in chapter 4.",
+   "fix": "Carry the mug through chapters 2 and 3: Bob's view of the mug, then options such as move the mug, tell Bob, or stay silent. Each chapter then adds one step to the same story.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:09",
+   "severity": "major",
+   "problem": "Chapter 2 is almost all lists of cards labelled with the narration's own terms (Bob's slice, physical_observation, mental_observation, Observation). Nothing shows an agent looking at a room, so the boundary idea stays in the abstract.",
+   "fix": "Draw Bob in the room from chapter 1, with a sight cone that stops at a wall, the gift hidden behind it, and Alice's speech as a bubble he can hear. Let the cards appear only as the slice that results.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "The successor-state boxes show only the words 'physical_state' and 'mental_state'. The four options never show what they change: the folder does not move, and Bob's belief is never drawn. The chapter describes the mechanism but never shows a future being built.",
+   "fix": "Fill one branch concretely, for example hide-the-folder: folder moves to the drawer in physical_state, and Bob's belief still says 'folder on desk' in mental_state. Then show the other branches in the same form.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "The paper's bottleneck finding is drawn as three yellow gains (+1.7, +2.8, +3.5) stacked over a bar labelled 'best single run (one model)' with no value. The score the gains are added to never appears, so the viewer cannot tell what +3.5 is relative to.",
+   "fix": "Print the base value on the bar and draw each gain as a step up to the new score, or say in the narration what the gains are measured from. Confirm the base in Table 5 before using it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "The 'wrong state: mug on desk' picture draws the mug as a dashed ghost on the desk and as a solid mug in the cabinet. The frame contradicts its own caption, and it reuses chapter 1's belief marker for a world fact, which is the point the chapter ends on.",
+   "fix": "Draw the room with the mug only in the cabinet. Show the wrong state as the model's own state, labelled 'model's world state: mug on desk', in a separate panel.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "'three point five F one points' is spoken after the F1 definition has left the screen (it was shown only from 0:17 to 0:24). By ear, 'F one points' is hard to parse, and 'correct transitions' is ambiguous.",
+   "fix": "Say 'F1, the score for picking the right action' at the point the number lands, and keep the definition on screen until the claim is made.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The 90.7 bar is labelled 'best single run (one model)' and set against the 87.9 average. The cited passage calls 90.7 the 'strongest predictive configuration', and 'single run' and 'one model' are not in that quote. Table 4's S6 row also has a third value (90.1) that the book never explains.",
+   "fix": "Use the paper's own wording ('strongest predictive configuration') unless the table column header says it is a best single run. Explain 90.1 or say why it is left out.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "The oracle gains (+1.7, +2.8, +3.5) are stacked on a 'best single run (one model)' bar with no value and no axis. A viewer cannot tell what 3.5 is added to, and the narration says 'three point five F one points' without a baseline.",
+   "fix": "State the score the gains are measured from, or drop the stacked bar and show the three gains alone as a labelled bar chart in F1 points.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Story: the mug and the 'target' from ch1 do not return until ch4. Ch2 and ch3 each use new characters (Alice and Bob, then folder and Bob), so the viewer has to re-learn the example each time.",
+   "fix": "Carry one running example through all four chapters, or name the link explicitly in ch2 and ch3 (for example, 'the same mug').",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "Three lines were hurried above 170 wpm (the top line reads at 183), and the recording was time-stretched to 168 to fit. The measure does not say which lines they are.",
+   "fix": "Trim those lines so they fit at natural pace, or re-record them, instead of stretching the audio.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The narration says 'the mug begins on the desk' as if from the paper's Figure 2, but the caption does not say where the mug starts; the source says the desk is the book's own detail.",
+   "fix": "Say 'in this example, the mug begins on the desk' in the narration, so the invented detail is not read as the paper's.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "'Mentis doesn't do that' is marked verified, but the only support is the paper's roadmap (Table 17) and its fix, not an inspection of the repository.",
+   "fix": "Cite the observation prompt, which has no ask-or-defer instruction, or soften the line to 'the paper's Mentis does not include'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The mental_observation cards fly in around 33 s, about 2 s after the narrator says 'belief' at 31.7 s.",
+   "fix": "Start the card fly-in on the word 'belief'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The cue that makes the guess admissible, 'a guess from her tone', is on screen for about two seconds and never narrated. The viewer sees a guess appear without learning why it was allowed in.",
+   "fix": "Speak the cue in the narration as the line introduces the guess, and keep the label on screen while it is said.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The caption 'nothing in reach here' sits under a physical_observation box that lists three items, so it reads as a contradiction.",
+   "fix": "Attach the label to the reach icon, or change it to 'nothing reachable: gift'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The green and red status dots on the cards are never explained, and the four icons (behaviour, speech, gaze, expression) are unlabelled.",
+   "fix": "Add a one-line key on the stage, or label each icon at the moment the narration names it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "'12 model calls' and '1+1+1+4×2+1' appear on screen at 1:09 and are never spoken, so the viewer cannot tell what the 12 counts.",
+   "fix": "Narrate the breakdown (one parse, one observation, one decomposition, two per option, one scoring) or remove the on-screen sum.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The label 'physical carrier = the act that carries it out' runs across the branch track lines, which reduces legibility.",
+   "fix": "Move the label above the first branch row, clear of the tracks.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The legend 'physical carrier = the act that carries it out' runs across the branch tracks, and the arrows strike through the text.",
+   "fix": "Move the legend above the branch rows, clear of the tracks.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The 90.7 bar is labelled 'best single run (one model)', but the quoted text only says 'strongest predictive configuration'. Nothing quoted shows that one model produced it.",
+   "fix": "Cite the table column header that gives 90.7, or relabel the bar 'strongest configuration'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The narration says the public release leaves out 'the gold annotations'. The quoted sources say 'analysis-only scaffolding is not part of the release' and 'the ablation and oracle probes', and never mention gold annotations.",
+   "fix": "Say 'leaves out the ablation and oracle probes', or quote the README line that names gold annotations.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The ladder labels '+ 6 votes', '+ state notes' and '+ structured' are never explained in the narration or on screen, so a newcomer cannot tell what each step adds.",
+   "fix": "Add one spoken sentence per step, for example: 'six sampled answers, voted on'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'Three point five F one points' is hard to follow by ear, with the metric name and the number run together.",
+   "fix": "Write it as 'three point five points of F1' or 'three and a half F1 points'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'sounding video' is used at 0:00 without saying what it means, and '+ 6 votes' at 0:11 (self-consistency with six samples) is not explained anywhere.",
+   "fix": "Say 'sounding video, meaning clips with sound' once, and say 'six sampled answers voted' for the 6-votes step.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The narration says the public release 'leaves out the gold annotations that would catch it'. The README says only 'analysis-only scaffolding is not part of the release'. 'Gold annotations' is an inference, not a quoted fact.",
+   "fix": "Say what the source says: the release leaves out the analysis-only scaffolding, including the oracle and ablation probes.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The oracle gains (+1.7, +2.8, +3.5) sit over an unlabelled 'best single run (one model)' bar with no scale and no base score, so the gains cannot be read against anything.",
+   "fix": "Put the base score on the bar and give the gains as segments of a labelled axis.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The 'wrong state: mug on desk' card shows the desk mug as wrong, but nothing on the card explains why 'searches desk' is still the right answer. The point of the closing rests on that link.",
+   "fix": "Add 'target still believes: desk' to the card, so the right answer visibly follows from the belief and not from the wrong physical state.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "'F1 = score for picking the right action' is an imprecise gloss. F1 combines precision and recall, and the gloss hides that.",
+   "fix": "Gloss F1 as the combined precision-and-recall score for the actions picked, or check the paper's definition and use its wording.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "'Ablation + oracle tests: not in the release' uses two undefined terms, and the callout sits on top of the human-reference dashed line.",
+   "fix": "Say 'tests that remove a part, or swap in the correct answer' in plain words, and move the callout off the reference line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The closing line is a caveat about the release, not a line a viewer would remember, and it does not return to the mug.",
+   "fix": "End on the callback: 'A right answer about the desk can still be wrong about the mug', then the release note.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch1 at 0:40. As the wavy coupling link joins the world panel to the mind panel, the search arrow swings from the cabinet (red cross) to the desk (green check). The picture makes the thesis, that coupling changes the predicted action, in one move, and it is the same mug the book returns to at 1:09 as 'right answer, wrong state'.",
+ "confidence": "High on timing, on-screen text, arithmetic and the sync measurements, since I read all 21 frame pages and all 8 small-picture sheets. Medium on the source-level claims: I judged them from the quoted lines and did not check them against the paper or the repository. I could not hear the audio, so the sound score rests on the measurements and the transcript. I did not open the grader-*.jsonl files in the watched folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7,
+   "visual": 6.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The numbers check out against the quoted tables: 63.3, 87.9, 75.8, 71.4, 81.5, the gaps 12.1, 16.5, 6.4 and 7.8, 448 = 320 + 100 + 28, and 12 calls = 1+1+1+4×2+1, which matches the README. Points are lost where a label goes past its quote. Ch4 at 0:57 calls 90.7 'best single run (one model)', but the quoted text only says 'strongest predictive configuration'. Ch4 at 1:14 says the release leaves out 'gold annotations', and no quote says that; the nearest quote is about ablation and oracle probes. Ch2 at 1:03 says 'Mentis doesn't do that', which rests on a roadmap line, not on the code.",
+   "depth": "Ch1 to ch3 walk the real mechanism in order: parse, observation with two typed keys, one branch per option, physical then mental transition, successor state, batch scoring. Ch4 adds the ablation ladder, the oracle bottleneck, and the caveat that a right answer can rest on a wrong state. Held just under 8 because ch3 at 1:09 shows the 12-call cost without saying what the extra calls buy, and ch4 never says what F1 is measured over or how the 448 decisions were built.",
+   "clarity": "The narration is short and speakable, and ch1 defines 'belief' with the mug before the book uses the word again. Several labels are never explained: '+ 6 votes', '+ state notes' and '+ structured' (ch4 at 0:11) are model setups a newcomer cannot decode, and 'decoupled' (ch4 at 0:38) is shown but not said. The ch4 gains (+1.7, +2.8, +3.5) sit on a base the viewer is never told (see visual).",
+   "story": "The order holds: a mug hook (ch1), the observation boundary (ch2), branching (ch3), a bottleneck and a caveat (ch4). The planted question in ch1 ('the variable that decides what a person does next') pays off in ch4 at 1:09, where the same mug shows 'right answer: searches desk' with 'wrong state: mug on desk'. That is the best connective tissue in the book. Ch2 and ch3 each introduce new characters (Alice and Bob, then folder and Bob), so nothing carries over between them. The closing line is honest but flat.",
+   "visual": "Ch1 is the standard to hold the rest to: the mug moves, the world and mind panels split and couple, and at 0:40 the search arrow swings from the cabinet (red cross) to the desk (green check). Ch2 is almost all labelled cards (world state, physical_observation, Alice speaks) that repeat the narration, and the boundary itself is never drawn; this is the main drag on the score. Ch3's pipelines are clear but abstract. Ch4's bar charts are legible, and the closing mug frame is clean. Nothing clips off the stage.",
+   "sync": "Motion lands on the words. The mug moves into the cabinet as the cabinet opens at 0:11, the 'not' at 0:22 is when the mind panel starts to grow, the coupling wave appears at 0:36 to 0:39, and the 'just a rationale' cloud appears at 0:49 to 0:51. Lags are small: in ch2 the mental cards land about 2 s after 'belief' (cited 0:31), and in ch3 '12 model calls' appears at 1:09 with nothing said about it. Measured worst-case picture lag is 32 ms.",
+   "sound": "Pace is 132 to 183 wpm per line, 134 overall, with no slips and every word heard as written. The longest pause is 1.64 s and the level is steady (-17 LUFS, peak -1.5 dB). Numbers are spelled out for the ear. Minor points: three ch1 lines were slowed to 168 wpm to fix hurried delivery, and 'three point five F one points' (ch4 at 0:46) is hard to follow by ear.",
+   "curiosity": "'A right answer can still rest on a wrong state' (ch4 at 1:09) is a sharp, transferable model, and the book says the release leaves out the probes that would test it, which makes a viewer want to look. The ch1 split between the world and what the target believes is a memorable frame. Sources carry file and line references, so the viewer is pointed at the code."
+  },
+  {
+   "accuracy": "Chapters 1 to 3 hold to the quoted sources. The cabinet, the 'looks away' detail and the 12-call count (1+1+1+4×2+1) match the paper's caption and the repo. The desk is not in the Figure 2 caption, but the stage marks the scene as 'an example'. Chapter 4's numbers all match Tables 4 and 5, and the difference labels (12.1, 16.5, 6.4, 7.8) are arithmetically right. Held back by the 'gold annotations' claim at 1:08, where the README says only 'analysis-only scaffolding' is left out, and by the F1 definition, which no quote names.",
+   "depth": "Chapter 2 gives the real mechanism: the physical and mental observation keys, the cue rule for other people's minds, and the paper's admitted over-inference. Chapter 4 gives the ablation ladder, the decoupled 81.5, the oracle gains (+3.5 transitions, +2.8 states, +1.7 observations) and the single-step caveat, which an expert would respect. Held back by chapter 3, which describes the fork, join and budget but never shows what any branch decides, and by no sample of what a situated decision looks like.",
+   "clarity": "Chapters 1 and 2 are easy to follow: WORLD, MIND and physical_observation are drawn before they are used. Chapter 4 relies on terms a newcomer will not have: 'sounding video' at 0:00 and '+ 6 votes' at 0:11 are never explained, and 'three point five F one points' at 0:45 is spoken after the F1 definition left the screen at 0:24. Held back by these, and by the 1:09 wrong-state picture (see visual).",
+   "story": "Each chapter answers the one before: the hidden belief (1), what the target can see (2), the futures built before choosing (3), then the score and its caveat (4). The '?' planted at 0:03 of chapter 1 is paid off at 1:01 with 'searches the desk'. Held back by three different scenarios: the mug, then Alice and Bob with a gift, then hide-the-folder. The mug returns only as one illustration at 1:09. The last line is a caveat rather than a closing image.",
+   "visual": "Chapter 1 is the strongest: the WORLD/MIND split, the dashed belief that stays on the desk, and the final frame with 'target believes: desk' beside 'world: cabinet' carry the idea without the caption. Chapter 3 is abstract. The four rows repeat the same pills, and the successor boxes at 0:54 to 1:00 show only the words 'physical_state' and 'mental_state' with no content. The chapter 4 wrong-state picture (1:09) draws the mug both as a dashed ghost on the desk and solid in the cabinet, so the frame contradicts its own caption. No frame clips off the stage.",
+   "sync": "Labels land within about half a second of their words: 'cabinet' at 0:11 as the mug enters, 'physical state' at 0:15 as the cabinet updates, 'searches the desk' at 0:40, 'human 98.5' at 1:01, and the bars move as the numbers are spoken. Every number on stage appears at or after its spoken word, and nothing is still for long. The only early label is 'the target' at 0:05, which is a name and so allowed.",
+   "sound": "Pace is steady. Chapter-level rates are 125 to 134 wpm, and line-level rates are 115 to 168 in chapters 2 and 3 and 138 to 173 in chapter 4. Chapter 1 runs 132 to 183, and three hurried lines were stretched to 168 to fit. No slips in any chapter. Loudness is even at -17.3 to -17.4 LUFS with peaks near -1.5 dB, and there is no music to fight the voice. Numbers are spoken as words ('sixty three point three'), which suits the ear. Held back by the stretched lines in chapter 1 and by 'F one'.",
+   "curiosity": "The caveat that a right answer can rest on a wrong state, and the 12-calls-versus-1 cost, make a viewer ask a sharp question: how often is a correct action right for the wrong reason? The oracle result (transitions +3.5) points to where to look in the code, and the coupled-versus-decoupled gap of 6.4 raises why separate predictions lose. Held back only slightly, because the chapter never says what would settle the wrong-state question."
+  },
+  {
+   "accuracy": "Most claims trace to a quote, and the on-stage numbers match the paper's figures: 63.3, 87.9, -12.1, -16.5, 81.5, +3.5, 448 = 320 + 100 + 28, and 12 calls = 1+1+1+4x2+1 (ch3 1:09, ch4 0:17 to 0:45). Held back by ch4 0:57, where 90.7 is labelled 'best single run (one model)' although the cited passage calls it the 'strongest predictive configuration'; the Table 4 column headers were not checked. ch4 0:17 glosses F1 as 'score for picking the right action', which hides precision and recall. ch1 0:07 places the mug on the desk as a narrated fact, though the source says the desk is the book's own detail.",
+   "depth": "Ch3 has the most substance: the fork, the two-channel split, the joint successor state, and the call count. Ch1 stops at 'belief differs from world' and ch2 at the observation boundary, with no edge case beyond the guessed intention. Ch4 gives the ablation arithmetic but never says what F1, an ablation, or an oracle test measures, and the third number in the S6 row (90.1) is never explained. An expert would respect the numbers but would want the method behind them.",
+   "clarity": "Each new term gets a stage label (physical carrier, transition, observation, gold), and the narration is plain. Undefined for a newcomer: 'ablation' and 'oracle' (ch4 1:14), and 'decoupled' (ch4 0:37). At ch2 0:21 the caption 'nothing in reach here' sits under a box holding three items, and the green and red dots in ch2 0:17 to 0:30 are never explained.",
+   "story": "The mug from ch1 returns in ch4 as 'wrong state: mug on desk', which ties the closing back to the opening. Ch2 (gift, Alice) and ch3 (folder, options) use new made-up scenarios and only share the name Bob, so the middle chapters connect loosely. The last line is a caveat about the release, not a line a viewer would remember.",
+   "visual": "Ch1 is the clearest picture: the WORLD and MIND panels split at 0:20 to 0:29, then couple into a green 'searches the desk' check. Ch2 is mostly lists of cards that repeat the narration's own terms (Bob's slice, physical_observation), so the boundary is shown as a table, not a scene. In ch4 the +1.7/+2.8/+3.5 gains float above an unlabelled 'best single run' bar, and the final frame stacks a callout over the human-reference line.",
+   "sync": "Numbers appear when they are spoken, not before: 63.3 at 0:18, -12.1 at 0:27, -16.5 at 0:34, 81.5 at 0:41, +3.5 at 0:49, 90.7 at 0:58. Motion lands on its words in ch1 and ch3 within about 1 to 2 s. Small lags: the ch3 transition panel appears about 2 s after the 'physical transition' line starts (0:25), and the ch2 mental panel fills 1 to 2 s after 'belief' (0:31).",
+   "sound": "Pace is 125 to 134 wpm over each chapter and 115 to 183 per line, inside the band. Every word was heard as written, loudness holds at -17.3 to -17.4 LUFS, and the longest pause is 1.64 s. Identifiers are spoken in full ('four hundred forty eight', 'physical observation'). Minor: 'three point five F one points' is awkward to hear, and ch3 0:14 and ch1 0:42 are long clause chains.",
+   "curiosity": "The line 'a right answer can still rest on a wrong state', with the note that the release leaves out the oracle tests, makes a viewer want to open the paper's appendix and the code. The ch2 gap, where a guessed intention is stored like a fact and the fix to ask or defer is not built in, is a second sharp question."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.19,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 6.5,
+    "visual": 6.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7,
+    "visual": 6.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

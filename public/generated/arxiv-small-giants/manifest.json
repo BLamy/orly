@@ -5,6 +5,43 @@
   "subtitle": "Trillion-parameter performance from a 35B agent that just keeps working",
   "animal": "animal.webp",
   "accent": "#e07b1a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,14 +51,14 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        11.157,
-        26.529,
-        40.31,
-        51.967,
-        67.454,
-        77.032
+        12.5,
+        26.454,
+        41.905,
+        55.01,
+        70.902,
+        81.79
       ],
-      "duration": 89.257
+      "duration": 96.351
     },
     {
       "number": 2,
@@ -31,15 +68,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        11.169,
-        25.449,
-        38.139,
-        46.138,
-        62.299,
-        76.731,
-        91.986
+        14.948,
+        30.857,
+        45.23,
+        56.239,
+        74.034,
+        89.963,
+        102.871
       ],
-      "duration": 105.976
+      "duration": 114.56
     },
     {
       "number": 3,
@@ -49,14 +86,14 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        14.454,
-        27.306,
-        40.391,
-        53.731,
-        64.342,
-        77.055
+        10.279,
+        20.342,
+        34.744,
+        49.757,
+        62.378,
+        76.446
       ],
-      "duration": 88.05
+      "duration": 89.272
     },
     {
       "number": 4,
@@ -66,14 +103,14 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        12.411,
-        24.137,
-        33.588,
-        43.723,
-        60.128,
-        73.468
+        11.964,
+        20.916,
+        32.403,
+        45.79,
+        62.525,
+        73.907
       ],
-      "duration": 85.078
+      "duration": 82.866
     },
     {
       "number": 5,
@@ -83,13 +120,14 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        10.937,
-        25.089,
-        39.206,
-        54.578,
-        70.658
+        11.701,
+        24.825,
+        40.356,
+        57.562,
+        72.153
       ],
-      "duration": 81.827
+      "duration": 88.737
     }
-  ]
+  ],
+  "sources": "sources.json"
 }
