@@ -26,7 +26,7 @@ On the bridge node, three red votes and one blue vote average to 0.75 red and 0.
 
 If one layer reaches one hop, more layers should reach further. They do, but each layer is also an average, and averaging flattens differences.
 
-{% viz scene="books/explained-graphs/chapter-3" section="chapter-3" cue="0" from="0.000" to="111.161" title="Depth That Erases" %}
+{% viz scene="books/explained-graphs/chapter-3" section="chapter-3" cue="0" from="0.000" to="111.996" title="Depth That Erases" %}
 {% endviz %}
 
 In our example, the gap between the two community averages falls to about half of its starting size after eight layers and about a quarter after sixteen. The reason is that repeated smoothing makes the features within each connected component converge to the same values. This is called over-smoothing. The GCN paper found that two or three layers worked best on its datasets. Plain residual connections only slow the blur; the GCNII paper adds the initial input features back at every layer for a deep model that resolves it.

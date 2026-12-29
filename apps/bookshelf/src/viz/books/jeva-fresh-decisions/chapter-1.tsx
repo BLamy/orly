@@ -627,6 +627,7 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* the tie, and scored alone */}
       <Label x={CX - 26} y={CY - 22} text="A 0.8 = B 0.8" size={30} color={INK} anchor="end" weight={700} opacity={s.get(k.tieLab)} />
+      <Label x={CX - 26} y={CY + 34} text="score = state · option" size={20} color={DIM} anchor="end" opacity={s.get(k.tieLab)} />
       {aliveP > 0.01 ? (
         <g opacity={clamp01(aliveP * 2)}>
           <Label x={CX - 26} y={CY - 60} text="scored alone:" size={28} color={SOFT} anchor="end" />
@@ -639,9 +640,9 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={P(VB)[0] + 34} y={P(VB)[1] + 48} text="never moved" size={26} color={SOFT} anchor="start" opacity={s.get(k.unmoved)} />
 
       {/* D: an option far from the request gets almost no attention */}
-      {s.get(k.dLab) > 0.01 ? (
+      {s.get(k.dIn) > 0.01 ? (
         <>
-          <Label x={P(VD)[0] + 30} y={P(VD)[1] + 60} text="D is our own addition:" size={26} color={OPT.D} anchor="start" opacity={s.get(k.dLab)} />
+          <Label x={P(VD)[0] + 30} y={P(VD)[1] + 60} text="D is our own addition:" size={26} color={OPT.D} anchor="start" opacity={s.get(k.dIn)} />
           <Label x={P(VD)[0] + 30} y={P(VD)[1] + 94} text="attention 0.00001 → tiny push" size={26} color={OPT.D} anchor="start" opacity={s.get(k.dLab)} />
         </>
       ) : null}
@@ -848,13 +849,13 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       ) : null}
       <Label x={LX} y={LY + LR + 40} text="the tip, magnified" size={26} color={DIM} opacity={s.get(k.magLab)} />
-      <Label x={LX} y={LY - LR - 22} text={`A’s score leads by ${GAP_TXT}`} size={30} color={OPT.A} weight={700} opacity={s.get(k.winA) * (1 - s.get(k.sameLab))} />
-      <Label x={LX} y={LY + LR + 42} text={`B’s score leads by ${GAP_TXT}`} size={30} color={OPT.B} weight={700} opacity={s.get(k.winB) * (1 - s.get(k.magLab))} />
+      <Label x={LX} y={LY - LR - 22} text={`C above: A leads by ${GAP_TXT}`} size={30} color={OPT.A} weight={700} opacity={s.get(k.winA) * (1 - s.get(k.sameLab))} />
+      <Label x={LX} y={LY + LR + 42} text={`C below: B leads by ${GAP_TXT}`} size={30} color={OPT.B} weight={700} opacity={s.get(k.winB) * (1 - s.get(k.magLab))} />
       <Label x={LX} y={LY - LR - 22} text="same state" size={30} color={INK} weight={700} opacity={s.get(k.sameLab)} />
       <Label x={LX} y={LY + LR + 42} text="in exact arithmetic" size={28} color={SOFT} opacity={s.get(k.exactLab)} />
 
       {/* ── top banners ── */}
-      <Label x={MX} y={74} text="the paper's example, not model output" size={24} color={DIM} anchor="start" opacity={s.get(k.tag) * (1 - s.get(k.dLab))} />
+      <Label x={MX} y={74} text="the paper's example, not model output" size={24} color={DIM} anchor="start" opacity={s.get(k.tag) * (1 - s.get(k.dIn))} />
       {/* what a key and a value are for, in the row C fills later */}
       <Label x={MX} y={424} text="key: matched with the request" size={20} color={SOFT} anchor="start" opacity={s.get(k.keyIn) * (1 - s.get(k.cShow))} />
       <Label x={MX} y={454} text="value: what the option adds" size={20} color={SOFT} anchor="start" opacity={s.get(k.valIn) * (1 - s.get(k.cShow))} />

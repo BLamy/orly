@@ -424,11 +424,18 @@ export function Render({ s }: { s: SceneState }) {
             </Label>
           </g>
           <Label x={720} y={330} size={24} anchor="start" color={SOFT} opacity={v(S.iou)}>
-            overlap (IoU) = shared area ÷
+            overlap (IoU) =
+          </Label>
+          <Label x={900} y={330} size={24} anchor="start" color={AMBER_LIT} opacity={v(S.iou)}>
+            shared area ÷
           </Label>
           <Label x={720} y={362} size={24} anchor="start" color={SOFT} opacity={v(S.iou)}>
             the area both boxes cover
           </Label>
+          <g opacity={v(S.iou)}>
+            <path d="M1090 302 h96 v22 h44 v58 h-96 v-22 h-44 z" fill={SOFT} fillOpacity={0.16} stroke={SOFT} strokeWidth={2.5} />
+            <rect x={1134} y={324} width={52} height={36} fill={AMBER} />
+          </g>
           {v(S.wrong) > 0.001 && (
             <g>
               <BoxOutline x={bb.x} y={bb.y} w={bb.w} h={bb.h} draw={v(S.wrong)} color={BAD} width={3.5} />

@@ -460,7 +460,7 @@
     },
     {
      "id": "c4-5",
-     "claim": "After two hundred steps the rotating state still has norm exactly one, and its angle reads count three, the true answer. The decay baseline has shrunk to two thousandths. The paper proves it decodes near chance.",
+     "claim": "After two hundred steps the rotating state still has norm one, and its angle reads count three, the true answer. Our fixed decay is down to two thousandths. On long runs, the paper proves, decay decodes near chance.",
      "caption": 5,
      "status": "verified",
      "sources": [

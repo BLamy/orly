@@ -2,371 +2,323 @@
  "slug": "jeva-fresh-decisions",
  "title": "Jeva: Fresh Decisions",
  "gradedAt": "2026-12-29",
- "fingerprint": "f0adbe5d8bf9256a",
- "watchedAt": "2026-12-29T16:33:54.239Z",
+ "fingerprint": "d05927482d72a4be",
+ "watchedAt": "2026-12-29T17:19:22.485Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
- "round": 5,
+ "round": 7,
  "scores": {
-  "accuracy": 7.5,
+  "accuracy": 8.5,
   "depth": 8,
-  "clarity": 7,
+  "clarity": 7.5,
   "story": 8,
   "visual": 7.5,
-  "sync": 8,
+  "sync": 8.5,
   "sound": 7.5,
   "curiosity": 8.5
  },
- "mean": 7.75,
+ "mean": 8,
  "pass": false,
  "notes": {
-  "accuracy": "I recomputed the chapter 1 and 2 numbers by hand and they hold: 0.731 (ch2 1:10), the 0.0056 margin from 24αt/25 with α=1/20 and t≈0.116 (ch1 0:52), sigmoid(2)≈88% and sigmoid(−1.33)≈21% (ch2 0:36–0:50), and the 15/6/79 split with a best of 11% (ch2 0:52–1:34). The matched quotes were taken from the evidence and not re-checked against the paper. It is held back by ch1 1:30–1:36, where D is the book's own addition with an unsourced attention of 0.00001 under a 'paper's example, not model output' banner, and by ch1 0:52–1:14, where the independent-scoring claim drops the paper's 'set-independent tie-breaking' condition.",
-  "depth": "Ch1 works the paper's two-dimensional case to the digit: α = 1/20 and t ≈ 0.116 give the 0.0056 lead. The reversal, the reorder invariance and the bounded-attention caveat are all shown (ch1 0:36–1:45). Ch3 gives the LRU bound, cost linear in the number of options, and the rule that batch limits do not truncate a text (ch3 1:30–1:41). It stops short of a 9 because the score the whole of ch1 compares is never defined: 'A 0.8 = B 0.8' (ch1 0:43) appears with no statement that a score is the dot product of the refined state and each option.",
-  "clarity": "Chapter 1 is the clearest: each term (key, value, attention, query) gets an on-screen label before it is used, and each beat carries one idea. It is held back in chapter 3, where 'the safe end' (1:15) is undefined and 'K' (1:35) is never glossed, and where the narration says 'bank' while the stage says 'option cache' from 0:27. Chapter 2's 'rubric values' (1:34) is also undefined for a newcomer.",
-  "story": "The arc holds. Chapter 1 plants 'does any option belong at all?' (ch1 1:44), which chapter 2 answers with coverage, and chapter 3 closes the loop by giving every request its own coverage and null (ch3 0:00). The closing line, 'Shared memory never means a cached answer' (ch3 1:43), is memorable. Chapter 3 uses made-up plans and tools rather than the chapter 1 options, which loosens the thread a little.",
-  "visual": "Ch2 has the clearest frames in the book: the two bars stay at 73/27 while the gauge falls from 88% to 21% (ch2 0:36–0:50), and the open-choice bar shows null as the remainder. Ch1 is clean, but the double lead labels (1:02–1:13, 1:28–1:39) clutter the right panel. Ch3's opener shows a full option grid from 0:02 to 0:13, before the 'empty bank' is introduced at 0:14. The ch3 'more options' picture (1:30) is abstract dots, and 'each text: a length limit' is a thin red bar.",
-  "sync": "Labels land within about 0.2 to 0.7 s of the words, and the 1-second sheets show motion arriving with the narration. The exceptions are small: the 'set cache' name appears at ch3 0:23, about 16 s before it is spoken, and 'option cache' is never spoken at all. In ch3 1:27 to 1:31 a second eviction (C leaves) happens with nothing said about it.",
-  "sound": "The measures are clean: loudness is steady at -17.4 LUFS, every word was heard as written with no slips, and the chapter rates are 125 to 139 wpm. Per-line pace runs 106 to 168 wpm, and three lines in chapter 3 had to be sped up to 168 to fit the timing. Ch2 1:20 is a long sentence that is hard to follow by ear. I did not hear the recording, so I am judging from the measures alone.",
-  "curiosity": "Good hooks: 'favorite ≠ good answer' (ch2 0:03), 'the judgment moves with the set' (ch1 1:38), and the self-flagged 'D is our own addition' (ch1 1:33), which invites a look at the code. The sources panel gives direct paths into the repository, so a viewer can go and read the logic."
+  "accuracy": "Every computed figure recomputes from its quoted parameters: 0.731 for the 73% share (ch2 0:10), sigmoid(2)=88% and sigmoid(-1.33)=21% (ch2 0:36-0:50), 15/6/79% for the open choice (ch2 0:52-1:01), the Score sum 1.3 (ch2 1:45), and 24αt/25 ≈ 0.0056 with α=1/20, t≈0.116 (ch1 0:52). Most lines trace to quoted text. It is held back by a 0.00001 attention figure for option D (ch1 1:33), which no source supplies (it is labelled as the authors' own addition), and by the ch2 example using s_C=0.2 at 1:01 where the cited Figure 4 uses 0.4.",
+  "depth": "Ch1 gives the real geometry and why the flip happens (0:52–1:13). Ch2 gives the sigmoid coverage, the null share, and the tie-goes-to-null edge (1:20–1:34). Ch3 covers LRU eviction, invalidation and cost linear in K (1:15, 1:30). It is held back because the cache trade-off (memory against recomputation) is described but never given a size or time figure.",
+  "clarity": "Ch2 is the clearest: favorite, competition, coverage and null are each defined by a bar or dial. Ch1 uses 'query' and 'state' without definition, and ch3 uses 'K' (0:53 onward) without defining it. Ch3 calls the same store 'option bank' (0:14-0:27), then 'option cache' on screen, then 'the bank' in the narration (1:16).",
+  "story": "Ch1 ends on a question that ch2 answers ('does any option belong at all?' at 1:44, with coverage introduced at 0:29 of ch2). Ch1's 'options are reusable' hands off to ch3's reuse. The closing line 'Shared memory never means a cached answer' is memorable and echoes ch1's 'a capability, not a guarantee'. The move from decision science to caching in ch3 is linked by theme only, and ch3 does not refer back to coverage.",
+  "visual": "Ch1 is the strongest: the radar arrows, the 'C above / never moved' labels and the magnified tie carry the 2D argument without the caption. Ch2's bars, hatched null and gauge are legible, but the gauge needle runs across the '21%' numeral from about 0:46. Ch3's tile grids show hits and misses well, but nothing on screen shows coverage or null, the 'option encodes' counter crosses the bank border at 0:18, and the length-limit icon at 1:41 does not read as a limit.",
+  "sync": "Labels land about 0.2 s after their words (median), and none is late. The ch1 memory panel appears at 0:19, on 'a memory'. In ch2 the dial begins to fall at 0:43, on 'lower scores'. The ch1 reflection of C is visible at 0:59, as the narration says the state moves downward. The picture never lags the sound by more than 32 ms, and nothing sits still for long.",
+  "sound": "The measured recording is clean: no slips, -17.4 LUFS, a longest pause of 1.39 s, and most lines between 136 and 168 wpm. Ch3 is the fastest chapter, usually 164 wpm, and three of its lines were hurried and then slowed to 168 before timing, so that audio is time-stretched. The numbers are kept off the ear, and the script is written to be spoken.",
+  "curiosity": "Ch1 ends on a sharp question, and ch2 turns the 'favorite ≠ good answer' hook into a usable new model: competition versus coverage. The sources point to exact code lines (matrix_decision.py:154, inference.py:268), so a viewer has a place to go next. It is held back because ch3 ends on a principle rather than a question."
  },
  "issues": [
   {
    "chapter": 1,
-   "at": "1:33",
+   "at": "1:30",
    "severity": "major",
-   "problem": "The frames at 1:30–1:36 sit under 'the paper's example, not model output', but D is the book's own addition, with an attention value of 0.00001 that no source supports. The only disclosure is a three-second label, and the narration never mentions D.",
-   "fix": "Say 'we added D' in the narration, change the banner on those frames to match, and either cite the 0.00001 value or drop the number.",
-   "grader": 2
+   "problem": "'D is our own addition: attention 0.00001 → tiny push' is drawn on a stage captioned 'the paper's example, not model output'. The narration never mentions D, and the 0.00001 figure is neither computed nor sourced.",
+   "fix": "Remove D. If the point must stay, compute D's weight from the example's own numbers, say in the narration that it is a made-up extra option, and drop the caption that calls the stage the paper's example.",
+   "grader": 1
   },
   {
    "chapter": 1,
-   "at": "1:02",
+   "at": "1:07",
    "severity": "major",
-   "problem": "'A's score leads by 0.0056' stays on screen beside 'B's score leads by 0.0056' from 1:02 to 1:13, after the reflected option has made B the winner. One of the two labels is false at that moment.",
-   "fix": "Remove A's lead label when B takes the lead, and show only one lead label at a time.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "1:28",
-   "severity": "major",
-   "problem": "'B's score leads by 0.0056' is shown beside 'A's score leads' from 1:28 to 1:39, while C is back at (3, 4)/5 and A leads.",
-   "fix": "Show only the current leader's label in this stretch; the B label belongs only to the reflected set at 1:02–1:13.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:43",
-   "severity": "major",
-   "problem": "The score is never defined. 'A 0.8 = B 0.8' and the later lead labels appear with no statement that a score is the dot product of the refined state and each option vector. A newcomer cannot tell what the numbers measure, which holds clarity down.",
-   "fix": "Add one on-screen line at 0:36 or 0:43 saying the score is how well the state lines up with each option, then keep the 0.8 labels.",
-   "grader": 3
+   "problem": "The 'scored alone: A 0.8 = B 0.8' frames show a tie and then assert that independent scoring cannot reverse the preference. The reason, that the shared denominator cancels from p_A/p_B, is never shown or said, so the viewer must accept the claim on the tie alone.",
+   "fix": "Add a label beside the scored-alone frames, such as 'p_A / p_B: the shared denominator cancels', and say the reason in the narration.",
+   "grader": 1
   },
   {
    "chapter": 2,
    "at": "1:20",
    "severity": "major",
-   "problem": "The term changes from 'relative probabilities' (0:10) to 'conditional probabilities' (1:20) for the same 73% and 27% shares, and the closed/open sentence runs about 50 words over three caption lines.",
-   "fix": "Pick one term and say once that it is the share each option gets of the competition. Split the 1:20 sentence into a closed-choice line and an open-choice line.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:14",
-   "severity": "major",
-   "problem": "The 'full request: scores can move' beat shows a '?' and then the same figures (A 51%, null 79%, coverage 21%). The claim that adding an option changes the scores is never shown.",
-   "fix": "Show the refined state moving and the new scores for A, B and C, with the shares and coverage changing as a result.",
+   "problem": "'Conditional probabilities' is first used here and never defined. The bar shares on screen are never called that, so a newcomer cannot connect the term to the 73%/27% shares.",
+   "fix": "Define it at 0:10 (each share is a candidate's chance among the candidates, summing to 1) and label the competition bar with the same term.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "1:30",
+   "at": "0:00 (whole chapter)",
    "severity": "major",
-   "problem": "'Bounded encoding batches ... do not remove individual text limits' never says what the limit is. The red label 'each text: a length limit' does not say what is limited, so the chapter's most technical point is left unclear.",
-   "fix": "Name the limit (for example, a maximum token count per option text) on screen and in the line, or cut the clause.",
+   "problem": "The chapter runs at about 164 wpm, the fastest in the book. Three lines were hurried and then slowed to 168 wpm before timing, so the voice is time-stretched there.",
+   "fix": "Shorten the longest sentences and re-record at about 145-155 wpm so that no line needs stretching.",
    "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "The same store is called 'option bank' (0:14–0:27), then 'option cache' (from 0:27), while the narration says 'bank' (line 7, and 'clear the bank' at 1:14). A viewer may think there are two stores.",
+   "fix": "Pick one name for the per-option store and use it on screen and in the narration, and say once how it differs from the set cache.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "The same store is called 'option bank' on stage (0:14-0:27) and 'option cache' from 0:27, and the narration says 'bank' (0:14, 1:15) and 'cache' (0:23-0:35). 'option cache' is never spoken, and 'set cache' is shown 16 s before it is named. A newcomer could read these as three stores.",
+   "fix": "Use one name per store. Say each name aloud the first time its label appears, and keep the label fixed through the chapter.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "major",
+   "problem": "The 'more options → more work' frame is an empty grid of dots, and the 'each text: a length limit' frame is a red bar on an encoder. Neither shows linear cost in K or a per-text limit, so the picture does not carry the line.",
+   "fix": "Show the cost: animate one scoring pass per option, with a running count of attention rows. Show one over-long text being cut at its limit, or refused, next to the batch that still contains all candidates.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 0.442 figures under A and B carry no unit, while C reads '0.116 attention'. A viewer cannot tell what the numbers measure.",
+   "fix": "Label each one '0.442 attention'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The vector, key and value bars look alike, so the three stacks in each memory do not show what differs between them. The glyphs are decorative.",
+   "fix": "Give key and value a visibly different shape, or annotate the first appearance of each.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'Query' is used in the narration and as a label but never defined for a newcomer.",
+   "fix": "Add one clause: 'a query, the request's question to the options'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'C above: A leads by 0.0056' stays on screen after C has moved below the axis, so 'C above' and 'C below' show together and the first is false for the current state.",
+   "fix": "Fade or grey the 'C above' label when the reflection happens, or label it 'before'.",
+   "grader": 2
   },
   {
    "chapter": 1,
    "at": "1:33",
    "severity": "minor",
-   "problem": "'Attention 0.00001 -> tiny push' gives an invented number for D. It is flagged as the book's own addition, but the number is presented as if it were a fact about attention.",
-   "fix": "Drop the number and say the option is added only to show that low attention gives a small effect.",
+   "problem": "The option D label reads 'attention 0.00001 → tiny push'. The number is not derived from the paper or the code, so it is an invented figure, even though D is labelled as the authors' own addition.",
+   "fix": "Drop the number and keep 'tiny push', or compute the attention from the set and cite that computation.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The 'never moved' tag marks only B, while the narration says neither original option moved. A is left untagged.",
+   "fix": "Tag both A and B 'never moved'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The narration says coverage uses 'a learned threshold', but the stage fixes it at 0.50, the Figure 4 setting. A viewer could take 0.50 as learned.",
+   "fix": "Say 'a threshold, 0.50 in this example' in the narration.",
    "grader": 1
   },
   {
-   "chapter": 1,
-   "at": "0:18",
+   "chapter": 2,
+   "at": "1:31",
    "severity": "minor",
-   "problem": "The vector, key and value bars in the memory panels are decorative random glyphs that look like data. Nothing on screen marks them as illustrative.",
-   "fix": "Draw them as plain blocks, or add a small 'schematic' label to the memory panel.",
+   "problem": "This is the densest frame in the book: two crowns, the open and closed labels, a dial, three scores and two notes at once. It is still readable but crowded.",
+   "fix": "Show 'a tie goes to null too' on the next beat, or drop it.",
    "grader": 1
   },
   {
-   "chapter": 1,
-   "at": "0:52",
+   "chapter": 2,
+   "at": "0:46",
    "severity": "minor",
-   "problem": "'Independently scoring each retained option cannot reverse their relative preference this way' drops the paper's condition 'with set-independent tie-breaking'. The 'scored alone: A 0.8 = B 0.8' frame is a tie, so the claim depends on the tie rule.",
-   "fix": "Say 'a scorer that ignores the rest of the set, with a fixed tie-break, cannot reverse…' and show the tie rule on screen.",
+   "problem": "The coverage gauge needle runs across the '21%' numeral for most of the chapter's middle section.",
+   "fix": "Move the number below the arc or shorten the needle so it does not cross the digits.",
    "grader": 2
   },
   {
-   "chapter": 1,
-   "at": "1:38",
+   "chapter": 2,
+   "at": "0:00",
    "severity": "minor",
-   "problem": "C is replaced by its reflection, but its memory bars look identical before and after, and the panel still reads 'memory · fixed'.",
-   "fix": "Change C's bars on replacement, or label the panel 'C replaced'.",
-   "grader": 2
+   "problem": "The opening says 'a favorite among poor options can still be a poor answer', but the first example has the favorite at 0.8, above the 0.50 threshold, with coverage at 88%. The poor-favorite point only appears once the scores drop at 0:39.",
+   "fix": "Open with the 0.3 favorite below the threshold, or add the threshold line before the first score appears, so the hook and the example agree.",
+   "grader": 3
   },
   {
-   "chapter": 1,
-   "at": "1:30",
+   "chapter": 2,
+   "at": "0:43",
    "severity": "minor",
-   "problem": "An invented option D, labelled 'our own addition: attention 0.00001 → tiny push', sits under a 'the paper's example, not model output' banner. The narration never mentions it.",
-   "fix": "Move D under its own banner, or say in the narration that it is an added option. Dropping it is also fine, since the line only needs the bounded-attention point.",
+   "problem": "The gauge needle crosses the 46% and 21% digits during the sweep, and the old 88% label lingers beside the arc from 0:41 to 0:49.",
+   "fix": "Fade the 88% label as the needle starts to move, and draw the needle behind the digits.",
    "grader": 3
   },
   {
    "chapter": 2,
    "at": "1:01",
    "severity": "minor",
-   "problem": "The added weaker candidate is 0.2, but the cited Figure 4 caption uses s_C = 0.4. The line is labelled 'illustrative' and does not say the value differs from the paper.",
-   "fix": "Use the paper's 0.4, or say on screen that 0.2 is a made-up value, as the book does for D.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:01",
-   "severity": "minor",
-   "problem": "Once C is added, only A has a percentage (A 51%). B and C have none, so the viewer cannot tell that B is about 19% and C about 31%.",
-   "fix": "Label all three shares on the competition bar.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "The hook says a favorite among poor options can be a poor answer, but the first scores shown (0.8 and 0.6) give 88% coverage, a good answer. The poor-answer case only appears at 0:44 with 0.3.",
-   "fix": "Tie the hook to the low-score case, for example 'a favorite at 0.3 can still be a poor answer', or hold the hook until the drop.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "The scores 0.8, 0.6, 0.3, 0.1 and 0.2 are invented, but they are shown with the paper's constants (τ_dec 0.20, τ_cov 0.15, b_cov 0.50). The label says only 'an example', and 'illustrative' is spoken once at 0:10.",
-   "fix": "Label the stage 'invented scores, paper's constants', and say so again when the gauge first appears at 0:36.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "1:35",
-   "severity": "minor",
-   "problem": "The book calls the interfaces 'Boolean' and 'Score'. The source lines name the Boolean one Noul, so a viewer who opens the code will not find 'Boolean interface' by that name.",
-   "fix": "Add '(Noul in the code)' on screen or in the narration.",
+   "problem": "The added candidate C is set to 0.2, while the Figure 4 caption cited as the source for the same claim uses s_C = 0.4. The claim is unchanged, but a viewer who checks the figure gets different numbers.",
+   "fix": "Say 'this example uses C = 0.2' on stage, or cite the example as the authors' own rather than the figure.",
    "grader": 3
   },
   {
    "chapter": 2,
    "at": "1:31",
    "severity": "minor",
-   "problem": "From 91.5 to 94.5 s the stage holds more than 46 words or 18 labels at once: the closed and open crowns, 'null 79% ≥ best 11%' and 'a tie goes to null too' all stack together.",
-   "fix": "Drop one of the labels, or move 'a tie goes to null too' into the narration.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "1:48",
-   "severity": "minor",
-   "problem": "For about eight seconds the picture barely changes; only text labels change while the narration describes two readings of one decision.",
-   "fix": "Animate the split between the relative bars and the coverage gauge during this stretch.",
+   "problem": "The caption is three lines and repeats the narration, and the stage carries about 18 labels at once (91.5-94.5 s), so the frame is crowded for this line.",
+   "fix": "Shorten the caption to the main contrast, or drop it while the open-choice bar is on screen.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:23",
+   "at": "0:14",
    "severity": "minor",
-   "problem": "The 'set cache' label appears at 0:23, about 16 s before the words 'set cache' are spoken at about 0:39. 'Option cache' is never spoken.",
-   "fix": "Speak both names in the line at 0:22 where the two caches are introduced.",
+   "problem": "The store is called 'option bank' (0:14-0:27), then 'option cache' on screen, while the narration says 'the bank' at 1:16. The naming drifts.",
+   "fix": "Use one name throughout the chapter.",
    "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "'Cache identity follows tokenized, typed option text' uses 'tokenized' and 'typed' without saying what they mean, even though the chips at 1:05 to 1:10 show the pieces.",
-   "fix": "Say 'the option's token ids plus its decision type' while the chips are on screen.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "'Moves to the safe end' does not match the on-screen labels 'used last' and 'limit'. 'Safe' is never explained.",
-   "fix": "Say 'moves to the used-last slot, inside the limit' so the words and the picture agree.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:27",
-   "severity": "minor",
-   "problem": "Two evictions happen in a few seconds: B leaves at about 1:24, and after B is re-encoded at 1:27, C leaves at about 1:29. Narration covers only the first, and D's arrival at about 1:23 is never mentioned.",
-   "fix": "Add a clause that names who is evicted and why, for example 'the new miss pushes out the next least recently used entry, C'.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:17",
-   "severity": "minor",
-   "problem": "The 'option encodes: N' counter overlaps the border of the option bank panel (for example at 0:17 and again at 0:46 to 0:53).",
-   "fix": "Move the counter outside the panel, below the encoder.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Three lines in this chapter had to be sped up to about 168 wpm to fit their timing. The measure does not say which lines, and speeding up a voice can leave artifacts that were not measured.",
-   "fix": "Trim the densest lines so they are spoken at natural pace, then re-record those lines instead of time-stretching them.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:24",
-   "severity": "minor",
-   "problem": "The eviction is hard to follow. B fades, returns re-encoded at 1:27, and C leaves at 1:28 with no label, so the viewer cannot tell what was evicted.",
-   "fix": "Label the evicted entry at the moment it leaves and keep the bank at three entries throughout.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "'The safe end' is undefined, and 'K' appears on the stage at 1:35 without a gloss. The narration says 'bank' while the stage says 'option cache' from 0:27, so the same store has two names.",
-   "fix": "Say 'the most-recently-used end', label K as 'number of options', and use one name for the store.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:17–0:35",
-   "severity": "minor",
-   "problem": "The 'option encodes: 3' counter sits on the corner of the option bank box in every frame of this span.",
-   "fix": "Move the counter clear of the box.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:00–1:55",
-   "severity": "minor",
-   "problem": "Average pace is 164 wpm. Three lines were hurried past 168 and time-stretched to fit, and 'tensor bytes' is spoken with no gloss.",
-   "fix": "Trim words from the dense lines so they run at 140–150 wpm, and gloss 'tensor bytes' as 'memory size'.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:02",
-   "severity": "minor",
-   "problem": "A full option grid with vectors, keys and values is shown from 0:02 to 0:13, before the narration sets up an empty bank at 0:13 and 'empty' appears at 0:14.",
-   "fix": "Start with the empty bank, or label the opening grid as a preview.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:27",
-   "severity": "minor",
-   "problem": "The object is called 'option bank' (0:14–0:27) and then 'option cache' (from 0:27). The narration says 'bank' in lines 1 and 7 and 'cache' in line 2, and 'set cache' and 'option cache' are never named aloud.",
-   "fix": "Use one name per object on screen and in the narration, and speak the two cache names when they first appear.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "'Now replace one option': the stage moves from (A, B, C) to (B, C, D) without showing A leave, so the viewer cannot see which option was replaced.",
-   "fix": "Animate A leaving the bank before D enters.",
-   "grader": 3
   },
   {
    "chapter": 3,
    "at": "1:30",
    "severity": "minor",
-   "problem": "The 'more options' picture is rows of dots, and the text limit is a thin red bar on a stack. Neither shows gathering, attention and scoring, nor a limit on one text.",
-   "fix": "Show the three per-option costs and a truncated text, or cut the picture and keep the caption.",
+   "problem": "The label 'grows in step with K' uses K, which is never defined on screen or in the narration.",
+   "fix": "Say 'with the number of options, K' in the narration and the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The 'option encodes: 3' counter sits on the bank's bottom border, and the 'Option for choice: C' chip at 0:17 overlaps the encoder bar.",
+   "fix": "Give the counter a margin below the bank and move the input chips clear of the encoder.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says every request gets its own coverage and null, but nothing on screen in this chapter shows coverage or null. The picture shows only the encoder, bank and two questions.",
+   "fix": "Add a small coverage gauge and null bar per question so the line has a picture.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The 'each text: a length limit' icon is a red line across a document. It does not show what a length limit does, and the batch-versus-truncation point is not visible.",
+   "fix": "Show one long text being clipped at a fixed token count, with the batch budget drawn separately.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines were hurried and time-stretched to 168 wpm, and the chapter usually runs at 164. That puts the voice at the top of the band and risks audible stretch artifacts.",
+   "fix": "Re-record or trim those lines so the chapter sits near 150 wpm without time-stretching.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The dashed limit line runs through the D row, so D looks cut in half at the limit instead of simply being evicted or kept.",
+   "fix": "Draw the limit line between rows, and fade the evicted option out before the line moves.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "whole chapter",
+   "at": "0:00",
    "severity": "minor",
-   "problem": "Sound: the average is 164 wpm, the top of the band for a newcomer. Three lines were hurried enough that the audio had to be slowed to 168 to be timed. 'Tuple' and 'tensor bytes' are spoken without a gloss.",
-   "fix": "Rewrite the hurried lines to run under 150 wpm, and gloss 'tuple' and 'tensor bytes' on first use.",
+   "problem": "Three ch3 lines were hurried and time-stretched to 168 wpm before timing, and the typical ch3 line runs at 164 wpm, which is brisk for a newcomer. The audible cost of the stretch is not measured.",
+   "fix": "Trim the three hurried lines so they can be read at natural pace, then re-time them without stretching the audio.",
    "grader": 3
   }
  ],
- "bestMoment": "Ch2 0:39–0:50. The competition bars stay at 73/27 while the coverage gauge drops from 88% to 21%, and the threshold line and the gap −0.20 show why. It is the chapter's central idea in one picture: the relative preference holds while the answer's availability falls.",
- "confidence": "High on the on-screen content and timing: I read all 31 frame pages and the 23 per-second sheets, and checked every label against its time. Medium on sound: I judged it from the measurements and transcript, not by listening. I did not open the linked code or verify the quotes beyond the match results supplied. The per-second sheets were enough to judge motion, but not the legibility of their text.",
+ "bestMoment": "Ch1 0:47–0:55: a third option above the axis (3,4)/5 appears, and the state arrow tilts up while the 'C above: A leads by 0.0056' label arrives with 'never moved' beside B. A viewer sees the tie turn into a win with neither original option having moved, and the picture shows it without the caption.",
+ "confidence": "High on accuracy, sync and the on-screen maths: I rechecked the arithmetic against the given formulas and read every page and sheet. Medium on sound: I had the measured figures (pace, loudness, pauses, slips) but not the audio. I could not judge how the voice actually sounds, whether the three stretched lines are audible, or motion between the sampled seconds beyond what the sheets show.",
  "each": [
   {
-   "accuracy": 8.5,
-   "depth": 8.5,
+   "accuracy": 7.5,
+   "depth": 7,
    "clarity": 7.5,
-   "story": 8,
+   "story": 7.5,
    "visual": 8,
-   "sync": 8,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 9,
+   "depth": 8,
+   "clarity": 7,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
    "sound": 7.5,
    "curiosity": 8.5
   },
   {
-   "accuracy": 7.5,
-   "depth": 7.5,
-   "clarity": 7,
-   "story": 7.5,
-   "visual": 7,
-   "sync": 7.5,
-   "sound": 7,
-   "curiosity": 7.5
-  },
-  {
-   "accuracy": 7.5,
+   "accuracy": 8.5,
    "depth": 8,
-   "clarity": 7,
+   "clarity": 7.5,
    "story": 8,
    "visual": 7.5,
-   "sync": 8,
-   "sound": 7.5,
+   "sync": 8.5,
+   "sound": 8,
    "curiosity": 8.5
   }
  ],
  "reasons": [
   {
-   "accuracy": "I recomputed every number on the stage and it matches its source: 73% and 27% from 0.8 and 0.6 at τ 0.20 (ch2 0:18), coverage 88% and 21% from the Figure 4 constants (ch2 0:36 and 0:44), 15%, 6% and 79% for the open choice (ch2 0:52), 0.116 and 0.442 attention (ch1 0:49), the 0.0056 lead (ch1 0:52), and 1.3 for the score example (ch2 1:43). Held back by two undisclosed departures: ch2 1:01 uses a weaker candidate at 0.2 where the cited Figure 4 uses 0.4, and ch1 1:33 gives the invented option D an attention of 0.00001 (labelled 'our own addition', but the number is still made up).",
-   "depth": "Mechanisms, numbers and edge cases all appear: the tie at 0.8 and what the reflection does to it (ch1 0:43 to 1:03), why independent scoring cannot reverse the preference (ch1 1:03), the ties-go-to-null rule (ch2 1:31), the note that batching does not truncate single texts (ch3 1:30), and cache invalidation and LRU eviction (ch3 1:09 to 1:31). An expert would respect the sourcing and the honest 'not model output' labels, and nothing is glossed over.",
-   "clarity": "Chapter 1 is easy to follow because the 2D geometry carries the argument. Chapter 2 drifts: 'relative probabilities' (ch2 0:10) becomes 'conditional probabilities' (ch2 1:20) for the same 73% and 27% shares, and the 1:20 sentence runs about 50 words over three caption lines. Chapter 3 leans on undefined jargon ('tokenized', 'tensor bytes', 'individual text limits', 'the safe end') that a newcomer cannot unpack.",
-   "story": "The arc holds. Chapter 1 plants 'does any option belong at all?' (ch1 1:44), which chapter 2 answers with coverage, and chapter 3 closes the loop by giving every request its own coverage and null (ch3 0:00). The closing line, 'Shared memory never means a cached answer' (ch3 1:43), is memorable. Chapter 3 uses made-up plans and tools rather than the chapter 1 options, which loosens the thread a little.",
-   "visual": "Chapter 1 is the strongest picture: the reflection flips the winner and the reorder leaves the state still, so the claim is seen, not just said. Chapter 2's bars and gauges show the numbers in place. Chapter 3 is mostly boxes and counters, and the 'option encodes' counter overlaps the bank border (ch3 0:17 and 0:50). The random bar glyphs in the memory panels read like data (ch1 0:18 onward).",
-   "sync": "Labels land within about 0.2 to 0.7 s of the words, and the 1-second sheets show motion arriving with the narration. The exceptions are small: the 'set cache' name appears at ch3 0:23, about 16 s before it is spoken, and 'option cache' is never spoken at all. In ch3 1:27 to 1:31 a second eviction (C leaves) happens with nothing said about it.",
-   "sound": "The measures are clean: loudness is steady at -17.4 LUFS, every word was heard as written with no slips, and the chapter rates are 125 to 139 wpm. Per-line pace runs 106 to 168 wpm, and three lines in chapter 3 had to be sped up to 168 to fit the timing. Ch2 1:20 is a long sentence that is hard to follow by ear. I did not hear the recording, so I am judging from the measures alone.",
-   "curiosity": "Good hooks: 'favorite ≠ good answer' (ch2 0:03), 'the judgment moves with the set' (ch1 1:38), and the self-flagged 'D is our own addition' (ch1 1:33), which invites a look at the code. The sources panel gives direct paths into the repository, so a viewer can go and read the logic."
+   "accuracy": "Nearly every figure re-derives from the stated values: the 0.8 tie (ch1 0:38-0:46), the 0.442 and 0.116 attention weights (ch1 0:49), the 0.0056 lead (ch1 0:52), 88% and 21% (ch2 0:36-0:50), and 15%, 6% and 79% for the open choice (ch2 0:52-1:01). The paper-exact example is labelled as such. It is held back by the option D added in ch1 at 1:30-1:36: a component the paper does not have, with an unsourced 0.00001 attention, shown on a stage captioned 'the paper's example'.",
+   "depth": "The mechanisms are real: attention as a weighted sum, the residual nudge, a sigmoid over the gap to a threshold, null as 1 minus coverage, and LRU eviction with invalidation on weight changes. The weak point is ch1 at 1:03-1:13, which says independent scoring cannot reverse a preference. The tie shown there never explains why (the shared denominator cancels from p_A/p_B). No formula appears on screen, so an expert gets the outcome but not the mechanism.",
+   "clarity": "Ch2 is the clearest: favorite, competition, coverage and null are each defined by a bar or dial. Ch1 uses 'query' and 'state' without definition, and ch3 uses 'K' (0:53 onward) without defining it. Ch3 calls the same store 'option bank' (0:14-0:27), then 'option cache' on screen, then 'the bank' in the narration (1:16).",
+   "story": "The arc works. Ch1 ends on a planted question ('does any option belong at all?') that ch2 answers with coverage. Ch2 ends on the coverage-versus-preference contrast, and ch3 reopens with 'its own coverage and its own null'. The 'decide again' frames pay off the title, 'Fresh Decisions'. The book closes on a rule ('Shared memory never means a cached answer') rather than a question, which is a little flat.",
+   "visual": "The polar stage in ch1 carries the tilt and the tie, and the magnified tip and C-above/C-below panels make the change readable. Ch2's bars, threshold line and dial move with the numbers. Ch3's cache grid, HIT/MISS pills and tokenized chips are legible and uncluttered. The ch1 memory stacks are largely decorative, and the 0.442 labels (ch1 0:49 onward) have no unit.",
+   "sync": "Labels land about 0.2 s after their words (median), and none is late. The ch1 memory panel appears at 0:19, on 'a memory'. In ch2 the dial begins to fall at 0:43, on 'lower scores'. The ch1 reflection of C is visible at 0:59, as the narration says the state moves downward. The picture never lags the sound by more than 32 ms, and nothing sits still for long.",
+   "sound": "The measured recording is clean: no slips, -17.4 LUFS, a longest pause of 1.39 s, and most lines between 136 and 168 wpm. Ch3 is the fastest chapter, usually 164 wpm, and three of its lines were hurried and then slowed to 168 before timing, so that audio is time-stretched. The numbers are kept off the ear, and the script is written to be spoken.",
+   "curiosity": "The closing question of ch1 and the 'any good one? coverage' label in ch2 both pull the viewer forward. The Boolean/Score contrast in ch2 gives a sharp mental model. The narration names a learned threshold and temperature, but the book never says how they are learned, which leaves a clear open question for the viewer."
   },
   {
-   "accuracy": "I recomputed the chapter 1 and 2 numbers by hand and they hold: 0.731 (ch2 1:10), the 0.0056 margin from 24αt/25 with α=1/20 and t≈0.116 (ch1 0:52), sigmoid(2)≈88% and sigmoid(−1.33)≈21% (ch2 0:36–0:50), and the 15/6/79 split with a best of 11% (ch2 0:52–1:34). The matched quotes were taken from the evidence and not re-checked against the paper. It is held back by ch1 1:30–1:36, where D is the book's own addition with an unsourced attention of 0.00001 under a 'paper's example, not model output' banner, and by ch1 0:52–1:14, where the independent-scoring claim drops the paper's 'set-independent tie-breaking' condition.",
-   "depth": "Chapter 1 gives the exact tie (0.8 against 0.8), the margin, and the reorder invariance, which an expert would check and respect. Chapter 2 derives coverage from the Figure 4 constants, and chapter 3 covers LRU eviction, key invalidation, and linear cost in K. It is held back by the absence of any real model output or measured saving: the only numbers are the paper's hand-picked example and a made-up Boolean/Score pair.",
-   "clarity": "Chapter 1 is the clearest: each term (key, value, attention, query) gets an on-screen label before it is used, and each beat carries one idea. It is held back in chapter 3, where 'the safe end' (1:15) is undefined and 'K' (1:35) is never glossed, and where the narration says 'bank' while the stage says 'option cache' from 0:27. Chapter 2's 'rubric values' (1:34) is also undefined for a newcomer.",
-   "story": "The question planted in chapter 1 ('does any option belong at all?', 1:44) is answered by chapter 2's coverage, and chapter 3 opens by returning to coverage and null, so the arc holds. The closing line 'Shared memory never means a cached answer' (3:41–3:55) is worth remembering. The weak point is that chapter 3 turns to cache engineering and never says why that matters for the judgment question the book opened with.",
-   "visual": "Chapter 1's stage is clean and legible, and the state arrow with its magnifier carries the idea (ch1 0:46–1:03). It is held back by chapter 2 1:14–1:21, where 'scores can move' shows only a '?' before the same 51/79/21 figures return, and by chapter 3 1:14–1:31, where the eviction is hard to follow: B fades, returns re-encoded, and C leaves with no label. Chapter 2 also shows only A's share once C is added.",
-   "sync": "Labels land 0.2–0.7 s after the spoken word, and the motion matches the line in most places: the axis at ch1 0:46, the gauge at ch2 0:36, the hybrid bracket at ch3 0:35. Nothing is cut off. It is held back by ch2 1:14–1:21, where the claim that scores can move has no motion to land on, and by ch1 1:38, where C's memory bars do not change when C is replaced.",
-   "sound": "The measured figures are good: no slips, pauses of 0.7–1.4 s, −17.4 LUFS, peak −1.7 dB, and every word heard as written. It is held back by pace at the top of the band: chapter 1 averages 157 wpm and chapter 3 averages 164, with three lines hurried past 168 and time-stretched to fit. 'Tensor bytes', 'tokenized', 'sigmoid' and 'rubric values' are spoken without glosses. I judged this from the measured figures, not by listening.",
-   "curiosity": "'Favorite ≠ good answer' (ch2 0:03) and 'does any option belong at all?' (ch1 1:44) are sharp hooks. The chapter 2 contrast of a Boolean output of 0.8 against a Score output of 1.3 gives a mental model worth keeping. The sources point to code, but the narration never makes the viewer want to open it, and the book ends on engineering rather than on an open question."
+   "accuracy": "Every number on the stage matches its source. Ch1 0:52 gives 0.0056, which equals 24αt/25 with α=1/20 and t≈0.116, and the 0.442/0.116 attention split sums to 1. Ch2 gives 73/27%, 88% and 21% (sigmoid of 2.00 and −1.33), open shares of 15/6/79%, and 1.3 for the score example (ch2 1:28). The paper's example is labelled 'not model output', and the invented attention on D (ch1 1:33) is labelled 'our own addition'. I found nothing false.",
+   "depth": "Ch1 gives the real geometry and why the flip happens (0:52–1:13). Ch2 gives the sigmoid coverage, the null share, and the tie-goes-to-null edge (1:20–1:34). Ch3 covers LRU eviction, invalidation and cost linear in K (1:15, 1:30). It is held back because the cache trade-off (memory against recomputation) is described but never given a size or time figure.",
+   "clarity": "Ch1 labels every symbol on the stage, so it is easy to follow. Ch2 uses 'conditional probabilities' from 1:20 without defining it, and 'Boolean interface', 'score interface' and 'rubric values' go unexplained. Ch3 calls the same store 'option bank' and then 'option cache' at 0:27, while the narration still says 'bank'. 'Tuple', 'tokenized' and 'layer projections' also go unexplained for a newcomer.",
+   "story": "The question planted at ch1 1:44 ('does any option belong at all?') is answered by ch2's 'is any answer here?' (0:38) and the coverage gauge. Ch2 closes on 'any good one? coverage', and ch3 opens by returning to coverage and null. The title's 'fresh decisions' is paid off in ch3, and the closing line 'Shared memory never means a cached answer' (ch3 1:43) is worth remembering. It is held back slightly because ch3 is mostly a walk through hits and misses.",
+   "visual": "Ch1 is the strongest: the radar arrows, the 'C above / never moved' labels and the magnified tie carry the 2D argument without the caption. Ch2's bars, hatched null and gauge are legible, but the gauge needle runs across the '21%' numeral from about 0:46. Ch3's tile grids show hits and misses well, but nothing on screen shows coverage or null, the 'option encodes' counter crosses the bank border at 0:18, and the length-limit icon at 1:41 does not read as a limit.",
+   "sync": "Motion lands on the words: 'a small step' at 0:34, the (3,4)/5 option at 0:47 for 'a third option above the axis', 'C above' at 0:52 for 'the upper option now wins', and HIT at 0:38 under 'hits the set cache'. The measured lag of 0.2–0.7 s is a natural beat. It is held back because 'C above: A leads' stays on screen after C has moved below (1:02–1:13).",
+   "sound": "The measured recording is clean: no slips, −17.4 LUFS, pauses of 1.1–1.4 s, and picture within 23–32 ms of the sound. Ch3 runs fast (usually 164 wpm; three lines were hurried and stretched to 168), and ch2 ranges from 106 to 168 wpm, so the delivery is uneven. Some lines are dense with jargon for the ear, such as 'Boolean interface' and 'rubric values' at 1:34.",
+   "curiosity": "Ch1 ends on a sharp question, and ch2 turns the 'favorite ≠ good answer' hook into a usable new model: competition versus coverage. The sources point to exact code lines (matrix_decision.py:154, inference.py:268), so a viewer has a place to go next. It is held back because ch3 ends on a principle rather than a question."
   },
   {
-   "accuracy": "Almost every number traces to a quote or to the paper's own constants: the 0.0056 lead (ch1 0:52), the 0.116 attention (ch1 0:49), 88% and 21% coverage (ch2 0:36 and 0:44), and the cache hit, miss and eviction steps (ch3). Held back by two on-screen labels that contradict the picture: 'B's score leads' while A leads (ch1 1:28–1:39), and 'A's score leads' still shown after B has won (ch1 1:02–1:13). Also an invented option D (ch1 1:30) sits under a 'paper's example, not model output' banner. The ch2 scores 0.8, 0.6, 0.3, 0.1 and 0.2 are made up, though they sit on the paper's constants (τ_dec 0.20, τ_cov 0.15, b_cov 0.50); 'illustrative' is said only once, at ch2 0:10.",
-   "depth": "Ch1 works the paper's two-dimensional case to the digit: α = 1/20 and t ≈ 0.116 give the 0.0056 lead. The reversal, the reorder invariance and the bounded-attention caveat are all shown (ch1 0:36–1:45). Ch3 gives the LRU bound, cost linear in the number of options, and the rule that batch limits do not truncate a text (ch3 1:30–1:41). It stops short of a 9 because the score the whole of ch1 compares is never defined: 'A 0.8 = B 0.8' (ch1 0:43) appears with no statement that a score is the dot product of the refined state and each option.",
-   "clarity": "Ch2 is the clearest. Formulas sit beside the bars ('score ÷ 0.20', '(0.80 − 0.50) ÷ 0.15 = 2') and the gauge falls while the bars hold. Ch1 loses ground to the undefined score and the double lead labels. Ch3 renames one object ('option bank' at 0:14, 'option cache' from 0:27) and speaks 'tuple' and 'tensor bytes' (1:15) without a gloss, which a newcomer will trip on.",
-   "story": "The chapters form a chain. Ch1 ends on 'does any option belong at all?' (1:44), ch2 answers it with coverage, and ch2 closes on 'coverage asks whether the set contains an answer'. Ch3 opens 'Every request gets its own coverage and its own null', a clean callback. The closing line 'Shared memory never means a cached answer' lands. Ch3 reads more as an engineering tour than a continuation of the judgment question, which keeps this from 8.5.",
-   "visual": "Ch2 has the clearest frames in the book: the two bars stay at 73/27 while the gauge falls from 88% to 21% (ch2 0:36–0:50), and the open-choice bar shows null as the remainder. Ch1 is clean, but the double lead labels (1:02–1:13, 1:28–1:39) clutter the right panel. Ch3's opener shows a full option grid from 0:02 to 0:13, before the 'empty bank' is introduced at 0:14. The ch3 'more options' picture (1:30) is abstract dots, and 'each text: a length limit' is a thin red bar.",
-   "sync": "Motion lands on the words in most places: 'C' appears at 0:47 as 'a third option' is said, the gap −0.20 and the 21% appear with the fall (ch2 0:41–0:44), and the SET HIT at 0:38 and MISS at 0:47 match their lines. Points are lost for stale labels that stay after the claim has changed (ch1 1:02, 1:28), for about eight seconds at ch2 1:48–1:56 where only the text changes, and for ch3 0:44, where 'replace one option' never shows which option leaves.",
-   "sound": "The recording is clean. Loudness holds at −17.4 LUFS in all three chapters, no slips, and the longest pause is 1.39 s. Pace is 157 wpm in ch1 and 139 in ch2, both comfortable. Ch3 averages 164 wpm, and three of its lines were hurried enough that the audio had to be slowed to 168 to be timed. That is the top of the band for a newcomer and the reason this is not an 8. Jargon ('tuple', 'tensor bytes', 'hybrid') is spoken with no gloss. Scored from measurements and transcript; I did not hear the recording.",
-   "curiosity": "'Does any option belong at all?' (ch1 1:44) is a sharp question, and ch2 answers it. The ch1 flip, where one reflected option reverses the winner while neither original option moved, makes you want to see the code. The 'Option for choice: A' cache key and the 'key = the option's tokens' frame (ch3 1:08) invite a look at inference.py."
+   "accuracy": "Every computed figure recomputes from its quoted parameters: 0.731 for the 73% share (ch2 0:10), sigmoid(2)=88% and sigmoid(-1.33)=21% (ch2 0:36-0:50), 15/6/79% for the open choice (ch2 0:52-1:01), the Score sum 1.3 (ch2 1:45), and 24αt/25 ≈ 0.0056 with α=1/20, t≈0.116 (ch1 0:52). Most lines trace to quoted text. It is held back by a 0.00001 attention figure for option D (ch1 1:33), which no source supplies (it is labelled as the authors' own addition), and by the ch2 example using s_C=0.2 at 1:01 where the cited Figure 4 uses 0.4.",
+   "depth": "The mechanisms are real: softmax over score÷τ, the coverage sigmoid, the open-choice split p_null = 1 − ρ, LRU eviction via move_to_end and popitem, and the typed Boolean and Score readouts. Trade-offs are named: 'a capability, not a guarantee' (ch1 1:25), batch limits that do not remove per-text limits and cost that is linear in K (ch3 1:30-1:40). It is thinner in ch3, which gives no sizes beyond 'example: 3' and no cost of a miss.",
+   "clarity": "Chapter 1 explains its terms in the picture ('key: matched with the request', 'value: what the option adds'), and ch2 introduces null before using it. It is held back in ch3, where the same store is called 'option bank' on stage (0:14-0:27) and 'option cache' from 0:27, while the narration says 'bank' (0:14, 1:15) and 'cache' (0:23-0:35), and 'tuple' is never defined. Ch2 also opens with 'a favorite among poor options' while its 0.8 favorite is above the 0.50 threshold and reads 88%, so the poor-favorite point is only shown after the scores drop.",
+   "story": "Ch1 ends on a question that ch2 answers ('does any option belong at all?' at 1:44, with coverage introduced at 0:29 of ch2). Ch1's 'options are reusable' hands off to ch3's reuse. The closing line 'Shared memory never means a cached answer' is memorable and echoes ch1's 'a capability, not a guarantee'. The move from decision science to caching in ch3 is linked by theme only, and ch3 does not refer back to coverage.",
+   "visual": "Ch1 is the strongest: the 2-D geometry is accurate (C at (3,4)/5 sits where it should), the magnified tip inset shows the tie and the small upward step, and the memory column carries the idea. It is held back in ch3, where the 'more options → more work' frame is an empty grid of dots (1:32-1:38) and the 'each text: a length limit' frame is a red bar on an encoder; neither shows the claim. In ch2 the gauge needle crosses its own digits during the sweep (0:43-0:50), and the old 88% label lingers at 0:41-0:49.",
+   "sync": "Labels land close to the words: a median of 0.2 s in ch1, 0.7 s in ch2 and 0.4 s in ch3. The reflection, the reorder and the HIT/MISS badges appear with their lines, and no chapter has a long still stretch. The ch3 'set cache' label appears 15.9 s before the narration names it, and 'option cache' is never spoken; that is mainly a naming problem.",
+   "sound": "The chapter pace is 139, 125 and 137 words a minute, inside the band. No chapter has any slip, pauses are at most 1.39 s, and loudness is steady at -17.4 LUFS. It is held back by three ch3 lines that were hurried and then slowed to 168 wpm before timing, so the audible cost of that stretch is unknown, and ch3's typical line runs at 164 wpm, the top of the band for a newcomer.",
+   "curiosity": "The hooks work: 'favorite ≠ good answer', 'a capability, not a guarantee', the cliffhanger 'does any option belong at all?', and the closing line. Each claim cites a file and line, which invites a viewer to check the code. It is held back a little by ch3, which is closer to a tour of cache mechanics than a question."
   }
  ],
  "rounds": [
@@ -445,6 +397,38 @@
     "story": 8,
     "visual": 7.5,
     "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 6,
+   "mean": 8.13,
+   "scores": {
+    "accuracy": 9,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 7,
+   "mean": 8,
+   "scores": {
+    "accuracy": 8.5,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
     "sound": 7.5,
     "curiosity": 8.5
    },

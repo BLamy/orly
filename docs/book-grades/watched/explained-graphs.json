@@ -2,347 +2,379 @@
  "slug": "explained-graphs",
  "title": "Graph Learning",
  "gradedAt": "2026-12-29",
- "fingerprint": "2d87d58f28dc8e72",
- "watchedAt": "2026-12-29T16:32:02.189Z",
+ "fingerprint": "7c7e91e5f27ec972",
+ "watchedAt": "2026-12-29T16:49:57.095Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
- "round": 3,
+ "round": 4,
  "scores": {
-  "accuracy": 7.5,
+  "accuracy": 8,
   "depth": 8,
   "clarity": 7.5,
-  "story": 8,
+  "story": 8.5,
   "visual": 8,
   "sync": 8.5,
   "sound": 8,
-  "curiosity": 8
+  "curiosity": 8.5
  },
- "mean": 7.94,
+ "mean": 8.13,
  "pass": false,
  "notes": {
-  "accuracy": "I recomputed the numbers from the drawn graph: degrees, matrix cells, the averaged colours in ch2 (0.75/0.25, 0.20/0.80, 0.7375/0.2625, 0.19/0.81), the harmonic values in ch4 (node 4 = 5/7, node 3 = 6/7), the common-neighbour counts (0-3 and 5-8 share three), and the ch5 eigenvector (lambda2 about 0.24, nodes 4 and 5 at about -0.16 and 0.22). All match. Held down by ch3 1:17-1:27, 'past a few layers, depth erases differences', which no quote supports and which the book's own chart contradicts (gap still 0.36x at 16 layers).",
-  "depth": "The mechanisms are real and shown: averaging with self-loops in ch2 (0:30-0:54), the harmonic solution in ch4 (0:20-0:51), the Laplacian and Fiedler vector in ch5 (0:37-1:22), and over-smoothing with the residual fix in ch3 (1:27-1:40). Limits are shown too: the WL sketch (ch2 1:46) and the bridge cut sending lambda2 to 0 (ch5 1:10-1:24). What is missing is the learned part, which is only sketched with 'made-up weights' (ch2 1:28-1:33), and degree normalisation, which keeps this at 8.",
-  "clarity": "Most terms are defined before use (node, edge, adjacency matrix, feature vector, degree, eigenvalue in brackets). Fuzzy spots: ch3 1:07 'Averaging is a contraction' never explains contraction; ch2 1:35 'some different places look exactly the same' is vague; ch5 packs Laplacian, eigenvector, power iteration, flipped matrix and algebraic connectivity into about 90 seconds, though each is glossed.",
-  "story": "The bridge is planted in ch1 ('Hold onto this picture... Every chapter that follows will push something across it'), pushed through ch2 and ch4, and cut in ch5. Ch3 opens on a false intuition that it then pays off, and ch4 ends on a hook about learned weights. The final line of ch5 is a recap, not a memorable close.",
-  "visual": "The large frames carry the ideas: the bridge cells in the matrix (ch1 0:31-0:43), 'node 4 pulled both ways' (ch4 0:42-0:51), and the contraction plot (ch3 1:07-1:17). Clutter appears where 30 dashed absent edges cross the labels (ch4 0:52-1:10) and where nodes 6 and 7 overlap in the 3D disc views (ch5 0:28, 0:43). Labels in ch2 0:42 are jammed between a heading and the message bubbles.",
-  "sync": "Measured sync is tight: the picture stayed within 38 ms of the sound when played live, labels appear 0.1 to 0.7 s after their words, and no number arrives early. The ch5 eigenvalue labels (1:04-1:15) and the ch2 sums (0:45) land on their words. Held back slightly by 'dissolving into one gray dot' (ch3 0:55-0:57), where the frame still shows two clusters, and by the x60 counter (ch5 0:42) that is never narrated.",
-  "sound": "The measured recording runs 143-145 wpm across the book with line-level pace 131-182, no slips, about -17 LUFS, and pauses of 1.3-1.6 s. Symbols are spoken as words (for example, L = D - A becomes 'degree minus one per edge'). Held down by ch4, where five lines were hurried and then time-stretched to 168 wpm, which can make a voice sound off, and by ch5 lines reaching 182 wpm.",
-  "curiosity": "The ch4 'two candidates tie... bet there' hook, the ch3 GCNII counter-move, and the ch5 'the eigenvector knows who is least committed' each leave a question open. Pure maths with no code, so it does not make the viewer want to read the source code."
+  "accuracy": "Every number I could recompute holds: the ch2 averages (0.75/0.25 at 0:43–0:54, 0.7375/0.2625 at 1:17), the ch4 harmonic solution (node 4 at 5/7 at 0:42, node 3 at 6/7, pairs 0–3 and 5–8 sharing three neighbours at 1:00), and the ch5 λ₂≈0.24 with entries −0.16 and 0.22 at 1:04–1:15. It is held back by the ch3 spread and gap figures (0.30×, 0.59×, 0.36× at 0:35–0:56), which come from one run the evidence does not reproduce; only the 0:45 line says 'in this example'. 'Averaging is a contraction' (ch3 1:09) and 'the drum modes are the same idea' (ch5 1:34) are also loose.",
+  "depth": "The mechanisms are real: adjacency and degree, message passing as averaging, over-smoothing through the contraction formula, harmonic labelling, common-neighbour scores, GCNII residuals, the WL limit, and the Fiedler vector, with λ₂ = 0 once the bridge is cut (ch5 1:20). Held back by ch5 1:34 asserting that averaging and the drum modes are 'the same idea' without showing it, and by using the unnormalised Laplacian in ch5 while the GCN it cites normalises.",
+  "clarity": "Ch1 and ch2 are the model: one idea per beat, with terms set up before use. Held back by ch5 0:37–0:51, where power iteration, the flipped matrix, 8I − L and an unexplained ×60 counter arrive together, and by ch3, where the spread and gap measures look alike on screen and are never distinguished.",
+  "story": "One thread runs through the book. The bridge planted at ch1 1:25 ('every chapter that follows will push something across it') is pushed by messages (ch2), depth (ch3) and labels (ch4), and the spectrum finds it (ch5, 'fence-sitters'). The ch3 close ('listens to its neighborhood without forgetting who it is') is a strong line. Held back by the flat ch4 close ('some real systems learn the weights') and the generic ch5 close ('from the ground up').",
+  "visual": "The frames carry the ideas: the matrix cell lights on 'row four, column five', the purple rings in ch2 show reach across the bridge, the colour split in ch4 and the drum stems in ch5 picture the idea. Held back by the dashed 6–9 line running through node 7 (ch4 0:06), nodes 6 and 7 overlapping in the drum (ch5 0:28–0:36), and the '2 cells' label sitting over the matrix (ch1 0:39).",
+  "sync": "Measured labels appear 0.1–0.7 s after their word, and numbers arrive with the voice: ch2 arithmetic at 0:45–0:50, ch3 bars at 0:42, 0:50 and 0:53, ch5 eigenvalue labels at 1:04–1:21. The stage never stands still. The only lag I found is small: the ch4 71% label at 0:42 comes after 'settles' is said at about 0:40.",
+  "sound": "The recording is even: −17.3 LUFS, no slips, and the longest pause is 1.58 s (chapter 4). The narration is written for the ear, and no music or effects get in the way. Pace averages 143 to 145 wpm per chapter, but some lines run to 175 to 182 wpm (chapters 1 and 5, not identified by line), and five chapter 4 lines were time-stretched down to 168 wpm, so the listener hears stretched audio. I could not listen, so the audible cost of that stretch is unjudged.",
+  "curiosity": "Each chapter leaves a question or a changed view: 'bet there' on the tied candidates (ch4 1:00), 'the eigenvector even knows who is least committed' (ch5 1:02), 'depth is reach, but reach comes at the price of identity' (ch3 1:41). Held back a little by the ch2 close (1:46), where the WL limit is drawn as a sketch and not followed by a question."
  },
  "issues": [
+  {
+   "chapter": 1,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "'Real graphs are almost always this sparse' is drawn from a 10-node example that uses 15 of 45 possible edges, a third of all pairs. That is not sparse. The Newman source supports only that mean degree stays roughly constant in most networks.",
+   "fix": "Say that real networks keep a roughly constant average degree as they grow, so the share of possible edges falls. Drop 'this sparse', or show the density of a large real graph with its source.",
+   "grader": 1
+  },
   {
    "chapter": 2,
    "at": "1:14",
    "severity": "major",
-   "problem": "The layer-2 frame tints nodes 0, 3, 6, 7 and 9 plus the bridge, which is the one-hop ring. Nodes 1 and 2 (two hops from node 4 via 0 or 3) and node 8 (two hops from node 5 via 6, 7 or 9) are not shown reached, yet the narration says messages travel two hops.",
-   "fix": "Tint the true two-hop set from the bridge at layer 2, or label the rings 'one hop' and 'two hops' so the picture matches the narration.",
-   "grader": 2
+   "problem": "The narration says the purple tint 'seeps one ring deeper into each side', but the layer-2 frames light only nodes whose values changed (0, 3, 6, 7, 9). Nodes 8, 1 and 2 are two hops from the bridge and stay dark, so the picture shows change rather than reach.",
+   "fix": "Light every node within two hops of the bridge (add 1, 2 and 8), or relabel the tint as 'changed values' and say that node 8 is reached but unchanged here.",
+   "grader": 3
   },
   {
    "chapter": 2,
    "at": "1:46",
    "severity": "major",
-   "problem": "The line 'some different places still look exactly the same' and the sketch of a hexagon node equal to a triangle node suggest node-level ambiguity. The source (Xu et al.) and the Weisfeiler-Lehman limit concern whole graphs that message passing cannot tell apart, such as a 6-cycle and two triangles.",
-   "fix": "Say 'two different graphs can look the same to message passing' and show the two whole graphs side by side with the WL label.",
+   "problem": "'Different places, same view' shows two different graphs (a six-node cycle and two triangles), and the '=' reads as the graphs being equal. Nothing says why they look alike, such as every node having two neighbours.",
+   "fix": "Caption it 'two different graphs, same view to message passing: every node has two neighbours', and replace the '=' with a line that names the shared local view.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "The screen shows 'spread inside, bridge nodes aside: 0.30×' while the voice says 'about a third'; 0.30 is closer to three tenths. At 0:50 the screen shows spread 0.23× and gap 0.59× side by side, and at 1:02 the gap of 0.36× is also called 'about a third'. The two measures are never named as different, so a viewer sees two numbers for one idea.",
+   "fix": "Name the two measures in the voice (spread inside each community, gap between them), say 'three tenths' for 0.30, and keep the spread bars on their own labelled chart.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "The step that finds the communities is delivered in undefined jargon. 'Power iteration' is never explained, 'flipped matrix' and the '8I − L' label are not glossed, and the '×60' counter is never explained, so a newcomer cannot tell what it counts.",
+   "fix": "Spend one clause defining power iteration (start from a random height map, repeatedly apply the shifted matrix, remove the flat part each time). Then either explain the ×60 counter as steps or remove it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "'Power iteration on 8I − L' is named, but the shift by 8 is never justified and the counter ('×17' at 0:41, '×60' at 0:42) is never identified, so the step that finds the second mode is unexplained.",
+   "fix": "After 0:40, add one line: shifting by 8 turns the smallest eigenvalues into the largest; the flat mode is then removed, and the counter counts the multiplications.",
    "grader": 2
   },
   {
-   "chapter": 3,
-   "at": "1:17",
-   "severity": "major",
-   "problem": "'Past a few layers, depth erases differences' has no source for the 'few layers' threshold; the cited quote says only that repeated averaging converges to one value. The book's own chart shows the gap still at 0.36x after 16 layers, not erased.",
-   "fix": "Say that averaging drives each connected group toward one value in the limit, and that the example's gap shrinks steadily with depth (0.59x at 8, 0.36x at 16).",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:35",
-   "severity": "major",
-   "problem": "The numbers 0.30×, 0.59× and 0.36× come from the book's own made-up example, but the narration states them as general facts ('down to about a third', 'six tenths', 'about a third') without saying 'in this example'. The screen says 'made-up starting values', yet the line 4 source is tagged 'verified' even though the cited papers contain none of these figures.",
-   "fix": "Say 'in this example' in the narration, speak the on-stage values ('zero point three', 'zero point five nine', 'zero point three six') rather than rounding to a third, and change the line 4 source status from 'verified' to 'example run'.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:55",
-   "severity": "major",
-   "problem": "The narration says the graph 'is dissolving into one gray dot', but the 16-layer frame still shows two coloured clusters apart. The single grey point appears only around 1:10, in the separate contraction panel.",
-   "fix": "Either animate the 16-layer scatter merging into one grey point, or say 'drawing together' at 0:55 and reserve 'one gray dot' for the 1:10 contraction beat.",
-   "grader": 3
-  },
-  {
    "chapter": 1,
-   "at": "0:43",
+   "at": "0:06",
    "severity": "minor",
-   "problem": "The sum highlight is on row 5 (node 5, degree 4), but no row is labelled, and the right-hand '4' reads like a row number, not a sum.",
-   "fix": "Label the highlighted row '5' and show the result as '= 4 neighbours'.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "'Real graphs are almost always this sparse' is broader than the source, which says most networks keep a roughly constant mean degree.",
-   "fix": "Change 'almost always' to 'most real networks are this sparse'.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:09",
-   "severity": "minor",
-   "problem": "The 'web' example is drawn with arrows, which means a directed graph, but the chapter only treats undirected edges and mirror-image matrix cells.",
-   "fix": "Note that the arrows are directed links, or use an undirected example.",
+   "problem": "The 'the web' panel is drawn with arrows, so its edges are directed. The lesson at 0:31 then teaches a symmetric matrix for undirected edges, and the arrows are never explained.",
+   "fix": "Draw the web panel undirected, or say at that point that the links have direction and the matrix here does not use it.",
    "grader": 1
   },
   {
    "chapter": 1,
    "at": "0:39",
    "severity": "minor",
-   "problem": "The orange '2 cells' label sits on top of the matrix header and cells, so it is faint.",
-   "fix": "Move the label off the matrix, next to the mirrored cells but outside the grid.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "various",
-   "severity": "minor",
-   "problem": "Chapter-level pace is in band, but several individual lines run past 170 wpm (up to 175 in ch1 and ch2, 174 in ch3, 182 in ch5), which is fast for a newcomer.",
-   "fix": "Add a beat after the densest line of each chapter, or trim words from the fastest lines.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "'Real graphs are almost always this sparse' is stronger than the source, which says most networks keep a roughly constant mean degree.",
-   "fix": "Change to 'most real graphs are this sparse'.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "1:46",
-   "severity": "minor",
-   "problem": "The narration says 'some different places still look exactly the same', but the picture shows two different graphs (a 6-node ring and two triangles) under the label 'different places, same view'.",
-   "fix": "Say that two different graphs can look identical to message passing, and relabel the picture 'different graphs, same view'.",
+   "problem": "The '2 cells' label sits faintly over the matrix cells and the header labels as the bridge cells are introduced.",
+   "fix": "Move the label beside the matrix, clear of the cells, and show it only once the two cells light.",
    "grader": 1
   },
   {
-   "chapter": 2,
-   "at": "0:42",
-   "severity": "minor",
-   "problem": "The subtitle 'the averaging step; learned weights come later' is wedged between the heading and the message bubbles, which crowds the frame.",
-   "fix": "Move the aside into the caption area at the bottom.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:46",
-   "severity": "minor",
-   "problem": "'Different places, same view' shows two different whole graphs (a 6-cycle and two triangles) joined by '=', which reads as 'these graphs are equal'. 'Places' suggests nodes, so the narration is ambiguous about what is being compared.",
-   "fix": "Say that two different graphs look identical to message passing, replace '=' with 'look the same', and highlight one node in each graph to show the matched view.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
+   "chapter": 1,
    "at": "0:55",
    "severity": "minor",
-   "problem": "The narration says the graph is 'dissolving into one gray dot' at 16 layers, but the frames at that point show two separate clusters with the gap at 0.36x.",
-   "fix": "Say the two clusters are drawing together, with about a third of the gap left at 16 layers.",
+   "problem": "The narration says 'order the rows by community', but the matrix rows are already in community order, so no reordering ever appears on screen.",
+   "fix": "Start from a shuffled row order and animate the rows into place, or change the line to 'notice the rows are already in community order'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'Real graphs are almost always this sparse' is stated as fact and cited to Newman's sentence that mean degree stays roughly constant as networks grow, which supports only part of the claim.",
+   "fix": "Cite a source for sparsity itself, or soften to 'most real graphs are this sparse'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The line says 'some different places still look exactly the same', but the sketch compares two whole graphs, a six-node ring and two triangles. The cited result concerns graphs that message passing cannot tell apart, not places within one graph.",
+   "fix": "Say that some different graphs look identical to message passing, then highlight one node in each as the illustration.",
    "grader": 1
   },
   {
-   "chapter": 3,
-   "at": "0:49",
+   "chapter": 2,
+   "at": "1:46",
    "severity": "minor",
-   "problem": "The 0.59x and 0.36x figures are the example's own run with made-up starting values, but the narration states them as general results. The only label saying so is a small tag on the frame.",
-   "fix": "Add 'in this made-up example' to the line about eight layers.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:41",
-   "severity": "minor",
-   "problem": "The dashed sketches change the y-axis to 'gap = identity' with no explanation of why a large gap now means kept identity.",
-   "fix": "Add a line that explains the mapping, or keep the original axis label and state the link in words.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:07",
-   "severity": "minor",
-   "problem": "'Averaging is a contraction' is narrated and never explained, so a newcomer does not learn what contraction means here.",
-   "fix": "Add a clause: 'each round shrinks the gaps between nodes, so after enough rounds they are all the same'.",
+   "problem": "'Different places, same view' shows two different graphs (a 6-cycle and two triangles), not two places in one graph, and the 'Weisfeiler-Lehman limit · a sketch' label is tiny and never explained.",
+   "fix": "Caption the frame 'two different graphs, same view', and say the name once in the narration with a half-sentence on what it tests.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "1:06",
+   "at": "1:35",
    "severity": "minor",
-   "problem": "'The culprit is the math itself' states one cause of over-smoothing as settled. The limit applies to this averaging-only model; learned weights and nonlinearities change how much blur a real network gets. 'Contraction' is also used without a definition.",
-   "fix": "Say 'in this averaging-only model, the culprit is the math itself', and define contraction once, for example 'each step pulls every feature closer to the others'.",
+   "problem": "The dashed 'residual' and 'input kept' curves are sketches, captioned 'sketches, not measured', but the voice says what 'a later paper found'. A viewer may read the drawn lines as results.",
+   "fix": "Say that the lines illustrate the paper's claim, or plot the paper's reported numbers.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The update formula H_next = (D+I)⁻¹(A+I)H uses D, I and H without definition on screen or in the narration; A was defined in ch1 but D and I never are.",
+   "fix": "Say before the formula: D is each node's degree, and adding I keeps a node's own value in the average.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The green 'paper's accuracy: best at 2 or 3 layers' bar sits on the 'gap' axis (0–16 layers), so two different measures share one scale and the bar reads as a gap measurement.",
+   "fix": "Drop the bar from the gap chart, or give accuracy its own labelled axis and mark it as the paper's quoted result.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'Set the bridge nodes aside' refers to dots in the scatter that are never labelled or linked to graph nodes 4 and 5, so the viewer cannot tell which dots they are.",
+   "fix": "Colour or label nodes 4 and 5 in both the scatter and the graph, and keep the same colour through the chapter.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The 0.30×, 0.59× and 0.36× figures come from one run with made-up starting values that no cited source reproduces. Line 0:35 does not say 'in this example' (only the 0:45 line does), and the source notes tag the figures 'verified' or 'inferred'.",
+   "fix": "Say 'in this example' at 0:35 too, and state the starting values or the spread measure in the caption so the numbers can be checked.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "'Averaging is a contraction' is loose: the averaging matrix is non-expansive, and what the chart shows is convergence to one blend, not a strict contraction.",
+   "fix": "Say 'averaging pulls every value toward one shared blend', and keep 'contraction' out unless it is defined.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The green 'paper's accuracy: best at 2 or 3 layers' marker sits on the x-axis of the gap chart. No accuracy is plotted there, and a viewer can read the marker as where the gap is best.",
+   "fix": "Move the 2-or-3-layer result into the caption or a separate small panel, away from the gap axis.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'By four layers ... the spread inside the communities is down to about a third' gives the 0.30× figure from one example run, without the 'in this example' that line 4 carries.",
+   "fix": "Add 'in this example' to line 3.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The per-layer update is called 'the same average' as the graph convolution paper, but the stage uses the plain mean (D+I)^-1(A+I), while Kipf and Welling use symmetric degree normalisation. The simplification is not stated.",
+   "fix": "Say this is a simplified version of the GCN update, or show the symmetric normalisation in one frame.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:52",
+   "at": "1:20",
    "severity": "minor",
-   "problem": "Thirty dashed absent-edge lines cross the graph and the 'node 4: 71% red' label, which makes the frames busy at the point where the second task is introduced.",
-   "fix": "Draw the absent edges faintly, or show only the two candidate pairs once the count is stated.",
+   "problem": "'Protein interactions' and 'fraud rings' have no support in the cited sources, which cover common-neighbour link prediction and attention over neighbours. 'Both tasks spread evidence along edges' describes label propagation better than the common-neighbour score.",
+   "fix": "Cite a source for each application, or cut the two examples.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:00",
+   "at": "1:00",
    "severity": "minor",
-   "problem": "Five lines were hurried and then time-stretched to 168 wpm before measurement, so the listener hears a stretched voice on those lines.",
-   "fix": "Re-record those lines at a natural pace and let the picture wait for them.",
+   "problem": "'Two candidates tie for first, one in each community' can be read as one candidate per community. The tied pairs are 0–3, both in community A, and 5–8, both in community B.",
+   "fix": "Say 'one pair in each community'.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:52",
+   "at": "0:06",
    "severity": "minor",
-   "problem": "The 30 dashed absent-edge lines cover the whole graph and run through the '71% / node 4 red' label, making the key number hard to read.",
-   "fix": "Fade the absent-edge overlay to a low alpha, or move the label off the edges.",
-   "grader": 2
+   "problem": "The dashed missing-edge line for 6–9 is drawn straight through node 7, so it reads as a path 6–7–9.",
+   "fix": "Curve the dashed line around node 7.",
+   "grader": 1
   },
   {
    "chapter": 4,
    "at": "1:21",
    "severity": "minor",
-   "problem": "'Protein interactions' and 'fraud rings' have no source; the sources cover only link prediction and graph attention. The frame shows the same graph under three headings, so nothing depicts how the applications differ.",
-   "fix": "Cite a source for each application or drop the two unsourced ones, and show one small concrete example of a single application.",
+   "problem": "The labels 'friend suggestions', 'protein interactions' and 'fraud rings' float above one graph with nothing pointing at them, so they repeat the narration instead of picturing the applications.",
+   "fix": "Point each label at a part of a small example graph, or drop the labels and keep the spoken examples.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The dashed absent-edge lines cross the 'node 4: 71% red' label, making it hard to read during the common-neighbours section.",
+   "fix": "Fade the dashed lines behind the label, or move the label off the lines.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Five lines (not identified in the evidence) were time-stretched to 168 wpm before measuring, so the listener hears processed pace whose artefacts were not measured.",
+   "fix": "Shorten or re-record the hurried lines at natural pace rather than stretching the audio, and check the stretched lines by ear.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "'Protein interactions' and 'fraud rings' are unsourced examples, and the cited papers don't mention them, yet the line is tagged 'verified'.",
+   "fix": "Cite a source for each application, or drop the two examples and keep 'friend suggestions' with its source.",
    "grader": 3
   },
   {
    "chapter": 4,
    "at": "0:52",
    "severity": "minor",
-   "problem": "Thirty dashed absent-edge lines cross the stage, and the '71%' and 'node 4: 71% red' labels sit on top of them, which is cluttered.",
-   "fix": "Draw only the absent edges relevant to the pair under discussion, or fade the rest until the second-task beat.",
+   "problem": "Thirty dashed absent-edge lines cover the bridge and the 'node 4: 71% red' label, so the frame is cluttered at the moment the second task starts.",
+   "fix": "Fade the absent edges to low opacity, or show them on their own frame before the overlay appears.",
    "grader": 3
   },
   {
    "chapter": 5,
-   "at": "0:40",
+   "at": "0:28",
    "severity": "minor",
-   "problem": "'Flipped matrix' is never defined, and the x60 counter next to the 8I - L label is never explained, so a viewer cannot tell what is being iterated.",
-   "fix": "Say 'eight minus the Laplacian' in the narration and label the counter '60 steps'.",
+   "problem": "In the drum view, nodes 6 and 7 overlap from about 0:28 to 0:36. In the eigenvalue line chart, nodes 6, 7, 8 and 9 stack into one blob from about 1:24 to 1:43. Both hide labels the narration names.",
+   "fix": "Tilt the drum or spread the stems. Space the community-B nodes along the line chart.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "1:43",
+   "at": "1:34",
    "severity": "minor",
-   "problem": "The closing line 'That is graph learning from the ground up' is a generic recap, which is weaker than the chapter's own images and claims.",
-   "fix": "End on a sharp question or on the depth-identity line, for example what the drum still cannot tell us.",
+   "problem": "The closing link 'the drum modes are the same idea' is asserted, not shown. Repeated averaging from chapter 3 damps every mode except the flat one, and the second mode is the last to go. The chapter has the material to show this and does not use it.",
+   "fix": "Run the chapter-3 averaging on the second mode for a few steps so the viewer sees it fade slowly, and tie that to the spectrum.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "1:43",
+   "at": "1:34",
    "severity": "minor",
-   "problem": "The closing line 'That is graph learning from the ground up' is a recap and does not leave a memorable thought, unlike the ch3 close.",
-   "fix": "End on one sharp sentence about what the spectrum reveals that the matrix and messages did not.",
+   "problem": "'The drum modes are the same idea' overstates the link: power iteration and neighbour averaging both repeat a matrix multiplication, but with different matrices.",
+   "fix": "Say 'a close cousin of averaging' and name the difference in one clause.",
    "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "0:43",
-   "severity": "minor",
-   "problem": "The on-stage '×60' next to 'power iteration on 8I − L' is never explained.",
-   "fix": "Say 'sixty rounds' in the narration or label the number as iterations.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "0:40",
-   "severity": "minor",
-   "problem": "'Power iteration' is never explained, and the '×60' badge never says what it counts, so a newcomer cannot tell what the number means.",
-   "fix": "Add one clause at 0:37 ('multiply by the matrix, rescale, repeat') and relabel the badge '60 rounds'.",
-   "grader": 3
   },
   {
    "chapter": 5,
    "at": "1:23",
    "severity": "minor",
-   "problem": "On the number line, nodes 0–3 and 6–9 stack into clumps (9 and 8 overlap), so the node labels are unreadable at that size.",
-   "fix": "Offset the points vertically by a fixed amount, or label only the bridge nodes and one node per community.",
+   "problem": "Nodes 6, 7, 8 and 9 pile into one blob at the right end of the spectrum line, and their labels overlap.",
+   "fix": "Spread them vertically or place their labels outside the cluster.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'Power iteration on 8I − L' and the ×17 then ×60 counter appear with no explanation, so a newcomer can't tell what is being repeated or why the counter changes.",
+   "fix": "Say 'repeat the multiplication 60 times' in the narration, or drop the counter.",
    "grader": 3
   },
   {
    "chapter": 5,
-   "at": "0:51",
+   "at": "1:20",
    "severity": "minor",
-   "problem": "'Read the signs and you have found the communities' is presented as general. The sign split works here, but it is a heuristic and the narration does not say so.",
-   "fix": "Add 'in this example' or 'often', so the claim is not read as a guarantee.",
+   "problem": "After the bridge is cut, the 'λ2 = 0' label is still on screen over the spectrum chart at about 1:24, overlapping the community B nodes.",
+   "fix": "Clear the λ2 panel before the spectrum view appears.",
    "grader": 3
   }
  ],
- "bestMoment": "Ch4 0:38 to 0:51: 'Look closely at the bridge node'. The 71% label appears as node 4 is named, and the arrows show red pulling from node 0 and node 3 and blue pulling from node 5. A viewer can check the number by hand (5/7), and the 86% on node 3 (6/7) shows the answer is split on purpose, not by accident.",
- "confidence": "High on accuracy: I re-derived the ch2 averages, the ch4 harmonic solution and common-neighbour counts, and the ch5 Fiedler values by hand, and read all 34 frame pages. Medium on sync and sound: I used the measured timings and recording figures, but did not open the 13 per-second sheets and cannot hear the audio, so I cannot judge voice quality, whether the ch4 time-stretch is audible, or motion between frames. The meaning of the ch5 '×60' label is unknown from the evidence.",
+ "bestMoment": "Chapter 5, 0:51 to 1:11. The sign of the second mode splits the graph into five negative and five positive nodes that nobody labelled, and the two bridge nodes come out closest to zero, at −0.16 and 0.22, under the 'fence-sitters' label. I re-derived those values from the eigen-equations and they hold, so the viewer sees a correct picture of a real result.",
+ "confidence": "High on the structure, the sync, and the arithmetic, which I rechecked by hand: ch2 layer 2, the ch4 harmonic solution, and the ch5 eigenvector with λ₂ ≈ 0.24. Medium on ch3's gap numbers: 0.59 at 8 layers and 0.36 at 16 fit an averaging step whose second eigenvalue is about 0.94, which I estimated by hand. I did not check the spread numbers (0.30, 0.23, 0.14). I could not hear the audio, only its measurements. I took the source quotes as given, and the ch5 λ₂ quote is a partial excerpt. I did not open the grader-*.jsonl files in the evidence folder, so the grade rests on the pages and sheets alone.",
  "each": [
   {
    "accuracy": 7.5,
    "depth": 8,
-   "clarity": 8.5,
+   "clarity": 7.5,
    "story": 8.5,
    "visual": 8,
    "sync": 8.5,
-   "sound": 8,
+   "sound": 8.5,
    "curiosity": 8.5
   },
   {
    "accuracy": 8,
-   "depth": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 8.5,
    "clarity": 7.5,
    "story": 8,
    "visual": 8,
    "sync": 8.5,
-   "sound": 7.5,
-   "curiosity": 8
-  },
-  {
-   "accuracy": 7,
-   "depth": 8,
-   "clarity": 7,
-   "story": 8,
-   "visual": 7.5,
-   "sync": 7.5,
    "sound": 8,
-   "curiosity": 8
+   "curiosity": 8.5
   }
  ],
  "reasons": [
   {
-   "accuracy": "I recomputed the numbers from the drawn graph: degrees, matrix cells, the averaged colours in ch2 (0.75/0.25, 0.20/0.80, 0.7375/0.2625, 0.19/0.81), the harmonic values in ch4 (node 4 = 5/7, node 3 = 6/7), the common-neighbour counts (0-3 and 5-8 share three), and the ch5 eigenvector (lambda2 about 0.24, nodes 4 and 5 at about -0.16 and 0.22). All match. Held down by ch3 1:17-1:27, 'past a few layers, depth erases differences', which no quote supports and which the book's own chart contradicts (gap still 0.36x at 16 layers).",
-   "depth": "The mechanisms are real and shown: averaging with self-loops in ch2 (0:30-0:54), the harmonic solution in ch4 (0:20-0:51), the Laplacian and Fiedler vector in ch5 (0:37-1:22), and over-smoothing with the residual fix in ch3 (1:27-1:40). Limits are shown too: the WL sketch (ch2 1:46) and the bridge cut sending lambda2 to 0 (ch5 1:10-1:24). What is missing is the learned part, which is only sketched with 'made-up weights' (ch2 1:28-1:33), and degree normalisation, which keeps this at 8.",
-   "clarity": "Each beat carries one idea, and pictures are built step by step (the matrix in ch1 0:20-0:31, the colour flow in ch4 0:20-0:38). Terms are defined before use: degree (ch1 0:43) and algebraic connectivity (ch5 1:10). Held back by 'flipped matrix' (ch5 0:40), which is never explained, with an unexplained x60 counter, and by a sum label in ch1 0:43-0:53 that reads like a row number.",
-   "story": "Ch1 plants 'one thin bridge' (1:25-1:34), and each later chapter pushes something across it: messages (ch2), depth (ch3), labels (ch4), the eigenvector (ch5). Ch5's fence-sitters (1:02-1:11) pay it off, and 'depth is reach, but reach comes at the price of identity' (ch3 1:40) is the strongest turn. It closes on a generic recap line ('graph learning from the ground up', ch5 1:43), which is weaker than the arc.",
-   "visual": "The large frames carry the ideas: the bridge cells in the matrix (ch1 0:31-0:43), 'node 4 pulled both ways' (ch4 0:42-0:51), and the contraction plot (ch3 1:07-1:17). Clutter appears where 30 dashed absent edges cross the labels (ch4 0:52-1:10) and where nodes 6 and 7 overlap in the 3D disc views (ch5 0:28, 0:43). Labels in ch2 0:42 are jammed between a heading and the message bubbles.",
-   "sync": "Measured sync is tight: the picture stayed within 38 ms of the sound when played live, labels appear 0.1 to 0.7 s after their words, and no number arrives early. The ch5 eigenvalue labels (1:04-1:15) and the ch2 sums (0:45) land on their words. Held back slightly by 'dissolving into one gray dot' (ch3 0:55-0:57), where the frame still shows two clusters, and by the x60 counter (ch5 0:42) that is never narrated.",
-   "sound": "The measured recording runs 143-145 wpm across the book with line-level pace 131-182, no slips, about -17 LUFS, and pauses of 1.3-1.6 s. Symbols are spoken as words (for example, L = D - A becomes 'degree minus one per edge'). Held down by ch4, where five lines were hurried and then time-stretched to 168 wpm, which can make a voice sound off, and by ch5 lines reaching 182 wpm.",
-   "curiosity": "Chapters end on open questions: 'Nobody told it where the split was' (ch5 0:51), 'bet there' on the hidden link (ch4 1:00), and whether a learned dial can counter depth (ch3 1:34-1:40). The new mental models are clear: depth is reach, and the sign of the second eigenvector is the partition. It holds back only because the learned case is never shown concretely."
+   "accuracy": "The numbers I could recompute hold. Ch1: node 5 has degree 4 and node 9 has 2. Ch2: layer-2 values (0.7375, 0.2625) and (0.19, 0.81) reproduce from layer 1. Ch4: the harmonic solution gives node 4 = 5/7 and node 3 = 6/7, and the common-neighbour counts are 3 for 0–3 and 5–8, at most 1 across the bridge. Ch5: the eigenvector gives −0.16 and 0.22, every other node is at least 0.32, and λ₂ ≈ 0.24. Held back by ch1 1:04 ('real graphs are almost always this sparse'; 15 of 45 pairs is a third, not sparse), by ch3 0:42–1:02 where 'about a third' is spoken for both the 0.30 spread and the 0.36 gap while the screen shows two unnamed measures, and by the unsourced application examples in ch4 1:20.",
+   "depth": "The mechanisms are real: adjacency and degree, message passing as averaging, over-smoothing through the contraction formula, harmonic labelling, common-neighbour scores, GCNII residuals, the WL limit, and the Fiedler vector, with λ₂ = 0 once the bridge is cut (ch5 1:20). Held back by ch5 1:34 asserting that averaging and the drum modes are 'the same idea' without showing it, and by using the unnormalised Laplacian in ch5 while the GCN it cites normalises.",
+   "clarity": "Ch1 and ch2 are the model: one idea per beat, with terms set up before use. Held back by ch5 0:37–0:51, where power iteration, the flipped matrix, 8I − L and an unexplained ×60 counter arrive together, and by ch3, where the spread and gap measures look alike on screen and are never distinguished.",
+   "story": "One thread runs through the book. The bridge planted at ch1 1:25 ('every chapter that follows will push something across it') is pushed by messages (ch2), depth (ch3) and labels (ch4), and the spectrum finds it (ch5, 'fence-sitters'). The ch3 close ('listens to its neighborhood without forgetting who it is') is a strong line. Held back by the flat ch4 close ('some real systems learn the weights') and the generic ch5 close ('from the ground up').",
+   "visual": "The frames carry the ideas: the matrix cell lights on 'row four, column five', the purple rings in ch2 show reach across the bridge, the colour split in ch4 and the drum stems in ch5 picture the idea. Held back by the dashed 6–9 line running through node 7 (ch4 0:06), nodes 6 and 7 overlapping in the drum (ch5 0:28–0:36), and the '2 cells' label sitting over the matrix (ch1 0:39).",
+   "sync": "Measured labels appear 0.1–0.7 s after their word, and numbers arrive with the voice: ch2 arithmetic at 0:45–0:50, ch3 bars at 0:42, 0:50 and 0:53, ch5 eigenvalue labels at 1:04–1:21. The stage never stands still. The only lag I found is small: the ch4 71% label at 0:42 comes after 'settles' is said at about 0:40.",
+   "sound": "The recording is steady: 143–145 words a minute per chapter, line pace 131–182, every word heard, no slips, longest pauses 1.3–1.6 s, loudness about −17.3 LUFS with peaks at −1.5 to −1.8 dB. Identifiers are spoken as words ('row four, column five') and formulas stay on screen. Held back by the clause-stacked sentences in ch5 0:37–0:51, which a listener cannot hold in one pass.",
+   "curiosity": "Each chapter leaves a question or a changed view: 'bet there' on the tied candidates (ch4 1:00), 'the eigenvector even knows who is least committed' (ch5 1:02), 'depth is reach, but reach comes at the price of identity' (ch3 1:41). Held back a little by the ch2 close (1:46), where the WL limit is drawn as a sketch and not followed by a question."
   },
   {
-   "accuracy": "Every number I re-derived holds: ch4 harmonic solve gives node 4 = 5/7 (71%) and node 3 = 6/7 (86%); ch4 common-neighbour counts (0-3 and 5-8 share three, no bridge-straddling pair above one) are right; ch5 lambda2 is about 0.24 and the fence-sitters at -0.16 and 0.22 reproduce; ch2 averages (0.75/0.25, 0.20/0.80, 0.7375/0.2625, 0.19/0.81) reproduce. Held back by ch2 1:14-1:25, where the settled layer-2 frame tints only a one-hop ring (0, 3, 6, 7, 9), so nodes 1, 2 and 8, which are two hops from the bridge, are not shown reached; and by ch2 1:46-1:50, where the text says 'different places' but the source and sketch concern whole graphs.",
-   "depth": "Real mechanisms with checkable numbers: the averaging update, the over-smoothing formula H_next = (D+I)^-1 (A+I) H with gap measured at 0.59x and 0.36x, the Laplacian and Fiedler vector with the lambda2 = 0 cut case, and the harmonic label solution. Held at 8 because attention and normalisation are only named, and the WL limit in ch2 is a sketch rather than a worked example.",
-   "clarity": "Most terms are defined before use (node, edge, adjacency matrix, feature vector, degree, eigenvalue in brackets). Fuzzy spots: ch3 1:07 'Averaging is a contraction' never explains contraction; ch2 1:35 'some different places look exactly the same' is vague; ch5 packs Laplacian, eigenvector, power iteration, flipped matrix and algebraic connectivity into about 90 seconds, though each is glossed.",
-   "story": "The bridge is planted in ch1 ('Hold onto this picture... Every chapter that follows will push something across it'), pushed through ch2 and ch4, and cut in ch5. Ch3 opens on a false intuition that it then pays off, and ch4 ends on a hook about learned weights. The final line of ch5 is a recap, not a memorable close.",
-   "visual": "All 34 frame pages read: frames are clean and legible at reduced scale, red and blue are used consistently, and the bridge highlight carries across chapters. Weakest frames: ch2 layer 2 (tint set, see accuracy), the ch2 WL sketch (abstract and not clearly labelled as graphs), and the ch4 dashed-edge overlay from 0:52 to 1:00, which crowds the graph and sits over the '71%' label.",
-   "sync": "Labels land 0.1 to 0.7 s after the word (median) and no number appears early. The ch4 71% appears as the bridge node is named (0:42), ch3 0.59x and 0.36x arrive with the 8- and 16-layer lines, and the ch2 arithmetic labels match the spoken steps. Nothing is still for more than a few seconds beyond the measured 0%.",
-   "sound": "Chapter-level pace is 143 to 145 wpm, inside the 110-170 band, with loudness around -17.3 LUFS and no slips. Line-level pace reaches 175 to 182 wpm in several chapters, and ch4 had five lines hurried and then time-stretched to 168; I cannot hear whether the stretch is audible. Identifiers are spoken for the ear ('zero point two four', 'forty five edges').",
-   "curiosity": "The ch4 'two candidates tie... bet there' hook, the ch3 GCNII counter-move, and the ch5 'the eigenvector knows who is least committed' each leave a question open. Pure maths with no code, so it does not make the viewer want to read the source code."
+   "accuracy": "Every number I could recompute holds: the ch2 averages (0.75/0.25 at 0:43–0:54, 0.7375/0.2625 at 1:17), the ch4 harmonic solution (node 4 at 5/7 at 0:42, node 3 at 6/7, pairs 0–3 and 5–8 sharing three neighbours at 1:00), and the ch5 λ₂≈0.24 with entries −0.16 and 0.22 at 1:04–1:15. It is held back by the ch3 spread and gap figures (0.30×, 0.59×, 0.36× at 0:35–0:56), which come from one run the evidence does not reproduce; only the 0:45 line says 'in this example'. 'Averaging is a contraction' (ch3 1:09) and 'the drum modes are the same idea' (ch5 1:34) are also loose.",
+   "depth": "The book goes past the overview: it derives the averaging step (ch2 0:30–0:54), measures over-smoothing as a shrinking gap (ch3 0:50–1:02), and computes the Fiedler vector and algebraic connectivity (ch5 1:04–1:24). It stays shallow on how graph networks are built: the ch2 update is a plain mean (0:43), the GCN degree normalisation is never named, and training is not shown beyond the 'learned dial' sketch at ch2 1:28–1:44. An expert would want the normalisation named.",
+   "clarity": "Chapters 1 and 2 are easy to follow: terms come before use and the arithmetic is on screen. Chapter 5 asks a newcomer to take in the Laplacian, an eigenvector, a 'flipped matrix', power iteration and a shift by 8 at 0:37–0:51 with no reason for the 8 and an unexplained counter ('×17' then '×60', 0:41–0:45). The update formula at ch3 1:09 uses D, I and H without definition, and 'Weisfeiler-Lehman' (ch2 1:48) is named but never explained.",
+   "story": "The bridge planted at ch1 1:25 ('Every chapter that follows will push something across it') is paid off in every chapter: messages cross it (ch2), its gap erodes with depth (ch3), its node settles split at 71% (ch4 0:38), and cutting it drops λ₂ to zero (ch5 1:21). Chapter 3 poses a real question ('more layers = more reach?') and answers it. The closer 'That is graph learning from the ground up' is generic next to ch3's 'depth is reach, but reach comes at the price of identity' (1:41).",
+   "visual": "The picture carries the idea in nearly every chapter: the adjacency matrix with its two mirrored bridge cells (ch1 0:31–0:43), the two clusters drawing together in the scatter (ch3 0:21–0:56), and the scissors cutting the bridge (ch5 1:21). Weaker frames: the three application labels in ch4 (1:21–1:32) float above one graph with nothing pointing at them, the Weisfeiler-Lehman sketch in ch2 (1:46–1:50) shows two different graphs under the words 'different places', and the dashed absent-edge lines in ch4 (0:57–1:00) cross the 71% label.",
+   "sync": "Motion lands on the words almost everywhere: the 71% label appears as 'seventy one percent' is said (ch4 0:42), the 0.59× bar arrives as 'six tenths' is said (ch3 0:50), and λ₂ = 0.24 appears with its sentence (ch5 1:15). Labels trail their words by 0.1–0.7 s, nothing is late, and nothing is still for long. Two beats do not move: ch1 0:55–1:04 says 'order the rows by community' but the matrix is already in that order, and ch3 0:35–0:45 says 'set the bridge nodes aside' with no marking of which dots they are.",
+   "sound": "The chapter-level pace is 143–145 wpm, with no slips, clear voice and pauses of 1.6 s or less. Line pace varies more than it should: ch1, ch2 and ch5 have lines at 175–182 wpm, and five lines in ch4 were time-stretched to 168 wpm before measuring, so listeners hear processed speech whose artefacts were not measured.",
+   "curiosity": "The bridge gives the viewer things to chase: the bridge node sits split at 71% red (ch4 0:38), two non-adjacent pairs share three friends (ch4 1:00), and cutting the bridge drops λ₂ to zero (ch5 1:21). A viewer leaves wanting to know why repeated multiplication finds the second mode, and whether the same graph gives the same split on real data."
   },
   {
-   "accuracy": "The core maths checks out. Solving the ch4 harmonic system by hand gives node 4 = 5/7 (71%) and node 3 = 6/7 (86%) at 0:42, and the only three-neighbour pairs are 0–3 and 5–8 at 1:00. The ch5 eigenvalue of about 0.24 and the entries of about −0.16 and 0.22 also hold up when reduced by hand. It is held back by ch3 0:35–0:57, where 0.30×, 0.59× and 0.36× come from the book's own made-up example but are narrated as general facts ('about a third', 'six tenths'), and the line 4 source is tagged 'verified' although the cited papers contain none of these numbers.",
-   "depth": "The book gives real mechanisms with checkable numbers: the ch2 averages (0.75/0.25 at 0:43, 0.7375/0.2625 at 1:17) recompute exactly, the ch4 bridge split and common-neighbour edge cases are correct at 1:00–1:20, and the ch5 'cut the bridge and λ₂ falls to zero' at 1:20 is right. It stops short of full marks because ch3 1:06 presents over-smoothing as caused by 'the math itself', which is a single-cause simplification an expert would question.",
-   "clarity": "Most terms are defined before use: adjacency matrix at 0:20, degree at 0:43 in ch1, eigenvector at ch5 0:21, and algebraic connectivity at ch5 1:17. 'Power iteration' (ch5 0:40) and 'contraction' (ch3 1:09) are never explained, and the '×60' badge (ch5 0:42) does not say what it counts. Most lines are speakable, though ch3 1:27–1:40 packs two papers and two claims into one sentence.",
-   "story": "The bridge is planted at ch1 1:25 ('Every chapter that follows will push something across it') and paid off in ch2's messages (0:43), ch3's blur, ch4's 71% bridge node (0:38) and ch5's fence-sitters (1:02). The dashed 0–3 missing link from ch1's frames becomes ch4's top candidate at 1:00. The ending is a recap montage (ch5 1:43–1:55) rather than a closing idea, and the strongest closing line is ch3's 'Depth is reach, but reach comes at the price of identity' at 1:40.",
-   "visual": "The frames are clean, and the matrix (ch1 0:36) and drum (ch5 0:12–0:24) visuals carry their ideas well. It is held back by ch4 1:21–1:32, where three headings sit over the same unchanged graph and no protein or fraud picture appears, by ch4 0:52–1:00, where thirty dashed absent-edge lines and the 71% label are drawn across each other, and by ch5 1:23–1:32, where nodes 0–3 and 6–9 stack into unreadable clumps on the number line.",
-   "sync": "Labels land within about a second of the words in almost every case (ch1 1:09 '45 possible', ch4 0:42 '71%', ch5 1:15 'λ₂ = 0.24'), and the arithmetic labels appear with the spoken sums in ch2. The clear miss is ch3 0:55: 'the graph is dissolving into one gray dot' is said while the 16-layer frame still shows two coloured clusters, and the grey point only appears about fifteen seconds later, around 1:10, in a different panel.",
-   "sound": "Measured pace is 143–145 words a minute over each chapter, with lines between 131 and 182 and most near 165, inside the 110–170 band. There are no slips in any chapter, pauses run 1.3–1.6 s, and numbers are spoken as words ('three quarters', 'zero point two four'). It is held back by the five ch4 lines that the production time-stretched to 168 wpm, which I could only judge from measurements and could not check for artefacts.",
-   "curiosity": "Each chapter ends on a question a viewer will chase: which of the 30 absent edges is real (ch4 0:52), whether a sign split alone can find communities (ch5 0:51), and why depth stops helping (ch3 1:17). The 'bet there' line at ch4 1:00 invites checking the 0–3 and 5–8 pairs by hand, and they hold up."
+   "accuracy": "The arithmetic I re-derived holds: the chapter 2 averages (0.75/0.25 at 0:43, 0.20/0.80, 0.7375/0.2625 and 0.19/0.81 at 1:17), the chapter 4 harmonic solution (node 4 = 5/7 = 71%, node 3 = 6/7 = 86%, at 0:38 to 0:51), and the 0–3 and 5–8 pairs sharing three neighbours (0:57 to 1:10). Losses: chapter 4 at 1:20 lists protein interactions and fraud rings as examples, tagged 'verified', but its sources don't mention them. Chapter 3 at 0:35 gives the 0.30× spread without the 'in this example' that line 4 carries.",
+   "depth": "The mechanisms are real: the averaging operator and its contraction (chapter 3, 1:09 to 1:23), GCNII's initial residual (chapter 3, 1:34 to 1:41), the Weisfeiler-Lehman limit (chapter 2, 1:35), and the Fiedler vector with algebraic connectivity (chapter 5, 1:10 to 1:22). It is held back because the plain mean stands in for GCN's symmetric normalisation without saying so (chapter 3, 0:20), and because the Weisfeiler-Lehman point gets one unexplained sketch.",
+   "clarity": "Most terms are defined before use: node, edge, degree, adjacency matrix, feature vector, and eigenvector ('a vibration mode', chapter 5, 0:21). It is held back at chapter 2, 1:46 to 1:51, where 'different places, same view' shows two different graphs and the '=' reads as equality, with no line saying why they look alike. It is also held back at chapter 5, 0:37 to 0:44, where 'power iteration on the flipped matrix' is never explained and the ×17 to ×60 counter goes unexplained.",
+   "story": "The bridge planted in chapter 1 ('Every chapter that follows will push something across it') is paid off in chapter 2 (messages), chapter 3 (depth), chapter 4 (labels, and the 30 absent edges) and chapter 5 (the fence-sitters). Chapter 3's planted question, 'surely more layers mean more understanding', is answered in full. The weak spot is the last line, 'That is graph learning from the ground up' (chapter 5, 1:43), which summarises rather than sticks.",
+   "visual": "The frames are clean and legible. The matrix with its degree labels (chapter 1, 0:43 to 1:04), the scatter and gap bars (chapter 3, 0:10 to 1:02) and the drum posts (chapter 5, 0:24 to 0:37) carry their ideas. It is held back by the chapter 2 tint at 1:14 to 1:30, by the Weisfeiler-Lehman sketch at 1:46, by thirty dashed edges covering the bridge and the 71% label at 0:52 to 0:57 (chapter 4), and by a leftover λ2 = 0 label over the spectrum chart at 1:20 to 1:26 (chapter 5).",
+   "sync": "The labels land on the words: each appears a median 0.1 to 0.7 s after its spoken word and none is early. The 71% appears with 'seventy one percent' (chapter 4, 0:42), the −0.16 and 0.22 labels with 'nearest to zero' (chapter 5, 1:03), and the 8- and 16-layer bars with 'eight' and 'sixteen' (chapter 3, 0:47 to 0:53). The one mismatch is the chapter 2 tint: the narration says it 'seeps one ring deeper', but only nodes whose values changed are lit.",
+   "sound": "The recording is even: −17.3 LUFS, no slips, and the longest pause is 1.58 s (chapter 4). The narration is written for the ear, and no music or effects get in the way. Pace averages 143 to 145 wpm per chapter, but some lines run to 175 to 182 wpm (chapters 1 and 5, not identified by line), and five chapter 4 lines were time-stretched down to 168 wpm, so the listener hears stretched audio. I could not listen, so the audible cost of that stretch is unjudged.",
+   "curiosity": "The hooks are sharp: 'Hold onto this picture' (chapter 1, 1:25), 'Depth is reach, but reach comes at the price of identity' (chapter 3, 1:41), and the fence-sitters, the nodes least committed to either side (chapter 5, 1:02). Chapter 4's 'bet there' on the 0–3 and 5–8 pairs gives a concrete hidden connection to go and check in the code."
   }
  ],
  "rounds": [
@@ -390,6 +422,22 @@
     "sync": 8.5,
     "sound": 8,
     "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 4,
+   "mean": 8.13,
+   "scores": {
+    "accuracy": 8,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
    },
    "critical": 0,
    "by": "3 graders who had never seen it"

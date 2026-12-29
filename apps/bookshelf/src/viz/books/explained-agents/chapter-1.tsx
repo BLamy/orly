@@ -401,7 +401,6 @@ export function Render({ s }: { s: SceneState }) {
   const tag1Glow = blip(T, voice.on(5, 'october'), 1.4);
   // "not from memory" → "fetched" → "evidence", under the first number
   const memX = span(T, tNotRemembered, tFetched - 0.15, 0.3, 0.25);
-  const memStrike = win(T, tNotRemembered + 0.45, 0.35, ease.draw);
   const fetchedO = span(T, tFetched, tEvidence - 0.1, 0.3, 0.2);
   const evidenceO = span(T, tEvidence, tCuriosity - 0.1, 0.3, 0.4);
   // facts fetched
@@ -568,9 +567,8 @@ export function Render({ s }: { s: SceneState }) {
       {memX > 0.01 && (
         <g opacity={memX}>
           <Txt x={OBS.x + OBS.w / 2} y={ROW_Y[1] + 36} size={24} weight={700} color={THOUGHT_INK}>
-            from memory
+            not from memory
           </Txt>
-          <line x1={OBS.x + 30} x2={OBS.x + 30 + 160 * memStrike} y1={ROW_Y[1] + 28} y2={ROW_Y[1] + 26} stroke={FAIL} strokeWidth={4} strokeLinecap="round" />
         </g>
       )}
       <Txt x={OBS.x + OBS.w / 2} y={ROW_Y[1] + 36} size={26} weight={800} color={EVID_INK} opacity={fetchedO}>
