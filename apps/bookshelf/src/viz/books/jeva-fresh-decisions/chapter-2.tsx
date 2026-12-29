@@ -1,704 +1,677 @@
-// Which answer, or no answer?
-//
-// Jeva: Fresh Decisions — chapter 2. Authored by Claude Fable 5.1 (claude-fable-5-1) from the
-// Astra visual plan; captions are the fixed narration contract (verbatim).
-//
-// Source pin: LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb
-//   src/jeva/_runtime/matrix_decision.py 385–410  forward_from_cache: scores = z_read · option_read,
-//                                               q = softmax(scores / tau_dec), coverage =
-//                                               sigmoid((max score − coverage_bias) / tau_cov),
-//                                               p_null = 1 − coverage, p_candidates = coverage · q
-//   src/jeva/inference.py 163–180            typed questions: Choice / Noul (["false","true"],
-//                                               positive_index 1) / Score (rubric values)
-//   src/jeva/inference.py 250–270            probabilities = (1 − p_null)·q; choice = None when
-//                                               allow_null and p_null >= probabilities[best];
-//                                               noul = q[positive_index]; score = Σ q_i · v_i
-//   paper arXiv:2610.18773v1 §3.3 (Figure 4, Proposition 2), Appendix A.3
-//
-// Every number on screen is an ILLUSTRATIVE final-score example (the paper's Figure 4 setting:
-// tau_dec = 0.20, tau_cov = 0.15, b_cov = 0.50), computed at module scope — never a trained
-// model's prediction. The Noul and Score readouts use their own independent illustrative q.
-import type { ReactNode } from 'react';
-import { CAMERA_HOME, Camera, MathLabel, STAGE_H, STAGE_W, Timeline, cameraInterp, colors, ease } from '../../core';
+// Jeva: Fresh Decisions, chapter 2: candidates ride a score ruler; competition splits a ribbon into shares,
+// coverage reads the best score against a red threshold on a meter, and the rest of the open ribbon is null.
+import { CAMERA_HOME, Camera, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
-import { Axes, FunctionPlot, NumberLine, Vec } from '../../primitives';
-import { scaleLinear } from 'd3';
+import recording from './chapter-2.voice.json';
+import {
+  CastDefs,
+  Crown,
+  DIM,
+  INK,
+  Label,
+  OPT,
+  OptionDisc,
+  SOFT,
+  THRESH,
+  bump,
+  clamp01,
+  lerp,
+  mix,
+  smooth,
+  textWidth,
+  ui,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const UID = 'jeva-fresh-decisions-2';
 
-// ---------------------------------------------------------------------------
-// The arithmetic (module scope, exact)
-// ---------------------------------------------------------------------------
-
+// ── the numbers (τ_dec = 0.20, τ_cov = 0.15, b_cov = 0.50, from the paper's Figure 4) ──
 const TAU_DEC = 0.2;
 const TAU_COV = 0.15;
 const B_COV = 0.5;
-const HIGH = { a: 0.8, b: 0.6 };
-const LOW = { a: 0.3, b: 0.1 };
-const S_C = 0.4;
-
-const sigmoid = (x: number): number => 1 / (1 + Math.exp(-x));
-function softmax(xs: number[], tau: number): number[] {
-  const mx = Math.max(...xs);
-  const ex = xs.map((x) => Math.exp((x - mx) / tau));
-  const sum = ex.reduce((p, c) => p + c, 0);
-  return ex.map((e) => e / sum);
-}
-/** q, coverage rho, p_candidates and p_null for a list of final scores (forward_from_cache). */
-function decide(scores: number[]) {
-  const q = softmax(scores, TAU_DEC);
-  const rho = sigmoid((Math.max(...scores) - B_COV) / TAU_COV);
-  return { q, rho, p: q.map((v) => rho * v), pNull: 1 - rho };
-}
-const RHO_OF = (sMax: number): number => sigmoid((sMax - B_COV) / TAU_COV);
-
-// independent illustrative typed readouts (inference.py 265–270)
-const NOUL_Q = [0.2, 0.8]; // options ["false", "true"], positive_index = 1
-const NOUL_OUT = NOUL_Q[1];
-const SCORE_Q = [0.2, 0.3, 0.5];
-const SCORE_V = [0, 1, 2];
-const SCORE_OUT = SCORE_Q.reduce((p, c, i) => p + c * SCORE_V[i], 0); // 1.3
-
-// ---------------------------------------------------------------------------
-// Layout (stage 1280×720; y ≥ 630 is the caption band; title y38, source chip y80)
-// ---------------------------------------------------------------------------
-
-const RULER_Y = 272;
-const SX = scaleLinear([-0.2, 1.0], [180, 1100]);
-const RIB = { x: 180, y: 340, w: 920, h: 56 };
-const LABEL_Y = RIB.y + RIB.h + 26;
-
-// lower-left: the coverage sigmoid
-const SIG_X = scaleLinear([0, 1], [200, 560]);
-const SIG_Y = scaleLinear([0, 1], [585, 475]);
-// lower-right: the coverage meter + formula
-const METER = { x: 660, y: 482, w: 440, h: 22 };
-const EQ = { x: 880, y: 556 };
-
-const COL = {
-  A: colors.ACCENT,
-  B: colors.SECONDARY,
-  C: colors.WARM,
-  NULL: colors.NEGATIVE,
-  FALSE: '#8da2be',
-  TRUE: colors.POSITIVE,
-  V0: colors.ACCENT,
-  V1: colors.TEAL,
-  V2: colors.POSITIVE,
+const softmax = (xs: number[]) => {
+  const ex = xs.map((x) => Math.exp(x / TAU_DEC));
+  const s = ex.reduce((a, b) => a + b, 0);
+  return ex.map((e) => e / s);
 };
+const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
+const Q2 = softmax([0.8, 0.6]); // 0.731, 0.269 (the same for 0.3, 0.1)
+const Q3 = softmax([0.3, 0.1, 0.2]); // 0.506, 0.186, 0.307
+const RHO_HI = sigmoid((0.8 - B_COV) / TAU_COV); // 0.881
+const RHO_LO = sigmoid((0.3 - B_COV) / TAU_COV); // 0.209
+const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-const CAM_RULER: CameraState = { x: 640, y: 320, k: 1.12 };
-const CAM_WIDE: CameraState = { x: 640, y: 395, k: 1.0 };
-const CAM_LOWER: CameraState = { x: 640, y: 420, k: 1.04 };
-const CAM_LEFT: CameraState = { x: 560, y: 420, k: 1.06 };
+// ── layout ──
+const RX0 = 90;
+const RX1 = 850;
+const sx = (v: number) => RX0 + (RX1 - RX0) * v;
+const RY = 196; // the ruler
+const DISC_Y = RY - 52;
+const R1Y = 326; // ribbon 1 top
+const R2Y = 434; // ribbon 2 top
+const RH = 56;
+const MCX = 1070; // meter
+const MCY = 250;
+const MR = 132;
+const meterPt = (u: number, r = MR): [number, number] => {
+  const a = Math.PI * (1 - u);
+  return [MCX + Math.cos(a) * r, MCY - Math.sin(a) * r];
+};
+const FALSE_C = '#55657e';
+const TRUE_C = '#e9eef6';
+const SCORE_C = ['#55657e', '#97a6bd', '#e9eef6'];
+const COVER = '#2dd4bf';
 
-const PIN = 'LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb';
-const SOURCES = [
-  '_runtime/matrix_decision.py:391-404 · paper §3.3',
-  '_runtime/matrix_decision.py:391-397 · q = softmax(scores/tau_dec)',
-  '_runtime/matrix_decision.py:391-404 · paper Fig. 4(a)',
-  '_runtime/matrix_decision.py:399-403 · coverage sigmoid',
-  '_runtime/matrix_decision.py:399-404 · illustrative scores',
-  '_runtime/matrix_decision.py:399-410 · p_null, p_candidates',
-  '_runtime/matrix_decision.py:391-404 · paper §3.3 Prop. 2',
-  '_runtime/matrix_decision.py:366-388 · state precedes scores',
-  'inference.py:250-270 · closed / open Choice, null tie',
-  'inference.py:163-180, 265-270 · Noul and Score readouts',
-  '_runtime/matrix_decision.py:391-410',
-];
-
-// ---------------------------------------------------------------------------
-// Timeline — 88 s, eleven fixed captions
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const src = tl.channel('src', 0);
+  voice.captions(tl);
+  const L = voice.on.bind(voice);
+  const life = tl.channel('life', 0);
+  tl.tween(life, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  const cam = tl.channel<CameraState>('cam', { x: 300, y: 214, k: 1.75 }, cameraInterp);
+  tl.tween(cam, CAMERA_HOME, { at: L(1, 'Competition') - 0.3, dur: 1.4, ease: ease.move });
 
-  const rulerU = tl.channel('rulerU', 0);
-  const markU = tl.channel('markU', 0);
-  const ribbonU = tl.channel('ribbonU', 0);
-  const plantU = tl.channel('plantU', 0); // "best available ≠ available answer"
-  const sA = tl.channel('sA', HIGH.a);
-  const sB = tl.channel('sB', HIGH.b);
-  const cU = tl.channel('cU', 0); // third candidate present
-  const gapU = tl.channel('gapU', 0);
-  const thrU = tl.channel('thrU', 0); // threshold marker: 0 hidden, 0.3 dim, 1 lit
-  const distU = tl.channel('distU', 0); // max-score → threshold bracket
-  const sigU = tl.channel('sigU', 0);
-  const meterU = tl.channel('meterU', 0);
-  const splitU = tl.channel('splitU', 0); // ribbon: q only → rho·q + null
-  const ghostU = tl.channel('ghostU', 0); // translucent before-state markers
-  const sumU = tl.channel('sumU', 0); // "= 1" + null-wins badge
-  const lockU = tl.channel('lockU', 0); // lock chip: 0 hidden, 1 closed, 2 open
-  const repU = tl.channel('repU', 0); // mini state reprise: C added, z moves
-  const shiftU = tl.channel('shiftU', 0); // illustrative score shift on the ruler
-  const lowerDim = tl.channel('lowerDim', 0);
-  const readU = tl.channel('readU', 0); // readout toggle labels
-  const tieU = tl.channel('tieU', 0);
-  const typedU = tl.channel('typedU', 0); // 0 choice → 1 Noul → 2 Score
-  const pivotU = tl.channel('pivotU', 0);
-  const eqQ = tl.channel('eqQ', 0);
-  const eqRho = tl.channel('eqRho', 0);
-  const eqP = tl.channel('eqP', 0);
-  const stageDim = tl.channel('stageDim', 0);
-  const closeU = tl.channel('closeU', 0);
+  // line 0 — a favourite among poor options
+  const ruler = tl.channel('ruler', 0);
+  tl.tween(ruler, 1, { at: 0, dur: 1.0, ease: ease.draw });
+  const mk = tl.channel('mk', 0); // markers appear
+  tl.tween(mk, 1, { at: 0.3, dur: 0.6, ease: ease.enter });
+  const strong = tl.channel('strong', 0); // dim → bright when they become the example
+  const sA = tl.channel('sA', 0.22);
+  const sB = tl.channel('sB', 0.13);
+  const sC = tl.channel('sC', 0.2);
+  const favLab = tl.channel('favLab', 0);
+  tl.tween(favLab, 1, { at: L(0, 'favorite'), dur: 0.4, ease: ease.enter });
+  tl.tween(favLab, 0, { at: L(1, 'Competition'), dur: 0.4, ease: ease.move });
+  const neq = tl.channel('neq', 0);
+  tl.tween(neq, 1, { at: L(0, 'poor answer'), dur: 0.5, ease: ease.enter });
+  tl.tween(neq, 0, { at: L(0, 'separates') - 0.1, dur: 0.4, ease: ease.move });
+  const jobs = tl.channel('jobs', 0);
+  tl.tween(jobs, 1, { at: L(0, 'competition'), dur: 0.5, ease: ease.enter });
+  tl.tween(jobs, 0, { at: L(1, 'Competition') + 0.2, dur: 0.4, ease: ease.move });
+  const cov0 = tl.channel('cov0', 0);
+  tl.tween(cov0, 1, { at: L(0, 'coverage'), dur: 0.5, ease: ease.enter });
+  tl.tween(cov0, 0, { at: L(1, 'Competition') + 0.4, dur: 0.4, ease: ease.move });
 
-  for (let i = 0; i < SOURCES.length; i++) tl.set(src, i, 0.5 + i * 8 - 0.1);
+  // line 1 — competition: shares
+  const ex = tl.channel('ex', 0); // the "an example" tag
+  tl.tween(ex, 1, { at: L(1, 'Competition'), dur: 0.5, ease: ease.enter });
+  tl.tween(strong, 1, { at: L(1, 'Competition'), dur: 0.8, ease: ease.enter });
+  tl.tween(sA, 0.8, { at: L(1, 'Competition'), dur: 1.1, ease: ease.move });
+  tl.tween(sB, 0.6, { at: L(1, 'Competition'), dur: 1.1, ease: ease.move });
+  const scoreLab = tl.channel('scoreLab', 0);
+  tl.tween(scoreLab, 1, { at: L(1, 'Competition') + 0.9, dur: 0.4, ease: ease.enter });
+  const ticks = tl.channel('ticks', 0);
+  tl.tween(ticks, 1, { at: L(1, 'Competition') + 0.5, dur: 0.5, ease: ease.enter });
+  const r1 = tl.channel('r1', 0);
+  tl.tween(r1, 1, { at: L(1, 'score differences'), dur: 1.4, ease: ease.move });
+  const r1Lab = tl.channel('r1Lab', 0);
+  tl.tween(r1Lab, 1, { at: L(1, 'score differences'), dur: 0.5, ease: ease.enter });
+  const rule1 = tl.channel('rule1', 0);
+  tl.tween(rule1, 1, { at: L(1, 'into'), dur: 0.5, ease: ease.enter });
+  tl.tween(rule1, 0, { at: voice.at(3) - 0.3, dur: 0.4, ease: ease.move });
+  const swell = tl.channel('swell', 0);
+  tl.tween(swell, 1, { at: L(1, 'first'), dur: 1.6, ease: ease.linear });
+  const pctLab = tl.channel('pctLab', 0);
+  tl.tween(pctLab, 1, { at: L(1, 'seventy') - 0.1, dur: 0.4, ease: ease.enter });
 
-  // — beat 0 · a favorite among poor options —
-  tl.caption({ at: 0.5, dur: 7.2, text: "A favorite among poor options can still be a poor answer. Jeva separates competition between candidates from coverage of the request." });
-  tl.tween(rulerU, 1, { at: 0.6, dur: 1.4, ease: ease.draw });
-  tl.tween(markU, 1, { at: 1.8, dur: 0.8, ease: ease.enter });
-  tl.tween(ribbonU, 1, { at: 2.8, dur: 1.4, ease: ease.draw });
-  tl.tween(cam, { x: 640, y: 330, k: 1.04 }, { at: 0.8, dur: 1.8, ease: ease.move });
-  tl.tween(plantU, 1, { at: 4.6, dur: 0.6, ease: ease.enter });
+  // line 2 — lower both scores
+  const ghost = tl.channel('ghost', 0);
+  tl.tween(ghost, 1, { at: L(2, 'Lower'), dur: 0.4, ease: ease.enter });
+  tl.tween(sA, 0.3, { at: L(2, 'Lower'), dur: 1.4, ease: ease.move });
+  tl.tween(sB, 0.1, { at: L(2, 'Lower'), dur: 1.4, ease: ease.move });
+  const shift = tl.channel('shift', 0);
+  tl.tween(shift, 1, { at: L(2, 'same amount'), dur: 0.5, ease: ease.enter });
+  tl.tween(shift, 0, { at: L(2, 'absolute') - 0.4, dur: 0.4, ease: ease.move });
+  const same1 = tl.channel('same1', 0);
+  tl.tween(same1, 1, { at: L(2, 'relative'), dur: 0.4, ease: ease.enter });
+  tl.tween(same1, 0, { at: voice.at(3) + 0.6, dur: 0.4, ease: ease.move });
+  const glint = tl.channel('glint', 0);
+  tl.tween(glint, 1, { at: L(2, 'relative'), dur: 1.4, ease: ease.linear });
+  const support = tl.channel('support', 0);
+  tl.tween(support, 1, { at: L(2, 'absolute'), dur: 0.4, ease: ease.enter });
+  tl.tween(support, 0, { at: voice.at(3) + 0.6, dur: 0.4, ease: ease.move });
+  tl.tween(ghost, 0, { at: voice.at(3), dur: 0.4, ease: ease.move });
 
-  // — beat 1 · competition: differences → relative probabilities —
-  tl.caption({ at: 8.5, dur: 7.2, text: "Competition turns score differences into relative probabilities. In this illustrative example, the first option gets about seventy three percent." });
-  tl.tween(cam, CAM_RULER, { at: 8.3, dur: 1.3, ease: ease.move });
-  tl.tween(plantU, 0, { at: 8.3, dur: 0.5, ease: ease.move });
-  tl.tween(gapU, 1, { at: 9.0, dur: 1.0, ease: ease.draw });
-  tl.tween(eqQ, 1, { at: 10.4, dur: 0.6, ease: ease.enter });
+  // line 3 — coverage: the best score against a threshold, through a sigmoid
+  tl.tween(sA, 0.8, { at: L(3, 'Coverage'), dur: 1.1, ease: ease.move });
+  tl.tween(sB, 0.6, { at: L(3, 'Coverage'), dur: 1.1, ease: ease.move });
+  const best = tl.channel('best', 0);
+  tl.tween(best, 1, { at: L(3, 'strongest'), dur: 1.4, ease: ease.linear });
+  const thr = tl.channel('thr', 0);
+  tl.tween(thr, 1, { at: L(3, 'learned') - 0.1, dur: 0.8, ease: ease.move });
+  const gap = tl.channel('gap', 0);
+  tl.tween(gap, 1, { at: L(3, 'threshold') + 0.1, dur: 0.6, ease: ease.enter });
+  const meter = tl.channel('meter', 0);
+  tl.tween(meter, 1, { at: L(3, 'sigmoid'), dur: 0.6, ease: ease.enter });
+  const rho = tl.channel('rho', 0);
+  tl.tween(rho, RHO_HI, { at: L(3, 'converts'), dur: 1.2, ease: ease.move });
+  const f3 = tl.channel('f3', 0);
+  tl.tween(f3, 1, { at: L(3, 'margin'), dur: 0.5, ease: ease.enter });
+  tl.tween(f3, 0, { at: L(4, 'lower'), dur: 0.3, ease: ease.move });
+  const anyQ = tl.channel('anyQ', 0);
+  tl.tween(anyQ, 1, { at: L(3, 'answer'), dur: 0.5, ease: ease.enter });
+  tl.tween(anyQ, 0, { at: L(4, 'falls'), dur: 0.4, ease: ease.move });
 
-  // — beat 2 · lower both scores: q does not move —
-  tl.caption({ at: 16.5, dur: 7.2, text: "Lower both scores by the same amount. Their relative probabilities do not move, although their absolute support has fallen." });
-  tl.tween(sA, LOW.a, { at: 17.0, dur: 1.4, ease: ease.move });
-  tl.tween(sB, LOW.b, { at: 17.0, dur: 1.4, ease: ease.move });
-  tl.tween(thrU, 0.3, { at: 19.0, dur: 0.6, ease: ease.enter });
+  // line 4 — lower scores: coverage falls, the shares stay
+  tl.tween(sA, 0.3, { at: L(4, 'lower'), dur: 1.1, ease: ease.move });
+  tl.tween(sB, 0.1, { at: L(4, 'lower'), dur: 1.1, ease: ease.move });
+  const ghostNeedle = tl.channel('ghostNeedle', 0);
+  tl.tween(ghostNeedle, 1, { at: L(4, 'eighty') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(rho, RHO_LO, { at: L(4, 'percent') - 0.05, dur: 1.0, ease: ease.move });
+  const f4 = tl.channel('f4', 0);
+  tl.tween(f4, 1, { at: L(4, 'twenty'), dur: 0.5, ease: ease.enter });
+  tl.tween(f4, 0, { at: L(5, 'scales') - 0.5, dur: 0.4, ease: ease.move });
+  const same2 = tl.channel('same2', 0);
+  tl.tween(same2, 1, { at: L(4, 'relative'), dur: 0.4, ease: ease.enter });
+  tl.tween(same2, 0, { at: L(5, 'open') + 0.4, dur: 0.4, ease: ease.move });
+  const glint2 = tl.channel('glint2', 0);
+  tl.tween(glint2, 1, { at: L(4, 'relative'), dur: 1.4, ease: ease.linear });
+  tl.tween(gap, 0, { at: L(5, 'open'), dur: 0.4, ease: ease.move });
+  tl.tween(ghostNeedle, 0, { at: L(5, 'open'), dur: 0.4, ease: ease.move });
 
-  // — beat 3 · coverage: the strongest score against a learned threshold —
-  tl.caption({ at: 24.5, dur: 7.2, text: "Coverage looks at the strongest final score against a learned threshold. A sigmoid converts that margin into an estimate of answer availability." });
-  tl.tween(cam, CAM_WIDE, { at: 24.3, dur: 1.3, ease: ease.move });
-  tl.tween(eqQ, 0, { at: 24.3, dur: 0.5, ease: ease.move });
-  tl.tween(sA, HIGH.a, { at: 24.5, dur: 0.9, ease: ease.move });
-  tl.tween(sB, HIGH.b, { at: 24.5, dur: 0.9, ease: ease.move });
-  tl.tween(thrU, 1, { at: 25.4, dur: 0.6, ease: ease.enter });
-  tl.tween(distU, 1, { at: 26.0, dur: 0.9, ease: ease.draw });
-  tl.tween(sigU, 1, { at: 27.0, dur: 1.4, ease: ease.draw });
-  tl.tween(meterU, 1, { at: 28.2, dur: 0.8, ease: ease.enter });
-  tl.tween(eqRho, 1, { at: 28.6, dur: 0.6, ease: ease.enter });
+  // line 5 — open choice: scale by coverage, the rest is null
+  const born = tl.channel('born', 0);
+  tl.tween(born, 1, { at: L(5, 'open'), dur: 1.0, ease: ease.move });
+  const scale2 = tl.channel('scale2', 1);
+  tl.tween(scale2, RHO_LO, { at: L(5, 'scales'), dur: 1.3, ease: ease.move });
+  const f5 = tl.channel('f5', 0);
+  tl.tween(f5, 1, { at: L(5, 'scales') + 0.4, dur: 0.5, ease: ease.enter });
+  tl.tween(f5, 0, { at: voice.end(5) + 1.8, dur: 0.4, ease: ease.move });
+  const nullIn = tl.channel('nullIn', 0);
+  tl.tween(nullIn, 1, { at: L(5, 'belongs') - 0.1, dur: 1.0, ease: ease.move });
+  const f5n = tl.channel('f5n', 0);
+  tl.tween(f5n, 1, { at: L(5, 'belongs'), dur: 0.5, ease: ease.enter });
+  tl.tween(f5n, 0, { at: voice.end(5) + 1.8, dur: 0.4, ease: ease.move });
+  const noneLab = tl.channel('noneLab', 0);
+  tl.tween(noneLab, 1, { at: L(5, 'no acceptable'), dur: 0.5, ease: ease.enter });
+  tl.tween(noneLab, 0, { at: L(6, 'Competition'), dur: 0.4, ease: ease.move });
 
-  // — beat 4 · replay high → low: coverage falls, q stays —
-  tl.caption({ at: 32.5, dur: 7.2, text: "With the lower scores, coverage falls from about eighty eight percent to twenty one percent. The relative preference still stays the same." });
-  tl.tween(ghostU, 1, { at: 32.8, dur: 0.5, ease: ease.enter });
-  tl.tween(sA, LOW.a, { at: 33.4, dur: 1.6, ease: ease.move });
-  tl.tween(sB, LOW.b, { at: 33.4, dur: 1.6, ease: ease.move });
+  // line 6 — a weaker candidate: coverage unchanged, competition redistributes
+  const cIn = tl.channel('cIn', 0);
+  tl.tween(cIn, 1, { at: L(6, 'weaker') - 0.1, dur: 0.7, ease: ease.enter });
+  const unch = tl.channel('unch', 0);
+  tl.tween(unch, 1, { at: L(6, 'leaves'), dur: 0.4, ease: ease.enter });
+  tl.tween(unch, 0, { at: L(6, 'Competition'), dur: 0.4, ease: ease.move });
+  const meterPulse = tl.channel('meterPulse', 0);
+  tl.tween(meterPulse, 1, { at: L(6, 'leaves'), dur: 1.4, ease: ease.linear });
+  const held = tl.channel('held', 0);
+  tl.tween(held, 1, { at: L(6, 'held'), dur: 0.4, ease: ease.enter });
+  tl.tween(held, 0, { at: L(7, 'fixed') - 0.2, dur: 0.3, ease: ease.move });
+  const three = tl.channel('three', 0); // shares re-divide among three
+  tl.tween(three, 1, { at: L(6, 'redistributes'), dur: 1.3, ease: ease.move });
 
-  // — beat 5 · the ribbon splits: covered mass vs null —
-  tl.caption({ at: 40.5, dur: 7.2, text: "For an open choice, coverage scales every candidate probability. The remaining probability belongs to null: no acceptable candidate is present." });
-  tl.tween(cam, CAM_LOWER, { at: 40.3, dur: 1.3, ease: ease.move });
-  tl.tween(ghostU, 0, { at: 40.3, dur: 0.5, ease: ease.move });
-  tl.tween(gapU, 0, { at: 40.3, dur: 0.5, ease: ease.move });
-  tl.tween(distU, 0, { at: 40.3, dur: 0.5, ease: ease.move });
-  tl.tween(eqRho, 0, { at: 40.3, dur: 0.5, ease: ease.move });
-  tl.tween(splitU, 1, { at: 41.0, dur: 1.4, ease: ease.move });
-  tl.tween(eqP, 1, { at: 42.6, dur: 0.6, ease: ease.enter });
-  tl.tween(sumU, 1, { at: 44.0, dur: 0.6, ease: ease.pop });
+  // line 7 — in a full request the scores can move
+  const fixedNote = tl.channel('fixedNote', 0);
+  tl.tween(fixedNote, 1, { at: L(7, 'fixed') + 0.15, dur: 0.4, ease: ease.enter });
+  tl.tween(fixedNote, 0, { at: L(7, 'full') - 0.3, dur: 0.3, ease: ease.move });
+  const fullNote = tl.channel('fullNote', 0);
+  tl.tween(fullNote, 1, { at: L(7, 'full'), dur: 0.4, ease: ease.enter });
+  tl.tween(fullNote, 0, { at: voice.at(8) + 1.0, dur: 0.4, ease: ease.move });
+  const wob = tl.channel('wob', 0);
+  tl.tween(wob, 1, { at: L(7, 'adding'), dur: 0.6, ease: ease.enter });
+  tl.tween(wob, 0, { at: voice.at(8) + 0.6, dur: 0.6, ease: ease.move });
 
-  // — beat 6 · restore the high scores, THEN add C = 0.4 at fixed scores —
-  tl.caption({ at: 48.5, dur: 7.2, text: "Adding a weaker candidate leaves coverage unchanged when final scores are held fixed. Competition still redistributes probability among the candidates." });
-  tl.tween(cam, CAM_WIDE, { at: 48.3, dur: 1.2, ease: ease.move });
-  tl.tween(sA, HIGH.a, { at: 48.5, dur: 1.0, ease: ease.move });
-  tl.tween(sB, HIGH.b, { at: 48.5, dur: 1.0, ease: ease.move });
-  tl.tween(lockU, 1, { at: 49.4, dur: 0.5, ease: ease.enter });
-  tl.tween(cU, 1, { at: 49.9, dur: 0.8, ease: ease.enter });
+  // line 8 — closed and open choice
+  const closedLab = tl.channel('closedLab', 0);
+  tl.tween(closedLab, 1, { at: L(8, 'closed'), dur: 0.4, ease: ease.enter });
+  const crownA = tl.channel('crownA', 0);
+  tl.tween(crownA, 1, { at: L(8, 'conditional') - 0.1, dur: 0.5, ease: ease.pop });
+  const openLab = tl.channel('openLab', 0);
+  tl.tween(openLab, 1, { at: L(8, 'open'), dur: 0.4, ease: ease.enter });
+  const crownN = tl.channel('crownN', 0);
+  tl.tween(crownN, 1, { at: L(8, 'allows'), dur: 0.5, ease: ease.pop });
+  const tieLab = tl.channel('tieLab', 0);
+  tl.tween(tieLab, 1, { at: L(8, 'wins') - 0.1, dur: 0.4, ease: ease.enter });
 
-  // — beat 7 · the fixed-score condition opens —
-  tl.caption({ at: 56.5, dur: 7.2, text: "That fixed score condition matters. In a full request, adding an option can change the refined state and therefore change the scores." });
-  tl.tween(cam, CAM_LEFT, { at: 56.3, dur: 1.3, ease: ease.move });
-  tl.tween(eqP, 0, { at: 56.3, dur: 0.5, ease: ease.move });
-  tl.tween(sumU, 0, { at: 56.3, dur: 0.5, ease: ease.move });
-  tl.tween(lowerDim, 1, { at: 56.5, dur: 0.8, ease: ease.move });
-  tl.tween(lockU, 2, { at: 57.2, dur: 0.6, ease: ease.pop });
-  tl.tween(repU, 1, { at: 58.2, dur: 1.6, ease: ease.move });
-  tl.tween(shiftU, 1, { at: 59.4, dur: 1.2, ease: ease.move });
+  // line 9 — two more readings, made-up numbers
+  const away = tl.channel('away', 0); // ruler, meter, markers step aside
+  tl.tween(away, 1, { at: voice.at(9) - 0.4, dur: 0.6, ease: ease.move });
+  for (const ch of [closedLab, openLab, crownA, crownN, tieLab]) tl.tween(ch, 0, { at: voice.at(9) - 0.4, dur: 0.5, ease: ease.move });
+  const boolMix = tl.channel('boolMix', 0);
+  tl.tween(boolMix, 1, { at: L(9, 'Boolean'), dur: 0.9, ease: ease.move });
+  const boolOut = tl.channel('boolOut', 0);
+  tl.tween(boolOut, 1, { at: L(9, 'true'), dur: 1.0, ease: ease.move });
+  const scoreMix = tl.channel('scoreMix', 0);
+  tl.tween(scoreMix, 1, { at: L(9, 'score') - 0.1, dur: 0.9, ease: ease.move });
+  const prod = tl.channel('prod', 0);
+  tl.tween(prod, 1, { at: L(9, 'using'), dur: 0.6, ease: ease.enter });
+  const sumOut = tl.channel('sumOut', 0);
+  tl.tween(sumOut, 1, { at: L(9, 'conditional'), dur: 0.9, ease: ease.move });
 
-  // — beat 8 · closed vs open readout —
-  tl.caption({ at: 64.5, dur: 7.2, text: "A closed choice selects from the conditional probabilities. An open choice compares candidates and null, with null winning an exact tie." });
-  tl.tween(cam, CAM_WIDE, { at: 64.3, dur: 1.3, ease: ease.move });
-  tl.tween(repU, 0, { at: 64.3, dur: 0.6, ease: ease.move });
-  tl.tween(shiftU, 0, { at: 64.3, dur: 0.8, ease: ease.move });
-  tl.tween(lockU, 0, { at: 64.3, dur: 0.5, ease: ease.move });
-  tl.tween(lowerDim, 0, { at: 64.3, dur: 0.8, ease: ease.move });
-  tl.tween(readU, 1, { at: 65.0, dur: 0.6, ease: ease.enter });
-  tl.tween(splitU, 0, { at: 65.4, dur: 1.0, ease: ease.move }); // closed: q only
-  tl.tween(splitU, 1, { at: 68.2, dur: 1.0, ease: ease.move }); // open: p and p_null
-  tl.tween(tieU, 1, { at: 69.6, dur: 0.6, ease: ease.enter });
-
-  // — beat 9 · Noul, then Score (staged halves) —
-  tl.caption({ at: 72.5, dur: 7.2, text: "The Boolean interface returns the true candidate’s probability. The score interface averages numeric rubric values using the conditional probabilities." });
-  tl.tween(readU, 0, { at: 72.3, dur: 0.5, ease: ease.move });
-  tl.tween(tieU, 0, { at: 72.3, dur: 0.5, ease: ease.move });
-  tl.tween(lowerDim, 1, { at: 72.3, dur: 0.6, ease: ease.move });
-  tl.tween(typedU, 1, { at: 72.8, dur: 1.2, ease: ease.move });
-  tl.tween(typedU, 2, { at: 76.3, dur: 1.2, ease: ease.move });
-  tl.tween(pivotU, 1, { at: 77.6, dur: 0.9, ease: ease.draw });
-
-  // — beat 10 · close —
-  tl.caption({ at: 80.5, dur: 7.2, text: "These are different readings of the same decision. Relative preference answers which option; coverage asks whether the set contains an answer." });
-  tl.tween(stageDim, 1, { at: 80.4, dur: 1.0, ease: ease.move });
-  tl.tween(cam, CAMERA_HOME, { at: 80.4, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 81.3, dur: 0.8, ease: ease.enter });
-  tl.hold(87.8, 0.2);
+  // line 10 — two readings of the same decision
+  const back = voice.at(10) - 0.2;
+  tl.tween(away, 0, { at: back + 0.3, dur: 0.8, ease: ease.move });
+  for (const ch of [boolMix, scoreMix, boolOut, prod, sumOut]) tl.tween(ch, 0, { at: back, dur: 0.6, ease: ease.move });
+  const which = tl.channel('which', 0);
+  tl.tween(which, 1, { at: L(10, 'which'), dur: 0.5, ease: ease.enter });
+  const anyGood = tl.channel('anyGood', 0);
+  tl.tween(anyGood, 1, { at: L(10, 'coverage'), dur: 0.5, ease: ease.enter });
 
   return {
-    tl, cam, src, rulerU, markU, ribbonU, plantU, sA, sB, cU, gapU, thrU, distU, sigU, meterU, splitU, ghostU, sumU,
-    lockU, repU, shiftU, lowerDim, readU, tieU, typedU, pivotU, eqQ, eqRho, eqP, stageDim, closeU,
+    tl, life, cam, ruler, mk, strong, sA, sB, sC, favLab, neq, jobs, cov0, ex, scoreLab, ticks, r1, r1Lab, rule1, swell, pctLab,
+    ghost, shift, same1, glint, support, best, thr, gap, meter, rho, f3, anyQ, ghostNeedle, f4, same2, glint2,
+    born, scale2, f5, nullIn, f5n, noneLab, cIn, unch, meterPulse, held, three, fixedNote, fullNote, wob,
+    closedLab, crownA, openLab, crownN, tieLab, away, boolMix, boolOut, scoreMix, prod, sumOut, which, anyGood,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
+interface Block {
+  w: number;
+  fill: string;
+  label?: string;
+  labelOp?: number;
+  dark?: boolean;
+  glow?: number;
+}
 
-const pct = (v: number): string => `${(v * 100).toFixed(1)}%`;
-
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const srcIdx = Math.round(s.get(scene.src));
-  const rulerU = s.get(scene.rulerU);
-  const markU = s.get(scene.markU);
-  const ribbonU = s.get(scene.ribbonU);
-  const plantU = s.get(scene.plantU);
-  const cU = s.get(scene.cU);
-  const gapU = s.get(scene.gapU);
-  const thrU = s.get(scene.thrU);
-  const distU = s.get(scene.distU);
-  const sigU = s.get(scene.sigU);
-  const meterU = s.get(scene.meterU);
-  const splitU = s.get(scene.splitU);
-  const ghostU = s.get(scene.ghostU);
-  const sumU = s.get(scene.sumU);
-  const lockU = s.get(scene.lockU);
-  const repU = s.get(scene.repU);
-  const shiftU = s.get(scene.shiftU);
-  const lowerDim = s.get(scene.lowerDim);
-  const readU = s.get(scene.readU);
-  const tieU = s.get(scene.tieU);
-  const typedU = s.get(scene.typedU);
-  const pivotU = s.get(scene.pivotU);
-  const eqQ = s.get(scene.eqQ);
-  const eqRho = s.get(scene.eqRho);
-  const eqP = s.get(scene.eqP);
-  const stageDim = s.get(scene.stageDim);
-  const closeU = s.get(scene.closeU);
-
-  // beat 7's illustrative shift: the refined state changed, so the scores moved a little
-  const sA = s.get(scene.sA) - 0.05 * shiftU;
-  const sB = s.get(scene.sB) + 0.04 * shiftU;
-  const cOn = cU > 0.5;
-  const scores = cOn ? [sA, sB, S_C] : [sA, sB];
-  const d = decide(scores);
-  const sMax = Math.max(...scores);
-  const covered = lerp(1, d.rho, splitU); // ribbon fraction owned by candidates
-  const choiceShares = [d.q[0] * covered, d.q[1] * covered, (cOn ? d.q[2] : 0) * covered];
-  const nullShare = splitU * (1 - d.rho);
-
-  // typed morph: widths lerp choice → Noul → Score; colors crossfade
-  const noulShares = [NOUL_Q[0], NOUL_Q[1], 0];
-  const scoreShares = SCORE_Q;
-  const tU = clamp01(typedU);
-  const t2 = clamp01(typedU - 1);
-  const shares = choiceShares.map((c, i) => lerp(lerp(c, noulShares[i], tU), scoreShares[i], t2));
-  const nullW = nullShare * (1 - tU);
-  const mode: 'choice' | 'noul' | 'score' = typedU < 0.5 ? 'choice' : typedU < 1.5 ? 'noul' : 'score';
-  const typedCf = clamp01(typedU * 2); // color crossfade choice → typed
-  const scoreCf = clamp01((typedU - 1) * 2); // noul → score colors
-  const choiceCols = [COL.A, COL.B, COL.C];
-  const noulCols = [COL.FALSE, COL.TRUE, COL.TRUE];
-  const scoreCols = [COL.V0, COL.V1, COL.V2];
-
-  const stageOp = 1 - stageDim;
-  const lowerOp = 1 - 0.88 * lowerDim;
-  // beat 9: the Choice ruler (A/B/C scores, b_cov, header) does not produce the typed q —
-  // fade it while a Noul / Score example is up, following typedU (0 → 1 over 72.8–74.0 s)
-  const rulerOp = 1 - 0.88 * clamp01(typedU);
-  const chip = `${PIN} · ${SOURCES[Math.max(0, Math.min(SOURCES.length - 1, srcIdx))]}`;
-  const chipW = chip.length * 9 + 24;
-
-  const markers = [
-    { v: sA, c: COL.A, n: 'A', on: 1 },
-    { v: sB, c: COL.B, n: 'B', on: 1 },
-    { v: S_C, c: COL.C, n: 'C', on: cU },
-  ];
-
-  // segment labels
-  const segLabel = (i: number): string => {
-    if (mode === 'noul') return i === 0 ? `false  q=${NOUL_Q[0].toFixed(1)}` : `true  q=${NOUL_Q[1].toFixed(1)}`;
-    if (mode === 'score') return `v=${SCORE_V[i]}  q=${SCORE_Q[i].toFixed(1)}`;
-    const n = ['A', 'B', 'C'][i];
-    return splitU > 0.5 ? `p_${n} = ρ·q = ${d.p[i].toFixed(3)}` : `q_${n} = ${d.q[i].toFixed(3)}`;
-  };
-
-  // lock chip geometry (above the ruler, right end)
-  const lockOpen = clamp01(lockU - 1);
-  const lockOp = clamp01(lockU);
-
-  // mini reprise (beat 7) in the lower-left
-  const RP = { ox: 300, oy: 548, r: 44 };
-  const ang = (12 * Math.PI) / 180;
-  const zx = RP.ox + RP.r * Math.cos(ang * repU);
-  const zy = RP.oy - RP.r * Math.sin(ang * repU);
-
+/** A ribbon: blocks laid left to right, each as wide as its share. */
+function Ribbon({ x, y, w, blocks, t, opacity = 1, glint = 0 }: { x: number; y: number; w: number; blocks: Block[]; t: number; opacity?: number; glint?: number }) {
+  if (opacity <= 0.01) return null;
+  let cx = x;
+  const id = `${UID}-rib-${Math.round(y)}`;
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={stageOp}>
-          {/* ================= the score ruler (dimmed under the typed Noul / Score examples) ================= */}
-          <g opacity={rulerOp}>
-          <text x={SX(-0.2)} y={226} fill={colors.MUTED} fontSize={15}>
-            final scores sᵢ = z_read · uᵢ
-            <tspan fill={colors.WARM} fontStyle="italic">
-              {'  '}illustrative, not model predictions
-            </tspan>
-          </text>
-          <NumberLine scale={SX} y={RULER_Y} reveal={rulerU} ticks={6} fontSize={13} tickFormat={(v) => v.toFixed(1)} />
-          {/* threshold */}
-          {thrU > 0.01 && (
-            <g opacity={thrU}>
-              <line x1={SX(B_COV)} y1={RULER_Y - 46} x2={SX(B_COV)} y2={RULER_Y + 8} stroke={colors.NEGATIVE} strokeWidth={2} strokeDasharray="5 4" />
-              <text x={SX(B_COV)} y={RULER_Y - 52} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontFamily={MONO}>
-                b_cov = 0.50
-              </text>
+    <g opacity={opacity}>
+      <defs>
+        <clipPath id={id}>
+          <rect x={x} y={y} width={w} height={RH} rx={12} />
+        </clipPath>
+        <linearGradient id={`${id}-gloss`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity={0.28} />
+          <stop offset="45%" stopColor="#ffffff" stopOpacity={0.04} />
+          <stop offset="100%" stopColor="#000000" stopOpacity={0.25} />
+        </linearGradient>
+      </defs>
+      <rect x={x - 4} y={y - 4} width={w + 8} height={RH + 8} rx={15} fill="#0c1424" stroke="#5c6b86" strokeOpacity={0.5} strokeWidth={1.5} />
+      <g clipPath={`url(#${id})`}>
+        {blocks.map((b, i) => {
+          const bx = cx;
+          cx += b.w;
+          if (b.w <= 0.3) return null;
+          return (
+            <g key={i}>
+              <rect x={bx} y={y} width={Math.max(0, b.w - 2)} height={RH} fill={b.fill} />
+              {b.glow && b.glow > 0.01 ? <rect x={bx} y={y} width={Math.max(0, b.w - 2)} height={RH} fill="#ffffff" fillOpacity={0.25 * b.glow} /> : null}
             </g>
-          )}
-          {/* ghost (before) markers for the replay */}
-          {ghostU > 0.01 && (
-            <g opacity={ghostU * 0.35}>
-              {[
-                { v: HIGH.a, c: COL.A },
-                { v: HIGH.b, c: COL.B },
-              ].map((m, i) => (
-                <circle key={i} cx={SX(m.v)} cy={RULER_Y - 14} r={9} fill="none" stroke={m.c} strokeWidth={2} strokeDasharray="3 3" />
-              ))}
-            </g>
-          )}
-          {/* markers */}
-          {markers.map((m, i) => {
-            const op = markU * m.on;
-            if (op <= 0.01) return null;
-            const x = SX(m.v);
-            return (
-              <g key={i} opacity={op}>
-                <line x1={x} y1={RULER_Y - 14} x2={x} y2={RULER_Y} stroke={m.c} strokeWidth={2} />
-                <circle cx={x} cy={RULER_Y - 14} r={9} fill={m.c} />
-                <text x={x} y={RULER_Y - 32} textAnchor="middle" fill={m.c} fontSize={22} fontWeight={650}>
-                  {m.n}
-                </text>
-                <text x={x} y={RULER_Y + 40} textAnchor="middle" fill={m.c} fontSize={13.5} fontFamily={MONO}>
-                  {m.v.toFixed(2)}
-                </text>
-              </g>
-            );
-          })}
-          {/* dotted gap between A and B */}
-          {gapU > 0.01 && (
-            <g opacity={gapU}>
-              <line x1={SX(sB) + 12} y1={RULER_Y - 14} x2={SX(sB) + 12 + (SX(sA) - SX(sB) - 24) * gapU} y2={RULER_Y - 14} stroke={colors.TEXT} strokeWidth={1.5} strokeDasharray="2 5" />
-              <text x={(SX(sA) + SX(sB)) / 2} y={RULER_Y + 58} textAnchor="middle" fill={colors.TEXT} fontSize={15} fontFamily={MONO}>
-                Δs = {(sA - sB).toFixed(2)} → same q
-              </text>
-            </g>
-          )}
-          {/* max score → threshold bracket */}
-          {distU > 0.01 && (
-            <g opacity={distU}>
-              <line x1={SX(B_COV)} y1={RULER_Y - 70} x2={SX(B_COV) + (SX(sMax) - SX(B_COV)) * distU} y2={RULER_Y - 70} stroke={colors.NEGATIVE} strokeWidth={2} />
-              <circle cx={SX(sMax)} cy={RULER_Y - 70} r={4} fill={colors.NEGATIVE} opacity={clamp01(distU * 2 - 1)} />
-              <text x={(SX(B_COV) + SX(sMax)) / 2} y={RULER_Y - 78} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontFamily={MONO}>
-                max sᵢ − b_cov = {(sMax - B_COV) >= 0 ? '+' : '−'}{Math.abs(sMax - B_COV).toFixed(2)}
-              </text>
-            </g>
-          )}
-          {/* lock chip: final scores held fixed */}
-          {lockOp > 0.01 && (
-            <g opacity={lockOp}>
-              <rect x={790} y={198} width={310} height={26} rx={7} fill={colors.PANEL} stroke={lockOpen > 0.5 ? colors.WARM : colors.GRID} strokeWidth={1.2} />
-              <rect x={802} y={207} width={12} height={10} rx={2} fill={lockOpen > 0.5 ? colors.WARM : colors.MUTED} />
-              <path d={`M ${804} ${207} v -4 a 4 4 0 0 1 8 0 v ${lerp(4, -2, lockOpen)}`} fill="none" stroke={lockOpen > 0.5 ? colors.WARM : colors.MUTED} strokeWidth={2} />
-              <text x={822} y={216} fill={colors.TEXT} fontSize={14}>
-                {lockOpen > 0.5 ? 'scores not fixed: the set changed z₁' : 'final scores held fixed (illustrative)'}
-              </text>
-            </g>
-          )}
-          {plantU > 0.01 && (
-            <text x={900} y={206} textAnchor="middle" fill={colors.WARM} fontSize={17} fontStyle="italic" opacity={plantU}>
-              best available ≠ an available answer
-            </text>
-          )}
-          {/* readout toggle (beat 8) */}
-          {readU > 0.01 && (
-            <g opacity={readU}>
-              <rect x={790} y={198} width={310} height={26} rx={7} fill={colors.PANEL} stroke={splitU > 0.5 ? COL.NULL : COL.A} strokeWidth={1.2} />
-              <text x={802} y={216} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                {splitU > 0.5 ? 'allow_null=True → p_i vs p_null' : 'allow_null=False → argmax q'}
-              </text>
-            </g>
-          )}
-          </g>
-
-          {/* ================= the probability ribbon ================= */}
-          {ribbonU > 0.01 && (
-            <g>
-              <text x={RIB.x} y={RIB.y - 12} fill={colors.MUTED} fontSize={15} opacity={ribbonU * (1 - clamp01(splitU * 2))}>
-                probability mass · total 1
-              </text>
-              {(() => {
-                let x = RIB.x;
-                const out = [] as ReactNode[];
-                const widths = [...shares, nullW];
-                const drawn = RIB.w * ribbonU;
-                widths.forEach((w, i) => {
-                  const px = w * RIB.w;
-                  const isNull = i === 3;
-                  const x0 = x;
-                  x += px;
-                  if (px < 0.5) return;
-                  const vis = clamp01((drawn - (x0 - RIB.x)) / Math.max(1, px));
-                  const cA = isNull ? COL.NULL : choiceCols[i];
-                  const cB = isNull ? COL.NULL : lerpColorPick(noulCols[i], scoreCols[i], scoreCf);
-                  out.push(
-                    <g key={i} opacity={vis}>
-                      <rect x={x0} y={RIB.y} width={px} height={RIB.h} fill={cA} opacity={isNull ? 0.55 : 0.8} />
-                      {typedCf > 0.01 && !isNull && <rect x={x0} y={RIB.y} width={px} height={RIB.h} fill={cB} opacity={0.8 * typedCf} />}
-                      <rect x={x0} y={RIB.y} width={px} height={RIB.h} fill="none" stroke={colors.BG} strokeWidth={2} />
-                      {px > 40 && (
-                        <text x={x0 + px / 2} y={LABEL_Y + (px < 150 && !isNull && i > 0 ? 18 : 0)} textAnchor="middle" fill={isNull ? COL.NULL : colors.TEXT} fontSize={14} fontFamily={MONO}>
-                          {isNull ? `p_null = 1−ρ = ${d.pNull.toFixed(3)}` : segLabel(i)}
-                        </text>
-                      )}
-                      {px > 54 && px < 230 && !isNull && mode === 'choice' && (
-                        <text x={x0 + px / 2} y={RIB.y + RIB.h / 2 + 7} textAnchor="middle" fill="#08101f" fontSize={18} fontWeight={700}>
-                          {['A', 'B', 'C'][i]}
-                        </text>
-                      )}
-                      {px >= 230 && !isNull && mode === 'choice' && (
-                        <text x={x0 + px / 2} y={RIB.y + RIB.h / 2 + 7} textAnchor="middle" fill="#08101f" fontSize={18} fontWeight={700}>
-                          {['A', 'B', 'C'][i]} · {pct(d.q[i])} of candidates
-                        </text>
-                      )}
-                      {isNull && px > 80 && (
-                        <text x={x0 + px / 2} y={RIB.y + RIB.h / 2 + 7} textAnchor="middle" fill={colors.TEXT} fontSize={18} fontWeight={700}>
-                          {sumU > 0.5 && px > 400 && d.pNull >= Math.max(...d.p) ? `null wins · p_null ${d.pNull.toFixed(3)} ≥ max pᵢ ${Math.max(...d.p).toFixed(3)}` : 'null'}
-                        </text>
-                      )}
-                      {mode !== 'choice' && (
-                        <text x={x0 + px / 2} y={RIB.y + RIB.h / 2 + 7} textAnchor="middle" fill="#08101f" fontSize={18} fontWeight={700}>
-                          {mode === 'noul' ? ['false', 'true', ''][i] : `${SCORE_V[i]}`}
-                        </text>
-                      )}
-                    </g>,
-                  );
-                });
-                return out;
-              })()}
-              {/* coverage bracket over the covered region */}
-              {splitU > 0.3 && mode === 'choice' && (
-                <g opacity={clamp01((splitU - 0.3) / 0.7)}>
-                  <line x1={RIB.x} y1={RIB.y - 4} x2={RIB.x + RIB.w * covered} y2={RIB.y - 4} stroke={colors.POSITIVE} strokeWidth={2.5} />
-                  <text x={RIB.x + (RIB.w * covered) / 2} y={RIB.y - 12} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontFamily={MONO}>
-                    coverage ρ = {d.rho.toFixed(3)} · p_candidates
-                  </text>
-                </g>
-              )}
-              {sumU > 0.01 && mode === 'choice' && (
-                <g opacity={sumU}>
-                  <text x={RIB.x + RIB.w + 12} y={RIB.y + RIB.h / 2 + 7} fill={colors.TEXT} fontSize={20} fontWeight={650}>
-                    = 1
-                  </text>
-                </g>
-              )}
-              {tieU > 0.01 && (
-                <g opacity={tieU}>
-                  <text x={EQ.x} y={EQ.y} textAnchor="middle" fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-                    choice = None if allow_null and p_null {'>='} probabilities[best]
-                  </text>
-                  <text x={EQ.x} y={EQ.y + 18} textAnchor="middle" fill={colors.MUTED} fontSize={13}>
-                    an exact tie goes to null
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* ================= lower-left: coverage sigmoid ================= */}
-          {sigU > 0.01 && (
-            <g opacity={sigU * lowerOp}>
-              <Axes x={SIG_X} y={SIG_Y} reveal={sigU} grid={false} xTicks={5} yTicks={2} fontSize={12} />
-              <FunctionPlot x={SIG_X} y={SIG_Y} f={RHO_OF} reveal={sigU} color={colors.POSITIVE} width={2.5} />
-              <line x1={SIG_X(B_COV)} y1={SIG_Y(0)} x2={SIG_X(B_COV)} y2={SIG_Y(1)} stroke={colors.NEGATIVE} strokeWidth={1.2} strokeDasharray="4 4" opacity={0.7} />
-              <line x1={SIG_X(Math.max(0, sMax))} y1={SIG_Y(0)} x2={SIG_X(Math.max(0, sMax))} y2={SIG_Y(d.rho)} stroke={colors.MUTED} strokeWidth={1} strokeDasharray="3 4" />
-              <circle cx={SIG_X(Math.max(0, sMax))} cy={SIG_Y(d.rho)} r={7} fill={colors.POSITIVE} />
-              <text x={SIG_X(0)} y={SIG_Y(1) - 14} fill={colors.MUTED} fontSize={14}>
-                ρ against the strongest score · τ_cov = 0.15
-              </text>
-              <text x={SIG_X(1) + 6} y={SIG_Y(0) + 4} fill={colors.MUTED} fontSize={12}>
-                max sᵢ
-              </text>
-            </g>
-          )}
-
-          {/* ================= lower-right: coverage meter + formula ================= */}
-          {meterU > 0.01 && (
-            <g opacity={meterU * lowerOp}>
-              <text x={METER.x} y={METER.y - 12} fill={colors.MUTED} fontSize={15}>
-                coverage ρ
-                <tspan fill={colors.POSITIVE} fontFamily={MONO}>
-                  {'  '}
-                  {d.rho.toFixed(3)}
-                </tspan>
-                <tspan fill={colors.MUTED}>{'   '}p_null</tspan>
-                <tspan fill={COL.NULL} fontFamily={MONO}>
-                  {'  '}
-                  {d.pNull.toFixed(3)}
-                </tspan>
-              </text>
-              <rect x={METER.x} y={METER.y} width={METER.w} height={METER.h} rx={6} fill={COL.NULL} opacity={0.35} />
-              <rect x={METER.x} y={METER.y} width={METER.w * d.rho} height={METER.h} rx={6} fill={colors.POSITIVE} opacity={0.85} />
-              <text x={METER.x} y={METER.y + METER.h + 18} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                an estimate, not an oracle · b_cov and τ_cov are learned
-              </text>
-            </g>
-          )}
-          <MathLabel tex={'q_i = \\frac{e^{s_i/\\tau_{\\mathrm{dec}}}}{\\sum_j e^{s_j/\\tau_{\\mathrm{dec}}}},\\quad \\tau_{\\mathrm{dec}} = 0.20'} x={640} y={470} fontSize={25} opacity={eqQ} boxWidth={700} />
-          <MathLabel tex={'\\rho = \\sigma\\big((\\max_i s_i - b_{\\mathrm{cov}})/\\tau_{\\mathrm{cov}}\\big)'} x={EQ.x} y={EQ.y} fontSize={23} opacity={eqRho * lowerOp} boxWidth={470} />
-          <MathLabel tex={'p_i = \\rho\\, q_i,\\qquad p_{\\varnothing} = 1 - \\rho'} x={EQ.x} y={EQ.y} fontSize={25} opacity={eqP * lowerOp} boxWidth={460} />
-
-          {/* ================= beat 7: the state reprise (lower-left, over the dimmed sigmoid) ================= */}
-          {repU > 0.01 && (
-            <g opacity={clamp01(repU * 3)}>
-              <rect x={180} y={458} width={420} height={138} rx={12} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-              <text x={200} y={480} fill={colors.TEXT} fontSize={15}>
-                in a full request the set refines z₁ first
-              </text>
-              <text x={200} y={498} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                z₁ = z₀ + α·Σ aᵢvᵢ → sᵢ = z_read·uᵢ · illustrative
-              </text>
-              <circle cx={RP.ox} cy={RP.oy} r={RP.r} fill="none" stroke={colors.GRID} strokeDasharray="3 5" />
-              <Vec x1={RP.ox} y1={RP.oy} x2={RP.ox + RP.r} y2={RP.oy} color={colors.TEXT} width={2} head={8} opacity={0.3} />
-              <Vec x1={RP.ox} y1={RP.oy} x2={zx} y2={zy} color={colors.TEXT} width={2.6} head={9} />
-              <circle cx={RP.ox + RP.r * 0.8} cy={RP.oy - RP.r * 0.6} r={6} fill={COL.A} />
-              <circle cx={RP.ox + RP.r * 0.8} cy={RP.oy + RP.r * 0.6} r={6} fill={COL.B} />
-              <circle cx={RP.ox + RP.r * 0.6} cy={RP.oy - RP.r * 0.8} r={6} fill={COL.C} opacity={repU} />
-              <text x={RP.ox + RP.r * 0.6 + 12} y={RP.oy - RP.r * 0.8 + 5} fill={COL.C} fontSize={14} opacity={repU}>
-                + C
-              </text>
-              <text x={zx + 10} y={zy + 4} fill={colors.TEXT} fontSize={14} fontStyle="italic">
-                z₁ moves
-              </text>
-              <text x={445} y={532} fill={colors.MUTED} fontSize={13.5}>
-                → A and B scores shift
-              </text>
-              <text x={445} y={552} fill={colors.MUTED} fontSize={13.5}>
-                → ρ and q both change
-              </text>
-              <text x={445} y={580} fill={colors.WARM} fontSize={12.5} fontStyle="italic">
-                Prop. 2 holds only at fixed scores
-              </text>
-            </g>
-          )}
-
-          {/* ================= beat 9: typed readouts (opaque lower panel): Noul, then Score ================= */}
-          {typedU > 0.3 && (
-            <g opacity={clamp01((typedU - 0.3) / 0.3)}>
-              <rect x={300} y={458} width={680} height={130} rx={12} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-              {mode !== 'score' && (
-                <g opacity={1 - scoreCf}>
-                  <text x={640} y={484} textAnchor="middle" fill={colors.TEXT} fontSize={16}>
-                    Noul · the probability of the positive Boolean candidate
-                  </text>
-                  <text x={640} y={514} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                    options ["false","true"] · positive_index = 1 · noul = q[1] = {NOUL_OUT.toFixed(1)}
-                  </text>
-                  <text x={640} y={540} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontStyle="italic">
-                    independent illustrative q, not the Choice example above · not a null probability
-                  </text>
-                </g>
-              )}
-              {mode === 'score' && (
-                <g opacity={scoreCf}>
-                  <text x={640} y={484} textAnchor="middle" fill={colors.TEXT} fontSize={16}>
-                    Score · expected rubric value under q
-                  </text>
-                  <text x={640} y={506} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                    Σ qᵢ·vᵢ = 0.2·0 + 0.3·1 + 0.5·2 = {SCORE_OUT.toFixed(1)} · independent illustrative q
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-          {pivotU > 0.01 && (
-            <g opacity={pivotU}>
-              {(() => {
-                const PX = scaleLinear([0, 2], [360, 920]);
-                return (
-                  <>
-                    <NumberLine scale={PX} y={548} reveal={pivotU} ticks={2} fontSize={12} tickFormat={(v) => `v = ${v}`} />
-                    {SCORE_V.map((v, i) => (
-                      <rect key={i} x={PX(v) - 14} y={548 - 8 - SCORE_Q[i] * 50 * pivotU} width={28} height={SCORE_Q[i] * 50 * pivotU} fill={scoreCols[i]} opacity={0.8} />
-                    ))}
-                    <polygon points={`${PX(SCORE_OUT)},${550} ${PX(SCORE_OUT) - 9},${566} ${PX(SCORE_OUT) + 9},${566}`} fill={colors.WARM} opacity={clamp01(pivotU * 2 - 1)} />
-                    <text x={PX(SCORE_OUT)} y={584} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily={MONO} opacity={clamp01(pivotU * 2 - 1)}>
-                      score = {SCORE_OUT.toFixed(1)}
-                    </text>
-                  </>
-                );
-              })()}
-            </g>
-          )}
-        </g>
-
-        {/* ================= closing panel ================= */}
-        {closeU > 0.01 && (
-          <g opacity={closeU}>
-            <rect x={250} y={250} width={780} height={230} rx={16} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-            <text x={470} y={330} textAnchor="middle" fill={colors.TEXT} fontSize={34} fontWeight={650}>
-              Which?
-            </text>
-            <MathLabel tex={'q'} x={470} y={386} fontSize={40} color={COL.A} boxWidth={200} />
-            <text x={470} y={440} textAnchor="middle" fill={colors.MUTED} fontSize={17}>
-              relative preference among candidates
-            </text>
-            <text x={810} y={330} textAnchor="middle" fill={colors.TEXT} fontSize={34} fontWeight={650}>
-              Any?
-            </text>
-            <MathLabel tex={'\\rho'} x={810} y={386} fontSize={40} color={colors.POSITIVE} boxWidth={200} />
-            <text x={810} y={440} textAnchor="middle" fill={colors.MUTED} fontSize={17}>
-              coverage · the rest is
-              <tspan fill={COL.NULL} fontFamily={MONO}>
-                {' '}
-                null
-              </tspan>
-            </text>
-            <line x1={640} y1={290} x2={640} y2={450} stroke={colors.GRID} strokeWidth={1.5} />
-          </g>
-        )}
-      </Camera>
-
-      {/* ================= screen-space header: title + source chip ================= */}
-      <text x={640} y={38} textAnchor="middle" fill={colors.TEXT} fontSize={26} fontWeight={650} opacity={1 - 0.6 * stageDim}>
-        Which answer, or no answer?
-      </text>
-      <g opacity={1 - 0.6 * stageDim}>
-        <rect x={640 - chipW / 2} y={66} width={chipW} height={26} rx={7} fill={colors.PANEL} stroke={colors.GRID} />
-        <text x={640} y={84} textAnchor="middle" fill={colors.MUTED} fontSize={15} fontFamily={MONO}>
-          {chip}
-        </text>
+          );
+        })}
+        <rect x={x} y={y} width={w} height={RH} fill={`url(#${id}-gloss)`} />
+        {glint > 0.01 && glint < 0.99 ? <path d={`M${x - 80 + (w + 160) * glint},${y + RH} l20,${-RH} h50 l-20,${RH} Z`} fill="#ffffff" fillOpacity={0.25} /> : null}
+        <rect x={x + ((t * 40) % (w + 200)) - 100} y={y + 4} width={90} height={3} rx={1.5} fill="#ffffff" fillOpacity={0.12} />
       </g>
-    </>
+      {(() => {
+        let lx = x;
+        return blocks.map((b, i) => {
+          const bx = lx;
+          lx += b.w;
+          if (!b.label || (b.labelOp ?? 1) <= 0.01) return null;
+          const tw = textWidth(b.label, 28, 700);
+          if (tw + 12 > b.w) return null;
+          return (
+            <text key={i} x={bx + b.w / 2} y={y + RH / 2 + 10} textAnchor="middle" fontSize={28} fontWeight={700} fontFamily={ui} fill={b.dark === false ? INK : '#06101f'} fillOpacity={b.labelOp ?? 1}>
+              {b.label}
+            </text>
+          );
+        });
+      })()}
+    </g>
   );
 }
 
-/** Pick between two colors by crossfade threshold — used only for the typed ribbon fill. */
-function lerpColorPick(a: string, b: string, u: number): string {
-  return u < 0.5 ? a : b;
+export function Render({ s }: { s: SceneState }) {
+  const k = scene;
+  const t = s.get(k.life);
+  const away = s.get(k.away);
+  const stay = 1 - away;
+  const W = RX1 - RX0;
+
+  // the shares
+  const three = s.get(k.three);
+  const q = [lerp(Q2[0], Q3[0], three), lerp(Q2[1], Q3[1], three), Q3[2] * three];
+  const r1 = s.get(k.r1);
+  const born = s.get(k.born);
+  const scale2 = s.get(k.scale2);
+  const nullIn = s.get(k.nullIn);
+  const rho = s.get(k.rho);
+  const boolMix = s.get(k.boolMix);
+  const scoreMix = s.get(k.scoreMix);
+
+  const sA = s.get(k.sA);
+  const sB = s.get(k.sB);
+  const sC = s.get(k.sC);
+  const cIn = s.get(k.cIn);
+  const strong = s.get(k.strong);
+  const mk = s.get(k.mk);
+  const thr = s.get(k.thr);
+  const best = Math.max(sA, sB, cIn > 0.5 ? sC : 0);
+  const wob = s.get(k.wob);
+
+  const pctOn = s.get(k.pctLab);
+  const q2Label = three < 0.02;
+  const q3Label = three > 0.98;
+
+  // the ribbon's y while the two readouts take the stage
+  const r1y = lerp(R1Y, 214, away);
+  const r2y = lerp(R2Y, 392, away);
+  const r2yNow = lerp(r1y, r2y, smooth(born));
+
+  const ribbon1: Block[] = [
+    { w: W * q[0] * smooth(r1), fill: `url(#${UID}-rA)`, label: q2Label ? `A ${pct(Q2[0])}` : q3Label ? `A ${pct(Q3[0])}` : undefined, labelOp: q3Label ? 1 : pctOn, glow: bump(s.get(k.swell)) + s.get(k.crownA) * 0.6 + s.get(k.which) * 0.5 },
+    { w: W * q[1] * smooth(r1), fill: `url(#${UID}-rB)`, label: q2Label ? `B ${pct(Q2[1])}` : q3Label ? 'B' : undefined, labelOp: q3Label ? 1 : pctOn },
+    { w: W * q[2] * smooth(r1), fill: `url(#${UID}-rC)`, label: 'C' },
+  ];
+  const ribbon2: Block[] = [
+    { w: W * q[0] * scale2, fill: `url(#${UID}-rA)`, label: q2Label && scale2 < 0.25 ? `A ${pct(Q2[0] * RHO_LO)}` : q2Label && scale2 > 0.99 ? `A ${pct(Q2[0])}` : 'A', labelOp: 1 },
+    { w: W * q[1] * scale2, fill: `url(#${UID}-rB)`, label: q2Label && scale2 > 0.99 ? `B ${pct(Q2[1])}` : undefined },
+    { w: W * q[2] * scale2, fill: `url(#${UID}-rC)` },
+    {
+      w: W * (1 - scale2) * nullIn,
+      fill: `url(#${UID}-null)`,
+      label: s.get(k.noneLab) > 0.5 ? `null ${pct(1 - RHO_LO)}: none acceptable` : `null ${pct(1 - RHO_LO)}`,
+      dark: false,
+      labelOp: clamp01((nullIn - 0.6) / 0.4),
+      glow: s.get(k.crownN) * 0.5 + s.get(k.anyGood) * 0.4,
+    },
+  ];
+  const boolBlocks: Block[] = [
+    { w: W * 0.2, fill: FALSE_C, label: 'false 20%', dark: false },
+    { w: W * 0.8, fill: TRUE_C, label: 'true 80%', glow: bump(s.get(k.boolOut)) },
+  ];
+  const scoreBlocks: Block[] = [
+    { w: W * 0.2, fill: SCORE_C[0], label: '0 · 20%', dark: false },
+    { w: W * 0.3, fill: SCORE_C[1], label: '1 · 30%' },
+    { w: W * 0.5, fill: SCORE_C[2], label: '2 · 50%' },
+  ];
+
+  const markers = [
+    { L: 'A', v: sA, show: mk, wph: 0 },
+    { L: 'B', v: sB, show: mk, wph: 2.1 },
+    { L: 'C', v: sC, show: cIn, wph: 4.2 },
+  ];
+  const fmt = (v: number) => (Math.abs(v * 10 - Math.round(v * 10)) < 0.004 ? v.toFixed(1) : '');
+  const needleU = rho;
+  const coverTxt = pct(rho);
+  const rhoSettled = Math.abs(rho - RHO_HI) < 0.004 || Math.abs(rho - RHO_LO) < 0.004;
+
+  return (
+    <Camera {...s.get(k.cam)}>
+      <CastDefs uid={UID} />
+      <defs>
+        {(['A', 'B', 'C'] as const).map((Lt) => (
+          <linearGradient key={Lt} id={`${UID}-r${Lt}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={mix(OPT[Lt], '#ffffff', 0.25)} />
+            <stop offset="100%" stopColor={mix(OPT[Lt], '#000000', 0.2)} />
+          </linearGradient>
+        ))}
+        <linearGradient id={`${UID}-track`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#3a4a66" />
+          <stop offset="100%" stopColor="#7b8db0" />
+        </linearGradient>
+        <linearGradient id={`${UID}-cov`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor={THRESH} />
+          <stop offset="50%" stopColor="#f5c26b" />
+          <stop offset="100%" stopColor={COVER} />
+        </linearGradient>
+      </defs>
+
+      {/* ── the ruler ── */}
+      <g opacity={stay}>
+        {(() => {
+          const u = smooth(s.get(k.ruler));
+          const x1 = lerp(RX0, RX1, u);
+          return (
+            <g>
+              <line x1={RX0} y1={RY} x2={x1} y2={RY} stroke={`url(#${UID}-track)`} strokeWidth={6} strokeLinecap="round" />
+              {Array.from({ length: 21 }, (_, i) => {
+                const x = sx(i / 20);
+                if (x > x1) return null;
+                const major = i % 10 === 0;
+                return <line key={i} x1={x} y1={RY - (major ? 12 : 6)} x2={x} y2={RY + (major ? 12 : 6)} stroke="#9fb0cc" strokeOpacity={major ? 0.8 : 0.4} strokeWidth={major ? 2 : 1.2} />;
+              })}
+              {/* drifting light along the track */}
+              {u > 0.99 ? [0, 0.25, 0.5, 0.75].map((o) => <circle key={o} cx={sx((t * 0.06 + o) % 1)} cy={RY} r={2.4} fill="#dbe6f7" fillOpacity={0.5} />) : null}
+            </g>
+          );
+        })()}
+        {/* support: from zero up to the best score */}
+        {mk > 0.01 ? (
+          <g>
+            <line x1={RX0} y1={RY} x2={sx(best)} y2={RY} stroke="#e8eef8" strokeOpacity={0.25 + 0.55 * Math.max(s.get(k.support), s.get(k.cov0))} strokeWidth={10} strokeLinecap="round" />
+            {s.get(k.support) > 0.01 ? (
+              <g opacity={s.get(k.support)}>
+                <line x1={sx(0.8)} y1={RY - 14} x2={sx(0.8)} y2={RY + 14} stroke="#e8eef8" strokeWidth={2} strokeDasharray="3 3" />
+                <Label x={RX0} y={RY + 70} text="support fell" size={28} color={INK} anchor="start" weight={700} />
+              </g>
+            ) : null}
+          </g>
+        ) : null}
+        <Label x={RX0} y={RY + 70} text="coverage: is any one good enough?" size={28} color={INK} anchor="start" opacity={s.get(k.cov0)} />
+        <g opacity={s.get(k.ticks)}>
+          <Label x={sx(0)} y={RY + 36} text="0" size={24} color={DIM} opacity={1 - thr} />
+          <Label x={sx(1)} y={RY + 36} text="1" size={24} color={DIM} opacity={1 - thr} />
+          <Label x={sx(0.5)} y={RY + 36} text="0.5" size={24} color={DIM} opacity={1 - thr} />
+        </g>
+
+        {/* threshold */}
+        {thr > 0.01 ? (
+          <g opacity={clamp01(thr * 2)}>
+            <line x1={sx(B_COV)} y1={RY + 18} x2={sx(B_COV)} y2={lerp(RY + 18, 92, smooth(thr))} stroke={THRESH} strokeWidth={3} strokeDasharray="9 6" />
+            <Label x={sx(B_COV)} y={80} text="threshold 0.50" size={28} color={THRESH} weight={700} opacity={clamp01(thr * 1.5 - 0.5)} />
+          </g>
+        ) : null}
+
+        {/* the gap from the best score to the threshold */}
+        {s.get(k.gap) > 0.01
+          ? (() => {
+              const x0 = sx(B_COV);
+              const x1 = sx(best);
+              const y = RY + 44;
+              const g = best - B_COV;
+              const settled = Math.abs(g - 0.3) < 0.003 || Math.abs(g + 0.2) < 0.003;
+              const col = g >= 0 ? COVER : THRESH;
+              return (
+                <g opacity={s.get(k.gap)}>
+                  <line x1={x0} y1={y} x2={x1} y2={y} stroke={col} strokeWidth={3} />
+                  <line x1={x0} y1={y - 8} x2={x0} y2={y + 8} stroke={col} strokeWidth={3} />
+                  <line x1={x1} y1={y - 8} x2={x1} y2={y + 8} stroke={col} strokeWidth={3} />
+                  <Label x={(x0 + x1) / 2} y={y + 32} text={g >= 0 ? `gap +${g.toFixed(2)}` : `gap −${(-g).toFixed(2)}`} size={28} color={col} weight={700} opacity={settled ? 1 : 0} />
+                </g>
+              );
+            })()
+          : null}
+
+        {/* lowered by the same amount */}
+        {s.get(k.shift) > 0.01 ? (
+          <g opacity={s.get(k.shift)}>
+            <line x1={sx(0.8) - 4} y1={RY + 44} x2={sx(0.3) + 14} y2={RY + 44} stroke={SOFT} strokeWidth={2.5} />
+            <path d={`M${sx(0.3) + 2},${RY + 44} l14,-7 v14 Z`} fill={SOFT} />
+            <Label x={sx(0.55)} y={RY + 76} text="−0.5 each" size={28} color={INK} weight={700} />
+          </g>
+        ) : null}
+
+        {/* ghost markers where the scores were */}
+        {s.get(k.ghost) > 0.01
+          ? [0.8, 0.6].map((v, i) => <OptionDisc key={i} uid={UID} x={sx(v)} y={DISC_Y} r={22} letter={i ? 'B' : 'A'} ghost opacity={s.get(k.ghost) * 0.8} />)
+          : null}
+
+        {/* the candidates */}
+        {markers.map((m) => {
+          if (m.show <= 0.01) return null;
+          const x = sx(m.v);
+          const bob = Math.sin(t * 1.6 + m.wph) * 2.5;
+          const drop = m.L === 'C' ? (1 - smooth(m.show)) * -60 : 0;
+          const op = smooth(m.show) * lerp(0.45, 1, strong);
+          const glow = m.L === 'A' ? bump(s.get(k.best)) : 0;
+          const label = fmt(m.v);
+          return (
+            <g key={m.L}>
+              <line x1={x} y1={DISC_Y + 22} x2={x} y2={RY - 4} stroke={OPT[m.L]} strokeOpacity={0.8 * op} strokeWidth={2.5} />
+              <OptionDisc uid={UID} x={x} y={DISC_Y + bob + drop} r={22} letter={m.L} opacity={op} glow={glow} />
+              {wob > 0.01 ? (
+                <g opacity={wob * 0.85}>
+                  {[0, 1].map((j) => {
+                    const dx = Math.sin(t * (2.2 + j * 0.7) + m.wph + j * 2) * 34;
+                    return <circle key={j} cx={x + dx} cy={DISC_Y} r={22} fill="none" stroke={OPT[m.L]} strokeWidth={2} strokeDasharray="5 4" />;
+                  })}
+                </g>
+              ) : null}
+              <Label x={x} y={DISC_Y - 34} text={wob > 0.3 ? '?' : label} size={28} color={OPT[m.L]} weight={700} opacity={(m.L === 'C' ? smooth(m.show) : s.get(k.scoreLab)) * (label || wob > 0.3 ? 1 : 0)} />
+            </g>
+          );
+        })}
+        <Label x={sx(0.22) + 34} y={DISC_Y + 10} text="favorite" size={28} color={OPT.A} anchor="start" opacity={s.get(k.favLab) * (1 - strong)} />
+        {s.get(k.jobs) > 0.01 ? (
+          <g opacity={s.get(k.jobs)}>
+            <path d={`M${sx(0.13)},${DISC_Y - 34} v-8 H${sx(0.22)} v8`} fill="none" stroke={SOFT} strokeWidth={2} />
+            <Label x={RX0 - 40 + 20} y={DISC_Y - 54} text="competition: which one?" size={28} color={INK} anchor="start" />
+          </g>
+        ) : null}
+      </g>
+      <Label x={300} y={RY + 76} text="favorite ≠ good answer" size={34} color={INK} weight={700} opacity={s.get(k.neq)} />
+
+      {/* ── the ribbons ── */}
+      <Ribbon x={RX0} y={r1y} w={W} blocks={ribbon1} t={t} opacity={Math.min(1, r1 * 3) * (1 - boolMix)} glint={Math.max(s.get(k.glint), s.get(k.glint2))} />
+      <Ribbon x={RX0} y={r1y} w={W} blocks={boolBlocks} t={t} opacity={boolMix} />
+      <Ribbon x={RX0} y={r2yNow} w={W} blocks={ribbon2} t={t + 3} opacity={Math.min(1, born * 3) * (1 - scoreMix) * stay} />
+      <Ribbon x={RX0} y={r2y} w={W} blocks={scoreBlocks} t={t + 5} opacity={scoreMix} />
+
+      {/* small shares that don't fit inside their block */}
+      <Label x={RX0 + W * Q2[0] * RHO_LO + (W * Q2[1] * RHO_LO) / 2} y={r2yNow - 12} text={pct(Q2[1] * RHO_LO)} size={24} color={OPT.B} weight={700} opacity={born > 0.99 && scale2 < 0.22 && q2Label ? (1 - scoreMix) * clamp01(s.get(k.f5) * 2) : 0} />
+
+      {/* lane names, at the right end of each ribbon */}
+      {(() => {
+        const r1Name =
+          s.get(k.which) > 0.5
+            ? 'which one? A 51%'
+            : s.get(k.closedLab) > 0.01
+              ? 'closed: pick from the list'
+              : s.get(k.same1) > 0.01 || s.get(k.same2) > 0.01
+                ? 'competition: same shares'
+                : 'competition';
+        const r1Op = boolMix > 0.5 ? 0 : Math.max(s.get(k.r1Lab), 0) * (s.get(k.closedLab) > 0.01 && s.get(k.closedLab) < 1 ? 1 : 1);
+        const r2Name = s.get(k.openLab) > 0.01 ? "open: 'none' allowed" : 'open choice';
+        return (
+          <g>
+            <Label x={RX1} y={r1y - 14} text={r1Name} size={26} color={s.get(k.which) > 0.5 ? OPT.A : SOFT} anchor="end" weight={600} opacity={r1Op * (1 - boolMix)} />
+            <Label x={RX1} y={r2yNow - 14} text={r2Name} size={26} color={SOFT} anchor="end" opacity={born * (1 - scoreMix) * stay} />
+            <Label x={RX1} y={r1y - 14} text="Boolean" size={28} color={INK} anchor="end" weight={700} opacity={boolMix} />
+            <Label x={RX1} y={r2y - 14} text="Score" size={28} color={INK} anchor="end" weight={700} opacity={scoreMix} />
+          </g>
+        );
+      })()}
+      <Crown x={RX0 + (W * q[0]) / 2} y={r1y - 18} opacity={s.get(k.crownA)} />
+      <Crown x={RX0 + W * RHO_LO + (W * (1 - RHO_LO)) / 2} y={r2yNow - 20} opacity={s.get(k.crownN)} />
+
+      {/* Boolean: the true share is the output */}
+      {s.get(k.boolOut) > 0.01
+        ? (() => {
+            const u = smooth(s.get(k.boolOut));
+            const fx = lerp(RX0 + W * 0.6, 1010, u);
+            const fy = lerp(r1y + RH / 2, r1y + RH / 2, u);
+            return (
+              <g>
+                <path d={`M${RX1 + 14},${r1y + RH / 2} H${lerp(RX1 + 14, 960, u)}`} stroke={TRUE_C} strokeWidth={3} />
+                <path d={`M${lerp(RX1 + 14, 960, u)},${r1y + RH / 2} l-14,-8 v16 Z`} fill={TRUE_C} opacity={u} />
+                <Label x={fx + 70} y={fy + 30} text="0.8" size={86} color={TRUE_C} weight={800} opacity={clamp01(u * 1.5 - 0.3)} />
+              </g>
+            );
+          })()
+        : null}
+      {/* Score: each share times its value, added */}
+      {s.get(k.prod) > 0.01 ? (
+        <g opacity={s.get(k.prod) * scoreMix}>
+          <Label x={RX0 + W * 0.1} y={r2y + RH + 40} text="0" size={28} color={SOFT} weight={700} />
+          <Label x={RX0 + W * 0.35} y={r2y + RH + 40} text="1 × 0.3 = 0.3" size={28} color={SOFT} weight={700} />
+          <Label x={RX0 + W * 0.75} y={r2y + RH + 40} text="2 × 0.5 = 1.0" size={28} color={SOFT} weight={700} />
+          <Label x={RX0 + W / 2} y={r2y + RH + 86} text="0·0.2 + 1·0.3 + 2·0.5 = 1.3" size={28} color={INK} weight={600} opacity={s.get(k.sumOut)} />
+        </g>
+      ) : null}
+      {s.get(k.sumOut) > 0.01
+        ? (() => {
+            const u = smooth(s.get(k.sumOut));
+            return (
+              <g opacity={scoreMix}>
+                <path d={`M${RX1 + 14},${r2y + RH / 2} H${lerp(RX1 + 14, 960, u)}`} stroke={TRUE_C} strokeWidth={3} />
+                <path d={`M${lerp(RX1 + 14, 960, u)},${r2y + RH / 2} l-14,-8 v16 Z`} fill={TRUE_C} opacity={u} />
+                <Label x={1080} y={r2y + RH / 2 + 30} text="1.3" size={86} color={TRUE_C} weight={800} opacity={clamp01(u * 1.5 - 0.3)} />
+              </g>
+            );
+          })()
+        : null}
+      <Label x={1080} y={r1y - 20} text="output" size={26} color={DIM} opacity={clamp01(s.get(k.boolOut) * 2) * boolMix} />
+
+      {/* ── the coverage meter ── */}
+      {s.get(k.meter) > 0.01 ? (
+        <g opacity={s.get(k.meter) * stay}>
+          {(() => {
+            const [x0, y0] = meterPt(0);
+            const [x1, y1] = meterPt(1);
+            const [xv, yv] = meterPt(needleU);
+            const [nx, ny] = meterPt(needleU, MR - 26);
+            const pulse = bump(s.get(k.meterPulse));
+            return (
+              <g>
+                <circle cx={MCX} cy={MCY} r={MR + 30} fill={COVER} fillOpacity={0.03 + pulse * 0.05} />
+                <path d={`M${x0},${y0} A${MR},${MR} 0 0 1 ${x1},${y1}`} fill="none" stroke="#1c2638" strokeWidth={22} strokeLinecap="round" />
+                {needleU > 0.005 ? <path d={`M${x0},${y0} A${MR},${MR} 0 0 1 ${xv},${yv}`} fill="none" stroke={`url(#${UID}-cov)`} strokeWidth={22} strokeLinecap="round" /> : null}
+                {[0, 0.25, 0.5, 0.75, 1].map((u) => {
+                  const [a, b] = meterPt(u, MR + 16);
+                  const [c, d] = meterPt(u, MR + 24);
+                  return <line key={u} x1={a} y1={b} x2={c} y2={d} stroke="#9fb0cc" strokeOpacity={0.6} strokeWidth={2} />;
+                })}
+                {s.get(k.ghostNeedle) > 0.01
+                  ? (() => {
+                      const [gx, gy] = meterPt(RHO_HI, MR - 26);
+                      const lx = 1236;
+                      const ly = 178;
+                      return (
+                        <g opacity={s.get(k.ghostNeedle)}>
+                          <line x1={MCX} y1={MCY} x2={gx} y2={gy} stroke={SOFT} strokeWidth={3} strokeDasharray="6 5" />
+                          <Label x={lx} y={ly} text="88%" size={26} color={SOFT} weight={700} anchor="end" />
+                        </g>
+                      );
+                    })()
+                  : null}
+                {wob > 0.01
+                  ? (() => {
+                      const [gx, gy] = meterPt(clamp01(needleU + Math.sin(t * 2.6) * 0.12), MR - 26);
+                      return <line x1={MCX} y1={MCY} x2={gx} y2={gy} stroke={SOFT} strokeOpacity={wob * 0.8} strokeWidth={3} strokeDasharray="6 5" />;
+                    })()
+                  : null}
+                <line x1={MCX} y1={MCY} x2={nx} y2={ny} stroke="#f4f7fb" strokeWidth={4.5} strokeLinecap="round" />
+                <circle cx={MCX} cy={MCY} r={9} fill="#f4f7fb" />
+                <Label x={MCX} y={MCY - 44} text={wob > 0.3 ? '?' : coverTxt} size={64} color={INK} weight={800} opacity={rhoSettled || rho > 0.01 ? 1 : 0} />
+              </g>
+            );
+          })()}
+          <Label x={MCX} y={MCY + 46} text={s.get(k.anyGood) > 0.5 ? 'any good one? coverage' : 'coverage'} size={30} color={COVER} weight={700} />
+        </g>
+      ) : null}
+      {/* notes under the meter */}
+      <g opacity={stay}>
+        <Label x={MCX} y={MCY + 84} text="is any answer here?" size={26} color={SOFT} opacity={s.get(k.anyQ)} />
+        <Label x={MCX} y={MCY + 84} text="unchanged" size={28} color={SOFT} weight={700} opacity={s.get(k.unch)} />
+        <Label x={MCX} y={MCY + 144} text="(0.80 − 0.50) ÷ 0.15 = 2" size={24} color={SOFT} opacity={s.get(k.f3)} />
+        <Label x={MCX} y={MCY + 178} text="sigmoid(2) ≈ 88%" size={24} color={SOFT} opacity={s.get(k.f3)} />
+        <Label x={MCX} y={MCY + 210} text="sigmoid: any number → 0 to 1" size={22} color={SOFT} opacity={s.get(k.f3)} />
+        <Label x={MCX} y={MCY + 144} text="(0.30 − 0.50) ÷ 0.15 = −1.33" size={24} color={SOFT} opacity={s.get(k.f4)} />
+        <Label x={MCX} y={MCY + 178} text="sigmoid(−1.33) ≈ 21%" size={24} color={SOFT} opacity={s.get(k.f4)} />
+        <Label x={MCX} y={MCY + 144} text="A: 0.21 × 73% ≈ 15%" size={24} color={OPT.A} opacity={s.get(k.f5)} />
+        <Label x={MCX} y={MCY + 178} text="B: 0.21 × 27% ≈ 6%" size={24} color={OPT.B} opacity={s.get(k.f5)} />
+        <Label x={MCX} y={MCY + 212} text="null: 1 − 0.21 ≈ 79%" size={24} color={SOFT} opacity={s.get(k.f5n)} />
+        <Label x={MCX} y={MCY + 160} text="null 79% ≥ best 11%" size={28} color={INK} weight={700} opacity={s.get(k.tieLab)} />
+        <Label x={MCX} y={MCY + 196} text="a tie goes to null too" size={24} color={SOFT} opacity={s.get(k.tieLab)} />
+      </g>
+      <Label x={MCX} y={MCY + 160} text="score ÷ 0.20, then share" size={24} color={SOFT} opacity={s.get(k.rule1)} />
+
+      {/* ── notes at the top ── */}
+      <Label x={56} y={74} text={boolMix > 0.5 ? 'made-up example' : 'an example'} size={24} color={DIM} anchor="start" opacity={s.get(k.ex)} />
+      <Label x={RX0} y={RY + 76} text="scores held fixed" size={28} color={INK} anchor="start" weight={700} opacity={s.get(k.held) * stay} />
+      <Label x={RX0} y={RY + 76} text="fixed scores: coverage unchanged" size={28} color={INK} anchor="start" weight={700} opacity={s.get(k.fixedNote) * stay} />
+      <Label x={RX0} y={RY + 76} text="full request: scores can move" size={28} color={INK} anchor="start" weight={700} opacity={s.get(k.fullNote) * stay} />
+    </Camera>
+  );
 }
 
 export const vizScene = () => scene;

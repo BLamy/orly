@@ -140,7 +140,7 @@ function buildScene() {
   // 2 · dark knowledge
   tl.tween(dark, 1, { at: voice.on(2, 'dark'), dur: 0.6, ease: ease.enter });
   tl.tween(wolfArc, 1, { at: voice.on(2, 'resembles'), dur: 0.8, ease: ease.draw });
-  tl.tween(toaster, 1, { at: voice.on(2, 'nothing'), dur: 0.5, ease: ease.enter });
+  tl.tween(toaster, 1, { at: voice.on(2, 'little'), dur: 0.5, ease: ease.enter });
   tl.tween(dark, 0, { at: voice.at(3) + 0.1, dur: 0.5, ease: ease.move });
   tl.tween(wolfArc, 0, { at: voice.at(3) + 0.1, dur: 0.5, ease: ease.move });
   tl.tween(toaster, 0, { at: voice.at(3) + 0.1, dur: 0.5, ease: ease.move });
@@ -152,8 +152,8 @@ function buildScene() {
 
   // 4 · matches to three decimal places, even toaster
   tl.tween(toy, 0, { at: voice.at(4), dur: 0.4, ease: ease.move });
-  tl.tween(match, 1, { at: voice.on(4, 'matches'), dur: 0.5, ease: ease.enter });
-  tl.tween(decimals, 1, { at: voice.on(4, 'three'), dur: 0.5, ease: ease.enter });
+  tl.tween(match, 1, { at: voice.on(4, 'right on'), dur: 0.5, ease: ease.enter });
+  tl.tween(decimals, 1, { at: voice.on(4, 'every'), dur: 0.5, ease: ease.enter });
   tl.tween(ticks, 1, { at: voice.on(4, 'including'), dur: 0.6, ease: ease.pop });
   tl.tween(mapGlow, 1, { at: voice.on(4, 'similarity'), dur: 0.6, ease: ease.enter });
 
@@ -166,7 +166,7 @@ function buildScene() {
   tl.tween(mapGlow, 0, { at: ctl, dur: 0.4, ease: ease.move });
   tl.tween(ghost, 1, { at: voice.on(5, 'same'), dur: 0.7, ease: ease.move });
   tl.tween(full, 420, { at: voice.on(5, 'same'), dur: 0.8, ease: ease.move });
-  tl.tween(full, 560, { at: voice.on(6, 'That'), dur: 0.9, ease: ease.move });
+  tl.tween(full, 560, { at: voice.on(6, 'On handwritten'), dur: 0.9, ease: ease.move });
   tl.tween(hard, 1, { at: voice.on(5, 'same'), dur: 0.6, ease: ease.enter });
   tl.tween(label, 1, { at: voice.on(5, 'bare'), dur: 0.6, ease: ease.enter });
   tl.tween(hardSteps, 1, { at: voice.on(5, 'converges'), dur: voice.after(5, 'spike') - voice.on(5, 'converges') + 0.2, ease: ease.move });
@@ -179,12 +179,12 @@ function buildScene() {
   tl.tween(hard, 0, { at: voice.at(6) + 0.1, dur: 0.5, ease: ease.move });
   tl.tween(counts, 1, { at: voice.on(6, 'number'), dur: 0.5, ease: ease.enter });
   tl.tween(counts, 2, { at: voice.on(6, 'full'), dur: 0.5, ease: ease.enter });
-  tl.tween(label, 0, { at: voice.on(6, 'That') - 0.2, dur: 0.4, ease: ease.move });
-  tl.tween(counts, 3, { at: voice.on(6, 'That') - 0.2, dur: 0.4, ease: ease.move });
-  tl.tween(narrow, 1, { at: voice.on(6, 'That'), dur: 0.9, ease: ease.move });
-  tl.tween(mnist, [1, 0], { at: voice.on(6, 'distilled'), dur: 0.8, ease: ease.move });
-  tl.tween(mnist, [1, 1], { at: voice.on(6, 'better'), dur: 0.8, ease: ease.move });
-  tl.tween(near, 1, { at: voice.on(6, 'near'), dur: 0.5, ease: ease.enter });
+  tl.tween(label, 0, { at: voice.on(6, 'On handwritten') - 0.2, dur: 0.4, ease: ease.move });
+  tl.tween(counts, 3, { at: voice.on(6, 'On handwritten') - 0.2, dur: 0.4, ease: ease.move });
+  tl.tween(narrow, 1, { at: voice.on(6, 'On handwritten'), dur: 0.9, ease: ease.move });
+  tl.tween(mnist, [1, 0], { at: voice.on(6, '146') - 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(mnist, [1, 1], { at: voice.on(6, '74') - 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(near, 1, { at: voice.on(6, 'soft targets'), dur: 0.5, ease: ease.enter });
 
   // 7 · teach with the soft answer, and often with the true label
   const end = voice.at(7) + 0.1;
@@ -349,7 +349,7 @@ export function Render({ s }: { s: SceneState }) {
       <line x1={L.x0 - 20} y1={BASE} x2={L.x0 + 5 * L.pitch + L.w + 20} y2={BASE} stroke={DIM} strokeWidth={2} opacity={grow} />
 
       {/* the teacher's bars */}
-      <g opacity={1 - 0.72 * ghost}>
+      <g opacity={1 - 0.86 * ghost}>
         {teacher.map((p, i) => {
           const h = hgt(p) * smooth(grow) * (1 + 0.03 * breathe);
           const x = L.x0 + i * L.pitch;
@@ -370,6 +370,7 @@ export function Render({ s }: { s: SceneState }) {
         })}
       </g>
       <Label x={L.x0 + 5 * L.pitch + L.w} y={150} text="teacher" size={34} weight={700} anchor="end" color={TEACHER_HI} opacity={grow * (1 - 0.6 * ghost) * (1 - n)} />
+      <Label x={L.x0 + 5 * L.pitch + L.w} y={182} text="made-up scores" size={24} anchor="end" color={DIM} opacity={grow * (1 - ghost) * (1 - studOn) * (1 - n)} />
       {axis}
 
       {/* percentages above the bars */}
@@ -384,16 +385,15 @@ export function Render({ s }: { s: SceneState }) {
       {chips > 0.01 && chipDrop < 0.99 &&
         LOGITS.map((z, i) => {
           const y = lerp(88, BASE - hgt(teacher[i]) - 10, smooth(chipDrop));
-          const v = z / T;
           return (
             <g key={i} opacity={chips * (1 - span(chipDrop, 0.6, 1))}>
               <rect x={cx(i) - 46} y={y - 30} width={92} height={42} rx={10} fill="#18222f" stroke={TEACHER_HI} strokeWidth={2} />
-              <Label x={cx(i)} y={y} text={v.toFixed(T > 1.02 ? 2 : 1)} size={28} weight={700} mono />
+              <Label x={cx(i)} y={y} text={T < 2.5 ? z.toFixed(1) : (z / 4).toFixed(2)} size={28} weight={700} mono />
             </g>
           );
         })}
       <Label x={290} y={84} text="logits" size={32} weight={700} anchor="end" color={TEACHER_HI} opacity={logitTag} />
-      <Label x={290} y={114} text="raw scores" size={24} anchor="end" color={DIM} opacity={logitTag} />
+      <Label x={290} y={114} text="raw scores ÷ T" size={24} anchor="end" color={DIM} opacity={logitTag} />
       {softTag > 0.01 && (
         <g opacity={softTag}>
           <Label x={290} y={84} text="softmax" size={32} weight={700} anchor="end" color={TEACHER_HI} />
@@ -423,7 +423,7 @@ export function Render({ s }: { s: SceneState }) {
       )}
       {toaster > 0.01 && (
         <g opacity={toaster}>
-          <Label x={cx(5)} y={BASE - hgt(P4[5]) - 96} text="nothing" size={28} color={INK} />
+          <Label x={cx(5)} y={BASE - hgt(P4[5]) - 96} text="least" size={28} color={INK} />
           <Label x={cx(5)} y={BASE - hgt(P4[5]) - 64} text="alike" size={28} color={INK} />
         </g>
       )}
@@ -456,10 +456,10 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
       {ticks > 0.01 &&
-        [4, 5].map((i) => (
+        [0, 1, 2, 3, 4, 5].map((i) => (
           <path
             key={i}
-            d={`M ${cx(i) - 14} ${BASE - hgt(P4[i]) - 52} l 10 12 l 20 -24`}
+            d={`M ${cx(i) - 14} ${BASE - hgt(P4[i]) - 74} l 10 12 l 20 -24`}
             fill="none"
             stroke={STUDENT_HI}
             strokeWidth={5}
@@ -495,8 +495,8 @@ export function Render({ s }: { s: SceneState }) {
       {equal > 0.01 && (
         <g opacity={equal} fill="none" stroke={ERROR_HI} strokeWidth={2.5}>
           <path d={`M ${cx(1)} ${BASE - 14} V ${BASE - 90} H ${cx(5)} V ${BASE - 14}`} />
-          <rect x={(cx(1) + cx(5)) / 2 - 130} y={BASE - 132} width={260} height={56} rx={12} fill="#1a1012" />
-          <Label x={(cx(1) + cx(5)) / 2} y={BASE - 92} text="wolf = toaster" size={32} weight={700} color={ERROR_HI} />
+          <rect x={(cx(1) + cx(5)) / 2 - 196} y={BASE - 132} width={392} height={56} rx={12} fill="#1a1012" />
+          <Label x={(cx(1) + cx(5)) / 2} y={BASE - 92} text="wolf = toaster = 0.02%" size={32} weight={700} color={ERROR_HI} />
         </g>
       )}
       {/* 6 · one number against six; MNIST errors */}
@@ -530,11 +530,11 @@ function Mnist({ m }: { m: number[] }) {
   const k = 300 / 146;
   const bars = [
     { x: 970, v: 146, name: 'labels only', col: ERROR_HI, u: m[0] },
-    { x: 1120, v: 74, name: 'with teacher', col: STUDENT_HI, u: m[1] },
+    { x: 1120, v: 74, name: '+ teacher', col: STUDENT_HI, u: m[1] },
   ];
   return (
     <g>
-      <Label x={1045} y={126} text="MNIST test errors" size={30} weight={700} opacity={m[0]} />
+      <Label x={1045} y={126} text="MNIST digits: errors" size={30} weight={700} opacity={m[0]} />
       {bars.map((b) => {
         if (b.u < 0.01) return null;
         const h = b.v * k * smooth(b.u);

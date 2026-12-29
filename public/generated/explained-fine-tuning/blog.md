@@ -8,7 +8,7 @@ The question running through it is simple. How do you teach a huge model somethi
 
 Fine-tuning does not replace a model's weights, it nudges them. Subtract the old weight matrix from the new one and what is left is the update. The question is how much structure is hiding inside it.
 
-{% viz scene="books/explained-fine-tuning/chapter-1" section="chapter-1" cue="0" from="0.000" to="124.405" title="Low-Rank Updates" %}
+{% viz scene="books/explained-fine-tuning/chapter-1" section="chapter-1" cue="0" from="0.000" to="127.040" title="Low-Rank Updates" %}
 {% endviz %}
 
 The book uses a made-up 16 by 16 update: two strong directions plus a little noise. A singular value decomposition splits a matrix into a rotation, a scaling, and another rotation, and the scalings are the bars you see. Keep only the strongest directions and the update can be rebuilt from two thin matrices. Rank 1 misses 41% of this update, rank 2 misses 9%, and rank 4 about 7% while storing 128 numbers instead of 256.
@@ -19,7 +19,7 @@ LoRA, from Hu et al., writes the new weights as W0 + BA, where B is d by r and A
 
 A big model answers with a probability for every class, not just a verdict. Divide its raw scores by a temperature first and the small probabilities become readable.
 
-{% viz scene="books/explained-fine-tuning/chapter-2" section="chapter-2" cue="0" from="0.000" to="107.218" title="Distillation" %}
+{% viz scene="books/explained-fine-tuning/chapter-2" section="chapter-2" cue="0" from="0.000" to="107.981" title="Distillation" %}
 {% endviz %}
 
 Hinton, Vinyals and Dean write the softmax as q_i = exp(z_i / T) / Σ exp(z_j / T). The z values are the logits, the raw scores, and T is normally 1. The book's teacher is invented: scores of 5.0, 3.2, 2.8, 0.5, −1 and −2 for dog, wolf, coyote, cat, car and toaster. At T = 1 the dog gets 77%. At T = 4 the dog gets 34%, wolf 22%, coyote 20% and toaster 6%. A toy student of six numbers, trained for 400 steps of gradient descent, ends up matching it.
@@ -30,7 +30,7 @@ The paper's own test is on MNIST. A small net with no regularization made 146 te
 
 A model is mostly numbers stored in 16 or 32 bits. Quantization lets each number take only a limited set of positions, and every number snaps to the nearest one.
 
-{% viz scene="books/explained-fine-tuning/chapter-3" section="chapter-3" cue="0" from="0.000" to="123.420" title="Quantization" %}
+{% viz scene="books/explained-fine-tuning/chapter-3" section="chapter-3" cue="0" from="0.000" to="126.879" title="Quantization" %}
 {% endviz %}
 
 The 256 weights in the book are invented, with a spread of 0.5. The scheme sets its scale from the largest weight, about 1.5 here, and rounds to the nearest code. Eight bits give 256 codes and this symmetric version uses 255. Four bits give 16 and it uses 15. The typical error is 0.003 at int8 and 0.062 at int4, about 19 times larger.
@@ -41,7 +41,7 @@ Then one weight is set to 5. The scale stretches to reach it, every tooth of the
 
 Train a network on one job, then keep training it on another, and it can lose the first. The book shows this in a network small enough to watch.
 
-{% viz scene="books/explained-fine-tuning/chapter-4" section="chapter-4" cue="0" from="0.000" to="122.755" title="Catastrophic Forgetting" %}
+{% viz scene="books/explained-fine-tuning/chapter-4" section="chapter-4" cue="0" from="0.000" to="124.828" title="Catastrophic Forgetting" %}
 {% endviz %}
 
 The network has one input, 24 tanh hidden units and one output. Task A is y = sin(2.2x) on the left half, and 3000 steps of gradient descent bring its loss to 0.0002. Task B is a different wave on the right half. Another 3000 steps on B alone push the loss on A up to 3.4 while B reaches 0.001. No gradient ever mentions task A. The shared units are simply reused.
@@ -52,4 +52,4 @@ In the replay run, every third task A point is mixed back in. Task A ends at abo
 
 What this rests on: the LoRA paper by Hu et al. (arXiv 2106.09685); Hinton, Vinyals and Dean on distillation (1503.02531); Jacob et al. on integer-only inference (1712.05877); Dettmers et al. on LLM.int8() (2208.07339), on 8-bit optimizers with block-wise quantization (2110.02861) and on QLoRA, which reports a 65B model fine-tuned on a single 48 GB GPU (2305.14314); Goodfellow et al. on forgetting (1312.6211); Kirkpatrick et al. on elastic weight consolidation (1612.00796); Rolnick et al. on experience replay (1811.11682); and the Wikipedia article on singular value decomposition. The book leaves out how to choose the rank, adapters and other ways to fine-tune, and distillation at the scale of language models. The matrix, the weights, the teacher and the small network are all toys made for the pictures, so their numbers show how the ideas work, not how any real model behaves.
 
-**Main sources:** [Introduction](https://arxiv.org/abs/2106.09685) · [Compact SVD](https://en.wikipedia.org/wiki/Singular_value_decomposition) · [Table 2.1](https://arxiv.org/abs/2005.14165) · [Abstract](https://arxiv.org/abs/2305.14314) · [Section 2](https://arxiv.org/abs/1503.02531) · [Section 4](https://arxiv.org/abs/1712.05877)
+**Main sources:** [Introduction](https://arxiv.org/abs/2106.09685) · [Compact SVD](https://en.wikipedia.org/wiki/Singular_value_decomposition) · [Table 2.1](https://arxiv.org/abs/2005.14165) · [QLoRA](https://arxiv.org/abs/2305.14314) · [Section 2](https://arxiv.org/abs/1503.02531) · [Section 4](https://arxiv.org/abs/1712.05877)

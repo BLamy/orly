@@ -5,6 +5,44 @@
   "subtitle": "How a request flows through the middleware onion",
   "animal": "animal.webp",
   "accent": "#198a8a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,18 +52,18 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        11.366,
-        20.213,
-        29.28,
-        40.298,
-        49.666,
-        62.53,
-        73.885,
-        80.282,
-        90.441,
-        97.569
+        13.167,
+        23.066,
+        33.796,
+        45.144,
+        55.377,
+        68.896,
+        82.741,
+        90.737,
+        101.507,
+        111.363
       ],
-      "duration": 106.996
+      "duration": 121.291
     },
     {
       "number": 2,
@@ -35,18 +73,18 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        8.812,
-        17.137,
-        23.417,
-        32.578,
-        42.191,
-        51.05,
-        61.812,
-        70.496,
-        80.689,
-        89.455
+        11.018,
+        21.674,
+        29.08,
+        39.533,
+        50.847,
+        60.896,
+        73.076,
+        83.114,
+        95.504,
+        105.822
       ],
-      "duration": 97.292
+      "duration": 115.147
     },
     {
       "number": 3,
@@ -56,19 +94,19 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        9.334,
-        21.154,
-        30.511,
-        40.101,
-        49.784,
-        60.105,
-        68.348,
-        81.352,
-        89.653,
-        99.08,
-        111.282
+        11.009,
+        27.307,
+        38.018,
+        50.765,
+        61.575,
+        73.369,
+        82.672,
+        97.673,
+        107.622,
+        116.663,
+        130.087
       ],
-      "duration": 120.42
+      "duration": 140.797
     },
     {
       "number": 4,
@@ -78,19 +116,19 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        12.156,
-        23.371,
-        32.287,
-        41.877,
-        52.268,
-        63.832,
-        70.02,
-        78.228,
-        85.554,
-        95.364,
-        108.158
+        13.264,
+        28.554,
+        38.648,
+        49.601,
+        65.658,
+        78.518,
+        92.255,
+        101.642,
+        109.566,
+        120.89,
+        134.674
       ],
-      "duration": 119.722
+      "duration": 145.139
     },
     {
       "number": 5,
@@ -100,20 +138,20 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        11.146,
-        22.965,
-        31.266,
-        42.678,
-        52.176,
-        62.996,
-        72.04,
-        82.942,
-        91.638,
-        103.236,
-        112.268,
-        123.309
+        13.188,
+        26.62,
+        36.08,
+        47.179,
+        60.963,
+        73.217,
+        87.332,
+        99.568,
+        109.639,
+        122.75,
+        133.397,
+        149.009
       ],
-      "duration": 136.857
+      "duration": 165.616
     }
   ]
 }

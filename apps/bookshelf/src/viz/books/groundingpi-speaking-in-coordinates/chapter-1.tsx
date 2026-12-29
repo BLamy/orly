@@ -1,673 +1,800 @@
-// Speaking in Coordinates — chapter 1: The thousand-step ruler
-//
-// Source evidence (github.com/groundingpi/GroundingPI @ 0047d4510e201fecfd77126f6036088638aa85d2):
-//   grounding_pi/protocol.py L7-L41   — grammar docstring; GRID_SIZE = 1000, GRID_MAX = 999;
-//     OBJECT_REF_START/END, BOX_START/END, NEGATIVE_PAYLOAD = "None";
-//     COORDINATE_TOKENS = tuple(f"<{value}>" for value in range(GRID_SIZE))
-//   grounding_pi/protocol.py L121-L136 — TaskType.BBOX / TaskType.POINT; arity 4 / 2
-//   grounding_pi/protocol.py L265-L295 — _validate_scalar (0 ≤ q ≤ 999), _validate_tuple (x1 < x2, y1 < y2)
-//   train/tokenizer/extend_tokens.py L135-L166 — the 1000 coordinate tokens (+ </c>) are appended as
-//     additional special tokens: one vocabulary id per coordinate (added == 1001)
-//   README.md L229-L259 — referring-box prompt "the red car", integer grid 0..999, example answers
-//   paper §3.1 (arXiv 2609.39601) — one shared coordinate vocabulary for points, boxes and labels (P1)
-//
-// Exact canonical response (unbroken; on stage it is shown as a phrase row and a payload row, and the
-// marker labels are wrapped onto two lines for presentation only):
-//   <|object_ref_start|>the red car<|object_ref_end|><|box_start|><100><200><500><650><|box_end|>
-// Negative illustration (no yellow car in the picture):
-//   <|object_ref_start|>the yellow car<|object_ref_end|><|box_start|>None<|box_end|>
-//
-// The picture, both cars, the point (300, 425) and the box (100, 200, 500, 650) are ILLUSTRATIVE,
-// derived from the README usage phrase. They are not a recorded inference or a benchmark sample.
-import type { ReactNode } from 'react';
-// Standalone blog sections mount this scene without ChapterPlayer's math stylesheet.
-import 'katex/dist/katex.min.css';
-import { CAMERA_HOME, Camera, MathLabel, Timeline, cameraInterp, colors, ease } from '../../core';
-import type { CameraState, SceneState } from '../../core';
+// Speaking in Coordinates, chapter 1: a crosshair on the red car becomes rulers, amber coordinate chips,
+// a blue box and finally one short row of tokens under the street picture.
+import { CAMERA_HOME, Camera, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, ChannelRef, SceneState } from '../../core';
+import recording from './chapter-1.voice.json';
+import {
+  AMBER,
+  AMBER_LIT,
+  ANSWER,
+  BOX_LIT,
+  Bracket,
+  BoxOutline,
+  CHIP_H,
+  Chip,
+  CornerTick,
+  Crosshair,
+  DIM,
+  INK,
+  LILAC,
+  Label,
+  NONE_ANSWER,
+  POINT,
+  RED_BOX,
+  SOFT,
+  StreetPicture,
+  TEAL_LIT,
+  TINY,
+  bump,
+  chipWidth,
+  clamp01,
+  coordTok,
+  gridRect,
+  gx,
+  gy,
+  lerp,
+  mono,
+  rowLayout,
+  smooth,
+} from './cast';
+import type { Frame, Tok } from './cast';
 
-// ---------------------------------------------------------------------------
-// Protocol facts (mirrors protocol.py; asserted at module scope)
-// ---------------------------------------------------------------------------
-const GRID_SIZE = 1000;
-const GRID_MAX = GRID_SIZE - 1;
-const OBJECT_REF_START = '<|object_ref_start|>';
-const OBJECT_REF_END = '<|object_ref_end|>';
-const BOX_START = '<|box_start|>';
-const BOX_END = '<|box_end|>';
-const NEGATIVE_PAYLOAD = 'None';
-const PHRASE = 'the red car';
-const ALT_PHRASE = 'the yellow car';
-const RED_BOX = [100, 200, 500, 650] as const; // (x1, y1, x2, y2) on the 0..999 grid
-const POINT = [300, 425] as const; // (x, y) on the 0..999 grid
+const voice = voiceTrack(recording);
+const UID = 'groundingpi-speaking-in-coordinates-1';
 
-const coordToken = (v: number): string => {
-  if (!Number.isInteger(v) || v < 0 || v > GRID_MAX) throw new Error(`coordinate ${v} is outside the inclusive grid [0, ${GRID_MAX}]`);
-  return `<${v}>`;
-};
-const CANONICAL = `${OBJECT_REF_START}${PHRASE}${OBJECT_REF_END}${BOX_START}${RED_BOX.map(coordToken).join('')}${BOX_END}`;
-if (CANONICAL !== '<|object_ref_start|>the red car<|object_ref_end|><|box_start|><100><200><500><650><|box_end|>') {
-  throw new Error('canonical bbox serialization drifted from protocol.py');
+// ── layout ─────────────────────────────────────────────────────────────────
+const F: Frame = { x: 340, y: 84, w: 600, h: 360 };
+const RB = gridRect(F, RED_BOX);
+const PT = { x: gx(F, POINT[0]), y: gy(F, POINT[1]) };
+const TOP_RULER = { y0: 56, y1: 80 };
+const LEFT_RULER = { x0: 304, x1: 328 };
+const PARK = { x: 165, y: 205 };
+const LENS = { x: 165, y: 318 };
+const SLOT_Y = 520;
+const SLOT_X = [0, 1, 2, 3].map((i) => 640 + (i - 1.5) * 114);
+const ROW1_Y = 490;
+const ROW2_Y = 548;
+const FINAL_Y = 520;
+const ROW1 = rowLayout(ANSWER.slice(0, 3), 640, 8);
+const ROW2 = rowLayout(ANSWER.slice(3), 640, 8);
+const FINAL = rowLayout(ANSWER, 640, 6, 1, 2, 18);
+const Y_ROW1 = rowLayout(NONE_ANSWER.slice(0, 3), 640, 8);
+const Y_ROW2 = rowLayout(NONE_ANSWER.slice(3), 640, 8);
+const YELLOW = '#ffe066';
+
+// the vocabulary shelf: words and coordinate tokens on one strip
+const SHELF: Tok[] = [];
+const WORDS = ['the', 'red', 'car', 'image', 'left', 'of', 'a', 'road', 'blue', 'on'];
+// words first, then coordinates: a list of what the model can write, not a sentence
+for (const text of WORDS) SHELF.push({ kind: 'phrase', text });
+for (let i = 0; i < 20; i++) SHELF.push(coordTok(i < 10 ? i : 990 + i - 10));
+const SHELF_W: number[] = SHELF.map((t) => chipWidth(t, 0.92));
+const SHELF_LEN = SHELF_W.reduce((a, b) => a + b + 10, 0);
+const SHELF_X0 = 250;
+const SHELF_X1 = 1030;
+
+// rulers: one path per ruler, every tenth step, longer at 50s and at the 250/500/750 landmarks
+function rulerPath(axis: 'x' | 'y', upto: number): string {
+  let d = '';
+  for (let v = 0; v <= 999 && v <= upto; v += 10) {
+    const len = v % 250 === 0 ? 16 : v % 50 === 0 ? 10 : 5;
+    if (axis === 'x') {
+      const x = gx(F, v);
+      d += `M${x.toFixed(2)} ${TOP_RULER.y1} L${x.toFixed(2)} ${TOP_RULER.y1 - len}`;
+    } else {
+      const y = gy(F, v);
+      d += `M${LEFT_RULER.x1} ${y.toFixed(2)} L${LEFT_RULER.x1 - len} ${y.toFixed(2)}`;
+    }
+  }
+  if (upto >= 999) {
+    d += axis === 'x' ? `M${gx(F, 999)} ${TOP_RULER.y1} L${gx(F, 999)} ${TOP_RULER.y1 - 16}` : `M${LEFT_RULER.x1} ${gy(F, 999)} L${LEFT_RULER.x1 - 16} ${gy(F, 999)}`;
+  }
+  return d;
 }
-const NEGATIVE = `${OBJECT_REF_START}${ALT_PHRASE}${OBJECT_REF_END}${BOX_START}${NEGATIVE_PAYLOAD}${BOX_END}`;
-if (NEGATIVE !== '<|object_ref_start|>the yellow car<|object_ref_end|><|box_start|>None<|box_end|>') {
-  throw new Error('negative serialization drifted from protocol.py');
-}
+const TOP_FULL = rulerPath('x', 999);
+const LEFT_FULL = rulerPath('y', 999);
+// single steps, only seen when the camera leans in
+const FINE = (() => {
+  let d = '';
+  for (let v = 560; v <= 700; v++) {
+    const x = gx(F, v);
+    const len = v % 10 === 0 ? 5 : 3;
+    d += `M${x.toFixed(3)} ${TOP_RULER.y1} L${x.toFixed(3)} ${TOP_RULER.y1 - len}`;
+  }
+  return d;
+})();
 
-// ---------------------------------------------------------------------------
-// Illustrative picture: W = 1000, H = 600, mapped with the client.py visualize() formula
-//   pixel = q / 999 * (W − 1 | H − 1)
-// ---------------------------------------------------------------------------
-const IMG_W = 1000;
-const IMG_H = 600;
-const IMG = { x: 130, y: 130, w: 500, h: 300 } as const;
-const gridToPx = (q: number, axis: 'x' | 'y'): number => (q / GRID_MAX) * ((axis === 'x' ? IMG_W : IMG_H) - 1);
-const gx = (q: number): number => IMG.x + (gridToPx(q, 'x') / IMG_W) * IMG.w;
-const gy = (q: number): number => IMG.y + (gridToPx(q, 'y') / IMG_H) * IMG.h;
-// sanity: the plan's pixel bounds (100, 119.9199, 500, 389.7397) and point (300, 254.8298)
-const near = (a: number, b: number): boolean => Math.abs(a - b) < 1e-3;
-if (!near(gridToPx(RED_BOX[0], 'x'), 100) || !near(gridToPx(RED_BOX[1], 'y'), 119.9199) || !near(gridToPx(RED_BOX[2], 'x'), 500) || !near(gridToPx(RED_BOX[3], 'y'), 389.7397)) {
-  throw new Error('pixel mapping drifted from client.py visualize()');
-}
-if (!near(gridToPx(POINT[0], 'x'), 300) || !near(gridToPx(POINT[1], 'y'), 254.8298)) throw new Error('point pixel mapping drifted');
+// the lean-in on the tiny box
+const ZOOM: CameraState = { x: 708, y: 104, k: 5 };
+const toScreen = (x: number, y: number, c: CameraState) => ({ x: 640 + (x - c.x) * c.k, y: 360 + (y - c.y) * c.k });
 
-const BLUE_BOX = [620, 420, 930, 800] as const; // the muted blue car — never serialized, never the target
-const RED_STAGE = { x1: gx(RED_BOX[0]), y1: gy(RED_BOX[1]), x2: gx(RED_BOX[2]), y2: gy(RED_BOX[3]) } as const;
-const BLUE_STAGE = { x1: gx(BLUE_BOX[0]), y1: gy(BLUE_BOX[1]), x2: gx(BLUE_BOX[2]), y2: gy(BLUE_BOX[3]) } as const;
-const POINT_STAGE = { x: gx(POINT[0]), y: gy(POINT[1]) } as const;
-const CROSS_START = { x: 780, y: 170 } as const; // grid coords: empty sky, right of the red car
-
-// ---------------------------------------------------------------------------
-// Tiny pure kit (local; no shared edits)
-// ---------------------------------------------------------------------------
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
-const MONO = colors.font.mono;
-const UI = colors.font.ui;
-const INK = {
-  phrase: colors.SECONDARY,
-  marker: colors.TEAL,
-  coord: colors.WARM,
-  box: colors.ACCENT,
-  car: '#e0484f',
-  carDark: '#8f1f27',
-  glass: '#9fd3ff',
-  blue: '#3b5f8f',
-  blueDark: '#243a5a',
-  yellow: '#fde047',
-  sky: '#162440',
-  ground: '#262d3b',
-  text: colors.TEXT,
-  muted: colors.MUTED,
-  faint: colors.ink.faint,
-  panel: colors.PANEL,
-  bg: colors.BG,
-} as const;
-
-function Txt({ x, y, children, size = 18, fill = INK.text, opacity = 1, anchor = 'start', mono = false, weight = 400 }: {
-  x: number; y: number; children: ReactNode; size?: number; fill?: string; opacity?: number;
-  anchor?: 'start' | 'middle' | 'end'; mono?: boolean; weight?: number;
-}) {
-  if (opacity <= 0.003) return null;
-  return (
-    <text x={x} y={y} fontSize={size} fill={fill} opacity={opacity} textAnchor={anchor} fontWeight={weight} fontFamily={mono ? MONO : UI}>
-      {children}
-    </text>
-  );
-}
-
-const monoW = (text: string, size: number): number => text.length * size * 0.62;
-
-function Chip({ x, y, text, color, opacity = 1, size = 20 }: { x: number; y: number; text: string; color: string; opacity?: number; size?: number }) {
-  if (opacity <= 0.003) return null;
-  const w = monoW(text, size) + 28;
-  const h = size + 16;
-  return (
-    <g opacity={opacity}>
-      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill={INK.panel} stroke={color} strokeWidth={1.6} />
-      <text x={x} y={y + size * 0.36} fontSize={size} textAnchor="middle" fill={color} fontFamily={MONO}>{text}</text>
-    </g>
-  );
-}
-
-/** One token cell: a rounded box with one (24px coordinate) or two (18px marker) mono lines. */
-function TapeCell({ x, y, w, h, lines, color, opacity = 1, ghost = false, glow = 0, size }: {
-  x: number; y: number; w: number; h: number; lines: readonly string[]; color: string; opacity?: number; ghost?: boolean; glow?: number; size?: number;
-}) {
-  if (opacity <= 0.003) return null;
-  const fs = size ?? (lines.length > 1 ? 18 : 24);
-  return (
-    <g opacity={opacity}>
-      {glow > 0 && <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx={12} fill="none" stroke={color} strokeWidth={3} opacity={glow} />}
-      <rect x={x} y={y} width={w} height={h} rx={8} fill={ghost ? 'none' : INK.panel} stroke={color} strokeWidth={ghost ? 1.2 : 1.8} strokeDasharray={ghost ? '5 5' : undefined} opacity={ghost ? 0.55 : 1} />
-      {!ghost && lines.length === 1 && (
-        <text x={x + w / 2} y={y + h / 2 + fs * 0.36} fontSize={fs} textAnchor="middle" fill={color} fontFamily={MONO}>{lines[0]}</text>
-      )}
-      {!ghost && lines.length === 2 && (
-        <>
-          <text x={x + w / 2} y={y + h / 2 - 2} fontSize={fs} textAnchor="middle" fill={color} fontFamily={MONO}>{lines[0]}</text>
-          <text x={x + w / 2} y={y + h / 2 + fs} fontSize={fs} textAnchor="middle" fill={color} fontFamily={MONO}>{lines[1]}</text>
-        </>
-      )}
-    </g>
-  );
-}
-
-/** A side-view car that fills its stage rectangle exactly (so the bbox is honest). */
-function Car({ x1, y1, x2, y2, body, dark, opacity = 1 }: { x1: number; y1: number; x2: number; y2: number; body: string; dark: string; opacity?: number }) {
-  const w = x2 - x1;
-  const h = y2 - y1;
-  const bodyY = y1 + h * 0.42;
-  const r = h * 0.15;
-  return (
-    <g opacity={opacity}>
-      <polygon points={`${x1 + w * 0.2},${bodyY + 2} ${x1 + w * 0.32},${y1 + h * 0.04} ${x1 + w * 0.7},${y1 + h * 0.04} ${x1 + w * 0.86},${bodyY + 2}`} fill={dark} />
-      <polygon points={`${x1 + w * 0.26},${bodyY} ${x1 + w * 0.345},${y1 + h * 0.12} ${x1 + w * 0.49},${y1 + h * 0.12} ${x1 + w * 0.49},${bodyY}`} fill={INK.glass} opacity={0.8} />
-      <polygon points={`${x1 + w * 0.53},${y1 + h * 0.12} ${x1 + w * 0.68},${y1 + h * 0.12} ${x1 + w * 0.78},${bodyY} ${x1 + w * 0.53},${bodyY}`} fill={INK.glass} opacity={0.8} />
-      <rect x={x1} y={bodyY} width={w} height={h * 0.38} rx={h * 0.08} fill={body} />
-      <rect x={x1 + w * 0.02} y={y1 + h * 0.58} width={w * 0.96} height={h * 0.05} fill={dark} opacity={0.5} />
-      <circle cx={x1 + w * 0.24} cy={y2 - r} r={r} fill="#0b0f18" stroke="#6b7280" strokeWidth={2} />
-      <circle cx={x1 + w * 0.76} cy={y2 - r} r={r} fill="#0b0f18" stroke="#6b7280" strokeWidth={2} />
-    </g>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Tape layout — phrase row above payload row, left-aligned (presentation of CANONICAL)
-// ---------------------------------------------------------------------------
-type Cls = 'marker' | 'phrase' | 'coord' | 'none';
-interface CellSpec { key: string; lines: readonly string[]; w: number; cls: Cls }
-interface Cell extends CellSpec { x: number }
-const TAPE_X = 640;
-const CELL_H = 48;
-const GAP = 8;
-const PHRASE_Y = 196;
-const PAYLOAD_Y = 268;
-const layoutRow = (specs: readonly CellSpec[], x0: number): Cell[] => {
-  let x = x0;
-  return specs.map((c) => {
-    const cell = { ...c, x };
-    x += c.w + GAP;
-    return cell;
-  });
-};
-const PHRASE_CELLS = layoutRow([
-  { key: 'ref_start', lines: ['<|object_ref_', 'start|>'], w: 152, cls: 'marker' },
-  { key: 'phrase', lines: [PHRASE], w: 160, cls: 'phrase' },
-  { key: 'ref_end', lines: ['<|object_ref_', 'end|>'], w: 152, cls: 'marker' },
-], TAPE_X);
-const PAYLOAD_CELLS = layoutRow([
-  { key: 'box_start', lines: ['<|box_', 'start|>'], w: 96, cls: 'marker' },
-  { key: 'c0', lines: [coordToken(RED_BOX[0])], w: 84, cls: 'coord' },
-  { key: 'c1', lines: [coordToken(RED_BOX[1])], w: 84, cls: 'coord' },
-  { key: 'c2', lines: [coordToken(RED_BOX[2])], w: 84, cls: 'coord' },
-  { key: 'c3', lines: [coordToken(RED_BOX[3])], w: 84, cls: 'coord' },
-  { key: 'box_end', lines: ['<|box_', 'end|>'], w: 96, cls: 'marker' },
-], TAPE_X);
-const COORD_CELLS = PAYLOAD_CELLS.slice(1, 5);
-const POINT_TOKENS = POINT.map(coordToken); // ['<300>', '<425>'] — occupy the first two coordinate slots
-const CLS_COLOR: Record<Cls, string> = { marker: INK.marker, phrase: INK.phrase, coord: INK.coord, none: INK.text };
-
-// the alternate (negative) tape — appears below the dimmed red-car tape
-const ALT_PHRASE_Y = 392;
-const ALT_PAYLOAD_Y = 452;
-const ALT_PHRASE_CELLS = layoutRow([
-  { key: 'ref_start', lines: ['<|object_ref_', 'start|>'], w: 152, cls: 'marker' },
-  { key: 'phrase', lines: [ALT_PHRASE], w: 196, cls: 'phrase' },
-  { key: 'ref_end', lines: ['<|object_ref_', 'end|>'], w: 152, cls: 'marker' },
-], TAPE_X);
-const ALT_PAYLOAD_CELLS = layoutRow([
-  { key: 'box_start', lines: ['<|box_', 'start|>'], w: 96, cls: 'marker' },
-  { key: 'none', lines: [NEGATIVE_PAYLOAD], w: 96, cls: 'none' },
-  { key: 'box_end', lines: ['<|box_', 'end|>'], w: 96, cls: 'marker' },
-], TAPE_X);
-
-const CHIP_HOME = { x: 730, y: 150 } as const; // the phrase chip before it joins the tape
-const PHRASE_CELL = PHRASE_CELLS[1];
-const CHIP_TAPE = { x: PHRASE_CELL.x + PHRASE_CELL.w / 2, y: PHRASE_Y + CELL_H / 2 } as const;
-
-const RULER_TICKS = [0, 250, 500, 750, 999] as const;
-const MAG = { x: 130, y: 466, w: 230, h: 92 } as const; // magnified ruler segment 498..502
-const MAG_TICKS = [498, 499, 500, 501, 502] as const;
-
-const CAPTIONS = [
-  { at: 0.4, text: 'Finding the red car means choosing both an object and a place in the image.' },
-  { at: 7.5, text: 'The grounding model describes that place with a shared vocabulary of coordinate tokens.' },
-  { at: 14.6, text: 'Each axis uses one thousand positions, numbered from zero through nine hundred ninety-nine.' },
-  { at: 21.7, text: 'A point needs two coordinates: one across the image, and one down.' },
-  { at: 28.8, text: 'A bounding box needs four coordinates, marking its top-left and bottom-right corners.' },
-  { at: 35.9, text: 'These numbers are atomic tokens, so each coordinate takes one place in the output sequence.' },
-  { at: 43.0, text: 'The phrase and its coordinates travel together, wrapped in explicit boundary markers.' },
-  { at: 50.1, text: 'When the requested target is absent, the same format carries the word none instead of coordinates.' },
-  { at: 57.2, text: 'Points and boxes reuse the vocabulary, while the chosen task tells the parser how many coordinates to expect.' },
-  { at: 64.3, text: 'A location has become a short, structured sequence that a language model can learn to generate.' },
-] as const;
-const CAPTION_DUR = 6.4;
-const TOTAL = 73.0;
-
-// read-only source overlays (top-right), one per beat, ≤ 2 short lines
-const NOTES: ReadonlyArray<readonly [string, string]> = [
-  ['README.md · Referring boxes', 'illustrative picture · not an inference'],
-  ['grounding_pi/protocol.py', 'COORDINATE_TOKENS = ("<0>", …, "<999>")'],
-  ['grounding_pi/protocol.py', 'GRID_SIZE = 1000 · GRID_MAX = 999'],
-  ['protocol.py · TaskType.POINT', 'tuple := coord coord'],
-  ['protocol.py · TaskType.BBOX', 'tuple := coord coord coord coord'],
-  ['train/tokenizer/extend_tokens.py', 'one special-token id per coordinate'],
-  ['protocol.py · serialize_answer', 'REF_START phrase REF_END BOX_START … BOX_END'],
-  ['grounding_pi/protocol.py', 'NEGATIVE_PAYLOAD = "None"'],
-  ['protocol.py · TaskType.arity', '4 if self is TaskType.BBOX else 2'],
-  ['paper §3.1 · arXiv 2609.39601', 'one shared coordinate vocabulary'],
-];
-
-// ---------------------------------------------------------------------------
-// Scene
-// ---------------------------------------------------------------------------
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
+  const D = voice.duration;
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const beat = tl.channel('beat', 0);
-  CAPTIONS.forEach((c, i) => {
-    tl.caption({ at: c.at, dur: CAPTION_DUR, text: c.text });
-    if (i > 0) tl.tween(beat, i, { at: c.at, dur: 0.4, ease: ease.enter });
-  });
+  const life = tl.channel('life', 0);
+  const reveal = tl.channel('reveal', 0);
+  const exLabel = tl.channel('exLabel', 0);
+  const phIn = tl.channel('phIn', 0);
+  const phTouch = tl.channel('phTouch', 0);
+  const phRow = tl.channel('phRow', 0);
+  const crossIn = tl.channel('crossIn', 0);
+  const crossGo = tl.channel('crossGo', 0);
+  const shelf = tl.channel('shelf', 0);
+  const shelfLab = tl.channel('shelfLab', 0);
+  const tokLab = tl.channel('tokLab', 0);
+  const ruler = tl.channel('ruler', 0);
+  const ticks = tl.channel('ticks', 0);
+  const big1000 = tl.channel('big1000', 0);
+  const lens = tl.channel('lens', 0);
+  const pulse0 = tl.channel('pulse0', 0);
+  const pulse9 = tl.channel('pulse9', 0);
+  const ptSlots = tl.channel('ptSlots', 0);
+  const guideX = tl.channel('guideX', 0);
+  const guideY = tl.channel('guideY', 0);
+  const dropX = tl.channel('dropX', 0);
+  const dropY = tl.channel('dropY', 0);
+  const ptOut = tl.channel('ptOut', 0);
+  const split = tl.channel('split', 0);
+  const tlGo = tl.channel('tlGo', 0);
+  const brGo = tl.channel('brGo', 0);
+  const boxSlots = tl.channel('boxSlots', 0);
+  const drop = tl.channel('drop', [0, 0, 0, 0]);
+  const boxDraw = tl.channel('boxDraw', 0);
+  const boxGuides = tl.channel('boxGuides', 0);
+  const lift = tl.channel('lift', 0);
+  const oneTok = tl.channel('oneTok', 0);
+  const places = tl.channel('places', 0);
+  const bars = tl.channel('bars', 0);
+  const barsOut = tl.channel('barsOut', 0);
+  const barA = tl.channel('barA', 0);
+  const barB = tl.channel('barB', 0);
+  const slowTag = tl.channel('slowTag', 0);
+  const travel = tl.channel('travel', 0);
+  const markers = tl.channel('markers', [0, 0, 0, 0]);
+  const markLab = tl.channel('markLab', 0);
+  const redOut = tl.channel('redOut', 0);
+  const yPh = tl.channel('yPh', 0);
+  const yPhRow = tl.channel('yPhRow', 0);
+  const scan = tl.channel('scan', 0);
+  const noYellow = tl.channel('noYellow', 0);
+  const yMarks = tl.channel('yMarks', 0);
+  const yNone = tl.channel('yNone', 0);
+  const yOut = tl.channel('yOut', 0);
+  const tiny = tl.channel('tiny', 0);
+  const step = tl.channel('step', 0);
+  const edge = tl.channel('edge', 0);
+  const sum = tl.channel('sum', 0);
+  const gapTag = tl.channel('gapTag', 0);
+  const tinyOut = tl.channel('tinyOut', 0);
+  const rulerOut = tl.channel('rulerOut', 0);
+  const rulerLabOut = tl.channel('rulerLabOut', 0);
+  const merge = tl.channel('merge', 0);
+  const measure = tl.channel('measure', 0);
+  const finalLab = tl.channel('finalLab', 0);
 
-  const imgU = tl.channel('imgU', 0); // picture draw-on
-  const chipU = tl.channel('chipU', 0); // phrase chip
-  const crossU = tl.channel('crossU', 0); // crosshair
-  const crossX = tl.channel('crossX', CROSS_START.x); // grid coords
-  const crossY = tl.channel('crossY', CROSS_START.y);
-  const liftU = tl.channel('liftU', 0); // crosshair ghost lifts into the first tape slot
-  const slotsU = tl.channel('slotsU', 0); // empty tape slots
-  const rulerU = tl.channel('rulerU', 0); // rulers draw-on
-  const tickU = tl.channel('tickU', 0); // ruler labels
-  const magU = tl.channel('magU', 0); // magnified ruler segment
-  const projU = tl.channel('projU', 0); // crosshair → rulers projection
-  const pointU = tl.channel('pointU', 0); // 0..2 point cells plucked
-  const pointO = tl.channel('pointO', 1);
-  const texPointU = tl.channel('texPointU', 0);
-  const cornerU = tl.channel('cornerU', 0); // crosshair splits into two corners
-  const boxU = tl.channel('boxU', 0); // 0..4 box cells plucked
-  const rectU = tl.channel('rectU', 0); // rectangle draw-on
-  const texBoxU = tl.channel('texBoxU', 0);
-  const imgO = tl.channel('imgO', 1); // picture opacity during the token zoom
-  const atomU = tl.channel('atomU', 0); // COORDINATE_TOKENS spotlight
-  const wrapU = tl.channel('wrapU', 0); // chip joins the phrase row
-  const markU = tl.channel('markU', 0); // 0..4 boundary markers enter
-  const mainO = tl.channel('mainO', 1); // red-car tape dims behind the negative example
-  const altU = tl.channel('altU', 0); // yellow-car query
-  const altScan = tl.channel('altScan', 0); // yellow crosshair sweep (finds nothing)
-  const combP = tl.channel('combP', 0); // TaskType.POINT comb
-  const combB = tl.channel('combB', 0); // TaskType.BBOX comb
-  const closeU = tl.channel('closeU', 0); // machinery fades to 0.10
-  const labelU = tl.channel('labelU', 0); // closing label
+  tl.tween(life, 1, { at: 0, dur: D, ease: ease.linear });
 
-  // BEAT 0 — picture, phrase, crosshair finds the red car; camera leans in
-  tl.tween(imgU, 1, { at: 0.6, dur: 1.2, ease: ease.draw });
-  tl.tween(chipU, 1, { at: 2.0, dur: 0.6, ease: ease.enter });
-  tl.tween(crossU, 1, { at: 2.6, dur: 0.6, ease: ease.enter });
-  tl.tween(crossX, POINT[0], { at: 3.4, dur: 1.2, ease: ease.move });
-  tl.tween(crossY, POINT[1], { at: 3.4, dur: 1.2, ease: ease.move });
-  tl.tween(cam, { x: 380, y: 290, k: 1.3 }, { at: 3.6, dur: 1.3, ease: ease.move });
+  // 0 — the picture, the phrase, the crosshair on the car
+  tl.tween(reveal, 1, { at: 0, dur: 1.2, ease: ease.move });
+  tl.tween(exLabel, 1, { at: 0.5, dur: 0.6, ease: ease.enter });
+  tl.tween(phIn, 1, { at: voice.on(0, 'the') - 0.1, dur: 0.5, ease: ease.pop });
+  tl.tween(crossIn, 1, { at: 1.1, dur: 0.5, ease: ease.enter });
+  tl.tween(phTouch, 1, { at: voice.on(0, 'choosing'), dur: 1.05, ease: ease.move });
+  tl.tween(crossGo, 1, { at: voice.on(0, 'place'), dur: 0.8, ease: ease.move });
+  tl.tween(phTouch, 0, { at: voice.after(0, 'image') + 0.3, dur: 0.8, ease: ease.move });
 
-  // BEAT 1 — the crosshair lifts into the start of a tape; rulers grow
-  tl.tween(cam, CAMERA_HOME, { at: 7.7, dur: 1.3, ease: ease.move });
-  tl.tween(liftU, 1, { at: 8.4, dur: 1.2, ease: ease.move });
-  tl.tween(slotsU, 1, { at: 9.2, dur: 0.8, ease: ease.enter });
-  tl.tween(rulerU, 1, { at: 10.0, dur: 1.4, ease: ease.draw });
+  // 1 — one shelf of words and coordinate tokens
+  tl.tween(shelf, 1, { at: voice.on(1, 'describes'), dur: 0.8, ease: ease.enter });
+  tl.tween(shelfLab, 1, { at: voice.on(1, 'shared'), dur: 0.6, ease: ease.enter });
+  tl.tween(tokLab, 1, { at: voice.on(1, 'tokens'), dur: 0.5, ease: ease.enter });
+  tl.tween(shelf, 0, { at: 13.25, dur: 0.6, ease: ease.move });
+  tl.tween(shelfLab, 0, { at: 13.25, dur: 0.4, ease: ease.move });
+  tl.tween(tokLab, 0, { at: 13.25, dur: 0.4, ease: ease.move });
 
-  // BEAT 2 — 0 … 999, with a magnified segment showing discrete ticks
-  tl.tween(tickU, 1, { at: 15.0, dur: 0.8, ease: ease.enter });
-  tl.tween(magU, 1, { at: 16.0, dur: 0.8, ease: ease.enter });
+  // 2 — two rulers of one thousand positions
+  tl.tween(ruler, 1, { at: voice.at(2), dur: 0.9, ease: ease.draw });
+  tl.tween(ticks, 1, { at: voice.on(2, 'one thousand'), dur: 1.1, ease: ease.draw });
+  tl.tween(big1000, 1, { at: voice.on(2, 'one thousand'), dur: 0.6, ease: ease.enter });
+  tl.tween(lens, 1, { at: voice.on(2, 'positions'), dur: 0.7, ease: ease.enter });
+  tl.tween(pulse0, 1, { at: voice.on(2, 'zero'), dur: 0.8, ease: ease.linear });
+  tl.tween(pulse9, 1, { at: voice.on(2, 'nine'), dur: 1.0, ease: ease.linear });
+  tl.tween(lens, 0, { at: voice.end(2) + 0.4, dur: 0.5, ease: ease.move });
+  tl.tween(big1000, 0, { at: voice.end(3) + 0.3, dur: 0.5, ease: ease.move });
 
-  // BEAT 3 — project onto both rulers; pluck <300> and <425>
-  tl.tween(projU, 1, { at: 22.1, dur: 1.0, ease: ease.draw });
-  tl.tween(pointU, 2, { at: 23.3, dur: 1.6, ease: ease.linear });
-  tl.tween(texPointU, 1, { at: 25.2, dur: 0.6, ease: ease.enter });
+  // 3 — a point: across, then down
+  tl.tween(ptSlots, 1, { at: voice.on(3, 'two'), dur: 0.5, ease: ease.enter });
+  tl.tween(guideX, 1, { at: voice.on(3, 'across'), dur: 0.45, ease: ease.draw });
+  tl.tween(dropX, 1, { at: voice.on(3, 'across') + 0.2, dur: 0.8, ease: ease.move });
+  tl.tween(guideY, 1, { at: voice.on(3, 'down') - 0.1, dur: 0.45, ease: ease.draw });
+  tl.tween(dropY, 1, { at: voice.on(3, 'down') + 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(ptOut, 1, { at: voice.on(4, 'four') - 0.45, dur: 0.4, ease: ease.move });
 
-  // BEAT 4 — the crosshair splits into two corners; four cells; the rectangle
-  tl.tween(magU, 0, { at: 28.8, dur: 0.6, ease: ease.enter });
-  tl.tween(projU, 0, { at: 29.0, dur: 0.5, ease: ease.enter });
-  tl.tween(cornerU, 1, { at: 29.3, dur: 1.2, ease: ease.move });
-  tl.tween(pointO, 0, { at: 29.6, dur: 0.6, ease: ease.enter });
-  tl.tween(texPointU, 0, { at: 29.6, dur: 0.5, ease: ease.enter });
-  tl.tween(boxU, 4, { at: 30.4, dur: 2.0, ease: ease.linear });
-  tl.tween(rectU, 1, { at: 32.4, dur: 1.3, ease: ease.draw });
-  tl.tween(texBoxU, 1, { at: 33.2, dur: 0.6, ease: ease.enter });
+  // 4 — a box: the crosshair splits into two corners
+  tl.tween(split, 1, { at: voice.on(4, 'bounding'), dur: 0.7, ease: ease.move });
+  tl.tween(boxSlots, 1, { at: voice.on(4, 'four'), dur: 0.5, ease: ease.enter });
+  tl.tween(tlGo, 1, { at: voice.on(4, 'top-left'), dur: 0.65, ease: ease.move });
+  tl.tween(drop, [1, 1, 0, 0], { at: voice.on(4, 'top-left') + 0.1, dur: 0.75, ease: ease.move });
+  tl.tween(brGo, 1, { at: voice.on(4, 'bottom-right'), dur: 0.65, ease: ease.move });
+  tl.tween(drop, [1, 1, 1, 1], { at: voice.on(4, 'bottom-right') + 0.1, dur: 0.75, ease: ease.move });
+  tl.tween(boxGuides, 1, { at: voice.on(4, 'top-left'), dur: 0.5, ease: ease.draw });
+  tl.tween(boxDraw, 1, { at: voice.on(4, 'corners') - 0.1, dur: 0.9, ease: ease.draw });
+  tl.tween(boxGuides, 0, { at: voice.at(5) + 0.4, dur: 0.5, ease: ease.move });
+  tl.tween(boxSlots, 0, { at: voice.on(5, 'atomic'), dur: 0.5, ease: ease.move });
+  tl.tween(rulerLabOut, 1, { at: voice.on(5, 'atomic'), dur: 0.5, ease: ease.move });
 
-  // BEAT 5 — push into <500>: one token, three digits
-  tl.tween(imgO, 0.35, { at: 36.0, dur: 0.8, ease: ease.enter });
-  tl.tween(texBoxU, 0, { at: 36.0, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, { x: 820, y: 320, k: 1.6 }, { at: 36.2, dur: 1.4, ease: ease.move });
-  tl.tween(atomU, 1, { at: 37.7, dur: 0.6, ease: ease.enter });
+  // 5 — one chip is one token, one place; the paper's comparison
+  tl.tween(lift, 1, { at: voice.on(5, 'atomic'), dur: 0.8, ease: ease.move });
+  tl.tween(oneTok, 1, { at: voice.on(5, 'atomic') + 0.45, dur: 0.5, ease: ease.enter });
+  tl.tween(oneTok, 0, { at: voice.on(5, 'one') - 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(lift, 0, { at: voice.on(5, 'one'), dur: 0.7, ease: ease.move });
+  tl.tween(places, 1, { at: voice.on(5, 'place'), dur: 0.7, ease: ease.enter });
+  // each number comes up as the voice says it
+  tl.tween(bars, 1, { at: voice.on(5, "paper's") - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(barA, 1, { at: voice.on(5, 'reach') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(barB, 1, { at: voice.on(5, 'typed') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(slowTag, 1, { at: voice.on(5, 'quarter') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(places, 0, { at: voice.end(5) + 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(barsOut, 1, { at: voice.on(6, 'wrapped') - 0.3, dur: 0.5, ease: ease.move });
 
-  // BEAT 6 — pull back; the phrase joins the tape; boundary markers bracket both rows
-  tl.tween(cam, CAMERA_HOME, { at: 43.0, dur: 1.3, ease: ease.move });
-  tl.tween(imgO, 1, { at: 43.2, dur: 0.8, ease: ease.enter });
-  tl.tween(atomU, 0, { at: 43.2, dur: 0.5, ease: ease.enter });
-  tl.tween(wrapU, 1, { at: 43.8, dur: 1.2, ease: ease.move });
-  tl.tween(markU, 4, { at: 45.0, dur: 1.6, ease: ease.linear });
+  // 6 — phrase and coordinates travel together, wrapped in markers
+  tl.tween(phRow, 1, { at: voice.on(6, 'coordinates') + 0.45, dur: 0.8, ease: ease.move });
+  tl.tween(travel, 1, { at: voice.on(6, 'coordinates'), dur: 0.9, ease: ease.move });
+  const w0 = voice.on(6, 'wrapped');
+  tl.tween(markers, [1, 0, 0, 0], { at: w0, dur: 0.4, ease: ease.pop });
+  tl.tween(markers, [1, 1, 0, 0], { at: w0 + 0.4, dur: 0.4, ease: ease.pop });
+  tl.tween(markers, [1, 1, 1, 0], { at: w0 + 0.85, dur: 0.4, ease: ease.pop });
+  tl.tween(markers, [1, 1, 1, 1], { at: w0 + 1.3, dur: 0.4, ease: ease.pop });
+  tl.tween(markLab, 1, { at: voice.on(6, 'markers'), dur: 0.5, ease: ease.enter });
 
-  // BEAT 7 — the yellow car: a sweep that finds nothing, and the word None
-  tl.tween(mainO, 0.25, { at: 50.3, dur: 0.6, ease: ease.enter });
-  tl.tween(altU, 1, { at: 50.6, dur: 0.8, ease: ease.enter });
-  // the sweep finishes (and None lands) by 52.8, well inside the 50.1–56.5 caption that speaks it
-  tl.tween(altScan, 1, { at: 51.2, dur: 1.6, ease: ease.linear });
+  // 7 — the yellow car is absent: the same format, with None
+  tl.tween(redOut, 1, { at: voice.at(7) + 0.05, dur: 0.6, ease: ease.move });
+  tl.tween(yPh, 1, { at: voice.on(7, 'requested'), dur: 0.5, ease: ease.pop });
+  tl.tween(scan, 1, { at: voice.on(7, 'target'), dur: 1.5, ease: ease.linear });
+  tl.tween(noYellow, 1, { at: voice.after(7, 'absent'), dur: 0.5, ease: ease.enter });
+  tl.tween(yMarks, 1, { at: voice.on(7, 'same format'), dur: 0.8, ease: ease.enter });
+  tl.tween(yPhRow, 1, { at: voice.on(7, 'same format'), dur: 0.9, ease: ease.move });
+  tl.tween(yNone, 1, { at: voice.on(7, 'none'), dur: 0.5, ease: ease.pop });
 
-  // BEAT 8 — two-slot and four-slot combs under the same ribbon
-  tl.tween(altU, 0, { at: 57.2, dur: 0.6, ease: ease.enter });
-  tl.tween(mainO, 1, { at: 57.6, dur: 0.6, ease: ease.enter });
-  tl.tween(combP, 1, { at: 58.2, dur: 1.0, ease: ease.enter });
-  tl.tween(combB, 1, { at: 60.8, dur: 1.0, ease: ease.enter });
+  // 8 — one step is a thousandth; a few steps move a tiny box a lot
+  tl.tween(yOut, 1, { at: voice.at(8), dur: 0.5, ease: ease.move });
+  tl.tween(markLab, 0, { at: voice.at(8), dur: 0.4, ease: ease.move });
+  tl.tween(redOut, 0, { at: voice.at(8) + 0.2, dur: 0.6, ease: ease.move });
+  tl.tween(cam, ZOOM, { at: voice.at(8) + 0.4, dur: 1.3, ease: ease.move });
+  tl.tween(tiny, 1, { at: voice.on(8, 'step'), dur: 0.6, ease: ease.enter });
+  tl.tween(step, 1, { at: voice.on(8, 'thousandth'), dur: 0.6, ease: ease.enter });
+  tl.tween(edge, 1, { at: voice.on(8, 'few steps'), dur: 1.1, ease: ease.move });
+  tl.tween(sum, 1, { at: voice.on(8, 'small'), dur: 0.6, ease: ease.enter });
+  tl.tween(gapTag, 1, { at: voice.on(8, 'paper'), dur: 0.6, ease: ease.enter });
 
-  // BEAT 9 — quiet: picture + four coordinate cells; machinery whispers at 0.10
-  tl.tween(closeU, 1, { at: 64.6, dur: 1.2, ease: ease.move });
-  tl.tween(labelU, 1, { at: 66.0, dur: 0.8, ease: ease.enter });
-  tl.hold(TOTAL - 1, 1);
+  // 9 — back to the whole picture; the answer becomes one short row
+  tl.tween(cam, CAMERA_HOME, { at: voice.at(9), dur: 1.4, ease: ease.move });
+  tl.tween(tinyOut, 1, { at: voice.at(9), dur: 0.5, ease: ease.move });
+  tl.tween(rulerOut, 1, { at: voice.on(9, 'short') - 0.3, dur: 0.6, ease: ease.move });
+  tl.tween(merge, 1, { at: voice.on(9, 'short'), dur: 1.0, ease: ease.move });
+  tl.tween(measure, 1, { at: voice.on(9, 'structured'), dur: 0.9, ease: ease.draw });
+  tl.tween(finalLab, 1, { at: voice.on(9, 'sequence'), dur: 0.6, ease: ease.enter });
 
   return {
-    tl, cam, beat, imgU, chipU, crossU, crossX, crossY, liftU, slotsU, rulerU, tickU, magU, projU, pointU, pointO, texPointU,
-    cornerU, boxU, rectU, texBoxU, imgO, atomU, wrapU, markU, mainO, altU, altScan, combP, combB, closeU, labelU,
+    tl,
+    cam,
+    life,
+    reveal,
+    exLabel,
+    phIn,
+    phTouch,
+    phRow,
+    crossIn,
+    crossGo,
+    shelf,
+    shelfLab,
+    tokLab,
+    ruler,
+    ticks,
+    big1000,
+    lens,
+    pulse0,
+    pulse9,
+    ptSlots,
+    guideX,
+    guideY,
+    dropX,
+    dropY,
+    ptOut,
+    split,
+    tlGo,
+    brGo,
+    boxSlots,
+    drop,
+    boxDraw,
+    boxGuides,
+    lift,
+    oneTok,
+    places,
+    bars,
+    barsOut,
+    barA,
+    barB,
+    slowTag,
+    travel,
+    markers,
+    markLab,
+    redOut,
+    yPh,
+    yPhRow,
+    scan,
+    noYellow,
+    yMarks,
+    yNone,
+    yOut,
+    tiny,
+    step,
+    edge,
+    sum,
+    gapTag,
+    tinyOut,
+    rulerOut,
+    rulerLabOut,
+    merge,
+    measure,
+    finalLab,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render pieces
-// ---------------------------------------------------------------------------
-function Picture({ u, opacity }: { u: number; opacity: number }) {
-  if (u <= 0.003 || opacity <= 0.003) return null;
-  const horizon = IMG.y + IMG.h * 0.72;
-  return (
-    <g opacity={opacity}>
-      <defs>
-        <clipPath id="gpi-ch1-picture">
-          <rect x={IMG.x} y={IMG.y} width={IMG.w * u} height={IMG.h} rx={6} />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#gpi-ch1-picture)">
-        <rect x={IMG.x} y={IMG.y} width={IMG.w} height={IMG.h} fill={INK.sky} />
-        <rect x={IMG.x} y={horizon} width={IMG.w} height={IMG.y + IMG.h - horizon} fill={INK.ground} />
-        <line x1={IMG.x} y1={horizon} x2={IMG.x + IMG.w} y2={horizon} stroke="#3a4356" strokeWidth={1.5} />
-        <line x1={IMG.x + 20} y1={IMG.y + IMG.h - 22} x2={IMG.x + IMG.w - 20} y2={IMG.y + IMG.h - 22} stroke="#4b5366" strokeWidth={3} strokeDasharray="26 22" />
-        <Car {...BLUE_STAGE} body={INK.blue} dark={INK.blueDark} opacity={0.85} />
-        <Car {...RED_STAGE} body={INK.car} dark={INK.carDark} />
-      </g>
-      <rect x={IMG.x} y={IMG.y} width={IMG.w} height={IMG.h} rx={6} fill="none" stroke={colors.GRID} strokeWidth={1.5} />
-    </g>
-  );
+/** arc from a to b, lifting on the way */
+function arc(a: { x: number; y: number }, b: { x: number; y: number }, u: number, height = 50) {
+  const e = smooth(u);
+  return { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e) - height * bump(u) };
 }
 
-function Rulers({ u, tick, opacity }: { u: number; tick: number; opacity: number }) {
-  if (u <= 0.003 || opacity <= 0.003) return null;
-  const topY = IMG.y - 10;
-  const leftX = IMG.x - 10;
-  return (
-    <g opacity={opacity}>
-      <line x1={IMG.x} y1={topY} x2={IMG.x + IMG.w * u} y2={topY} stroke={INK.muted} strokeWidth={1.5} />
-      <line x1={leftX} y1={IMG.y} x2={leftX} y2={IMG.y + IMG.h * u} stroke={INK.muted} strokeWidth={1.5} />
-      {RULER_TICKS.map((q) => {
-        // at full draw every tick is on; without this the 999 tick (q / GRID_MAX = 1) stayed at 20% and read as a ghost
-        const on = u >= 0.999 ? 1 : clamp01((u - q / GRID_MAX) * 8 + 0.2);
-        return (
-          <g key={q} opacity={on}>
-            <line x1={gx(q)} y1={topY - 8} x2={gx(q)} y2={topY} stroke={INK.muted} strokeWidth={1.5} />
-            <line x1={leftX - 8} y1={gy(q)} x2={leftX} y2={gy(q)} stroke={INK.muted} strokeWidth={1.5} />
-            <Txt x={gx(q)} y={topY - 14} size={18} fill={INK.coord} anchor="middle" mono opacity={tick}>{q}</Txt>
-            <Txt x={leftX - 14} y={gy(q) + 6} size={18} fill={INK.coord} anchor="end" mono opacity={tick}>{q}</Txt>
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-function Magnifier({ u }: { u: number }) {
-  if (u <= 0.003) return null;
-  const leftX = IMG.x - 10;
-  const lineY = MAG.y + 58;
-  return (
-    <g opacity={u}>
-      <rect x={leftX - 5} y={gy(498) - 3} width={10} height={gy(502) - gy(498) + 6} rx={3} fill="none" stroke={INK.coord} strokeWidth={1.5} />
-      <line x1={leftX} y1={gy(502) + 3} x2={leftX} y2={MAG.y} stroke={INK.coord} strokeWidth={1} strokeDasharray="4 4" opacity={0.7} />
-      <rect x={MAG.x} y={MAG.y} width={MAG.w} height={MAG.h} rx={10} fill={INK.panel} stroke={INK.coord} strokeWidth={1.2} />
-      {/* one heading only: the 0 … 999 range is already on the rulers (a second label here overprinted it) */}
-      <Txt x={MAG.x + 14} y={MAG.y + 24} size={18} fill={INK.coord} mono>GRID_SIZE = 1000</Txt>
-      <line x1={MAG.x + 16} y1={lineY} x2={MAG.x + MAG.w - 16} y2={lineY} stroke={INK.muted} strokeWidth={1.5} />
-      {MAG_TICKS.map((q, i) => {
-        const x = MAG.x + 28 + i * ((MAG.w - 56) / (MAG_TICKS.length - 1));
-        const hot = q === 500;
-        return (
-          <g key={q}>
-            <line x1={x} y1={lineY - (hot ? 12 : 8)} x2={x} y2={lineY} stroke={hot ? INK.coord : INK.muted} strokeWidth={hot ? 2.5 : 1.5} />
-            <Txt x={x} y={lineY + 22} size={15} fill={hot ? INK.coord : INK.muted} anchor="middle" mono>{q}</Txt>
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-function Crosshair({ x, y, u, color, dashed = false }: { x: number; y: number; u: number; color: string; dashed?: boolean }) {
-  if (u <= 0.003) return null;
-  return (
-    <g opacity={u}>
-      <line x1={IMG.x} y1={y} x2={IMG.x + IMG.w} y2={y} stroke={color} strokeWidth={1.2} strokeDasharray={dashed ? '6 6' : undefined} opacity={0.75} />
-      <line x1={x} y1={IMG.y} x2={x} y2={IMG.y + IMG.h} stroke={color} strokeWidth={1.2} strokeDasharray={dashed ? '6 6' : undefined} opacity={0.75} />
-      <circle cx={x} cy={y} r={11} fill="none" stroke={color} strokeWidth={2.2} />
-      <circle cx={x} cy={y} r={2.5} fill={color} />
-    </g>
-  );
-}
-
-function Corner({ x, y, dir, u }: { x: number; y: number; dir: 1 | -1; u: number }) {
-  if (u <= 0.003) return null;
-  const L = 22;
-  return (
-    <g opacity={u}>
-      <polyline points={`${x},${y + dir * L} ${x},${y} ${x + dir * L},${y}`} fill="none" stroke={INK.box} strokeWidth={3} strokeLinecap="round" />
-      <circle cx={x} cy={y} r={4} fill={INK.box} />
-    </g>
-  );
-}
-
-/** A bracket with `slots` teeth under the first `slots` coordinate cells. */
-function Comb({ slots, y, label, u, dim }: { slots: number; y: number; label: string; u: number; dim: number }) {
-  if (u <= 0.003) return null;
-  const first = COORD_CELLS[0];
-  const last = COORD_CELLS[slots - 1];
-  const x0 = first.x;
-  const x1 = last.x + last.w;
-  const color = slots === 2 ? INK.phrase : INK.box;
-  return (
-    <g opacity={u * (1 - 0.65 * dim)}>
-      <path d={`M ${x0} ${y} v 14 h ${x1 - x0} v -14`} fill="none" stroke={color} strokeWidth={2} />
-      {COORD_CELLS.slice(0, slots).map((c) => <line key={c.key} x1={c.x + c.w / 2} y1={y} x2={c.x + c.w / 2} y2={y + 14} stroke={color} strokeWidth={2} />)}
-      <Txt x={(x0 + x1) / 2} y={y + 36} size={18} fill={color} anchor="middle" mono>{label}</Txt>
-    </g>
-  );
+function DashedSlot({ x, y, w, opacity }: { x: number; y: number; w: number; opacity: number }) {
+  if (opacity <= 0.001) return null;
+  return <rect x={x - w / 2} y={y - CHIP_H / 2} width={w} height={CHIP_H} rx={CHIP_H / 2} fill="none" stroke={AMBER} strokeOpacity={0.55} strokeWidth={2} strokeDasharray="7 6" opacity={opacity} />;
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const b = s.get(scene.beat);
-  const bi = Math.round(b);
-  const noteO = 1 - clamp01(Math.abs(b - bi) * 2);
-  const imgU = s.get(scene.imgU);
-  const imgO = s.get(scene.imgO);
-  const chipU = s.get(scene.chipU);
-  const crossU = s.get(scene.crossU);
-  const cx = gx(s.get(scene.crossX));
-  const cy = gy(s.get(scene.crossY));
-  const liftU = s.get(scene.liftU);
-  const slotsU = s.get(scene.slotsU);
-  const rulerU = s.get(scene.rulerU);
-  const tickU = s.get(scene.tickU);
-  const magU = s.get(scene.magU);
-  const projU = s.get(scene.projU);
-  const pointU = s.get(scene.pointU);
-  const pointO = s.get(scene.pointO);
-  const cornerU = s.get(scene.cornerU);
-  const boxU = s.get(scene.boxU);
-  const rectU = s.get(scene.rectU);
-  const atomU = s.get(scene.atomU);
-  const wrapU = s.get(scene.wrapU);
-  const markU = s.get(scene.markU);
-  const mainO = s.get(scene.mainO);
-  const altU = s.get(scene.altU);
-  const altScan = s.get(scene.altScan);
-  const combP = s.get(scene.combP);
-  const combB = s.get(scene.combB);
-  const closeU = s.get(scene.closeU);
-  const labelU = s.get(scene.labelU);
-  const machO = 1 - 0.9 * closeU; // obsolete machinery → 0.10
-  const camK = s.get(scene.cam).k;
-  const badgeO = clamp01((1.08 - camK) / 0.08); // the picture badge hides while the camera is pushed in
+  const v = (c: ChannelRef<number>) => s.get(c);
+  const S = scene;
+  const cam = s.get(S.cam);
+  const life = v(S.life);
+  const T = life * voice.duration;
 
-  const slot0 = PAYLOAD_CELLS[1];
-  const liftPos = { x: lerp(cx, slot0.x + slot0.w / 2, liftU), y: lerp(cy, PAYLOAD_Y + CELL_H / 2, liftU) };
-  const chipPos = { x: lerp(CHIP_HOME.x, CHIP_TAPE.x, wrapU), y: lerp(CHIP_HOME.y, CHIP_TAPE.y, wrapU) };
-  const tl = { x: gx(RED_BOX[0]), y: gy(RED_BOX[1]) };
-  const br = { x: gx(RED_BOX[2]), y: gy(RED_BOX[3]) };
-  const cornerTL = { x: lerp(cx, tl.x, cornerU), y: lerp(cy, tl.y, cornerU) };
-  const cornerBR = { x: lerp(cx, br.x, cornerU), y: lerp(cy, br.y, cornerU) };
-  const altX = lerp(gx(120), gx(900), altScan);
-  const noneU = clamp01((altScan - 0.7) / 0.3); // None is on stage from ~52.3 s
-  const mainTapeO = mainO * machO;
-  // during the <500> push-in (beat 5) the phrase chip is not the subject and would otherwise sit in the
-  // protected header band at top-left; it whispers at 0.15 and returns with the camera
-  const zoomDim = clamp01((1 - imgO) / 0.65);
-  const chipZoomO = 1 - 0.85 * zoomDim;
+  const rulerOut = v(S.rulerOut);
+  const rulerA = v(S.ruler) * (1 - rulerOut);
+  const ticks = v(S.ticks);
+  const redOut = v(S.redOut);
+  const redA = 1 - redOut;
+  const merge = v(S.merge);
+  const travel = v(S.travel);
+  const boxDraw = v(S.boxDraw);
+  const drop = s.get(S.drop);
+  const markers = s.get(S.markers);
+  const lift = v(S.lift);
+  const edge = v(S.edge);
+  const zoomA = clamp01((cam.k - 1.4) / 2.5);
+
+  // the crosshair: wanders over the sky, then settles on the car's middle
+  const wander = { x: gx(F, 760 + 90 * Math.sin(T * 0.9)), y: gy(F, 260 + 70 * Math.sin(T * 1.3 + 1)) };
+  const crossGo = v(S.crossGo);
+  const cross = { x: lerp(wander.x, PT.x, smooth(crossGo)), y: lerp(wander.y, PT.y, smooth(crossGo)) };
+  const split = v(S.split);
+  const crossA = v(S.crossIn) * (1 - smooth(split * 1.6));
+
+  // the phrase chip
+  const phTok = ANSWER[1];
+  const touchPos = { x: RB.x - chipWidth(phTok) / 2 + 18, y: RB.y + RB.h * 0.35 };
+  const phTouch = v(S.phTouch);
+  let ph = arc(PARK, touchPos, phTouch, 30);
+  const phRow = v(S.phRow);
+  if (phRow > 0) ph = arc(ph, { x: ROW1[1], y: ROW1_Y }, phRow, 60);
+  if (merge > 0) ph = { x: lerp(ph.x, FINAL[1], smooth(merge)), y: lerp(ph.y, FINAL_Y, smooth(merge)) };
+  const phGlow = bump(phTouch) > 0.5 || phTouch > 0.95 ? clamp01(phTouch * 1.2) * (phRow > 0 ? 0 : 1) : 0;
+
+  // coordinate chips of the box: slot → payload row → final row
+  const coordPos = (i: number) => {
+    const fromRuler = i % 2 === 0 ? { x: gx(F, RED_BOX[i]), y: (TOP_RULER.y0 + TOP_RULER.y1) / 2 } : { x: (LEFT_RULER.x0 + LEFT_RULER.x1) / 2, y: gy(F, RED_BOX[i]) };
+    const slot = { x: SLOT_X[i], y: SLOT_Y };
+    let p = arc(fromRuler, slot, drop[i], 40);
+    const row = { x: ROW2[1 + i], y: ROW2_Y };
+    p = { x: lerp(p.x, row.x, smooth(travel)), y: lerp(p.y, row.y, smooth(travel)) };
+    p = { x: lerp(p.x, FINAL[4 + i], smooth(merge)), y: lerp(p.y, FINAL_Y, smooth(merge)) };
+    return { ...p, scale: lerp(0.7, 1, smooth(drop[i])) };
+  };
+  const BIG = { x: 1110, y: 232 };
+
+  const markerPos = (m: number) => {
+    // m: 0 phrase start, 1 phrase end, 2 box start, 3 box end
+    const idx = [0, 2, 3, 8][m];
+    const row = m < 2 ? { x: ROW1[m === 0 ? 0 : 2], y: ROW1_Y } : { x: ROW2[m === 2 ? 0 : 5], y: ROW2_Y };
+    return { x: lerp(row.x, FINAL[idx], smooth(merge)), y: lerp(row.y, FINAL_Y, smooth(merge)) };
+  };
+
+  // the tiny box
+  const tinyA = v(S.tiny) * (1 - v(S.tinyOut));
+  const tinyX2 = lerp(TINY[2], 625, smooth(edge));
+  const tinyRect = gridRect(F, [TINY[0], TINY[1], tinyX2, TINY[3]]);
+
+  // the yellow search
+  const scan = v(S.scan);
+  const scanA = bump(scan) > 0 ? Math.min(1, bump(scan) * 3) : 0;
+  const scanX = lerp(F.x + 20, F.x + F.w - 20, scan);
+  const yOut = v(S.yOut);
+  const yA = 1 - yOut;
+
+  const point1 = arc({ x: PT.x, y: (TOP_RULER.y0 + TOP_RULER.y1) / 2 }, { x: SLOT_X[0], y: SLOT_Y }, v(S.dropX), 40);
+  const point2 = arc({ x: (LEFT_RULER.x0 + LEFT_RULER.x1) / 2, y: PT.y }, { x: SLOT_X[1], y: SLOT_Y }, v(S.dropY), 40);
+  const ptA = 1 - v(S.ptOut);
+
+  // corners
+  const tlGo = v(S.tlGo);
+  const brGo = v(S.brGo);
+  const sp = smooth(split) * 16;
+  const cTL = { x: lerp(PT.x - sp, RB.x, smooth(tlGo)), y: lerp(PT.y - sp, RB.y, smooth(tlGo)) };
+  const cBR = { x: lerp(PT.x + sp, RB.x + RB.w, smooth(brGo)), y: lerp(PT.y + sp, RB.y + RB.h, smooth(brGo)) };
+  const cornerA = clamp01(split * 2) * (1 - clamp01(boxDraw * 1.5));
+  const boxA = (1 - redOut) * (boxDraw > 0 ? 1 : 0) * (1 - zoomA);
+
+  const lens = v(S.lens);
+  const p0 = v(S.pulse0);
+  const p9 = v(S.pulse9);
+  const bigA = v(S.big1000);
+  const bars = v(S.bars) * (1 - v(S.barsOut));
+  const growA = smooth(v(S.barA));
+  const growB = smooth(v(S.barB));
+  const places = v(S.places);
+
+  const shelf = v(S.shelf);
+  const shelfOff = (T * 42) % SHELF_LEN;
+
+  const scr = (x: number, y: number) => toScreen(x, y, cam);
 
   return (
-    <>
-      <rect width={1280} height={720} fill={INK.bg} />
-      <Txt x={640} y={55} size={28} weight={750} anchor="middle">The thousand-step ruler</Txt>
-      <g opacity={noteO}>
-        <Txt x={1206} y={92} size={15} fill={INK.muted} anchor="end" mono>{NOTES[bi][0]}</Txt>
-        <Txt x={1206} y={112} size={15} fill={INK.muted} anchor="end" mono>{NOTES[bi][1]}</Txt>
-      </g>
+    <g>
+      <Camera {...cam}>
+        <StreetPicture uid={UID} f={F} reveal={v(S.reveal)} light={life * 6} />
 
-      <Camera {...s.get(scene.cam)}>
-        {/* ---- the picture (persistent object) ------------------------------ */}
-        <Picture u={imgU} opacity={imgO} />
-        <Txt x={IMG.x} y={IMG.y + IMG.h + 22} size={14} fill={INK.muted} mono opacity={imgU * badgeO}>Illustrative image and coordinates · W = 1000, H = 600</Txt>
-        {/* the rulers hide fully during the <500> push-in: the zoomed camera would crop their dim labels at the stage edge */}
-        <Rulers u={rulerU} tick={tickU} opacity={machO * imgO * (1 - zoomDim)} />
-        <Magnifier u={magU} />
-
-        {/* projection of the crosshair onto both rulers */}
-        {projU > 0.003 && (
-          <g opacity={projU * machO}>
-            <line x1={cx} y1={cy} x2={cx} y2={IMG.y - 10 - (cy - IMG.y + 10) * (1 - projU)} stroke={INK.coord} strokeWidth={1.5} strokeDasharray="5 5" />
-            <line x1={cx} y1={cy} x2={IMG.x - 10 + (cx - IMG.x + 10) * (1 - projU)} y2={cy} stroke={INK.coord} strokeWidth={1.5} strokeDasharray="5 5" />
-            <circle cx={cx} cy={IMG.y - 10} r={5} fill={INK.coord} />
-            <circle cx={IMG.x - 10} cy={cy} r={5} fill={INK.coord} />
+        {/* rulers */}
+        {rulerA > 0.001 && (
+          <g opacity={rulerA}>
+            <rect x={F.x} y={TOP_RULER.y0} width={F.w * v(S.ruler)} height={TOP_RULER.y1 - TOP_RULER.y0} rx={4} fill="#1a2336" stroke="#4d5f80" strokeWidth={1} />
+            <rect x={LEFT_RULER.x0} y={F.y} width={LEFT_RULER.x1 - LEFT_RULER.x0} height={F.h * v(S.ruler)} rx={4} fill="#1a2336" stroke="#4d5f80" strokeWidth={1} />
+            <path d={ticks >= 1 ? TOP_FULL : rulerPath('x', ticks * 999)} stroke={SOFT} strokeWidth={1.3} opacity={0.85} />
+            <path d={ticks >= 1 ? LEFT_FULL : rulerPath('y', ticks * 999)} stroke={SOFT} strokeWidth={1.3} opacity={0.85} />
+            {zoomA > 0.01 && <path d={FINE} stroke="#ffffff" strokeWidth={0.17} opacity={zoomA} />}
+            {v(S.step) > 0.01 && (
+              <rect x={gx(F, 600)} y={TOP_RULER.y1 - 4} width={gx(F, 601) - gx(F, 600)} height={4} fill={AMBER} opacity={v(S.step) * (1 - v(S.tinyOut))} />
+            )}
           </g>
         )}
 
-        {/* the rectangle between the exact normalized corners */}
-        {rectU > 0.003 && (
-          <rect x={tl.x} y={tl.y} width={br.x - tl.x} height={br.y - tl.y} fill={INK.box} fillOpacity={0.06 * rectU} stroke={INK.box} strokeWidth={3}
-            strokeDasharray={`${(2 * (br.x - tl.x) + 2 * (br.y - tl.y))}`} strokeDashoffset={(1 - rectU) * (2 * (br.x - tl.x) + 2 * (br.y - tl.y))} />
+        {/* the crosshair, and its two corners */}
+        <Crosshair x={cross.x} y={cross.y} opacity={crossA} spin={T * 30} />
+        {v(S.guideX) > 0 && ptA > 0 && (
+          <line x1={PT.x} y1={PT.y - 20} x2={PT.x} y2={lerp(PT.y - 20, TOP_RULER.y1, v(S.guideX))} stroke={AMBER} strokeWidth={2.5} strokeDasharray="6 6" opacity={ptA} />
         )}
-        <Crosshair x={cx} y={cy} u={crossU * (1 - cornerU) * machO} color={INK.box} />
-        <Corner x={cornerTL.x} y={cornerTL.y} dir={1} u={cornerU * machO} />
-        <Corner x={cornerBR.x} y={cornerBR.y} dir={-1} u={cornerU * machO} />
-        {/* the yellow query sweeps the picture and finds nothing */}
-        <Crosshair x={altX} y={gy(500)} u={altU * (1 - noneU) * 0.9} color={INK.yellow} dashed />
-        {/* sits in the empty sky above the red car so it never covers the subject */}
-        <Chip x={500} y={165} text="no yellow car · None" color={INK.yellow} opacity={altU * noneU} size={18} />
+        {v(S.guideY) > 0 && ptA > 0 && (
+          <line x1={PT.x - 20} y1={PT.y} x2={lerp(PT.x - 20, LEFT_RULER.x1, v(S.guideY))} y2={PT.y} stroke={AMBER} strokeWidth={2.5} strokeDasharray="6 6" opacity={ptA} />
+        )}
+        <CornerTick x={cTL.x} y={cTL.y} sx={1} sy={1} opacity={cornerA} />
+        <CornerTick x={cBR.x} y={cBR.y} sx={-1} sy={-1} opacity={cornerA} />
+        {v(S.boxGuides) > 0.001 && (
+          <g opacity={v(S.boxGuides) > 0 ? Math.min(1, v(S.boxGuides) * 1.2) : 0} stroke={AMBER} strokeWidth={2} strokeDasharray="6 6">
+            {tlGo > 0.9 && (
+              <>
+                <line x1={RB.x} y1={RB.y} x2={RB.x} y2={TOP_RULER.y1} />
+                <line x1={RB.x} y1={RB.y} x2={LEFT_RULER.x1} y2={RB.y} />
+              </>
+            )}
+            {brGo > 0.9 && (
+              <>
+                <line x1={RB.x + RB.w} y1={RB.y + RB.h} x2={RB.x + RB.w} y2={TOP_RULER.y1} />
+                <line x1={RB.x + RB.w} y1={RB.y + RB.h} x2={LEFT_RULER.x1} y2={RB.y + RB.h} />
+              </>
+            )}
+          </g>
+        )}
+        <BoxOutline x={RB.x} y={RB.y} w={RB.w} h={RB.h} draw={boxDraw} opacity={boxA} />
 
-        {/* the crosshair ghost lifting into the first slot */}
-        {liftU > 0.003 && liftU < 0.997 && (
-          <g opacity={1 - liftU * 0.3}>
-            <line x1={cx} y1={cy} x2={liftPos.x} y2={liftPos.y} stroke={INK.box} strokeWidth={1} strokeDasharray="4 6" opacity={0.5} />
-            <circle cx={liftPos.x} cy={liftPos.y} r={11} fill="none" stroke={INK.box} strokeWidth={2} />
+        {/* the yellow search */}
+        {scanA > 0.001 && (
+          <g opacity={scanA}>
+            <rect x={scanX - 26} y={F.y + 2} width={52} height={F.h - 4} fill={YELLOW} opacity={0.1} />
+            <line x1={scanX} y1={F.y + 2} x2={scanX} y2={F.y + F.h - 2} stroke={YELLOW} strokeWidth={2} opacity={0.8} />
+            <Crosshair x={scanX} y={gy(F, 560 + 120 * Math.sin(scan * 9))} color={YELLOW} spin={T * 60} />
           </g>
         )}
 
-        {/* ---- the tape ------------------------------------------------------ */}
-        {/* empty slots (structure of the sequence) */}
-        {PHRASE_CELLS.map((c) => <TapeCell key={`slot-${c.key}`} x={c.x} y={PHRASE_Y} w={c.w} h={CELL_H} lines={c.lines} color={INK.muted} ghost opacity={slotsU * (1 - markU / 4) * mainTapeO} />)}
-        {PAYLOAD_CELLS.map((c, i) => {
-          const filled = c.cls === 'coord' ? clamp01(boxU - (i - 1)) : clamp01(markU - (i === 0 ? 2 : 3));
-          return <TapeCell key={`slot-${c.key}`} x={c.x} y={PAYLOAD_Y} w={c.w} h={CELL_H} lines={c.lines} color={INK.muted} ghost opacity={slotsU * (1 - filled) * mainTapeO} />;
-        })}
+        {/* the tiny box */}
+        {tinyA > 0.001 && <BoxOutline x={tinyRect.x} y={tinyRect.y} w={tinyRect.w} h={tinyRect.h} width={0.7} opacity={tinyA} color={BOX_LIT} />}
 
-        {/* the phrase chip → the phrase cell */}
-        {wrapU < 0.997 && <Chip x={chipPos.x} y={chipPos.y} text={PHRASE} color={INK.phrase} opacity={chipU * mainTapeO * chipZoomO} />}
-        <TapeCell x={PHRASE_CELL.x} y={PHRASE_Y} w={PHRASE_CELL.w} h={CELL_H} lines={PHRASE_CELL.lines} color={INK.phrase} opacity={clamp01((wrapU - 0.85) / 0.15) * mainTapeO} size={20} />
-        {/* boundary markers: ref_start, ref_end, box_start, box_end */}
-        {[PHRASE_CELLS[0], PHRASE_CELLS[2], PAYLOAD_CELLS[0], PAYLOAD_CELLS[5]].map((c, i) => {
-          const u = clamp01(markU - i);
-          const y = i < 2 ? PHRASE_Y : PAYLOAD_Y;
-          return <TapeCell key={`mark-${c.key}`} x={c.x} y={y - (1 - ease.enter(u)) * 10} w={c.w} h={CELL_H} lines={c.lines} color={INK.marker} opacity={u * mainTapeO} />;
-        })}
+        {/* the vocabulary shelf */}
+        {shelf > 0.001 && (
+          <g opacity={shelf}>
+            <defs>
+              <clipPath id={`${UID}-shelf`}>
+                <rect x={SHELF_X0} y={SLOT_Y - 40} width={SHELF_X1 - SHELF_X0} height={80} />
+              </clipPath>
+            </defs>
+            <g clipPath={`url(#${UID}-shelf)`}>
+              {[0, 1].map((rep) => {
+                let x = SHELF_X0 - shelfOff + rep * SHELF_LEN + (1 - smooth(shelf)) * 400;
+                return SHELF.map((t, i) => {
+                  const w = SHELF_W[i];
+                  const cx = x + w / 2;
+                  x += w + 10;
+                  if (cx < 0 || cx > 1300) return null;
+                  const edgeFade = clamp01((cx - SHELF_X0) / 80) * clamp01((SHELF_X1 - cx) / 80);
+                  return <Chip key={`${rep}-${i}`} t={t} x={cx} y={SLOT_Y} scale={0.92} opacity={edgeFade} />;
+                });
+              })}
+            </g>
+            <Bracket x1={SHELF_X0 + 20} x2={SHELF_X1 - 20} y={SLOT_Y - 30} dir={-1} draw={v(S.shelfLab)} opacity={v(S.shelfLab)} />
+          </g>
+        )}
+        <Label x={640} y={SLOT_Y - 58} size={26} opacity={v(S.shelfLab) * shelf} halo>
+          one vocabulary: <tspan fill={LILAC}>words</tspan> and <tspan fill={AMBER}>coordinates</tspan>
+        </Label>
+        <Label x={640} y={584} size={24} opacity={v(S.tokLab)} color={SOFT}>
+          token = one piece the model writes
+        </Label>
 
-        {/* point cells <300> <425> plucked from the rulers */}
-        {POINT_TOKENS.map((tok, i) => {
-          const u = ease.move(clamp01(pointU - i));
-          if (u <= 0) return null;
-          const from = i === 0 ? { x: cx, y: IMG.y - 10 } : { x: IMG.x - 10, y: cy };
-          const cell = COORD_CELLS[i];
-          const x = lerp(from.x - cell.w / 2, cell.x, u);
-          const y = lerp(from.y - CELL_H / 2, PAYLOAD_Y, u);
-          return <TapeCell key={tok} x={x} y={y} w={cell.w} h={CELL_H} lines={[tok]} color={INK.coord} opacity={pointO * (0.3 + 0.7 * u)} />;
-        })}
-        {/* box cells <100> <200> from the top-left corner, <500> <650> from the bottom-right */}
-        {COORD_CELLS.map((cell, i) => {
-          const u = ease.move(clamp01(boxU - i));
-          if (u <= 0) return null;
-          const from = i < 2 ? cornerTL : cornerBR;
-          const x = lerp(from.x - cell.w / 2, cell.x, u);
-          const y = lerp(from.y - CELL_H / 2, PAYLOAD_Y, u);
-          return <TapeCell key={cell.key} x={x} y={y} w={cell.w} h={CELL_H} lines={cell.lines} color={INK.coord} opacity={(0.3 + 0.7 * u) * mainO} glow={i === 2 ? atomU : 0} />;
-        })}
-
-        {/* COORDINATE_TOKENS spotlight on <500> */}
-        {atomU > 0.003 && (
-          <g opacity={atomU}>
-            <Txt x={COORD_CELLS[2].x + COORD_CELLS[2].w / 2} y={PAYLOAD_Y + CELL_H + 34} size={18} fill={INK.coord} anchor="middle" mono>COORDINATE_TOKENS[500] → "&lt;500&gt;"</Txt>
-            <Txt x={COORD_CELLS[2].x + COORD_CELLS[2].w / 2} y={PAYLOAD_Y + CELL_H + 58} size={16} fill={INK.muted} anchor="middle">one token id, not three digits · extend_tokens.py</Txt>
+        {/* the point's two chips */}
+        {ptA > 0.001 && (
+          <g opacity={ptA}>
+            {[0, 1].map((i) => (
+              <DashedSlot key={i} x={SLOT_X[i]} y={SLOT_Y} w={100} opacity={v(S.ptSlots) * (1 - (i === 0 ? v(S.dropX) : v(S.dropY)))} />
+            ))}
+            <Bracket x1={SLOT_X[0] - 50} x2={SLOT_X[1] + 50} y={SLOT_Y + 32} draw={v(S.ptSlots)} opacity={v(S.ptSlots)} />
+            <Label x={(SLOT_X[0] + SLOT_X[1]) / 2} y={SLOT_Y + 70} size={24} opacity={v(S.ptSlots)}>
+              point = 2 numbers
+            </Label>
+            {v(S.dropX) > 0 && <Chip t={coordTok(POINT[0])} x={point1.x} y={point1.y} scale={lerp(0.7, 1, smooth(v(S.dropX)))} glow={bump(v(S.dropX))} />}
+            {v(S.dropY) > 0 && <Chip t={coordTok(POINT[1])} x={point2.x} y={point2.y} scale={lerp(0.7, 1, smooth(v(S.dropY)))} glow={bump(v(S.dropY))} />}
+            <Label x={SLOT_X[0]} y={SLOT_Y - 38} size={24} opacity={clamp01(v(S.dropX) * 2)}>
+              across
+            </Label>
+            <Label x={SLOT_X[1]} y={SLOT_Y - 38} size={24} opacity={clamp01(v(S.dropY) * 2)}>
+              down
+            </Label>
           </g>
         )}
 
-        <MathLabel tex={`(x,\\ y) = (${POINT[0]},\\ ${POINT[1]})`} x={TAPE_X} y={PAYLOAD_Y + CELL_H + 40} fontSize={24} anchor="start" color={INK.coord} opacity={s.get(scene.texPointU)} />
-        <MathLabel tex={`(x_1,\\ y_1,\\ x_2,\\ y_2) = (${RED_BOX.join(',\\ ')})`} x={TAPE_X} y={PAYLOAD_Y + CELL_H + 40} fontSize={24} anchor="start" color={INK.coord} opacity={s.get(scene.texBoxU)} />
-
-        {/* ---- the alternate (negative) tape --------------------------------- */}
-        {altU > 0.003 && (
-          <g opacity={altU}>
-            <Txt x={TAPE_X} y={ALT_PHRASE_Y - 12} size={16} fill={INK.yellow} mono>alternate query · the picture has no yellow car</Txt>
-            {ALT_PHRASE_CELLS.map((c) => <TapeCell key={`alt-${c.key}`} x={c.x} y={ALT_PHRASE_Y} w={c.w} h={CELL_H} lines={c.lines} color={c.cls === 'phrase' ? INK.yellow : INK.marker} size={c.cls === 'phrase' ? 20 : undefined} />)}
-            {ALT_PAYLOAD_CELLS.map((c) => (
-              c.cls === 'none' ? (
-                <g key={`alt-${c.key}`}>
-                  <TapeCell x={c.x} y={ALT_PAYLOAD_Y} w={c.w} h={CELL_H} lines={c.lines} color={INK.muted} ghost opacity={1 - noneU} />
-                  <TapeCell x={c.x} y={ALT_PAYLOAD_Y} w={c.w} h={CELL_H} lines={c.lines} color={CLS_COLOR[c.cls]} opacity={noneU} />
-                </g>
-              ) : (
-                <TapeCell key={`alt-${c.key}`} x={c.x} y={ALT_PAYLOAD_Y} w={c.w} h={CELL_H} lines={c.lines} color={CLS_COLOR[c.cls]} />
-              )
+        {/* the box's four slots */}
+        {v(S.boxSlots) > 0.001 && (
+          <g opacity={v(S.boxSlots)}>
+            {[0, 1, 2, 3].map((i) => (
+              <DashedSlot key={i} x={SLOT_X[i]} y={SLOT_Y} w={100} opacity={1 - drop[i]} />
+            ))}
+            <Bracket x1={SLOT_X[0] - 50} x2={SLOT_X[3] + 50} y={SLOT_Y + 32} />
+            <Label x={640} y={SLOT_Y + 70} size={24}>
+              box = 4 numbers
+            </Label>
+            {['x1', 'y1', 'x2', 'y2'].map((n, i) => (
+              <Label key={n} x={SLOT_X[i]} y={SLOT_Y - 38} size={24} family={mono} color={DIM} opacity={clamp01(drop[i] * 2)}>
+                {n}
+              </Label>
             ))}
           </g>
         )}
 
-        {/* ---- task combs ----------------------------------------------------- */}
-        <Comb slots={2} y={PAYLOAD_Y + CELL_H + 14} label="TaskType.POINT · arity 2" u={combP * machO} dim={combB} />
-        <Comb slots={4} y={PAYLOAD_Y + CELL_H + 62} label="TaskType.BBOX · arity 4" u={combB * machO} dim={0} />
+        {/* position numbers: one token, one place */}
+        {places > 0.001 && (
+          <g opacity={places}>
+            {[0, 1, 2, 3].map((i) => (
+              <Label key={i} x={SLOT_X[i]} y={SLOT_Y + 58} size={26} family={mono} color={SOFT} opacity={clamp01(places * 4 - i)}>
+                {i + 1}
+              </Label>
+            ))}
+            <Label x={SLOT_X[0] - 70} y={SLOT_Y + 58} size={24} anchor="end" color={DIM}>
+              place
+            </Label>
+          </g>
+        )}
+
+        {/* the red-car answer: coordinates, phrase, markers */}
+        {redA > 0.001 && (
+          <g opacity={redA} transform={`translate(0, ${redOut * 18})`}>
+            {[0, 1, 2, 3].map((i) => {
+              if (drop[i] <= 0) return null;
+              const p = coordPos(i);
+              if (i === 2 && lift > 0) {
+                const e = smooth(lift);
+                return <Chip key={i} t={ANSWER[4 + i]} x={lerp(p.x, BIG.x, e)} y={lerp(p.y, BIG.y, e) - 30 * bump(lift)} scale={lerp(1, 2.1, e)} glow={e} />;
+              }
+              return <Chip key={i} t={ANSWER[4 + i]} x={p.x} y={p.y} scale={p.scale} glow={bump(drop[i])} />;
+            })}
+            {[0, 1, 2, 3].map((m) => {
+              const u = markers[m];
+              if (u <= 0) return null;
+              const p = markerPos(m);
+              return <Chip key={m} t={ANSWER[[0, 2, 3, 8][m]]} x={p.x} y={p.y - (1 - u) * 26} scale={lerp(1.25, 1, u)} opacity={clamp01(u * 1.5)} glow={1 - u} />;
+            })}
+          </g>
+        )}
+        {phRow < 1 || redA > 0 ? (
+          <Chip t={phTok} x={ph.x} y={ph.y + (phRow >= 1 ? redOut * 18 : 0)} scale={v(S.phIn) > 0 ? lerp(0.6, 1, v(S.phIn)) : 0} opacity={clamp01(v(S.phIn) * 2) * (phRow >= 1 ? redA : 1)} glow={phGlow} />
+        ) : null}
+        <Label x={BIG.x} y={BIG.y + 96} size={30} opacity={v(S.oneTok)} color={INK}>
+          1 chip = 1 token
+        </Label>
+
+        {/* the paper's comparison */}
+        {bars > 0.001 && (
+          <g opacity={bars}>
+            <Label x={1000} y={160} size={20} anchor="start" color={DIM}>
+              the paper's Avg score
+            </Label>
+            <line x1={1000} y1={196} x2={1000} y2={352} stroke={DIM} strokeWidth={2} />
+            <Label x={1006} y={216} size={22} anchor="start" color={AMBER_LIT}>
+              as tokens
+            </Label>
+            <rect x={1000} y={226} width={73.68 * 2 * growA} height={32} rx={3} fill={AMBER} />
+            <Label x={1000 + 73.68 * 2 * growA + 8} y={251} size={24} anchor="start" family={mono} color={AMBER_LIT} opacity={clamp01(growA * 3)}>
+              73.68
+            </Label>
+            <Label x={1006} y={298} size={22} anchor="start" color={SOFT}>
+              as typed digits
+            </Label>
+            <rect x={1000} y={308} width={71.21 * 2 * growB} height={32} rx={3} fill="#8a96ab" />
+            <Label x={1000 + 71.21 * 2 * growB + 8} y={333} size={24} anchor="start" family={mono} color={SOFT} opacity={clamp01(growB * 3)}>
+              71.21
+            </Label>
+            <Label x={1000} y={378} size={22} anchor="start" color="#fda4af" opacity={v(S.slowTag)}>
+              ran at ¼ the speed
+            </Label>
+          </g>
+        )}
+
+        {/* the yellow-car answer */}
+        {v(S.yPh) > 0.001 && yA > 0.001 && (
+          <g opacity={yA}>
+            {(() => {
+              const t = NONE_ANSWER[1];
+              const p = arc(PARK, { x: Y_ROW1[1], y: ROW1_Y }, v(S.yPhRow), 60);
+              return <Chip t={t} x={p.x} y={p.y} scale={lerp(0.6, 1, v(S.yPh))} opacity={clamp01(v(S.yPh) * 2)} />;
+            })()}
+            {[0, 2].map((i) => (
+              <Chip key={i} t={NONE_ANSWER[i]} x={Y_ROW1[i]} y={ROW1_Y} opacity={clamp01(v(S.yMarks) * 3 - (i === 0 ? 0 : 0.7))} />
+            ))}
+            {[0, 2].map((i) => (
+              <Chip key={i} t={NONE_ANSWER[3 + i]} x={Y_ROW2[i]} y={ROW2_Y} opacity={clamp01(v(S.yMarks) * 3 - (i === 0 ? 1.2 : 1.9))} />
+            ))}
+            <Chip t={NONE_ANSWER[4]} x={Y_ROW2[1]} y={ROW2_Y} scale={lerp(1.3, 1, v(S.yNone))} opacity={clamp01(v(S.yNone) * 2)} glow={1 - v(S.yNone)} />
+          </g>
+        )}
+        <Label x={1112} y={240} size={30} color={YELLOW} opacity={v(S.noYellow) * yA}>
+          no yellow car
+        </Label>
+        <Label x={1112} y={278} size={30} color={SOFT} opacity={v(S.noYellow) * yA}>
+          in the picture
+        </Label>
+
+        {/* the merged answer, measured */}
+        {v(S.measure) > 0.001 && (
+          <g>
+            {(() => {
+              const x0 = FINAL[0] - chipWidth(ANSWER[0]) / 2;
+              const x1 = FINAL[8] + chipWidth(ANSWER[8]) / 2;
+              const m = v(S.measure);
+              const xe = lerp(x0, x1, m);
+              return (
+                <g stroke={SOFT} strokeWidth={2}>
+                  <line x1={x0} y1={FINAL_Y + 36} x2={xe} y2={FINAL_Y + 36} />
+                  <line x1={x0} y1={FINAL_Y + 28} x2={x0} y2={FINAL_Y + 44} />
+                  {m > 0.98 && <line x1={x1} y1={FINAL_Y + 28} x2={x1} y2={FINAL_Y + 44} />}
+                </g>
+              );
+            })()}
+          </g>
+        )}
+        <Label x={640} y={FINAL_Y + 74} size={28} color={INK} opacity={v(S.finalLab)}>
+          a place in a picture = a short row of tokens
+        </Label>
+
+        <Label x={52} y={108} size={22} anchor="start" color={DIM} opacity={v(S.exLabel) * (1 - zoomA)}>
+          an example picture
+        </Label>
+        <Label x={52} y={490} size={24} anchor="start" color={TEAL_LIT} opacity={v(S.markLab)}>
+          marker =
+        </Label>
+        <Label x={52} y={520} size={24} anchor="start" color={TEAL_LIT} opacity={v(S.markLab)}>
+          a signpost token
+        </Label>
       </Camera>
 
-      {/* ---- closing label on an opaque panel ------------------------------- */}
-      {labelU > 0.003 && (
-        <g opacity={labelU}>
-          <rect x={640} y={436} width={560} height={90} rx={16} fill={INK.bg} />
-          <rect x={640} y={436} width={560} height={90} rx={16} fill={INK.panel} stroke={INK.coord} strokeWidth={1.5} />
-          <Txt x={920} y={474} size={24} weight={700} anchor="middle">image location → shared token sequence</Txt>
-          <Txt x={920} y={504} size={15} fill={INK.muted} anchor="middle" mono>&lt;100&gt;&lt;200&gt;&lt;500&gt;&lt;650&gt; · four atomic tokens</Txt>
+      {/* ruler end labels, outside the camera so they stay readable */}
+      {rulerA > 0.001 && zoomA < 0.99 && (
+        <g opacity={(1 - zoomA) * clamp01(ticks * 3 - 2) * (1 - v(S.rulerLabOut))}>
+          <Label x={LEFT_RULER.x0 - 8} y={TOP_RULER.y1 - 2} size={24 + 10 * bump(p0)} anchor="end" family={mono} color={p0 > 0 && p0 < 1 ? AMBER_LIT : SOFT}>
+            0
+          </Label>
+          <Label x={F.x + F.w + 10} y={TOP_RULER.y1 - 2} size={24 + 10 * bump(p9)} anchor="start" family={mono} color={p9 > 0 && p9 < 1 ? AMBER_LIT : SOFT}>
+            999
+          </Label>
+          <Label x={LEFT_RULER.x0 - 8} y={F.y + F.h + 6} size={24 + 10 * bump(p9)} anchor="end" family={mono} color={p9 > 0 && p9 < 1 ? AMBER_LIT : SOFT}>
+            999
+          </Label>
         </g>
       )}
-    </>
+
+      {/* the magnifier on the left ruler */}
+      {lens > 0.001 && (
+        <g opacity={lens}>
+          <defs>
+            <clipPath id={`${UID}-lens`}>
+              <circle cx={LENS.x} cy={LENS.y} r={70 * lens} />
+            </clipPath>
+          </defs>
+          <line x1={LENS.x + 50} y1={LENS.y - 50} x2={LEFT_RULER.x0 - 6} y2={gy(F, 500) + 6} stroke={SOFT} strokeWidth={2} />
+          <circle cx={(LEFT_RULER.x0 + LEFT_RULER.x1) / 2} cy={gy(F, 500)} r={12} fill="none" stroke={SOFT} strokeWidth={2} />
+          <circle cx={LENS.x} cy={LENS.y} r={70 * lens} fill="#121a2b" />
+          <g clipPath={`url(#${UID}-lens)`}>
+            <rect x={LENS.x + 16} y={LENS.y - 80} width={40} height={160} fill="#1a2336" />
+            {Array.from({ length: 16 }, (_, i) => {
+              const y = LENS.y - 78 + ((i * 13 + T * 6) % (16 * 13));
+              return <line key={i} x1={LENS.x + 56} x2={LENS.x + 30} y1={y} y2={y} stroke={INK} strokeWidth={2.5} />;
+            })}
+          </g>
+          <circle cx={LENS.x} cy={LENS.y} r={70 * lens} fill="none" stroke={SOFT} strokeWidth={4} />
+          <circle cx={LENS.x} cy={LENS.y} r={70 * lens + 5} fill="none" stroke={SOFT} strokeOpacity={0.25} strokeWidth={4} />
+          <Label x={LENS.x} y={LENS.y + 102} size={24} color={SOFT} opacity={clamp01(lens * 2 - 1)}>
+            single steps
+          </Label>
+        </g>
+      )}
+
+      {/* one thousand steps */}
+      {bigA > 0.001 && (
+        <g opacity={bigA}>
+          <Label x={1112} y={258} size={96} family={mono} weight={700} color={INK}>
+            1000
+          </Label>
+          <Label x={1112} y={300} size={30} color={SOFT}>
+            steps
+          </Label>
+        </g>
+      )}
+
+      {/* the lean-in on the tiny box, written at screen size */}
+      {zoomA > 0.01 && (() => {
+        const st = scr(gx(F, 600.5), TOP_RULER.y0);
+        const bx = scr(tinyRect.x + tinyRect.w, tinyRect.y + tinyRect.h / 2);
+        const out = 1 - v(S.tinyOut);
+        const edgeA = clamp01(edge * 4);
+        return (
+          <g opacity={zoomA * out}>
+            {v(S.step) > 0.01 && (
+              <g opacity={v(S.step)}>
+                <line x1={st.x} y1={st.y - 4} x2={st.x} y2={st.y - 30} stroke={AMBER} strokeWidth={2.5} />
+                <Label x={st.x + 10} y={st.y - 34} size={28} anchor="start" color={AMBER_LIT} halo>
+                  1 step ≈ a thousandth of the width
+                </Label>
+              </g>
+            )}
+            <Label x={bx.x + 40} y={bx.y - 14} size={30} anchor="start" color={INK} opacity={v(S.tiny)} halo>
+              made-up tiny box
+            </Label>
+            <Label x={bx.x + 40} y={bx.y + 24} size={28} anchor="start" color={SOFT} opacity={v(S.tiny) * clamp01(1 - edge * 10)} halo>
+              20 steps wide
+            </Label>
+            <Label x={bx.x + 40} y={bx.y + 24} size={28} anchor="start" color={AMBER_LIT} opacity={clamp01(edge * 5 - 0.6)} halo>
+              right edge moves 5 steps
+            </Label>
+            <Label x={bx.x + 40} y={bx.y + 92} size={48} anchor="start" weight={700} color={INK} opacity={v(S.sum)} halo>
+              5 ÷ 20 = 25% wider
+            </Label>
+            <Label x={500} y={430} size={28} anchor="end" color="#fda4af" opacity={v(S.gapTag)} halo>
+              paper: tiny boxes
+            </Label>
+            <Label x={500} y={466} size={28} anchor="end" color="#fda4af" opacity={v(S.gapTag)} halo>
+              are still a gap
+            </Label>
+          </g>
+        );
+      })()}
+    </g>
   );
 }
-
 export const vizScene = () => scene;

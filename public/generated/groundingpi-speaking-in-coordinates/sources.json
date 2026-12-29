@@ -1,0 +1,650 @@
+{
+ "version": 1,
+ "slug": "groundingpi-speaking-in-coordinates",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The thousand-step ruler",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "The paper says the coordinate tokens share the output vocabulary of the grounding decoder.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "share the output vocabulary"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The protocol defines 1000 coordinate values, 0 through 999, one token each.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GRID_SIZE, GRID_MAX",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "30",
+       "quote": "GRID_SIZE = 1000"
+      },
+      {
+       "label": "GRID_SIZE, GRID_MAX",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "31",
+       "quote": "GRID_MAX = GRID_SIZE - 1"
+      },
+      {
+       "label": "COORDINATE_TOKENS",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "41",
+       "quote": "for value in range(GRID_SIZE)"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A point takes two coordinates, the first across the width and the second down the height.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "TaskType.arity",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "130",
+       "quote": "return 4 if self is TaskType.BBOX else 2"
+      },
+      {
+       "label": "visualize",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "111",
+       "quote": "canvas.width - 1 if i % 2 == 0 else canvas.height - 1"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Four coordinates in x1, y1, x2, y2 order, with x1 < x2 and y1 < y2, mark the top-left and bottom-right corners.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "_validate_tuple",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "289",
+       "quote": "x1, y1, x2, y2 = coordinate"
+      },
+      {
+       "label": "_validate_tuple",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "290",
+       "quote": "if x1 >= x2 or y1 >= y2:"
+      },
+      {
+       "label": "Section 7.1",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "A box uses four consecutive coordinate tokens in $xyxy$ order"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "These numbers are atomic tokens, so each coordinate takes one place in the output sequence. On the paper's average score, tokens reach 73.68; typed digits reach 71.21 and run at a quarter of the speed.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.1, Table 6 (token roles)",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "One atomic token per quantized coordinate"
+      },
+      {
+       "label": "Section 5.3, Figure 10",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "Quantized coordinates improve Avg from 71.21 to 73.68"
+      },
+      {
+       "label": "Ablations in the appendix",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "The reported textual speed is 0.25"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The serializer writes the phrase inside object-reference markers and the payload inside box markers.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "serialize_answer",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "397",
+       "quote": "{OBJECT_REF_START}{entry.phrase}{OBJECT_REF_END}"
+      },
+      {
+       "label": "serialize_answer",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "398",
+       "quote": "{BOX_START}{payload}{BOX_END}"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "An absent queried category keeps its label and gets the payload None in place of coordinates.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "an absent queried category yields None"
+      },
+      {
+       "label": "NEGATIVE_PAYLOAD",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "38",
+       "quote": "NEGATIVE_PAYLOAD = \"None\""
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Each step is about a thousandth of the picture's width or height, so a few steps move a small box a lot. The paper says tiny-box precision is still a clear gap.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "visualize",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "111",
+       "quote": "v / 999 * (canvas.width - 1 if i % 2 == 0 else canvas.height - 1)"
+      },
+      {
+       "label": "Section 12.2, VisDrone",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "Small absolute coordinate errors can substantially change tiny-box overlap"
+      },
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "tiny-box localization, high-IoU boundaries, TotalText OCR, FSC147 visual prompting, and frontier-level GUI grounding retain clear gaps"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The supervised stage trains the model to output these short sequences, so a location becomes text the model can generate.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "SFT aligns coordinates with visual locations and learns the shared output protocol"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "An image becomes a sentence",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The released client posts one image part and one text prompt to the chat endpoint.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GroundingPi.predict",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "91",
+       "quote": "\"type\": \"image_url\""
+      },
+      {
+       "label": "GroundingPi.predict",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "92",
+       "quote": "\"text\": prompt"
+      },
+      {
+       "label": "GroundingPi.predict",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "96",
+       "quote": "self.base_url + \"/chat/completions\""
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The encoder is MoonViT, which takes a grid description of the image and patches it, so it returns a grid of visual features.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "couples a MoonViT-V2 (Kimi K3) visual encoder"
+      },
+      {
+       "label": "GroundingPIVisionModel.forward",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "models/vlm/modeling_groundingpi.py",
+       "lines": "1007",
+       "quote": "image_grid_thw is required for K3 MoonViT3D"
+      },
+      {
+       "label": "GroundingPIVisionModel.forward",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "models/vlm/modeling_groundingpi.py",
+       "lines": "1008",
+       "quote": "patch_embed.proj.weight.dtype"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The projector merges each 2 by 2 block of neighboring features, so four features form one group.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GroundingPITwoLayerProjector",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "models/vlm/modeling_groundingpi.py",
+       "lines": "965",
+       "quote": "K3-native 2x2 patch merger followed by a two-layer MLP"
+      },
+      {
+       "label": "spatial_merge_size",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "models/vlm/configuration_groundingpi.py",
+       "lines": "34",
+       "quote": "spatial_merge_size: int = 2"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Two linear layers with a GELU between them map each merged group into the language model's embedding width.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "maps them to the language embedding space through a two-layer MLP"
+      },
+      {
+       "label": "GroundingPITwoLayerProjector.forward",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "models/vlm/modeling_groundingpi.py",
+       "lines": "990",
+       "quote": "self.fc2(self.act(self.fc1(item)))"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The visual embeddings are scattered into the image placeholder positions of the input, next to the prompt words.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "forward (image embedding merge)",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "models/vlm/modeling_groundingpi.py",
+       "lines": "1318",
+       "quote": "inputs_embeds.masked_scatter(image_mask, image_embeds)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Each output token is predicted from the image embeddings, the query, and the output tokens written so far.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "The decoder generates a variable-length response $Y$ autoregressively"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Labels are ordinary text tokens, markers are the model's native special tokens, and coordinates are added to the same tokenizer, so all are choices from one output vocabulary.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 7.1, Table 6 (token roles)",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "labels and punctuation use ordinary language tokens"
+      },
+      {
+       "label": "TaskType",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "122",
+       "quote": "both types use Qwen's native box wrapper tokens"
+      },
+      {
+       "label": "tokenizer extension",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "train/tokenizer/extend_tokens.py",
+       "lines": "151",
+       "quote": "list(COORDINATE_TOKENS)"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The supervised stage teaches the model to match coordinates to locations and to follow the output format.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "SFT aligns coordinates with visual locations and learns the shared output protocol"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The reinforcement stage samples 8 answers per image and query and scores them for localization, target coverage, and structured output.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3.3",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "To directly optimize localization, target coverage"
+      },
+      {
+       "label": "Section 3.3.3",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "with $G=8$ autoregressive responses per image"
+      },
+      {
+       "label": "Section 7.6.1, strict localization and output quality",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "Format, count, and ordering scores assess the structured response"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The released client sends the image and phrase to the served grounding model, and the answer comes back through the parser.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Physical Intelligence section",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "README.md",
+       "lines": "348",
+       "quote": "The Hugging Face release is a grounding vision-language model."
+      },
+      {
+       "label": "GroundingPi.predict",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "98",
+       "quote": "return parse_response(json.load(response), task)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "A box must survive the parser",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The client reads the raw content and parses it into an answer before any prediction is used.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "parse_response",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "43",
+       "quote": "raw = choice[\"message\"][\"content\"]"
+      },
+      {
+       "label": "parse_response",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "49",
+       "quote": "entries = parse_answer(raw, task=task, require_canonical=True)"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The parser expects the boundary markers in order and must consume the whole string.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "parse_answer",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "481",
+       "quote": "Parse an answer and require the grammar to consume the complete string."
+      },
+      {
+       "label": "parse_answer",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "493",
+       "quote": "_expect(text, position, OBJECT_REF_START"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Each coordinate must lie from 0 to 999, and a box needs x1 < x2 and y1 < y2, so its width and height are positive.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_validate_scalar",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "268",
+       "quote": "if not 0 <= value <= grid_max:"
+      },
+      {
+       "label": "_validate_tuple",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "290",
+       "quote": "if x1 >= x2 or y1 >= y2:"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A None payload parses to no coordinates, and the client draws nothing for it.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "_parse_payload",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "434",
+       "quote": "if payload == NEGATIVE_PAYLOAD:"
+      },
+      {
+       "label": "visualize",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "110",
+       "quote": "for coords in prediction.coordinates or ():"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "An out-of-range coordinate raises a ValueError during parsing, and parse_response then clears the predictions.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CoordinateError",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "113",
+       "quote": "class CoordinateError(FormatError):"
+      },
+      {
+       "label": "FormatError",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/protocol.py",
+       "lines": "105",
+       "quote": "class FormatError(ValueError):"
+      },
+      {
+       "label": "parse_response",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "51",
+       "quote": "except ValueError as exc:"
+      },
+      {
+       "label": "parse_response",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "58",
+       "quote": "predictions = ()"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A response that did not finish with stop is marked incomplete, and its predictions are cleared even if it parses.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "parse_response",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "53",
+       "quote": "Partial output must never become a successful prediction, even if its"
+      },
+      {
+       "label": "parse_response",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "55",
+       "quote": "if finish != \"stop\":"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Accepted coordinates scale back to pixels using the image width and height: divide by 999, then multiply by the size minus one.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "visualize",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "111",
+       "quote": "v / 999 * (canvas.width - 1 if i % 2 == 0 else canvas.height - 1)"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "visualize draws the recovered box as a red rectangle on the image.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "visualize",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "114",
+       "quote": "draw.rectangle(pixels, outline=\"red\", width=3)"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Passing these checks proves the answer is well formed and complete, not that the right object was found. Training scores that by overlap: the area two boxes share, divided by the area they cover together.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Result.valid",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "grounding_pi/client.py",
+       "lines": "33",
+       "quote": "return self.parse_error is None and self.finish_reason == \"stop\""
+      },
+      {
+       "label": "Section 3.3.3",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "reference-wise maximum-IoU matching with class validation"
+      },
+      {
+       "label": "Section 7.6.1, strict localization and output quality",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "the matched-box IoU term provides continuous localization feedback"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The image becomes visual embeddings, not tokens; the code places those embeddings into the input at the image positions.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.39601",
+       "quote": "produce visual embeddings"
+      },
+      {
+       "label": "forward (image embedding merge)",
+       "repo": "groundingpi/GroundingPI@0047d4510e201fecfd77126f6036088638aa85d2",
+       "path": "models/vlm/modeling_groundingpi.py",
+       "lines": "1318",
+       "quote": "inputs_embeds.masked_scatter(image_mask, image_embeds)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -5,6 +5,44 @@
   "subtitle": "From predictor to actor — and why an agent's word is the expensive claim",
   "animal": "animal.webp",
   "accent": "#e07b1a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,17 +52,17 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        11.355,
-        19.993,
-        34.389,
-        47.322,
-        60.465,
-        71.03,
-        84.173,
-        97.176,
-        107.277
+        13.231,
+        24.958,
+        41.132,
+        57.571,
+        74.633,
+        87.26,
+        101.605,
+        116.251,
+        127.629
       ],
-      "duration": 117.215
+      "duration": 140.955
     },
     {
       "number": 2,
@@ -34,17 +72,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        11.633,
-        23.011,
-        34.273,
-        47.729,
-        57.075,
-        67.873,
-        81.073,
-        92.312,
-        101.96
+        12.616,
+        25.306,
+        39.137,
+        53.683,
+        64.16,
+        76.312,
+        90.775,
+        103.435,
+        115.152
       ],
-      "duration": 109.878
+      "duration": 125.152
     },
     {
       "number": 3,
@@ -54,16 +92,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        11.471,
-        26.854,
-        36.467,
-        50.272,
-        62.033,
-        78.833,
-        90.571,
-        105.653
+        12.575,
+        27.64,
+        37.921,
+        53.594,
+        66.864,
+        85.161,
+        101.232,
+        115.739
       ],
-      "duration": 114.151
+      "duration": 126.621
     },
     {
       "number": 4,
@@ -73,17 +111,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        11.378,
-        23.058,
-        34.517,
-        44.118,
-        58.445,
-        73.723,
-        87.586,
-        96.665,
-        111.793
+        12.8,
+        24.224,
+        37.036,
+        50.412,
+        67.888,
+        80.575,
+        96.218,
+        106.685,
+        123.033
       ],
-      "duration": 125.11
+      "duration": 139.151
     },
     {
       "number": 5,
@@ -93,17 +131,17 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        10.855,
-        23.418,
-        38.615,
-        53.639,
-        64.447,
-        79.076,
-        94.621,
-        111.015,
-        125.376
+        14.6,
+        29.861,
+        46.685,
+        63.594,
+        75.928,
+        91.247,
+        108.511,
+        120.615,
+        137.036
       ],
-      "duration": 138.484
+      "duration": 154.848
     }
   ]
 }

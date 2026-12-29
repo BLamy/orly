@@ -5,42 +5,9 @@
   "animal": "animal.webp",
   "accent": "#1f6fb2",
   "renewed": {
-    "on": "2026-12-25",
-    "sources": {
-      "requestedModel": "claude-haiku-5-5",
-      "usedModels": [
-        "claude-haiku-5-5"
-      ],
-      "provider": "anthropic",
-      "authentication": "claude-plan"
-    },
-    "direction": {
-      "requestedModel": "claude-sonnet-5-5",
-      "usedModels": [
-        "claude-haiku-5-5",
-        "claude-sonnet-5-5"
-      ],
-      "provider": "anthropic",
-      "authentication": "claude-plan"
-    },
-    "changedLines": {
-      "requestedModel": "claude-haiku-5-5",
-      "usedModels": [
-        "claude-haiku-5-5"
-      ],
-      "provider": "anthropic",
-      "authentication": "claude-plan"
-    },
-    "scenes": {
-      "requestedModel": "claude-opus-5-5",
-      "usedModels": [
-        "claude-haiku-5-5",
-        "claude-opus-5-5"
-      ],
-      "provider": "anthropic",
-      "authentication": "claude-plan"
-    }
+    "on": "2026-12-29"
   },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -51,16 +18,16 @@
       "cues": [
         0,
         12.08,
-        24.094,
-        36.817,
-        47.778,
-        61.964,
-        73.794,
-        82.732,
-        97.57,
-        107.866
+        24.116,
+        36.839,
+        47.8,
+        61.986,
+        73.816,
+        82.754,
+        97.615,
+        108.652
       ],
-      "duration": 124.405
+      "duration": 127.04
     },
     {
       "number": 2,
@@ -70,15 +37,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        12.854,
-        28.205,
-        40.97,
-        53.052,
-        64.272,
-        78.899,
-        94.405
+        15.493,
+        30.872,
+        42.13,
+        54.229,
+        64.468,
+        79.094,
+        95.168
       ],
-      "duration": 107.218
+      "duration": 107.981
     },
     {
       "number": 3,
@@ -88,16 +55,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        11.295,
-        22.891,
-        35.996,
-        48.462,
-        60.495,
-        74.857,
-        90.028,
-        107.848
+        14.927,
+        28.038,
+        41.143,
+        53.609,
+        65.642,
+        80.128,
+        95.303,
+        110.183
       ],
-      "duration": 123.42
+      "duration": 126.879
     },
     {
       "number": 4,
@@ -111,13 +78,12 @@
         24.968,
         37.74,
         51.591,
-        66.016,
-        78.879,
-        91.421,
-        104.466
+        66.011,
+        78.382,
+        90.949,
+        106.539
       ],
-      "duration": 122.755
+      "duration": 124.828
     }
-  ],
-  "sources": "sources.json"
+  ]
 }

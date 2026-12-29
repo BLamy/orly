@@ -5,70 +5,6 @@
   "subtitle": "Fixed options, set-aware judgment, and reusable memory",
   "animal": "animal.webp",
   "accent": "#e07b1a",
-  "chapters": [
-    {
-      "number": 1,
-      "title": "Fixed options, changing judgments",
-      "blurb": "Watch the paper’s geometric construction reverse a preference, then survive a permutation.",
-      "scene": "books/jeva-fresh-decisions/chapter-1",
-      "audio": "audio/chapter-1.mp3",
-      "cues": [
-        0,
-        5.306,
-        13.235,
-        20.607,
-        27.875,
-        35.851,
-        44.048,
-        51.014,
-        59.327,
-        66.212,
-        76.986
-      ],
-      "duration": 85.124
-    },
-    {
-      "number": 2,
-      "title": "Which answer, or no answer?",
-      "blurb": "Separate relative competition from answer coverage and read Choice, Noul, and Score correctly.",
-      "scene": "books/jeva-fresh-decisions/chapter-2",
-      "audio": "audio/chapter-2.mp3",
-      "cues": [
-        0,
-        7.93,
-        16.671,
-        24.555,
-        33.97,
-        41.563,
-        50.34,
-        60.058,
-        68.475,
-        76.636,
-        85.483
-      ],
-      "duration": 93.343
-    },
-    {
-      "number": 3,
-      "title": "Reuse the options, decide again",
-      "blurb": "Follow complete-tuple and per-option caches across new requests and new candidate sets.",
-      "scene": "books/jeva-fresh-decisions/chapter-3",
-      "audio": "audio/chapter-3.mp3",
-      "cues": [
-        0,
-        6.838,
-        15.116,
-        23.301,
-        30.383,
-        38.638,
-        47.334,
-        57.284,
-        65.307,
-        75.047
-      ],
-      "duration": 85.821
-    }
-  ],
   "paper": {
     "title": "Jeva: System One Models from First Principles",
     "authors": [
@@ -101,5 +37,106 @@
     "pipeline": "scene-native",
     "illustrativeData": true
   },
-  "sources": "sources.json"
+  "sources": "sources.json",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Fixed options, changing judgments",
+      "blurb": "Watch the paper’s geometric construction reverse a preference, then survive a permutation.",
+      "scene": "books/jeva-fresh-decisions/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        7.194,
+        16.3,
+        26.588,
+        36.334,
+        46.268,
+        55.621,
+        63.691,
+        73.249,
+        82.809,
+        96.262
+      ],
+      "duration": 105.883
+    },
+    {
+      "number": 2,
+      "title": "Which answer, or no answer?",
+      "blurb": "Separate relative competition from answer coverage and read Choice, Noul, and Score correctly.",
+      "scene": "books/jeva-fresh-decisions/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        10.046,
+        20.553,
+        29.134,
+        39.879,
+        48.979,
+        60.201,
+        71.259,
+        80.75,
+        94.951,
+        106.678
+      ],
+      "duration": 116.586
+    },
+    {
+      "number": 3,
+      "title": "Reuse the options, decide again",
+      "blurb": "Follow complete-tuple and per-option caches across new requests and new candidate sets.",
+      "scene": "books/jeva-fresh-decisions/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        13.098,
+        22.666,
+        35.828,
+        44.659,
+        54.043,
+        64.531,
+        75.876,
+        90.387,
+        101.398
+      ],
+      "duration": 115.328
+    }
+  ]
 }

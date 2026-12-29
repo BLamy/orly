@@ -114,7 +114,7 @@ function buildScene() {
   up(sumShift, voice.at(3) - 0.2, 1.2, 1, ease.move);
   const r8 = ch('r8');
   up(r8, voice.on(3, 'eight'), 0.7, 1, ease.draw);
-  up(r8, voice.end(4) + 0.3, 0.5, 0);
+  up(r8, voice.at(4) + 0.4, 0.5, 0);
   const bar = ch('bar');
   up(bar, voice.on(3, 'shelf and'), 0.5);
   up(bar, voice.on(3, 'eight inches#2') - 0.1, 0.4, 0);
@@ -137,7 +137,7 @@ function buildScene() {
   const split = ch('split');
   up(split, voice.on(4, 'two pieces') - 0.2, 0.8, 1, ease.move);
   const dims = ch('dims');
-  up(dims, voice.on(4, 'seventeen'), 0.5);
+  up(dims, voice.on(4, 'two pieces'), 0.5);
   up(dims, voice.end(5) + 0.3, 0.5, 0);
   const fly = ch('fly');
   up(fly, voice.on(4, 'one for each'), 1.2, 1, ease.move);
@@ -220,7 +220,7 @@ const scene = buildScene();
 function plankBox(key: string, o: V3, size: V3, opacity = 1, glass = 0, tone = WOOD_TOP): Face[] {
   const top = (w: number, h: number) => <Plank w={w} h={h} glass={glass} tone={tone} seed={key.length * 7} />;
   const edge = (w: number, h: number) => <rect width={w} height={h} fill="#c9a46a" opacity={1 - glass * 0.75} />;
-  return boxFaces({ key, o, size, opacity, draw: { top, bottom: top, front: edge, back: edge, left: edge, right: edge } });
+  return boxFaces({ key, o, size, opacity, topNear: 14, draw: { top, bottom: top, front: edge, back: edge, left: edge, right: edge } });
 }
 
 /** wing turned with its raw end forward, swung about its front end by theta degrees */
@@ -533,6 +533,7 @@ export function Render({ s }: { s: SceneState }) {
               <circle cx={74} cy={26} r={6} fill="#120c07" />
             </g>
             <Txt x={q[0] - 36} y={q[1] - 124} size={34} anchor="start">one bought board</Txt>
+            <Txt x={q[0] - 36} y={q[1] - 86} size={30} weight={800} color={AMBER_TEXT} anchor="start">19 × 17.5 in</Txt>
             {cl > 0.002 && <line x1={A[0]} y1={A[1]} x2={lerp(A[0], B[0], cl)} y2={lerp(A[1], B[1], cl)} stroke="#ffd27a" strokeWidth={5} strokeDasharray="12 8" />}
           </g>
         );
@@ -544,6 +545,8 @@ export function Render({ s }: { s: SceneState }) {
           <g opacity={o}>
             <Txt x={1090} y={440} size={34} weight={700}>2 pieces:</Txt>
             <Txt x={1090} y={484} size={38} weight={800} color={AMBER_TEXT}>17.5 × 9.5 in</Txt>
+            <Txt x={1090} y={526} size={26}>big top covers 3.5 in more;</Txt>
+            <Txt x={1090} y={560} size={26}>the last 3 in stay open</Txt>
           </g>
         );
       })()}

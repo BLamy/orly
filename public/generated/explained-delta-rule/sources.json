@@ -1,0 +1,747 @@
+{
+ "version": 1,
+ "slug": "explained-delta-rule",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Matrix as Memory",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The delta rule is one update rule for a matrix used as an associative memory, and the later models in this family keep it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2 (DeltaNet as online gradient descent)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "treats $\\mathbf{S}$ as a learnable associative memory that continually corrects itself toward the mapping"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "while remaining consistent with the classical delta rule"
+      },
+      {
+       "label": "State width d of the single-head recurrence in the state-tracking test (the memory's width)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "state width $d=16$"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Fast weights are a second set of weights that the input rewrites at each step; slow weights are context-independent and learned in training.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2 (Background)",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "A traditional slow net with slow weights continually changes or reprograms the fast weights of a fast net"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Storing a key-value association adds the outer product of the key and the value to the matrix.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "additive outer products between keys and values"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Multiplying the matrix by a key returns the value stored under that key, plus crosstalk from the other stored pairs, because the readout is a linear combination of values.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1 (Capacity limitation)",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "the dot product will attend to more than one key and return a linear combination of values"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Keys that are not orthogonal make stored pairs interfere, so their imprints overlap as more pairs are written.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1 (Capacity limitation)",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "to prevent associations from interfering with each other upon retrieval, the respective keys need to be orthogonal"
+      },
+      {
+       "label": "State width d of the single-head recurrence in the state-tracking test (the memory's width)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "state width $d=16$"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Average recall over the stored pairs falls as pairs are added to one fixed matrix, because the keys are not orthogonal and retrieval errors follow.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1 (Capacity limitation)",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "associations will result in a retrieval error"
+      },
+      {
+       "label": "Section 4.1 (Capacity limitation)",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "to prevent associations from interfering with each other upon retrieval, the respective keys need to be orthogonal"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The purely additive write has no step that checks which stored memories it should overwrite.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2 (Linear attention as online learning)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "However, such an objective provides no criterion for which memories to erase"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A sixteen-dimensional key space has at most sixteen independent (orthogonal) keys. The additive write reads values back without crosstalk only when the keys are orthogonal; storing more than d associations results in a retrieval error.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1 (Capacity limitation)",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "there cannot be more than"
+      },
+      {
+       "label": "Section 4.1 (Capacity limitation)",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "associations will result in a retrieval error"
+      },
+      {
+       "label": "State width d of the single-head recurrence in the state-tracking test (the memory's width)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "state width $d=16$"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Write the Error, Not the Fact",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "An additive write never removes anything, so three writes to one key leave three values stacked in the matrix.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2 (Linear attention as online learning)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "which continually reinforces recent key–value pairs without any forgetting"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Reading an additive memory with a key returns a linear combination of every value stored under similar keys, old versions included.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1 (Capacity limitation)",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "the dot product will attend to more than one key and return a linear combination of values"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The delta rule writes the target value minus the value the memory currently returns for that key.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2 (Fast-weight update perspective)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "the target value minus the value currently read from memory"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "When a key comes back, the delta rule subtracts what the memory reads for that key before it writes the new value, so it corrects the old mapping instead of adding to it.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2 (Fast-weight update perspective)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "the target value minus the value currently read from memory"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "such that the FWP can more easily learn to correct the current mapping from keys to values"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "With the write strength at one, the old value for a key is completely removed on the way in, so a rewritten key reads back its new value.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2 (DeltaNet)",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "the old value is completely removed"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Expanding S + βk(v − Sᵀk)ᵀ, with (Sᵀk)ᵀ = kᵀS, gives (I − βkkᵀ)S + βkvᵀ: the same update written in one line, which for a unit key shrinks the state along k before the fresh write.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2 (DeltaNet as online gradient descent)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "(\\mathbf{I}-\\beta_{t}\\bm{k}_{t}\\bm{k}_{t}^{\\top})\\mathbf{S}_{t-1}+\\beta_{t}\\bm{k}_{t}\\bm{v}_{t}^{\\top}"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "That fused form sits at the heart of today's delta-rule models. But notice: how much old value goes out and how much new goes in share one knob, beta. Keep that in mind.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2 (Forgetting and overwriting)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "It controls both how much old content is erased from the read direction and how much new value is written"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "On one stream, the delta run reads each key before writing it and the additive run does not, so the delta run recalls the latest values better.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2 (Fast-weight update perspective)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "the value currently read from memory"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Forgetting as a Feature",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Without a forgetting term, the accumulated state grows without bound, and interference builds up over long contexts.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2 (Linear attention as online learning)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "the accumulated state grows unbounded, leading to interference over long contexts"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A diagonal decay that shrinks every channel a little before each write gives the state fine-grained, per-channel forgetting.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3 (KDA)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "enables fine-grained control over memory decay"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "With no decay, each key reads back a linear combination of all the stored values, so every pair's recall is mediocre.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1 (Capacity limitation)",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "the dot product will attend to more than one key and return a linear combination of values"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "After n later writes an earlier write is scaled by α to the power n, so with α = 0.85 the oldest of 24 writes keeps about two percent of its weight (0.85 to the 23rd is about 0.024, by hand).",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2 (Forgetting and overwriting)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The decay gives the model a global forgetting operation"
+      },
+      {
+       "label": "Section 2.2 (Forgetting and overwriting)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "each earlier write is read at time"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A fixed decay rate is a blunt instrument — it forgets your best fact on the same schedule as noise. So the modern layers make alpha a decision: a gate, computed from the token.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1 (KDA as learnable position embeddings)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "Standard GDN, however, employs a per-head scalar decay"
+      },
+      {
+       "label": "Section 4 (Neural parameterization)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "=f(\\mathbf{W}_{\\alpha}^{\\uparrow}\\mathbf{W}_{\\alpha}^{\\downarrow}\\bm{x}_{t})\\in[0,1]^{d_{k}}"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "KDA's update is a delta-rule write (I − βkkᵀ) applied after a per-channel decay diag(α), with α and β both computed from the token.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (eq. 1, KDA)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "S_{t}=(I-\\beta_{t}k_{t}k_{t}^{*})\\diag(\\alpha_{t})S_{t-1}+\\beta_{t}k_{t}v_{t}^{*}"
+      },
+      {
+       "label": "Section 4 (Neural parameterization)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "\\operatorname{Sigmoid}(\\mathbf{W}_{\\beta}^{h}\\bm{x}_{t})"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A real decay between zero and one can only shrink a channel or keep it. But some memories are positions in a cycle. Next chapter, the decay rotates.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix H.2 (Constructed cyclic-memory separation)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "A real scalar or diagonal decay either contracts, expands, or flips signs along coordinates"
+      },
+      {
+       "label": "Section 4.1 (Limitations of current LRNNs)",
+       "url": "https://arxiv.org/abs/2411.12537",
+       "quote": "alternates between two states like the parity automaton"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "When Memory Must Rotate",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Here is a memory task that sounds trivial: keep a running count, modulo five. One, two, three, four, then back to zero. Now try to hold that in a channel whose decay is a real number from zero to one.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix H.2 (Constructed cyclic-memory separation)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "c_t=c_{t-1}+a_t\\pmod{5}"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The only real number whose fifth power is one is one itself, so no real decay can cycle through five distinct states: powers of a real number between zero and one shrink to zero or stay at one.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix H.2 (Constructed cyclic-memory separation)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "it cannot rotate through five distinct phase states while preserving bounded norm"
+      },
+      {
+       "label": "Section 4.1 (Limitations of current LRNNs)",
+       "url": "https://arxiv.org/abs/2411.12537",
+       "quote": "the states either diverge or converge monotonically"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The paper behind this chapter makes the decay complex. Each pair of numbers in the state gets a magnitude and an angle, and multiplying by a unit phase rotates the pair without shrinking anything.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3 (Proposition 3.4 proof)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "complex multiplication by a unit phase preserves norm"
+      },
+      {
+       "label": "Semidirect Fourier Delta Attention",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "is implemented by a $2\\times 2$ rotation-decay block"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A mod-five counter can be stored as the angle of a two-dimensional phase block, where each increment rotates it by that many fifths of a turn.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7 (Experiment A)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "SFDA stores the counter in a two-dimensional phase block"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A unit-modulus phase keeps the state's norm at one whatever the increments, so the norm stays at one over any number of steps.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3 (Proposition 3.4)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "Thus SFDA exactly represents a cyclic counter"
+      },
+      {
+       "label": "Section 3 (Proposition 3.4 proof)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "complex multiplication by a unit phase preserves norm"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "After two hundred steps the rotating state still has norm exactly one, and its angle reads count three, the true answer. The decay baseline has shrunk to two thousandths. The paper proves it decodes near chance.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix H.2 (Constructed cyclic-memory separation)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "is exact up to floating-point error for arbitrary length"
+      },
+      {
+       "label": "Appendix H.2 (Constructed cyclic-memory separation)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "Therefore its best calibrated classifier approaches chance level on long random sequences"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "With every angle set to zero, the SFDA recurrence reduces exactly to KDA, and each channel's decay is a magnitude times a phase per token.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3 (Proposition 3.2)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "reduces exactly to KDA."
+      },
+      {
+       "label": "Section 1 (Abstract)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "\\Lambda_{t}=\\diag(\\alpha_{t}\\odot e^{i\\theta_{t}})"
+      },
+      {
+       "label": "Section 3 (eq. 13 setting)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "channel-wise decay $\\alpha_{t}\\in[0,1]^{d}$"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "One honest note: that was our re-run of the paper's constructed counter, a hand-built proof of expressivity at toy scale, not a trained language model. It is proved: rotations hold cyclic state that decay cannot.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7 (Experiment A)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "Experiment A: constructed cyclic memory"
+      },
+      {
+       "label": "Section 8 (intro)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "These are proof-of-concept experiments"
+      },
+      {
+       "label": "Section 8.2 (Limitations)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "We make no language-modeling, throughput, or long-context claims in this section"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "No. A learned phase drifts: in the paper's test, SFDA fell from 0.95 at length 192 to 0.42 at 768 as small phase errors built up.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix H.3 (Learned short-to-long counter)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "then degrades gradually as small phase-estimation errors"
+      },
+      {
+       "label": "Table 4 (test length | KDA theta=0 | SFDA)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "| 192 | 0.203 | 0.951 |"
+      },
+      {
+       "label": "Table 4 (test length | KDA theta=0 | SFDA)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "| 768 | 0.205 | 0.422 |"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Chunked Frontier",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "The delta-rule training algorithm is strictly sequential, so each state has to wait for the one before it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2 (DeltaNet)",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "is strictly sequential and thus hardware inefficient"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "The way out starts with a structural gift: every delta-rule transition, gated or phased, is a diagonal matrix minus one rank-one correction. Cheap structure: you do not store the full grid, only three lists.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3 (single-step diagonal-plus-rank-one form)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "A_{t}=\\Lambda_{t}-u_{t}w_{t}^{*}"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "KDA parameterizes its transition dynamics with a specialized variant of the Diagonal-Plus-Low-Rank (DPLR) matrices"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The paper proves you can multiply a whole chunk of these transitions — here, eight of them — while keeping that structure. The product stays one diagonal minus a correction, of rank at most the chunk's length.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "P_{t}=\\Gamma_{t}-Y_{t}M_{t}W_{t}^{*}"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "where the rank grows only inside a fixed chunk"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Each token adds one column to Y and to W, the diagonal accumulates each token's decay, and the rank is bounded only within a chunk, not over the whole sequence.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4 (Theorem 4.2, eq. 36)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "\\begin{bmatrix}\\Lambda_{t}Y_{t-1}&u_{t}\\end{bmatrix}"
+      },
+      {
+       "label": "Section 4 (Theorem 4.2, eq. 37)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "\\begin{bmatrix}W_{t-1}&\\Gamma_{t-1}^{*}r_{t}\\end{bmatrix}"
+      },
+      {
+       "label": "Section 4 (Theorem 4.2, eq. 35)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "\\Lambda_{t}\\Gamma_{t-1}"
+      },
+      {
+       "label": "Section 4 (rank note)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "We do not claim a fixed-rank exact representation over the entire sequence"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The chunk factors come from an explicit left-to-right recursion, so the product can be built from them and checked against the dense product.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1 (Contributions)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "This is stronger than an existential closure theorem"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "The factored product agrees with the dense product to rounding error, so the chunk algebra is exact; the 4e-16 figure is the book's own double-precision run, which this check did not repeat.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 8.1 (Numerical verification)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "all match dense recurrent ground truth to numerical precision"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Inside a chunk, it is dense matrix products. Between chunks, one sequential handoff. Kimi Delta Attention is computed this way, and so is Gated Delta Net two, which sets erase and write separately.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1 (Chunkwise form)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The recurrence remains only across chunks, while all token interactions inside a chunk are expressed as dense matrix products"
+      },
+      {
+       "label": "Section 8.2 (Limitations)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "the fused Triton/CUDA kernel are left to future work"
+      },
+      {
+       "label": "Section 6 (systems target)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "That speed claim must be benchmarked; algebra alone does not prove it"
+      },
+      {
+       "label": "Gated DeltaNet-2, abstract",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "When the erase and write gates are tied to the same scalar, Gated DeltaNet-2 recovers KDA."
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "One family, two levers on the same recurrence: what the decay is, and whether erase and write share a knob. Kimi Delta Attention, Gated Delta Net two and the rotating one each pull one.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1 (Decoupling erase and write)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Treating both decisions as one scalar is a restriction of the update, not a requirement of the delta rule"
+      },
+      {
+       "label": "Section 6.1 (KDA as learnable position embeddings)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "Standard GDN, however, employs a per-head scalar decay"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "All three share one chunked form: a diagonal plus a low-rank correction, computed in blocks. Kimi's kernel for it is open source. The rotating one's is still future work.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "with the same high-level chunkwise structure used by efficient delta-rule kernels"
+      },
+      {
+       "label": "Section 8.2 (Limitations)",
+       "url": "https://arxiv.org/abs/2607.11897",
+       "quote": "the fused Triton/CUDA kernel are left to future work"
+      },
+      {
+       "label": "Kimi Linear",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "we open-source the KDA kernel and vLLM implementations"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "From a matrix of fast weights, to writes that correct their own errors, to decay, phase, and a factorization that a GPU can compute in blocks. That is the delta rule — a little update that is still being refined.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "while remaining consistent with the classical delta rule"
+      },
+      {
+       "label": "Gated DeltaNet-2, chunkwise form",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "all token interactions inside a chunk are expressed as dense matrix products"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

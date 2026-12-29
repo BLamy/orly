@@ -246,7 +246,7 @@ function buildScene() {
   tl.tween(pR, 1, { at: rAt, dur: voice.on(7, 'holds') - rAt, ease: ease.linear });
   tl.tween(rFill, 1, { at: rAt, dur: voice.on(7, 'holds') - rAt, ease: ease.linear });
   tl.tween(rA, 1, { at: voice.on(7, 'zero'), dur: 0.5, ease: ease.enter });
-  tl.tween(rB, 1, { at: voice.on(7, 'zero#3'), dur: 0.5, ease: ease.enter });
+  tl.tween(rB, 1, { at: voice.on(7, 'zero#4'), dur: 0.5, ease: ease.enter });
   tl.tween(pinch, 1, { at: voice.on(7, 'pinch'), dur: 0.5, ease: ease.enter });
   tl.tween(same, 0, { at: rAt, dur: 0.4, ease: ease.move });
 
@@ -409,9 +409,9 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* names on the plot */}
       <Label x={PX0 + 18} y={PY0 + 38} text="task A" size={32} weight={700} anchor="start" color={TEACHER_HI} opacity={tintA} />
-      <Label x={PX0 + 18} y={PY0 + 72} text={halfLossA(lossA0, climb, rA, pR, rewind)} size={28} anchor="start" color={climb > 0.5 && pR === 0 && rewind < 0.5 ? ERROR_HI : INK} opacity={Math.max(lossA0, rA) * (rewind > 0 && rewind < 1 ? Math.abs(rewind - 0.5) * 2 : 1)} />
+      <Label x={PX0 + 18} y={PY0 + 72} text={halfLossA(lossA0, climb, rA, pR, rewind, pB)} size={28} anchor="start" color={(climb > 0.5 || pB > 0.03) && pR === 0 && rewind < 0.5 ? ERROR_HI : INK} opacity={Math.max(lossA0, rA) * (rewind > 0 && rewind < 1 ? Math.abs(rewind - 0.5) * 2 : 1)} />
       <Label x={PX1 - 18} y={PY0 + 38} text="task B" size={32} weight={700} anchor="end" color={NUDGE_HI} opacity={tintB} />
-      <Label x={PX1 - 18} y={PY0 + 72} text={rB > 0.01 ? 'loss 0.006' : 'loss 0.001'} size={28} anchor="end" color={INK} opacity={rB > 0.01 ? rB : bDone * (1 - rewind)} />
+      <Label x={PX1 - 18} y={PY0 + 72} text={rB > 0.01 ? 'loss 0.006, was 0.001' : 'loss 0.001'} size={28} anchor="end" color={INK} opacity={rB > 0.01 ? rB : bDone * (1 - rewind)} />
       <Label x={MID - 18} y={PY1 - 22} text="the network" size={28} anchor="end" color={STUDENT_HI} opacity={plot * (1 - tintB) * (1 - pre)} />
       <Label x={PX0} y={PY1 + 40} text="24 hidden units" size={28} anchor="start" color={WEIGHT} opacity={threads * (1 - tools[0])} />
       <Label x={PX0 + 230} y={PY1 + 40} text="trained for real" size={28} anchor="start" color={DIM} opacity={real} />
@@ -455,10 +455,11 @@ export function Render({ s }: { s: SceneState }) {
 }
 
 
-function halfLossA(lossA0: number, climb: number, rA: number, pR: number, rewind: number) {
+function halfLossA(lossA0: number, climb: number, rA: number, pR: number, rewind: number, pB: number) {
   if (rA > 0.01) return 'loss 0.009';
   if (pR > 0 || rewind > 0.5) return 'loss 0.0002';
   if (climb > 0.5) return 'loss 3.4';
+  if (pB > 0.03) return `loss ${RUN.B.lossA[Math.round(pB * 30)].toFixed(1)}`; // it moves with the curve
   if (lossA0 > 0) return 'loss 0.0002';
   return '';
 }
@@ -474,7 +475,7 @@ function Chart({ chart, fill, climb, rFill, replay, stamp, same, rA, rewind, sta
   const dR = RUN.R.lossA.slice(0, nR + 1).map((l, i) => `${i ? 'L' : 'M'} ${X(i).toFixed(1)} ${Y(l).toFixed(1)}`).join(' ');
   return (
     <g opacity={chart}>
-      <Label x={x0} y={y0 - 34} text="loss on task A" size={30} weight={700} anchor="start" color={INK} />
+      <Label x={x0} y={y0 - 34} text="loss on task A (toy run)" size={26} weight={700} anchor="start" color={INK} />
       <line x1={x0} y1={y1} x2={x1} y2={y1} stroke={DIM} strokeWidth={2} />
       <line x1={x0} y1={y0} x2={x0} y2={y1} stroke={DIM} strokeWidth={2} />
       <Label x={x0 - 10} y={y1 + 8} text="0" size={22} anchor="end" color={DIM} />
@@ -498,7 +499,7 @@ function Chart({ chart, fill, climb, rFill, replay, stamp, same, rA, rewind, sta
         </g>
       )}
       {stamp > 0.01 && (
-        <g transform={`translate(${(x0 + x1) / 2} ${(y0 + y1) / 2 + 30}) rotate(0) scale(${0.7 + 0.3 * clamp(stamp)})`} opacity={clamp(stamp)}>
+        <g transform={`translate(${lerp(x0, x1, 0.6)} ${y1 - 66}) scale(${0.5 + 0.2 * clamp(stamp)})`} opacity={clamp(stamp)}>
           <rect x={-150} y={-52} width={300} height={100} rx={12} fill="#1d0f11" stroke={ERROR_HI} strokeWidth={4} />
           <Label x={0} y={-14} text="catastrophic" size={34} weight={800} color={ERROR_HI} />
           <Label x={0} y={34} text="forgetting" size={34} weight={800} color={ERROR_HI} />

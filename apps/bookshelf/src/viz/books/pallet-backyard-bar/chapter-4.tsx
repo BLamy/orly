@@ -332,13 +332,13 @@ function buildScene() {
   const glass = ch('glass');
   up(glass, voice.on(3, 'wet glass') - 0.2, 0.8, 1, ease.move);
   const water = ch('water');
-  up(water, voice.on(3, 'water goes'), 2.2, 1, ease.move);
+  up(water, voice.on(3, 'water into'), 2.2, 1, ease.move);
   const lift = ch('lift');
   up(lift, voice.on(3, 'leaving') - 0.2, 0.8, 1, ease.move);
   const ring = ch('ring');
   up(ring, voice.on(3, 'leaving'), 0.6);
   const wipe = ch('wipe');
-  up(wipe, voice.on(3, 'wipe') - 0.3, 1.1, 1, ease.move);
+  up(wipe, voice.after(3, 'ring') + 0.1, 1.1, 1, ease.move);
   const ringLbl = ch('ringLbl');
   up(ringLbl, voice.on(3, 'ring'), 0.5);
   up(ringLbl, voice.end(3) + 0.3, 0.5, 0);
@@ -430,9 +430,9 @@ function buildScene() {
   const strip = ch('strip');
   up(strip, voice.on(9, 'subscription'), 1.0, 1, ease.draw);
   const recoat = ch('recoat');
-  up(recoat, voice.on(9, 'recoating'), 1.8, 1, ease.linear);
+  up(recoat, voice.on(9, 'Look it'), 1.8, 1, ease.linear);
   const recoatLbl = ch('recoatLbl');
-  up(recoatLbl, voice.on(9, 'recoating'), 0.5);
+  up(recoatLbl, voice.on(9, 'Look it'), 0.5);
   const epoxy = ch('epoxy');
   up(epoxy, voice.on(9, 'epoxy'), 0.9, 1, ease.move);
   const sun = ch('sun');
@@ -477,7 +477,7 @@ const pts = (vs: V3[], v: View) => vs.map((p) => proj(v, p)).map((p) => `${p[0].
 function plankBox(key: string, o: V3, size: V3, tone = '#e6c993'): Face[] {
   const top = (w: number, h: number) => <Plank w={w} h={h} tone={tone} seed={key.length * 7} />;
   const edge = (w: number, h: number) => <rect width={w} height={h} fill="#c9a46a" />;
-  return boxFaces({ key, o, size, draw: { top, bottom: top, front: edge, back: edge, left: edge, right: edge } });
+  return boxFaces({ key, o, size, topNear: 14, draw: { top, bottom: top, front: edge, back: edge, left: edge, right: edge } });
 }
 
 // ---------------------------------------------------------------------------
@@ -746,7 +746,7 @@ export function Render({ s }: { s: SceneState }) {
             {/* bottle opener on the front */}
             {opener > 0.002 &&
               (() => {
-                const q = P(16, 30, 6.3);
+                const q = P(5, 27, 6.3);
                 return (
                   <g opacity={smooth(opener * 2)}>
                     <rect x={q[0] - 12} y={q[1] - 30 * opener} width={24} height={44} rx={6} fill="#c9ced6" stroke="#fff" strokeWidth={2} />
@@ -872,14 +872,14 @@ export function Render({ s }: { s: SceneState }) {
         even colour
       </Txt>
       <Txt x={640} y={98} size={44} weight={800} color={AMBER_TEXT} o={s.get(S.armour) * blockO}>
-        Stain is colour, not armour
+        Plain stain is colour, not armour
       </Txt>
       {(() => {
         const o = s.get(S.ringLbl) * blockO;
         const q = topPt(A, 0.62, 0.45);
         return (
           <Txt x={q[0] + 60} y={q[1] - 120} size={32} anchor="start" o={o}>
-            a ring that won&apos;t wipe off
+            a ring in the grain
           </Txt>
         );
       })()}
@@ -897,6 +897,9 @@ export function Render({ s }: { s: SceneState }) {
       })()}
       <Txt x={B.x + B.w / 2 + 30} y={172} size={32} color="#d8efff" o={s.get(S.onTop) * blockO}>
         a film on top of the wood
+      </Txt>
+      <Txt x={B.x + B.w - 14} y={A.y + CUT_H - 26} size={28} anchor="end" color="#efe3c8" o={s.get(S.onTop) * (1 - s.get(S.washable)) * blockO}>
+        empty pores
       </Txt>
       <Txt x={B.x + B.w / 2 + 30} y={B.y + CUT_H + 30 > 500 ? 470 : B.y + CUT_H + 30} size={30} color="#d8efff" o={s.get(S.washable) * blockO}>
         washable
@@ -973,7 +976,7 @@ export function Render({ s }: { s: SceneState }) {
                 const x = x0 + ((i + 0.5) / n) * (x1 - x0);
                 return <rect key={i} x={x - 18} y={y - 14} width={36} height={28} rx={8} fill={STAIN} stroke={AMBER_TEXT} strokeWidth={3} opacity={p} />;
               })}
-              <Txt x={180} y={130} size={34} anchor="start" o={s.get(S.recoatLbl)}>Recoat regularly</Txt>
+              <Txt x={180} y={130} size={34} anchor="start" o={s.get(S.recoatLbl)}>Look it over each year, recoat</Txt>
             </g>
           );
         })()}
@@ -1000,7 +1003,7 @@ export function Render({ s }: { s: SceneState }) {
               <Txt x={1060} y={220} size={34} color="#efd77a" o={smooth(span(s.get(S.yellow), 0.2, 0.8)) + (s.get(S.uv) > 0.5 ? 1 : 0)}>
                 Epoxy yellows in sun
               </Txt>
-              <Txt x={1060} y={290} size={34} color="#b9e3ff" o={s.get(S.uv)}>UV topcoat:</Txt>
+              <Txt x={1060} y={290} size={34} color="#b9e3ff" o={s.get(S.uv)}>epoxy: UV topcoat</Txt>
               <Txt x={1060} y={336} size={40} weight={800} color="#b9e3ff" o={s.get(S.years)}>every 1 to 3 years</Txt>
             </g>
           );
@@ -1011,7 +1014,7 @@ export function Render({ s }: { s: SceneState }) {
           if (o <= 0.002) return null;
           return (
             <g opacity={o}>
-              <Txt x={210} y={110} size={28} color="#b9e3ff">UV topcoat:</Txt>
+              <Txt x={210} y={110} size={28} color="#b9e3ff">on epoxy, a UV topcoat</Txt>
               <Txt x={210} y={146} size={30} weight={700} color="#b9e3ff">every 1 to 3 years</Txt>
             </g>
           );

@@ -133,13 +133,13 @@ way; "renewed" is its first grade after drawing (after it, in brackets, once the
 
 The second round fixed most of what the graders had named (explained-inference went from six major faults to four) but moved
 no grade by more than the graders' own spread, -0.07 to 0. It is kept for books with a critical fault. None passes yet. The pictures gained most (measured faults 196 to 293 a book down to 0 to 11, still frames from a quarter or
-more of the time to none), then accuracy, now that every line has a source. What holds them back is what the graders could
+more of the time to none), then accuracy, now that most lines have a source. What holds them back is what the graders could
 not check on the stage: example numbers not marked as examples, terms used before they are explained, a label off the edge.
 
 ### All of them so far
 
-By December 29, 2026, 140 older books had been renewed and graded. 140 of them had a grade from October, read from their
-transcripts: 6.87 on average then, 7.54 played now. None passes. Lowest first: accuracy 7.05, depth 7.06, clarity 7.36, visual 7.40, curiosity 7.73, story 7.75, sound 7.81, sync 8.16.
+By December 29, 2026, 146 older books had been renewed and graded. 145 of them had a grade from October, read from their
+transcripts: 6.89 on average then, 7.56 played now. None passes. Lowest first: depth 7.09, accuracy 7.11, clarity 7.37, visual 7.41, curiosity 7.75, story 7.76, sound 7.80, sync 8.17.
 Every one of them is in [the grades' README](book-grades/README.md).
 
 Asking the researcher what an expert would want to know and the book never says (`asks` in the find-sources prompt) was tried on
