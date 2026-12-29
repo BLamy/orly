@@ -11,7 +11,7 @@ Everything starts with a profile event and one field in it, lud16. It looks like
 {% viz scene="books/nips-zaps/chapter-1" section="chapter-1" cue="0" from="0.000" to="103.975" title="The Address on Your Profile" %}
 {% endviz %}
 
-A client splits name@domain and asks https://<domain>/.well-known/lnurlp/<name> with a plain HTTP GET (the LUD-16 rule; the example in the spec is satoshi@bitcoin.org). The server's answer is the LUD-06 pay request: a callback address, and the minimum and maximum it will accept, in millisatoshis. For zaps the server adds two things, allowsNostr set to true and nostrPubkey, the BIP 340 key it will use to sign receipts. If they are missing the payment still works, but no receipt is ever created.
+A client splits name@domain and asks `https://<domain>/.well-known/lnurlp/<name>` with a plain HTTP GET (the LUD-16 rule; the example in the spec is satoshi@bitcoin.org). The server's answer is the LUD-06 pay request: a callback address, and the minimum and maximum it will accept, in millisatoshis. For zaps the server adds two things, allowsNostr set to true and nostrPubkey, the BIP 340 key it will use to sign receipts. If they are missing the payment still works, but no receipt is ever created.
 
 ### 2. A payment request, signed
 
@@ -26,7 +26,7 @@ The tags that matter are relays (where the wallet should publish the receipt), a
 
 The wallet server hashes the zap request with SHA-256 and builds a lightning invoice around the result.
 
-{% viz scene="books/nips-zaps/chapter-3" section="chapter-3" cue="0" from="0.000" to="81.369" title="The Invoice That Remembers" %}
+{% viz scene="books/nips-zaps/chapter-3" section="chapter-3" cue="0" from="0.000" to="81.981" title="The Invoice That Remembers" %}
 {% endviz %}
 
 The digest goes into the BOLT 11 description hash field, so the invoice commits to that exact request text. Change one character and the hash no longer matches. That binds the recipient and the note to the payment. It does not bind the amount, which is its own field of the invoice; clients must check it against the amount tag. The server's invoice description is the zap request and nothing else.

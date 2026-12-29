@@ -111,6 +111,11 @@ function buildScene() {
   const lampIn = tl.channel('lampIn', 0);
   const glowCard = tl.channel('glowCard', 0);
   const glowCpu = tl.channel('glowCpu', 0);
+  const idleShow = tl.channel('idleShow', 0);
+  const pulseCard = tl.channel('pulseCard', 0);
+  const pulseCpu = tl.channel('pulseCpu', 0);
+  const tailTag = tl.channel('tailTag', 0);
+  const sketchTag = tl.channel('sketchTag', 0);
 
   tl.tween(life, 1, { at: 0, dur: D, ease: ease.linear });
 
@@ -124,12 +129,18 @@ function buildScene() {
   tl.tween(glowCpu, 1, { at: voice.on(0, 'bottom') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(glowCpu, 0, { at: voice.on(0, 'bottom') + 0.6, dur: 0.8, ease: ease.enter });
   tl.tween(arrowRun, 1, { at: voice.on(0, 'left to right'), dur: 1.4, ease: ease.move });
-  tl.tween(badge, 1, { at: voice.on(0, 'Time') - 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(badge, 1, { at: voice.on(0, 'work') - 0.1, dur: 0.5, ease: ease.enter });
+  // the lanes get their first work as they are named: the card's, then the processor's
+  tl.tween(T, CARD, { at: voice.on(0, 'work'), dur: 0.9, ease: ease.linear });
+  tl.tween(T, STEP, { at: voice.on(0, 'experts'), dur: 1.4, ease: ease.linear });
 
   // line 1: synchronous, take turns
   tl.tween(chip, 1, { at: voice.on(1, 'deferral flag'), dur: 0.5, ease: ease.enter });
-  tl.tween(T, CARD, { at: voice.on(1, 'card computes') + 0.1, dur: 0.9, ease: ease.linear });
-  tl.tween(T, STEP, { at: voice.on(1, 'stands idle'), dur: 2.8, ease: ease.linear });
+  tl.tween(pulseCard, 1, { at: voice.on(1, 'card computes'), dur: 0.4, ease: ease.enter });
+  tl.tween(pulseCard, 0, { at: voice.on(1, 'card computes') + 0.6, dur: 0.6, ease: ease.enter });
+  tl.tween(idleShow, 1, { at: voice.on(1, 'stands idle'), dur: 0.7, ease: ease.enter });
+  tl.tween(pulseCpu, 1, { at: voice.on(1, 'processor finishes'), dur: 0.4, ease: ease.enter });
+  tl.tween(pulseCpu, 0, { at: voice.on(1, 'processor finishes') + 0.6, dur: 0.6, ease: ease.enter });
   tl.tween(T, SYNC_END, { at: voice.on(1, 'Then they swap'), dur: 2.4, ease: ease.linear });
   tl.tween(syncFin, 1, { at: voice.on(1, 'Then they swap') + 2.3, dur: 0.5, ease: ease.enter });
 
@@ -157,10 +168,11 @@ function buildScene() {
   tl.tween(band, 1, { at: voice.on(4, 'card runs'), dur: 0.6, ease: ease.enter });
   tl.tween(finishing, 1, { at: voice.on(4, 'still finishing'), dur: 0.6, ease: ease.enter });
   tl.tween(closed, 1, { at: voice.on(4, 'bubbles close'), dur: 0.6, ease: ease.enter });
+  tl.tween(tailTag, 1, { at: voice.on(4, 'between layers'), dur: 0.5, ease: ease.enter });
 
   // line 5: the dial
   const l5 = voice.at(5);
-  for (const ch of [band, finishing, closed]) tl.tween(ch, 0, { at: l5, dur: 0.5, ease: ease.enter });
+  for (const ch of [band, finishing, closed, tailTag]) tl.tween(ch, 0, { at: l5 + 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(lanes, 0, { at: l5, dur: 0.6, ease: ease.enter });
   tl.tween(dial, 1, { at: l5 + 0.3, dur: 0.8, ease: ease.enter });
   tl.tween(chip, 0, { at: l5, dur: 0.5, ease: ease.enter });
@@ -186,6 +198,7 @@ function buildScene() {
   tl.tween(lanes, 1, { at: l7 + 1.2, dur: 0.7, ease: ease.enter });
   tl.tween(finishLines, 1, { at: voice.on(7, 'almost a third'), dur: 0.9, ease: ease.draw });
   tl.tween(gapBracket, 1, { at: voice.on(7, 'almost a third'), dur: 0.8, ease: ease.draw });
+  tl.tween(sketchTag, 1, { at: voice.on(7, 'almost a third') + 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(project, 1, { at: voice.on(7, 'same silicon'), dur: 0.6, ease: ease.enter });
   tl.tween(seams, 1, { at: voice.on(7, 'no idle'), dur: 0.4, ease: ease.enter });
   tl.tween(seams, 0, { at: voice.on(7, 'no idle') + 0.6, dur: 0.8, ease: ease.enter });
@@ -193,6 +206,7 @@ function buildScene() {
   // line 8: a few experts one layer late; the seating chart moves next
   const l8 = voice.at(8);
   tl.tween(gapBracket, 0, { at: l8, dur: 0.5, ease: ease.enter });
+  tl.tween(sketchTag, 0, { at: l8, dur: 0.5, ease: ease.enter });
   tl.tween(syncOut, 1, { at: l8, dur: 0.5, ease: ease.enter });
   tl.tween(trackEnd, 7.7, { at: l8 + 0.4, dur: 1.0, ease: ease.move });
   tl.tween(project, 0, { at: l8, dur: 0.5, ease: ease.enter });
@@ -205,6 +219,7 @@ function buildScene() {
     tl, life, axis, ticks, cardLane, cpuLane, arrowRun, badge, chip, chipN, T, syncFin, waste, idleCard, idleCpu, waitArrows,
     lanes, weights, lowest, carry, fold, morph, band, finishing, closed, dial, needle, zeroLbl, greenArc, amberArc, lamp,
     sixTag, trade, finishLines, gapBracket, seams, project, deferTags, lateTag, mini, miniSwap, trackEnd, syncOut, lampIn, glowCard, glowCpu,
+    idleShow, pulseCard, pulseCpu, tailTag, sketchTag,
   };
 }
 const scene = buildScene();
@@ -246,18 +261,19 @@ export function Render({ s }: { s: SceneState }) {
   const hatches: JSX.Element[] = [];
   const bars: JSX.Element[] = [];
   const syncOp = 1 - morph;
+  const idleOp = syncOp * s.get(S.idleShow);
   for (let k = 0; k < N; k++) {
     // hatched waiting in the synchronous layout
-    if (syncOp > 0.01) {
+    if (idleOp > 0.01) {
       const ch = clip({ a: syncCard(k).b, b: syncCpu(k).b });
       if (ch)
         hatches.push(
-          <rect key={`hc${k}`} x={ux(ch.a)} y={LANE.cardY} width={(ch.b - ch.a) * U} height={LANE.h} rx={8} fill={hatchFill} opacity={syncOp} />,
+          <rect key={`hc${k}`} x={ux(ch.a)} y={LANE.cardY} width={(ch.b - ch.a) * U} height={LANE.h} rx={8} fill={hatchFill} opacity={idleOp} />,
         );
       const cpuIdle = clip({ a: syncCard(k).a, b: syncCard(k).b });
       if (cpuIdle)
         hatches.push(
-          <rect key={`hp${k}`} x={ux(cpuIdle.a)} y={LANE.cpuY} width={(cpuIdle.b - cpuIdle.a) * U} height={LANE.h} rx={8} fill={hatchFill} opacity={syncOp} />,
+          <rect key={`hp${k}`} x={ux(cpuIdle.a)} y={LANE.cpuY} width={(cpuIdle.b - cpuIdle.a) * U} height={LANE.h} rx={8} fill={hatchFill} opacity={idleOp} />,
         );
     }
     const cs = morph > 0 ? lerpSeg(syncCard(k), defCard(k)) : clip(syncCard(k));
@@ -266,11 +282,11 @@ export function Render({ s }: { s: SceneState }) {
     const fin = s.get(S.finishing);
     if (cs)
       bars.push(
-        <WorkBar key={`c${k}`} id={ID} x={ux(cs.a) + 2} y={LANE.cardY} w={(cs.b - cs.a) * U - 4} h={LANE.h} color={LAYER_TINTS[k]} outline={k === 1 ? band : 0} label={`${k + 1}`} />,
+        <WorkBar key={`c${k}`} id={ID} x={ux(cs.a) + 2} y={LANE.cardY} w={(cs.b - cs.a) * U - 4} h={LANE.h} color={LAYER_TINTS[k]} outline={k === 1 ? band : k === 0 ? s.get(S.pulseCard) : 0} label={`${k + 1}`} />,
       );
     if (ps) {
       bars.push(
-        <WorkBar key={`p${k}`} id={ID} x={ux(ps.a) + 2} y={LANE.cpuY} w={(ps.b - ps.a) * U - 4} h={LANE.h} color={CPU_TINTS[k]} outline={k === 0 ? fin : 0} label={k === 0 && fin > 0.01 ? '1' : undefined} />,
+        <WorkBar key={`p${k}`} id={ID} x={ux(ps.a) + 2} y={LANE.cpuY} w={(ps.b - ps.a) * U - 4} h={LANE.h} color={CPU_TINTS[k]} outline={k === 0 ? Math.max(fin, s.get(S.pulseCpu)) : 0} label={k === 0 && fin > 0.01 ? '1' : undefined} />,
       );
     }
   }
@@ -418,6 +434,9 @@ export function Render({ s }: { s: SceneState }) {
             </Txt>
             <Txt x={(ux(DEF_END) + ux(SYNC_END)) / 2} y={LANE.cardY + 68} size={26} anchor="middle" weight={700}>
               sooner
+            </Txt>
+            <Txt x={(ux(DEF_END) + ux(SYNC_END)) / 2} y={GAP_Y + 62} size={22} anchor="middle" color={MUTED} op={s.get(S.sketchTag)}>
+              sketch, not measured
             </Txt>
           </g>
         )}
@@ -569,6 +588,14 @@ export function Render({ s }: { s: SceneState }) {
           processor: still on layer 1's experts
         </Txt>
       )}
+      {s.get(S.tailTag) > 0.001 && (
+        <g opacity={s.get(S.tailTag)}>
+          <rect x={ux(N) + 12} y={LANE.cardY + LANE.h / 2 - 20} width={(DEF_END - N) * U - 24} height={38} rx={10} fill="#0d1018" fillOpacity={0.9} />
+          <Txt x={(ux(N) + ux(DEF_END)) / 2} y={LANE.cardY + LANE.h / 2 + 7} size={22} anchor="middle" color={INK} weight={600}>
+            card done after layer 4
+          </Txt>
+        </g>
+      )}
       {s.get(S.closed) > 0.001 && (
         <Txt x={ux(7.6)} y={LANE.cardY - 14} size={28} weight={800} color={INK} op={s.get(S.closed)}>
           gaps closed
@@ -642,7 +669,7 @@ export function Render({ s }: { s: SceneState }) {
       {/* line 7: the project's own figure */}
       {s.get(S.project) > 0.001 && (
         <Txt x={ux(0)} y={AXIS_Y + 80} size={24} color={MUTED} op={s.get(S.project)}>
-          project's own figure: up to 1.45x faster decoding
+          project's measured figure: up to 1.45x faster decoding, accuracy within 0.5%
         </Txt>
       )}
 

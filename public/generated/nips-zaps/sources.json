@@ -481,9 +481,9 @@
     },
     {
      "id": "c3-5",
-     "claim": "The invoice's description hash is the SHA-256 of the zap request, and the receipt carries the request itself, so the invoice and the request stay bound together.",
+     "claim": "One digest, two worlds: a nostr event fingerprinted inside a lightning invoice. The invoice is tied to that exact request now. Whether it gets paid is another matter, and nostr has heard nothing of it yet.",
      "caption": 5,
-     "status": "paraphrase",
+     "status": "verified",
      "sources": [
       {
        "label": "Appendix E",

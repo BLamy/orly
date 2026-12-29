@@ -17,10 +17,10 @@ A paste is about 1 KB of content plus metadata: a 7 byte shortlink, 4 bytes for 
 
 Each paste needs a seven character name that is unique and safe to put in a URL.
 
-{% viz scene="books/url-shortener/chapter-2" section="chapter-2" cue="0" from="0.000" to="129.585" title="Minting the Link" %}
+{% viz scene="books/url-shortener/chapter-2" section="chapter-2" cue="0" from="0.000" to="130.298" title="Minting the Link" %}
 {% endviz %}
 
-Counting up from one is guessable. The OWASP guidance warns that if uploads are named sequentially, an attacker can guess the filenames and download them all. So the primer hashes the writer's IP address plus a timestamp with MD5, which produces a 128-bit value (RFC 1321). It writes that number in Base 62, using 0 to 9, a to z and A to Z. Base 64 would add + and /, which RFC 3986 treats as reserved characters that must be percent-encoded. The encoder divides by 62 again and again, and each remainder picks one symbol. The primer keeps the first 7 characters. That gives 62^7, about 3.5 trillion possible names, against the 360 million needed. A 128-bit number can take up to 22 base-62 digits; the example in the book took 21. A uniform hash is not a unique one, so the service checks the database and, if the name is taken, generates another.
+Counting up from one is guessable. The OWASP guidance warns that if uploads are named sequentially, an attacker can guess the filenames and download them all. So the primer hashes the writer's IP address plus a timestamp with MD5, which produces a 128-bit value (RFC 1321). It writes that number in Base 62, using 0 to 9, a to z and A to Z. Base 64 would add + and /, which RFC 3986 treats as reserved characters that must be percent-encoded. The encoder divides by 62 again and again, and each remainder picks one symbol. The primer keeps the first 7 characters. Seven characters could make 62^7 names, about 3.5 trillion. But they are the leading digits of the number, and for most hashes those stay below about 0.44 trillion (2^128 ÷ 62^15). That is still far more than the 360 million needed. A 128-bit number usually has 22 base-62 digits; the example in the book has 21. A uniform hash is not a unique one, so the service checks the database and, if the name is taken, generates another.
 
 ### Two homes for one paste
 

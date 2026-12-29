@@ -68,7 +68,8 @@ It can't tell whether a true quote supports the sentence beside it. The audit an
 
 ## How the grade works
 
-`watch-book.mjs` opens the book in the site's own player with its real recording. It keeps three or four frames for every line,
+`watch-book.mjs` opens the book in the site's own player with its real recording, and waits until its article and its list of sources are
+there; when they never come, or the article can't be rendered, the book isn't graded. It keeps three or four frames for every line,
 when each label appeared and how far that was from its word, how long nothing moved, two seconds of real playback, the
 loudness, the pace, and a transcript of what the voice really said. Three graders who don't see each other's work get all
 of it with the rubric in [book-quality.md](book-quality.md) §4. The published score is the median of the three.

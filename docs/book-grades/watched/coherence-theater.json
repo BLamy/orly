@@ -1,0 +1,379 @@
+{
+ "slug": "coherence-theater",
+ "title": "Coherence Theater",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "6dd5b81e1bfab0a0",
+ "watchedAt": "2026-12-29T08:25:16.209Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 5.5,
+  "depth": 6,
+  "clarity": 7.5,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.38,
+ "pass": false,
+ "notes": {
+  "accuracy": "Three quotes check out: Bainbridge 1983 at ch3 2:56 ('will not monitor... acceptably for a long period'), Sculley 2015 at ch4 2:30, and the Goodhart line at ch3 2:15, which is a regulator quote stretched to audits. Every framework claim (five pairs in ch2, Table 1 in ch3, Table 2 in ch5, the figures) cites 'the paper', which is never linked, and the sources page says no public source was found for chapters 1, 2 and 5. Two provenance claims contradict their own on-screen tags: 'straight from the paper itself' (ch2 2:35) against 'redrawn from the paper's Figure 1', and 'exactly as printed' (ch5 1:46) against 'Table 2, abridged'.",
+  "depth": "The best mechanism is the threshold in ch4 0:36 to 1:41: the marker rides back past the original crossing, so recovery is not reversal, and ch4 1:48 names the area it leaves as epistemic debt. ch5 0:00 says what the regime is not, which is a real edge-case treatment. But the whole book is a qualitative sketch with no numbers, no case, and no example of a correction being absorbed. The ch4 charts are honestly labelled 'a sketch of the idea, not data', but that keeps depth at overview level.",
+  "clarity": "Beats are short and one idea each (ch1 0:00 to 2:07, ch5 2:33), and terms are defined on screen: 'epistemic = about what is true and known' (ch1 0:06), 'proxy = a stand-in score' (ch2 0:46). Gaps: 'AEI-consistent' (ch5 2:11) is never expanded in the narration, 'metric lock-in' (ch3 2:12) and 'grounding thins' (ch3 1:27) are shown but never spoken, and ch4 1:48 is a 45-word sentence strung with dashes.",
+  "story": "The arc holds. ch1 0:55 plants 'is its coherence still attached to correction?'. ch2 ends on 'propagating along what?' and ch3 answers it with the summary as artifact. ch3 ends on Bainbridge and 'where the point of no return sits', which ch4 delivers. The closing question in ch5 2:43 pays off the ch1 question, and 'If the answer is no, the show is already running' is a closing line people will remember.",
+  "visual": "Most frames are legible and clean. The scales (ch2 0:00), the dial dashboard (ch3 1:58), the eye that closes as the checks pile up (ch3 2:56), the dashed hysteresis path (ch4 1:20 to 1:41) and the curtain (ch5 2:53) each carry their idea without the caption. Weak spots: the 'looks adequate' card hides 'fluency' (ch2 1:00), the summary card hides the 'language model' label (ch3 0:20 to 0:36), and ch1 0:17 to 0:28 is one conveyor row with most of the stage empty.",
+  "sync": "Labels land a median 0.2 to 0.3 seconds after the word in every chapter. Figures build as they are named, no chapter has a still stretch, and the curtain drops on 'the show is already running' at 2:50 in chapter 5. Labels that appear before their words are visible objects, not numbers, so they do not mislead.",
+  "sound": "The recording is even at -17.4 LUFS with no slips and no music. Chapters 1, 3, 4 and 5 run at 132 to 139 words a minute, and chapter 2 runs at 116 with some lines as slow as 103 and a 1.83-second pause. The script is mostly written for the ear, but some sentences stack several dashed clauses, such as the list at chapter 4, 1:39, which runs about 15 seconds.",
+  "curiosity": "The hysteresis model (ch4) is a new mental model, and the closing question 'can a correction still travel?' is sharp. It stops short of showing where to look: the paper is never linked, and only three outside works are cited, so the pull toward the source is weaker than it should be."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The book opens 'This is the actual paper', and the framework that follows is attributed to it: the five pairs, the regime, the Tables and Figures. The book's own source notes say 'No public source was found' for chapters 1, 2 and 5, and no link to the paper appears anywhere, so a viewer cannot check that the paper exists or that the tables are reproduced faithfully.",
+   "fix": "Link the paper with its exact title and version, or present the model as this author's framework and drop 'the actual paper' and 'exactly as printed' unless a source is linked. This becomes critical if the paper cannot be found.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The narration says 'This is the actual paper' and the title card names a paper and author, but no link to the paper appears in the sources, and the sources page says no public source was found for chapter 1. Chapters 2, 3 (Table 1 and Figure 2) and 5 (Table 2) rest on the same unlinked paper with no citation, so a viewer cannot check the framework.",
+   "fix": "Link the paper (URL or DOI) in the sources for each chapter that relies on it, or drop 'the actual paper' and say the framework is the author's reading of it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The book opens with 'This is the actual paper', but the paper is never linked. The title card names it, and the sources list has only Bainbridge, Sculley and Manheim & Garrabrant. Chapters 1, 2 and 5 carry no source, so most 'the paper says' claims cannot be checked.",
+   "fix": "Link the paper on the title card and in the sources, cite each 'the paper' claim to a section or page, and say so where a line is the author's own reading.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "2:35",
+   "severity": "major",
+   "problem": "The narration says 'This is that figure, taken straight from the paper itself', but the on-screen tag reads 'redrawn from the paper's Figure 1'. A viewer is told the figure is the paper's own when the screen says it is a redraw.",
+   "fix": "Say 'a redrawing of the paper's Figure 1' in the narration, so it matches the tag.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:35",
+   "severity": "major",
+   "problem": "The narration says 'This is that figure, taken straight from the paper itself', but the tag at 2:38 reads 'redrawn from the paper's Figure 1'. Chapter 3 at 2:35 has the same clash: 'straight from the page' against 'from the paper's Figure 2'.",
+   "fix": "Say 'This is the paper's first figure, redrawn here' and match the tag. Fix chapter 3 the same way.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'its first table, shown here exactly as printed' has no source link and no page reference, so the claim that it matches the paper cannot be checked.",
+   "fix": "Cite the table's page, or drop 'exactly as printed' and say the table is the author's transcription.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "2:04",
+   "severity": "major",
+   "problem": "'The paper lists five reasons', 'epistemic debt' and the threshold and hysteresis claims are attributed to the paper, but the chapter's sources cover only line 7. The threshold chart is labelled 'a sketch of the idea, not data', so nothing in the chapter supports the claims about the paper.",
+   "fix": "Attach the paper's passage for each claim, or state that the five reasons and the debt concept are this author's reading of the paper.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:43",
+   "severity": "major",
+   "problem": "The narration says the table is 'shown here exactly as printed', but the tag on screen reads 'the paper's Table 2, abridged'. The viewer is told two contradictory things about the same table.",
+   "fix": "Say 'abridged' in the narration, or show the full table so 'exactly as printed' is true.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:46",
+   "severity": "major",
+   "problem": "The narration says Table 2 is 'shown here exactly as printed', but the tag reads 'the paper's Table 2, abridged'. Both cannot be true, and the sources page offers no source for the table.",
+   "fix": "Show the full table and keep 'exactly as printed', or say 'an abridged copy of the paper's Table 2' and drop 'exactly'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:43",
+   "severity": "major",
+   "problem": "The narration says the second table is 'shown here exactly as printed', but from 1:46 the stage tags it 'the paper's Table 2, abridged'. The viewer hears and reads two different things about the same table.",
+   "fix": "Say 'an abridged version of its second table' in the narration, or show the full table and drop 'abridged'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "For about ten seconds the stage is one conveyor row of icons, with the lower 60% empty and no second element. The picture of 'the stream' is abstract, and the first chapter carries the least visual information.",
+   "fix": "Add a second visual element to the stream, or shorten the stretch while the narration covers it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The first 14 seconds are a title card and a text-only abstract card whose caption repeats the same sentence. The picture does not show the idea until the track appears at 0:16.",
+   "fix": "Open on the track of cards and move the title and abstract to a lower-third or a short intro card.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "2:35",
+   "severity": "minor",
+   "problem": "The narration says the figure is 'taken straight from the paper itself', but its tag reads 'redrawn from the paper's Figure 1'. Chapter 3 at 2:35 repeats the mismatch ('straight from the page' over 'from the paper's Figure 2').",
+   "fix": "Use 'redrawn from the paper's Figure 1' and 'redrawn from the paper's Figure 2' in the narration too.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "2:45",
+   "severity": "minor",
+   "problem": "'Hysteresis' appears in the figure's bottom box and is never explained. Chapter 4 at 1:16 uses 'maintenance branch' with no gloss either.",
+   "fix": "Add a one-line gloss on screen the first time each term appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The 'looks adequate' callout covers the 'fluency' node, so only 'luency' shows, and the red arrow at 0:53 crosses 'proxy = a stand-in score'. The measurement reported no overlapping text, but the frame shows it.",
+   "fix": "Move the callout clear of the node and offset the arrow so it does not cross the proxy label.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:37",
+   "severity": "minor",
+   "problem": "The stage goes nearly blank for about two seconds (2:37-2:39) while the narrator says 'The paper compresses this into its first figure'. The loop has gone and the figure has not started. Chapter 3 shows a similar gap at 2:36-2:38.",
+   "fix": "Keep the loop on screen until the first figure node appears, or cross-fade the loop into the figure.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "2:50",
+   "severity": "minor",
+   "problem": "The figure label 'threshold / hysteresis' appears at 2:49-2:55 and is never spoken or defined. Chapter 4 explains the idea but never uses the word.",
+   "fix": "Name the word once in chapter 4 at 1:20 ('hysteresis: the path does not retrace itself') so the figure label is defined.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "Pairs two to five (0:40-2:15) repeat one template: a slider, two labels and a caption. The middle of the chapter has no change of picture for about two minutes.",
+   "fix": "Show the five sliders together in one frame, then give the loop more screen time.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The five pair sliders sit at positions that look like measurements. Only the sustained-pressure slide at 2:00 says 'schematic, not measured'.",
+   "fix": "Tag the sliders 'schematic, not measured' on their first appearance at 0:10.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The 'language model' label, the name of the tool at the centre of the scenario, is covered by the summary card for most of 0:21 to 0:37. The frames at 0:25, 0:30 and 0:36 show only 'language m' before the card hides the rest.",
+   "fix": "Move the label above the card or into the margin so it is never covered.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Eight vector names are shown for 18 seconds with no gloss, and the narration says 'the names matter less than watching them compose'. A newcomer has nothing to hold, and the names are not used again except a few.",
+   "fix": "Highlight the two or three names the story uses and gloss each in a few words.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "2:19",
+   "severity": "minor",
+   "problem": "The Goodhart quote says a proxy 'can change such that the proxy no longer tracks the goal'. The source line adds that 'a check on that number no longer checks the goal', which the quote does not say; the audit extension is the book's own.",
+   "fix": "Keep to what the quote supports ('the number can stop tracking the goal') and present the audit point as the author's inference.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "2:15",
+   "severity": "minor",
+   "problem": "The Causal Goodhart quote is about a regulator intervening to maximize a metric and how the causal pathway changes. The line applies it to an audit that checks a number, which is a stretch the quote does not support.",
+   "fix": "Narrow the claim to what the quote says, or cite a source that covers audits or checks directly.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The 'language model' label is partly hidden behind the summary card from about 0:20 to 0:36, so only 'language m' or 'language r' shows. The key term in the scenario is clipped.",
+   "fix": "Place the label above the arrow, clear of the card, or move the card right.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The 'relied on' label fades behind the summary card at about 1:17 to 1:19. The 'grounding thins' label is shown from 1:27 but never spoken, so it stays unexplained.",
+   "fix": "Draw the handoff boxes clear of the card and narrate 'grounding thins' or drop the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The 'relied on' label is half hidden behind the summary card at 1:18. The 'AUTHORITY AMPLIFICATION' stamp covers the gear icon from 1:23 to 1:36, and 'checks the chart' sits on the edge of the document stack from 2:03 to 2:16.",
+   "fix": "Move the labels clear of the cards and the stack, and shift the stamp off the gear icon.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "2:19",
+   "severity": "minor",
+   "problem": "The Manheim & Garrabrant quote is about a regulator who pushes a metric. The book applies it to an audit dashboard ('a check on that number no longer checks the goal'), which the quote does not say.",
+   "fix": "Mark the audit application as the author's extension, or quote the source closer to the audit case.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "2:30",
+   "severity": "minor",
+   "problem": "The narration says 'A paper on machine learning says the same of technical debt'. The Sculley quotes say code-level repairs do not fix system-level debt, which is close to but not the same as 'fixing one bad output won't reset it'.",
+   "fix": "Say what the paper says (system-level debt is not solved by code-level fixes) and present the output-reset point as an analogy.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:04",
+   "severity": "minor",
+   "problem": "The list item 'outputs set baselines' runs to the right edge of the stage in the frames at 2:04 to 2:07, and may be clipped at full size. The measurement pass did not flag it.",
+   "fix": "Check the item at full stage width and move the list left or shorten it if it reaches the edge.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:30",
+   "severity": "minor",
+   "problem": "The 'outputs set baselines' label runs to the right edge of the stage, so it risks clipping on a different display.",
+   "fix": "Move the list left or reduce the spacing so the label has margin.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "The sentence 'Unresolved contradictions, provisional claims treated as settled, explanations that preserve the record instead of reopening it, a stock that can be serviced...' runs about 45 words with a dash, which is hard to follow by ear.",
+   "fix": "Split it into two or three short sentences, each with one idea.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:11",
+   "severity": "minor",
+   "problem": "The label 'AEI-consistent' and the title card's 'AEI' are never expanded on screen or in the narration. The full name 'adversarial epistemic incoherence' appears only in chapter 1, so a viewer has to connect the acronym back to it.",
+   "fix": "Add '(adversarial epistemic incoherence)' to the first AEI label in chapter 5, or say the full name in the narration at that point.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:11",
+   "severity": "minor",
+   "problem": "The on-screen 'AEI-consistent' label is never spoken or expanded in this chapter. 'AEI' appears only in the chapter 1 title, so a newcomer cannot tell what the column means.",
+   "fix": "Say 'adversarial epistemic incoherence (AEI)' once, or label the column 'regime (AEI)' with a spoken gloss.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "The narration reads the whole of Table 2 aloud cell by cell ('Challenged and corrected: below threshold. Biased but...'). The list is hard to follow by ear, and the stage already shows it.",
+   "fix": "Name the pattern in one or two sentences, for example 'two rows stay below threshold; the last three are the regime', and let the table carry the rest.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:11",
+   "severity": "minor",
+   "problem": "The table's last rows read 'AEI-consistent' and 'AEI-consistent = the regime', but the narration never says or expands AEI. Chapter 1 spoke only the full name, 'adversarial epistemic incoherence'.",
+   "fix": "Say 'adversarial epistemic incoherence, AEI' once at 2:11, or write the full name in the row.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch4 1:16 to 1:41: the marker is pushed back down the story line, and when pressure falls it rides a steeper dashed path past the original crossing, with 'checking pays less now' beside it. It shows the core idea, that recovery is not reversal, in one picture that does not need its caption.",
+ "confidence": "High on the visuals, the on-screen text, the sync and the three quoted sources, since I read every frame page and per-second sheet for all five chapters. Medium on sound: I judged from the measured pace, loudness and slips, not by listening. Low on whether the framework is accurate, because the paper is never linked and I could only check the quotes given. The folder also holds grader-1/2/3.jsonl and evidence.json, which are not part of this brief, so I did not open them. The measurement's 'no overlapping text' is contradicted by the fluency overlap at ch2 1:00 and the hidden 'language model' label at ch3 0:20.",
+ "each": [
+  {
+   "accuracy": 5,
+   "depth": 5.5,
+   "clarity": 6.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 6.5
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 6,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Chapter 3 (2:19) and chapter 4 (2:30) quote Goodhart and Sculley fairly, and the Bainbridge line at 2:56 matches its source word for word. Most of the framework rests on a paper that the book's own source notes say no public source was found for (chapters 1, 2 and 5), and chapter 4's five reasons and epistemic debt have no quote at all. Two claims contradict what the viewer sees: 'exactly as printed' over an 'abridged' table tag (chapter 5, 1:43), and 'taken straight from the paper' over 'redrawn from' (chapter 2, 2:35).",
+   "depth": "The book names real mechanisms: dissent cost, proxy drift, the coupling loop, a threshold with hysteresis, and a five-question field test. The chapter 3 hospital scenario is concrete. But there are no numbers, every chart is marked 'a sketch of the idea, not data', and the threshold and figure claims are never tied to evidence. An expert would respect the Bainbridge and Sculley links and find the framework generic.",
+   "clarity": "Each beat has one picture and short sentences, and 'epistemic' is glossed on screen at 0:06 in chapter 1. Undefined terms remain: 'AEI' (chapter 5, 2:11), 'hysteresis' (chapter 2, 2:45) and 'maintenance branch' (chapter 4, 1:16). In chapter 3 at 0:00 eight vector names sit on screen for 18 seconds with no gloss, and the narration says the names matter less, so a newcomer has nothing to hold.",
+   "story": "The arc holds across chapters. Chapter 1 asks whether coherence is still attached to correction, chapter 2 gives the forces, chapter 3 the scenario, chapter 4 the threshold, and chapter 5 runs the test. Each chapter ends by setting up the next: chapter 2's 'along what?' is answered by chapter 3's summary artifact, and chapter 4's 'can correction still travel?' is answered in chapter 5. The theater motif closes on the curtain at 2:50 in chapter 5.",
+   "visual": "The frames are clean and legible at full size, nothing is clipped on the stage, and the last frames settle. The threshold chart (chapter 4) and the coupled ring (chapter 2) carry the idea. Much of chapter 2 is five sliders with little to see beyond position, and chapter 1's conveyor repeats its caption words, so the picture often illustrates the caption rather than the idea. In chapter 3 the 'language model' label is hidden behind the summary card from about 0:21 to 0:37.",
+   "sync": "Labels land a median 0.2 to 0.3 seconds after the word in every chapter. Figures build as they are named, no chapter has a still stretch, and the curtain drops on 'the show is already running' at 2:50 in chapter 5. Labels that appear before their words are visible objects, not numbers, so they do not mislead.",
+   "sound": "The recording is even at -17.4 LUFS with no slips and no music. Chapters 1, 3, 4 and 5 run at 132 to 139 words a minute, and chapter 2 runs at 116 with some lines as slow as 103 and a 1.83-second pause. The script is mostly written for the ear, but some sentences stack several dashed clauses, such as the list at chapter 4, 1:39, which runs about 15 seconds.",
+   "curiosity": "The book ends on sharp questions a viewer can carry away: 'Can correction still travel?' and 'Ask whether someone inside it can still make a correction travel.' The two real citations, Bainbridge 1983 and Sculley 2015, give a lead to follow. But the central paper has no public source, which blocks the pull to go and read it."
+  },
+  {
+   "accuracy": "Three quotes check out: Bainbridge 1983 at ch3 2:56 ('will not monitor... acceptably for a long period'), Sculley 2015 at ch4 2:30, and the Goodhart line at ch3 2:15, which is a regulator quote stretched to audits. Every framework claim (five pairs in ch2, Table 1 in ch3, Table 2 in ch5, the figures) cites 'the paper', which is never linked, and the sources page says no public source was found for chapters 1, 2 and 5. Two provenance claims contradict their own on-screen tags: 'straight from the paper itself' (ch2 2:35) against 'redrawn from the paper's Figure 1', and 'exactly as printed' (ch5 1:46) against 'Table 2, abridged'.",
+   "depth": "The best mechanism is the threshold in ch4 0:36 to 1:41: the marker rides back past the original crossing, so recovery is not reversal, and ch4 1:48 names the area it leaves as epistemic debt. ch5 0:00 says what the regime is not, which is a real edge-case treatment. But the whole book is a qualitative sketch with no numbers, no case, and no example of a correction being absorbed. The ch4 charts are honestly labelled 'a sketch of the idea, not data', but that keeps depth at overview level.",
+   "clarity": "Beats are short and one idea each (ch1 0:00 to 2:07, ch5 2:33), and terms are defined on screen: 'epistemic = about what is true and known' (ch1 0:06), 'proxy = a stand-in score' (ch2 0:46). Gaps: 'AEI-consistent' (ch5 2:11) is never expanded in the narration, 'metric lock-in' (ch3 2:12) and 'grounding thins' (ch3 1:27) are shown but never spoken, and ch4 1:48 is a 45-word sentence strung with dashes.",
+   "story": "The arc holds. ch1 0:55 plants 'is its coherence still attached to correction?'. ch2 ends on 'propagating along what?' and ch3 answers it with the summary as artifact. ch3 ends on Bainbridge and 'where the point of no return sits', which ch4 delivers. The closing question in ch5 2:43 pays off the ch1 question, and 'If the answer is no, the show is already running' is a closing line people will remember.",
+   "visual": "Most frames are legible and clean. The scales (ch2 0:00), the dial dashboard (ch3 1:58), the eye that closes as the checks pile up (ch3 2:56), the dashed hysteresis path (ch4 1:20 to 1:41) and the curtain (ch5 2:53) each carry their idea without the caption. Weak spots: the 'looks adequate' card hides 'fluency' (ch2 1:00), the summary card hides the 'language model' label (ch3 0:20 to 0:36), and ch1 0:17 to 0:28 is one conveyor row with most of the stage empty.",
+   "sync": "Labels land on their words (median 0.2 to 0.3 s after the word in every chapter), and motion follows the voice: the fifth slider slides with 'all five slide together' (ch2 2:11), and the epistemic-debt shading appears on 'enclose an area' (ch4 1:45). Names that stand before they are said (ch3 0:20, 2:37) are allowed by the rubric. I found no sync fault, and nothing is cut off at the end of a chapter.",
+   "sound": "Pace is inside the band in every chapter (overall 116 to 139 wpm, line by line 103 to 173). Loudness is steady at -17.4 to -17.5 LUFS, there are no slips, and there is no music. Deductions: ch4 1:48 packs a long dashed sentence, and ch5 1:43 reads the whole of Table 2 aloud cell by cell, which is hard to follow by ear.",
+   "curiosity": "The hysteresis model (ch4) is a new mental model, and the closing question 'can a correction still travel?' is sharp. It stops short of showing where to look: the paper is never linked, and only three outside works are cited, so the pull toward the source is weaker than it should be."
+  },
+  {
+   "accuracy": "Ch1 0:00 says 'This is the actual paper' but never links it, and chapters 1, 2 and 5 carry no source at all. Most 'the paper says' claims in chapters 3 and 4 (eight vectors, five reasons, the threshold shape) therefore cannot be checked. The three sourced lines are mostly sound: Bainbridge 1983 (ch3 2:56) and Sculley 2015 (ch4 2:30) match their quotes, while Manheim & Garrabrant (ch3 2:19) is stretched from a regulator to an audit dashboard. The stage also contradicts the narration on fidelity: ch3 0:00 and ch5 1:43 say 'exactly as printed', ch5 shows 'abridged' from 1:46, and ch2 2:35 says 'taken straight from the paper' where the stage says 'redrawn'.",
+   "depth": "The book goes past a gloss on mechanism: the coupled feedback loop (ch2 2:13-2:35), the threshold whose path does not retrace itself (ch4 1:16-1:39), the eight vectors (ch3 0:00) and the five-question field test (ch5 0:21-0:46). It has no numbers, says nothing about where the framework does not apply, and never states that this is one independent author's reading. A specialist would still want the limits and the competing accounts.",
+   "clarity": "Each beat carries one idea in short, speakable sentences, and 'epistemic' and 'proxy' are defined on screen (ch1 0:06, ch2 0:46). 'AEI' is never spoken or expanded, yet the ch5 table ends on 'AEI-consistent = the regime' (2:11). 'Hysteresis' appears only as a figure label (ch2 2:50) and is never explained. The five force pairs in ch2 use abstract labels such as 'signal integrity against epistemic noise' (ch2 1:21) that a newcomer will need repeated.",
+   "story": "The arc is strong. Ch1 1:50 asks 'is its coherence still attached to correction?', and ch5 2:33 pays it off with 'can a correction still travel?' before closing on 'the show is already running' (curtain at 2:50). The hospital scenario gives chapter 3 a concrete thread, and every chapter ends on a question the next one answers. The middle sags in ch2 0:40-2:15, where four pairs share one template.",
+   "visual": "Most chapters carry the idea in the picture: the balance and loop in ch2, the summary card moving along the timeline in ch3, the hysteresis chart in ch4 (labelled 'a sketch of the idea, not data'), and the race bar in ch5 2:13-2:34. It is held back by ch1 0:00-0:14, a title card and a text-only abstract whose caption repeats the same sentence, by the plain text tables in ch3 and ch5, by labels overlapping cards and the stack (ch3 1:18, 1:23-1:36, 2:03-2:16; ch5 2:27-2:34), and by near-blank stages at ch2 2:37-2:39 and ch3 2:36-2:38.",
+   "sync": "Labels land a median 0.2 to 0.3 s after their words and none are late. Names stand beside their objects before they are said ('the real chart' appears 13.9 s early in ch3), which the rubric allows. The per-second sheets confirm the motion: the ch4 lines cross at 0:38 with the narration, and the ch5 race starts with its line at 2:13. The only gaps are the blank stages noted in visual, while each figure is being introduced.",
+   "sound": "Loudness is steady across all five chapters (-17.4 to -17.5 LUFS, peaks -1.3 to -1.8 dB) and every word was heard as written. Overall pace runs 116 to 139 wpm, and line pace 103 to 173, so almost all of it sits in the band. Pauses stay under 1.9 s. The one gap is that 'AEI' is never spoken or expanded.",
+   "curiosity": "The threshold with memory (ch4 1:16-1:39) and 'epistemic debt' (ch4 1:39) give a model a viewer can carry to other systems, and 'one fix does not reset the loop' (ch4 2:34) leaves a sharp question. The three source links let a viewer check the cited claims. The missing link to the paper itself (ch1 0:00) cuts off the most natural next step."
+  }
+ ]
+}

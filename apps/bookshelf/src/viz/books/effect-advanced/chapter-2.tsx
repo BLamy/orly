@@ -154,7 +154,7 @@ function simulate(policy: Policy, takes: { t: number; c: { x: number; y: number 
   let pending: Track | null = null;
   let parkedAt = 0;
   let ti = 0;
-  const lost: number[] = [];
+  const lost: { v: number; t: number }[] = [];
   while (v <= 9 || pending) {
     const tTake = ti < takes.length ? takes[ti].t : Infinity;
     const tOffer = pending ? Infinity : v <= 9 ? next : Infinity;
@@ -177,9 +177,9 @@ function simulate(policy: Policy, takes: { t: number; c: { x: number; y: number 
       parkedAt = tOffer;
     } else if (policy === 'dropping') {
       qa.bounce(qa.spawn(v, tOffer), tOffer);
-      lost.push(v);
+      lost.push({ v, t: tOffer });
     } else {
-      lost.push(qa.q[0].v);
+      lost.push({ v: qa.q[0].v, t: tOffer });
       qa.evict(tOffer);
       qa.offer(v, tOffer);
     }
@@ -215,6 +215,12 @@ const SIM_SLIDE = simulate('sliding', [
   { t: 2.8, c: CONS },
   { t: 4.4, c: CONS },
 ]);
+/** what a lane has lost by a moment of its own clock: the label grows with each loss, and only then */
+const lostBy = (lost: { v: number; t: number }[], t: number) =>
+  lost
+    .filter((l) => l.t <= t)
+    .map((l) => l.v)
+    .join(', ');
 const parkedIn = (parks: [number, number][], t: number) => parks.some(([a, b]) => t >= a && t < b);
 
 // ── lines 1–3, on the voice's own clock ──
@@ -267,6 +273,7 @@ function buildScene() {
   const queueLbl = vis(tl, 'queueLbl', voice.on(0, 'queue'), voice.at(5) - 0.1);
   const rules = vis(tl, 'rules', voice.on(0, 'rules'), voice.at(1) + 0.4);
   const roles = vis(tl, 'roles', voice.at(1) - 0.2, undefined, 0.8);
+  const gloss = vis(tl, 'gloss', voice.on(0, 'fibers') - 0.1, voice.at(1) - 0.2, 0.5, 0.6);
 
   // line 1
   const bounded = vis(tl, 'bounded', voice.on(1, 'bounded'), voice.at(5) - 0.1);
@@ -373,7 +380,7 @@ function buildScene() {
   const hear = vis(tl, 'hear', voice.on(10, 'hear'), undefined, 0.5);
 
   return {
-    tl, life, clash, fold, queueLbl, rules, roles, bounded, slots, four, offerLbl, takeLbl, order, route, lock, lockX,
+    tl, life, gloss, clash, fold, queueLbl, rules, roles, bounded, slots, four, offerLbl, takeLbl, order, route, lock, lockX,
     shared, sharedX, owner, ownerMove, c2a, compete, oneTaker, copy, copyX, fast, slow, simM, clock, full, q7, lay, name1, park,
     busyW, errW, res1, in2, sim2, res2, falseB, in3, sim3, res3, latest, same, hl, ctor, ended, gate, gateLbl, drain,
     done, fibersOut, oneOwner, ev1, ev2, listeners, hear,
@@ -545,8 +552,8 @@ export function Render({ s }: { s: SceneState }) {
       if (opts.prodPark > 0.01) inner.push(<PauseBadge key="pp" x={PROD.x + 90} y={PROD.y - 40} r={22} opacity={opts.prodPark * fo} />);
       const dn = opts.done ?? 0;
       if (dn > 0.01) {
-        inner.push(<DoneToken key="d1" uid={UID} x={CONS.x - 112} y={c1y} r={40} opacity={dn * fo} />);
-        inner.push(<DoneToken key="d2" uid={UID} x={C2.x - 112} y={C2.y} r={40} opacity={dn * fo * opts.c2} />);
+        inner.push(<DoneToken key="d1" uid={UID} x={CONS.x - 158} y={c1y} r={40} opacity={dn * fo} />);
+        inner.push(<DoneToken key="d2" uid={UID} x={C2.x - 158} y={C2.y} r={40} opacity={dn * fo * opts.c2} />);
       }
     }
     els.push(
@@ -610,6 +617,17 @@ export function Render({ s }: { s: SceneState }) {
       glow: bump(v(S.hl[2])) + 0.6 * bump(v(S.same)),
       tileGlow: bump(v(S.latest)) * 0.8,
     });
+  }
+
+  // what a fiber is, under each one, while they are still 'fiber A' and 'fiber B'
+  const gl0 = v(S.gloss) * (1 - fibersOut);
+  if (gl0 > 0.01) {
+    const p = toStage(PROD.x - 105, 62);
+    over.push(
+      <Label key="gloss" x={p.x} y={p.y} size={24} color={SOFT} opacity={gl0} anchor="start">
+        fiber: a lightweight thread
+      </Label>,
+    );
   }
 
   // ── labels around the big rack ──
@@ -734,7 +752,7 @@ export function Render({ s }: { s: SceneState }) {
   }
   const q7 = v(S.q7);
   if (q7 > 0.01) {
-    const p = toStage(ENTRY, -82);
+    const p = toStage(ENTRY, -116);
     over.push(
       <Label key="q7" x={p.x + 10} y={p.y} size={34 * Math.max(0.8, k)} weight={800} color={AMBER} opacity={q7}>
         7: now what?
@@ -793,8 +811,10 @@ export function Render({ s }: { s: SceneState }) {
     );
   };
   laneLbl(0, v(S.name1) * laneMode, 'suspend', 'Queue.bounded', 'nothing lost', v(S.res1), INK);
-  laneLbl(1, in2, 'dropping', 'Queue.dropping', 'new lost: 7, 8', v(S.res2), INK);
-  laneLbl(2, in3, 'sliding', 'Queue.sliding', 'old lost: 3, 4', v(S.res3), INK);
+  const lost2 = lostBy(SIM_DROP.lost, v(S.sim2));
+  const lost3 = lostBy(SIM_SLIDE.lost, v(S.sim3));
+  laneLbl(1, in2, 'dropping', 'Queue.dropping', `new lost: ${lost2}`, lost2 ? v(S.res2) : 0, INK);
+  laneLbl(2, in3, 'sliding', 'Queue.sliding', `old lost: ${lost3}`, lost3 ? v(S.res3) : 0, INK);
   // suspend: the producer parked, and what it does not do
   if (laneMode > 0.5 && prodPark > 0.01 && simM < 4.4) {
     const p = toStage(PROD.x, -78);

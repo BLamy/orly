@@ -1,726 +1,893 @@
-// Book scene — agentic-world-models, chapter 5 (closing/recap chapter)
-//
-// Grounding: Cameron R. Wolfe's Substack essay "Agentic World Models" (July
-// 2026), the section on Qwen-AgentWorld and its SimRL payoff. Chapters 1-4
-// (not authored here) covered sparse rewards, the token-mask trick that
-// blends world-modeling INTO the policy model, ECHO / "True Agents Model the
-// World", and PaW's three interventions. This paper takes a different turn:
-// instead of one model wearing two hats, Qwen-AgentWorld trains a second,
-// wholly separate network — a twin — whose only job is to predict what a
-// real environment will do, across seven domains (terminals, web search,
-// MCP tool servers controlled "as code", and others). Three training
-// stages: (1) continual pretraining on raw observation prediction, filtered
-// by informativeness / novelty / predictability / action-observation
-// correlation; (2) supervised fine-tuning that adds reasoning traces via
-// rejection sampling, curated to 7,094 trajectories; (3) reinforcement
-// learning with GSPO (group sequence policy optimization) against a
-// five-dimension rubric (format, factuality, consistency, realism, quality)
-// blended nine-to-one with verifiable executable checks — exact match for
-// deterministic output, structural match for run-varying metadata — plus
-// deliberate perturbations (errors, pagination) and anti-collapse resampling
-// controls. Ships AgentWorldBench (2,170 trajectories, same seven domains).
-// The payoff, SimRL: the trained twin is faithful enough to substitute for
-// the real environment during policy training (matches/exceeds real-env
-// training in the search domain) — but a generic, not-specially-trained
-// model used the same way yields no gain at all. Closes with a recap of the
-// whole book's arc.
-//
-// Centerpiece: a ring of seven domain clusters. The REAL environment sits
-// fixed in that ring; a TWIN particle cloud starts as undifferentiated noise
-// and, across the three training-stage zones, converges onto the exact same
-// ring — literally learning to mirror the real thing. The SimRL beat swaps
-// which node the training loop's packet visits (real fades, twin fades in,
-// the loop keeps moving) versus a failed swap into a generic model (the loop
-// stalls into jitter). Closes on a quiet recap of the book's five chapters.
-import { CAMERA_HOME, Camera, STAGE_H, STAGE_W, Timeline, cameraInterp, colors, ease, mulberry32 } from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { ParticleCloud } from '../../primitives';
-import type { ParticlePoint } from '../../primitives';
+// Agentic World Models, chapter 5: a violet twin of the real environment — seven clusters of dots — is trained in three
+// stages, graded by its own exam, and then stands in for reality while the policy learns from the dream.
+import type { ReactElement } from 'react';
+import { CanvasLayer, Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import {
+  AMBER_LIT,
+  ActionCard,
+  BAD,
+  CastDefs,
+  DIM,
+  GLOW,
+  GOOD,
+  INK,
+  Label,
+  MASK,
+  MaskStrip,
+  Mark,
+  ObsCard,
+  Pulse,
+  REWARD,
+  SOFT,
+  TEAL_LIT,
+  TWIN,
+  TWIN_LIT,
+  Token,
+  bump,
+  clamp01,
+  lerp,
+  mix,
+  mono,
+  smooth,
+  stag,
+  vis,
+} from './cast';
+import recording from './chapter-5.voice.json';
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-const TAU = Math.PI * 2;
-// dark halo behind labels that sit over the particle clouds
-const HALO = { stroke: colors.BG, strokeWidth: 4, paintOrder: 'stroke' } as const;
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+const voice = voiceTrack(recording);
+const UID = 'agentic-world-models-5';
 
-// ---------------------------------------------------------------------------
-// The seven-domain ring — the shared centerpiece geometry.
-// ---------------------------------------------------------------------------
-const RING = { x: 420, y: 300, r: 148 };
-const N_PER_CLUSTER = 34;
-const N_CLUSTERS = 7;
-const DOMAIN_LABELS: Array<string | null> = [
-  'terminals',
-  'web search',
-  'MCP tool servers',
-  null,
-  null,
-  null,
-  null,
+// ---- the rings: seven clusters of dots ---------------------------------------------------------------------------------
+const K = 7;
+const PER = 20;
+const NAMES = ['Terminal', 'Search', 'MCP tools', 'Software Eng', 'Android', 'Web', 'OS'];
+const rnd = mulberry32(51);
+const DOTS = Array.from({ length: K * PER }, (_, j) => {
+  const k = Math.floor(j / PER);
+  const m = j % PER;
+  const r = Math.sqrt((m + 0.5) / PER);
+  const th = m * 2.39996;
+  return {
+    k,
+    ux: Math.cos((j / (K * PER)) * Math.PI * 2 - Math.PI / 2),
+    uy: Math.sin((j / (K * PER)) * Math.PI * 2 - Math.PI / 2),
+    lx: r * Math.cos(th),
+    ly: r * Math.sin(th),
+    sx: (rnd() - 0.5) * 2.4,
+    sy: (rnd() - 0.5) * 2.0,
+    ph: rnd() * Math.PI * 2,
+    jr: 0.92 + rnd() * 0.16,
+  };
+});
+type RingPos = { x: number; y: number; R: number };
+const clusterAngle = (k: number, spin: number) => -Math.PI / 2 + (k / K) * Math.PI * 2 + spin;
+
+// ---- stage B: the stream of transitions through four gates --------------------------------------------------------
+const GATES = [230, 330, 430, 530];
+const FLOW_Y = 350;
+const NCARD = 11;
+const FATE = Array.from({ length: NCARD }, (_, k) => (k % 5 === 1 ? 0 : k % 7 === 5 ? 1 : k % 5 === 3 ? 2 : k % 11 === 9 ? 3 : -1));
+// the pile for rejection sampling
+const PILE = Array.from({ length: 220 }, (_, i) => {
+  const a = rnd() * Math.PI;
+  const r = Math.sqrt(rnd());
+  return { x: 215 + Math.cos(a) * 125 * r, y: 470 - Math.sin(a) * 105 * r, keep: i % 9 === 0 };
+});
+
+// ---- AgentWorldBench: 2,170 samples, one dot each -----------------------------------------------------------------
+const BENCH = 2170;
+const COLS = 70;
+const BX = 128;
+const BY = 272;
+const BP = 7;
+function drawBench(ctx: CanvasRenderingContext2D, s: SceneState) {
+  const pour = s.get(scene.ch.pour) as number;
+  const o = (s.get(scene.ch.exam) as number) * (1 - (s.get(scene.ch.examOut) as number));
+  if (o <= 0.01 || pour <= 0) return;
+  const n = Math.floor(BENCH * pour);
+  ctx.globalAlpha = o;
+  ctx.fillStyle = '#7c5fd6';
+  for (let i = 0; i < n; i++) {
+    const c = i % COLS;
+    const r = Math.floor(i / COLS);
+    ctx.beginPath();
+    ctx.arc(BX + c * BP, BY + r * BP, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---- Sim RL results ---------------------------------------------------------------------------------------------------
+const BOARD = [
+  { name: 'starting policy', a: '65.4', b: '47.9', col: SOFT },
+  { name: 'Sim RL, ordinary simulator', a: '66.7', b: '47.8', col: '#a3acba' },
+  { name: 'Sim RL, Qwen-AgentWorld twin', a: '69.7', b: '55.0', col: TWIN_LIT },
 ];
 
-interface Dot {
-  cluster: number;
-  realX: number;
-  realY: number;
-  scatterX: number;
-  scatterY: number;
-  jitterA: number;
-  jitterR: number;
-}
-const DOTS: Dot[] = (() => {
-  const rand = mulberry32(917);
-  const out: Dot[] = [];
-  for (let c = 0; c < N_CLUSTERS; c++) {
-    const ang = (c / N_CLUSTERS) * TAU - Math.PI / 2;
-    const cx = RING.x + Math.cos(ang) * RING.r;
-    const cy = RING.y + Math.sin(ang) * RING.r * 0.86;
-    for (let i = 0; i < N_PER_CLUSTER; i++) {
-      const a = rand() * TAU;
-      const d = Math.sqrt(rand()) * 26;
-      out.push({
-        cluster: c,
-        realX: cx + Math.cos(a) * d,
-        realY: cy + Math.sin(a) * d,
-        scatterX: RING.x + (rand() - 0.5) * 2 * (RING.r + 90),
-        scatterY: RING.y + (rand() - 0.5) * 2 * (RING.r + 90) * 0.86,
-        jitterA: rand() * TAU,
-        jitterR: 10 + rand() * 30,
-      });
-    }
-  }
-  return out;
-})();
+const TAPE = ['A', 'O', 'A', 'O', 'A', 'O', 'A', 'O', 'A'] as const;
+const DUST = Array.from({ length: 30 }, () => ({ x: rnd() * 1280, y: rnd() * 720, r: 0.8 + rnd() * 1.5, v: 3 + rnd() * 7 }));
 
-function clusterCenter(c: number): { x: number; y: number } {
-  const ang = (c / N_CLUSTERS) * TAU - Math.PI / 2;
-  return { x: RING.x + Math.cos(ang) * RING.r, y: RING.y + Math.sin(ang) * RING.r * 0.86 };
-}
-
-// twin cloud: scattered noise → real ring, tightening as stageU goes 0..1
-function twinPoints(stageU: number, wobbleT: number): ParticlePoint[] {
-  const t = ease.move(clamp01(stageU));
-  const settle = clamp01(stageU); // jitter shrink follows raw progress
-  return DOTS.map((d, i) => {
-    const stagger = clamp01((t - i * 0.00025) / (1 - i * 0.00025 + 1e-6));
-    const x = lerp(d.scatterX, d.realX, stagger);
-    const y = lerp(d.scatterY, d.realY, stagger);
-    const wob = (1 - settle) * 16;
-    const wx = Math.cos(d.jitterA + wobbleT * TAU * 0.6) * wob;
-    const wy = Math.sin(d.jitterA * 1.3 + wobbleT * TAU * 0.6) * wob;
-    return { x: x + wx, y: y + wy, r: 2.1, alpha: 0.85 };
-  });
-}
-function realPoints(alpha: number): ParticlePoint[] {
-  return DOTS.map((d) => ({ x: d.realX, y: d.realY, r: 2.1, alpha }));
-}
-
-// ---------------------------------------------------------------------------
-// SimRL loop geometry — policy ⇄ environment, small orbiting packet.
-// ---------------------------------------------------------------------------
-const LOOP_POLICY = { x: 860, y: 470 };
-const LOOP_ENV = { x: 1080, y: 470 };
-function loopPoint(t: number): { x: number; y: number } {
-  // simple stadium loop between the two nodes
-  const u = ((t % 1) + 1) % 1;
-  const top = u < 0.5;
-  const seg = top ? u / 0.5 : (u - 0.5) / 0.5;
-  const y = top ? LOOP_POLICY.y - 46 : LOOP_POLICY.y + 46;
-  const x = top ? lerp(LOOP_POLICY.x, LOOP_ENV.x, seg) : lerp(LOOP_ENV.x, LOOP_POLICY.x, seg);
-  return { x, y };
-}
-
-const CAM_RING: CameraState = { x: 430, y: 340, k: 1.12 }; // lower frame edge stays above the caption pill
-const CAM_LOOP: CameraState = { x: 940, y: 460, k: 1.4 };
-const CAM_RECAP: CameraState = CAMERA_HOME;
-
-// ---------------------------------------------------------------------------
-// Timeline
-// ---------------------------------------------------------------------------
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  voice.captions(tl);
+  const D = voice.duration;
+  const life = tl.channel('life', 0);
+  tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
 
-  const introU = tl.channel('introU', 0); // opening line card
-  const twinLabelU = tl.channel('twinLabelU', 0);
-  const realU = tl.channel('realU', 0.55); // real ring visibility
-  const stageU = tl.channel('stageU', 0); // 0..1 twin convergence across all 3 stages
-  const wobbleT = tl.channel('wobbleT', 0); // linear clock for jitter
-  const railU = tl.channel('railU', 0); // three-phase rail draw-on
-  const phase1U = tl.channel('phase1U', 0);
-  const phase2U = tl.channel('phase2U', 0);
-  const phase3U = tl.channel('phase3U', 0);
-  const domainLabelU = tl.channel('domainLabelU', 0);
-  const filterChipU = tl.channel('filterChipU', 0);
-  const traceChipU = tl.channel('traceChipU', 0);
-  const rubricChipU = tl.channel('rubricChipU', 0);
-  const ratioU = tl.channel('ratioU', 0); // 9:1 donut draw
-  const matchChipU = tl.channel('matchChipU', 0);
-  const perturbU = tl.channel('perturbU', 0);
-  const benchU = tl.channel('benchU', 0);
+  // L0 — one model that acts and imagines; a second pulls away
+  const block = tl.channel('block', 0);
+  tl.tween(block, 1, { at: 0, dur: 0.5, ease: ease.enter });
+  tl.tween(block, 2, { at: voice.at(1), dur: 1.0, ease: ease.move }); // shrinks into the agent
+  const blockLabel = vis(tl, 'blockLabel', voice.on(0, 'one model'), voice.at(1), 0.5, 0.5);
+  const pull = tl.channel('pull', 0);
+  tl.tween(pull, 1, { at: voice.on(0, 'tries'), dur: 1.4, ease: ease.move });
 
-  const ringToLoopU = tl.channel('ringToLoopU', 0); // crossfade ring → loop scene
-  const loopT = tl.channel('loopT', 0); // orbiting packet clock (linear)
-  const envSwapU = tl.channel('envSwapU', 0); // 0 real, 1 twin
-  const failU = tl.channel('failU', 0); // failed generic-swap variant
-  const resultChipU = tl.channel('resultChipU', 0);
+  // L1 — the real environment and its twin
+  const title = vis(tl, 'title', voice.on(1, 'Qwen'), voice.at(3), 0.6, 0.5);
+  const real = tl.channel<RingPos>('real', { x: 400, y: 345, R: 120 });
+  const realO = tl.channel('realO', 0);
+  tl.tween(realO, 1, { at: voice.on(1, 'Agent'), dur: 0.8, ease: ease.enter });
+  tl.tween(realO, 0, { at: voice.at(3), dur: 0.8, ease: ease.move });
+  tl.tween(realO, 1, { at: voice.at(9) + 0.2, dur: 0.8, ease: ease.enter });
+  tl.tween(realO, 0, { at: voice.at(10), dur: 0.8, ease: ease.move });
+  tl.set(real, { x: 330, y: 350, R: 110 }, voice.at(9));
+  const realGrey = tl.channel('realGrey', 0);
+  tl.tween(realGrey, 1, { at: voice.on(9, 'stand in'), dur: 1.0, ease: ease.move });
+  const realName = vis(tl, 'realName', voice.on(1, 'real environment') - 0.6, voice.at(2), 0.5, 0.5);
+  const realName2 = vis(tl, 'realName2', voice.on(9, 'real environment'), voice.at(10), 0.5, 0.5);
+  const twin = tl.channel<RingPos>('twin', { x: 880, y: 345, R: 120 });
+  const twinO = tl.channel('twinO', 0);
+  tl.tween(twinO, 1, { at: voice.on(1, 'twin'), dur: 1.0, ease: ease.enter });
+  const twinName = vis(tl, 'twinName', voice.on(1, 'whose'), voice.at(2) + 0.2, 0.5, 0.5);
+  const act = tl.channel('act', 0);
+  tl.tween(act, 1, { at: voice.on(1, 'predicting'), dur: 1.8, ease: ease.linear });
+  const agentO = tl.channel('agentO', 0);
+  tl.tween(agentO, 1, { at: voice.at(1), dur: 0.8, ease: ease.move });
+  tl.tween(agentO, 0, { at: voice.at(2), dur: 0.6, ease: ease.move });
+  tl.tween(agentO, 1, { at: voice.at(9) + 0.2, dur: 0.8, ease: ease.move });
+  tl.tween(agentO, 0, { at: voice.at(12), dur: 0.8, ease: ease.move });
+  tl.tween(agentO, 1, { at: voice.at(14) + 0.4, dur: 0.8, ease: ease.move });
 
-  const recapU = tl.channel('recapU', 0); // fades everything, opaque backdrop
-  const r1U = tl.channel('r1U', 0);
-  const r2U = tl.channel('r2U', 0);
-  const r3U = tl.channel('r3U', 0);
-  const r4U = tl.channel('r4U', 0);
-  const r5U = tl.channel('r5U', 0);
+  // L2 — seven domains; the twin scatters and settles into the same clusters
+  const ringU = tl.channel('ringU', 0);
+  tl.tween(ringU, 1, { at: voice.on(2, 'seven'), dur: 1.2, ease: ease.move });
+  const scat = tl.channel('scat', 0);
+  tl.tween(scat, 1, { at: voice.on(2, 'It trains'), dur: 0.8, ease: ease.move });
+  tl.tween(scat, 0, { at: voice.on(2, 'domains'), dur: 1.8, ease: ease.move });
+  const names = tl.channel('names', 0);
+  tl.tween(names, 3, { at: voice.on(2, 'terminals'), dur: 2.6, ease: ease.linear });
+  tl.tween(names, 7, { at: voice.on(2, 'and more'), dur: 0.6, ease: ease.linear });
+  const namesO = tl.channel('namesO', 1);
+  tl.tween(namesO, 0, { at: voice.at(3), dur: 0.5, ease: ease.move });
 
-  // wobble clock runs the whole scene
-  tl.tween(wobbleT, 1, { at: 0, dur: 130, ease: ease.linear });
+  // Stage B — training the twin, beside it
+  tl.tween(twin, { x: 920, y: 350, R: 138 }, { at: voice.at(3), dur: 1.0, ease: ease.move });
+  const track = vis(tl, 'track', voice.on(3, 'Stage one'), voice.at(8), 0.5, 0.5);
+  const stage = tl.channel('stage', 0);
+  tl.tween(stage, 1, { at: voice.on(3, 'Stage one'), dur: 0.5, ease: ease.move });
+  tl.tween(stage, 2, { at: voice.on(4, 'Stage two'), dur: 0.5, ease: ease.move });
+  tl.tween(stage, 3, { at: voice.on(5, 'Stage three'), dur: 0.5, ease: ease.move });
+  const s1 = vis(tl, 's1', voice.on(3, 'just predict'), voice.at(4), 0.5, 0.4);
+  const s2 = vis(tl, 's2', voice.on(4, 'adds'), voice.at(5), 0.5, 0.4);
+  const s3 = vis(tl, 's3', voice.on(5, 'reinforcement'), voice.at(7), 0.5, 0.4);
+  const flow = vis(tl, 'flow', voice.on(3, 'just predict'), voice.at(4), 0.5, 0.5);
+  const gate = tl.channel('gate', 0);
+  tl.tween(gate, 1, { at: voice.on(3, 'informative'), dur: 0.4, ease: ease.enter });
+  tl.tween(gate, 2, { at: voice.on(3, 'novel'), dur: 0.4, ease: ease.enter });
+  tl.tween(gate, 3, { at: voice.on(3, 'predictable'), dur: 0.4, ease: ease.enter });
+  tl.tween(gate, 4, { at: voice.on(3, 'tied'), dur: 0.4, ease: ease.enter });
+  const gateTop = vis(tl, 'gateTop', voice.on(3, 'informative'), voice.at(4), 0.5, 0.4);
+  const gateBot = vis(tl, 'gateBot', voice.on(3, 'tied'), voice.at(4), 0.5, 0.4);
 
-  // — beat 1 · a different move —
-  tl.caption({
-    at: 0.5,
-    dur: 7.4,
-    text: "Every chapter so far taught one model to imagine the world by folding that skill into its own token stream. This last paper tries something else.",
-  });
-  tl.tween(introU, 1, { at: 0.7, dur: 0.9, ease: ease.enter });
-  tl.tween(cam, CAM_RING, { at: 1.0, dur: 1.6, ease: ease.move });
-  tl.hold(8.2, 0.6);
+  // L4 — think, then predict; 7,094 kept
+  const bubble = vis(tl, 'bubble', voice.on(4, 'adds reasoning'), voice.at(5), 0.6, 0.5);
+  const pileO = vis(tl, 'pileO', voice.on(4, 'thinks'), voice.at(5), 0.5, 0.5);
+  const sift = tl.channel('sift', 0);
+  tl.tween(sift, 1, { at: voice.on(4, 'rejection'), dur: 1.8, ease: ease.move });
+  const kept = vis(tl, 'kept', voice.on(4, 'seven thousand'), voice.at(5), 0.5, 0.5);
+  const rejDef = vis(tl, 'rejDef', voice.on(4, 'rejection'), voice.at(5), 0.5, 0.5);
 
-  // — beat 2 · the twin —
-  tl.caption({
-    at: 8.8,
-    dur: 6.6,
-    text: 'Qwen Agent World trains a second, separate network — a twin — whose only job is predicting what the real environment will do.',
-  });
-  tl.tween(introU, 0, { at: 9.0, dur: 0.7, ease: ease.enter });
-  tl.tween(twinLabelU, 1, { at: 9.4, dur: 0.8, ease: ease.enter });
-  tl.tween(realU, 0.85, { at: 9.4, dur: 1.0, ease: ease.enter });
-  tl.hold(15.6, 0.5);
+  // L5 — five scores
+  const lamps = tl.channel('lamps', 0);
+  const lampsDim = vis(tl, 'lampsDim', voice.on(5, 'scored'), voice.at(6) + 1, 0.6, 0.5);
+  tl.tween(lamps, 1, { at: voice.on(5, 'format'), dur: 0.5, ease: ease.enter });
+  tl.tween(lamps, 2, { at: voice.on(5, 'factuality'), dur: 0.5, ease: ease.enter });
+  tl.tween(lamps, 3, { at: voice.on(5, 'consistency'), dur: 0.5, ease: ease.enter });
+  tl.tween(lamps, 4, { at: voice.on(5, 'realism'), dur: 0.5, ease: ease.enter });
+  tl.tween(lamps, 5, { at: voice.on(5, 'quality'), dur: 0.5, ease: ease.enter });
+  const merge = tl.channel('merge', 0);
+  tl.tween(merge, 1, { at: voice.on(6, 'blend'), dur: 0.9, ease: ease.move });
 
-  // — beat 3 · seven domains —
-  tl.caption({
-    at: 16.1,
-    dur: 6.8,
-    text: "That twin is not built for one task. It trains across seven domains — terminals, web search, tool servers it controls like code, and more.",
-  });
-  tl.tween(domainLabelU, 1, { at: 16.4, dur: 1.2, ease: ease.enter });
-  tl.tween(railU, 1, { at: 16.6, dur: 1.2, ease: ease.draw });
-  tl.hold(23.1, 0.5);
+  // L6 — 9 : 1
+  const blend = tl.channel('blend', 0);
+  tl.tween(blend, 1, { at: voice.on(6, 'nine parts'), dur: 1.2, ease: ease.move });
+  const ruleLabel = vis(tl, 'ruleLabel', voice.on(6, 'one part'), voice.at(7), 0.5, 0.4);
+  const crack = tl.channel('crack', 0);
+  tl.tween(crack, 1, { at: voice.on(6, 'gamed'), dur: 0.5, ease: ease.draw });
+  const hard = vis(tl, 'hard', voice.on(6, 'hard check'), voice.at(7), 0.5, 0.4);
+  const blendO = tl.channel('blendO', 1);
+  tl.tween(blendO, 0, { at: voice.at(7), dur: 0.5, ease: ease.move });
 
-  // — beat 4 · stage 1: pretraining —
-  tl.caption({
-    at: 23.6,
-    dur: 7.6,
-    text: "Stage one is continual pretraining: no reasoning yet, just predict the next observation, from transitions that are informative, novel, predictable, and tied to the action that caused them.",
-  });
-  tl.tween(phase1U, 1, { at: 23.8, dur: 0.7, ease: ease.enter });
-  tl.tween(filterChipU, 1, { at: 25.6, dur: 0.7, ease: ease.enter });
-  tl.tween(stageU, 0.33, { at: 24.4, dur: 6.0, ease: ease.move });
-  tl.hold(31.4, 0.5);
+  // L7 — exact match, format match, and harsher conditions
+  const rows = vis(tl, 'rows', voice.at(7), voice.at(8), 0.5, 0.5);
+  const row1 = tl.channel('row1', 0);
+  tl.tween(row1, 1, { at: voice.on(7, 'terminal output'), dur: 0.6, ease: ease.enter });
+  const ok1 = vis(tl, 'ok1', voice.on(7, 'exactly'), voice.at(8), 0.4, 0.5);
+  const row2 = tl.channel('row2', 0);
+  tl.tween(row2, 1, { at: voice.on(7, 'timestamp'), dur: 0.6, ease: ease.enter });
+  const ok2 = vis(tl, 'ok2', voice.on(7, 'format'), voice.at(8), 0.4, 0.5);
+  const knob = vis(tl, 'knob', voice.on(7, 'told'), voice.at(8), 0.5, 0.5);
+  const inj1 = vis(tl, 'inj1', voice.on(7, 'errors'), voice.at(8), 0.4, 0.5);
+  const inj2 = vis(tl, 'inj2', voice.on(7, 'pagination'), voice.at(8), 0.4, 0.5);
+  const harsh = vis(tl, 'harsh', voice.on(7, 'harsher'), voice.at(8), 0.5, 0.5);
 
-  // — beat 5 · stage 2: reasoning-trace SFT —
-  tl.caption({
-    at: 31.9,
-    dur: 7.6,
-    text: 'Stage two adds reasoning: the twin thinks through what the environment will do before it answers, trained on seven thousand ninety four curated trajectories picked by rejection sampling.',
-  });
-  tl.tween(filterChipU, 0, { at: 32.1, dur: 0.5, ease: ease.enter });
-  tl.tween(phase2U, 1, { at: 32.3, dur: 0.7, ease: ease.enter });
-  tl.tween(traceChipU, 1, { at: 34.4, dur: 0.7, ease: ease.enter });
-  tl.tween(stageU, 0.66, { at: 32.6, dur: 6.4, ease: ease.move });
-  tl.hold(39.7, 0.5);
+  // L8 — AgentWorldBench
+  const exam = vis(tl, 'exam', voice.on(8, 'exam'), undefined, 0.7);
+  const examOut = tl.channel('examOut', 0);
+  tl.tween(examOut, 1, { at: voice.at(9), dur: 0.6, ease: ease.move });
+  const bench = vis(tl, 'bench', voice.on(8, 'agent world'), voice.at(9), 0.5, 0.5);
+  const pour = tl.channel('pour', 0);
+  tl.tween(pour, 1, { at: voice.on(8, 'two thousand'), dur: 2.6, ease: ease.linear });
+  const benchN = vis(tl, 'benchN', voice.on(8, 'two thousand'), voice.at(9), 0.5, 0.5);
+  const benchD = vis(tl, 'benchD', voice.on(8, 'seven domains'), voice.at(9), 0.5, 0.5);
 
-  // — beat 6 · stage 3: RL with the rubric —
-  tl.caption({
-    at: 40.2,
-    dur: 7.8,
-    text: 'Stage three is reinforcement learning with group sequence policy optimization, scored on five dimensions: format, factuality, consistency, realism, and quality.',
-  });
-  tl.tween(traceChipU, 0, { at: 40.4, dur: 0.5, ease: ease.enter });
-  tl.tween(phase3U, 1, { at: 40.6, dur: 0.7, ease: ease.enter });
-  tl.tween(rubricChipU, 1, { at: 43.0, dur: 0.8, ease: ease.enter });
-  tl.tween(stageU, 1, { at: 40.9, dur: 6.6, ease: ease.move });
-  tl.hold(48.4, 0.5);
+  // L9 — Sim RL: the twin stands in for the real environment
+  tl.tween(twin, { x: 950, y: 350, R: 118 }, { at: voice.at(9), dur: 1.0, ease: ease.move });
+  const simTitle = vis(tl, 'simTitle', voice.on(9, 'Sim R L'), voice.at(12), 0.5, 0.5);
+  const loopTo = tl.channel('loopTo', 0); // 0 = real, 1 = twin
+  tl.tween(loopTo, 1, { at: voice.on(9, 'stand in'), dur: 1.0, ease: ease.move });
+  const loopO = tl.channel('loopO', 0);
+  tl.tween(loopO, 1, { at: voice.at(9) + 0.6, dur: 0.6, ease: ease.enter });
+  tl.tween(loopO, 0, { at: voice.at(12), dur: 0.6, ease: ease.move });
+  tl.tween(loopO, 1, { at: voice.at(14) + 0.8, dur: 0.8, ease: ease.enter });
+  const toolNote = vis(tl, 'toolNote', voice.on(9, 'tool servers'), voice.at(10) + 0.3, 0.5, 0.5);
+  const ctrl = vis(tl, 'ctrl', voice.on(9, 'control'), voice.at(10) + 0.3, 0.5, 0.5);
+  const start = vis(tl, 'start', voice.on(9, 'detailed'), voice.at(10) + 0.3, 0.5, 0.5);
 
-  // — beat 7 · the nine-to-one blend —
-  tl.caption({
-    at: 48.9,
-    dur: 7.4,
-    text: "That score is a blend: nine parts rubric judgment to one part verifiable execution, because a language-model judge can be gamed and a hard check cannot.",
-  });
-  tl.tween(rubricChipU, 0, { at: 49.1, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, CAM_RING, { at: 49.1, dur: 1.2, ease: ease.move });
-  tl.tween(ratioU, 1, { at: 49.6, dur: 2.0, ease: ease.draw });
-  tl.hold(56.3, 0.5);
+  // L10 — search: Sim RL 50.3% vs Real RL 45.6%
+  const bars = tl.channel('bars', 0);
+  tl.tween(bars, 1, { at: voice.on(10, 'search'), dur: 0.9, ease: ease.move });
+  const beats = vis(tl, 'beats', voice.on(10, 'matches'), undefined, 0.6);
+  const barsO = tl.channel('barsO', 1);
+  tl.tween(barsO, 0, { at: voice.at(11), dur: 0.5, ease: ease.move });
 
-  // — beat 8 · exact vs structural match, and the mess —
-  tl.caption({
-    at: 56.8,
-    dur: 8.0,
-    text: "Exact terminal output has to match exactly. A timestamp only has to match in shape, since that changes every run. And training injects real messiness — errors, pagination — on purpose.",
-  });
-  tl.tween(matchChipU, 1, { at: 57.2, dur: 0.8, ease: ease.enter });
-  tl.tween(perturbU, 1, { at: 60.4, dur: 1.4, ease: ease.enter });
-  tl.hold(64.8, 0.5);
+  // L11 — an ordinary model as the simulator
+  const swap = tl.channel('swap', 0);
+  tl.tween(swap, 1, { at: voice.on(11, 'Swap'), dur: 1.0, ease: ease.move });
+  tl.tween(swap, 0, { at: voice.at(12), dur: 0.8, ease: ease.move });
+  const ordName = vis(tl, 'ordName', voice.on(11, 'ordinary'), voice.at(12), 0.5, 0.5);
+  const board = tl.channel('board', 0);
+  tl.tween(board, 1, { at: voice.on(11, 'never'), dur: 1.6, ease: ease.linear });
+  const barely = vis(tl, 'barely', voice.on(11, 'barely'), voice.at(12), 0.5, 0.5);
+  const knowNot = vis(tl, 'knowNot', voice.on(11, 'does not'), voice.at(12), 0.5, 0.5);
+  const boardO = tl.channel('boardO', 1);
+  tl.tween(boardO, 0, { at: voice.at(12), dur: 0.6, ease: ease.move });
 
-  // — beat 9 · the benchmark —
-  tl.caption({
-    at: 65.3,
-    dur: 6.4,
-    text: 'The result ships its own exam: agent world bench, two thousand one hundred seventy trajectories across those same seven domains.',
-  });
-  tl.tween(matchChipU, 0, { at: 65.5, dur: 0.5, ease: ease.enter });
-  tl.tween(perturbU, 0, { at: 65.5, dur: 0.5, ease: ease.enter });
-  tl.tween(ratioU, 0.2, { at: 65.5, dur: 0.8, ease: ease.enter });
-  tl.tween(benchU, 1, { at: 66.3, dur: 0.8, ease: ease.enter });
-  tl.hold(71.7, 0.5);
+  // L12 — zoom all the way out: the tape, one pulse, then the mask
+  const corner = tl.channel('corner', 0);
+  tl.tween(corner, 1, { at: voice.on(12, 'Zoom'), dur: 1.2, ease: ease.move });
+  tl.tween(corner, 0, { at: voice.at(14), dur: 1.4, ease: ease.move });
+  const tape = tl.channel('tape', 0);
+  tl.tween(tape, 1, { at: voice.on(12, 'all the way'), dur: 1.0, ease: ease.linear });
+  tl.tween(tape, 0, { at: voice.at(14), dur: 0.6, ease: ease.move });
+  const pulse = tl.channel('pulse', 0);
+  tl.tween(pulse, 1, { at: voice.on(12, 'Sparse'), dur: 1.3, ease: ease.linear });
+  const sparse = vis(tl, 'sparse', voice.on(12, 'Sparse'), voice.at(13), 0.5, 0.5);
+  const mask = tl.channel('mask', 0);
+  tl.tween(mask, 1, { at: voice.on(12, 'a mask'), dur: 1.0, ease: ease.move });
+  tl.tween(mask, 0, { at: voice.at(14), dur: 0.6, ease: ease.move });
+  const lit = tl.channel('lit', 0);
+  tl.tween(lit, 1, { at: voice.on(12, 'foresight'), dur: 1.4, ease: ease.linear });
+  const maskLabel = vis(tl, 'maskLabel', voice.on(12, 'a mask'), voice.at(13), 0.5, 0.5);
 
-  // — beat 10 · SimRL: the swap —
-  tl.caption({
-    at: 72.2,
-    dur: 7.4,
-    text: "Now the payoff, called Sim R L. Once trained, this twin is convincing enough to replace the real environment inside the training loop.",
-  });
-  tl.tween(cam, CAM_LOOP, { at: 72.4, dur: 1.6, ease: ease.move });
-  tl.tween(ringToLoopU, 1, { at: 72.6, dur: 1.4, ease: ease.enter });
-  tl.tween(loopT, 4, { at: 72.6, dur: 60, ease: ease.linear });
-  tl.hold(79.6, 0.5);
+  // L13 — Echo and PaW
+  const echo = vis(tl, 'echo', voice.on(13, 'Echo'), voice.at(14), 0.5, 0.5);
+  const warn = vis(tl, 'warn', voice.on(13, 'overfitting'), voice.at(14), 0.5, 0.5);
+  const paw = vis(tl, 'paw', voice.on(13, 'paw'), voice.at(14), 0.5, 0.5);
+  const d1 = vis(tl, 'd1', voice.on(13, 'entropy'), voice.at(14), 0.5, 0.5);
+  const d2 = vis(tl, 'd2', voice.on(13, 'clipped'), voice.at(14), 0.5, 0.5);
+  const d3 = vis(tl, 'd3', voice.on(13, 'moving'), voice.at(14), 0.5, 0.5);
 
-  tl.tween(envSwapU, 1, { at: 80.1, dur: 2.2, ease: ease.move });
-  // — beat 11 · it actually works —
-  tl.caption({
-    at: 80.1,
-    dur: 6.8,
-    text: 'The policy trains against the simulation instead of the real thing, and in the search domain it matches or beats training against reality itself.',
-  });
-  tl.tween(resultChipU, 1, { at: 83.6, dur: 0.8, ease: ease.enter });
-  tl.hold(87.4, 0.5);
-
-  // — beat 12 · the failed swap —
-  tl.caption({
-    at: 87.9,
-    dur: 8.2,
-    text: "Swap in an ordinary model that was never trained this way and nothing happens — it does not know the environment well enough, so there is no gain to learn from.",
-  });
-  tl.tween(resultChipU, 0, { at: 88.1, dur: 0.5, ease: ease.enter });
-  tl.tween(failU, 1, { at: 88.6, dur: 2.4, ease: ease.enter });
-  tl.hold(96.6, 0.6);
-
-  // — beat 13 · recap: zoom out, sparse reward + mask —
-  tl.caption({
-    at: 97.3,
-    dur: 8.4,
-    text: "Zoom all the way out. Sparse reward made looking ahead too costly to learn, so a mask folded that foresight straight into the policy's own loss.",
-  });
-  tl.tween(recapU, 1, { at: 97.5, dur: 1.6, ease: ease.move });
-  tl.tween(cam, CAM_RECAP, { at: 97.5, dur: 1.8, ease: ease.move });
-  tl.tween(r1U, 1, { at: 98.6, dur: 0.9, ease: ease.enter });
-  tl.tween(r2U, 1, { at: 100.6, dur: 0.9, ease: ease.enter });
-  tl.hold(105.7, 0.6);
-
-  // — beat 14 · recap: echo + paw —
-  tl.caption({
-    at: 106.3,
-    dur: 8.6,
-    text: 'Echo showed that gain was real, if you watched for overfitting, and paw tuned three dials — entropy, a clipped error, and a moving balance — to keep it honest.',
-  });
-  tl.tween(r3U, 1, { at: 106.8, dur: 0.9, ease: ease.enter });
-  tl.tween(r4U, 1, { at: 108.8, dur: 0.9, ease: ease.enter });
-  tl.hold(114.9, 0.6);
-
-  // — beat 15 · recap close: the twin —
-  tl.caption({
-    at: 115.5,
-    dur: 8.4,
-    text: 'This chapter went further still — a whole second brain, trained to dream the environment well enough that you can learn from the dream itself.',
-  });
-  tl.tween(r5U, 1, { at: 116.0, dur: 1.0, ease: ease.enter });
-  tl.hold(124.5, 2.0);
+  // L14 — the dream
+  tl.set(twin, { x: 820, y: 340, R: 150 }, voice.at(14));
+  const brain = tl.channel('brain', 0);
+  tl.tween(brain, 1, { at: voice.on(14, 'second brain'), dur: 1.0, ease: ease.move });
+  const dream = tl.channel('dream', 0);
+  tl.tween(dream, 1, { at: voice.on(14, 'dream'), dur: 1.2, ease: ease.move });
+  const dreamLabel = vis(tl, 'dreamLabel', voice.on(14, 'learn'), undefined, 0.6);
 
   return {
     tl,
-    cam,
-    introU,
-    twinLabelU,
-    realU,
-    stageU,
-    wobbleT,
-    railU,
-    phase1U,
-    phase2U,
-    phase3U,
-    domainLabelU,
-    filterChipU,
-    traceChipU,
-    rubricChipU,
-    ratioU,
-    matchChipU,
-    perturbU,
-    benchU,
-    ringToLoopU,
-    loopT,
-    envSwapU,
-    failU,
-    resultChipU,
-    recapU,
-    r1U,
-    r2U,
-    r3U,
-    r4U,
-    r5U,
+    real,
+    twin,
+    ch: {
+      life, block, blockLabel, pull, title, realO, realGrey, realName, realName2, twinO, twinName, act, agentO, ringU, scat, names,
+      namesO, track, stage, s1, s2, s3, flow, gate, gateTop, gateBot, bubble, pileO, sift, kept, rejDef, lamps, lampsDim, merge,
+      blend, ruleLabel, crack, hard, blendO, rows, row1, ok1, row2, ok2, knob, inj1, inj2, harsh, exam, examOut, bench,
+      pour, benchN, benchD, simTitle, loopTo, loopO, toolNote, ctrl, start, bars, beats, barsO, swap, ordName, board,
+      barely, knowNot, boardO, corner, tape, pulse, sparse, mask, lit, maskLabel, echo, warn, paw, d1, d2, d3, brain,
+      dream, dreamLabel,
+    },
   };
 }
-
 const scene = buildScene();
+type Ch = typeof scene.ch;
+type V = { [KK in keyof Ch]: number };
 
-// ---------------------------------------------------------------------------
-// Render helpers
-// ---------------------------------------------------------------------------
-function Chip({
-  x,
-  y,
-  text,
-  color,
-  u,
-}: {
-  x: number;
-  y: number;
-  text: string;
-  color: string;
-  u: number;
-}) {
-  if (u <= 0.01) return null;
-  const w = text.length * 7.8 + 24;
+/** A ring of seven clusters of dots. */
+function Ring({ p, o, u, scat, color, lit, spin, t, glow = 0, twinkle = 0 }: { p: RingPos; o: number; u: number; scat: number; color: string; lit: string; spin: number; t: number; glow?: number; twinkle?: number }) {
+  if (o <= 0.01) return null;
+  const cr = p.R * 0.3;
   return (
-    <g opacity={u}>
-      <rect x={x - w / 2} y={y - 14} width={w} height={27} rx={8} fill={colors.BG} stroke={color} strokeOpacity={0.7} />
-      <text x={x} y={y + 5} textAnchor="middle" fill={color} fontSize={13} fontFamily={MONO}>
-        {text}
-      </text>
+    <g opacity={o}>
+      {glow > 0.01 && <circle cx={p.x} cy={p.y} r={p.R * 2.1} fill={`url(#${UID}-g-violet)`} opacity={glow} />}
+      {Array.from({ length: K }, (_, k) => {
+        const a = clusterAngle(k, spin);
+        return <circle key={k} cx={p.x + p.R * Math.cos(a)} cy={p.y + p.R * Math.sin(a)} r={cr * 2} fill={color === TWIN ? `url(#${UID}-g-violet)` : `url(#${UID}-g-teal)`} opacity={0.55 * u} />;
+      })}
+      {DOTS.map((d, j) => {
+        const a = clusterAngle(d.k, spin);
+        const cx = p.x + p.R * Math.cos(a) + d.lx * cr;
+        const cy = p.y + p.R * Math.sin(a) + d.ly * cr;
+        const ux = p.x + p.R * d.jr * Math.cos(Math.atan2(d.uy, d.ux) + spin);
+        const uy = p.y + p.R * d.jr * Math.sin(Math.atan2(d.uy, d.ux) + spin);
+        let x = lerp(ux, cx, u);
+        let y = lerp(uy, cy, u);
+        x += d.sx * p.R * 1.1 * scat;
+        y += d.sy * p.R * 1.1 * scat;
+        const tw = twinkle > 0 ? 0.6 + 0.4 * Math.sin(t * 3 + d.ph) : 1;
+        return <circle key={j} cx={x} cy={y} r={p.R * 0.03 + 1.6} fill={j % 3 === 0 ? lit : color} opacity={lerp(1, tw, twinkle)} />;
+      })}
     </g>
   );
 }
 
-function RecapLine({ y, text, u }: { y: number; text: string; u: number }) {
-  if (u <= 0.01) return null;
-  return (
-    <text
-      x={STAGE_W / 2}
-      y={y}
-      textAnchor="middle"
-      fill={colors.TEXT}
-      fontSize={20}
-      opacity={u}
-      transform={`translate(0 ${10 * (1 - u)})`}
-    >
-      {text}
-    </text>
-  );
-}
-
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const introU = s.get(scene.introU);
-  const twinLabelU = s.get(scene.twinLabelU);
-  const realU = s.get(scene.realU);
-  const stageU = s.get(scene.stageU);
-  const wobbleT = s.get(scene.wobbleT);
-  const railU = s.get(scene.railU);
-  const phase1U = s.get(scene.phase1U);
-  const phase2U = s.get(scene.phase2U);
-  const phase3U = s.get(scene.phase3U);
-  const domainLabelU = s.get(scene.domainLabelU);
-  const filterChipU = s.get(scene.filterChipU);
-  const traceChipU = s.get(scene.traceChipU);
-  const rubricChipU = s.get(scene.rubricChipU);
-  const ratioU = s.get(scene.ratioU);
-  const matchChipU = s.get(scene.matchChipU);
-  const perturbU = s.get(scene.perturbU);
-  const benchU = s.get(scene.benchU);
-  const ringToLoopU = s.get(scene.ringToLoopU);
-  const loopT = s.get(scene.loopT);
-  const envSwapU = s.get(scene.envSwapU);
-  const failU = s.get(scene.failU);
-  const resultChipU = s.get(scene.resultChipU);
-  const recapU = s.get(scene.recapU);
-  const r1U = s.get(scene.r1U);
-  const r2U = s.get(scene.r2U);
-  const r3U = s.get(scene.r3U);
-  const r4U = s.get(scene.r4U);
-  const r5U = s.get(scene.r5U);
+  const v = {} as V;
+  for (const k of Object.keys(scene.ch) as (keyof Ch)[]) v[k] = s.get(scene.ch[k]) as number;
+  const t = v.life;
+  const spin = t * 0.035;
+  const REAL = s.get(scene.real);
+  let TW = s.get(scene.twin);
 
-  const ringDim = 1 - recapU; // ring/rail dims for both loop-scene and recap
-  const ringOpacity = ringDim * (1 - ringToLoopU); // fully hand off to the loop scene
-  const loopOpacity = ringToLoopU * ringDim;
+  // L11: the twin steps aside for an ordinary model; L12: it waits in the corner
+  const sw = ease.move(v.swap);
+  const cn = ease.move(v.corner);
+  const slot = { ...TW };
+  TW = { x: lerp(TW.x, 1150, Math.max(sw, cn)), y: lerp(TW.y, 125, Math.max(sw, cn)), R: lerp(TW.R, 42, Math.max(sw, cn)) };
 
-  // donut geometry for the 9:1 blend
-  const donutC = { x: 700, y: 300, r: 58 };
-  const CIRC = TAU * donutC.r;
-  const rubricFrac = 0.9;
-  const p = loopPoint(loopT);
-  const failNode = { x: 1080, y: 590 };
+  // the agent block
+  const blockS = v.block <= 1 ? 1 : 1 - ease.move(v.block - 1);
+  const agX = t > voice.at(14) ? 360 : 640;
+  const agY = 345;
+
+  // loop target
+  const target = v.swap > 0.5 ? slot : v.loopTo > 0.5 ? TW : REAL;
+  const loopDots = (tx: number, ty: number, o: number) => {
+    if (o <= 0.01) return null;
+    const dx = tx - agX;
+    const out: ReactElement[] = [];
+    const sgn = dx > 0 ? 1 : -1;
+    const x0 = agX + sgn * 70;
+    const x1 = tx - sgn * (target.R * 1.3 + 10);
+    for (let k = 0; k < 4; k++) {
+      const p = (((t * 0.55 + k / 4) % 1) + 1) % 1;
+      out.push(<rect key={`a${k}`} x={lerp(x0, x1, p) - 8} y={ty - 34 - 8} width={16} height={16} rx={4} fill={AMBER_LIT} opacity={o * bump(p)} />);
+      out.push(<rect key={`o${k}`} x={lerp(x1, x0, p) - 8} y={ty + 34 - 8} width={16} height={16} rx={4} fill={v.loopTo > 0.5 || t > 159 ? TWIN_LIT : TEAL_LIT} opacity={o * bump(p)} />);
+    }
+    return (
+      <g>
+        <path d={`M${x0} ${ty - 34} L${x1} ${ty - 34}`} stroke={AMBER_LIT} strokeWidth={2.5} opacity={0.45 * o} />
+        <path d={`M${x1} ${ty + 34} L${x0} ${ty + 34}`} stroke={v.loopTo > 0.5 || t > 159 ? TWIN_LIT : TEAL_LIT} strokeWidth={2.5} opacity={0.45 * o} />
+        {out}
+      </g>
+    );
+  };
+
+  // stage B: cards through gates
+  const gatesOn = v.gate;
+  const cards = v.flow > 0.01
+    ? Array.from({ length: NCARD }, (_, k) => {
+        const span = 680;
+        let x = 70 + ((((t - 36) * 95 + (k * span) / NCARD) % span) + span) % span;
+        let y = FLOW_Y;
+        let o = clamp01((x - 70) / 30) * (1 - smooth((x - 700) / 50));
+        const g = FATE[k];
+        if (g >= 0 && gatesOn > g + 0.5 && x > GATES[g]) {
+          const d = x - GATES[g];
+          x = GATES[g] + d * 0.25;
+          y += d * 1.1;
+          o *= clamp01(1 - d / 90);
+        }
+        if (o <= 0.01) return null;
+        return (
+          <g key={k} opacity={o * v.flow}>
+            <rect x={x - 22} y={y - 34} width={44} height={28} rx={6} fill={AMBER_LIT} />
+            <rect x={x - 22} y={y - 2} width={44} height={38} rx={6} fill="#155049" stroke={TEAL_LIT} strokeWidth={2} />
+          </g>
+        );
+      })
+    : null;
+
+  // the 9-card tape for the recap
+  const tapeX = (i: number) => 195 + i * 100;
+  const tapeY = 230;
+  const CW = 86;
+  const CHH = 124;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* ---------------- ring scene ---------------- */}
-        {ringOpacity > 0.01 && <g opacity={ringOpacity}>
-          {/* three-phase rail */}
-          {railU > 0.01 && (
-            <g opacity={railU}>
-              <text x={160} y={70} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                three training stages
-              </text>
-              {(['pretraining', 'reasoning SFT', 'RL rubric'] as const).map((label, i) => {
-                const lit = i === 0 ? phase1U : i === 1 ? phase2U : phase3U;
-                const x = 160 + i * 210;
-                return (
-                  <g key={label}>
-                    <rect
-                      x={x}
-                      y={82}
-                      width={190}
-                      height={32}
-                      rx={8}
-                      fill={colors.PANEL}
-                      stroke={i === 0 ? colors.ACCENT : i === 1 ? colors.SECONDARY : colors.WARM}
-                      strokeOpacity={0.3 + 0.7 * lit}
-                    />
-                    <text x={x + 95} y={103} textAnchor="middle" fill={colors.TEXT} fontSize={13} opacity={0.65 + 0.35 * lit}>
-                      {label}
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
+    <g>
+      <CastDefs uid={UID} />
+      {DUST.map((d, k) => (
+        <circle key={k} cx={d.x} cy={(((d.y - t * d.v) % 720) + 720) % 720} r={d.r} fill={SOFT} opacity={0.12} />
+      ))}
+
+      {/* L0: one model, acting and imagining in one token stream */}
+      {v.block > 0.01 && blockS > 0.02 && (
+        <g opacity={clamp01(v.block * 2) * blockS} transform={`translate(640 345) scale(${lerp(0.45, 1, blockS)}) translate(-640 -345)`}>
+          {Array.from({ length: 18 }, (_, k) => {
+            const x = 140 + ((((t * 70 + k * 56) % 1008) + 1008) % 1008);
+            const inside = x > 510 && x < 770;
+            return <Token key={k} uid={UID} x={x} y={345} s={30} kind={k % 3 === 2 ? 'O' : 'A'} opacity={(inside ? 0.25 : 0.95) * clamp01((x - 140) / 40) * clamp01((1148 - x) / 40)} />;
+          })}
+          {v.pull > 0.01 && (
+            <rect x={510 + 330 * ease.move(v.pull)} y={255} width={260} height={180} rx={28} fill="#1d1638" stroke={TWIN_LIT} strokeWidth={3} strokeDasharray="10 8" opacity={v.pull} />
           )}
-
-          {/* real environment ring (ground truth) */}
-          <ParticleCloud state={s} compute={() => realPoints(realU * 0.6)} r={2.1} color={colors.MUTED} alpha={1} />
-          {/* twin cloud converging onto the ring */}
-          <ParticleCloud state={s} compute={() => twinPoints(stageU, wobbleT)} r={2.1} color={colors.ACCENT} alpha={1} />
-
-          {twinLabelU > 0.01 && (
-            <g opacity={twinLabelU}>
-              <text x={RING.x} y={RING.y - 10} textAnchor="middle" fill={colors.TEXT} fontSize={14} {...HALO}>
-                the real environment
-              </text>
-              <text x={RING.x} y={RING.y + RING.r + 50} textAnchor="middle" fill={colors.ACCENT} fontSize={14} {...HALO}>
-                the twin world model
-              </text>
-            </g>
-          )}
-
-          {domainLabelU > 0.01 &&
-            DOMAIN_LABELS.map((lab, i) => {
-              const c = clusterCenter(i);
-              if (!lab) return null;
-              return (
-                <text
-                  key={i}
-                  x={c.x}
-                  y={c.y - 40}
-                  textAnchor="middle"
-                  fill={colors.TEXT}
-                  fontSize={14}
-                  fontFamily={MONO}
-                  opacity={domainLabelU}
-                  {...HALO}
-                >
-                  {lab}
-                </text>
-              );
-            })}
-          {domainLabelU > 0.01 && (
-            <text x={RING.x} y={RING.y + 14} textAnchor="middle" fill={colors.MUTED} fontSize={14} opacity={domainLabelU} {...HALO}>
-              + four more domains
-            </text>
-          )}
-
-          <Chip x={RING.x + 260} y={150} text="informative · novel · predictable · action-linked" color={colors.ACCENT} u={filterChipU} />
-          <Chip x={RING.x + 260} y={150} text="rejection sampling → 7,094 trajectories" color={colors.SECONDARY} u={traceChipU} />
-          <Chip x={RING.x + 260} y={150} text="G S P O · format · factuality · consistency · realism · quality" color={colors.WARM} u={rubricChipU} />
-
-          {/* 9:1 donut */}
-          {ratioU > 0.01 && (
-            <g opacity={ratioU} transform={`translate(${donutC.x} ${donutC.y})`}>
-              <circle r={donutC.r} fill="none" stroke={colors.GRID} strokeWidth={14} />
-              <circle
-                r={donutC.r}
-                fill="none"
-                stroke={colors.WARM}
-                strokeWidth={14}
-                strokeDasharray={`${CIRC * rubricFrac * ratioU} ${CIRC}`}
-                transform="rotate(-90)"
-              />
-              <circle
-                r={donutC.r}
-                fill="none"
-                stroke={colors.NEGATIVE}
-                strokeWidth={14}
-                strokeDasharray={`${CIRC * (1 - rubricFrac) * ratioU} ${CIRC}`}
-                strokeDashoffset={-CIRC * rubricFrac * ratioU}
-                transform="rotate(-90)"
-              />
-              <text y={-6} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontWeight={600}>
-                9 : 1
-              </text>
-              <text y={donutC.r + 24} textAnchor="middle" fill={colors.TEXT} fontSize={13} opacity={0.8}>
-                rubric : executable
-              </text>
-            </g>
-          )}
-          <Chip x={donutC.x} y={donutC.y + 100} text="exact match · deterministic" color={colors.WARM} u={matchChipU} />
-          <Chip x={donutC.x} y={donutC.y + 132} text="structural match · run-varying" color={colors.WARM} u={matchChipU} />
-          <Chip x={donutC.x} y={donutC.y + 164} text="+ injected errors, pagination" color={colors.NEGATIVE} u={perturbU} />
-
-          {benchU > 0.01 && (
-            <g opacity={benchU}>
-              <rect x={RING.x - 130} y={RING.y + RING.r + 70} width={260} height={54} rx={10} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.6} />
-              <text x={RING.x} y={RING.y + RING.r + 94} textAnchor="middle" fill={colors.ACCENT} fontSize={13} fontWeight={600}>
-                AgentWorldBench
-              </text>
-              <text x={RING.x} y={RING.y + RING.r + 112} textAnchor="middle" fill={colors.TEXT} fontSize={13} fontFamily={MONO} opacity={0.8}>
-                2,170 trajectories · 7 domains
-              </text>
-            </g>
-          )}
-        </g>}
-
-        {/* ---------------- SimRL loop scene ---------------- */}
-        <g opacity={loopOpacity}>
-          <rect
-            x={LOOP_POLICY.x - 70}
-            y={LOOP_POLICY.y - 30}
-            width={140}
-            height={60}
-            rx={12}
-            fill={colors.PANEL}
-            stroke={colors.SECONDARY}
-            strokeWidth={1.8}
-          />
-          <text x={LOOP_POLICY.x} y={LOOP_POLICY.y + 5} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-            policy
-          </text>
-
-          {/* env node crossfades real → twin */}
-          <rect
-            x={LOOP_ENV.x - 70}
-            y={LOOP_ENV.y - 30}
-            width={140}
-            height={60}
-            rx={12}
-            fill={colors.PANEL}
-            stroke={colors.MUTED}
-            strokeWidth={1.8}
-            opacity={1 - envSwapU}
-          />
-          <text x={LOOP_ENV.x} y={LOOP_ENV.y - 4} textAnchor="middle" fill={colors.TEXT} fontSize={14} opacity={1 - envSwapU}>
-            real environment
-          </text>
-          <rect
-            x={LOOP_ENV.x - 70}
-            y={LOOP_ENV.y - 30}
-            width={140}
-            height={60}
-            rx={12}
-            fill={colors.PANEL}
-            stroke={colors.ACCENT}
-            strokeWidth={1.8}
-            opacity={envSwapU}
-          />
-          <text x={LOOP_ENV.x} y={LOOP_ENV.y - 4} textAnchor="middle" fill={colors.ACCENT} fontSize={14} opacity={envSwapU}>
-            twin world model
-          </text>
-          <text x={LOOP_ENV.x} y={LOOP_ENV.y + 16} textAnchor="middle" fill={colors.MUTED} fontSize={13}>
-            {envSwapU > 0.5 ? 'simulated' : 'real, slow, costly'}
-          </text>
-
-          {/* loop rails */}
-          <path
-            d={`M${LOOP_POLICY.x} ${LOOP_POLICY.y - 46} L${LOOP_ENV.x} ${LOOP_ENV.y - 46}`}
-            stroke={colors.GRID}
-            strokeWidth={1.6}
-          />
-          <path
-            d={`M${LOOP_ENV.x} ${LOOP_ENV.y + 46} L${LOOP_POLICY.x} ${LOOP_POLICY.y + 46}`}
-            stroke={colors.GRID}
-            strokeWidth={1.6}
-          />
-          {failU < 0.5 && <circle cx={p.x} cy={p.y} r={6} fill={envSwapU > 0.5 ? colors.ACCENT : colors.WARM} />}
-
-          <Chip x={970} y={LOOP_POLICY.y - 80} text="policy trains against the twin, not the real thing" color={colors.ACCENT} u={resultChipU} />
-
-          {/* failed generic-model swap, off to the side */}
-          {failU > 0.01 && (
-            <g opacity={failU}>
-              <rect
-                x={failNode.x - 100}
-                y={failNode.y - 26}
-                width={200}
-                height={52}
-                rx={10}
-                fill={colors.PANEL}
-                stroke={colors.NEGATIVE}
-                strokeWidth={1.6}
-                strokeDasharray="5 5"
-              />
-              <text x={failNode.x} y={failNode.y - 2} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14}>
-                generic model
-              </text>
-              <text x={failNode.x} y={failNode.y + 16} textAnchor="middle" fill={colors.TEXT} fontSize={12} opacity={0.8}>
-                never trained on the domain
-              </text>
-              {/* stalled loop: jittering static beside the node, no clean orbit */}
-              {[0, 1, 2, 3, 4, 5].map((i) => {
-                const a = (i / 6) * TAU + wobbleT * TAU * 5;
-                const jr = 30 + 5 * Math.sin(a * 3);
-                return (
-                  <circle
-                    key={i}
-                    cx={900 + Math.cos(a) * jr}
-                    cy={failNode.y + Math.sin(a) * jr * 0.4}
-                    r={2.4}
-                    fill={colors.NEGATIVE}
-                    opacity={0.8}
-                  />
-                );
-              })}
-              <text x={failNode.x} y={failNode.y - 42} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontStyle="italic">
-                no gain — the loop stalls
-              </text>
-            </g>
-          )}
+          <rect x={510} y={255} width={260} height={180} rx={28} fill="#1a2030" stroke="#5b6b7a" strokeWidth={2.5} />
+          <rect x={530} y={300} width={220} height={20} rx={8} fill={AMBER_LIT} opacity={0.85} />
+          <rect x={530} y={340} width={220} height={20} rx={8} fill={TEAL_LIT} opacity={0.85} />
+          <rect x={530} y={380} width={150} height={14} rx={7} fill={SOFT} opacity={0.3} />
+          <Label x={640} y={220} size={30} color={INK} opacity={v.blockLabel}>
+            so far: one model does both
+          </Label>
         </g>
+      )}
 
-        {/* ---------------- intro card ---------------- */}
-        {introU > 0.01 && (
-          <g opacity={introU}>
-            <rect x={STAGE_W / 2 - 210} y={70} width={420} height={54} rx={12} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.6} />
-            <text x={STAGE_W / 2} y={102} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-              a separate twin, not a blended mask
-            </text>
-          </g>
-        )}
+      {/* the rings */}
+      <Ring p={REAL} o={v.realO} u={v.ringU} scat={0} color={mix(TEAL_LIT, '#5b6472', v.realGrey)} lit={mix('#c9fff7', '#8b93a1', v.realGrey)} spin={spin} t={t} />
+      <Label x={REAL.x} y={REAL.y - REAL.R - 60} size={28} color={TEAL_LIT} opacity={Math.min(Math.max(v.realName, v.realName2), v.realO)}>
+        real environment
+      </Label>
+      {/* an ordinary model in the twin's slot */}
+      <Ring p={slot} o={sw} u={1} scat={0} color="#8b93a1" lit="#c3c9d3" spin={spin} t={t} />
+      <Label x={slot.x} y={slot.y - slot.R - 56} size={28} color={SOFT} opacity={v.ordName * sw}>
+        an ordinary model
+      </Label>
+      <Label x={slot.x} y={slot.y + slot.R + 76} size={24} color={BAD} opacity={v.knowNot * sw}>
+        doesn't know the environment
+      </Label>
+      <Ring
+        p={TW}
+        o={v.twinO}
+        u={v.ringU}
+        scat={v.scat}
+        color={TWIN}
+        lit={TWIN_LIT}
+        spin={spin}
+        t={t}
+        glow={0.35 + 0.4 * v.brain * (0.75 + 0.25 * Math.sin(t * 2.4))}
+        twinkle={v.dream}
+      />
+      <Label x={TW.x} y={TW.y - TW.R - 60} size={28} color={TWIN_LIT} opacity={v.twinName}>
+        twin: predicts what happens next
+      </Label>
+      {/* domain names around the twin */}
+      {v.names > 0.01 &&
+        NAMES.map((n, k) => {
+          const u = clamp01(v.names - k) * v.namesO;
+          if (u <= 0.01) return null;
+          const a = clusterAngle(k, spin);
+          const rr = TW.R + TW.R * 0.3 + 26;
+          const x = TW.x + rr * Math.cos(a);
+          const y = TW.y + rr * Math.sin(a);
+          const c = Math.cos(a);
+          return (
+            <Label key={k} x={x} y={y + 9} anchor={c > 0.3 ? 'start' : c < -0.3 ? 'end' : 'middle'} size={26} color={TWIN_LIT} opacity={u}>
+              {n}
+            </Label>
+          );
+        })}
 
-        {/* ---------------- recap: quiet stage ---------------- */}
-        {recapU > 0.01 && (
+      {/* the agent */}
+      {v.agentO > 0.01 && (
+        <g opacity={v.agentO}>
+          <ActionCard uid={UID} x={agX - 60} y={agY - 45} w={120} h={90} lines={['agent']} size={26} />
+        </g>
+      )}
+      {/* L1: an action goes in, a predicted observation comes out */}
+      {v.act > 0 && v.act < 1 && (() => {
+        const p1 = clamp01(v.act * 2);
+        const p2 = clamp01(v.act * 2 - 1);
+        const x0 = agX + 60;
+        const x1 = TW.x - TW.R * 1.3;
+        return (
           <g>
-            <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} opacity={recapU * 0.94} />
-            <text x={STAGE_W / 2} y={200} textAnchor="middle" fill={colors.MUTED} fontSize={22} fontFamily={MONO} opacity={recapU * 0.85}>
-              sparse reward → mask → ECHO → PaW → twin
-            </text>
-            <RecapLine y={300} text="Sparse reward made looking ahead too costly to learn." u={r1U * recapU} />
-            <RecapLine y={344} text="A mask folded that foresight into the policy's own loss." u={r2U * recapU} />
-            <RecapLine y={388} text="Echo showed the gain was real — if you watched for overfitting." u={r3U * recapU} />
-            <RecapLine y={432} text="PaW tuned three dials to keep that gain honest." u={r4U * recapU} />
-            <RecapLine y={476} text="And this chapter trained a whole second brain to dream the world." u={r5U * recapU} />
+            {p1 < 1 && <rect x={lerp(x0, x1, ease.move(p1)) - 11} y={TW.y - 40} width={22} height={22} rx={5} fill={AMBER_LIT} />}
+            {p2 > 0 && <rect x={lerp(x1, x0, ease.move(p2)) - 11} y={TW.y + 20} width={22} height={22} rx={5} fill={TWIN_LIT} opacity={1 - smooth((p2 - 0.85) / 0.15)} />}
           </g>
-        )}
-      </Camera>
-    </>
+        );
+      })()}
+      {loopDots(target.x, agY, v.loopO * (v.corner > 0.5 ? 0 : 1))}
+
+      <Label x={640} y={86} size={38} color={TWIN_LIT} weight={800} opacity={v.title}>
+        Qwen-AgentWorld
+      </Label>
+
+      {/* ---------------- Stage B: the three-stage track ---------------- */}
+      {v.track > 0.01 && (
+        <g opacity={v.track}>
+          <line x1={110} y1={86} x2={510} y2={86} stroke="#3a4456" strokeWidth={4} />
+          {[0, 1, 2].map((k) => {
+            const on = clamp01(v.stage - k);
+            const x = 110 + k * 200;
+            return (
+              <g key={k}>
+                <circle cx={x} cy={86} r={34} fill={`url(#${UID}-g-violet)`} opacity={on} />
+                <circle cx={x} cy={86} r={22} fill={mix('#1b2230', TWIN, on)} stroke={mix('#4a5568', TWIN_LIT, on)} strokeWidth={3} />
+                <text x={x} y={95} textAnchor="middle" fontSize={24} fontWeight={800} fill={INK}>
+                  {k + 1}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      )}
+      <Label x={80} y={170} anchor="start" size={30} color={INK} opacity={v.s1 * v.track}>
+        Stage 1: predict the next observation
+      </Label>
+      <Label x={80} y={170} anchor="start" size={30} color={INK} opacity={v.s2 * v.track}>
+        Stage 2: think, then predict
+      </Label>
+      <Label x={80} y={170} anchor="start" size={30} color={INK} opacity={v.s3 * v.track}>
+        Stage 3: RL with GSPO
+      </Label>
+
+      {/* L3: four gates */}
+      {GATES.map((gx, g) => {
+        const u = clamp01(v.gate - g) * v.flow;
+        if (u <= 0.01) return null;
+        return (
+          <g key={g} opacity={u}>
+            <rect x={gx - 5} y={FLOW_Y - 70} width={10} height={130} rx={5} fill={TWIN_LIT} />
+            <circle cx={gx} cy={FLOW_Y - 70} r={9} fill={TWIN_LIT} />
+          </g>
+        );
+      })}
+      {cards}
+      <Label x={380} y={256} size={28} color={TWIN_LIT} opacity={v.gateTop}>
+        informative, novel, predictable
+      </Label>
+      <Label x={380} y={500} size={28} color={TWIN_LIT} opacity={v.gateBot}>
+        caused by the action
+      </Label>
+
+      {/* L4: a thought bubble; the pile sifted down */}
+      {v.bubble > 0.01 && (
+        <g opacity={v.bubble}>
+          <ellipse cx={780} cy={170} rx={80} ry={44} fill="#1d1638" stroke={TWIN_LIT} strokeWidth={3} />
+          <circle cx={820} cy={226} r={10} fill="#1d1638" stroke={TWIN_LIT} strokeWidth={2.5} />
+          <circle cx={845} cy={246} r={6} fill="#1d1638" stroke={TWIN_LIT} strokeWidth={2} />
+          {[0, 1, 2].map((k) => (
+            <circle key={k} cx={750 + k * 30} cy={170} r={8} fill={TWIN_LIT} opacity={0.3 + 0.7 * bump((((t * 1.2 - k * 0.25) % 1) + 1) % 1)} />
+          ))}
+        </g>
+      )}
+      {v.pileO > 0.01 && (
+        <g opacity={v.pileO}>
+          {PILE.map((p, i) => {
+            const sf = ease.move(v.sift);
+            if (!p.keep) {
+              const o = 1 - smooth(sf * 1.3 - (i % 7) * 0.04);
+              if (o <= 0.01) return null;
+              return <circle key={i} cx={p.x} cy={p.y + sf * 20} r={4} fill="#6d6785" opacity={o} />;
+            }
+            const k = PILE.slice(0, i).filter((q) => q.keep).length;
+            const tx = 520 + (k % 5) * 12;
+            const ty = 470 - Math.floor(k / 5) * 12;
+            return <circle key={i} cx={lerp(p.x, tx, sf)} cy={lerp(p.y, ty, sf)} r={4.5} fill={TWIN_LIT} />;
+          })}
+        </g>
+      )}
+      <Label x={80} y={300} anchor="start" size={96} color={TWIN_LIT} weight={800} opacity={v.kept}>
+        7,094
+      </Label>
+      <Label x={360} y={292} anchor="start" size={28} color={INK} opacity={v.kept}>
+        trajectories kept
+      </Label>
+      <Label x={80} y={530} anchor="start" size={24} color={SOFT} weight={500} opacity={v.rejDef}>
+        rejection sampling = try many, keep the good
+      </Label>
+
+      {/* L5: five scores light one by one */}
+      {['format', 'factuality', 'consistency', 'realism', 'quality'].map((n, k) => {
+        const u = clamp01(v.lamps - k);
+        if (u + v.lampsDim <= 0.01) return null;
+        const m = ease.move(v.merge);
+        const x0 = 120 + k * 120;
+        const x = lerp(x0, 370, m);
+        const y = lerp(340, 330, m);
+        const o = Math.max(u, v.lampsDim) * (1 - smooth((v.merge - 0.6) / 0.4));
+        if (o <= 0.01) return null;
+        return (
+          <g key={k} opacity={o}>
+            <circle cx={x} cy={y} r={48} fill={`url(#${UID}-g-violet)`} opacity={0.8 * u} />
+            <circle cx={x} cy={y} r={30} fill={mix('#1b2230', TWIN, u)} stroke={mix('#4a5568', TWIN_LIT, u)} strokeWidth={3} />
+            <circle cx={x - 8} cy={y - 9} r={8} fill="#ffffff" opacity={0.5 * u} />
+            <Label x={x0} y={k % 2 === 0 ? 410 : 284} size={24} color={TWIN_LIT} opacity={(1 - m) * u}>
+              {n}
+            </Label>
+            {/* the score flows into the twin */}
+            {[0, 1].map((q) => {
+              const p = (((t * 0.7 + q / 2 + k * 0.13) % 1) + 1) % 1;
+              return <circle key={q} cx={lerp(x0 + 30, TW.x - TW.R * 1.3, p)} cy={lerp(340, TW.y, p)} r={4} fill={TWIN_LIT} opacity={bump(p) * 0.8 * (1 - m) * u} />;
+            })}
+          </g>
+        );
+      })}
+
+      {/* L6: the blend, 9 : 1 */}
+      {v.blend > 0.01 && v.blendO > 0.01 && (
+        <g opacity={v.blendO}>
+          <Label x={370} y={300} size={96} color={INK} weight={800} opacity={v.blend}>
+            9 : 1
+          </Label>
+          <rect x={90} y={340} width={560 * 0.9 * v.blend} height={56} rx={10} fill={TWIN} />
+          <rect x={90 + 560 * 0.9 * v.blend + 4} y={340} width={Math.max(0, 560 * 0.1 * v.blend - 4)} height={56} rx={10} fill={GOOD} />
+          <Label x={90 + 252} y={434} size={26} color={TWIN_LIT} opacity={v.blend}>
+            judge by rubric
+          </Label>
+          <Label x={660} y={434} anchor="end" size={26} color={GOOD} opacity={v.ruleLabel}>
+            check by rule
+          </Label>
+          {v.crack > 0.01 && (
+            <polyline
+              points="250,336 268,356 252,370 274,382 258,400"
+              fill="none"
+              stroke={BAD}
+              strokeWidth={5}
+              strokeLinejoin="round"
+              pathLength={1}
+              strokeDasharray={`${v.crack} 1`}
+            />
+          )}
+          <Mark x={622} y={298} r={30} ok opacity={v.hard} />
+        </g>
+      )}
+
+      {/* L7: real vs twin */}
+      {v.rows > 0.01 && (
+        <g opacity={v.rows}>
+          <Label x={680} y={200} anchor="end" size={20} color={DIM} weight={500}>
+            made-up example
+          </Label>
+          <Label x={110} y={210} anchor="start" size={28} color={TEAL_LIT}>
+            real
+          </Label>
+          <Label x={380} y={210} anchor="start" size={28} color={TWIN_LIT}>
+            twin
+          </Label>
+          <g opacity={v.row1}>
+            <text x={110} y={266} fontSize={28} fontFamily={mono} fontWeight={700} fill={TEAL_LIT}>
+              hello world
+            </text>
+            <text x={380} y={266} fontSize={28} fontFamily={mono} fontWeight={700} fill={TWIN_LIT}>
+              hello world
+            </text>
+            <Mark x={640} y={256} r={24} ok opacity={v.ok1} />
+            <Label x={110} y={298} anchor="start" size={22} color={SOFT} weight={500} opacity={v.ok1}>
+              exact text: must match
+            </Label>
+          </g>
+          <g opacity={v.row2}>
+            <text x={110} y={356} fontSize={28} fontFamily={mono} fontWeight={700} fill={TEAL_LIT}>
+              12:04:51
+            </text>
+            <text x={380} y={356} fontSize={28} fontFamily={mono} fontWeight={700} fill={TWIN_LIT}>
+              12:07:13
+            </text>
+            <Mark x={640} y={346} r={24} ok opacity={v.ok2} />
+            <Label x={110} y={388} anchor="start" size={22} color={SOFT} weight={500} opacity={v.ok2}>
+              timestamp: same format and range is enough
+            </Label>
+          </g>
+          {v.knob > 0.01 && (
+            <g opacity={v.knob}>
+              <circle cx={330} cy={452} r={20} fill="#1b2230" stroke={REWARD} strokeWidth={3} />
+              <line x1={330} y1={452} x2={330 + 14 * Math.cos(-1 + t * 0.8)} y2={452 + 14 * Math.sin(-1 + t * 0.8)} stroke={REWARD} strokeWidth={3} />
+            </g>
+          )}
+          <text x={380} y={446} fontSize={26} fontFamily={mono} fontWeight={700} fill={BAD} opacity={v.inj1}>
+            error: timeout
+          </text>
+          <text x={380} y={486} fontSize={26} fontFamily={mono} fontWeight={700} fill={TWIN_LIT} opacity={v.inj2}>
+            page 1 of 40
+          </text>
+          <Label x={110} y={530} anchor="start" size={26} color={REWARD} opacity={v.harsh}>
+            harsher than real runs
+          </Label>
+        </g>
+      )}
+
+      {/* L8: AgentWorldBench */}
+      {v.exam * (1 - v.examOut) > 0.01 && (
+        <g opacity={v.exam * (1 - v.examOut)}>
+          <rect x={96} y={214} width={556} height={290} rx={14} fill="#efeadb" />
+          <rect x={96} y={214} width={556} height={44} rx={14} fill="#d9d1bb" />
+          <text x={374} y={246} textAnchor="middle" fontSize={28} fontWeight={800} fill="#2a2418" opacity={v.bench}>
+            AgentWorldBench
+          </text>
+        </g>
+      )}
+      <CanvasLayer state={s} draw={drawBench} />
+      <Label x={96} y={190} anchor="start" size={84} color={TWIN_LIT} weight={800} opacity={v.benchN}>
+        2,170
+      </Label>
+      <Label x={346} y={182} anchor="start" size={30} color={INK} opacity={v.benchN}>
+        samples
+      </Label>
+      <Label x={480} y={182} anchor="start" size={30} color={INK} opacity={v.benchD}>
+        · 7 domains
+      </Label>
+
+      {/* L9–L11: Sim RL */}
+      <Label x={640} y={86} size={32} color={TWIN_LIT} opacity={v.simTitle * (1 - v.corner)}>
+        Sim RL: train against the twin
+      </Label>
+      {[
+        { o: v.ctrl, s: 'control instructions', y: 150 },
+        { o: v.start, s: 'detailed starting state', y: 188 },
+      ].map((c) => (
+        <Label key={c.s} x={slot.x} y={c.y} size={24} color={REWARD} opacity={c.o * (1 - sw)}>
+          {c.s}
+        </Label>
+      ))}
+      {Math.max(v.ctrl, v.start) > 0.01 && (
+        <path d={`M${slot.x - 12} 200 L${slot.x} ${212 + 4 * Math.sin(t * 3)} L${slot.x + 12} 200`} fill="none" stroke={REWARD} strokeWidth={3} opacity={Math.max(v.ctrl, v.start) * (1 - sw)} />
+      )}
+      <Label x={slot.x} y={slot.y + slot.R + 76} size={24} color={SOFT} opacity={v.toolNote}>
+        tool servers need controls + a detailed start
+      </Label>
+      {v.bars > 0.01 && v.barsO > 0.01 && (
+        <g opacity={v.barsO}>
+          <Label x={230} y={170} size={30} color={INK} opacity={v.bars}>
+            search
+          </Label>
+          <line x1={100} y1={480} x2={380} y2={480} stroke={DIM} strokeWidth={2} />
+          {[
+            { x: 120, val: 50.3, s: '50.3%', name: 'Sim RL', col: TWIN_LIT },
+            { x: 260, val: 45.6, s: '45.6%', name: 'Real RL', col: TEAL_LIT },
+          ].map((b, k) => {
+            const h = b.val * 5 * v.bars;
+            return (
+              <g key={b.name}>
+                {k === 0 && v.beats > 0.01 && <rect x={b.x - 10} y={480 - h - 10} width={120} height={h + 10} rx={12} fill={`url(#${UID}-g-violet)`} opacity={v.beats} />}
+                <rect x={b.x} y={480 - h} width={100} height={h} rx={6} fill={b.col} />
+                <Label x={b.x + 50} y={480 - h - 14} size={34} color={b.col} weight={800} opacity={v.bars}>
+                  {b.s}
+                </Label>
+                <Label x={b.x + 50} y={512} size={24} color={b.col} opacity={v.bars}>
+                  {b.name}
+                </Label>
+              </g>
+            );
+          })}
+        </g>
+      )}
+      {v.board > 0.01 && v.boardO > 0.01 && (
+        <g opacity={v.boardO}>
+          <Label x={310} y={170} size={22} color={SOFT} weight={600}>
+            Claw-Eval
+          </Label>
+          <Label x={500} y={170} size={22} color={SOFT} weight={600}>
+            QwenClawBench
+          </Label>
+          {BOARD.map((r, k) => {
+            const u = stag(v.board, k, 3, 1);
+            if (u <= 0.01) return null;
+            const y = 230 + k * 96;
+            const hi = k === 1 ? v.barely : 0;
+            return (
+              <g key={k} opacity={u}>
+                {hi > 0.01 && <rect x={60} y={y - 30} width={480} height={84} rx={12} fill="none" stroke={SOFT} strokeWidth={2} strokeDasharray="8 6" opacity={hi} />}
+                <Label x={76} y={y} anchor="start" size={24} color={r.col} weight={600}>
+                  {r.name}
+                </Label>
+                <Label x={310} y={y + 40} size={34} color={r.col} weight={800}>
+                  {r.a}
+                </Label>
+                <Label x={500} y={y + 40} size={34} color={r.col} weight={800}>
+                  {r.b}
+                </Label>
+              </g>
+            );
+          })}
+        </g>
+      )}
+
+      {/* L12–L13: the recap */}
+      {v.tape > 0.01 && (
+        <g opacity={v.tape}>
+          {TAPE.map((k, i) => {
+            const u = stag(v.tape, i, 9, 2);
+            const L = i === 8 ? 1 : lerp(0.2, 1, stag(v.lit, i, 9, 2));
+            const x = tapeX(i);
+            return k === 'A' ? (
+              <ActionCard key={i} uid={UID} x={x} y={tapeY} w={CW} h={CHH} lines={[]} light={L} opacity={u} />
+            ) : (
+              <ObsCard key={i} uid={UID} x={x} y={tapeY} w={CW} h={CHH} light={L} opacity={u} marks={3} seed={i} />
+            );
+          })}
+          <Pulse x={tapeX(8) + CW / 2} y={tapeY + CHH / 2} u={v.pulse} r0={40} r1={120} />
+          {v.lit > 0.01 &&
+            [1, 3, 5, 7].map((i, j) => {
+              const o = stag(v.lit, i, 9, 2);
+              return <rect key={i} x={tapeX(i) - 4} y={tapeY - 4} width={CW + 8} height={CHH + 8} rx={14} fill="none" stroke={GLOW} strokeWidth={3} opacity={o * (0.8 + 0.2 * Math.sin(t * 2 + j))} />;
+            })}
+        </g>
+      )}
+      <Label x={tapeX(8) + CW / 2 - 30} y={tapeY - 26} size={28} color={REWARD} opacity={v.sparse}>
+        sparse reward
+      </Label>
+      {v.mask > 0.01 && (
+        <g transform={`translate(${(1 - ease.move(clamp01(v.mask))) * -300} 0)`}>
+          <MaskStrip
+            xs={TAPE.map((_, i) => tapeX(i) + CW / 2)}
+            y={tapeY + CHH + 30}
+            slot={64}
+            h={26}
+            open={TAPE.map(() => v.mask)}
+            tint={TAPE.map((k) => (k === 'A' ? AMBER_LIT : TEAL_LIT))}
+            opacity={v.mask}
+          />
+        </g>
+      )}
+      <Label x={640} y={tapeY + CHH + 106} size={30} color={MASK} opacity={v.maskLabel}>
+        a mask folds foresight into the loss
+      </Label>
+      {v.echo > 0.01 && (
+        <g opacity={v.echo} transform={`rotate(-3 400 180)`}>
+          <rect x={195} y={150} width={420} height={50} rx={12} fill="#1b2230" stroke={TEAL_LIT} strokeWidth={2.5} />
+          <text x={215} y={184} fontSize={26} fontWeight={800} fill={TEAL_LIT}>
+            Echo: 2.70% to 5.17% (8B)
+          </text>
+        </g>
+      )}
+      {v.warn > 0.01 && (
+        <g opacity={v.warn} transform="translate(660 172)">
+          <path d="M0 -24 L24 18 L-24 18 Z" fill={REWARD} stroke="#a07a10" strokeWidth={2} />
+          <text y={12} textAnchor="middle" fontSize={26} fontWeight={900} fill="#2b1d00">
+            !
+          </text>
+        </g>
+      )}
+      <Label x={392} y={tapeY + CHH + 116} anchor="end" size={30} color={INK} opacity={v.paw}>
+        PaW:
+      </Label>
+      {[
+        { o: v.d1, x: 450, n: 'entropy', l: 0.75 },
+        { o: v.d2, x: 640, n: 'clip', l: 0.3 },
+        { o: v.d3, x: 830, n: 'balance', l: 0.5 + 0.25 * Math.sin(t * 1.3) },
+      ].map((d) => {
+        if (d.o <= 0.01) return null;
+        const a = (150 * Math.PI) / 180 + ((240 * Math.PI) / 180) * d.l;
+        const y = tapeY + CHH + 106;
+        return (
+          <g key={d.n} opacity={d.o}>
+            <circle cx={d.x} cy={y} r={30} fill="#131925" stroke={REWARD} strokeWidth={3} />
+            <line x1={d.x} y1={y} x2={d.x + 22 * Math.cos(a)} y2={y + 22 * Math.sin(a)} stroke={INK} strokeWidth={4} strokeLinecap="round" />
+            <Label x={d.x + 40} y={y + 9} anchor="start" size={26} color={REWARD}>
+              {d.n}
+            </Label>
+          </g>
+        );
+      })}
+
+      {/* L14 */}
+      <Label x={(360 + 820) / 2 - 40} y={110} size={34} color={TWIN_LIT} opacity={v.dreamLabel}>
+        learn from the dream
+      </Label>
+    </g>
   );
 }
-
 export const vizScene = () => scene;

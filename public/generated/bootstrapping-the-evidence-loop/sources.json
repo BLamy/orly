@@ -1,0 +1,932 @@
+{
+ "version": 1,
+ "slug": "bootstrapping-the-evidence-loop",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Initialize the Witness",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The project binding is committed in the repository, and builders and critics reuse one project and its named journeys instead of creating a fresh project per task.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md: project binding",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "295",
+       "quote": "Project binding is committed, runs are remote evidence."
+      },
+      {
+       "label": "AGENTS.md: project binding",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "297",
+       "quote": "Use reusable named journeys for task acceptance. Do not create a fresh project per task"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The repository's Replay config holds only the qa-project-id key, so it cannot hold a copy of the test catalog.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": ".replay/config.json",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": ".replay/config.json",
+       "lines": "2",
+       "quote": "\"qa-project-id\": \"proj-slack-clone-cli-wrapper-smoke-2026-07-23-mrxtql0y\""
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "On the public create-project call, a project takes a target URL, with optional instructions and a design document; no public MCP tool list was found to confirm the MCP carrier.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "POST /api/v1/projects (createProject): target_url",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "URL of the application to test"
+      },
+      {
+       "label": "POST /api/v1/projects (createProject): instructions",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Instructions for the initial AI exploration."
+      },
+      {
+       "label": "POST /api/v1/projects (createProject): design_document",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Markdown document describing expected app features."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Unless you switch it off, Replay QA starts one initial exploration. It browses and records the app, guided by any instructions or design document.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createProject: start_exploration (default true)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Set false to create an active project without the initial exploration or smoke-test journey/runs."
+      },
+      {
+       "label": "createProject: instructions default",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Explore the app and test the main features"
+      },
+      {
+       "label": "createProject: design_document",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "the exploration still browses and records the app"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The public API nests a project's journeys, test runs, explorations and recording events under one project identifier.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "path /api/v1/projects/{project_id}/journeys",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "/api/v1/projects/{project_id}/journeys"
+      },
+      {
+       "label": "path /api/v1/projects/{project_id}/test-runs",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "/api/v1/projects/{project_id}/test-runs"
+      },
+      {
+       "label": "path /api/v1/projects/{project_id}/explorations",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "/api/v1/projects/{project_id}/explorations"
+      },
+      {
+       "label": "path /api/v1/projects/{project_id}/recording-events",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "/api/v1/projects/{project_id}/recording-events"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "In the Slack app, Durable Streams are authoritative for workspace facts, and a message append is the source fact; an offset is a position in an append-only stream.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md: product invariants",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "30",
+       "quote": "A message append is the source fact."
+      },
+      {
+       "label": "AGENTS.md: intro",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "11",
+       "quote": "Durable Streams are authoritative for workspace facts and run"
+      },
+      {
+       "label": "Protocol: Offset",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "78",
+       "quote": "An opaque, lexicographically sortable token that identifies a position within a stream"
+      },
+      {
+       "label": "Protocol: Stream",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "76",
+       "quote": "new data can only be appended"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Builders and critics reuse one committed project binding and its named journeys, and do not create a new project per task.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md: project binding",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "297",
+       "quote": "Use reusable named journeys for task acceptance. Do not create a fresh project per task"
+      },
+      {
+       "label": "AGENTS.md: project binding",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "295",
+       "quote": "Project binding is committed, runs are remote evidence."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Two Roads Into One Project",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A private or localhost app is connected through the managed reverse proxy, which is chosen when the project is created in Replay QA.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Replay QA overview: localhost or a private network",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "For an app that only runs on your computer, use the managed reverse proxy."
+      },
+      {
+       "label": "Testing a localhost app: create a project",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "When Replay QA identifies the URL as local or private, choose the reverse proxy setup."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Replay QA starts testing only once the tunnel and the local app are ready, and the proxy keeps checking the tunnel and local target while it waits.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Testing a localhost app: wait for ready",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "Replay QA starts testing after both the tunnel and the local app are ready."
+      },
+      {
+       "label": "Testing a localhost app: wait for ready",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "Leave the proxy terminal open while it checks the tunnel and local target."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Ready means two things: frpc is connected, and the proxy reports a healthy local data path. Then the test browser reaches the app.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GET /api/v1/projects/{project_id}/reverse-proxy: ready",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "true once frpc is connected and replayqa proxy reports a healthy local data path"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Closing the proxy disconnects the test browser from the app, so keep it open until Replay QA finishes, and restart the copied command after any sign-in.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Testing a localhost app: troubleshooting",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "Closing either process disconnects the test browser from the app."
+      },
+      {
+       "label": "Testing a localhost app: sign in again",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "Keep it running until Replay QA finishes."
+      },
+      {
+       "label": "Testing a localhost app: sign in again",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "restart the copied proxy command"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "The reverse proxy counts as ready once frpc is connected and the local data path is healthy.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GET /api/v1/projects/{project_id}/reverse-proxy: ready",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "true once frpc is connected and replayqa proxy reports a healthy local data path"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Catalog Remembers",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "An exploration drives the app in a real browser to discover its screens and workflows, and the exploration records the app as it does so.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Replay QA overview: how Replay QA works",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "An AI agent drives the application in a real browser to discover its screens, actions, and important workflows."
+      },
+      {
+       "label": "createProject: design_document",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "the exploration still browses and records the app"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "An exploration's output is a set of journeys, which are what Replay QA tests repeatedly, so the exploration is discovery and each journey run is the repeatable test.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "How Replay QA models your app: Exploration",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Its output is a set of journeys."
+      },
+      {
+       "label": "How Replay QA models your app: Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Journeys are what Replay QA tests repeatedly."
+      },
+      {
+       "label": "How Replay QA models your app: Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Each journey run produces a Replay recording."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Replay QA saves flows as journeys, and later explorations add coverage and do not replace existing journeys (the part about improving one is not stated publicly).",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Replay QA overview: create journeys",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "Replay QA saves meaningful flows"
+      },
+      {
+       "label": "How Replay QA models your app: Exploration",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Later explorations add coverage; they do not replace existing journeys."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Every edit to a journey creates a new version of it, and a journey keeps its version history.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "How Replay QA models your app: Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every edit to a journey creates a new version of it and, if the project is active, schedules a run."
+      },
+      {
+       "label": "GET /api/v1/journeys/{journey_id}",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "including its target_url override, if any, and version history"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Creating or updating a journey schedules a recorded run of that exact version, if the project is active.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How Replay QA models your app: Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every edit to a journey creates a new version of it and, if the project is active, schedules a run."
+      },
+      {
+       "label": "POST /api/v1/projects/{project_id}/journeys (createJourney)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "If the project is active, the journey is scheduled to run immediately."
+      },
+      {
+       "label": "How Replay QA models your app: Project",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "A paused project schedules nothing."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "An exploration records the app and its output is journeys, each journey run produces its own Replay recording, and each edit to a journey creates a new version, so the origin recording and the run recording are separate.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "createProject: design_document",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "the exploration still browses and records the app"
+      },
+      {
+       "label": "How Replay QA models your app: Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Each journey run produces a Replay recording."
+      },
+      {
+       "label": "How Replay QA models your app: Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every edit to a journey creates a new version of it"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Each edit adds a version and schedules a run, and a journey's record keeps its version history, so an earlier version and its runs stay on record.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "How Replay QA models your app: Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every edit to a journey creates a new version of it and, if the project is active, schedules a run."
+      },
+      {
+       "label": "GET /api/v1/journeys/{journey_id}",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "including its target_url override, if any, and version history"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Explorations can be started from the Replay QA web app, from its REST API, and from an MCP client connected to Replay QA; the public spec says project chat can perform project actions but does not name starting an exploration among them.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Replay QA overview: the project grows",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "Start another exploration to expand coverage"
+      },
+      {
+       "label": "POST /api/v1/projects/{project_id}/explorations (startExploration)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Start a new AI exploration to discover user journeys"
+      },
+      {
+       "label": "POST /api/v1/projects/{project_id}/chat/messages",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "The assistant can perform project actions requested by the message."
+      },
+      {
+       "label": "Replay QA overview: drive from a coding agent",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "connect another MCP client"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Later explorations add coverage; they do not replace existing journeys.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How Replay QA models your app: Exploration",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Later explorations add coverage; they do not replace existing journeys."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Saved journeys are tested again after changes, and the Test Runs view shows each round of journey execution.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Replay QA overview: the project grows",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "Start another exploration to expand coverage, rerun journeys after a change"
+      },
+      {
+       "label": "Replay QA overview: review test results",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "Test Runs shows each round of journey execution and the result of every journey it exercised."
+      },
+      {
+       "label": "How Replay QA models your app: Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Journeys are what Replay QA tests repeatedly."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Critic Holds the Tape",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A builder's statement that a task works is only a claim, and a task becomes verified only when a fresh critic fails to refute that claim against the exact diff and the cited evidence.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md: the one rule",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "16",
+       "quote": "A builder saying a task works is a claim."
+      },
+      {
+       "label": "AGENTS.md: the one rule",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "17",
+       "quote": "fails to refute the claim against the"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The builder makes one final run of its code. The browser session becomes a Replay recording. The backend leaves an event log with offsets and a state digest.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md: the one rule",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "22",
+       "quote": "one final Replay Chromium session that produces both an uploaded"
+      },
+      {
+       "label": "AGENTS.md: builder protocol",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "170-171",
+       "quote": "record a cold-start final run, source offsets, canonical digest(s)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A separate progress critic reviews the reports after every third failed run of a task, and it is a fresh session.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md: roles, progress critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "61",
+       "quote": "another fresh, read-only session"
+      },
+      {
+       "label": "AGENTS.md: roles, progress critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "61",
+       "quote": "distinct from every builder and"
+      },
+      {
+       "label": "AGENTS.md: roles, progress critic",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "62",
+       "quote": "After every third failed verification run for the same"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A fresh critic takes the exact recording the builder cited and is told not to rerun the app in place of it.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md: critic protocol",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "217",
+       "quote": "Do not replace that recording with a fresh unrelated rerun."
+      },
+      {
+       "label": "AGENTS.md: verification",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "320",
+       "quote": "Do not re-drive the app to check a browser claim"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Replay's MCP tools expose a recording's console output, network requests, user interactions and element rendering at a point in time, and the critic writes a falsifiable prediction at a timeline point before it inspects.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Replay MCP tools: ConsoleMessages",
+       "url": "https://docs.replay.io/basics/replay-mcp/tools",
+       "quote": "Console output"
+      },
+      {
+       "label": "Replay MCP tools: UserInteractions",
+       "url": "https://docs.replay.io/basics/replay-mcp/tools",
+       "quote": "Clicks and key presses."
+      },
+      {
+       "label": "Replay MCP tools: InspectElement",
+       "url": "https://docs.replay.io/basics/replay-mcp/tools",
+       "quote": "Size, layout, DOM ancestry, and render point for a DOM element."
+      },
+      {
+       "label": "Replay MCP tools: NetworkRequest",
+       "url": "https://docs.replay.io/basics/replay-mcp/tools",
+       "quote": "Request detail includes headers, body, status, and timing."
+      },
+      {
+       "label": "replay-critic.md: review discipline",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": ".agents/skills/replayio/agents/replay-critic.md",
+       "lines": "32",
+       "quote": "Write a falsifiable prediction at a specific timeline point."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The critic replays the cited event log from the beginning of the stream and checks that its state digest matches the claimed one.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md: orient",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "325",
+       "quote": "For event logs: replay the cited dump and check the digest matches the"
+      },
+      {
+       "label": "AGENTS.md: predict, then verify",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "335",
+       "quote": "replay the cited event log yourself"
+      },
+      {
+       "label": "Protocol: offset -1",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1198",
+       "quote": "represents the beginning of the stream"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The critic introduces a targeted defect in a disposable worktree, or changes an input, and the claimed verifier must go red; a detector that cannot go red is refuted.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md: critic protocol, sensitivity",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "212",
+       "quote": "In a disposable worktree, introduce a targeted defect and show"
+      },
+      {
+       "label": "AGENTS.md: critic protocol, sensitivity",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "213",
+       "quote": "A detector that cannot go red is refuted even when"
+      },
+      {
+       "label": "AGENTS.md: sensitivity",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "372",
+       "quote": "mutate one byte of the input and the apparatus"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A refuted task goes back to the builder with the failure report as new context, and the old verification entries stay as immutable history.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md: retry discipline",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "501",
+       "quote": "returns the builder to the top, with the failure report as new"
+      },
+      {
+       "label": "loop.md: retry discipline",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": ".eforest/loop.md",
+       "lines": "71",
+       "quote": "Verification log entries are immutable history."
+      },
+      {
+       "label": "loop.md: the loop",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": ".eforest/loop.md",
+       "lines": "34",
+       "quote": "builder rework, new final run"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Only the critic can verify a task, and it records the verdict in the verification log after the sensitivity and evidence checks.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loop.md: the two roles",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": ".eforest/loop.md",
+       "lines": "18-19",
+       "quote": "Only the critic can verify."
+      },
+      {
+       "label": "AGENTS.md: critic protocol, verdict",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "220",
+       "quote": "Append it to the Verification log, update status, regenerate the queue, and commit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Every Epic Widens the Net",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Each ticket implements the smallest coherent task on one focused branch, and its builder entry names the exact commit.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md: builder protocol",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "154",
+       "quote": "Implement the smallest coherent task."
+      },
+      {
+       "label": "AGENTS.md: queue, branches",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "226",
+       "quote": "One ticket owns one focused branch and one task folder."
+      },
+      {
+       "label": "AGENTS.md: builder protocol, step 9",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "179",
+       "quote": "exact commit, commands, evidence"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "The Slack app's roadmap covers public and private channels, message edits, mentions and cancellation, and each browser-impacting task creates or updates named journeys.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "ROADMAP.md",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "ROADMAP.md",
+       "lines": "110",
+       "quote": "public/private channels, memberships, message threads/reactions/edits/deletes"
+      },
+      {
+       "label": "ROADMAP.md",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "ROADMAP.md",
+       "lines": "130",
+       "quote": "cancellation/retry/budget policy"
+      },
+      {
+       "label": "AGENTS.md: attack matrix",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "84",
+       "quote": "private-channel context leakage"
+      },
+      {
+       "label": "AGENTS.md: feature journeys",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "203",
+       "quote": "create or update named journeys whose instructions contain"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "After the final task in an epic passes its focused journeys, one full open-ended exploration of the integrated epic runs before the epic is complete.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md: feature journeys now, full exploration at epic close",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "207",
+       "quote": "After the final remaining task in an epic has passed its focused journeys"
+      },
+      {
+       "label": "AGENTS.md: feature journeys now, full exploration at epic close",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "208",
+       "quote": "open-ended exploration of the integrated epic before that epic is considered complete"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A fresh exploration widens coverage, and the journeys whose behavior changed are rerun after a change.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Replay QA overview: the project grows",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "Start another exploration to expand coverage, rerun journeys after a change"
+      },
+      {
+       "label": "AGENTS.md: feature journeys now, full exploration at epic close",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "208",
+       "quote": "open-ended exploration of the integrated epic before that epic is considered complete"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The public API lists a project's journeys, and each journey edit schedules a run, so an epic driver can list and rerun them one by one.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "path /api/v1/projects/{project_id}/journeys",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "/api/v1/projects/{project_id}/journeys"
+      },
+      {
+       "label": "How Replay QA models your app: Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every edit to a journey creates a new version of it and, if the project is active, schedules a run."
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Epic evidence cites the project, journey, test-run and attached Replay recording ids, and a stream digest must match the replayed dump.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md: feature journeys, what to cite",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "209",
+       "quote": "Cite the project id plus journey, test-run, bug, epic-exploration, and attached Replay"
+      },
+      {
+       "label": "AGENTS.md: orient",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "325",
+       "quote": "For event logs: replay the cited dump and check the digest matches the"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The critic checks browser claims in the run's recording and checks stream digests against replayed dumps, and it runs its own attacks with its own inputs.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md: predict, then verify",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "339",
+       "quote": "the Replay QA run: inspect the journey steps"
+      },
+      {
+       "label": "AGENTS.md: run the task's own attacks",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "367",
+       "quote": "with your own seeds and inputs, never the builder's"
+      },
+      {
+       "label": "AGENTS.md: critic protocol, step 7",
+       "repo": "BLamy/slack-clone@c5f61ebe99b48357f4eccbe32641307256c7c395",
+       "path": "AGENTS.md",
+       "lines": "215",
+       "quote": "Use the uploaded Replay recording for browser"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "A refutation cites a Replay point and an event-log offset, and each verified task adds promoted tests and golden artifacts to the cheap gates.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md: every finding cites a point",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "345",
+       "quote": "Every finding cites a point. Replay point link, event-log offset + digest"
+      },
+      {
+       "label": "AGENTS.md: the pipeline gets stricter",
+       "repo": "BLamy/electric-forest@2809917b2c554adafcc8c273f7db65d9ca79ded4",
+       "path": "AGENTS.md",
+       "lines": "503",
+       "quote": "every verified task deposits promoted tests, golden"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

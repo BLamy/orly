@@ -3,390 +3,314 @@
  "title": "Jacobian Conjecture",
  "gradedAt": "2026-12-29",
  "fingerprint": "f268cd11f658bcf6",
- "watchedAt": "2026-12-29T07:06:37.338Z",
+ "watchedAt": "2026-12-29T08:15:17.147Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
+ "gradedAgain": {
+  "previousMean": 7.94,
+  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
+ },
  "scores": {
-  "accuracy": 7,
+  "accuracy": 7.5,
   "depth": 8,
   "clarity": 7.5,
-  "story": 8.5,
+  "story": 9,
   "visual": 7,
-  "sync": 8.5,
+  "sync": 8,
   "sound": 8,
-  "curiosity": 9
+  "curiosity": 8.5
  },
  "mean": 7.94,
  "pass": false,
  "notes": {
-  "accuracy": "Most stage arithmetic holds when recomputed: all three chapter 3 points land on (-1/4, 0, 0) (1:16-1:36), c3 is 29 at (-1, 1, 1) and 0 at (-16/27, 0, 1) as stated, and (1/2, -8/3, 16) maps to (-16/27, 0, 1) (ch5 0:48-0:58). Held back by the chapter 2 probe matrices (1:05-1:14), whose entries do not match their labelled points, by ch5 1:04 saying that crossing the quartic removes two sheets when, off the surface, all three preimages are still finite, and by 'every claim in it checks by hand' (ch5 2:17), which goes beyond the sources.",
-  "depth": "Real mechanisms and numbers throughout: the six-product expansion and the cancellation to -2 (ch 2, 0:41-1:03), the fibre count of three with a surface where points escape (ch 4, 1:36; ch 5, 1:12), the padding argument into dimension three and up (ch 5, 1:26), and the real counterexample and the open planar case (ch 1, 1:04; ch 5, 1:50). The one gap is 'not proper', which is named as the escape mechanism but never defined.",
-  "clarity": "A newcomer can follow the sequence: source and target are drawn, the 'visitor' and 'preimage' framing is concrete, and most sentences speak well. Held back by 'proper' (ch5 1:12), 'covering' and 'simply connected' (ch4 1:48) used without definition, the dense sentence at ch4 0:32, and the undefined 'curve C' label on screen (ch4 1:37).",
-  "story": "A strong arc: the 87-year question (ch 1, 0:00) becomes a three-point collision (ch 3), then a covering whose loophole is escape to infinity (ch 5, 1:15), then a question left open in the plane (ch 5, 1:50). The planted 'how does it get away with it?' (ch 3, 1:47) is paid off in ch 4 and ch 5. The closing line, 'This one ended with a tweet' (ch 5, 2:17), lands.",
-  "visual": "The three-trail convergence (ch 3, 1:16) and the layered covering (ch 4, 1:36) carry the idea. The curved surface in ch 4 at 0:18-0:22 is a jagged, spiky mesh that is hard to read as a surface, and the purple loop on the target plane is never labelled. The stage is empty for about four seconds where the ch 5 recap begins (2:04-2:07).",
-  "sync": "Labels follow the words within about 0.1 to 0.7 s, and motion tracks the voice: the probe moves as the determinant is recomputed (ch 2, 1:05-1:15), and the trails converge as the narrator says 'every trail' (ch 3, 1:08-1:16). Nothing appears early. The only lead is the -2 bar in ch 2 at 0:54, which shows before its value at 1:00.",
-  "sound": "Pace is in band: 132 to 147 wpm per chapter, with lines between 126 and 174, and no slips. The script is written for the ear, with numbers spoken as words ('minus thirteen sixteenths'). Chapter 4 runs at about 168 wpm, close to the 170 ceiling, and chapter 5 needed lines slowed to 168 after they came out hurried.",
-  "curiosity": "Sharp questions the viewer keeps: how a map with no folds can lose track of three points (ch 3, 1:47), and what happens in two variables, where the question is still open (ch 5, 1:50). The sheets-that-slip-out-the-side model (ch 5, 0:26-0:37) is a usable mental model. The Dixmier link (ch 5, 1:37) is a real hook that invites a look at the code."
+  "accuracy": "The numbers I could check by hand hold. All three collision points map to (−1/4, 0, 0) (ch3 0:24–1:36), the wall point (1/2, −8/3, 16) maps to (−16/27, 0, 1) (ch5 0:54), and the stage's c₃ = 29 at (−1, 1, 1) matches the quoted formula (ch5 0:39). Three claims go beyond their sources: 'every claim in it checks by hand' (ch5 2:17; the Isabelle entry is machine-checked), 'never merging is the constant determinant speaking' (ch4 1:24), and the unnarrated 'on one curve C: 0' (ch4 1:37).",
+  "depth": "The mechanisms are real: the determinant cancels to −2 through 82 monomials (ch2 0:41–1:03), the fibre counts go 3 and 1 with an escape surface (ch4 1:33–1:37), the cubic in x reduces the problem, and the covering argument fails through non-properness (ch5 0:00–1:16). It loses ground where the central object is never explained: c₃ is only 'the x³ coefficient' (ch4 1:12–1:30), and the substitution that produces the cubic is asserted, not shown.",
+  "clarity": "Most lines are short and speakable, and the big ideas arrive one per beat. c₃ is the key coefficient of the cubic and is only described as 'the x³ coefficient', which is circular; its formula c₃ = 27v₁²v₃² − 18v₁v₂v₃ + 16v₁ + v₂³v₃ − v₂² appears nowhere in the book. The term shifts from 'visitors' (ch4 0:32–0:46) to 'preimages' (ch4 1:36) without a definition. 'Proper' is explained by 'points can leave' only, and 'every loop shrinks' is spoken with no loop drawn.",
+  "story": "The arc is strong. The 87-year question (ch1 0:00) returns at ch3 1:44 and ch5 1:23. The planted question 'how does it get away with it?' (ch3 1:47) is answered by the escape to infinity (ch5 1:12–1:26). Chapter 4 picks up the chapter 3 collision ('the same three as last chapter', ch4 0:59). The closing line about a tweet (ch5 2:17) lands.",
+  "visual": "Most frames are clean, and the chapter 3 trails converging on one point (ch3 1:08) and the layered 3-to-1 sheets (ch4 1:32) carry the idea. The weak spots are the chapter 4 curved surface, drawn as a jagged mesh over the 'x = 0 (flat)' label (ch4 0:18–0:46), the empty grids that open chapter 1 (ch1 0:00–0:09), and chapter 2, which is almost all matrices and bars.",
+  "sync": "The labels land close to their words: a median lag of 0.1–0.7 s, nothing cut off, and the picture changes on the word in nearly every case (ch1 0:41 'planar shear', ch4 0:55 'x = 1 / x = −1', ch5 0:54 wall point). The gaps are the unnarrated 'on one curve C: 0' label (ch4 1:37) and 'every pile but one adds up to zero' (ch2 0:51), where only one pile is shown.",
+  "sound": "Pace is 125–168 wpm in every chapter, with no slips and steady loudness near −17.4 LUFS. Numbers are spoken as words ('one half, minus eight thirds, sixteen', ch5 0:54), and the script is written for the ear. It loses a point because in ch5 three lines were hurried and the audio had to be slowed to 168 wpm to be timed, which may sound unnatural.",
+  "curiosity": "The hook is strong: a determinant that stays at −2 while three points share one image (ch3 1:36). It ends on the open plane question ('n = 2: still open', ch5 1:53–2:03), and the picture of sheets leaving the frame through infinity is a useful new model. The arXiv paper and the Isabelle entry on screen give the viewer a way to check it."
  },
  "issues": [
   {
-   "chapter": 2,
-   "at": "1:05",
+   "chapter": 4,
+   "at": "1:37",
    "severity": "major",
-   "problem": "The probe matrix on screen (4.5, 14.1, 2.2 / 11.1, 9.9, 1.5 / 0.4, -0.3, 0.0) multiplies out to about -5.6, not -2. The frame at 1:11 (1.6, -1.8, 0.0 / -17.4, 20.0, 0.4 / 15.3, -4.5, -1.8) gives about -9.4. One-decimal rounding and rounded probe labels mean a viewer who checks by hand finds a contradiction on screen. The claim itself holds: at the exact point (1.2, -1.1, -1.2) the Jacobian gives -2.00.",
-   "fix": "Show the exact probe point and the entries to 2 or 3 decimals, or use rational values, so the printed matrix reproduces -2 when multiplied out.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:05",
-   "severity": "major",
-   "problem": "The probe matrices do not match the map at their labelled points. At probe (0.3, 1.0, -0.9) (65.2 s), d F1/dx computes to 4.24, not 4.5, and d F2/dy to 10.0, not 9.9. At probe (1.1, 0.3, -1.6) (68.2 s) the bottom row computes to 5.8, -3.6, -1.3, not 6.1, -3.9, -1.5. The matrix at 65.2 s works out to a determinant of about -5.6, shown beside a 'det = -2' label.",
-   "fix": "Compute every displayed entry from the map at the stated point, with enough digits (or exact values), and check each matrix's determinant before rendering. Rebuild the probe frames at 65.2 s, 68.2 s and 71.4 s.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "1:05",
-   "severity": "major",
-   "problem": "The matrix shown at the probe (0.3, 1.0, −0.9) does not give det = −2. Its entries differ from the exact partials (∂F₁/∂x is 4.24, shown 4.5; ∂F₂/∂x is 10.73, shown 11.1), and the shown matrix has determinant ≈ −5.6. The probe at 1:08, (1.1, 0.3, −1.6), is also off (F₁ z-entry 2.35, shown 2.5; F₃ x-entry 5.83, shown 6.1).",
-   "fix": "Generate every displayed entry from the exact partial derivatives at the displayed probe, round consistently, and check that the displayed matrix's determinant rounds to −2 before rendering.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:23",
-   "severity": "major",
-   "problem": "The Jacobian entries in rows 1–2 and the six expanded products appear only as tiles, so '82 monomials' and 'every pile but one adds up to zero' are asserted, not shown. Only the x²y² pile (+78 − 42 − 36) is shown, and a newcomer cannot see where those numbers come from.",
-   "fix": "Show at least one entry as a formula, expand one product into its monomials, and display the other piles' zero sums as formulas.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "1:20",
-   "severity": "major",
-   "problem": "'An injective polynomial map inverts automatically' has no source. The cited text supports only invertible implies injective ('hence a Keller counterexample must fail injectivity'). The Bialynicki-Birula and Rosenlicht attribution shown at 1:32 is not in the source list. Injective implies invertible is the converse, which the argument does not need, and I believe it is not a known theorem.",
-   "fix": "Cut the second clause. Say 'A polynomial inverse would be one-to-one; this map is not, so it has none.' Drop the on-screen attribution unless it is sourced.",
+   "problem": "The stage shows 'on one curve C: 0' (targets with no preimage) from 1:37 to 1:48. The narration never mentions it, and the quoted sources do not give a zero-fibre curve, so the viewer is shown a claim the book neither explains nor sources. I could not verify it either way.",
+   "fix": "Narrate the zero-fibre curve and quote its source, or remove the label. If it is false, the chapter is critical.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:48",
+   "at": "1:12",
    "severity": "major",
-   "problem": "Says a three-sheeted cover of a simply connected space is impossible, 'that is a theorem'. As spoken this is false: three disjoint copies of C-cubed form such a cover. The theorem needs 'connected' (and proper, unramified), which chapter 5 at 0:13 does add.",
-   "fix": "Say 'a connected three-sheeted cover of a simply connected space is impossible' at 1:48, matching chapter 5.",
+   "problem": "'c₃ = the x³ coefficient' names the coefficient without saying what it is. The quoted formula, c₃ = 27v₁²v₃² − 18v₁v₂v₃ + 16v₁ + v₂³v₃ − v₂², is never shown. The substitution that produces the cubic (1:01–1:12) is asserted, and 'change variables' names no variables.",
+   "fix": "Name the target coordinates v₁, v₂, v₃ in the narration where they first appear (ch4 0:24). Show the one substitution step, and replace the tautological label with the formula or its role.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:24",
+   "severity": "major",
+   "problem": "'Never merging is the constant determinant speaking: no folds, ever' asserts a cause the book does not show. The quoted source gives only 'if the discriminant is nonzero, all three roots are simple'. The claim that the discriminant stays negative along the loop is marked inferred and is never shown on the stage.",
+   "fix": "Replace it with a link the picture can support, for example: 'the map is a local copy everywhere, so sheets cannot pinch; they can only leave through the escape surface.' Or show the discriminant along the path.",
    "grader": 1
   },
   {
    "chapter": 4,
    "at": "0:18",
    "severity": "major",
-   "problem": "The curved surface 2 - 3xy - x^2 z = 0 is drawn as a jagged, spiky mesh that reads as noise rather than a surface. The purple loop on the target plane at 0:22 is never labelled, so the picture does not show what it is.",
-   "fix": "Draw the surface as a smooth, sparser mesh and label it. Label the purple loop 'image of the surface'.",
+   "problem": "The curved surface 2 − 3xy − x²z = 0 is drawn as a jagged, saw-tooth mesh. It runs over the 'x = 0 (flat)' label and spills past the source cube (frames 0:18–0:46). The chapter's central surface is hard to read as a surface.",
+   "fix": "Draw it as a smooth, lower-density patch kept inside the cube, and move the 'x = 0 (flat)' label clear of it.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:37",
+   "at": "1:36",
    "severity": "major",
-   "problem": "The label 'on one curve C: 0' conflicts with 'on the wall: 1'. Curve C is where the wall c₃ = 0 meets the plane v₃ = 0 (c₃ = 16v₁ − v₂² there), and the plane branch always gives one visitor, so the count on C is 1, not 0.",
-   "fix": "Relabel the 0 as a surface-only count, or change it to 1 and move the label off the wall curve.",
+   "problem": "c₃ is the cubic's key coefficient and is never defined. The stage says only 'c₃ = the x³ coefficient', which is circular, and c₃ is used again in ch5 ('c₃(v) = 0: a quartic surface'). The term 'visitors' (0:32–0:46) also becomes 'preimages' (1:36) without a definition.",
+   "fix": "Show c₃(v) = 27v₁²v₃² − 18v₁v₂v₃ + 16v₁ + v₂³v₃ − v₂² once, with v = (v₁, v₂, v₃) named as the target coordinates, when the cubic first appears (about 1:05). Introduce 'preimage' once, next to 'visitor'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "The narration says 'Cross it, and two sheets of the cover simply are not there anymore.' Only the surface itself has one preimage; the cubic still has three roots on either side, with two running off to infinity as the target approaches the surface. The picture keeps all three sheets drawn in every frame from 1:03 to 1:16.",
+   "fix": "Say 'On the surface, two of the three preimages have run off to infinity; one remains.' At that moment, animate two sheets arcing away to infinity and leaving the stack.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "The label 'c₃: 29 → 0 · an example: from (−1, 1, 1)' shows 29 at the start. But F(−1, 1, 1) = (0, −2, −4), and c₃ = v₂³v₃ − v₂² there is 28; the cubic gives the same, since x = −1 is a root only when c₃ = 28. A viewer who checks the stated start point finds a different number.",
+   "fix": "Show 28 at the start, or name the start point that actually gives 29 and say which path it is.",
    "grader": 3
   },
   {
    "chapter": 5,
-   "at": "1:04",
+   "at": "1:01",
    "severity": "major",
-   "problem": "'Cross it, and two sheets of the cover simply are not there anymore' misstates the fibres. On the quartic c3(v) = 0 one preimage is left, but targets just beside the surface still have three finite preimages: two run off toward infinity as the target nears the surface. Nothing is removed by crossing, yet the picture shows sheets dropping out as the line says.",
-   "fix": "Say 'Reach that surface and two of the three preimages have run off to infinity; targets just beside it still have three', and draw the two points sliding off, not sheets disappearing.",
-   "grader": 2
+   "problem": "The narration says 'two sheets of the cover simply are not there anymore' as the target crosses the quartic, but every frame from 1:01 to 1:15 keeps the same sheets drawn. Only red dots and a 'not proper' label change, so the core loophole has no visible event.",
+   "fix": "Make two sheets end at the wall (fade or cut them) and show the fibre count changing from 3 to 1 on screen at the crossing.",
+   "grader": 3
   },
   {
    "chapter": 1,
    "at": "1:25",
    "severity": "minor",
-   "problem": "'Hours after the World Cup final' is not in any cited source. The sources give a posting date of July 20, 2026 and the final on July 19, and say nothing about hours. The same claim recurs at ch 5, 2:17.",
-   "fix": "Say 'the day after the final', or cite a timestamp for the post.",
+   "problem": "The three-line map sits on the top edge of the grid square (frame at about 1:30), so the equation text touches the grid and reads as cluttered.",
+   "fix": "Move the equations above the grid or shrink the grid so the text clears it.",
    "grader": 1
   },
   {
    "chapter": 1,
    "at": "1:31",
    "severity": "minor",
-   "problem": "The three-line map (90.9 s) touches the top edge of the empty grid panel.",
-   "fix": "Place the equations clear of the panel.",
+   "problem": "The equations at the top overlap the empty placeholder grid for about half a second as they fade in.",
+   "fix": "Hold the placeholder until the equations have fully appeared, or fade the equations in from the caption area.",
    "grader": 2
   },
   {
    "chapter": 1,
-   "at": "0:43",
+   "at": "1:25",
    "severity": "minor",
-   "problem": "'Every complex planar map with constant Jacobian, up to degree one hundred, unwinds the same way' overgeneralises. The cited result is a verification up to degree 100 (Moh), not a uniform unwinding like the shear's inverse.",
-   "fix": "Say the planar case holds up to degree one hundred, as checked by computer, and show the shear only as one example.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:06",
-   "severity": "minor",
-   "problem": "The caption 'complex space: numbers like 3 + 2i' sits over a plain two-dimensional grid, so the picture reads as an ordinary real plane.",
-   "fix": "Show a hint of the two real dimensions per complex coordinate, or relabel the grid to match.",
+   "problem": "'Hours after the World Cup final' is not in any source. NPR dates the final to July 19, and the Isabelle entry dates the post to July 20.",
+   "fix": "Say 'the day after the final', or cite a time.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:55",
+   "at": "0:51",
    "severity": "minor",
-   "problem": "'Sort the monomials into piles... every pile but one adds up to zero' is shown with one pile (x2y2: +78 -42 -36) for about three seconds. The other piles are asserted and the six product expansions are never shown.",
-   "fix": "Show the tally for every pile, or say the rest cancel by the same argument and hold the single pile on screen longer.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:24",
-   "severity": "minor",
-   "problem": "The top two rows of the Jacobian appear only as blue chips (23.5-32.4 s). The viewer never sees the derivatives of F1 or F2, so the 'thicket' is never shown as polynomials.",
-   "fix": "Show one derivative formula per top-row entry, or a legend tying each chip to a term.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "1:14",
-   "severity": "minor",
-   "problem": "The 'not luck' cancellation is explained only by the '× factor / ÷ factor' tags and the identity (1 + xy)(F2 - y) = 3x·F1 (1:22). The identity is true, but the picture never shows how it makes the Jacobian factor cancel.",
-   "fix": "Add one line stating how the identity produces the cancellation, or drop the claim.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:45",
-   "severity": "minor",
-   "problem": "'Telescope to zero' is the wrong word. Nothing telescopes here; the terms cancel by ordinary arithmetic.",
-   "fix": "Say 'cancel to zero'.",
+   "problem": "'every pile but one adds up to zero' is shown for one pile only (x²y²: +78 −42 −36 = 0, frames 0:55–0:59). The other piles are never shown.",
+   "fix": "Show the other piles summing to zero, or say 'the pile we check adds to zero'.",
    "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The 'yet no inverse' arcs appear about two seconds after the narration's 'It is not.'",
+   "fix": "Bring the red arcs in on the word 'not'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The printed Jacobian at probe (0.3, 1.0, −0.9) is rounded to one decimal and does not reproduce det = −2. From the printed rows the determinant comes to about −5.6. The rounded 0.0 in the bottom-right hides about −0.027, which the cofactor (about −112) magnifies to roughly 3.",
+   "fix": "Show three decimals in the probe matrices, or choose a probe whose printed entries reproduce −2.",
+   "grader": 3
   },
   {
    "chapter": 3,
    "at": "1:32",
    "severity": "minor",
-   "problem": "The small attribution label sits on the top edge of the source cube and over the purple arc, which makes it hard to read.",
-   "fix": "Move the label clear of the arcs and the cube, or drop it.",
+   "problem": "'Białynicki-Birula & Rosenlicht' is printed across the trails and the top edge of the source cube (frame 1:32–1:36). The theorem is not in this chapter's source list.",
+   "fix": "Move the label off the trails and add the citation to the line's sources.",
    "grader": 1
   },
   {
    "chapter": 3,
-   "at": "1:36",
+   "at": "1:29",
    "severity": "minor",
-   "problem": "The 'Białynicki-Birula & Rosenlicht' credit (95.8 s) is crossed by the trajectory arcs, and the closing question 'how does it get away with it?' (109.0 s) sits on the pink arc, so the chapter's last frame is not clean.",
-   "fix": "Move the credit and the closing question clear of the arcs.",
+   "problem": "'An injective polynomial map inverts automatically' is stated without its premise. The Białynicki-Birula–Rosenlicht step needs a nonvanishing Jacobian, which holds in this setting but is not said.",
+   "fix": "Say 'for a map with constant nonzero Jacobian, injective means invertible.'",
    "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The label 'outputs 2 and 3 change sign; 0 stays 0' mixes output numbering with the value zero, so it reads ambiguously.",
+   "fix": "Write 'the second and third outputs change sign; the first stays the same.'",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The credit 'Białynicki-Birula & Rosenlicht' is printed across the trajectory arcs and is hard to read.",
+   "fix": "Move the credit below the target cube or into the caption area.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The on-screen credit 'Białynicki-Birula & Rosenlicht' sits over the trails and the cube's top edge, and the voice never names the theorem.",
+   "fix": "Move the credit below the cube, or have the voice name the result.",
+   "grader": 3
   },
   {
    "chapter": 3,
    "at": "0:00",
    "severity": "minor",
-   "problem": "The 3D cubes have no axis scale, so the positions of the points, for example (1, -3/2, 13/2), cannot be read from the picture; only the typed labels carry the coordinates.",
-   "fix": "Add tick marks, or plot the points on a labelled grid.",
+   "problem": "Complex three-space is drawn as an ordinary 3D cube with real x, y, z axes, and nothing says the cube is a stand-in. A newcomer may read the map as acting on real space. Chapter 4 at 0:00 repeats the picture.",
+   "fix": "Add one caption: 'a picture of C³: six real dimensions, drawn as three'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The stage shows 'on one curve C: 0' (zero preimages) but the narration never mentions a curve of targets with no preimage.",
+   "fix": "Add a clause at 1:37, for example 'almost every target has three preimages; on one curve there are none.'",
    "grader": 2
   },
   {
-   "chapter": 3,
-   "at": "0:46",
-   "severity": "minor",
-   "problem": "'The second and third outputs both telescope to zero' misdescribes the arithmetic. −3/2 + 39/8 − 27/8 and 2 + 9/2 − 13/2 simply cancel; nothing telescopes.",
-   "fix": "Replace 'telescope' with 'cancel'.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "1:32",
-   "severity": "minor",
-   "problem": "The citation 'Białynicki-Birula & Rosenlicht' is tiny and collides with the trail arcs and the source cube's top edge.",
-   "fix": "Move the citation under the stage at a legible size, or drop it from the picture.",
-   "grader": 3
-  },
-  {
    "chapter": 4,
-   "at": "1:12",
+   "at": "1:52",
    "severity": "minor",
-   "problem": "c3 is labelled 'the x-cubed coefficient' but its formula never appears, so the viewer cannot check the cubic that the chapter relies on.",
-   "fix": "Show c3(v) as a formula at 1:12, or say in the narration that it is a polynomial in the target coordinates and show that polynomial.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:39",
-   "severity": "minor",
-   "problem": "The label reads 's = 1/x' while the equation beneath it is written in x-squared, so it is unclear which variable the equation uses.",
-   "fix": "Write (v2^2 - 16 v1) s^2 = 4, or state that x is the variable in the equation.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "1:36",
-   "severity": "minor",
-   "problem": "The label 'on one curve C: 0' names a curve the narration never introduces; the narration speaks only of the surface.",
-   "fix": "Name C in the narration or drop the label.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:46",
-   "severity": "minor",
-   "problem": "Chapter 4 runs at about 168 wpm on most lines, close to the ceiling of 170, and some lines reach 174.",
-   "fix": "Add a little space between clauses in the densest lines, or trim a few words, to bring the usual rate nearer 150.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:22",
-   "severity": "minor",
-   "problem": "A purple teardrop outline in the target plane (22.1 s) suggests the curved surface covers only a bounded patch, which conflicts with 'almost every target' receiving two visitors from the surface (0:32).",
-   "fix": "Show the surface's image covering the whole plane, or label the teardrop as one example region.",
+   "problem": "'Every loop shrinks' is spoken and shown as text, but no loop is drawn, so the topological premise has no picture.",
+   "fix": "Draw a small loop in the target plane contracting to a point while the caption is read.",
    "grader": 2
   },
   {
    "chapter": 4,
    "at": "1:37",
    "severity": "minor",
-   "problem": "The on-screen label 'on one curve C: 0' has no narration, definition or source, so a viewer cannot tell what C is or why targets on it have no visitors.",
-   "fix": "Define C and where it comes from, or drop the label.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:19",
-   "severity": "minor",
-   "problem": "The curved surface 2 - 3xy - x2z = 0 is drawn with saw-tooth spikes along its edges (18.7 s and 34.9 s), which look like rendering artifacts rather than geometry.",
-   "fix": "Smooth the mesh and clip it to a fixed box.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:32",
-   "severity": "minor",
-   "problem": "'Substitute one over x, and its trip through the map becomes a quadratic — almost every target on that plane receives exactly two visitors from the surface' is one dense spoken sentence, delivered at about 168 wpm.",
-   "fix": "Split it into two shorter sentences and slow the delivery to the chapter's median pace.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "1:36",
-   "severity": "minor",
-   "problem": "'Preimages' is never defined. The chapter has used 'visitors' up to this point, so the term changes without explanation.",
-   "fix": "Define it once ('three visitors, which mathematicians call preimages') or use one term throughout.",
+   "problem": "'On one curve C: 0' appears on the target plane with no narration and no source. The picture says a curve has no preimages; the voice never says so and the source list does not show it.",
+   "fix": "Source it and explain it in one line, or remove it.",
    "grader": 3
   },
   {
-   "chapter": 5,
-   "at": "0:39",
-   "severity": "minor",
-   "problem": "The example's start value 'c3: 29' is wrong. (-1, 1, 1) maps to (0, -2, -4). The c3 formula quoted from Theorem A.1, 27v1^2 v3^2 - 18 v1 v2 v3 + 16 v1 + v2^3 v3 - v2^2, gives 28 there. That formula also vanishes at the wall target (-16/27, 0, 1), which supports it. The cubic on screen needs x = -1 to be a root, which also requires 28.",
-   "fix": "Change the start value to 28.",
-   "grader": 1
-  },
-  {
-   "chapter": 5,
+   "chapter": 4,
    "at": "1:01",
    "severity": "minor",
-   "problem": "'Not proper' is used as the escape mechanism but never defined. The viewer is left with 'points can leave' and no account of why.",
-   "fix": "Add a clause: 'not proper means points can run off to infinity while their images stay bounded.'",
+   "problem": "The cubic 'c₃·x³ + (4 − 3v₂v₃)x − 2v₃ = 0' uses v₂, v₃ and c₃ with no on-screen definition of the target coordinates, so a newcomer cannot read the equation.",
+   "fix": "Label v = (v₁, v₂, v₃) as the target's coordinates and say that c₃ is a polynomial in them.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The purple surface 2 − 3xy − x²z = 0 is drawn with jagged, sawtooth edges from 0:18 to 0:46 that read as a rendering fault rather than a surface.",
+   "fix": "Antialias the render or use a finer mesh.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The damage list shows 'Keller's conjecture' and 'Smale 16' as separate items, and then 'Dixmier' as a third. A newcomer may count two or three results where there is one conjecture under three names.",
+   "fix": "Say once that Keller's question is the Jacobian conjecture, which Smale listed as problem 16, and use one label for it in the list.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "1:37",
+   "at": "2:17",
    "severity": "minor",
-   "problem": "'The Dixmier conjecture for the third Weyl algebra' uses a term never defined.",
-   "fix": "Say 'the Weyl algebra of polynomial differential operators in three variables'.",
+   "problem": "'every claim in it checks by hand' is not what the sources say. The Isabelle entry is a machine-checked formalization, and the Conversation piece says only that the brevity made verification easy. 'Hours after the World Cup final' is also not in the sources; the entry is dated July 20.",
+   "fix": "Say 'every claim in it has been checked in a proof assistant', and cite the posting date for the timing claim.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "0:26",
+   "at": "2:17",
    "severity": "minor",
-   "problem": "'Keller was never really betting on calculus' attributes a bet to Keller that no source supports. It reads as a historical claim.",
-   "fix": "Frame it as the argument's hidden premise, not as Keller's intent.",
-   "grader": 1
+   "problem": "'Every claim in it checks by hand' is not what the sources say. The AFP entry is a machine-checked Isabelle formalization. 'Hours after the World Cup final' is also not quoted in any source.",
+   "fix": "Say 'every claim in it has since been checked by machine, in Isabelle, and the determinant can be checked by hand.'",
+   "grader": 2
   },
   {
    "chapter": 5,
    "at": "2:03",
    "severity": "minor",
-   "problem": "The stage is empty for about four seconds (2:04-2:07) as the disproof recap begins, so the picture goes dead just when the summary starts.",
-   "fix": "Start the recap visual at 2:03 with the determinant and the three points already on screen.",
-   "grader": 1
+   "problem": "The stage is empty for about four seconds (2:03–2:08) while the summary starts.",
+   "fix": "Put the det = −2 matrix and the cube on screen at 2:03, when the summary begins.",
+   "grader": 2
   },
   {
    "chapter": 5,
    "at": "2:17",
    "severity": "minor",
-   "problem": "'Every claim in it checks by hand' is not in the sources. The source says only that the short counterexample was easy to verify, and the book itself cites a formal Isabelle/AFP check.",
-   "fix": "Change to 'every claim in it can be checked, and a formal Isabelle proof has checked it'.",
-   "grader": 2
+   "problem": "'Every claim in it checks by hand' is not in the sources. The AFP entry is a machine-checked formalisation in Isabelle, and the Monash piece says only that the post's brevity made it easy to verify. The ticks on the three formulas reinforce the wrong idea.",
+   "fix": "Say 'every claim in it has been checked, including by a proof assistant'.",
+   "grader": 3
   },
   {
    "chapter": 5,
-   "at": "not given",
+   "at": "1:37",
    "severity": "minor",
-   "problem": "Three lines were hurried and time-stretched to 168 wpm before measurement, so the delivered audio may carry stretch artifacts. The lines are not identified.",
-   "fix": "Re-record the hurried lines at a natural pace instead of time-stretching them, and name the affected lines.",
-   "grader": 2
+   "problem": "'The Dixmier conjecture for the third Weyl algebra falls with it, because Dixmier would have implied Keller' rests on one quoted line, 'DC_n implies JC_n'. My recollection of the literature differs (Belov-Kanel and Kontsevich: JC_n implies DC_n; Tsuchimoto: DC_n implies JC_2n), which would mean a JC_3 counterexample does not settle DC_3. I could not check this here.",
+   "fix": "Check the direction and the dimension in the cited paper before keeping 'falls with it'.",
+   "grader": 3
   },
   {
    "chapter": 5,
    "at": "2:04",
    "severity": "minor",
-   "problem": "The stage is blank for about 3–4 s (2:04–2:07) while 'The whole disproof, one more time: a determinant that collapses to minus two' is narrated; the −2 grid appears only at about 2:08.",
-   "fix": "Start the det = −2 graphic on the line's first word, or hold the previous frame until it can appear.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "2:17",
-   "severity": "minor",
-   "problem": "'every claim in it checks by hand' is not supported by the cited sources. The Monash article says the post was easy to verify, and the AFP entry is a machine-checked Isabelle formalisation.",
-   "fix": "Say 'every claim in it can be checked' or 'has been machine-checked in Isabelle'.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "0:13",
-   "severity": "minor",
-   "problem": "Chapter 5 repeats the covering rule from the end of chapter 4 (ch4 1:48: 'A three sheeted cover of a simply connected space is supposed to be impossible'), almost word for word.",
-   "fix": "Keep the rule in one place. Either cut it from chapter 5 or make chapter 5 open with its sheets and the question.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "1:03",
-   "severity": "minor",
-   "problem": "'Cross it, and two sheets of the cover simply are not there anymore' is not drawn clearly. The sheets fade or clip, and no visible count drops from three to one.",
-   "fix": "Animate the sheet count from 3 to 1 as the target crosses the quartic, with a counter on screen.",
+   "problem": "The stage is blank for about four seconds (2:04–2:07) between the disproof sentence and the recap, so the picture restarts from nothing.",
+   "fix": "Hold the last wall frame, or start the recap diagram under the sentence.",
    "grader": 3
   }
  ],
- "bestMoment": "Chapter 3, 1:08–1:20: three coloured trails, from three different starting points, bend onto the same (−1/4, 0, 0) under the caption '3 points → 1 image'. It pays off the question planted in chapter 1 at 0:28 ('one input for every output?'), and it is the first moment a viewer sees the claim fail on screen, before any theory is needed.",
- "confidence": "High on the arithmetic and the on-stage number checks: I recomputed the 1:05 and 1:08 matrices, the chapter 3 fractions, the chapter 4 c₃ values and F(1/2, −8/3, 16) = (−16/27, 0, 1). Medium on depth, clarity and story, which are judgements. I did not check the quotes against the cited papers, verify the 82-monomial count, or compute the x²y² pile beyond its sum. I could not hear the recording, so the sound score rests on the measurements.",
+ "bestMoment": "Chapter 3 at 1:08: 'Now watch all three at once.' Three trails, one map, and every trail bends onto the same landing site, minus one quarter, zero, zero. The abstract claim that the map is not one-to-one becomes visible in one picture, and it sets up the chapter 4 collision.",
+ "confidence": "High on the arithmetic and sources I could check by hand: the three collision points, the wall point (1/2, −8/3, 16), the identity (1+xy)(F₂−y) = 3x·F₁, and c₃ at two points. Medium on sync and sound, which I judged from the measured figures and frames, not by hearing the audio. I could not run a numeric check of det = −2, because the sandbox refused the Python call, so that rests on the quoted paper. I could not verify the zero-fibre curve or the full source excerpts.",
  "each": [
   {
-   "accuracy": 6.5,
+   "accuracy": 7.5,
    "depth": 8,
-   "clarity": 6.5,
-   "story": 8.5,
-   "visual": 7,
-   "sync": 8.5,
-   "sound": 8,
-   "curiosity": 9
-  },
-  {
-   "accuracy": 7,
-   "depth": 8,
-   "clarity": 7.5,
+   "clarity": 7,
    "story": 9,
    "visual": 7,
    "sync": 8,
-   "sound": 7.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 8.5,
+   "clarity": 7.5,
+   "story": 9,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
    "curiosity": 9
   },
   {
@@ -394,42 +318,42 @@
    "depth": 8,
    "clarity": 7.5,
    "story": 8.5,
-   "visual": 7.5,
-   "sync": 8.5,
+   "visual": 7,
+   "sync": 8,
    "sound": 8,
    "curiosity": 8.5
   }
  ],
  "reasons": [
   {
-   "accuracy": "Most of the mathematics holds when I checked it by hand: all three points map to (-1/4, 0, 0) (ch 3, 0:23-0:55), the sign-flip symmetry holds, the factorisation and the wall preimage (1/2, -8/3, 16) to (-16/27, 0, 1) hold (ch 4, 0:05; ch 5, 0:55), and the identity (1+xy)(F2-y) = 3x·F1 at ch 2, 1:22 is exact. It is held back by ch 4 at 1:48, which calls a three-sheeted cover of a simply connected space impossible (false without 'connected'), by ch 3 at 1:20, which asserts that an injective polynomial map inverts automatically with no supporting source, and by a printed probe matrix in ch 2 at 1:05 and 1:11 whose digits do not reproduce -2.",
-   "depth": "Real mechanisms and numbers throughout: the six-product expansion and the cancellation to -2 (ch 2, 0:41-1:03), the fibre count of three with a surface where points escape (ch 4, 1:36; ch 5, 1:12), the padding argument into dimension three and up (ch 5, 1:26), and the real counterexample and the open planar case (ch 1, 1:04; ch 5, 1:50). The one gap is 'not proper', which is named as the escape mechanism but never defined.",
-   "clarity": "Most lines are speakable and carry one idea, and the chapter-to-chapter logic is easy to follow. But 'proper', 'covering', 'simply connected' and 'Weyl algebra' arrive without definition (ch 5, 1:01 and 1:37). The cubic's coefficient c3 is never written out, so a viewer cannot check the cubic (ch 4, 1:12). In ch 4 at 0:39 the label reads s = 1/x while the equation beneath it uses x.",
-   "story": "A strong arc: the 87-year question (ch 1, 0:00) becomes a three-point collision (ch 3), then a covering whose loophole is escape to infinity (ch 5, 1:15), then a question left open in the plane (ch 5, 1:50). The planted 'how does it get away with it?' (ch 3, 1:47) is paid off in ch 4 and ch 5. The closing line, 'This one ended with a tweet' (ch 5, 2:17), lands.",
-   "visual": "The three-trail convergence (ch 3, 1:16) and the layered covering (ch 4, 1:36) carry the idea. The curved surface in ch 4 at 0:18-0:22 is a jagged, spiky mesh that is hard to read as a surface, and the purple loop on the target plane is never labelled. The stage is empty for about four seconds where the ch 5 recap begins (2:04-2:07).",
-   "sync": "Labels follow the words within about 0.1 to 0.7 s, and motion tracks the voice: the probe moves as the determinant is recomputed (ch 2, 1:05-1:15), and the trails converge as the narrator says 'every trail' (ch 3, 1:08-1:16). Nothing appears early. The only lead is the -2 bar in ch 2 at 0:54, which shows before its value at 1:00.",
-   "sound": "Pace is in band: 132 to 147 wpm per chapter, with lines between 126 and 174, and no slips. The script is written for the ear, with numbers spoken as words ('minus thirteen sixteenths'). Chapter 4 runs at about 168 wpm, close to the 170 ceiling, and chapter 5 needed lines slowed to 168 after they came out hurried.",
-   "curiosity": "Sharp questions the viewer keeps: how a map with no folds can lose track of three points (ch 3, 1:47), and what happens in two variables, where the question is still open (ch 5, 1:50). The sheets-that-slip-out-the-side model (ch 5, 0:26-0:37) is a usable mental model. The Dixmier link (ch 5, 1:37) is a real hook that invites a look at the code."
+   "accuracy": "The numbers I could check by hand hold. All three collision points map to (−1/4, 0, 0) (ch3 0:24–1:36), the wall point (1/2, −8/3, 16) maps to (−16/27, 0, 1) (ch5 0:54), and the stage's c₃ = 29 at (−1, 1, 1) matches the quoted formula (ch5 0:39). Three claims go beyond their sources: 'every claim in it checks by hand' (ch5 2:17; the Isabelle entry is machine-checked), 'never merging is the constant determinant speaking' (ch4 1:24), and the unnarrated 'on one curve C: 0' (ch4 1:37).",
+   "depth": "The mechanisms are real: the determinant cancels to −2 through 82 monomials (ch2 0:41–1:03), the fibre counts go 3 and 1 with an escape surface (ch4 1:33–1:37), the cubic in x reduces the problem, and the covering argument fails through non-properness (ch5 0:00–1:16). It loses ground where the central object is never explained: c₃ is only 'the x³ coefficient' (ch4 1:12–1:30), and the substitution that produces the cubic is asserted, not shown.",
+   "clarity": "Most of it is followable, since each term appears in a picture before the voice names it ('gear u' in ch2 0:11, 'sheets' in ch5 0:00). The gaps are terms a newcomer needs: 'not proper' (ch5 1:12) and 'preimage' (ch4 1:37) are never defined, 'change variables' (ch4 1:01) names no variables, and the damage list shows 'Keller's conjecture' and 'Smale 16' as two items (ch5 1:27–1:51) for one problem.",
+   "story": "The arc is strong. The 87-year question (ch1 0:00) returns at ch3 1:44 and ch5 1:23. The planted question 'how does it get away with it?' (ch3 1:47) is answered by the escape to infinity (ch5 1:12–1:26). Chapter 4 picks up the chapter 3 collision ('the same three as last chapter', ch4 0:59). The closing line about a tweet (ch5 2:17) lands.",
+   "visual": "Most frames are clean, and the chapter 3 trails converging on one point (ch3 1:08) and the layered 3-to-1 sheets (ch4 1:32) carry the idea. The weak spots are the chapter 4 curved surface, drawn as a jagged mesh over the 'x = 0 (flat)' label (ch4 0:18–0:46), the empty grids that open chapter 1 (ch1 0:00–0:09), and chapter 2, which is almost all matrices and bars.",
+   "sync": "The labels land close to their words: a median lag of 0.1–0.7 s, nothing cut off, and the picture changes on the word in nearly every case (ch1 0:41 'planar shear', ch4 0:55 'x = 1 / x = −1', ch5 0:54 wall point). The gaps are the unnarrated 'on one curve C: 0' label (ch4 1:37) and 'every pile but one adds up to zero' (ch2 0:51), where only one pile is shown.",
+   "sound": "Pace is 125–168 wpm in every chapter, with no slips and steady loudness near −17.4 LUFS. Numbers are spoken as words ('one half, minus eight thirds, sixteen', ch5 0:54), and the script is written for the ear. It loses a point because in ch5 three lines were hurried and the audio had to be slowed to 168 wpm to be timed, which may sound unnatural.",
+   "curiosity": "The hook is strong: a determinant that stays at −2 while three points share one image (ch3 1:36). It ends on the open plane question ('n = 2: still open', ch5 1:53–2:03), and the picture of sheets leaving the frame through infinity is a useful new model. The arXiv paper and the Isabelle entry on screen give the viewer a way to check it."
   },
   {
-   "accuracy": "Most stage arithmetic holds when recomputed: all three chapter 3 points land on (-1/4, 0, 0) (1:16-1:36), c3 is 29 at (-1, 1, 1) and 0 at (-16/27, 0, 1) as stated, and (1/2, -8/3, 16) maps to (-16/27, 0, 1) (ch5 0:48-0:58). Held back by the chapter 2 probe matrices (1:05-1:14), whose entries do not match their labelled points, by ch5 1:04 saying that crossing the quartic removes two sheets when, off the surface, all three preimages are still finite, and by 'every claim in it checks by hand' (ch5 2:17), which goes beyond the sources.",
-   "depth": "Real mechanisms and numbers: the constant determinant, the 82-monomial total (13 + 9 + 14 + 17 + 11 + 18 = 82, a count the source only infers), the cubic reduction, three-to-one fibres with a wall where one preimage remains, the Dixmier link (ch5 1:37), and the open two-dimensional case (ch5 1:53). Held back because the top two Jacobian rows never appear as polynomials (ch2 0:24-0:32) and only one pile of the cancellation is shown (ch2 0:55).",
-   "clarity": "A newcomer can follow the sequence: source and target are drawn, the 'visitor' and 'preimage' framing is concrete, and most sentences speak well. Held back by 'proper' (ch5 1:12), 'covering' and 'simply connected' (ch4 1:48) used without definition, the dense sentence at ch4 0:32, and the undefined 'curve C' label on screen (ch4 1:37).",
-   "story": "The arc is strong: the question (ch1 0:00), the constant determinant (ch2), the collision (ch3), the covering (ch4), and the escape (ch5). The eighty-seven-year count recurs, 'the same three as last chapter' (ch4 0:59) pays off ch3's collision, the planted 'how does it get away with it?' (ch3 1:47) is answered in ch4 and ch5, and the closing line 'This one ended with a tweet' (ch5 2:17) is worth remembering.",
-   "visual": "Most of the argument is pictured: three trails into one landing site (ch3 1:08), three sheets over the target plane (ch4 1:33), a wall where one preimage remains (ch5 0:48), and points running off to infinity (ch5 1:12). Held back by the Jacobian rows drawn as blue chips (ch2 0:24-0:32), spiky rendering of the curved surface (ch4 0:19-0:35), an ambiguous teardrop in the target plane (ch4 0:22), and trails crossing text in the ch3 credit and last frame (1:36, 1:49).",
-   "sync": "Labels appear 0-0.7 s after the spoken word, surfaces, sheets and roots move on their lines, and the 'x = 1' and 'x = -1' labels arrive with the collision narration (ch4 0:56). Held back by the single pile cancellation (ch2 0:55), which flashes by in about three seconds, and by the (-1/4, 0, 0) label arriving about a second after its line (ch3 1:16).",
-   "sound": "No slips, loudness about -17.4 LUFS, and pace between 126 and 168 wpm, with ear-friendly spoken forms such as 'thirteen halves' and 'one half, minus eight thirds, sixteen'. Held back by chapter 4 running near 168 wpm, the dense sentence at ch4 0:32, and ch5's three hurried lines being time-stretched to 168 before measurement, which may leave artifacts in the delivered audio.",
-   "curiosity": "Each chapter closes on something open or sharp: 'n = 2: still open' (ch5 1:53), the loophole that lets points leak to infinity (ch5 1:12), and an on-screen formula checked in Isabelle that invites a look at the code. The new mental model, a three-sheeted covering that leaks through a wall, is a real hook."
+   "accuracy": "The arithmetic checks out. det = −2 at ch2 1:01; the identity (1+xy)(F₂ − y) = 3x·F₁ at ch2 1:14–1:25 is correct; the three points at ch3 0:12–0:55 all map to (−1/4, 0, 0); the cubic at v = (−1/4, 0, 0) gives roots 0 and ±1 at ch4 1:05; and (1/2, −8/3, 16) maps to (−16/27, 0, 1) at ch5 0:58. The main error is ch5 1:01–1:16: 'cross it, and two sheets … are not there anymore'. Only the surface itself has one preimage; the cubic still has three roots on either side, with two running off to infinity as the target reaches the surface. Smaller points: ch5 2:17 says every claim 'checks by hand', but the AFP entry is machine-checked in Isabelle; ch3 1:29 states 'an injective polynomial map inverts automatically' without the constant-Jacobian premise.",
+   "depth": "Real mechanisms and numbers throughout: the expansion of the determinant into 82 monomials, exact fractions at each collision point, the substitution s = 1/x that produces the quadratic, the 3-to-1 covering with its counts of 3, 1 and 0, the Dixmier-implies-Keller logic, and the edge cases (degree ≤ 100 in the plane, n = 2 still open). It is held back by c₃ never being defined on screen, and by 'escape to infinity' being shown as a few red dots rather than explained.",
+   "clarity": "Most lines are short and speakable, and the big ideas arrive one per beat. c₃ is the key coefficient of the cubic and is only described as 'the x³ coefficient', which is circular; its formula c₃ = 27v₁²v₃² − 18v₁v₂v₃ + 16v₁ + v₂³v₃ − v₂² appears nowhere in the book. The term shifts from 'visitors' (ch4 0:32–0:46) to 'preimages' (ch4 1:36) without a definition. 'Proper' is explained by 'points can leave' only, and 'every loop shrinks' is spoken with no loop drawn.",
+   "story": "The opening hook, 'a question that stood for eighty-seven years' (ch1 0:00), pays off as 'eighty-seven years of intuition leaked out with them' (ch5 1:15). 'How does it get away with it?' (ch3 1:47) is answered across ch4 and ch5. Each chapter ends on a question the next one answers, and the close ('This one ended with a tweet') lands.",
+   "visual": "The frames are legible and the 22 px captions and labels read easily. The graphics carry most of the ideas: the determinant piles, the three trajectories, the 3-to-1 stack, the probe cube. The weakest picture is ch5 1:03–1:16, where the three sheets stay drawn in every frame while the narration says two are gone. Overlaps: the 'Białynicki-Birula & Rosenlicht' credit is printed across the trajectory arcs (ch3 1:32), and the ch1 equations sit over the empty grid for about half a second at 1:31.",
+   "sync": "Labels land 0–0.7 s after the word, and no number arrives early. I confirmed this in the frames: 'degree 2: always invertible' at 0:57, 'real cousin fell 1994' at 1:08–1:11, the 'det = −2' cube at 1:01. The misses are small: 'yet no inverse' appears at about 1:38, after the narration's 'It is not.' (about 1:35) in ch2; and in ch5 2:03–2:08 the stage is empty for about four seconds while the summary begins.",
+   "sound": "Line-by-line pace is 125–168 wpm and the chapter average is 132–147 wpm. There are no slips, and identifiers are spoken as words ('one plus x times y', 'minus one quarter'). The player adds no music, so nothing competes with the voice. Three ch5 lines were sped past their recorded pace before timing; that is inside the band, but worth a listen. Only Ott-Heinrich, Dixmier and Białynicki-Birula are hard names to say, and the last stays on screen.",
+   "curiosity": "The chapter 2 probe that holds det = −2 while the matrix entries change, and the open question for n = 2 ('still open', ch5 1:50), both leave a sharp question behind. The three-line map and the Isabelle entry give a viewer a reason to go and check it themselves."
   },
   {
-   "accuracy": "Most narrated claims check out: I recomputed the chapter 2 Jacobian at the 1:05 probe and got det ≈ −2; the chapter 3 fractions hold (−13/16 + 9/16 = −1/4, F₂ = F₃ = 0 at the second point); c₃ = −4 at (−1/4, 0, 0) and 29 at (−1, 1, 1) match the appendix polynomial; the Dixmier-implies-Keller direction is right. It is held back by two wrong on-stage numbers: the matrices at 1:05 and 1:08 don't reproduce −2 (the 1:05 matrix gives ≈ −5.6), and the ch4 1:37 label 'on one curve C: 0' contradicts 'on the wall: 1', since C lies on the wall and the plane always gives one visitor. Ch5 2:17 'checks by hand' goes beyond its sources.",
-   "depth": "The mechanisms are real: local biholomorphism gives a covering; the fibre count (one from the plane, two from the surface via s = 1/x); the reduction to one cubic whose x³ coefficient is c₃; escape to infinity as the reason properness fails; padding to every n ≥ 3; the Dixmier link. What is missing is any derivation of the 82 monomials or the x²y² pile (ch2 0:41–0:59), so an expert has to take the central arithmetic on trust.",
-   "clarity": "Chapter 1 is a good on-ramp: 'one input for every output?' is defined before it is used, and the 87-year arithmetic is shown. Chapter 2 loses a newcomer, because the Jacobian entries and six products appear only as blobs (0:23–0:41). Chapter 4 switches from 'visitors' to 'preimages' at 1:36 without defining it, and chapter 3 says 'telescope to zero' (0:46) where the sums just cancel.",
-   "story": "The arc is strong. Chapter 1 plants 'one input per output?', chapter 3 pays it off at 1:08 with three inputs and one image, chapter 4 explains it, chapter 5 gives the loophole and the damage list, and the close returns to the 87 years and 'This one ended with a tweet.' It loses a little to the covering rule being told twice, once at ch4 1:48 and again at ch5 0:13.",
-   "visual": "Chapter 3 is the best picture: three coloured trails bend onto one target while the fraction arithmetic sits beside the points. Chapter 4's sheet diagram, the three roots moving in the x-plane and the 3-to-1 covering are clear. It is held back by ch2's tile 'thicket', the ch4 'on one curve C' label sitting on the wall curve, the ch5 sheet drop (1:03–1:16), which doesn't visibly remove two sheets, and the tiny citation at ch3 1:32.",
-   "sync": "Labels land within about 0.3 s of their words: ch1 '1994' at 1:11, '16 · Jacobian conjecture' at 1:19, ch4 'x = 1 / x = −1' at 0:55, ch5 'one preimage' at 0:55. The picture kept up with the voice to within 33 ms. It loses a point because the stage is empty for about 3–4 s (ch5 2:04–2:07) while 'The whole disproof' is narrated.",
-   "sound": "Pace is 126–168 wpm in ch1 and 141–173 in ch3, with no slips and steady levels around −17 LUFS; there is no music to fight. It is held back by ch5, where three lines ran so fast that the sound had to be time-stretched to 168, and where the longest pause in the book (1.9 s) falls.",
-   "curiosity": "'One question survives untouched: the plane' (ch5 1:50) is a sharp open question with a clear reason to care. The Dixmier link (ch5 1:37) and the machine-checked announcement give reasons to go and look at the code. Nothing on screen points to the proof, so a viewer who wants to check it has nowhere to go."
+   "accuracy": "The core is right. I re-derived the load-bearing arithmetic by hand: ch3 0:24–0:55 gives −13/16 + 9/16 = −1/4 with the second and third outputs exactly 0; the ch2 1:22 identity (1+xy)(F₂ − y) = 3x·F₁ holds; the ch4 0:46 collision at x = ±1 and the ch5 0:48 preimage (1/2, −8/3, 16) → (−16/27, 0, 1) check out. Held back by ch5 0:39, where the stage shows c₃ = 29 at the start point (−1, 1, 1) but the formula gives 28; by ch4 1:37, an unsourced 'on one curve C: 0'; and by ch5 2:17, 'checks by hand' against a machine-checked proof.",
+   "depth": "The mechanisms are real: the determinant cancellation, the x = 0 bijection set against the x = ±1 surface pair, the cubic in x, covering theory, and non-properness as the loophole. Edge cases are handled well (dimension two still open, the 1994 real counterexample, the Dixmier link). Held just short of more: ch2 0:41–0:51 asserts the 82-monomial count and the pile cancellation without showing one pile, and ch4 1:01 states the cubic without saying how it is derived.",
+   "clarity": "Strong for a newcomer. 'Local isomorphism = a perfect local copy' (ch5 0:05), the sheet picture, and 'one visitor per address' (ch4 0:31) make covering and fibres concrete, and the three-points payoff is paced well. Held back by the complex-space cube drawn as real space (ch3 0:00), the undefined v₂, v₃ and c₃ in ch4 1:01, and the unexplained 'Białynicki-Birula & Rosenlicht' credit (ch3 1:32).",
+   "story": "A clear arc. The 87-year question is planted at ch1 0:00, the Keller 1939 timeline returns at ch3 1:42 and ch5 1:22, and the three-point motif carries from ch3 into ch4. Chapters hand off explicitly ('Chapter two ended with a promise' at ch3 0:00; 'the collision you watched last chapter' at ch4 0:46). The closing line, 'This one ended with a tweet', is worth remembering. The one slack spot is the blank stage at ch5 2:04.",
+   "visual": "Frames are legible and the central picture does real work in ch4 0:46–1:48 (the three-to-one covering with its wall) and ch5 0:05–0:26 (sheets and the covering). Held back by ch5 1:01–1:15, where 'two sheets are not there anymore' is said while every sheet stays drawn; by jagged, sawtooth edges on the purple surface in ch4 0:18–0:46; and by long stretches of equations and matrices in ch2 0:21–0:45 that carry the argument as text rather than picture.",
+   "sync": "Labels land on their words. The 'det = −2' stamp arrives with the narration in ch5 0:03, the '(−1/4, 0, 0)' label arrives with 'minus one quarter, zero, zero' in ch3 1:16, and 'one visitor per address' appears in ch4 0:31. Held back only by ch5 1:01–1:15, where the loss of two sheets that the voice describes has no visible event, and by the blank stage at ch5 2:04–2:07.",
+   "sound": "Clean and inside the band: 126–173 wpm, usually 142–168, no slips in any chapter, steady −17.4 LUFS. Held back from 9 by three ch5 lines that were time-stretched after recording to reach 168 wpm, so the delivery there is patched rather than recorded at pace.",
+   "curiosity": "Sharp questions land at the right moments: 'how does it get away with it?' at ch3 1:47 and 'n = 2: still open' at ch5 1:53. The covering-with-escape reveal in ch4 and ch5 is a genuinely new mental model. Short of 9 because the video never shows the verifiable object itself (the three-line map or the determinant computation) beyond a card at ch5 2:18."
   }
  ]
 }

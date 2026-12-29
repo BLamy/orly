@@ -15,6 +15,8 @@ export interface Playback {
   playing: boolean;
   /** the browser won't allow sound until the visitor taps something */
   blocked: boolean;
+  /** the recording can't be played, so the picture carries on without it */
+  broken: boolean;
   /** someone is dragging the slider */
   scrubbing: boolean;
   looping: boolean;
@@ -104,6 +106,7 @@ export function usePlayback(
     status,
     playing: status === 'playing' || status === 'buffering',
     blocked: now.blocked,
+    broken: now.broken,
     scrubbing: now.scrubbing,
     looping: now.looping,
     version: now.version,

@@ -1,0 +1,665 @@
+{
+ "version": 1,
+ "slug": "explained-probability",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Bayes: counting your way to the truth",
+   "claims": [
+    {
+     "id": "c1-2",
+     "claim": "The prior is the probability of the condition before any test result is known.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Bayes' theorem: Terminology",
+       "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
+       "quote": "is often called 'the prior probability' (prior to new evidence)"
+      },
+      {
+       "label": "Wikipedia, Bayes' theorem: In odds form, the same kind of example",
+       "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
+       "quote": "suppose that a disease has a prevalence of 1%"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Sensitivity is the probability of a positive test given the condition, so 90% of the 20 sick people give 18 positives.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Sensitivity and specificity",
+       "url": "https://en.wikipedia.org/wiki/Sensitivity_and_specificity",
+       "quote": "Sensitivity (true positive rate) is the probability of a positive test result, conditioned on the individual truly being positive."
+      },
+      {
+       "label": "Wikipedia, Positive and negative predictive values: worked example",
+       "url": "https://en.wikipedia.org/wiki/Positive_and_negative_predictive_values",
+       "quote": "Positive predictive value (PPV), precision = TP / (TP + FP) = 20 / (20 + 180) = 10%"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "But it also fires on 9% of the healthy: 178 people. That error rate matters, and there are so many healthy people that the false alarms add up.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Positive and negative predictive values",
+       "url": "https://en.wikipedia.org/wiki/Positive_and_negative_predictive_values",
+       "quote": "The PPV can also be computed from sensitivity , specificity , and the prevalence of the condition"
+      },
+      {
+       "label": "Wikipedia, Sensitivity and specificity",
+       "url": "https://en.wikipedia.org/wiki/Sensitivity_and_specificity",
+       "quote": "specificity is a measure of how well a test can identify true negatives"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A positive result restricts attention to the people who tested positive, and the question becomes which of them have the condition.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Bayes' theorem: Frequentist interpretation",
+       "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
+       "quote": "is the proportion of those with A out of those with B (the posterior)"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "With prior odds of 1 to 99 and a likelihood ratio of 10, the posterior odds are 10 to 99, about 9%; the 1% prior is the larger factor.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Bayes' theorem: In odds form",
+       "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
+       "quote": "This is often summarized by saying that the posterior odds are the prior odds times the likelihood"
+      },
+      {
+       "label": "Wikipedia, Sensitivity and specificity: worked example",
+       "url": "https://en.wikipedia.org/wiki/Sensitivity_and_specificity",
+       "quote": "= 180 / 2000 = 9.0%"
+      },
+      {
+       "label": "Wikipedia, Positive and negative predictive values: worked example",
+       "url": "https://en.wikipedia.org/wiki/Positive_and_negative_predictive_values",
+       "quote": "Positive predictive value (PPV), precision = TP / (TP + FP) = 20 / (20 + 180) = 10%"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "That's the whole formula. Every factor is a share you just watched.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Bayes' theorem: Sidebar formula",
+       "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
+       "quote": "Posterior = Likelihood × Prior ÷ Evidence"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The chance that a positive result is real depends on how common the condition is in the group tested. The same test is far more trustworthy where more people are sick.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Positive and negative predictive values: prevalence",
+       "url": "https://en.wikipedia.org/wiki/Positive_and_negative_predictive_values",
+       "quote": "Note that the PPV is not intrinsic to the test—it depends also on the prevalence."
+      },
+      {
+       "label": "Wikipedia, Positive and negative predictive values: a higher proportion",
+       "url": "https://en.wikipedia.org/wiki/Positive_and_negative_predictive_values",
+       "quote": "if the group of people tested had included a higher proportion of people with bowel cancer, then the PPV would probably come out higher"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Central Limit Theorem: the inevitable bell",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A fair die gives each of its six faces an equal probability.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Dice: Fair dice",
+       "url": "https://en.wikipedia.org/wiki/Dice",
+       "quote": "all faces have an equal probability of outcome"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The outcome of one fair die is a flat (uniform) distribution over its faces.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Dice: Fair dice",
+       "url": "https://en.wikipedia.org/wiki/Dice",
+       "quote": "all faces have an equal probability of outcome"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Two fair dice make 36 equally likely pairs; a sum of 7 happens in 6 of them and a sum of 2 in only one, so 7 is far likelier.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Craps: combinations of two dice",
+       "url": "https://en.wikipedia.org/wiki/Craps",
+       "quote": "There are a total of 36 (6 × 6) possible combinations when rolling two dice."
+      },
+      {
+       "label": "Wikipedia, Craps: combinations of two dice (table row for 7)",
+       "url": "https://en.wikipedia.org/wiki/Craps",
+       "quote": "| 7 | , , , , , | 6 ⁄ 36 = 1 ⁄ 6 | ( 16.67 %) |"
+      },
+      {
+       "label": "Wikipedia, Craps: combinations of two dice (table row for 2)",
+       "url": "https://en.wikipedia.org/wiki/Craps",
+       "quote": "| 2 | | 1 ⁄ 36 | ( 2.78 %) |"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The sum of several fair dice takes a bell-like shape as the number of dice grows.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Normal distribution: caption on sums of dice",
+       "url": "https://en.wikipedia.org/wiki/Normal_distribution",
+       "quote": "the sum of n fair 6-sided dice to show their convergence to a normal distribution"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Five fair dice give a sum already close to a bell, though not yet exactly one.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Normal distribution: caption on sums of dice",
+       "url": "https://en.wikipedia.org/wiki/Normal_distribution",
+       "quote": "the sum of n fair 6-sided dice to show their convergence to a normal distribution"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Thirty fair dice give a sum close to the normal curve, although thirty is not a general threshold.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Normal distribution: caption on sums of dice",
+       "url": "https://en.wikipedia.org/wiki/Normal_distribution",
+       "quote": "the sum of n fair 6-sided dice to show their convergence to a normal distribution"
+      },
+      {
+       "label": "Wikipedia, Central limit theorem: the rule of thumb",
+       "url": "https://en.wikipedia.org/wiki/Central_limit_theorem",
+       "quote": "The misconceived belief that the theorem leads to a good approximation of a normal distribution for sample sizes greater than around 30"
+      },
+      {
+       "label": "Wikipedia, Central limit theorem: the rule of thumb",
+       "url": "https://en.wikipedia.org/wiki/Central_limit_theorem",
+       "quote": "In reality, this empirical rule of thumb has no valid justification, and can lead to seriously flawed inferences."
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Each die stays the same while the shape of the sum changes as more dice are added.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Normal distribution: caption on sums of dice",
+       "url": "https://en.wikipedia.org/wiki/Normal_distribution",
+       "quote": "the sum of n fair 6-sided dice to show their convergence to a normal distribution"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "Noise, measurement error: when many small, independent pieces add up, the sum tends toward this same bell.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Central limit theorem: statement",
+       "url": "https://en.wikipedia.org/wiki/Central_limit_theorem",
+       "quote": "under appropriate conditions, the distribution of a normalized version of the sample mean converges to a standard normal distribution"
+      },
+      {
+       "label": "Wikipedia, Central limit theorem: Lyapunov version",
+       "url": "https://en.wikipedia.org/wiki/Central_limit_theorem",
+       "quote": "is a sequence of independent random variables, each with finite expected value"
+      },
+      {
+       "label": "Wikipedia, Central limit theorem: conditions",
+       "url": "https://en.wikipedia.org/wiki/Central_limit_theorem",
+       "quote": "requires the condition of finite variance"
+      },
+      {
+       "label": "Wikipedia, Central limit theorem: stable distributions",
+       "url": "https://en.wikipedia.org/wiki/Central_limit_theorem",
+       "quote": "such as the Cauchy distribution , for which the mean or variance are not defined"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Entropy: the price of surprise",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Shannon's measure leaves out the meaning of a message and counts how surprising an outcome is.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Shannon 1948, introduction",
+       "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=1",
+       "quote": "These semantic aspects of communication are irrelevant to the engineering problem."
+      },
+      {
+       "label": "Wikipedia, Information content",
+       "url": "https://en.wikipedia.org/wiki/Information_content",
+       "quote": "quantifying the level of \"surprise\" of a particular outcome"
+      },
+      {
+       "label": "Wikipedia, Information content: references",
+       "url": "https://en.wikipedia.org/wiki/Information_content",
+       "quote": "C.E. Shannon , A Mathematical Theory of Communication , Bell Systems Technical Journal , Vol. 27, pp 379–423, (Part I), 1948."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Rarer events carry more information than common ones.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Information content",
+       "url": "https://en.wikipedia.org/wiki/Information_content",
+       "quote": "rarer events are intuitively more \"surprising\", and yield more information content than more \"common\" events"
+      },
+      {
+       "label": "Wikipedia, Information content: lottery example",
+       "url": "https://en.wikipedia.org/wiki/Information_content",
+       "quote": "learning that a one-in-a-million lottery ticket won provides far more information than learning it lost"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "An outcome of probability p carries −log2 p bits, so probability 1/2 gives 1 bit, 1/4 gives 2 bits and 1/8 gives 3 bits.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Information content: fair coin",
+       "url": "https://en.wikipedia.org/wiki/Information_content",
+       "quote": "so the information gain of a fair coin landing as heads is 1 shannon"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Entropy is defined as the expected information content: the average surprise, weighted by how often each outcome occurs.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Information content: Shannon entropy",
+       "url": "https://en.wikipedia.org/wiki/Information_content",
+       "quote": "by definition equal to the expected information content of measurement of X"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "For probabilities 1/2, 1/4, 1/8, 1/8 the average surprise is 0.5×1 + 0.25×2 + 0.125×3 + 0.125×3 = 1.75 bits.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Information content: Shannon entropy",
+       "url": "https://en.wikipedia.org/wiki/Information_content",
+       "quote": "by definition equal to the expected information content of measurement of X"
+      },
+      {
+       "label": "Entropy H(X) of probabilities 1/2, 1/4, 1/8, 1/8: the four terms (0.5, 0.5, 0.375, 0.375) and the total of 1.75 bits",
+       "url": "https://web.stanford.edu/class/engr76/lectures/lecture2_notes.pdf#page=4",
+       "quote": "H(X) = 1\n2 log_2 2 + 1\n4 log_2 4 + 1\n8 log_2 8 + 1\n8 log_2 8 = 1.75 bits."
+      },
+      {
+       "label": "Table 2 probabilities 1/2, 1/4, 1/8, 1/8 with codeword lengths 1, 2, 3, 3: average length sum",
+       "url": "https://web.stanford.edu/class/engr76/lectures/lecture2_notes.pdf#page=4",
+       "quote": "8 · 3 = 1.75 bits."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Entropy is largest when all outcomes are equally likely, and then equals log n; for four outcomes that is 2 bits.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Shannon 1948, the properties of H",
+       "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=11",
+       "quote": "For a given n, H is a maximum and equal to logn when all the pi are equal"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Entropy is zero only when one outcome is certain, and falls toward zero as one outcome becomes near-certain.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Shannon 1948, the properties of H",
+       "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=11",
+       "quote": "Thus only when we are certain of the outcome does H vanish."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "A Huffman code gives the common outcomes the short codewords, forming a prefix code such as 0, 10, 110, 111.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wikipedia, Huffman coding: introduction",
+       "url": "https://en.wikipedia.org/wiki/Huffman_coding",
+       "quote": "a Huffman code is a particular type of optimal prefix code"
+      },
+      {
+       "label": "Wikipedia, Huffman coding: construction",
+       "url": "https://en.wikipedia.org/wiki/Huffman_coding",
+       "quote": "Huffman coding uses a specific method for choosing the representation for each symbol, resulting in a prefix code"
+      },
+      {
+       "label": "Wikipedia, Huffman coding: worked example, the code table",
+       "url": "https://en.wikipedia.org/wiki/Huffman_coding",
+       "quote": "| a3 | 110 |"
+      },
+      {
+       "label": "Wikipedia, Huffman coding: worked example, the code table",
+       "url": "https://en.wikipedia.org/wiki/Huffman_coding",
+       "quote": "| a4 | 111 |"
+      },
+      {
+       "label": "Stanford, Lecture 2 notes: a variable-length code for the same kind of source",
+       "url": "https://web.stanford.edu/class/engr76/lectures/lecture2_notes.pdf#page=4",
+       "quote": "more likely symbols should be assigned shorter codewords"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "No code's average codeword length can fall below the entropy; here the entropy is 1.75 bits and this code averages 1.75 bits.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wikipedia, Shannon's source coding theorem",
+       "url": "https://en.wikipedia.org/wiki/Shannon%27s_source_coding_theorem",
+       "quote": "The source coding theorem for symbol codes places upper and lower bounds on the minimal possible expected length of codewords as a function of the entropy of the input word"
+      },
+      {
+       "label": "Wikipedia, Huffman coding: worked example, entropy as the limit",
+       "url": "https://en.wikipedia.org/wiki/Huffman_coding",
+       "quote": "the entropy is a measure of the smallest codeword length that is theoretically possible for the given alphabet"
+      },
+      {
+       "label": "Wikipedia, Huffman coding: worked example, when the average misses the entropy",
+       "url": "https://en.wikipedia.org/wiki/Huffman_coding",
+       "quote": "it is still far from the theoretical limit because the probabilities of the symbols are different from negative powers of two"
+      },
+      {
+       "label": "Stanford, Lecture 2 notes: the same four-symbol example",
+       "url": "https://web.stanford.edu/class/engr76/lectures/lecture2_notes.pdf#page=4",
+       "quote": "8 · 3 = 1.75 bits."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Kalman Filter: a robot finds itself",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A GPS reading is noisy: readings jump around rapidly while staying within a few meters of the true position.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Truck GPS example: the GPS readings vary from one reading to the next",
+       "url": "https://en.wikipedia.org/wiki/Kalman_filter",
+       "quote": "The GPS estimate is likely to be noisy; readings 'jump around' rapidly, though remaining within a few meters of the real position."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Each measurement is the true state plus zero-mean Gaussian noise.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wikipedia, Kalman filter: observation model",
+       "url": "https://en.wikipedia.org/wiki/Kalman_filter",
+       "quote": "is the observation noise, which is assumed to be zero mean Gaussian white noise with covariance"
+      },
+      {
+       "label": "Welch & Bishop, An Introduction to the Kalman Filter, section 1",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=2",
+       "quote": "They are assumed to be independent (of each other), white, and with normal probability"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The Kalman filter keeps a probability distribution over the state, summarised by its first two moments, not a single number.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Welch & Bishop, An Introduction to the Kalman Filter, probabilistic origins",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=4",
+       "quote": "the Kalman filter maintains the first two moments of the state distribution"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A Gaussian is fully described by its mean and its variance, the standard deviation being the square root of the variance.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Normal distribution: parameters",
+       "url": "https://en.wikipedia.org/wiki/Normal_distribution",
+       "quote": "is the mean or expectation of the distribution"
+      },
+      {
+       "label": "Wikipedia, Normal distribution: parameters",
+       "url": "https://en.wikipedia.org/wiki/Normal_distribution",
+       "quote": "The standard deviation of the distribution is the positive value"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A prediction shifts the belief by the motion and adds the process noise covariance Q to its variance, so the belief spreads.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Welch & Bishop, time update (predict)",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=6",
+       "quote": "Project the error covariance ahead"
+      },
+      {
+       "label": "Welch & Bishop, filter parameters",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=6",
+       "quote": "a relatively simple (poor) process model can produce acceptable results if one \"injects\" enough uncertainty into the process"
+      },
+      {
+       "label": "Wikipedia, Kalman filter: process noise",
+       "url": "https://en.wikipedia.org/wiki/Kalman_filter",
+       "quote": "is the process noise, which is assumed to be drawn from a zero mean multivariate normal distribution"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Miss a ping and doubt keeps adding up: each prediction adds more uncertainty. Prediction alone is a slow melt into ignorance.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Welch & Bishop, time update (predict)",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=6",
+       "quote": "Project the error covariance ahead"
+      },
+      {
+       "label": "Welch & Bishop, filter parameters",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=6",
+       "quote": "a relatively simple (poor) process model can produce acceptable results if one \"injects\" enough uncertainty into the process"
+      },
+      {
+       "label": "Wikipedia, Kalman filter: process noise",
+       "url": "https://en.wikipedia.org/wiki/Kalman_filter",
+       "quote": "is the process noise, which is assumed to be drawn from a zero mean multivariate normal distribution"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A measurement is a Gaussian centred on the reading, with the sensor's noise variance R.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wikipedia, Kalman filter: observation model",
+       "url": "https://en.wikipedia.org/wiki/Kalman_filter",
+       "quote": "is the observation noise, which is assumed to be zero mean Gaussian white noise with covariance"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Multiplying the predicted Gaussian by the measurement's Gaussian gives a Gaussian with a smaller variance than either, so it is taller and thinner.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Kalman filter: update as a product",
+       "url": "https://en.wikipedia.org/wiki/Kalman_filter",
+       "quote": "The probability distribution of the update is proportional to the product of the measurement likelihood and the predicted state."
+      },
+      {
+       "label": "Welch & Bishop, gain",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=3",
+       "quote": "the gain or blending factor that minimizes the a posteriori error covariance"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The Kalman gain is the blend that trusts the measurement more as its noise falls and trusts the prediction more as the prediction's noise falls, chosen to minimise the posterior error.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Welch & Bishop, what the gain weights",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=4",
+       "quote": "the actual measurement is \"trusted\" more and more, while the predicted measurement is trusted less and less"
+      },
+      {
+       "label": "Welch & Bishop, gain",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=3",
+       "quote": "the gain or blending factor that minimizes the a posteriori error covariance"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The filter alternates a time update (predict) and a measurement update (correct).",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Welch & Bishop, predictor and corrector",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=4",
+       "quote": "The time update equations can also be thought of as predictor equations, while the measurement update equations can be thought of as corrector equations"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "If the model is wrong, the noise settings no longer match reality. Tuning them helps, and an extended filter handles curves, but only by approximating.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Kalman filter: optimality",
+       "url": "https://en.wikipedia.org/wiki/Kalman_filter",
+       "quote": "if the model assumptions do not match the real system perfectly, then optimal state estimation is not necessarily obtained by setting"
+      },
+      {
+       "label": "Welch & Bishop, filter parameters",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=6",
+       "quote": "often times superior filter performance (statistically speaking) can be obtained by tuning the filter parameters"
+      },
+      {
+       "label": "Welch & Bishop, extended Kalman filter",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=7",
+       "quote": "A Kalman filter that linearizes about the current mean and covariance is referred to as an extended Kalman filter or EKF."
+      },
+      {
+       "label": "Welch & Bishop, extended Kalman filter",
+       "url": "https://techreports.cs.unc.edu/papers/95-041.pdf#page=8",
+       "quote": "The EKF is simply an ad hoc state estimator that only approximates the optimality of Bayes' rule by linearization."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

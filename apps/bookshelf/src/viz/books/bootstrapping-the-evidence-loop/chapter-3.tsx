@@ -1,634 +1,610 @@
-// The Catalog Remembers
-//
-// Backed by: Loop QA's persistent explorations, journey_versions, and
-// test_runs records; journey creation/update scheduling a recorded run for
-// the exact saved version; and the current exploration entry points in the
-// product UI, REST surface, project chat, and local Replay QA MCP UI.
-//
-// Machine: one exploratory trail becomes a crystalline catalog without
-// losing its origin. The same discovery beads reorganize into immutable
-// journey-version rows. Every new version grows a linked test-run record and
-// recording ID, while the exploration recording remains a distinct account
-// of where the journey came from.
+// Bootstrapping the Evidence Loop, chapter 3: an exploration lays a teal origin tape; journey cards crystallize out
+// of it and settle as rows of a catalog that only ever grows: discovery on the left, journey versions in the middle,
+// recorded runs on the right.
+import type { ReactNode } from 'react';
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { RecordingStrip } from '../../agent';
-import type { RecordingPoint } from '../../agent';
+  AMBER,
+  AMBER_LIT,
+  CastDefs,
+  Cross,
+  DIM,
+  ExampleTag,
+  Glow,
+  INK,
+  JourneyCard,
+  P,
+  RED,
+  Scout,
+  Stamp,
+  TEAL,
+  TEAL_LIT,
+  Tape,
+  Thread,
+  Txt,
+  VIOLET,
+  VIOLET_LIT,
+  VIOLET_PALE,
+  WHITE,
+  back,
+  bump,
+  clamp,
+  easeOut,
+  lerp,
+  mixHex,
+  ramp,
+} from './cast';
+import recording from './chapter-3.voice.json';
 
-const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const v = voice;
+const D = v.duration;
 
-interface Point {
-  x: number;
-  y: number;
-}
+const K = {
+  // 0
+  exploration: v.on(0, 'exploration'),
+  roams: v.on(0, 'roams'),
+  leaves: v.on(0, 'leaves'),
+  fixed: v.on(0, 'fixed recording'),
+  l0end: v.end(0),
+  // 1
+  discover: v.on(1, 'discover'),
+  regression: v.on(1, 'regression test'),
+  certify: v.on(1, 'certify'),
+  origin: v.on(1, 'origin'),
+  repeatable: v.on(1, 'repeatable'),
+  l1end: v.end(1),
+  // 2
+  crystallize: v.on(2, 'crystallize'),
+  persistent: v.on(2, 'persistent journeys'),
+  improve: v.on(2, 'improve'),
+  without: v.on(2, 'without discarding'),
+  l2end: v.end(2),
+  // 3
+  durable: v.on(3, 'durable row'),
+  versions: v.on(3, 'journey versions'),
+  v1: v.on(3, 'Version one'),
+  addressable: v.on(3, 'addressable'),
+  v2: v.on(3, 'version two'),
+  history: v.on(3, 'history'),
+  l3end: v.end(3),
+  // 4
+  creating: v.on(4, 'Creating'),
+  schedules: v.on(4, 'schedules'),
+  exact: v.on(4, 'exact version'),
+  active: v.on(4, 'if the project'),
+  l4end: v.end(4),
+  // 5
+  two: v.on(5, 'two honest'),
+  explainsWhere: v.on(5, 'explains where'),
+  proves: v.on(5, 'proves'),
+  l5end: v.end(5),
+  // 6
+  gains: v.on(6, 'gains version two'),
+  stayPut: v.on(6, 'stay put'),
+  newRun: v.on(6, 'new test run'),
+  recId: v.on(6, 'replay recording identifier'),
+  append: v.on(6, 'append'),
+  l6end: v.end(6),
+  // 7
+  later: v.at(7),
+  doors: [v.on(7, 'Replay QA interface'), v.on(7, 'application programming'), v.on(7, 'project chat'), v.on(7, 'Model Context')],
+  l7end: v.end(7),
+  // 8
+  laterExp: v.on(8, 'later exploration'),
+  adds: v.on(8, 'adds coverage'),
+  never: v.on(8, 'never replaces'),
+  l8end: v.end(8),
+  // 9
+  remembers: v.on(9, 'remembers'),
+  discovery: v.on(9, 'discovery'),
+  everyVersion: v.on(9, 'every journey version'),
+  everyRun: v.on(9, 'every run'),
+  turns: v.on(9, 'turns'),
+  tomorrow: v.on(9, 'tomorrow'),
+  l9end: v.end(9),
+};
 
-const lerpPoint = (a: Point, b: Point, u: number): Point => ({
-  x: a.x + (b.x - a.x) * u,
-  y: a.y + (b.y - a.y) * u,
-});
+// ---------------------------------------------------------------------------
+// The catalog panel, in its own coordinates (1000 wide). It sits centred, then moves right and shrinks a little in
+// line 7 to make room for the four ways an exploration can start, then comes back.
+// ---------------------------------------------------------------------------
+const PW = 1000;
+const ROW0 = 100;
+const PITCH = 74;
+const rowY = (i: number) => ROW0 + i * PITCH;
+const COL = { disc: 125, ver: 470, run: 845 };
+const DIV = [258, 690];
+const CARD = { w: 300, h: 64 };
+const RUNT = { w: 132, h: 36, x104: 712, x117: 860 };
+const NAMES = ['send-message', 'mention-agent', 'edit-message'];
+const ORIGIN = { x: 20, y: rowY(0) - 22, w: 214, h: 44 };
+const SLOT = { x: 20, y: rowY(2) - 22, w: 214, h: 44 };
 
-/* ---------------------------------------------------------------- data */
-const EXPLORATION_POINTS: RecordingPoint[] = [
-  { at: 0.06, kind: 'interaction', label: 'open' },
-  { at: 0.2, kind: 'network' },
-  { at: 0.36, kind: 'render', label: 'message' },
-  { at: 0.53, kind: 'interaction', label: 'mention' },
-  { at: 0.7, kind: 'network' },
-  { at: 0.88, kind: 'render', label: 'thread' },
-];
+const panelAt = (t: number) => {
+  const side = ramp(t, K.later - 0.6, 1.2, ease.move) * (1 - ramp(t, K.l8end + 0.4, 1.2, ease.move));
+  const back9 = ramp(t, K.l8end + 0.4, 1.2, ease.move);
+  const side9 = ramp(t, K.later - 0.6, 1.2, ease.move);
+  void side;
+  const x = lerp(lerp(140, 300, side9), 170, back9);
+  const y = lerp(lerp(92, 100, side9), 92, back9);
+  const k = lerp(lerp(1, 0.92, side9), 0.92, back9);
+  return { x, y, k };
+};
+const toStage = (pp: { x: number; y: number; k: number }, x: number, y: number) => ({ x: pp.x + x * pp.k, y: pp.y + y * pp.k });
 
-const RUN_POINTS: RecordingPoint[] = [
-  { at: 0.08, kind: 'interaction', label: 'open' },
-  { at: 0.28, kind: 'interaction', label: 'send' },
-  { at: 0.48, kind: 'network' },
-  { at: 0.68, kind: 'render', label: 'posted' },
-  { at: 0.9, kind: 'render', label: 'assert' },
-];
+// The exploration before the catalog exists (lines 0-1), in stage coordinates.
+const APP = { x: 250, y: 56, w: 780, h: 270 };
+const TILES = Array.from({ length: 8 }, (_, i) => ({ x: APP.x + 24 + (i % 4) * 186, y: APP.y + 52 + Math.floor(i / 4) * 104, w: 170, h: 90 }));
+const ORDER = [0, 1, 5, 6, 2, 7, 3, 4];
+const tileC = (i: number) => ({ x: TILES[i].x + TILES[i].w / 2, y: TILES[i].y + TILES[i].h / 2 });
+const BIGTAPE = { x: 180, y: 380, w: 920, h: 64 };
+const BIGTAPE1 = { x: 180, y: 330, w: 920, h: 72 };
+const CANDS = [0.18, 0.5, 0.82];
 
-const TRAIL_POINTS: Point[] = [
-  { x: 118, y: 354 },
-  { x: 196, y: 282 },
-  { x: 282, y: 390 },
-  { x: 370, y: 252 },
-  { x: 458, y: 338 },
-  { x: 546, y: 232 },
-  { x: 636, y: 320 },
-  { x: 724, y: 245 },
-  { x: 812, y: 346 },
-  { x: 900, y: 258 },
-  { x: 988, y: 368 },
-  { x: 1072, y: 290 },
-];
-
-const CATALOG_POINTS: Point[] = Array.from({ length: 12 }, (_, i) => ({
-  x: 352 + (i % 4) * 68,
-  y: 218 + Math.floor(i / 4) * 140,
-}));
-
-const DISCOVERIES = [
-  { index: 1, label: 'send a message' },
-  { index: 4, label: 'mention an agent' },
-  { index: 7, label: 'reply in thread' },
-  { index: 10, label: 'edit safely' },
-] as const;
-
-const JOURNEYS = [
-  { id: 'journey_12', label: 'send-message', y: 162 },
-  { id: 'journey_19', label: 'mention-agent', y: 302 },
-  { id: 'journey_24', label: 'edit-message', y: 442 },
-] as const;
-
-const RUNS = [
-  { id: 'run_104', version: 'send-message@v1', recording: 'rec_run_104', source: 0, y: 154 },
-  { id: 'run_109', version: 'mention-agent@v1', recording: 'rec_run_109', source: 1, y: 246 },
-  { id: 'run_113', version: 'edit-message@v1', recording: 'rec_run_113', source: 2, y: 338 },
-  { id: 'run_117', version: 'send-message@v2', recording: 'rec_run_117', source: 0, y: 430 },
-] as const;
-
-const ENTRY_POINTS = ['Replay QA UI', 'REST', 'project chat', 'local Replay QA MCP UI'] as const;
-
-const CAM_TRAIL: CameraState = { x: 640, y: 320, k: 1.08 };
-const CAM_CATALOG: CameraState = { x: 640, y: 340, k: 0.97 };
-const CAM_RUNS: CameraState = { x: 640, y: 342, k: 1.06 };
-const CAM_HISTORY: CameraState = { x: 640, y: 340, k: 1.0 };
-const CAM_ENTRY: CameraState = { x: 640, y: 315, k: 1.04 };
-
-/* -------------------------------------------------------------- timeline */
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const explorationU = tl.channel('explorationU', 0);
-  const explorationSweep = tl.channel('explorationSweep', 0);
-  const trailU = tl.channel('trailU', 0);
-  const discoveriesU = tl.channel('discoveriesU', 0);
-  const notCertifiedU = tl.channel('notCertifiedU', 0);
-  const crystalU = tl.channel('crystalU', 0);
-  const catalogU = tl.channel('catalogU', 0);
-  const versionsU = tl.channel('versionsU', 0);
-  const scheduleU = tl.channel('scheduleU', 0);
-  const runsU = tl.channel('runsU', 0);
-  const runTapeU = tl.channel('runTapeU', 0);
-  const runSweep = tl.channel('runSweep', 0);
-  const provenanceU = tl.channel('provenanceU', 0);
-  const updateU = tl.channel('updateU', 0);
-  const entryDim = tl.channel('entryDim', 0);
-  const entryU = tl.channel('entryU', 0);
-  const publicBoundaryU = tl.channel('publicBoundaryU', 0);
-  const closeDim = tl.channel('closeDim', 0);
-  const closeU = tl.channel('closeU', 0);
-
-  // — Beat 1 · exploration leaves a trail —
-  let t = 0.4;
-  t = tl.caption({
-    at: t,
-    dur: 6.5,
-    text: 'An exploration is reconnaissance. It roams the product, tries useful behavior, and leaves a fixed recording of what it discovered.',
-  });
-  tl.tween(cam, CAM_TRAIL, { at: t - 6.0, dur: 1.4, ease: ease.move });
-  tl.tween(explorationU, 1, { at: t - 5.7, dur: 1.4, ease: ease.draw });
-  tl.tween(explorationSweep, 1, { at: t - 5.1, dur: 4.5, ease: ease.linear });
-  tl.tween(trailU, 1, { at: t - 4.9, dur: 3.8, ease: ease.draw });
-  tl.tween(discoveriesU, 1, { at: t - 3.7, dur: 2.8, ease: ease.enter });
-  t = tl.hold(t, 0.6);
-
-  // — Beat 2 · discovery is not certification —
-  t = tl.caption({
-    at: t,
-    dur: 6.2,
-    text: 'That exploration can discover a regression test, but it does not certify one. Its recording explains the origin of an idea, not repeatable execution of a contract.',
-  });
-  tl.tween(notCertifiedU, 1, { at: t - 5.4, dur: 0.65, ease: ease.pop });
-  t = tl.hold(t, 0.6);
-
-  // — Beat 3 · findings crystallize into persistent journeys —
-  t = tl.caption({
-    at: t,
-    dur: 7.0,
-    text: 'Useful findings crystallize into persistent journeys. An exploration may create a journey or improve one that already exists, without discarding its earlier shape.',
-  });
-  tl.tween(notCertifiedU, 0, { at: t - 6.5, dur: 0.8, ease: ease.move });
-  tl.tween(cam, CAM_CATALOG, { at: t - 6.2, dur: 1.5, ease: ease.move });
-  tl.tween(crystalU, 1, { at: t - 5.8, dur: 3.2, ease: ease.move });
-  tl.tween(catalogU, 3, { at: t - 3.5, dur: 2.3, ease: ease.enter });
-  t = tl.hold(t, 0.6);
-
-  // — Beat 4 · versions accumulate —
-  t = tl.caption({
-    at: t,
-    dur: 6.5,
-    text: 'Every saved shape becomes a durable row in journey versions. Version one remains addressable after version two arrives, because history is part of the test.',
-  });
-  tl.tween(versionsU, 3, { at: t - 5.8, dur: 2.7, ease: ease.enter });
-  t = tl.hold(t, 0.5);
-
-  // — Beat 5 · exact-version run is automatic —
-  t = tl.caption({
-    at: t,
-    dur: 7.0,
-    text: 'Creating or updating a journey automatically schedules a recorded test run for that exact version. The catalog links the specification it ran to the recording it produced.',
-  });
-  tl.tween(cam, CAM_RUNS, { at: t - 6.5, dur: 1.4, ease: ease.move });
-  tl.tween(scheduleU, 3, { at: t - 5.8, dur: 4.4, ease: ease.linear });
-  tl.tween(runsU, 3, { at: t - 5.4, dur: 4.0, ease: ease.enter });
-  t = tl.hold(t, 0.5);
-
-  // — Beat 6 · origin recording versus proof recording —
-  t = tl.caption({
-    at: t,
-    dur: 7.0,
-    text: 'Now there are two honest recordings. The exploration recording explains where the journey came from; the journey run recording proves that exact saved version executed.',
-  });
-  tl.tween(cam, CAM_HISTORY, { at: t - 6.5, dur: 1.4, ease: ease.move });
-  tl.tween(runTapeU, 1, { at: t - 5.8, dur: 1.3, ease: ease.draw });
-  tl.tween(runSweep, 1, { at: t - 4.9, dur: 4.0, ease: ease.linear });
-  tl.tween(provenanceU, 1, { at: t - 3.6, dur: 0.7, ease: ease.enter });
-  t = tl.hold(t, 0.5);
-
-  // — Beat 7 · an update appends; it does not replace —
-  t = tl.caption({
-    at: t,
-    dur: 6.6,
-    text: 'When send message gains version two, version one and its run stay put. A new test run and replay recording identifier append beside them.',
-  });
-  tl.tween(updateU, 1, { at: t - 5.9, dur: 0.7, ease: ease.pop });
-  tl.tween(scheduleU, 4, { at: t - 5.0, dur: 2.8, ease: ease.linear });
-  tl.tween(runsU, 4, { at: t - 4.8, dur: 2.5, ease: ease.enter });
-  t = tl.hold(t, 0.6);
-
-  // — Beat 8 · where later explorations begin —
-  t = tl.caption({
-    at: t,
-    dur: 7.0,
-    text: 'Later explorations currently begin through the Replay QA interface, its application programming interface, project chat, or the local Replay QA Model Context Protocol interface.',
-  });
-  tl.tween(cam, CAM_ENTRY, { at: t - 6.5, dur: 1.4, ease: ease.move });
-  tl.tween(entryDim, 1, { at: t - 6.0, dur: 1.0, ease: ease.move });
-  tl.tween(entryU, 1, { at: t - 5.0, dur: 3.3, ease: ease.draw });
-  t = tl.hold(t, 0.5);
-
-  // — Beat 9 · public MCP boundary —
-  t = tl.caption({
-    at: t,
-    dur: 6.5,
-    text: 'The public Loop QA Model Context Protocol tool list currently inspects this catalog. It is not the public start-exploration button, so the boundary should stay explicit.',
-  });
-  tl.tween(publicBoundaryU, 1, { at: t - 5.7, dur: 0.75, ease: ease.pop });
-  t = tl.hold(t, 0.6);
-
-  // — Beat 10 · close —
-  t = tl.caption({
-    at: t,
-    dur: 6.5,
-    text: 'The catalog remembers discovery, every journey version, and every run. That growing history turns today’s exploration into tomorrow’s regression evidence.',
-  });
-  tl.tween(closeDim, 1, { at: t - 5.9, dur: 1.1, ease: ease.move });
-  tl.tween(closeU, 1, { at: t - 4.8, dur: 0.8, ease: ease.enter });
-  tl.hold(t, 1.2);
-
-  return {
-    tl,
-    cam,
-    explorationU,
-    explorationSweep,
-    trailU,
-    discoveriesU,
-    notCertifiedU,
-    crystalU,
-    catalogU,
-    versionsU,
-    scheduleU,
-    runsU,
-    runTapeU,
-    runSweep,
-    provenanceU,
-    updateU,
-    entryDim,
-    entryU,
-    publicBoundaryU,
-    closeDim,
-    closeU,
-  };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  return { tl, clock };
 }
-
 const scene = buildScene();
 
-/* -------------------------------------------------- local subcomponents */
-function ExplorationTape({ reveal, sweep, crystal, dim }: { reveal: number; sweep: number; crystal: number; dim: number }) {
-  const c = clamp01(crystal);
-  const x = 140 + (96 - 140) * c;
-  const y = 94 + (74 - 94) * c;
-  const w = 1000 + (548 - 1000) * c;
-  return (
-    <g opacity={1 - 0.76 * dim}>
-      <RecordingStrip
-        x={x}
-        y={y}
-        w={w}
-        h={24}
-        points={EXPLORATION_POINTS}
-        reveal={reveal}
-        u={sweep}
-        title="explorations · exp_027 · replay_recording_id = rec_origin_027"
-      />
-    </g>
-  );
-}
-
-function MemoryRibbon({ reveal, discoveries, crystal, dim }: { reveal: number; discoveries: number; crystal: number; dim: number }) {
-  const r = clamp01(reveal);
-  const c = clamp01(crystal);
-  if (r <= 0) return null;
-  const points = TRAIL_POINTS.map((point, i) => lerpPoint(point, CATALOG_POINTS[i], c));
-  const line = points.map((point) => `${point.x},${point.y}`).join(' ');
-
-  return (
-    <g opacity={1 - 0.78 * dim}>
-      <polyline
-        points={line}
-        fill="none"
-        stroke={c > 0.55 ? colors.SECONDARY : colors.ACCENT}
-        strokeWidth={2.2}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        pathLength={1}
-        strokeDasharray={1}
-        strokeDashoffset={1 - r}
-        opacity={0.5 + 0.35 * c}
-      />
-      {points.map((point, i) => {
-        const u = clamp01(r * 1.8 - i * 0.065);
-        if (u <= 0) return null;
-        const size = 5 + 2.5 * c;
-        return (
-          <g key={i} transform={`translate(${point.x}, ${point.y}) scale(${0.72 + 0.28 * u})`} opacity={u}>
-            <circle r={7 + 4 * (1 - c)} fill={colors.BG} stroke={colors.ACCENT} strokeWidth={1.2} opacity={1 - c} />
-            <rect
-              x={-size}
-              y={-size}
-              width={size * 2}
-              height={size * 2}
-              rx={1.5}
-              fill={i % 4 === 0 ? colors.WARM : colors.SECONDARY}
-              stroke={colors.TEXT}
-              strokeWidth={0.8}
-              transform={`rotate(${45 * c})`}
-              opacity={0.3 + 0.7 * c}
-            />
-          </g>
-        );
-      })}
-      {DISCOVERIES.map((item, i) => {
-        const u = clamp01(discoveries * 4.4 - i * 0.9) * (1 - c);
-        if (u <= 0) return null;
-        const point = points[item.index];
-        const w = item.label.length * 8 + 24;
-        return (
-          <g key={item.label} transform={`translate(${point.x}, ${point.y + 30 + (1 - u) * 8})`} opacity={u}>
-            <rect x={-w / 2} y={-14} width={w} height={28} rx={14} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.1} />
-            <text y={4.5} textAnchor="middle" fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-              {item.label}
-            </text>
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-function NotCertified({ u }: { u: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  return (
-    <g transform={`translate(640, ${520 + (1 - uu) * 10}) scale(${0.9 + uu * 0.1})`} opacity={uu}>
-      <rect x={-250} y={-31} width={500} height={62} rx={13} fill={colors.BG} stroke={colors.NEGATIVE} strokeWidth={2} />
-      <text y={-5} textAnchor="middle" fill={colors.NEGATIVE} fontSize={13} fontFamily={MONO} fontWeight={800} letterSpacing={1.1}>
-        EXPLORATION DISCOVERS · IT DOES NOT CERTIFY
-      </text>
-      <text y={18} textAnchor="middle" fill={colors.MUTED} fontSize={12.5}>
-        origin recording ≠ repeatable journey-run proof
-      </text>
-    </g>
-  );
-}
-
-function JourneyCatalog({ catalog, versions, update, dim }: { catalog: number; versions: number; update: number; dim: number }) {
-  const headU = clamp01(catalog * 2);
-  if (headU <= 0) return null;
-  return (
-    <g opacity={1 - 0.78 * dim}>
-      <text x={90} y={140} fill={colors.SECONDARY} fontSize={13} fontFamily={MONO} fontWeight={800} opacity={headU}>
-        journey_versions
-      </text>
-      <text x={628} y={140} textAnchor="end" fill={colors.MUTED} fontSize={12.5} fontFamily={MONO} opacity={headU}>
-        immutable saved specifications
-      </text>
-      {JOURNEYS.map((journey, i) => {
-        const u = clamp01(catalog - i);
-        const vu = clamp01(versions - i);
-        if (u <= 0) return null;
-        return (
-          <g key={journey.id} transform={`translate(88, ${journey.y + (1 - u) * 12})`} opacity={u}>
-            <rect width={558} height={112} rx={13} fill={colors.PANEL} stroke={i === 0 && update > 0 ? colors.WARM : colors.GRID} strokeWidth={1.4 + (i === 0 ? update : 0)} />
-            <text x={18} y={28} fill={colors.TEXT} fontSize={14} fontWeight={750}>
-              {journey.label}
-            </text>
-            <text x={18} y={49} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-              {journey.id}
-            </text>
-            <g transform={`translate(188, 34) scale(${0.82 + 0.18 * vu})`} opacity={vu}>
-              <rect x={-27} y={-14} width={54} height={28} rx={14} fill={colors.ACCENT} opacity={0.15} />
-              <rect x={-27} y={-14} width={54} height={28} rx={14} fill="none" stroke={colors.ACCENT} strokeWidth={1.2} />
-              <text y={4.5} textAnchor="middle" fill={colors.ACCENT} fontSize={13} fontFamily={MONO} fontWeight={700}>
-                v1
-              </text>
-            </g>
-            {i === 0 && update > 0 && (
-              <g transform={`translate(250, 34) scale(${0.78 + 0.22 * update})`} opacity={update}>
-                <rect x={-27} y={-14} width={54} height={28} rx={14} fill={colors.WARM} opacity={0.15} />
-                <rect x={-27} y={-14} width={54} height={28} rx={14} fill="none" stroke={colors.WARM} strokeWidth={1.4} />
-                <text y={4.5} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO} fontWeight={800}>
-                  v2
-                </text>
-                <text x={46} y={4.5} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                  appended · v1 retained
-                </text>
-              </g>
-            )}
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-function cubicPoint(a: Point, b: Point, u: number): Point {
-  const c1 = { x: a.x + 62, y: a.y };
-  const c2 = { x: b.x - 62, y: b.y };
-  const v = 1 - u;
-  return {
-    x: v * v * v * a.x + 3 * v * v * u * c1.x + 3 * v * u * u * c2.x + u * u * u * b.x,
-    y: v * v * v * a.y + 3 * v * v * u * c1.y + 3 * v * u * u * c2.y + u * u * u * b.y,
-  };
-}
-
-function ScheduleLinks({ u, dim }: { u: number; dim: number }) {
-  if (u <= 0) return null;
-  return (
-    <g opacity={1 - 0.8 * dim}>
-      <g transform="translate(700, 126)" opacity={clamp01(u * 2)}>
-        <rect x={-60} y={-22} width={120} height={44} rx={14} fill={colors.BG} stroke={colors.WARM} strokeWidth={1.1} />
-        <text y={-3} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO}>
-          auto-schedule
-        </text>
-        <text y={14} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO}>
-          exact version
-        </text>
-      </g>
-      {RUNS.map((run, i) => {
-        const p = clamp01(u - i);
-        if (p <= 0) return null;
-        const from = { x: 646, y: JOURNEYS[run.source].y + 56 };
-        const to = { x: 782, y: run.y + 34 };
-        const d = `M ${from.x} ${from.y} C ${from.x + 62} ${from.y}, ${to.x - 62} ${to.y}, ${to.x} ${to.y}`;
-        const dot = cubicPoint(from, to, ease.move(p));
-        return (
-          <g key={run.id}>
-            <path d={d} fill="none" stroke={colors.WARM} strokeWidth={1.4} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} opacity={0.65} />
-            {p < 0.98 && <circle cx={dot.x} cy={dot.y} r={5.5} fill={colors.WARM} opacity={Math.min(1, p * 5)} />}
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-function TestRunCatalog({ u, dim }: { u: number; dim: number }) {
-  const headU = clamp01(u * 2);
-  if (headU <= 0) return null;
-  return (
-    <g opacity={1 - 0.78 * dim}>
-      <text x={784} y={126} fill={colors.POSITIVE} fontSize={13} fontFamily={MONO} fontWeight={800} opacity={headU}>
-        test_runs
-      </text>
-      {RUNS.map((run, i) => {
-        const p = clamp01(u - i);
-        if (p <= 0) return null;
-        return (
-          <g key={run.id} transform={`translate(782, ${run.y + (1 - p) * 10}) scale(${0.96 + 0.04 * p})`} opacity={p}>
-            <rect width={410} height={68} rx={11} fill={colors.PANEL} stroke={i === 3 ? colors.WARM : colors.POSITIVE} strokeWidth={1.3} />
-            <text x={15} y={25} fill={i === 3 ? colors.WARM : colors.POSITIVE} fontSize={13} fontFamily={MONO} fontWeight={750}>
-              {run.id} · {run.version}
-            </text>
-            <text x={15} y={49} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-              replay_recording_id · {run.recording}
-            </text>
-            <rect x={318} y={19} width={76} height={26} rx={13} fill={colors.POSITIVE} opacity={0.12} />
-            <text x={356} y={36.5} textAnchor="middle" fill={colors.POSITIVE} fontSize={12.5} fontFamily={MONO}>
-              recorded
-            </text>
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-function RunTape({ reveal, sweep, provenance, dim }: { reveal: number; sweep: number; provenance: number; dim: number }) {
-  // Fully dimmed under the entry panel, so skip it rather than leave faint labels under the caption band.
-  if (reveal <= 0 || dim >= 1) return null;
-  return (
-    <g opacity={1 - 0.78 * dim}>
-      <RecordingStrip
-        x={784}
-        y={548}
-        w={408}
-        h={22}
-        points={RUN_POINTS}
-        reveal={reveal}
-        u={sweep}
-        title="journey run · send-message@v1 · execution proof"
-      />
-      {provenance > 0 && (
-        <g transform={`translate(768, 88) scale(${0.9 + 0.1 * provenance})`} opacity={provenance}>
-          <rect x={-120} y={-15} width={240} height={30} rx={15} fill={colors.BG} stroke={colors.ACCENT} strokeWidth={1.2} />
-          <text y={4.5} textAnchor="middle" fill={colors.ACCENT} fontSize={13} fontFamily={MONO}>
-            origin, not certification
-          </text>
-        </g>
-      )}
-    </g>
-  );
-}
-
-function ExplorationEntrypoints({ u, boundary, dim }: { u: number; boundary: number; dim: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  const target = { x: 640, y: 420 };
-  return (
-    <g opacity={1 - 0.9 * dim}>
-      <rect x={64} y={132} width={1152} height={430} rx={20} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-      <text x={640} y={174} textAnchor="middle" fill={colors.TEXT} fontSize={18} fontWeight={750}>
-        How a later exploration starts today
-      </text>
-      {ENTRY_POINTS.map((label, i) => {
-        const p = clamp01(uu * 4.5 - i * 0.85);
-        if (p <= 0) return null;
-        const x = 260 + i * 252;
-        const w = Math.max(128, label.length * 8 + 30);
-        const from = { x, y: 256 };
-        const path = `M ${from.x} ${from.y + 18} C ${from.x} 330, ${target.x} 338, ${target.x} ${target.y - 27}`;
-        return (
-          <g key={label}>
-            <path d={path} fill="none" stroke={colors.SECONDARY} strokeWidth={1.4} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} opacity={0.55} />
-            <g transform={`translate(${x}, ${256 + (1 - p) * -9})`} opacity={p}>
-              <rect x={-w / 2} y={-18} width={w} height={36} rx={18} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.3} />
-              <text y={4.5} textAnchor="middle" fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-                {label}
-              </text>
-            </g>
-          </g>
-        );
-      })}
-      <g transform={`translate(${target.x}, ${target.y}) scale(${0.82 + 0.18 * uu})`} opacity={uu}>
-        <rect x={-112} y={-27} width={224} height={54} rx={27} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.8} />
-        <text y={5} textAnchor="middle" fill={colors.ACCENT} fontSize={13} fontFamily={MONO} fontWeight={800}>
-          explorations
-        </text>
-      </g>
-      {boundary > 0 && (
-        <g transform={`translate(640, ${507 + (1 - boundary) * 10})`} opacity={boundary}>
-          <rect x={-364} y={-30} width={728} height={60} rx={12} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.5} />
-          <text y={-6} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO} fontWeight={750}>
-            public LoopQA MCP tool list → inspect the catalog
-          </text>
-          <text y={17} textAnchor="middle" fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-            start exploration → UI / REST / project chat / local Replay QA MCP UI
-          </text>
-        </g>
-      )}
-    </g>
-  );
-}
-
-function ClosingCard({ u }: { u: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  return (
-    <g transform={`translate(640, ${330 + (1 - uu) * 14})`} opacity={uu}>
-      <rect x={-390} y={-112} width={780} height={224} rx={20} fill={colors.BG} stroke={colors.SECONDARY} strokeWidth={1.8} />
-      <text y={-58} textAnchor="middle" fill={colors.TEXT} fontSize={27} fontWeight={780}>
-        The Catalog Remembers
-      </text>
-      <text y={-13} textAnchor="middle" fill={colors.ACCENT} fontSize={14} fontFamily={MONO}>
-        explorations → where the journey came from
-      </text>
-      <text y={22} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontFamily={MONO}>
-        journey_versions + test_runs → what exact contract executed
-      </text>
-      <text y={61} textAnchor="middle" fill={colors.WARM} fontSize={14} fontWeight={700}>
-        every version stays · every recording remains addressable
-      </text>
-    </g>
-  );
-}
-
-/* ------------------------------------------------------------ the frame */
+// ---------------------------------------------------------------------------
 export function Render({ s }: { s: SceneState }) {
-  const entryDim = clamp01(s.get(scene.entryDim));
-  const closeDim = clamp01(s.get(scene.closeDim));
-  const machineDim = Math.max(entryDim, closeDim);
+  const t = s.get(scene.clock);
+  const pp = panelAt(t);
+  const nodes: ReactNode[] = [];
+  const under: ReactNode[] = [];
+  const S = (x: number, y: number) => toStage(pp, x, y);
+
+  // ===== lines 0-1: the exploration and its tape =====
+  const appOp = ramp(t, 0, 0.4) * (1 - ramp(t, K.l0end + 0.6, 0.6));
+  const roam = ramp(t, K.roams - 0.1, K.fixed - K.roams + 0.3, ease.linear);
+  if (appOp > 0.01) {
+    nodes.push(
+      <g key="app" opacity={appOp}>
+        <rect x={APP.x} y={APP.y} width={APP.w} height={APP.h} rx={16} fill="#0f172a" stroke="#94a3b8" strokeWidth={2.4} />
+        <line x1={APP.x} y1={APP.y + 36} x2={APP.x + APP.w} y2={APP.y + 36} stroke="#475569" strokeWidth={2} />
+        {[0, 1, 2].map((k) => (
+          <circle key={k} cx={APP.x + 20 + k * 18} cy={APP.y + 18} r={6} fill="#475569" />
+        ))}
+        {TILES.map((tile, i) => {
+          const lit = clamp(roam * 8 - ORDER.indexOf(i));
+          return (
+            <g key={i}>
+              <rect x={tile.x} y={tile.y} width={tile.w} height={tile.h} rx={10} fill={mixHex('#1e293b', '#134e4a', lit)} stroke={lit > 0.5 ? TEAL_LIT : '#334155'} strokeWidth={2} />
+              <rect x={tile.x + 14} y={tile.y + 16} width={tile.w * 0.5} height={10} rx={5} fill={lit > 0.5 ? '#99f6e4' : '#475569'} opacity={0.7} />
+              <rect x={tile.x + 14} y={tile.y + 38} width={tile.w * 0.7} height={8} rx={4} fill="#475569" opacity={0.7} />
+              <rect x={tile.x + 14} y={tile.y + 56} width={tile.w * 0.35} height={18} rx={6} fill={lit > 0.5 ? TEAL : '#334155'} opacity={0.8} />
+            </g>
+          );
+        })}
+        <Txt x={APP.x + APP.w - 16} y={APP.y + 26} size={22} anchor="end" color={DIM} weight={600} halo={false} opacity={ramp(t, v.on(0, 'product') - 0.1, 0.4)}>
+          the product
+        </Txt>
+      </g>,
+    );
+    // the scout, hopping tile to tile; a radar ring around it
+    const f = roam * 7;
+    const k = Math.min(6, Math.floor(f));
+    const u = easeOut(f - k);
+    const a = tileC(ORDER[k]);
+    const b = tileC(ORDER[Math.min(7, k + 1)]);
+    const sp = roam <= 0 ? tileC(ORDER[0]) : { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) - bump(u) * 24 };
+    const radar = (t * 0.9) % 1;
+    nodes.push(
+      <g key="scout" opacity={appOp}>
+        <circle cx={sp.x} cy={sp.y} r={18 + radar * 50} fill="none" stroke={TEAL_LIT} strokeWidth={2.5} opacity={1 - radar} />
+        <Scout x={sp.x} y={sp.y} r={14} />
+        <Txt x={sp.x} y={sp.y - 30} size={26} color={TEAL_LIT} weight={700} opacity={ramp(t, K.exploration, 0.4)}>
+          exploration
+        </Txt>
+      </g>,
+    );
+  }
+  // the origin tape: laid during line 0, big in line 1, then into the discovery column
+  const lay = ramp(t, K.roams, K.fixed - K.roams + 0.6, ease.linear);
+  const up = ramp(t, K.l0end + 0.5, 1.0, ease.move);
+  const intoPanel = ramp(t, K.crystallize - 0.4, 1.4, ease.move);
+  if (lay > 0.01) {
+    const o0 = S(ORIGIN.x, ORIGIN.y);
+    const big = { x: lerp(BIGTAPE.x, BIGTAPE1.x, up), y: lerp(BIGTAPE.y, BIGTAPE1.y, up), w: BIGTAPE.w, h: lerp(BIGTAPE.h, BIGTAPE1.h, up) };
+    const x = lerp(big.x, o0.x, intoPanel);
+    const y = lerp(big.y, o0.y, intoPanel);
+    const w = lerp(big.w, ORIGIN.w * pp.k, intoPanel);
+    const h = lerp(big.h, ORIGIN.h * pp.k, intoPanel);
+    const fixedGlow = bump(ramp(t, K.fixed, 1.0));
+    const glow2 = Math.max(bump(ramp(t, K.two, 1.4)), ramp(t, K.explainsWhere, 0.4) * (1 - ramp(t, K.l5end + 0.3, 0.5)), bump(ramp(t, K.discovery - 0.1, 1.4)));
+    const moving = lay < 1 ? -t * 40 : -(K.fixed + 0.6) * 40;
+    nodes.push(
+      <g key="origin">
+        <Tape x={x} y={y} w={w} h={h} len={lay} offset={moving} glow={fixedGlow + glow2} />
+        {/* the tape is fixed: two clamps close on its ends */}
+        <g opacity={ramp(t, K.fixed, 0.4) * (1 - intoPanel)}>
+          <rect x={x - 10} y={y - 8} width={10} height={h + 16} rx={3} fill={WHITE} />
+          <rect x={x + w} y={y - 8} width={10} height={h + 16} rx={3} fill={WHITE} />
+        </g>
+        <Txt x={x + w / 2} y={y + h + lerp(40, 54 * pp.k, intoPanel)} size={lerp(26, 22, intoPanel)} color={TEAL_LIT} weight={700} opacity={ramp(t, K.fixed, 0.4) * (1 - ramp(t, K.origin - 0.2, 0.3)) + ramp(t, K.crystallize + 0.8, 0.5) * (1 - span5(t)) * (1 - ramp(t, K.later - 0.5, 0.4))}>
+          origin recording
+        </Txt>
+        <Txt x={x + w / 2} y={intoPanel < 0.5 ? y - 16 : y + h + 24 * pp.k} size={22} mono color={TEAL_LIT} weight={600} opacity={ramp(t, K.fixed + 0.3, 0.4) * Math.abs(1 - 2 * intoPanel)}>
+          rec_origin_027
+        </Txt>
+      </g>,
+    );
+    // "the origin of an idea", under the big tape in line 1
+    const originNote = ramp(t, K.origin - 0.1, 0.4) * (1 - ramp(t, K.l1end + 0.3, 0.4));
+    nodes.push(
+      <Txt key="origin-n" x={BIGTAPE1.x + BIGTAPE1.w / 2 - 160} y={BIGTAPE1.y + BIGTAPE1.h + 44} size={28} color={TEAL_LIT} weight={700} opacity={originNote}>
+        where the idea came from
+      </Txt>,
+    );
+    // the empty "repeatable run" slot it is not
+    const rep = ramp(t, K.repeatable - 0.1, 0.5) * (1 - ramp(t, K.l1end + 0.3, 0.4));
+    if (rep > 0.01) {
+      nodes.push(
+        <g key="rep" opacity={rep}>
+          <rect x={880} y={BIGTAPE1.y + BIGTAPE1.h + 18} width={220} height={40} rx={8} fill="none" stroke="#94a3b8" strokeWidth={2} strokeDasharray="8 7" />
+          <Txt x={990} y={BIGTAPE1.y + BIGTAPE1.h + 45} size={22} color={DIM} weight={600} halo={false}>
+            repeatable run
+          </Txt>
+          <Cross x={1124} y={BIGTAPE1.y + BIGTAPE1.h + 38} s={13} u={ramp(t, K.repeatable + 0.6, 0.4)} />
+        </g>,
+      );
+    }
+  }
+
+  // ===== the catalog panel =====
+  const frame = ramp(t, K.durable - 0.2, 0.9, ease.move);
+  const extraRows = ramp(t, K.adds - 0.1, 1.4, ease.move); // rows 4 and 5 (line 8)
+  if (frame > 0.01) {
+    const rows = 3 + extraRows * 2;
+    const ph = lerp(0, rowY(0) + (rows - 1) * PITCH + 52, frame);
+    const tl0 = S(0, 0);
+    const glowV = bump(ramp(t, K.everyVersion - 0.1, 1.4));
+    const glowR = bump(ramp(t, K.everyRun - 0.1, 1.4));
+    const glowD = bump(ramp(t, K.discovery - 0.1, 1.4));
+    under.push(
+      <g key="panel" transform={`translate(${tl0.x} ${tl0.y}) scale(${pp.k})`} opacity={clamp(frame * 2)}>
+        <rect x={-14} y={-10} width={PW + 28} height={ph} rx={20} fill={`url(#${P}-panel)`} stroke="#334155" strokeWidth={2} />
+        <rect x={-14} y={-10} width={PW + 28} height={6} rx={3} fill={VIOLET_LIT} opacity={0.0} />
+        {DIV.map((x) => (
+          <line key={x} x1={x} y1={8} x2={x} y2={ph - 24} stroke="#334155" strokeWidth={2} />
+        ))}
+        {glowD > 0.01 && <rect x={0} y={0} width={DIV[0] - 8} height={ph - 20} rx={12} fill={TEAL} opacity={0.12 * glowD} />}
+        {glowV > 0.01 && <rect x={DIV[0] + 8} y={0} width={DIV[1] - DIV[0] - 16} height={ph - 20} rx={12} fill={AMBER} opacity={0.12 * glowV} />}
+        {glowR > 0.01 && <rect x={DIV[1] + 8} y={0} width={PW - DIV[1] - 8} height={ph - 20} rx={12} fill={TEAL} opacity={0.12 * glowR} />}
+        <Txt x={COL.disc} y={42} size={26} color={INK} weight={700} opacity={ramp(t, K.durable + 0.3, 0.5)}>
+          discovery
+        </Txt>
+        <Txt x={COL.ver} y={42} size={26} color={AMBER_LIT} weight={700} opacity={ramp(t, K.versions - 0.1, 0.4)}>
+          journey versions
+        </Txt>
+        <Txt x={COL.run} y={42} size={26} color={TEAL_LIT} weight={700} opacity={ramp(t, K.schedules, 0.4)}>
+          runs
+        </Txt>
+      </g>,
+    );
+  }
+
+  // ===== journey cards =====
+  // candidates pop out of the tape (line 1), crystallize and get names (line 2), become rows (line 3)
+  const popU = (i: number) => ramp(t, K.discover + i * 0.5, 0.5, back);
+  const solid = (i: number) => ramp(t, K.crystallize + i * 0.25, 0.4);
+  const named = ramp(t, K.persistent - 0.1, 0.5);
+  const toRow = ramp(t, K.durable - 0.3, 1.0, ease.move);
+  for (let i = 0; i < 3; i++) {
+    const pu = popU(i);
+    if (pu <= 0.01) continue;
+    const tapeX = BIGTAPE1.x + BIGTAPE1.w * CANDS[i];
+    const candPos = { x: tapeX, y: lerp(BIGTAPE1.y, 196, pu) };
+    // line 2: a stack in the middle
+    const stackPos = { x: 640, y: 130 + i * 92 };
+    const stackU = ramp(t, K.crystallize + i * 0.25, 0.9, ease.move);
+    const row = S(COL.ver, rowY(i));
+    let x = lerp(candPos.x, stackPos.x, stackU);
+    let y = lerp(candPos.y, stackPos.y, stackU);
+    x = lerp(x, row.x, toRow);
+    y = lerp(y, row.y, toRow);
+    const sc = lerp(lerp(0.72, 1, stackU), pp.k, toRow);
+    // version chips
+    const chips = [] as { label: string; u: number; lit: number }[];
+    const v1u = ramp(t, K.durable + i * 0.2, 0.5, back);
+    if (v1u > 0.01) chips.push({ label: 'v1', u: v1u, lit: 0.9 });
+    if (i === 0) {
+      const v2u = ramp(t, K.v2 - 0.1, 0.6, back);
+      if (v2u > 0.01) chips.push({ label: 'v2', u: v2u, lit: 0.9 });
+    }
+    const hiV1 = i === 0 ? Math.max(bump(ramp(t, K.addressable - 0.1, 1.4)), bump(ramp(t, K.creating, 1.2)), bump(ramp(t, K.stayPut - 0.1, 1.4))) : 0;
+    const hiCard = i === 0 ? Math.max(ramp(t, K.two, 0.4) * (1 - ramp(t, K.l5end + 0.3, 0.5)), bump(ramp(t, K.gains - 0.1, 1.2))) : 0;
+    // the improved shape (line 2): a second outline over the first, the first still behind it
+    const second = i === 0 ? ramp(t, K.improve - 0.1, 0.7, ease.draw) * (1 - toRow) : 0;
+    if (second > 0.01) {
+      const L = 2 * (CARD.w + CARD.h);
+      nodes.push(
+        <rect key="second" x={x - CARD.w / 2 + 18} y={y - CARD.h / 2 - 16} width={CARD.w} height={CARD.h} rx={12} fill="#2e1d04" fillOpacity={0.6 * second} stroke={AMBER_LIT} strokeWidth={2.6} strokeDasharray={`${L * second} ${L}`} />,
+      );
+    }
+    nodes.push(
+      <g key={`card${i}`}>
+        <JourneyCard x={x} y={y} w={CARD.w} h={CARD.h} name={named > 0.5 ? NAMES[i] : undefined} chips={chips} solid={solid(i)} glow={hiCard} nameSize={22} scale={sc} opacity={clamp(pu * 2)} />
+        {hiV1 > 0.01 && <rect x={x + (-CARD.w / 2 + 16) * sc - 4} y={y + (CARD.h / 2 - 34) * sc - 4} width={58 * sc} height={34 * sc} rx={17 * sc} fill="none" stroke={WHITE} strokeWidth={3} opacity={hiV1} />}
+      </g>,
+    );
+    if (second > 0.01 && i === 0) {
+      nodes.push(
+        <Txt key="earlier" x={x + CARD.w / 2 + 36} y={y - 4} size={22} anchor="start" color={DIM} weight={600} opacity={ramp(t, K.without, 0.4) * (1 - toRow)}>
+          earlier shape kept
+        </Txt>,
+      );
+    }
+  }
+  // labels for the cards before they are rows
+  const candLabel = ramp(t, K.regression - 0.1, 0.4) * (1 - ramp(t, K.crystallize, 0.4));
+  nodes.push(
+    <Txt key="cand-l" x={640} y={120} size={28} color={AMBER_LIT} weight={700} opacity={candLabel}>
+      candidate tests
+    </Txt>,
+  );
+  const journeysLabel = ramp(t, K.persistent, 0.4) * (1 - ramp(t, K.durable - 0.3, 0.4));
+  nodes.push(
+    <Txt key="journeys-l" x={812} y={300} size={28} anchor="start" color={AMBER_LIT} weight={700} opacity={journeysLabel}>
+      journeys
+    </Txt>,
+  );
+  nodes.push(
+    <Txt key="journeys-g" x={812} y={332} size={22} anchor="start" color={DIM} weight={500} opacity={journeysLabel}>
+      saved flows, tested again and again
+    </Txt>,
+  );
+  // the green stamp that does not land
+  const stampIn = ramp(t, K.certify - 0.4, 0.5, easeOut);
+  const stampOut = ramp(t, K.certify + 1.1, 0.5);
+  if (stampIn > 0.01 && stampOut < 0.99) {
+    const sx = lerp(1240, 1000, stampIn);
+    const sy = lerp(40, 96, stampIn);
+    nodes.push(
+      <g key="stamp" opacity={1 - stampOut}>
+        <Stamp x={sx} y={sy} kind="verified" text="certified" u={1} rot={lerp(20, 8, stampIn)} size={0.9} />
+        <rect x={900} y={140} width={180} height={7} rx={3} fill={RED} opacity={ramp(t, K.certify, 0.2)} />
+      </g>,
+    );
+  }
+  const notYet = ramp(t, K.certify + 0.3, 0.4) * (1 - ramp(t, K.l1end + 0.3, 0.4));
+  nodes.push(
+    <Txt key="notyet" x={640} y={262} size={24} color={DIM} weight={600} opacity={notYet}>
+      not yet certified
+    </Txt>,
+  );
+
+  // ===== runs =====
+  const run104 = ramp(t, K.schedules - 0.1, 0.8, ease.move);
+  const run117 = ramp(t, K.newRun - 0.1, 0.8, ease.move);
+  const v1chip = S(COL.ver + CARD.w / 2 + 2, rowY(0) - 6);
+  const v2chip = S(COL.ver + CARD.w / 2 + 2, rowY(0) + 14);
+  const runSpot = (x: number) => S(x, rowY(0) - RUNT.h / 2);
+  if (run104 > 0.01) {
+    const p = runSpot(RUNT.x104);
+    const thr = ramp(t, K.schedules - 0.1, 0.7, ease.draw);
+    const glow = Math.max(ramp(t, K.proves, 0.4) * (1 - ramp(t, K.l5end + 0.3, 0.5)), bump(ramp(t, K.stayPut - 0.1, 1.4)), bump(ramp(t, K.everyRun - 0.1, 1.4)));
+    nodes.push(
+      <g key="run104">
+        <Thread a={v1chip} b={{ x: p.x - 4, y: p.y + (RUNT.h / 2) * pp.k - 6 }} bend={-10} u={thr} color={TEAL_LIT} width={2.6} />
+        <Tape x={p.x} y={p.y} w={RUNT.w * pp.k} h={RUNT.h * pp.k} len={run104} offset={run104 < 1 ? -t * 30 : 0} glow={glow} />
+        <Txt x={p.x + (RUNT.w / 2) * pp.k} y={p.y - 8} size={22} mono color={TEAL_LIT} weight={700} opacity={ramp(t, K.schedules + 0.4, 0.4) * (1 - ramp(t, K.l6end + 0.4, 0.4)) + ramp(t, K.everyRun - 0.1, 0.4)}>
+          run_104
+        </Txt>
+      </g>,
+    );
+  }
+  if (run117 > 0.01) {
+    const p = runSpot(RUNT.x117);
+    const thr = ramp(t, K.newRun - 0.1, 0.7, ease.draw);
+    nodes.push(
+      <g key="run117">
+        <Thread a={v2chip} b={{ x: p.x + 30, y: p.y + RUNT.h * pp.k + 2 }} bend={30} u={thr} color={TEAL_LIT} width={2.6} />
+        <Tape x={p.x} y={p.y} w={RUNT.w * pp.k} h={RUNT.h * pp.k} len={run117} offset={run117 < 1 ? -t * 30 : 0} glow={bump(ramp(t, K.newRun, 1.4)) + bump(ramp(t, K.everyRun - 0.1, 1.4))} />
+        <Txt x={p.x + (RUNT.w / 2) * pp.k} y={p.y - 8} size={22} mono color={TEAL_LIT} weight={700} opacity={ramp(t, K.newRun + 0.3, 0.4) * (1 - ramp(t, K.l6end + 0.4, 0.4)) + ramp(t, K.everyRun - 0.1, 0.4)}>
+          run_117
+        </Txt>
+      </g>,
+    );
+  }
+  const recIdU = ramp(t, K.recId - 0.1, 0.4) * (1 - ramp(t, K.l6end + 0.4, 0.5));
+  if (recIdU > 0.01) {
+    const p = runSpot(RUNT.x117);
+    nodes.push(
+      <Txt key="recid" x={p.x + (RUNT.w / 2) * pp.k} y={p.y + RUNT.h * pp.k + 28} size={22} mono color={TEAL_LIT} weight={600} opacity={recIdU}>
+        rec_run_117
+      </Txt>,
+    );
+  }
+
+  // the active / paused switch on the way to the run (line 4)
+  const sw = ramp(t, K.active - 0.1, 0.4) * (1 - ramp(t, K.l4end + 0.9, 0.4));
+  if (sw > 0.01) {
+    const paused = 0;
+    const c = S((COL.ver + CARD.w / 2 + DIV[1]) / 2 + 30, rowY(1) + 6);
+    nodes.push(
+      <g key="switch" opacity={sw}>
+        <rect x={c.x - 30} y={c.y - 16} width={60} height={32} rx={16} fill={mixHex(VIOLET, '#334155', paused)} stroke={VIOLET_LIT} strokeWidth={2} />
+        <circle cx={c.x + lerp(14, -14, paused)} cy={c.y} r={12} fill={WHITE} />
+        <Txt x={c.x + 42} y={c.y + 8} size={24} anchor="start" color={paused > 0.5 ? DIM : VIOLET_PALE} weight={700}>
+          {paused > 0.5 ? 'paused: no run' : 'project active'}
+        </Txt>
+      </g>,
+    );
+  }
+
+  // two honest recordings (line 5): captions under each
+  const cap1 = ramp(t, K.explainsWhere - 0.1, 0.4) * (1 - ramp(t, K.l5end + 0.3, 0.5));
+  const cap2 = ramp(t, K.proves - 0.1, 0.4) * (1 - ramp(t, K.l5end + 0.3, 0.5));
+  if (cap1 > 0.01 || cap2 > 0.01) {
+    const o = S(ORIGIN.x + ORIGIN.w / 2, ORIGIN.y + ORIGIN.h + 58);
+    const r = S(RUNT.x104 + RUNT.w / 2 + 70, rowY(0) + RUNT.h / 2 + 34);
+    const card = S(COL.ver, rowY(0));
+    nodes.push(
+      <g key="caps">
+        <Thread a={S(ORIGIN.x + ORIGIN.w + 4, rowY(0))} b={{ x: card.x - (CARD.w / 2) * pp.k - 4, y: card.y }} u={ramp(t, K.two, 0.6, ease.draw) * (1 - ramp(t, K.l5end + 0.3, 0.5))} color={TEAL_LIT} width={2.6} dashed />
+        <Txt x={o.x} y={o.y} size={24} color={INK} weight={700} opacity={cap1}>
+          where it came from
+        </Txt>
+        <Txt x={r.x} y={r.y} size={24} color={INK} weight={700} opacity={cap2}>
+          this exact version ran
+        </Txt>
+      </g>,
+    );
+  }
+  // stay put (line 6)
+  const stay = ramp(t, K.stayPut - 0.1, 0.4) * (1 - ramp(t, K.l6end + 0.4, 0.5));
+  if (stay > 0.01) {
+    const p = S(COL.ver - CARD.w / 2 - 14, rowY(0) + 8);
+    nodes.push(
+      <Txt key="stay" x={p.x} y={p.y} size={24} anchor="end" color={INK} weight={700} opacity={stay * (1 - ramp(t, K.later - 0.7, 0.4))}>
+        v1 stays
+      </Txt>,
+    );
+  }
+
+  // ===== line 7: four ways to start a later exploration =====
+  const doorsOut = ramp(t, K.l8end + 0.2, 0.6);
+  const slotU = ramp(t, K.later + 0.2, 0.6) * (1 - ramp(t, K.laterExp, 0.4));
+  if (slotU > 0.01) {
+    const p = S(SLOT.x, SLOT.y);
+    nodes.push(
+      <g key="slot" opacity={slotU}>
+        <rect x={p.x} y={p.y} width={SLOT.w * pp.k} height={SLOT.h * pp.k} rx={8} fill="none" stroke={TEAL_LIT} strokeWidth={2.4} strokeDasharray="9 7" />
+        <Txt x={p.x + (SLOT.w / 2) * pp.k} y={p.y + SLOT.h * pp.k + 30} size={22} color={TEAL_LIT} weight={700}>
+          start exploration
+        </Txt>
+      </g>,
+    );
+  }
+  const DOORS = ['web app', 'API', 'project chat', 'MCP'];
+  K.doors.forEach((at, i) => {
+    const u = ramp(t, at - 0.15, 0.6, easeOut);
+    if (u <= 0.01) return;
+    const y = 200 + i * 78;
+    const x = lerp(-120, 140, u);
+    const slot = S(SLOT.x - 6, SLOT.y + SLOT.h / 2);
+    nodes.push(
+      <g key={`door${i}`} opacity={clamp(u * 2) * (1 - doorsOut)}>
+        <Thread a={{ x: x + 92, y }} b={slot} bend={(i - 1.5) * 18} u={ramp(t, at + 0.2, 0.5, ease.draw)} color={TEAL_LIT} width={2.4} pulse={t > at + 0.7 ? (t * 0.7 + i * 0.25) % 1 : -1} />
+        <rect x={x - 92} y={y - 28} width={184} height={56} rx={14} fill="#0f172a" stroke="#94a3b8" strokeWidth={2.2} />
+        <DoorIcon kind={i} x={x - 62} y={y} />
+        <Txt x={x - 36} y={y + 9} size={24} anchor="start" color={INK} weight={700} halo={false} opacity={1 - ramp(t, K.l7end + 0.3, 0.5)}>
+          {DOORS[i]}
+        </Txt>
+      </g>,
+    );
+  });
+
+  // ===== line 8: a later exploration adds rows =====
+  const tape2 = ramp(t, K.laterExp - 0.1, 1.0, ease.linear);
+  if (tape2 > 0.01) {
+    const p = S(SLOT.x, SLOT.y);
+    nodes.push(
+      <g key="tape2">
+        <Tape x={p.x} y={p.y} w={SLOT.w * pp.k} h={SLOT.h * pp.k} len={tape2} offset={tape2 < 1 ? -t * 40 : 0} glow={bump(ramp(t, K.laterExp, 1.4)) + bump(ramp(t, K.discovery - 0.1, 1.4))} />
+        <Txt x={p.x + (SLOT.w / 2) * pp.k} y={p.y + SLOT.h * pp.k + 30} size={22} color={TEAL_LIT} weight={700} opacity={ramp(t, K.laterExp + 0.4, 0.4) * (1 - ramp(t, K.l8end + 0.3, 0.4))}>
+          later exploration
+        </Txt>
+      </g>,
+    );
+  }
+  for (let j = 0; j < 2; j++) {
+    const u = ramp(t, K.adds - 0.1 + j * 0.5, 0.8, ease.move);
+    if (u <= 0.01) continue;
+    const from = S(SLOT.x + SLOT.w, SLOT.y + SLOT.h / 2);
+    const to = S(COL.ver, rowY(3 + j));
+    const x = lerp(from.x, to.x, u);
+    const y = lerp(from.y, to.y, u) - bump(u) * 40;
+    nodes.push(<JourneyCard key={`new${j}`} x={x} y={y} w={CARD.w} h={CARD.h} glow={bump(ramp(t, K.adds + j * 0.5, 1.6))} scale={lerp(0.5, pp.k, u)} opacity={clamp(u * 3)} />);
+  }
+  const addLabel = ramp(t, K.adds + 0.3, 0.4) * (1 - ramp(t, K.l8end + 0.3, 0.5));
+  const oldLabel = ramp(t, K.never, 0.4) * (1 - ramp(t, K.l8end + 0.3, 0.5));
+  {
+    const a = S(COL.ver + CARD.w / 2 + 16, rowY(3) + 8);
+    const b = S(COL.ver + CARD.w / 2 + 16, rowY(1) + 8);
+    nodes.push(
+      <g key="add-l">
+
+        <Txt x={b.x} y={b.y} size={24} anchor="start" color={INK} weight={700} opacity={oldLabel}>
+          old rows stay
+        </Txt>
+      </g>,
+    );
+  }
+
+  // ===== line 9: tomorrow's regression evidence =====
+  const beam = ramp(t, K.turns - 0.1, 1.4, ease.draw);
+  if (beam > 0.01) {
+    const a = S(COL.disc, -6);
+    const b = S(COL.run, -6);
+    const mid = { x: (a.x + b.x) / 2, y: a.y - 40 };
+    const pts: string[] = [];
+    for (let k = 0; k <= 30; k++) {
+      const u = (k / 30) * beam;
+      const x = (1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * mid.x + u * u * b.x;
+      const y = (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * mid.y + u * u * b.y;
+      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+    nodes.push(<polyline key="beam" points={pts.join(' ')} fill="none" stroke="#fde68a" strokeWidth={4} strokeLinecap="round" />);
+    nodes.push(<Glow key="beam-g" x={lerp(a.x, b.x, beam)} y={a.y - 40 * bump(beam)} r={40} color="#fde68a" opacity={beam < 1 ? 1 : 0} />);
+  }
+  const banner = ramp(t, K.tomorrow - 0.1, 0.6, back);
+  if (banner > 0.01) {
+    nodes.push(
+      <g key="banner" opacity={clamp(banner * 2)} transform={`translate(640 52) scale(${lerp(0.7, 1, banner)})`}>
+        <Txt x={0} y={4} size={30} color="#fde68a" weight={800}>
+          {"today's exploration → tomorrow's regression evidence"}
+        </Txt>
+      </g>,
+    );
+  }
+
+  // the "made-up" tag, for as long as any example name or id is on the stage
+  const tag = ramp(t, K.fixed + 0.3, 0.5);
+  nodes.push(<ExampleTag key="tag" x={1236} y={694 - 70} anchor="end" text="made-up example names and ids" opacity={tag} />);
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...s.get(scene.cam)}>
-        <g opacity={1 - 0.92 * closeDim}>
-          <JourneyCatalog
-            catalog={s.get(scene.catalogU)}
-            versions={s.get(scene.versionsU)}
-            update={s.get(scene.updateU)}
-            dim={entryDim}
-          />
-          <ScheduleLinks u={s.get(scene.scheduleU)} dim={entryDim} />
-          <TestRunCatalog u={s.get(scene.runsU)} dim={entryDim} />
-          <MemoryRibbon
-            reveal={s.get(scene.trailU)}
-            discoveries={s.get(scene.discoveriesU)}
-            crystal={s.get(scene.crystalU)}
-            dim={entryDim}
-          />
-          <ExplorationTape
-            reveal={s.get(scene.explorationU)}
-            sweep={s.get(scene.explorationSweep)}
-            crystal={s.get(scene.crystalU)}
-            dim={entryDim}
-          />
-          <RunTape
-            reveal={s.get(scene.runTapeU)}
-            sweep={s.get(scene.runSweep)}
-            provenance={s.get(scene.provenanceU)}
-            dim={entryDim}
-          />
-          <NotCertified u={s.get(scene.notCertifiedU) * (1 - machineDim)} />
-          <ExplorationEntrypoints
-            u={s.get(scene.entryU)}
-            boundary={s.get(scene.publicBoundaryU)}
-            dim={closeDim}
-          />
-        </g>
-        <ClosingCard u={s.get(scene.closeU)} />
-      </Camera>
-    </>
+    <g>
+      <CastDefs />
+      {under}
+      {nodes}
+    </g>
+  );
+}
+
+/** a little before the end of line 5, the "origin recording" caption gives way to "where it came from" */
+function span5(t: number): number {
+  return ramp(t, K.explainsWhere - 0.2, 0.3) * (1 - ramp(t, K.l5end + 0.3, 0.4));
+}
+
+function DoorIcon({ kind, x, y }: { kind: number; x: number; y: number }) {
+  if (kind === 0)
+    return (
+      <g>
+        <rect x={x - 14} y={y - 11} width={28} height={22} rx={4} fill="none" stroke={WHITE} strokeWidth={2} />
+        <line x1={x - 14} y1={y - 4} x2={x + 14} y2={y - 4} stroke={WHITE} strokeWidth={2} />
+      </g>
+    );
+  if (kind === 1)
+    return (
+      <Txt x={x} y={y + 7} size={20} mono color={WHITE} weight={800} halo={false}>
+        {'{}'}
+      </Txt>
+    );
+  if (kind === 2) return <path d={`M ${x - 14} ${y - 10} h 28 v 16 h -16 l -8 7 v -7 h -4 Z`} fill="none" stroke={WHITE} strokeWidth={2} strokeLinejoin="round" />;
+  return (
+    <g>
+      <rect x={x - 13} y={y - 13} width={26} height={26} rx={7} fill="none" stroke={VIOLET_LIT} strokeWidth={2.2} />
+      <circle cx={x - 5} cy={y - 2} r={2.6} fill={VIOLET_PALE} />
+      <circle cx={x + 5} cy={y - 2} r={2.6} fill={VIOLET_PALE} />
+    </g>
   );
 }
 

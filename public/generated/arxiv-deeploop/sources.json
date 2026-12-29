@@ -1,0 +1,869 @@
+{
+ "version": 1,
+ "slug": "arxiv-deeploop",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Around the Block",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Depth is one of the most reliable sources of Transformer expressivity, and a residual connection lets each layer add its output to the running representation.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "Depth is one of the most reliable ways to improve Transformer expressivity"
+      },
+      {
+       "label": "Section 3.1 (Encoder)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "We employ a residual connection"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Each standard layer has its own attention and feed-forward weights, so adding a layer adds parameters.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "adding a layer also adds a new set of attention and feed-forward weights"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A looped transformer applies a compact stack of physical blocks for several rounds, adding unrolled depth without adding stored parameters.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "physical blocks for multiple rounds, increasing unrolled depth without"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "With K blocks run for R rounds, unrolled depth is N = K times R while only K blocks are stored, so three blocks over four rounds give twelve layers of depth and a quarter of the block parameters (K/N = 1/R).",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "while storing only $K$ blocks"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "yielding unrolled depth $N=KR$"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Unrolled, a looped model is a deep stack in which the same blocks are visited in every round.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 1 (b), unrolled execution",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "the same two blocks are revisited in every round"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The same physical parameter is reused on every visit and each visit's output is the next visit's input, so the state keeps changing as the block is applied again.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1, eq. (7) text",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "the same physical parameter $\\phi_{j}$ is reused for all"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The unrolled depth is N = K times R, the number of physical blocks times the number of loops.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "so the effective depth is $N=KR$ while the block parameters"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Revisiting shared weights breaks an assumption behind the usual depth bound, and that matters when the visits align; when visits are nearly orthogonal, a loop behaves like untied depth up to constants.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "Weight sharing violates precisely this assumption."
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "visit-wise gradients and sensitivities are nearly orthogonal across rounds"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "a looped model behaves like untied depth up to constants"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Gradients That Compound",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "In an untied network each layer's parameter gets one gradient contribution per input, while in a loop the shared parameter's gradient is a sum over R visits.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "one gradient contribution per input"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "so its gradient is a sum"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The update to a shared block is proportional to the sum of its visits' gradients, with optimizer constants absorbed.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4, eq. (12) text",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "the update to $\\phi_{j}$ is proportional to"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "so its gradient is a sum"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "For zero-mean contributions that are independent, the root mean square length of their sum grows as the square root of the count, so uncorrelated visits partly cancel and grow like root R.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Random walk: zero-mean steps",
+       "url": "https://en.wikipedia.org/wiki/Random_walk",
+       "quote": "For steps distributed according to any distribution with zero mean and a finite variance"
+      },
+      {
+       "label": "Random walk: root mean square distance",
+       "url": "https://en.wikipedia.org/wiki/Random_walk",
+       "quote": "the root mean square translation distance after n steps is"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "On one toy loop the visits have an average pairwise cosine near one half; the paper does not measure visit alignment in real looped models and calls that future work.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "The correction is not a claim that every looped model empirically attains worst-case alignment"
+      },
+      {
+       "label": "Section 7 (Conclusion)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "or cross-round gradient alignment directly"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Lay them head to tail and there is barely any cancellation. The shared update ends up more than double the size of the random-direction baseline.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Random walk: root mean square distance",
+       "url": "https://en.wikipedia.org/wiki/Random_walk",
+       "quote": "the root mean square translation distance after n steps is"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "while fully aligned visits give"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The visit-alignment coefficient is built from the norms of the summed visit terms, so it is zero when they cancel and reaches R when visits are fully aligned.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "Define the visit-alignment coefficient"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "Independent or nearly orthogonal visits give"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "To first order the output change is bounded by a constant times M times the alignment times (beta over alpha) squared, where M counts unrolled sublayer visits.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "version of the DeepNorm bound"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "for the number of unrolled visits"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Not in this paper: it calls measuring visit alignment future work, so the fix rests on a worst case that is not shown to occur in real models.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7 (Conclusion)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "or cross-round gradient alignment directly"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "The correction is not a claim that every looped model empirically attains worst-case alignment"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "From Fourth Root to Square Root",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "DeepNorm scales the residual connection up by (2N)^(1/4) and scales the update weights down by (8N)^(-1/4), with N the depth.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, initialization",
+       "url": "https://arxiv.org/abs/2203.00555",
+       "quote": "set the weight of residual connections as"
+      },
+      {
+       "label": "Section 3 (DeepNorm paragraph)",
+       "url": "https://arxiv.org/abs/2203.00555",
+       "quote": "DeepNorm up-scales the residual connection before performing layer normalization"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "makes very deep Post-LN Transformers trainable"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "$\\alpha=(2N)^{1/4},\\qquad\\beta=(8N)^{-1/4},$"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "DeepNorm's fourth root was derived for a bound that assumes each unrolled sublayer owns a distinct parameter tensor, so each layer contributes one independent update term.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "unrolled residual sublayer owns a distinct parameter tensor"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2203.00555",
+       "quote": "theoretically derived initialization"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "$2N(\\beta/\\alpha)^{2}=1/2$"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "In a loop, the same shock enters at every visit. If the visits align, the shocks add up. Watch what that does on the toy network.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "The correction is not a claim that every looped model empirically attains worst-case alignment"
+      },
+      {
+       "label": "Section 7 (Conclusion)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "or cross-round gradient alignment directly"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Perturb the shared weights slightly and measure how far the output moves as the loop count grows. With the fourth root scaling, the shift keeps growing, nearly doubling by eight loops.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "for the number of unrolled visits"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "leaves a residual growth of"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Deep Loop changes the exponent. It becomes one half, and depth is counted as unrolled depth — physical blocks times the number of loops.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "itself touches only the exponent"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "yielding unrolled depth $N=KR$"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "$\\alpha=(2N)^{1/2},\\qquad\\beta=(8N)^{-1/2}.$"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "At a fixed physical depth K, the worst-case aligned bound stays O(1) as R grows under the square-root scaling.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "so the worst-case aligned tied-depth bound remains $O(1)$ at fixed physical"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "And the exponent is not arbitrary. Sweeping it at loop count three, the paper finds that at point four five and below, at least three seeds in five fail. Every seed trains from point five five up.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "the per-seed escape fractions are"
+      },
+      {
+       "label": "Appendix C",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "remains unreliable through"
+      },
+      {
+       "label": "Appendix C, Figure 6 caption",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "every seed trains at $p\\geq 0.55$"
+      },
+      {
+       "label": "Appendix C",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "per-seed escape fractions are $0/5$ , $1/5$ , $2/5$ , $2/5$ , $3/5$ , $5/5$ ,"
+      },
+      {
+       "label": "Appendix C",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "$p\\in\\{0.30,0.35,0.40,0.45,0.50,0.55,0.60\\}$"
+      },
+      {
+       "label": "Appendix C",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "they are not safe defaults at this horizon"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Push past one half and stability stays, but the loss slowly creeps upward. The theory puts one half at the smallest exponent that keeps aligned visits bounded.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "it is the minimal exponent for uniform boundedness under aligned visit-wise contributions"
+      },
+      {
+       "label": "Appendix C",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "gives a slightly higher loss"
+      },
+      {
+       "label": "Appendix C",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "rather than pinpointing it"
+      },
+      {
+       "label": "Appendix C",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "( $3.70$ at $p{=}0.45$ , $3.73$ at $p{=}0.50$ , $3.76$ at"
+      },
+      {
+       "label": "Appendix C",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "$p{=}0.55$ , $3.80$ at $p{=}0.60$ )"
+      },
+      {
+       "label": "Appendix C",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "common comparison checkpoint of step $2000$ where available"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "DeepLoop keeps the DeepNorm architecture, adds a normalization on the branch input, and uses exponent one half with N counted as unrolled blocks.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "augmented with the branch-input normalization"
+      },
+      {
+       "label": "Section 3.5",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "itself touches only the exponent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What Looping Buys",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "So does Deep Loop pay off at real scale? The authors trained G P T two small and medium on fifty billion tokens, at loop counts one, three, five, and seven. These are their reported numbers, not ours.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1 (setup)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "FineWeb-Edu for 50B tokens"
+      },
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "the GPT-2 small and GPT-2 medium backbones, varying loop count"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "At R=1 the two curves coincide within noise: DeepLoop is 0.0004 nats worse on small and 0.0011 nats worse on medium, in single-seed runs.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "At both scales the two curves coincide"
+      },
+      {
+       "label": "Table 1, small rows",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "baseline (pre-LN) | 2.8627 | 2.8077 | 2.7910 | 2.7700"
+      },
+      {
+       "label": "Table 1, small rows",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "DeepLoop | 2.8631 | 2.7917 | 2.7679 | 2.7514"
+      },
+      {
+       "label": "Table 1, medium rows",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "baseline (pre-LN) | 2.6253 | 2.5779 | 2.5640 | 2.5558"
+      },
+      {
+       "label": "Table 1, medium rows",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "DeepLoop | 2.6264 | 2.5627 | 2.5444 | 2.5280"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "runs would be needed to quantify run-to-run variance"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "At R=7 DeepLoop's validation loss is 0.0186 nats lower on small (2.7700 minus 2.7514) and 0.0278 nats lower on medium (2.5558 minus 2.5280).",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1, small rows",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "baseline (pre-LN) | 2.8627 | 2.8077 | 2.7910 | 2.7700"
+      },
+      {
+       "label": "Table 1, small rows",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "DeepLoop | 2.8631 | 2.7917 | 2.7679 | 2.7514"
+      },
+      {
+       "label": "Table 1, medium rows",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "baseline (pre-LN) | 2.6253 | 2.5779 | 2.5640 | 2.5558"
+      },
+      {
+       "label": "Table 1, medium rows",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "DeepLoop | 2.6264 | 2.5627 | 2.5444 | 2.5280"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "DeepLoop strictly beats the baseline at every"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "And on medium the gap keeps widening with loop count. The aligned-visit bound is a worst case, not a forecast.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "gap widens monotonically through"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "and remains open at"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "The correction is not a claim that every looped model empirically attains worst-case alignment"
+      },
+      {
+       "label": "Table 1, small rows",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "| $\\Delta$ (DeepLoop $-$ base) | $+0.0004$ | $-0.0160$ | $-0.0231$ | $-0.0186$ |"
+      },
+      {
+       "label": "Table 1, medium rows",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "| $\\Delta$ (DeepLoop $-$ base) | $+0.0011$ | $-0.0153$ | $-0.0196$ | $-0.0278$ |"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "On the medium model at R=7, DeepLoop's zero-shot eight-task average is 53.88 against 52.95 for the baseline, a gain of 0.93 points, and it wins seven of eight tasks.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2, 0-shot baseline R=7",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "32.34 | 69.40 | 40.61 | 24.40 | 70.67 | 89.20 | 39.66 | 57.30 | 52.95"
+      },
+      {
+       "label": "Table 2, 0-shot DeepLoop R=7",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "33.11 | 69.65 | 41.83 | 25.60 | 70.57 | 90.30 | 40.94 | 59.04 | 53.88"
+      },
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "on seven of the eight individual tasks under both shot settings"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "On the medium model at R=7 the one-shot eight-task average rises from 54.62 to 55.20.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2, 1-shot baseline R=7",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "34.22 | 70.54 | 40.87 | 27.80 | 71.33 | 92.10 | 41.30 | 58.80 | 54.62"
+      },
+      {
+       "label": "Table 2, 1-shot DeepLoop R=7",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "35.15 | 70.96 | 41.83 | 28.80 | 70.51 | 92.40 | 42.53 | 59.43 | 55.20"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The scaling rule adds no gates, learnable residual scalars or extra tuning constants, but the Table 1 baseline is a pre-norm looped model with a different block layout.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "introduces no gates, learnable residual scalars, or additional tuning constants"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "pre-normalized looped Transformer"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The table cannot separate them: its baseline is pre-norm, not DeepNorm. Only the loop-three sweep varies the exponent alone.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "pre-normalized looped Transformer"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "the stability effect of the exponent alone"
+      },
+      {
+       "label": "Table 1, medium rows",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "| $\\Delta$ (DeepLoop $-$ base) | $+0.0011$ | $-0.0153$ | $-0.0196$ | $-0.0278$ |"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Depth You Can Dial",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Looped transformers turn depth into a controllable compute resource: unrolled depth and test-time compute grow with the loop count while the stored blocks stay fixed.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "turn depth into a controllable compute resource"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "thereby increasing test-time compute and unrolled depth without"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Iterating the update x minus 0.3 times (x squared minus 2) is a fixed-point iteration with linear convergence to root 2, so each visit shrinks the error by a roughly constant factor.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Fixed-point iteration: Babylonian example",
+       "url": "https://en.wikipedia.org/wiki/Fixed-point_iteration",
+       "quote": "A first simple and useful example is the Babylonian method for computing the square root of"
+      },
+      {
+       "label": "Fixed-point iteration: linear convergence",
+       "url": "https://en.wikipedia.org/wiki/Fixed-point_iteration",
+       "quote": "The Banach fixed-point theorem allows one to obtain fixed-point iterations with linear convergence"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Each visit multiplies the error by about 0.15 near root 2, so the error from x0 = 2 falls from about 0.59 to about 3e-8 after eight visits.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Fixed-point iteration: error after n steps",
+       "url": "https://en.wikipedia.org/wiki/Fixed-point_iteration",
+       "quote": "the error after n steps satisfies"
+      },
+      {
+       "label": "Fixed-point iteration: linear convergence",
+       "url": "https://en.wikipedia.org/wiki/Fixed-point_iteration",
+       "quote": "The Banach fixed-point theorem allows one to obtain fixed-point iterations with linear convergence"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Looped depth is a differentiable form of test-time compute, and recurrent-depth models trade inference compute for quality without adding parameters.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6 (Related Work)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "trade inference compute for quality"
+      },
+      {
+       "label": "Section 6 (Related Work)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "as a differentiable test-time-compute"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "sequential computation without a proportional increase in parameters"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A recurrent model computes each hidden state from the previous one with the same function, so one fixed-size state carries the history.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "as a function of the previous hidden state"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "they generate a sequence of hidden states"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Attention models dependencies without regard to their distance, and looped transformers keep recurrence's parameter saving, but their residual parameterization must stay stable as blocks are revisited.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "allowing modeling of dependencies without regard to their distance in the input or output sequences"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "its residual parameterization must remain stable as the same physical blocks are revisited many times"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The paper tested loop counts 1, 3, 5 and 7 on GPT-2 small and medium; whether the boundary holds at larger scale is left to future work.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "the GPT-2 small and GPT-2 medium backbones, varying loop count"
+      },
+      {
+       "label": "Appendix C",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "is left to future work"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Looped transformers decouple depth from parameter count, so depth is how many times the signal is transformed, not how many weights are stored.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2607.13491",
+       "quote": "Transformers decouple these axes"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

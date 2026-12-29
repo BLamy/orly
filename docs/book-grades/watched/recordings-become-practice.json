@@ -3,369 +3,405 @@
  "title": "Recordings Become Practice",
  "gradedAt": "2026-12-29",
  "fingerprint": "2c04100a6ad56985",
- "watchedAt": "2026-12-29T07:41:33.474Z",
+ "watchedAt": "2026-12-29T08:24:02.615Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
- "scores": {
-  "accuracy": 7,
-  "depth": 6,
-  "clarity": 6.5,
-  "story": 6.5,
-  "visual": 7,
-  "sync": 8,
-  "sound": 8,
-  "curiosity": 6.5
+ "gradedAgain": {
+  "previousMean": 6.94,
+  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
  },
- "mean": 6.94,
+ "scores": {
+  "accuracy": 8,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 7,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.56,
  "pass": false,
  "notes": {
-  "accuracy": "Chapter 1's claims (0:10 to 0:38) trace to the rrweb and Replay quotes, and the leakage and provenance lines (0:39 to 1:21) are sound. Chapter 2's masking claim (0:45 to 0:56) matches the cited rrweb guide quotes ('masked by default', 'rr-mask'). Chapter 3 at 0:53 to 0:56 shows 'over 80% agree with people · not all' as a limit, but the cited paper says that 80% matches agreement between humans, and the book omits that comparison. Chapter 2 at 0:11 says 'compressed recording chunks', where the source compresses each event, and at 1:12 'later sessions and unfamiliar sites' has no source.",
-  "depth": "The book names the right mechanisms (snapshots and replay, leakage, masking, grouped splits, held-out test sets, DAgger, position bias), but most of them stay at the level of a definition. Chapter 3 is ML 101: the 'P(target)' curve and '18 steps' are on screen at 0:26 and never explained, and the training step is described but not shown with numbers. An expert would want one worked case.",
-  "clarity": "The on-stage definitions help: 'snapshot = a full copy', 'native = an ordinary Mac app', 'Qwen = a large language model', 'linear ranker: weighted sum of features'. The narration is speakable at 129 to 137 wpm. It is held back at chapter 3 (0:56 to 1:07), where 'constrained decoding' is named and described only as 'changes how a model answers', and by undefined terms such as 'candidate menu' and 'P(target)'.",
-  "story": "Chapter 1 plants 'what they wanted?' and 'did it work?' (0:06 to 0:09) and pays them off at 1:12 to 1:21, when the goal is left unknown and the invented guess is struck through. The 'one example' frame recurs across the three chapters. The closing lines are memorable ('a mountain of unfiltered events is still a mountain of work', chapter 2 at 1:20 to 1:30). The links between chapters are thin: chapter 2 never returns to chapter 1's leakage.",
-  "visual": "Chapter 1 is the strongest: the split-screen re-run (0:24 to 0:38) and the leakage bar that reads 'looks excellent' until 'a shortcut: the toast follows the click' (1:03 to 1:12). Chapter 2's rebuild after 'S2 corrected' (0:40 to 0:44) and the eligibility gate are clear. Chapter 3's dial panels (0:56 to 1:07) and the dot grid for the big model (1:19 to 1:30) are abstract, and the P(target) chart is small.",
-  "sync": "Labels land on the word they name, with a median of 0.1 to 0.5 s, none late, and no number early. Two examples: at chapter 2 0:55 the toggle flips to 'your choice' as 'explicit choice' is said, and at chapter 3 1:19 to 1:21 'Qwen' appears, then 'not needed first'. Small misses: chapter 1 at 0:56 says 'focus' while the marked event is 'style', and the stage goes blank for about a second at chapter 2 0:45 and chapter 3 0:45.",
-  "sound": "Pace is 129 to 137 wpm per chapter, and every line is in the 121 to 168 band. No slips, and loudness and peaks are steady across the three chapters. Identifiers are expanded for the ear ('command-line tool', 'browser database'), but 'rrweb' and 'Qwen' are spoken without any pronunciation help.",
-  "curiosity": "The leakage framing and 'keep the goal unknown instead of inventing an intention' leave a usable mental model, and 'which events may a model see at prediction time' is a sharp question. Chapter 2 ends on a workflow point and chapter 3 on a modest claim, so the pull to read the code is weaker than the chapter 1 hook."
+  "accuracy": "Every quote I checked supports its line. Ch1 0:00 says none of rrweb's event types records intent, which the events.md quote does not establish. Ch3 0:54 shows 'over 80% agree with people' without the paper's point that this matches human-to-human agreement. Ch3 1:07–1:30 gives design recommendations with no source, and those lines are not labelled as proposals.",
+  "depth": "Ch1 is the strongest part: the rrweb-versus-Replay replay model, leakage from the future into the input at 0:38–1:12, and provenance at 1:13. Ch2 reads as a checklist. 'The choice follows the working prototype' (0:20) gives no trade-off, and eligibility, masking, grouping and the sealed test have no numbers or failure cases. Ch3 has one real number (chance is 1 of 3 at 0:26) and the 80% figure, and nothing on model size, data volume or how often the error compounding happens.",
+  "clarity": "Terms are introduced before use (input, label, weights, sealed test), and each line makes one point in speakable sentences. The on-screen captions match the voice. It is held back by 'This is where learning happens' (ch3 0:56), which follows the teacher-audit line and so refers to the wrong topic, and by jargon that is never explained in the voice: constrained decoding, P(target), rr-mask and IndexedDB.",
+  "story": "A clear three-part arc: evidence (ch1), a local workshop (ch2), a small model (ch3). The planted 'what they wanted? / did it work?' at 0:06 is paid off with 'goal unknown' at 1:16 and 'outcome: evidence only' at 1:25. Ch3 reuses ch1's Display name and Save choices, but nothing in ch2 or ch3 returns to the goal or the outcome. The closing line 'one small model, one ranking task' at 1:26–1:30 lands.",
+  "visual": "Ch1 frames carry the idea: the struck-through guess 'wants to rename the account' (1:19) and the crossed-out arrows with 'a shortcut: the toast follows the click' (1:10–1:12). Ch3's diverging 'errors compound' path (0:40) and the frozen dials in decoding (0:59) are real pictures. Ch2 is mostly labelled boxes, and the 'S2 corrected' pill at 0:42 collides with the S3 node. The stage also empties briefly at about 0:45 and 1:08 between beats.",
+  "sync": "Labels land with their words. 'correction' appears at 0:43 as the narrator says it, 'errors compound' at 0:40, 'same top choice?' at 1:15 with 'verify'. The measured picture-to-sound lag is 27–31 ms. The one number that is drawn but not spoken is the 80% at 0:54, which is faded and small.",
+  "sound": "Pace is 134, 129 and 137 wpm over the three chapters, and every line falls within 121 to 168 wpm. There are no slips, loudness is steady at -17.3 to -17.4 LUFS, and the longest pause is 1.43 s. It is held back because 'rrweb' (ch1 0:10) and 'Qwen' (ch3 1:18) are never expanded in the voice, only on screen, and a few sentences are dense for the ear (ch1 0:10, ch3 0:56).",
+  "curiosity": "The leakage line gives a sharp model: a model 'can appear excellent by reading clues created by the very action it is supposed to predict' (ch1 1:02 to 1:12). The question 'what they wanted?' is a real hook. On screen, nothing invites a viewer to look at code or try a next step, so the pull to open the rrweb or Replay sources is weak."
  },
  "issues": [
   {
    "chapter": 1,
    "at": "0:10",
    "severity": "major",
-   "problem": "'Replay' is the subject of the chapter and is used from 0:10 ('Replay works differently') but is never defined. A newcomer cannot tell what it is or why it differs from rrweb.",
-   "fix": "Add one line before the comparison defining Replay (for example, a browser recorder that can be replayed to any point) and keep the rrweb definition beside it.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "1:02",
-   "severity": "major",
-   "problem": "The idea of data leakage is described in detail (the model reads clues created by the action it predicts) but is never named, so the viewer has no term to look up, and the source is the standard 'data leakage' pitfall.",
-   "fix": "Say the name in the narration ('This is data leakage') and state the rule in one clause: information that would not be available at prediction time must not reach the input.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:53",
-   "severity": "major",
-   "problem": "The stage shows 'over 80% agree with people · not all' as a limitation. The cited paper says 80% equals the agreement between humans, which the book omits, so a viewer reads it as a flaw. The number is not spoken.",
-   "fix": "Say the comparison aloud ('about as often as people agree with each other') and show the human baseline on screen, so the point is framed as contested.",
+   "problem": "The voice never expands 'rrweb' or 'Replay'. The only explanation ('rrweb = a web page recorder') is on screen, so a listener who hears the narration alone does not learn what either tool is.",
+   "fix": "Expand both on first mention in the voice: 'rrweb, a web page recorder' and 'Replay, which records a browser's inputs'.",
    "grader": 1
   },
   {
-   "chapter": 3,
-   "at": "0:10",
+   "chapter": 2,
+   "at": "0:20",
    "severity": "major",
-   "problem": "The linear ranker is shown as three dials. No feature value, weight or score is shown, so the 'weighted sum' cannot be followed or reproduced.",
-   "fix": "Put one feature value and one weight on screen, and compute one choice's score step by step.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:56",
-   "severity": "major",
-   "problem": "'Constrained decoding' is named and described only as 'changes how a model answers', and 'This is where learning happens' is then followed by a contrast the viewer must infer.",
-   "fix": "Define it in one clause ('the model may only pick from allowed answers'), then say directly that the weights do not change under it.",
+   "problem": "'The choice follows the working prototype' is the only trade-off on the storage question. Depth is held down by a checklist with no trade-off and no number anywhere in the chapter.",
+   "fix": "Name one concrete trade-off, such as the browser database's storage limits against chunked compressed files in a native database, and one real figure for the size of a chunk or an example.",
    "grader": 1
   },
   {
    "chapter": 3,
    "at": "0:54",
    "severity": "major",
-   "problem": "The only sourced number, 'over 80% agree with people, not all', is on screen for about two seconds in dim, small text and is not spoken. It drops the source's comparison, that 80% matches agreement between humans, so a viewer reads the teacher as unreliable at its best.",
-   "fix": "Speak the figure in the narration with the human comparison, then the position-bias caveat, and keep it on screen legibly for at least four seconds.",
+   "problem": "The stage says 'over 80% agree with people' and 'not all' for 'a larger model'. The source is one judge, GPT-4, compared with human preference, and its agreement matched how often people agree with each other. The label names no judge, is faint, and the narration never says it.",
+   "fix": "Name the judge and the comparison, say it in the narration, and make it legible, e.g. 'GPT-4, judging chat answers, agreed with people over 80 percent of the time, about as often as people agree with each other.'",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "0:54",
+   "at": "0:21",
    "severity": "major",
-   "problem": "The stage shows 'over 80% agree with people' and '· not all' in small text that fades out in about two seconds. The voice never says the figure, never names GPT-4, and never says it matches human-to-human agreement, so the number reads as a bare accuracy rate.",
-   "fix": "Say the figure aloud with its comparison (a strong judge matched human preferences on over 80% of comparisons, about as often as humans match each other, but not all of them) and hold the number on screen long enough to read.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:26",
-   "severity": "major",
-   "problem": "The 'P(target)' curve, 'chance: 1 of 3' and '18 steps' appear and are never explained. The training beat is a general description with no numbers, so the mechanism is not shown.",
-   "fix": "Spell out in one sentence what the curve plots and what one step changes, then give one worked number (for example, the chance of 1 in 3 rising after 18 steps), using a value that matches the plotted curve.",
-   "grader": 3
+   "problem": "Training is described only as adjusting the weights. The loss is never named, so the P(target) curve at 0:26 to 0:30 shows a number the viewer has no reason to care about.",
+   "fix": "Name the loss in one sentence: how little probability the right choice got. Then say each dial moves a small step to raise it, and show that number rising in the same chart.",
+   "grader": 2
   },
   {
    "chapter": 3,
    "at": "1:18",
    "severity": "major",
-   "problem": "The close does not connect back to the leakage rule of chapter 1 or the sealed test of chapter 2. The three chapters read as separate lessons, and the 'did it work?' question from chapter 1 is not revisited.",
-   "fix": "End by tying the small model back to the earlier rules: its scores must be checked on the sealed test and must not see the outcome that the action produced.",
+   "problem": "The sealed test set built in chapter 2 (1:07 to 1:20) never comes back. The chapter 3 close does not call back to it or to chapter 1's leakage point, so the three chapters do not form one argument.",
+   "fix": "Close with one line that ties them together, e.g. the corrections go into training while the sealed set stays sealed, or the chapter 1 leakage rule applies to the corrections.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "The ranker is three dials and chips that repeat the words 'page features', 'recent history' and 'optional task'. No feature value or weight is shown and no weighted sum is computed, so the score bars rise with no visible arithmetic and the chapter's one mechanism is never shown.",
+   "fix": "Show one example with values, e.g. Email focused = 1, Display name recent = 0, optional task = 1. Show three weights and the sum that becomes each bar's score, then show one weight update changing the sum.",
    "grader": 3
   },
   {
    "chapter": 1,
-   "at": "0:56",
+   "at": "0:00",
    "severity": "minor",
-   "problem": "The narration says 'focus changes' but the marked timeline event is 'style'. No focus event is drawn.",
-   "fix": "Mark a focus event on the timeline, or say 'style' in the narration at that point.",
+   "problem": "'None of its event types records what the person intended' goes beyond the events.md quote, which describes how events arrive and does not list every event type.",
+   "fix": "Cite the events.md list and say that none of the listed event types has an intent field, or soften the claim to what the quote shows.",
    "grader": 1
   },
   {
    "chapter": 1,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The narration says the docs 'say to prefer the command-line tool'. The quoted docs line is 'Prefer the CLI when you can.' The condition is dropped.",
+   "fix": "Say 'prefer the command-line tool when you can'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "'rrweb' is never expanded in the voice. 'An rrweb recording' is spoken with no gloss, and the 'web page recorder' expansion appears only on screen.",
+   "fix": "Say 'rrweb, a web page recorder' in the narration at its first use.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "'a made-up guess' under the struck-through goal is almost invisible in the frames at 1:20–1:21.",
+   "fix": "Give it full contrast for its beat, or drop it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The 'S2 corrected' pill overlaps the S3 node in the sources diagram, so the label and the node are both hard to read in that frame.",
+   "fix": "Move the pill off the S3 node or widen the spacing between S2 and S3.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The stage goes blank for about a second between the rebuild picture and the eligibility gate. Ch3 does the same at about 1:08 before the native-app picture.",
+   "fix": "Hold the last picture until the next one replaces it, rather than clearing the stage between beats.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "'Compressed recording chunks' is cited to the rrweb packer README, which says it compresses each event separately. The chunking is the book's own design, not what the source says.",
+   "fix": "Present chunking as this workshop's choice, or cite a source for chunked compression.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "'We can retain raw data for a bounded period' is backed by GDPR Article 5(1)(e), which covers personal data only. The narration does not say so.",
+   "fix": "Scope the claim to personal data, e.g. 'Personal data in recordings should be kept only as long as needed.'",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The 'S2 corrected' pill sits on top of the S3 circle, so the two overlap at the top of the sources tree.",
+   "fix": "Move the pill above S2, or shift S3 to the right.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The stage goes empty for about a second between the sources tree and the eligibility gate.",
+   "fix": "Crossfade into the next scene instead of clearing first.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The dashed ghost S1 B on the graded side reads as a placement. The red X that says it breaks the rule arrives about a second later.",
+   "fix": "Show the X together with the ghost, or label the ghost 'would break the rule'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
    "at": "1:19",
    "severity": "minor",
-   "problem": "'a made-up guess' sits under the struck-through 'wants to rename the account' in near-invisible grey, so the label that says the guess is invented is hard to read.",
-   "fix": "Raise the contrast of the 'made-up guess' label to match the caption colour.",
+   "problem": "'a model that only memorized layouts fails here' is small and fades before a viewer can read it, and the narration never mentions it.",
+   "fix": "Hold it at full contrast for the whole line, or say it in the narration.",
    "grader": 2
   },
   {
-   "chapter": 1,
-   "at": "0:01",
+   "chapter": 2,
+   "at": "0:25",
    "severity": "minor",
-   "problem": "The white playhead line runs through the first timeline caption ('recording = a log of what the page did') and cuts through the word 'the' in the opening frame.",
-   "fix": "Place the timeline caption above the track, clear of the playhead's path, or start the playhead after the caption has been read.",
-   "grader": 2
+   "problem": "The S1 A chip slides over the 'training examples' label and covers part of the word 'training' for about a second.",
+   "fix": "Place the label clear of the chip, or fade the label in after the chip lands.",
+   "grader": 3
   },
   {
-   "chapter": 1,
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The 'S2 corrected' pill overlaps S3's circle from 0:41 to 0:44.",
+   "fix": "Move the pill above S2 so it does not touch S3.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The stage is empty for about a second between the sources scene and the 'eligible?' scene.",
+   "fix": "Start the eligibility scene as the sources fade, so the stage never empties.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'small, can be rebuilt' is set in very dim text on the dark stage and is hard to read.",
+   "fix": "Raise its contrast to the level of the other labels.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
    "at": "1:20",
    "severity": "minor",
-   "problem": "The 'a made-up guess' ghost text is nearly invisible against the dark stage.",
-   "fix": "Raise its contrast or remove it.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:45",
-   "severity": "minor",
-   "problem": "The stage is empty for about a second at the start of the eligibility line (the 45.1 s frame is blank).",
-   "fix": "Fade the eligibility gate in from the first word of the line, or hold the sources until the gate appears.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:17",
-   "severity": "minor",
-   "problem": "'a model that only memorized layouts fails here' fades to near-invisible by the last frame of the line (80.5 s), and it is missing from the text-on-stage list.",
-   "fix": "Keep the line fully visible until the narration ends, and check why it is absent from the sampled text.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:42",
-   "severity": "minor",
-   "problem": "In the reduced frame, the 'S2 corrected' pill runs into the S3 circle.",
-   "fix": "Move the pill below the S2 node, clear of S3.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:11",
-   "severity": "minor",
-   "problem": "'compressed recording chunks' is cited to a packer that compresses each event separately. No quoted source supports chunking.",
-   "fix": "Say 'compressed events', or cite a source for chunking.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:12",
-   "severity": "minor",
-   "problem": "'Later sessions and unfamiliar sites help reveal…' is not in the scikit-learn passage cited for that line.",
-   "fix": "Cite a source for it, or mark it as the book's own practice.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:40",
-   "severity": "minor",
-   "problem": "The 'S2 corrected' pill overlaps the S3 node from about 0:40 to 0:44, hiding part of the node while the rebuild is named.",
-   "fix": "Move the pill above the row or offset S3 so the two do not share space.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "1:13",
-   "severity": "minor",
-   "problem": "A red caption, 'a model that only memorized layouts fails here', appears on the sealed-test board around 1:13-1:20. It is not in the narration, is faint in the settled frame, and states a conclusion the line only implies.",
-   "fix": "Either narrate it, so the claim is made deliberately, or remove it. If it stays, make it legible at caption size.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:45",
-   "severity": "minor",
-   "problem": "The stage empties for about 1-2 seconds at the boundary to line 4 (also at ch3 0:46 and 0:57). The picture drops out before the next object enters, which is a dead beat.",
-   "fix": "Hold the last state until the first element of the next line enters, or start the next element on the same beat as the line change.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:11",
-   "severity": "minor",
-   "problem": "'Compressed recording chunks' does not match the cited source, which compresses each rrweb event separately as it is emitted. A viewer could take away a chunk-based design the source does not describe.",
-   "fix": "Say 'compressed per event' or cite a source for chunking.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:42",
-   "severity": "minor",
-   "problem": "The 'S2 corrected' pill sits on top of the S3 circle and hides part of its label.",
-   "fix": "Move the pill clear of the S3 circle.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "1:00",
-   "severity": "minor",
-   "problem": "The leakage frame shows a dashed 'S1 B' ghost on the graded side and a red X, neither explained. The caption that gives the rule ('not on both sides') appears only after the picture has already dissolved.",
-   "fix": "Label the dashed ghost as the leak it would cause, and hold the rule caption while the X appears.",
+   "problem": "'a model that only memorized layouts fails here' is red on dark and sits over the top edge of the sealed-test box. It is legible only at about 0:78–0:79.",
+   "fix": "Raise its contrast and keep it on screen until 'memorized layouts' has been spoken.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:45",
+   "at": "0:54",
    "severity": "minor",
-   "problem": "The stage is nearly blank for about 1.5 s between the correction line and the teacher panel (46 s frame), and blank again at 1:08 before the native app appears.",
-   "fix": "Start the teacher panel on the line's first word and bring the native app in at the start of its line.",
+   "problem": "'Over 80% agree with people · not all' is drawn small and faded and is not spoken. It also leaves out the paper's point that this agreement equals the agreement between humans, which changes how the figure reads.",
+   "fix": "Say the figure aloud and include the human-to-human baseline, or remove it from the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'This is where learning happens' follows the teacher audit, so 'this' is ambiguous. The next picture shows decoding, which does not learn anything, so the line reads as if decoding were the learning step.",
+   "fix": "Say 'Learning happens in training, not in decoding' and then contrast the two as the picture shows them.",
    "grader": 1
   },
   {
    "chapter": 3,
    "at": "0:26",
    "severity": "minor",
-   "problem": "The P(target) chart with '18 steps' and 'chance: 1 of 3' reads as measured data. Only the panel's 'a made-up example' label marks it as invented, and its labels are the smallest text in the chapter.",
-   "fix": "Label the chart 'illustrative', as the other sketches are, and enlarge its labels.",
+   "problem": "The P(target) chart labels ('share for the right choice', 'chance: 1 of 3', '18 steps') are about 13 px on the stage, which is small for a key number.",
+   "fix": "Enlarge the labels to the caption size.",
    "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The verify-and-export line and the 'not a prerequisite' line are design recommendations with no source, and they are not marked as proposals.",
+   "fix": "Mark them as a proposed workflow or give a source for the claim that verification keeps decisions consistent.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'This is where learning happens' opens a passage about constrained decoding, which does not learn. The chapter never ties decoding to the ranker it has built, which only scores a menu.",
+   "fix": "Lead with 'Training is where learning happens', then add one line: a linear ranker only scores a menu, so decoding matters for models that write text.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "A green tick sits beside 'same top choice?' while the caption says 'a check to run, not a result'. The picture reads as a pass.",
+   "fix": "Leave the check box empty until a real comparison result is drawn, or drop the tick.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The sketch fades to an empty stage for about a second before the teacher appears.",
+   "fix": "Crossfade into the teacher scene instead of clearing first.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The P(target) inset labels ('share for the right choice', 'chance: 1 of 3', '18 steps') are too small to read comfortably, and the curve is not marked as illustrative.",
+   "fix": "Enlarge the labels and mark the curve 'illustrative, not measured'.",
+   "grader": 2
   },
   {
    "chapter": 3,
    "at": "1:19",
    "severity": "minor",
-   "problem": "'Qwen' is spoken with no pronunciation help. 'rrweb' at chapter 1 0:10 is the same case.",
-   "fix": "Give the pronunciation once in the narration, or spell 'R R web' for the ear.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:56",
-   "severity": "minor",
-   "problem": "At the end of the line the 'target: the right answer' label is drawn over the 'proposal → audit → target' pill, leaving 'prop' visible. That pill is the line's own point.",
-   "fix": "Stagger the two labels so the pill is fully legible before the target label appears.",
+   "problem": "'Qwen' is spoken with no pronunciation help, and what it is appears only on screen, after the word.",
+   "fix": "Add the gloss to the spoken line, e.g. 'a large language model called Qwen'.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "0:43",
+   "at": "0:00",
    "severity": "minor",
-   "problem": "The fix the line names, collecting corrections on the states the learner reaches, appears only as green dots with a small 'correction' label for about two seconds before the path fades out.",
-   "fix": "Keep the correction marks on screen for the length of the line and label them with the phrase 'correction on the model's own path'.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:56",
-   "severity": "minor",
-   "problem": "The 'target: the right answer' label is drawn over the 'proposal → audit → target' pill for about a second.",
-   "fix": "Stagger the two labels so neither covers the other.",
+   "problem": "The narration says 'before a neural network enters the picture', but the only network drawing is a faint sketch at 0:08–0:09. No network appears again in chapter 3 until the Qwen grid.",
+   "fix": "Draw a small network early, labelled 'later', and keep it on screen until the sentence ends.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:59",
+   "at": "0:28",
    "severity": "minor",
-   "problem": "The decoding-versus-training picture relies on lock icons and a 'blocked' row. Nothing shows one candidate being removed while the weights stay put, so the contrast is hard to read.",
-   "fix": "Animate a single candidate being removed in the decoding half, then show the same weights moving in the training half.",
+   "problem": "The P(target) curve over '18 steps' has no axis values and is not marked as a sketch, unlike the other two sketches labelled 'a sketch, no data'. It reads like a measured training run.",
+   "fix": "Label it 'illustrative, not a run' or give its axis values.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The chapter's one number, 'over 80% agree with people', is a small grey gauge that starts to fade as the sentence ends, so the figure is hard to read.",
+   "fix": "Show '80%' large and keep it on screen until 'not all of them' is spoken.",
    "grader": 3
   },
   {
    "chapter": 3,
    "at": "0:46",
    "severity": "minor",
-   "problem": "The stage is nearly empty for about a second as the sketch fades and the next example starts. Chapter 2 has similar empty beats at 0:45 and 0:56.",
-   "fix": "Keep one element on stage through each transition, such as the previous example shrinking into the next one.",
+   "problem": "The stage goes blank for about a second after the correction loop, before the teacher scene starts.",
+   "fix": "Hold the correction loop until the line ends, or fade it out with a label.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "1:18",
+   "at": "0:56",
    "severity": "minor",
-   "problem": "'Qwen' is never given a spoken pronunciation, which is a risk for a listener.",
-   "fix": "Say 'Qwen' once with a pronunciation hint, or name it as a model family the first time.",
+   "problem": "'This is where learning happens' follows the teacher-audit line, so it is unclear whether it refers to the teacher or to training. The sentences after it describe decoding, which is not learning.",
+   "fix": "Open with 'Training is where learning happens', then state that constrained decoding only changes how the model answers.",
    "grader": 3
   },
   {
    "chapter": 3,
    "at": "1:07",
    "severity": "minor",
-   "problem": "The claims in lines 6 and 7 (verify consistency after export; a big model is not a prerequisite) have no sources, unlike the other lines.",
-   "fix": "Cite a source for the consistency check or mark it explicitly as a plan rather than a finding.",
+   "problem": "Lines 6 and 7 carry no source, yet they make checkable claims: that a native run can be verified against the browser, and that a big model trained inside Chrome is not needed first.",
+   "fix": "Cite a source for each, or mark them plainly as design choices rather than facts.",
    "grader": 3
   }
  ],
- "bestMoment": "Chapter 1 at 1:02 to 1:12. The score bar reads 'looks excellent' while red arrows link it to the Saved toast the click caused, and then the caption 'a shortcut: the toast follows the click' lands. The picture makes the leakage argument itself, and it is the clearest idea in the book.",
- "confidence": "High on the visual and sync reading, since I read all 18 frame pages and all six per-second sheets. Medium on accuracy: I judged the quotes as the evidence gives them and did not open the sources myself. Low on sound: I judged it from the measured figures, not by hearing the recording.",
+ "bestMoment": "Chapter 1 at 1:12. The score bar reads 'looks excellent' after the click, then a red arrow carries the 'Saved' toast back across the timeline to the input, labelled 'a shortcut: the toast follows the click'. The viewer sees the leak rather than only hearing about it, and the narration names it as 'a misleading shortcut' in the same beat.",
+ "confidence": "High on the visuals, timing and loudness, which I read from the pages, per-second sheets and measurements. Medium on sound: I could not hear the pronunciation of rrweb, Qwen or IndexedDB, and I judged the voice only from the measured pace and the speech-to-text output. Motion was sampled at one frame per second, so I could not judge smoothness. I did not open the other grader transcripts in the folder.",
  "each": [
   {
-   "accuracy": 7,
-   "depth": 5.5,
-   "clarity": 6.5,
-   "story": 6.5,
-   "visual": 7,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 6.5
-  },
-  {
-   "accuracy": 7,
+   "accuracy": 8,
    "depth": 6.5,
    "clarity": 7,
-   "story": 7.5,
-   "visual": 7,
-   "sync": 8,
-   "sound": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 8.5,
+   "story": 6.5,
+   "visual": 8.5,
+   "sync": 8.5,
+   "sound": 8.5,
    "curiosity": 7.5
   },
   {
-   "accuracy": 7,
-   "depth": 6,
-   "clarity": 6.5,
-   "story": 6.5,
+   "accuracy": 8,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
    "visual": 7,
-   "sync": 8,
+   "sync": 8.5,
    "sound": 8,
-   "curiosity": 6.5
+   "curiosity": 7.5
   }
  ],
  "reasons": [
   {
-   "accuracy": "Chapter 1's claims (0:10 to 0:38) trace to the rrweb and Replay quotes, and the leakage and provenance lines (0:39 to 1:21) are sound. Chapter 2's masking claim (0:45 to 0:56) matches the cited rrweb guide quotes ('masked by default', 'rr-mask'). Chapter 3 at 0:53 to 0:56 shows 'over 80% agree with people · not all' as a limit, but the cited paper says that 80% matches agreement between humans, and the book omits that comparison. Chapter 2 at 0:11 says 'compressed recording chunks', where the source compresses each event, and at 1:12 'later sessions and unfamiliar sites' has no source.",
-   "depth": "Concept-level throughout. Chapter 1 gives no mechanism beyond 'replay to that point' (0:10 to 0:24), and the only numbers are '18 steps', 'chance: 1 of 3' and the 80%. Chapter 3 (0:10 to 0:31) names a linear ranker with features and weights but shows only three dials, so no score can be followed. The leakage framing (1:02 to 1:12) and the teacher audit (0:46 to 0:56) are the parts an expert would respect.",
-   "clarity": "The on-stage definitions help: 'snapshot = a full copy', 'native = an ordinary Mac app', 'Qwen = a large language model', 'linear ranker: weighted sum of features'. The narration is speakable at 129 to 137 wpm. It is held back at chapter 3 (0:56 to 1:07), where 'constrained decoding' is named and described only as 'changes how a model answers', and by undefined terms such as 'candidate menu' and 'P(target)'.",
-   "story": "Chapter 1 plants 'what they wanted?' and 'did it work?' (0:06 to 0:09) and pays them off at 1:12 to 1:21, when the goal is left unknown and the invented guess is struck through. The 'one example' frame recurs across the three chapters. The closing lines are memorable ('a mountain of unfiltered events is still a mountain of work', chapter 2 at 1:20 to 1:30). The links between chapters are thin: chapter 2 never returns to chapter 1's leakage.",
-   "visual": "Chapter 1 is the strongest: the split-screen re-run (0:24 to 0:38) and the leakage bar that reads 'looks excellent' until 'a shortcut: the toast follows the click' (1:03 to 1:12). Chapter 2's rebuild after 'S2 corrected' (0:40 to 0:44) and the eligibility gate are clear. Chapter 3's dial panels (0:56 to 1:07) and the dot grid for the big model (1:19 to 1:30) are abstract, and the P(target) chart is small.",
-   "sync": "Labels land on the word they name, with a median of 0.1 to 0.5 s, none late, and no number early. Two examples: at chapter 2 0:55 the toggle flips to 'your choice' as 'explicit choice' is said, and at chapter 3 1:19 to 1:21 'Qwen' appears, then 'not needed first'. Small misses: chapter 1 at 0:56 says 'focus' while the marked event is 'style', and the stage goes blank for about a second at chapter 2 0:45 and chapter 3 0:45.",
-   "sound": "Pace is 129 to 137 wpm per chapter, and every line is in the 121 to 168 band. No slips, and loudness and peaks are steady across the three chapters. Identifiers are expanded for the ear ('command-line tool', 'browser database'), but 'rrweb' and 'Qwen' are spoken without any pronunciation help.",
-   "curiosity": "The leakage framing and 'keep the goal unknown instead of inventing an intention' leave a usable mental model, and 'which events may a model see at prediction time' is a sharp question. Chapter 2 ends on a workflow point and chapter 3 on a modest claim, so the pull to read the code is weaker than the chapter 1 hook."
+   "accuracy": "Every quote I checked supports its line. Ch1 0:00 says none of rrweb's event types records intent, which the events.md quote does not establish. Ch3 0:54 shows 'over 80% agree with people' without the paper's point that this matches human-to-human agreement. Ch3 1:07–1:30 gives design recommendations with no source, and those lines are not labelled as proposals.",
+   "depth": "Ch1 is the strongest part: the rrweb-versus-Replay replay model, leakage from the future into the input at 0:38–1:12, and provenance at 1:13. Ch2 reads as a checklist. 'The choice follows the working prototype' (0:20) gives no trade-off, and eligibility, masking, grouping and the sealed test have no numbers or failure cases. Ch3 has one real number (chance is 1 of 3 at 0:26) and the 80% figure, and nothing on model size, data volume or how often the error compounding happens.",
+   "clarity": "Most terms are defined on screen before use: rrweb (0:11), native (ch2 0:07), linear ranker (ch3 0:05), teacher, Qwen, sealed test. The narration is speakable in most places. Ch2 0:59–1:06 stacks grouping, duplicates, near-identical behaviour and the evaluation boundary in one sentence. Ch3 0:59 says 'This is where learning happens' right after the teacher audit, then shows decoding first, so the antecedent is unclear.",
+   "story": "A clear three-part arc: evidence (ch1), a local workshop (ch2), a small model (ch3). The planted 'what they wanted? / did it work?' at 0:06 is paid off with 'goal unknown' at 1:16 and 'outcome: evidence only' at 1:25. Ch3 reuses ch1's Display name and Save choices, but nothing in ch2 or ch3 returns to the goal or the outcome. The closing line 'one small model, one ranking task' at 1:26–1:30 lands.",
+   "visual": "Ch1 frames carry the idea: the struck-through guess 'wants to rename the account' (1:19) and the crossed-out arrows with 'a shortcut: the toast follows the click' (1:10–1:12). Ch3's diverging 'errors compound' path (0:40) and the frozen dials in decoding (0:59) are real pictures. Ch2 is mostly labelled boxes, and the 'S2 corrected' pill at 0:42 collides with the S3 node. The stage also empties briefly at about 0:45 and 1:08 between beats.",
+   "sync": "Labels land with their words. 'correction' appears at 0:43 as the narrator says it, 'errors compound' at 0:40, 'same top choice?' at 1:15 with 'verify'. The measured picture-to-sound lag is 27–31 ms. The one number that is drawn but not spoken is the 80% at 0:54, which is faded and small.",
+   "sound": "Pace is 129–137 wpm per chapter, with lines at 121–168 wpm, inside the band. No slips, loudness about -17 LUFS, longest pause 1.43 s. It is held back by identifiers the voice never expands: rrweb and Replay in ch1 0:00–0:10 are explained only on screen, and Qwen at 1:19 is not expanded aloud. A few sentences are dense for the ear, such as 'represented in the model's weights' at 0:59 and the evaluation-boundary line at 0:59–1:06.",
+   "curiosity": "'Goal unknown' (1:16) and 'a check to run, not a result' (1:17) leave real questions open. 'Same top choice?' (1:15) invites the viewer to ask how closely a small model can match the teacher. Nothing shows a concrete artifact or code, so the book does not make you want to look at the code."
   },
   {
-   "accuracy": "Most lines trace to their quotes: ch1 0:24-0:38 correctly reports Replay's 'Prefer the CLI' advice and re-run caveat, and ch1 1:02-1:12 correctly ties leakage to a misleading shortcut. The weak point is ch3 0:54-0:56, where the only sourced number, 'over 80% agree with people', appears on screen for about two seconds, is not spoken, and drops the source's comparison (the 80% matches agreement between humans). Read alone, it suggests the teacher is shaky at its best. 'rrweb = a web page recorder' (ch1 0:11) is a loose gloss.",
-   "depth": "The mechanisms are right: evidence versus intent, replay to a point, leakage, held-out sealed test, grouped splits, compounding errors, position bias, and the split between decoding and weights. But most are shown as pictures without their names or numbers. Leakage (ch1 1:02), the grouped split (ch2 0:56-1:06) and the correction fix (ch3 0:31-0:45) are never named, and the only sourced figure is unspoken. The 'P(target)' chart (ch3 0:26-0:30) is illustrative, not a result.",
-   "clarity": "Most terms are defined on screen (rrweb, linear ranker, weights, baseline, label, teacher), and the lines are speakable. 'Replay' is central to chapter 1 ('Replay works differently', 0:10) but is never defined, so a newcomer cannot tell what it is. 'Constrained decoding' (ch3 0:56) is named with no gloss, and 'This is where learning happens' opens the line before the distinction it depends on.",
-   "story": "There is a real arc. The on-screen question 'what they wanted?' (ch1 0:06) is answered honestly as 'unknown' (ch1 1:16), then returns as the 'optional task' input in ch3 (0:15). The 'one example' frame recurs across chapters, and the endings land: 'a mountain of unfiltered events is still a mountain of work' (ch2 1:20) and 'a much smaller model that learns one useful ranking task well' (ch3 1:26). The weak link is that chapter 2's sessions S1-S4 are never used again, so the workshop does not feed chapter 3.",
-   "visual": "Three frames carry their ideas without captions: the one-example panel with goal, state, choices, action and outcome (ch1 1:13-1:33), the sealed-test board with later-session and unseen-site chips (ch2 1:07-1:20), and the compounding-error path (ch3 0:31-0:45). Frames are legible at caption size. Held back by repeated rounded boxes, a label that collides with a node (ch2 0:40), a label covering the pill it sits beside (ch3 0:56), and near-invisible grey captions (ch1 1:19, ch3 0:54).",
-   "sync": "Labels land within 0.1-0.5 s of their words, none late, no number early, and live audio-to-picture stayed within 24-28 ms. Motion follows the narration: rrweb events and the 'click Save' cue (ch1 0:39-1:01), the S2 rebuild (ch2 0:40-0:44), and the decoding dials freezing (ch3 0:59-1:07). The only drops are 1-2 second empty stages between lines (ch2 0:45, ch3 0:46 and 0:57), which hold back the score slightly.",
-   "sound": "Pace is inside the band on all three chapters (129-137 wpm overall, 121-168 per line). Loudness is steady at about -17 LUFS, there are no slips, and the longest pause is 1.43 s. Held back by two pronunciation risks the voice does nothing about: 'rrweb' (ch1 0:10) and 'Qwen' (ch3 1:19). The narration never gives a spoken form or a guide for either.",
-   "curiosity": "The sharpest moments leave a question: how a reviewer can tell what someone wanted (ch1 0:53-1:21), and why a score that 'looks excellent' is a shortcut because the toast follows the click (ch1 1:02-1:12). The book links only to the rrweb guide and names no concrete code path, so the urge to open the code is weaker than the urge to think further."
+   "accuracy": "Most lines carry a quote that supports them, and the Replay, rrweb, leakage and group-split claims match their sources. It is held back at ch3 0:54, where the stage shows 'over 80% agree with people' for 'a larger model', with no judge named and in faint type that the narration never says; the source is GPT-4 against human preference, at the level people agree with each other. Smaller slips: ch1 0:36 drops 'when you can' from the docs' advice, and ch2 0:17 cites 'compressed chunks' to a packer that compresses each event.",
+   "depth": "The leakage mechanism is concrete: the Saved toast and style change arrive after the click and must not reach the input (ch1 0:46 to 1:12), and group splits keep related sessions on one side (ch2 0:57 to 1:06). The ranker chapter stays at the level of names. Training 'adjusts the weights' without naming the error that shrinks, so the P(target) curve at ch3 0:26 to 0:30 shows a number nobody defines. The only figures are 1 of 3 and 18 steps, both from a sketch.",
+   "clarity": "Terms are named on the stage before or as they are spoken (snapshot = a full copy, weights = the dials, decoding: limits which answers are allowed), and the lines are short and speakable. It is held back a little at ch3 0:56, where 'This is where learning happens' opens a passage about constrained decoding, a method that does not learn; a newcomer could take the sentence as describing it.",
+   "story": "The arc is clear: evidence (ch1), a workshop (ch2), a small model (ch3). The question 'what they wanted?' at ch1 0:06 is paid off at 1:13 with 'keep the goal unknown', and ch1's choices (Display name, Email, Save, Sign out) return as ch3's candidate menu. It is held back because the sealed test set built at ch2 1:07 to 1:20 never comes back, and the ch3 close (1:18 to 1:30) does not call back to it or to ch1's leakage point, so the three chapters read as neighbours rather than one argument.",
+   "visual": "The frames carry the ideas: the score bar that 'looks excellent' before the toast, the A/B swap for position bias, the mountain of events, the locked sealed set. It is held back by an overlap (ch2 0:42, the 'S2 corrected' pill sits on the S3 circle), the stage going empty for about a second at ch2 0:45 and ch3 0:46, and P(target) labels at ch3 0:28 that are too small to read comfortably.",
+   "sync": "Motion lands on the words: the 'excellent' label and bar arrive on the word (ch1 1:03), 'evaluation boundary' comes on the word (ch2 1:05), and the picture runs within about 30 ms of the sound. It is loosened by the faint, unspoken '80%' label at ch3 0:54 to 0:56, and by 'a model that only memorized layouts fails here' (ch2 1:19), which fades before a viewer can read it.",
+   "sound": "Pace is 129 to 137 wpm per chapter, every line sits within 121 to 168, loudness holds at -17.3 to -17.4 LUFS across chapters, and nothing was misheard. The script is written for the ear in short beats. It is held back by 'Qwen' at ch3 1:19, spoken with no pronunciation help and glossed only on screen, after the word.",
+   "curiosity": "The leakage line gives a sharp model: a model 'can appear excellent by reading clues created by the very action it is supposed to predict' (ch1 1:02 to 1:12). The question 'what they wanted?' is a real hook. On screen, nothing invites a viewer to look at code or try a next step, so the pull to open the rrweb or Replay sources is weak."
   },
   {
-   "accuracy": "Most claims are traceable: the rrweb and Replay lines in chapter 1 match their quotes, and the DAgger 'errors compound' and position-bias lines in chapter 3 are supported. Two lapses: chapter 2 at 0:11 says 'compressed recording chunks' where the packer source compresses each event separately, and chapter 3 at 0:54 puts 'over 80% agree with people' on the stage without the paper's point that this matches human-to-human agreement.",
-   "depth": "The book names the right mechanisms (snapshots and replay, leakage, masking, grouped splits, held-out test sets, DAgger, position bias), but most of them stay at the level of a definition. Chapter 3 is ML 101: the 'P(target)' curve and '18 steps' are on screen at 0:26 and never explained, and the training step is described but not shown with numbers. An expert would want one worked case.",
-   "clarity": "Chapter 1 is well built for a newcomer: each term appears on screen and is defined before the next beat. Chapter 3's constrained-decoding beat (0:56 to 1:07) relies on lock icons and a 'blocked' row, and 'constrained decoding' itself is never explained. Chapter 2's leakage frame at 0:58 to 1:06 (a dashed S1 B and a red X) is unclear until the caption arrives.",
-   "story": "Chapter 1 plants 'what they wanted?' and 'did it work?' and pays both off ('goal unknown', 'outcome: evidence only'). Chapter 2 ends on a good image ('a mountain of unfiltered events is still a mountain of work'). Chapter 3 drops the thread: it never returns to the leakage rule or the sealed test from earlier, so the three chapters read as three separate lessons. The closing line 'one small model, one ranking task' is memorable.",
-   "visual": "Chapter 1 carries its idea in pictures: the 'looks excellent' score with the red arrows to the Saved toast is the strongest image. Weaker spots: the stage goes nearly empty for about a second at several scene changes, two labels collide in chapter 2 at 0:42 and chapter 3 at 0:56, and several faint ghost labels (chapter 1 at 1:20, chapter 2 at 0:34) are hard to read at this scale.",
-   "sync": "Labels and motion land on the named words: the 'click Save' label, 'typed Sam', 'rrweb', 'constrained decoding' and 'Qwen' all appear within about 0.5 s of the word, and the picture stays within 28 ms of the sound. The docked issues are the unspoken 80% figure in chapter 3 and the blank beats at the scene changes. Nothing is cut off at the end of any chapter.",
-   "sound": "Pace is within the 110 to 170 band in every line (121 to 168 wpm), pauses are under 1.5 s, the level is even, and no word was slipped. Sentences are written to be spoken. 'rrweb' and 'Qwen' are not given a spoken pronunciation or expansion, which is the only pronunciation risk I found.",
-   "curiosity": "The best hook is the leakage idea: a model can look excellent by reading the toast the action itself caused. The chapter 2 'sealed test' with 'a later session' and 'a site never seen' also leaves a question open. The book does not point to any code or a concrete example to look at, so it stops short of making you want to inspect the code."
+   "accuracy": "Each number and named claim traces to a quote that supports it: rrweb's snapshot/event model and Replay's replay-to-point (ch1 0:01–0:38), the Chrome extension's re-execution caveat and 'Prefer the CLI' (ch1 0:24–0:38), Group K-fold and the held-out test set (ch2 0:56–1:20), and the GPT-4 'over 80% agreement' (ch3 0:48–0:56). It is held back by the unlabelled P(target) curve with '18 steps' (ch3 0:28), which is not marked as a sketch, by GDPR storage limits applied to a local prototype (ch2 0:23), and by lines ch3 1:07 and 1:18, which carry no source.",
+   "depth": "Chapter 1 gives a real mechanism: the input is the state just before the click, and the 'Saved' toast that follows is the leak (ch1 1:00–1:12). Chapter 2 has real trade-offs: retention, masking, grouped splits and a sealed test. Chapter 3 stays glossy. The linear ranker's weighted sum is never computed, no feature or weight has a value, and DAgger's compounding bound and the position-bias fix are not explained. An expert would want one worked score.",
+   "clarity": "Terms are introduced before use (input, label, weights, sealed test), and each line makes one point in speakable sentences. The on-screen captions match the voice. It is held back by 'This is where learning happens' (ch3 0:56), which follows the teacher-audit line and so refers to the wrong topic, and by jargon that is never explained in the voice: constrained decoding, P(target), rr-mask and IndexedDB.",
+   "story": "The arc is clear: evidence is not intent (ch1), keep examples organized, private and split (ch2), then train and verify a small model (ch3). Ch1's 'what they wanted?' and 'did it work?' come back as 'goal: unknown' and 'outcome: evidence only', and ch3 reuses ch2's TRAIN label. It is held back by a closing line ('one small model, one ranking task') that is easy to forget next to ch2's 'a mountain of unfiltered events is still a mountain of work'.",
+   "visual": "Chapter 1 is a strong picture: the blue input box, the green cut line, and red arrows that fly future events back to the input make the leak visible (ch1 0:59–1:12). Chapter 2 is legible but busy, with two label overlaps (0:25, 0:42). Chapter 3 is the weakest: the ranker is three dials and word chips, and the Qwen dot grid (ch3 1:18) is abstract. The last frame of each chapter is clean.",
+   "sync": "Motion lands on words. Audio led the picture by at most 31 ms, labels trail their words by a median of 0.1 to 0.5 s, and no number appears before it is spoken. The only stalls are two blanks of about a second between scenes (ch2 0:45, ch3 0:46), and nothing sits still for long.",
+   "sound": "Pace is 134, 129 and 137 wpm over the three chapters, and every line falls within 121 to 168 wpm. There are no slips, loudness is steady at -17.3 to -17.4 LUFS, and the longest pause is 1.43 s. It is held back because 'rrweb' (ch1 0:10) and 'Qwen' (ch3 1:18) are never expanded in the voice, only on screen, and a few sentences are dense for the ear (ch1 0:10, ch3 0:56).",
+   "curiosity": "The 'toast follows the click' shortcut (ch1 1:12) and the rule that the future stays out of the input give a sharp mental model that a viewer can reuse. The provenance rule (ch1 1:12–1:33) and the 'mountain of unfiltered events' (ch2 1:28) both leave a question open. It points only to docs and not to code or a next step."
   }
  ]
 }

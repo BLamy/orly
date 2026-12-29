@@ -174,7 +174,7 @@ function buildScene() {
   to(archS, 0, voice.end(4) + 0.2);
 
   // line 5: on the server — decoded, looked up in a manifest, increment runs next to the data, 43
-  tl.tween(cam, { x: 420, y: 320, k: 1.3 }, { at: voice.at(5) - 0.2, dur: 1.2, ease: ease.move });
+  tl.tween(cam, { x: 640, y: 320, k: 1.04 }, { at: voice.at(5) - 0.2, dur: 1.2, ease: ease.move });
   to(exO, 0, voice.at(5) - 0.2, 0.4);
   const decO = ch('decO');
   to(decO, 1, voice.on(5, 'decoded'), 0.5);
@@ -233,7 +233,12 @@ function buildScene() {
   const find = ch('find');
   to(find, 1, voice.on(7, 'finds the function'), 0.6, ease.pop);
   const rerender = ch('rerender');
-  to(rerender, 1, voice.on(7, 'page re-renders') - 0.2, 1.4, ease.move);
+  const tRe = to(rerender, 1, voice.on(7, 'page re-renders') - 0.2, 1.2, ease.move);
+  const landR = ch('landR');
+  to(landR, 1, tRe, 0.7, ease.move);
+  const newPage = ch('newPage');
+  to(newPage, 1, tRe + 0.5, 0.3);
+  to(newPage, 0, voice.end(7) + 0.3);
   const worksO = ch('worksO');
   to(worksO, 1, voice.on(7, 'nothing needs'), 0.5);
   [jsOff, hidO, hidRing, find, worksO].forEach((c) => to(c, 0, voice.end(7) + 0.3));
@@ -278,7 +283,7 @@ function buildScene() {
     tl, cam, life, hero, cx, cy, cs, topLit, s2cO, pulses, woke, tap0, bend, c2sO, qO, cardO, useO, fnO, lock, pillX, pillY, pillO, nameO, exO,
     dollar, phoneO, phoneLbl, ring, waves, line2, callO, tap3, gather, pk, pkO, idG, argG, pkLbl, routeO, routeX, archO, archS, rev, valO, items,
     fx, fO, errO, decO, dec, manO, look, run, runs, dbO, closure, resO, tape6, flightO, retX, rootX, tableO, swap, count, jsOff, formX, hidO,
-    hidRing, find, rerender, worksO, oneO, twoO, descO, codeO, callsO, band, fold, tape9, type9, docO, sign, readO, head,
+    hidRing, find, rerender, landR, newPage, worksO, oneO, twoO, descO, codeO, callsO, band, fold, tape9, type9, docO, sign, readO, head,
   };
 }
 const scene = buildScene();
@@ -509,7 +514,17 @@ export function Render({ s }: { s: SceneState }) {
             <ValueIcon kind={1} x={0} y={0} />
           </g>
         )}
-        {g(S.rerender) > 0.01 && g(S.rerender) < 0.99 && <MiniPage x={lerp(L0 + 40, L1 - 20, g(S.rerender))} y={TOP} s={0.8} o={clamp01((1 - g(S.rerender)) * 8)} />}
+        {g(S.rerender) > 0.01 && g(S.landR) < 0.99 && (
+          <MiniPage
+            x={lerp(lerp(L0 + 40, L1 - 20, g(S.rerender)), BRW.x + BRW.w / 2, g(S.landR))}
+            y={lerp(TOP, BRW.y + 150, g(S.landR))}
+            s={0.8 + 1.8 * g(S.landR)}
+            o={1 - seg(g(S.landR), 0.6, 1)}
+          />
+        )}
+        {g(S.newPage) > 0.01 && (
+          <rect x={BRW.x + 6} y={BRW.y + 6} width={BRW.w - 12} height={BRW.h - 12} rx={18} fill={C.tapeHi} fillOpacity={0.08 * g(S.newPage)} stroke={C.tapeHi} strokeWidth={3} opacity={g(S.newPage)} />
+        )}
         <Txt x={640} y={TOP - 46} text="the form still works" size={30} weight={800} color={C.tapeHi} o={g(S.worksO)} />
 
         {/* line 8: the contract on the loop */}

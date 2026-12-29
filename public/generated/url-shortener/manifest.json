@@ -6,8 +6,17 @@
   "animal": "animal.webp",
   "accent": "#3a8b3a",
   "renewed": {
-    "on": "2026-12-26",
+    "on": "2026-12-29",
     "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "sceneFixes": {
       "requestedModel": "claude-opus-5-5",
       "usedModels": [
         "claude-haiku-5-5",
@@ -17,6 +26,7 @@
       "authentication": "claude-plan"
     }
   },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -45,18 +55,18 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        11.398,
-        27.121,
-        39.674,
-        48.986,
-        62.078,
-        73.218,
-        85.581,
-        93.667,
-        107.165,
-        119.883
+        11.177,
+        26.896,
+        39.439,
+        48.638,
+        61.805,
+        72.055,
+        84.198,
+        94.057,
+        108.21,
+        120.596
       ],
-      "duration": 129.585
+      "duration": 130.298
     },
     {
       "number": 3,
@@ -117,6 +127,5 @@
       ],
       "duration": 128.874
     }
-  ],
-  "sources": "sources.json"
+  ]
 }

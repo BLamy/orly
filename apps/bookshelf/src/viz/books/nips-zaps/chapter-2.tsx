@@ -6,7 +6,7 @@ import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '.
 import type { CameraState, ChannelRef, SceneState } from '../../core';
 import recording from './chapter-2.voice.json';
 import {
-  Arc, Band, Bolt, Card, CastDefs, Cross, DIM, Envelope, GREEN, INK, NOTE_SHORT, ORANGE, Person, Pill, RECIPIENT_SHORT,
+  Arc, Band, Bolt, Card, CastDefs, Cross, DESC_BITS, DIM, DigestGrid, Envelope, HASH_SHORT, GREEN, INK, NOTE_SHORT, ORANGE, Person, Pill, RECIPIENT_SHORT,
   MONO, RED, REQUEST_JSON, RIGHT, Relay, Row, SENDER_SHORT, SLATE, SLATE_LIT, Seal, Tick, Txt, WalletServer, YELLOW, arcAt,
   bump, clamp, lerp, monoW, smooth, typed,
 } from './cast';
@@ -53,13 +53,16 @@ const RELAY = { x: 1010, y: 290 };
 const BLOCK_X = 690;
 
 // the stringified request (line 3): three lines of the real JSON, then of its URL encoding
+// The first three lines are broken where a JSON token ends, so nothing is cut mid-word; the rest is shortened.
 const ENCODED = encodeURIComponent(REQUEST_JSON);
-const PER = 52;
-const BLOCK_SIZE = 30;
+const CUTS = [0, REQUEST_JSON.indexOf('"b1a6'), REQUEST_JSON.indexOf('"created_at'), REQUEST_JSON.indexOf('["relays')];
+const JSON_LINES = [0, 1, 2].map((i) => REQUEST_JSON.slice(CUTS[i], CUTS[i + 1]));
+const ENC_LINES = JSON_LINES.map((l) => encodeURIComponent(l));
+const LINE_FROM = [0, JSON_LINES[0].length, JSON_LINES[0].length + JSON_LINES[1].length];
+const JSON_TOTAL = LINE_FROM[2] + JSON_LINES[2].length;
+const BLOCK_SIZE = 26;
 const BLOCK_X0 = 60;
 const BLOCK_Y = [290, 340, 390];
-const jsonLine = (i: number) => REQUEST_JSON.slice(i * PER, (i + 1) * PER) + (i === 2 ? '…' : '');
-const encLine = (i: number) => ENCODED.slice(i * PER, (i + 1) * PER) + (i === 2 ? '…' : '');
 const URL_SIZE = 32;
 const URL1 = 'GET https://wallet.example/lnurlp/derek/cb';
 const QUERY = '?amount=21000&nostr=';
@@ -75,6 +78,12 @@ const SLOT: Pos = { x: 605, y: 232, k: 1 };
 // line 5
 const ENV = { x: 320, y: 300, w: 470, h: 300 };
 const INV2 = { x: 790, y: 160, w: 420, h: 290 };
+// the description-hash box, and the fingerprint that lands in it
+const DH = { x: INV2.x + 30, y: INV2.y + 134, w: INV2.w - 60, h: 80 };
+const FP_CELL = 3.6;
+const FP_GAP = 0.8;
+const FP_AT = { x: DH.x + 12, y: DH.y + 6 };
+const FP_FROM = { x: ENV.x + ENV.w / 2 - 40, y: ENV.y - 10 };
 
 // ---------------------------------------------------------------------------
 // Timeline
@@ -220,11 +229,14 @@ function buildScene() {
   tl.tween(back, 1, { at: voice.on(5, 'comes back') - 0.1, dur: 1.3, ease: ease.move });
   hide(srv, voice.on(5, 'comes back') + 0.6, 0.7);
   show(prTag, voice.on(5, 'an invoice') - 0.05, 0.5);
+  // "this event" leaves the envelope as its JSON, is pressed into its fingerprint on "fingerprinted", lands in the box
+  const fp = ch('fp');
+  tl.tween(fp, 1, { at: voice.on(5, 'event') - 0.05, dur: 1.6, ease: ease.move });
 
   return {
     tl, cam, life, cardIn, compose, kindDigits, zapName, nums, seal, condense, cc, drawer, tagHi, relaysLit, amountLit,
     callout, sum, delivery, relay, road, note, tryGo, block, never, eyes, unroll, enc, tuck, url1, cbLbl, srv, srvLit,
-    ride, nostrLit, urlGone, sealGlow, inv, anyone, lens, check, envelope, stamps, back, prTag,
+    ride, nostrLit, urlGone, sealGlow, inv, anyone, lens, check, envelope, stamps, back, prTag, fp,
   };
 }
 const scene = buildScene();
@@ -317,6 +329,8 @@ export function Render({ s }: { s: SceneState }) {
   const stamps = scene.stamps.map(g);
   const back = g(scene.back);
   const prTag = g(scene.prTag);
+  const fp = g(scene.fp);
+  const landed = clamp((fp - 0.85) / 0.15);
 
   // the card: full until it condenses, then the compact card at cc
   const cu = smooth(condense);
@@ -332,13 +346,13 @@ export function Render({ s }: { s: SceneState }) {
   const compactOp = clamp((cu - 0.5) * 2.5) * (1 - clamp(smooth(envelope) * 1.6));
 
   // the stringified block
-  const totalChars = PER * 3;
-  const encChars = Math.round(enc * totalChars);
+  const encChars = Math.round(enc * JSON_TOTAL);
   const tu = smooth(tuck);
   const encX = lerp(BLOCK_X0, URL_X + monoW(URL_SIZE, QUERY.length), tu);
   const encY = lerp(BLOCK_Y[0], URL_Y2, tu);
   const encSize = lerp(BLOCK_SIZE, URL_SIZE, tu);
-  const encShown = Math.round(lerp(PER, 20, tu));
+  const encShown = Math.round(lerp(ENC_LINES[0].length, 20, tu));
+  const shortenedOp = clamp(unroll * 3 - 2) * (1 - clamp(tu * 3));
 
   return (
     <Camera {...s.get(scene.cam)}>
@@ -499,10 +513,9 @@ export function Render({ s }: { s: SceneState }) {
             [0, 1, 2].map((i) => {
               const u = clamp(unroll * 3 - i);
               if (u <= 0) return null;
-              const from = i * PER;
-              const encHere = clamp(encChars - from, 0, PER + 1);
-              const json = typed(jsonLine(i), u);
-              const encT = encLine(i).slice(0, encHere);
+              const encHere = clamp(encChars - LINE_FROM[i], 0, JSON_LINES[i].length);
+              const json = typed(JSON_LINES[i], u) + (i === 2 && u >= 1 ? '…' : '');
+              const encT = encodeURIComponent(JSON_LINES[i].slice(0, encHere));
               const rest = json.slice(encHere);
               const n = Array.from(encT).length + Array.from(rest).length;
               if (i === 0 && tuck > 0.001) return null;
@@ -515,6 +528,11 @@ export function Render({ s }: { s: SceneState }) {
                 </g>
               );
             })}
+          {shortenedOp > 0.01 && (
+            <Txt x={BLOCK_X0} y={BLOCK_Y[2] + 52} size={24} anchor="start" color={DIM} weight={500} opacity={shortenedOp}>
+              the whole request, shortened here
+            </Txt>
+          )}
           {unroll > 0.01 && tuck < 0.999 && (
             <path d={`M${ccp.x + CW * ccp.k * 0.5},${ccp.y + CH * ccp.k + 6} L${BLOCK_X0 + 120},${BLOCK_Y[0] - 36}`} stroke={GREEN} strokeWidth={2} strokeDasharray="3 7" opacity={0.6 * (1 - tu)} />
           )}
@@ -537,7 +555,7 @@ export function Render({ s }: { s: SceneState }) {
                 <g opacity={nostrLit}>
                   <rect x={URL_X + monoW(URL_SIZE, 14) - 3} y={URL_Y2 - 31} width={monoW(URL_SIZE, 5) + 8} height={44} rx={8} fill="none" stroke={YELLOW} strokeWidth={3} />
                   <Txt x={URL_X + monoW(URL_SIZE, 16.5)} y={URL_Y2 + 52} size={26} color={YELLOW} weight={600}>
-                    the signed zap request
+                    the signed zap request, shortened
                   </Txt>
                 </g>
               )}
@@ -647,17 +665,44 @@ export function Render({ s }: { s: SceneState }) {
                 <Txt x={INV2.x + 74} y={INV2.y + 60} size={34} anchor="start" color={ORANGE} weight={800}>
                   invoice
                 </Txt>
-                <Txt x={INV2.x + 36} y={INV2.y + 134} size={28} anchor="start" color={DIM} mono weight={500}>
+                <Txt x={INV2.x + 36} y={DH.y - 16} size={28} anchor="start" color={DIM} mono weight={500}>
                   description hash
                 </Txt>
-                <rect x={INV2.x + 30} y={INV2.y + 154} width={INV2.w - 60} height={50} rx={10} fill="none" stroke={YELLOW} strokeWidth={2.5} strokeDasharray="9 7" strokeDashoffset={-march} />
-                {prTag > 0.01 && <Pill x={INV2.x + INV2.w / 2} y={INV2.y + 248} text="pr = the invoice to pay" size={24} color={ORANGE} edge={ORANGE} opacity={prTag} />}
+                <rect x={DH.x} y={DH.y} width={DH.w} height={DH.h} rx={10} fill={landed > 0.01 ? 'rgba(250,204,21,0.06)' : 'none'} stroke={YELLOW} strokeWidth={2.5} strokeDasharray={landed > 0.5 ? undefined : '9 7'} strokeDashoffset={-march} />
+                {landed > 0.01 && (
+                  <g opacity={landed}>
+                    <DigestGrid x={FP_AT.x} y={FP_AT.y} cell={FP_CELL} gap={FP_GAP} bits={DESC_BITS} frame={false} />
+                    <Txt x={FP_AT.x + 86} y={DH.y + DH.h / 2 + 8} size={22} anchor="start" mono color={YELLOW} weight={700} halo={false}>
+                      {HASH_SHORT}
+                    </Txt>
+                  </g>
+                )}
+                {prTag > 0.01 && <Pill x={INV2.x + INV2.w / 2} y={INV2.y + 252} text="pr = the invoice to pay" size={24} color={ORANGE} edge={ORANGE} opacity={prTag} />}
               </g>
             );
           })()}
           <Arc x1={ENV.x + ENV.w / 2 + 16} y1={ENV.y} cx={(ENV.x + ENV.w / 2 + INV2.x) / 2} cy={ENV.y - 40} x2={INV2.x - 14} y2={ENV.y} u={clamp((back - 0.6) * 2.5)} color={SLATE_LIT} width={4} />
         </g>
       )}
+      {fp > 0.01 && landed < 0.99 && (() => {
+        // the request's JSON leaves the envelope, is pressed into a 16 by 16 grid on the way, and drops into the box
+        const u = smooth(fp);
+        const x = lerp(FP_FROM.x, FP_AT.x, u);
+        const y = lerp(FP_FROM.y, FP_AT.y + float, u) - Math.sin(u * Math.PI) * 70;
+        const press = clamp((fp - 0.15) / 0.35);
+        return (
+          <g opacity={(1 - landed) * clamp(fp * 6)}>
+            {press < 0.99 && (
+              <g transform={`translate(${x},${y + 30}) scale(${1 - 0.8 * press},1)`} opacity={1 - press}>
+                <Txt x={0} y={0} size={24} anchor="start" mono color={GREEN} weight={700}>
+                  {'{"kind":9734,…}'}
+                </Txt>
+              </g>
+            )}
+            <DigestGrid x={x} y={y - 40 * bump(u)} cell={FP_CELL * (1 + 0.9 * bump(u))} gap={FP_GAP} bits={DESC_BITS} reveal={press} frame={false} />
+          </g>
+        );
+      })()}
     </Camera>
   );
 }

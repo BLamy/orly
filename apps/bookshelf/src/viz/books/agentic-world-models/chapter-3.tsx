@@ -1,608 +1,862 @@
-// Chapter 3 — "The proof: terminals, code, and retrieval"
-//
-// Grounding: Cameron R. Wolfe's Substack essay "Agentic World Models"
-// (July 2026), the chapter covering two empirical papers that apply the
-// token-level action/observation masking method established in chapters 1–2
-// (RL loss on action tokens, supervised loss on observation tokens, one
-// combined objective):
-//
-//  - ECHO — applies the mask to terminal agents solving Terminal-Bench 2.0
-//    (real terminal tasks: fixing configs, running builds, chasing bugs).
-//    Roughly doubles pass rate vs plain RL; an 8B model hits plain GRPO's
-//    ceiling in 1.5–2.3x fewer steps; timeout rate falls from 19.8% to 9%;
-//    gains hold even training on another agent's trajectories.
-//
-//  - "True Agents Model the World" — the same mask studied across forth-lang
-//    (unfamiliar but PREDICTABLE code — deterministic, learnable outputs)
-//    and deepdive (retrieval-heavy — mechanically simple but outputs don't
-//    generalize, closer to memorization). Training only on code-execution
-//    outputs beats training on all observation types. Dense supervision cuts
-//    both ways: forth-lang overfits after ~500 steps, deepdive after just one
-//    epoch. Easy-to-memorize outputs help for one epoch but hurt across many.
-//    ECHO-trained agents use more total tokens per trajectory but a smaller
-//    share are model-generated — they lean on tools more. The same method
-//    helps a lot in complex-but-predictable domains and can hurt in
-//    memorization-prone ones.
-//
-// Centerpiece: ONE terminal trajectory strip that starts as a zoomed-in tape
-// of commands/outputs/pass-fail badges, then the camera pulls back and that
-// same panel morphs (not swaps) into the top lane of a three-lane curve
-// comparison — terminal (healthy), forth-lang (overfits at 500 steps),
-// deepdive (collapses after one epoch).
-import { scaleLinear } from 'd3';
+// Agentic World Models, chapter 3: one big terminal window reads off Echo's results, then splits into two domains —
+// forth lang, where world modelling helps, and deepdive, where memorizing makes it hurt.
+import { Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { ReactNode } from 'react';
+import type { SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { Axes, FunctionPlot } from '../../primitives';
+  AMBER_LIT,
+  BAD,
+  CastDefs,
+  DIM,
+  GLOW,
+  GOOD,
+  INK,
+  Label,
+  Mark,
+  REWARD,
+  SOFT,
+  TEAL,
+  TEAL_LIT,
+  bump,
+  clamp01,
+  lerp,
+  mix,
+  mono,
+  smooth,
+  stag,
+  ui,
+  vis,
+} from './cast';
+import recording from './chapter-3.voice.json';
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * clamp01(u);
-const win = (p: number, n: number, i: number, span: number): number =>
-  clamp01((p * (n + span) - i) / span);
+const voice = voiceTrack(recording);
+const UID = 'agentic-world-models-3';
 
-// ---------------------------------------------------------------------------
-// Terminal panel — full-frame bounds (act 1) and lane-1 bounds (act 2). The
-// SAME panel morphs between these two rects as the camera pulls back.
-// ---------------------------------------------------------------------------
-const TERM_FULL = { x: 190, y: 120, w: 900, h: 270 };
-const LANE_X = 260;
-const LANE_W = 760;
-// Lanes share one pitch (156) so each lane's title sits clear of the lane above's x-ticks.
-const LANE1 = { x: LANE_X, y: 178, w: LANE_W, h: 96 };
-const LANE2 = { x: LANE_X, y: 334, w: LANE_W, h: 96 };
-const LANE3 = { x: LANE_X, y: 490, w: LANE_W, h: 96 };
-const LANE_TITLE_DY = 26; // lane title baseline sits this far above the plot top
+type Rect = { x: number; y: number; w: number; h: number };
+const TAB: Rect = { x: 220, y: 250, w: 330, h: 100 };
+const WIDE: Rect = { x: 120, y: 100, w: 1040, h: 400 };
+const HALF_L: Rect = { x: 70, y: 110, w: 560, h: 380 };
+const HALF_R: Rect = { x: 650, y: 110, w: 560, h: 380 };
+const TILE: Rect = { x: 540, y: 200, w: 200, h: 130 };
+const PANEL_L: Rect = { x: 70, y: 110, w: 550, h: 380 };
+const PANEL_R: Rect = { x: 660, y: 110, w: 550, h: 380 };
+const TBAR = 48;
 
-interface TermLine {
-  cmd: string;
-  out: string;
-  pass: boolean;
-}
-const TERM_LINES: TermLine[] = [
-  { cmd: '$ pytest tests/config_loader.py', out: '3 failed, 12 passed', pass: false },
-  { cmd: "$ sed -i 's/prot:/proto:/' config.yml", out: 'edited config.yml', pass: true },
-  { cmd: '$ ./scripts/build.sh', out: 'build succeeded', pass: true },
-  { cmd: '$ curl -sf localhost:8080/health', out: '200 OK', pass: true },
+// made-up terminal session
+const TERM = [
+  { s: '$ pytest tests/config_loader.py', cmd: true },
+  { s: '3 failed, 12 passed', cmd: false },
+  { s: '$ sed -i s/prot:/proto:/ config.yml', cmd: true },
+  { s: 'edited config.yml', cmd: false },
+  { s: '$ ./scripts/build.sh', cmd: true },
+  { s: 'build succeeded', cmd: false },
+  { s: '$ curl -sf localhost:8080/health', cmd: true },
+  { s: '200 OK', cmd: false },
+];
+const TOTAL_CHARS = TERM.reduce((a, l) => a + (l.cmd ? l.s.length : 1), 0);
+
+// Terminal-Bench 2.0 pass@1 (%)
+const PASS = [
+  { model: '8B', rl: 2.7, echo: 5.17, rlS: '2.70%', echoS: '5.17%' },
+  { model: '14B', rl: 5.17, echo: 10.79, rlS: '5.17%', echoS: '10.79%' },
+];
+const PX_PER_PCT = 22;
+const PASS_BASE = 430;
+
+// the race (a sketch): plain RL reaches its best at the end; Echo reaches it 1/1.9 of the way
+const K = 3;
+const plainY = (x: number) => (1 - Math.exp(-K * x)) / (1 - Math.exp(-K));
+const XE = 1 / 1.9;
+const ECHO_A = 1 / (1 - Math.exp(-K * XE));
+const echoY = (x: number) => ECHO_A * (1 - Math.exp(-K * x));
+
+const FACTS = [
+  { q: "Vira's capital", a: 'Ostmark' },
+  { q: "Oren's river", a: 'Lune' },
+  { q: "Sela's founder", a: 'Ada Pell' },
 ];
 
-const CAM_TERM: CameraState = { x: 640, y: 270, k: 1.28 };
-const CAM_WIDE: CameraState = { x: 640, y: 350, k: 0.98 };
+const rnd = mulberry32(31);
+const DUST = Array.from({ length: 30 }, () => ({ x: rnd() * 1280, y: rnd() * 720, r: 0.8 + rnd() * 1.5, v: 3 + rnd() * 7 }));
 
-// ---------------------------------------------------------------------------
-// Domain curves — pure functions of a "training steps" x-axis, 0..1000.
-// Terminal: healthy saturating curve, no collapse.
-// forth-lang: rises, then overfits/collapses after x = 500 (steps).
-// deepdive: rises fast, then collapses hard after x = 150 (~one epoch).
-// ---------------------------------------------------------------------------
-const terminalCurve = (x: number): number => 0.9 * (1 - Math.exp(-x / 220));
-const forthCurve = (x: number): number => {
-  const rise = 0.86 * (1 - Math.exp(-x / 170));
-  if (x <= 500) return rise;
-  const peak = 0.86 * (1 - Math.exp(-500 / 170));
-  return Math.max(0.18, peak - (x - 500) * 0.0013);
-};
-const deepdiveCurve = (x: number): number => {
-  const rise = 0.92 * (1 - Math.exp(-x / 60));
-  if (x <= 150) return rise;
-  const peak = 0.92 * (1 - Math.exp(-150 / 60));
-  return Math.max(0.1, peak - (x - 150) * 0.0032);
-};
-// "training on every observation type" — a weaker, noisier ceiling than the
-// code-execution-only curve it's laid over in lane 2.
-const allObsCurve = (x: number): number => 0.55 * (1 - Math.exp(-x / 260));
-
-// ---------------------------------------------------------------------------
-// Timeline (~112s)
-// ---------------------------------------------------------------------------
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  voice.captions(tl);
+  const D = voice.duration;
+  const rectI = (a: Rect, b: Rect) => (u: number): Rect => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), w: lerp(a.w, b.w, u), h: lerp(a.h, b.h, u) });
+  const life = tl.channel('life', 0);
+  tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
 
-  const introU = tl.channel('introU', 0); // terminal panel + frame enter
-  const lineU = tl.channel('lineU', 0); // command lines stagger in
-  const echoChipU = tl.channel('echoChipU', 0); // ECHO = GRPO+CE chip
-  const gaugeU = tl.channel('gaugeU', 0); // pass-rate bars: plain RL vs ECHO
-  const stepRaceU = tl.channel('stepRaceU', 0); // ceiling race, linear clock
-  const timeoutU = tl.channel('timeoutU', 0); // 19.8% -> 9%
-  const generalizeU = tl.channel('generalizeU', 0); // cross-agent chip
+  // the main window: a tab that opens into the terminal, later a tile, later wide again
+  const main = tl.channel<Rect>('main', TAB, rectI);
+  tl.tween(main, WIDE, { at: voice.on(0, 'The first'), dur: 1.2, ease: ease.move });
+  tl.tween(main, HALF_L, { at: voice.on(5, 'another') - 0.3, dur: 1.0, ease: ease.move });
+  tl.tween(main, TILE, { at: voice.on(6, 'Pull back'), dur: 1.2, ease: ease.move });
+  tl.tween(main, { x: 560, y: 60, w: 160, h: 90 }, { at: voice.on(7, 'forth lang'), dur: 0.8, ease: ease.move });
+  const mainO = tl.channel('mainO', 0);
+  tl.tween(mainO, 1, { at: 0, dur: 0.4, ease: ease.enter });
+  tl.tween(mainO, 0, { at: voice.on(7, 'forth lang'), dur: 0.7, ease: ease.move });
+  const tab2 = tl.channel('tab2', 0);
+  tl.tween(tab2, 1, { at: 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(tab2, 2, { at: voice.on(0, 'The first'), dur: 1.0, ease: ease.move });
+  tl.tween(tab2, 3, { at: voice.on(6, 'second paper'), dur: 0.8, ease: ease.move });
+  tl.tween(tab2, 4, { at: voice.on(7, 'forth lang'), dur: 0.6, ease: ease.move });
 
-  const pullU = tl.channel('pullU', 0); // camera pulls back; panel morphs to lane 1
-  const lane1U = tl.channel('lane1U', 0); // terminal curve reveal
-  const lane2U = tl.channel('lane2U', 0); // forth-lang curve reveal
-  const lane3U = tl.channel('lane3U', 0); // deepdive curve reveal
-  const mark2U = tl.channel('mark2U', 0); // 500-step threshold marker
-  const mark3U = tl.channel('mark3U', 0); // 1-epoch threshold marker
-  const onlyExecU = tl.channel('onlyExecU', 0); // "code-execution only" chip
-  const tokensChipU = tl.channel('tokensChipU', 0); // tools-over-tokens chip
-  const endU = tl.channel('endU', 0); // closing fade
+  // L0–L1 terminal session
+  const typed = tl.channel('typed', 0);
+  tl.tween(typed, TOTAL_CHARS, { at: voice.on(0, 'typing'), dur: 5.0, ease: ease.linear });
+  const term = tl.channel('term', 1);
+  tl.tween(term, 0, { at: voice.at(2), dur: 0.5, ease: ease.move });
+  const echoName = vis(tl, 'echoName', voice.on(1, 'called Echo'), voice.on(6, 'Pull back'), 0.5, 0.5);
+  const rlMark = vis(tl, 'rlMark', voice.on(1, 'Action'), voice.at(2), 0.6, 0.5);
+  const supMark = vis(tl, 'supMark', voice.on(1, 'every terminal'), voice.at(2), 0.6, 0.5);
+  const tbName = vis(tl, 'tbName', voice.on(1, 'Terminal Bench'), voice.on(6, 'Pull back'), 0.5, 0.5);
+  const example = vis(tl, 'example', voice.on(0, 'typing'), voice.at(2), 0.5, 0.5);
 
-  // — beat 1 · a terminal agent —
-  tl.caption({
-    at: 0.5,
-    dur: 6.8,
-    text: 'Two papers test this masked objective for real. The first watches an agent that works by typing commands into a terminal.',
-  });
-  tl.tween(cam, CAM_TERM, { at: 0.6, dur: 1.4, ease: ease.move });
-  tl.tween(introU, 1, { at: 0.8, dur: 1.0, ease: ease.enter });
-  tl.tween(lineU, 1, { at: 1.8, dur: 3.2, ease: ease.linear });
-  tl.hold(6.9, 0.5);
+  // L2 pass rate bars
+  const rlBars = tl.channel('rlBars', 0);
+  tl.tween(rlBars, 1, { at: voice.on(2, 'payoff'), dur: 0.8, ease: ease.move });
+  const echoBars = tl.channel('echoBars', 0);
+  tl.tween(echoBars, 1, { at: voice.on(2, 'Echo'), dur: 1.0, ease: ease.move });
+  const ghost2 = tl.channel('ghost2', 0);
+  tl.tween(ghost2, 1, { at: voice.on(2, 'doubled'), dur: 0.8, ease: ease.move });
+  const bars = tl.channel('bars', 1);
+  tl.tween(bars, 0, { at: voice.at(3), dur: 0.5, ease: ease.move });
 
-  // — beat 2 · ECHO's recipe on Terminal-Bench —
-  tl.caption({
-    at: 7.4,
-    dur: 7.2,
-    text: 'This method is called Echo. Action tokens still get reinforcement learning; every terminal output still gets a supervised loss, on Terminal Bench two point oh.',
-  });
-  tl.tween(echoChipU, 1, { at: 7.8, dur: 0.7, ease: ease.enter });
-  tl.hold(14.2, 0.5);
+  // L3 the race
+  const race = tl.channel('race', 0);
+  tl.tween(race, 1, { at: voice.on(3, 'learns'), dur: 3.2, ease: ease.linear });
+  const ceil = tl.channel('ceil', 0);
+  tl.tween(ceil, 1, { at: voice.on(3, 'eight billion'), dur: 0.9, ease: ease.draw });
+  const cross = vis(tl, 'cross', voice.on(3, 'ceiling'), undefined, 0.5);
+  const brace = tl.channel('brace', 0);
+  tl.tween(brace, 1, { at: voice.on(3, 'one and a half'), dur: 0.8, ease: ease.draw });
+  const raceO = tl.channel('raceO', 1);
+  tl.tween(raceO, 0, { at: voice.at(4), dur: 0.5, ease: ease.move });
 
-  // — beat 3 · pass rate roughly doubles —
-  tl.caption({
-    at: 14.7,
-    dur: 5.9,
-    text: 'The payoff: Echo roughly doubled the pass rate on those terminal tasks compared with plain reinforcement learning.',
-  });
-  tl.tween(gaugeU, 1, { at: 15.0, dur: 3.0, ease: ease.enter });
-  tl.hold(20.3, 0.4);
+  // L4 timeouts
+  const clock = vis(tl, 'clock', voice.on(4, 'ran out'), voice.at(5) - 0.1, 0.6, 0.5);
+  const toRL = tl.channel('toRL', 0);
+  tl.tween(toRL, 1, { at: voice.on(4, 'nineteen'), dur: 0.9, ease: ease.move });
+  const toEcho = tl.channel('toEcho', 0);
+  tl.tween(toEcho, 1, { at: voice.on(4, 'nine percent'), dur: 0.9, ease: ease.move });
 
-  // — beat 4 · learns faster, not just better —
-  tl.caption({
-    at: 20.7,
-    dur: 6.9,
-    text: 'It also learns faster, not only better. An eight billion parameter model reached plain group relative policy training’s ceiling in one and a half to two point three times fewer steps.',
-  });
-  tl.tween(stepRaceU, 1, { at: 21.0, dur: 5.6, ease: ease.linear });
-  tl.hold(27.3, 0.4);
+  // L5 another agent; prediction error
+  const agent = tl.channel('agent', 0);
+  tl.tween(agent, 1, { at: voice.on(5, 'another'), dur: 1.0, ease: ease.move });
+  tl.tween(agent, 2, { at: voice.on(6, 'Pull back'), dur: 0.9, ease: ease.move });
+  const err = tl.channel('err', 0);
+  tl.tween(err, 1, { at: voice.on(5, 'predicts'), dur: 0.8, ease: ease.move });
+  const errEcho = tl.channel('errEcho', 0);
+  tl.tween(errEcho, 1, { at: voice.on(5, 'better'), dur: 0.9, ease: ease.move });
+  const never = vis(tl, 'never', voice.on(5, 'never'), voice.on(6, 'Pull back'), 0.5, 0.5);
+  const errO = tl.channel('errO', 1);
+  tl.tween(errO, 0, { at: voice.on(6, 'Pull back'), dur: 0.5, ease: ease.move });
 
-  // — beat 5 · timeouts drop —
-  tl.caption({
-    at: 27.7,
-    dur: 6.5,
-    text: 'Agents also ran out of time less often. The timeout rate fell from nineteen point eight percent down to nine percent.',
-  });
-  tl.tween(timeoutU, 1, { at: 28.0, dur: 3.4, ease: ease.move });
-  tl.hold(33.9, 0.4);
+  // L6–L8 the second paper: two domains
+  const left = tl.channel<Rect>('left', TILE, rectI);
+  const right = tl.channel<Rect>('right', TILE, rectI);
+  const lq: Rect = { x: 300, y: 210, w: 180, h: 110 };
+  const rq: Rect = { x: 800, y: 210, w: 180, h: 110 };
+  tl.tween(left, lq, { at: voice.on(6, 'domains'), dur: 0.9, ease: ease.move });
+  tl.tween(right, rq, { at: voice.on(6, 'domains'), dur: 0.9, ease: ease.move });
+  const sideO = vis(tl, 'sideO', voice.on(6, 'domains'), undefined, 0.5);
+  tl.tween(left, PANEL_L, { at: voice.on(7, 'forth lang'), dur: 1.0, ease: ease.move });
+  tl.tween(right, PANEL_R, { at: voice.on(8, 'deepdive'), dur: 1.0, ease: ease.move });
+  const forthName = vis(tl, 'forthName', voice.on(7, 'forth lang'), voice.at(13), 0.5, 0.4);
+  const deepName = vis(tl, 'deepName', voice.on(8, 'deepdive'), voice.at(13), 0.5, 0.4);
 
-  // — beat 6 · generalizes across agents —
-  tl.caption({
-    at: 34.3,
-    dur: 6.8,
-    text: 'And the benefit is not tied to one agent’s own history. An Echo trained model keeps improving even studying another agent’s terminal trajectories.',
-  });
-  tl.tween(generalizeU, 1, { at: 34.6, dur: 0.8, ease: ease.enter });
-  tl.hold(40.7, 0.5);
+  // L7 forth code
+  const code = tl.channel('code', 0);
+  tl.tween(code, 1, { at: voice.on(7, 'unfamiliar'), dur: 1.6, ease: ease.linear });
+  const run2 = vis(tl, 'run2', voice.on(7, 'deterministic'), undefined, 0.6);
+  const codeO = tl.channel('codeO', 1);
+  tl.tween(codeO, 0, { at: voice.at(9), dur: 0.5, ease: ease.move });
 
-  // — beat 7 · pull back: the same method, tested elsewhere —
-  tl.caption({
-    at: 41.2,
-    dur: 7.3,
-    text: 'Pull back. A second paper studies that same masked objective across domains that behave very differently from a terminal.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 41.4, dur: 2.4, ease: ease.move });
-  tl.tween(pullU, 1, { at: 41.4, dur: 2.6, ease: ease.move });
-  tl.tween(gaugeU, 0, { at: 41.4, dur: 1.0, ease: ease.move });
-  tl.tween(stepRaceU, 0, { at: 41.4, dur: 1.0, ease: ease.move });
-  tl.tween(timeoutU, 0, { at: 41.4, dur: 1.0, ease: ease.move });
-  tl.tween(generalizeU, 0, { at: 41.4, dur: 1.0, ease: ease.move });
-  tl.tween(lane1U, 1, { at: 43.4, dur: 2.4, ease: ease.draw });
-  tl.hold(48.1, 0.5);
+  // L8 deepdive facts
+  const search = vis(tl, 'search', voice.on(8, 'retrieval'), undefined, 0.5);
+  const facts = tl.channel('facts', 0);
+  tl.tween(facts, 1, { at: voice.on(8, 'heavy'), dur: 1.4, ease: ease.linear });
+  const pile = tl.channel('pile', 0);
+  tl.tween(pile, 1, { at: voice.on(8, 'closer'), dur: 1.0, ease: ease.move });
+  const factsO = tl.channel('factsO', 1);
+  tl.tween(factsO, 0, { at: voice.at(11), dur: 0.6, ease: ease.move });
+  const factWords = tl.channel('factWords', 1);
+  tl.tween(factWords, 0, { at: voice.at(9), dur: 0.6, ease: ease.move });
 
-  // — beat 8 · forth-lang: predictable code —
-  tl.caption({
-    at: 48.6,
-    dur: 7.4,
-    text: 'One domain is called forth lang: an unfamiliar, complex scripting language whose outputs are deterministic and learnable.',
-  });
-  tl.tween(lane2U, 1, { at: 49.0, dur: 2.6, ease: ease.draw });
-  tl.hold(55.7, 0.4);
+  // L9 forth chart: code only ≈ everything
+  const fAxis = vis(tl, 'fAxis', voice.on(9, 'training') - 0.2, voice.at(13), 0.6, 0.4);
+  const lineCode = tl.channel('lineCode', 0);
+  tl.tween(lineCode, 1, { at: voice.on(9, 'only on code'), dur: 1.4, ease: ease.draw });
+  const lineAll = tl.channel('lineAll', 0);
+  tl.tween(lineAll, 1, { at: voice.on(9, 'every observation'), dur: 1.4, ease: ease.draw });
+  const ahead = vis(tl, 'ahead', voice.on(9, 'came out'), voice.at(10), 0.5, 0.5);
+  const pairO = tl.channel('pairO', 1);
+  tl.tween(pairO, 0, { at: voice.at(10), dur: 0.5, ease: ease.move });
 
-  // — beat 9 · deepdive: memorization risk —
-  tl.caption({
-    at: 56.1,
-    dur: 7.6,
-    text: 'The other is deepdive: a retrieval heavy task, mechanically simple, but its outputs don’t generalize, closer to memorizing facts than learning a pattern.',
-  });
-  tl.tween(lane3U, 1, { at: 56.4, dur: 2.6, ease: ease.draw });
-  tl.hold(63.4, 0.4);
+  // L10 the drop at step 500
+  const runLine = tl.channel('runLine', 0);
+  tl.tween(runLine, 0.5, { at: voice.on(10, 'held-out'), dur: 1.0, ease: ease.draw });
+  tl.tween(runLine, 1, { at: voice.on(10, 'dropped'), dur: 1.2, ease: ease.linear });
+  const m500 = vis(tl, 'm500', voice.on(10, 'five hundred'), voice.at(13), 0.5, 0.4);
+  const qOver = vis(tl, 'qOver', voice.on(10, 'overfitting'), voice.at(11), 0.5, 0.4);
+  const qCrash = vis(tl, 'qCrash', voice.on(10, 'random crash'), voice.at(11), 0.5, 0.4);
+  const evalDef = vis(tl, 'evalDef', voice.on(10, 'eval'), voice.at(11), 0.5, 0.4);
+  const evalName = vis(tl, 'evalName', voice.on(10, 'held-out'), undefined, 0.5);
+  const tenEp = vis(tl, 'tenEp', voice.at(11) + 0.2, voice.at(13), 0.5, 0.4);
 
-  // — beat 10 · only code-execution outputs —
-  tl.caption({
-    at: 63.8,
-    dur: 7.4,
-    text: 'Training only on code execution outputs beat training on every kind of observation, because supervising everything risks memorizing instead of learning.',
-  });
-  tl.tween(onlyExecU, 1, { at: 64.1, dur: 0.8, ease: ease.enter });
-  tl.hold(70.9, 0.4);
+  // L11–L12 deepdive chart
+  const dAxis = vis(tl, 'dAxis', voice.at(11) + 0.3, voice.at(13), 0.6, 0.4);
+  const dLine = tl.channel('dLine', 0);
+  tl.tween(dLine, 0.42, { at: voice.at(11) + 0.4, dur: 1.2, ease: ease.draw });
+  tl.tween(dLine, 1, { at: voice.on(11, 'one epoch'), dur: 1.3, ease: ease.linear });
+  const m1 = vis(tl, 'm1', voice.on(11, 'one epoch'), voice.at(13), 0.5, 0.4);
+  const epDef = vis(tl, 'epDef', voice.on(11, 'epoch'), voice.at(12) + 0.4, 0.5, 0.4);
+  const helps1 = vis(tl, 'helps1', voice.on(12, 'help'), voice.at(13), 0.6, 0.4);
+  const hurts = vis(tl, 'hurts', voice.on(12, 'actively'), voice.at(13), 0.6, 0.4);
 
-  // — beat 11 · forth-lang overfits at 500 steps —
-  tl.caption({
-    at: 71.3,
-    dur: 7.2,
-    text: 'Dense supervision cuts both ways. In forth lang, training performance collapsed from overfitting after roughly five hundred steps.',
-  });
-  tl.tween(mark2U, 1, { at: 71.6, dur: 1.2, ease: ease.pop });
-  tl.hold(78.2, 0.4);
+  // L13 tokens per trajectory
+  const merge = tl.channel('merge', 0);
+  tl.tween(merge, 1, { at: voice.at(13), dur: 1.0, ease: ease.move });
+  tl.tween(merge, 0, { at: voice.at(14), dur: 1.0, ease: ease.move });
+  const tokRL = tl.channel('tokRL', 0);
+  tl.tween(tokRL, 1, { at: voice.on(13, 'trained'), dur: 0.8, ease: ease.move });
+  const tokEcho = tl.channel('tokEcho', 0);
+  tl.tween(tokEcho, 1, { at: voice.on(13, 'fewer'), dur: 1.0, ease: ease.move });
+  const longer = vis(tl, 'longer', voice.on(13, 'code-only'), voice.at(14), 0.5, 0.4);
+  const tokO = tl.channel('tokO', 1);
+  tl.tween(tokO, 0, { at: voice.at(14), dur: 0.4, ease: ease.move });
+  const finalNames = vis(tl, 'finalNames', voice.at(14) + 0.5, undefined, 0.6);
 
-  // — beat 12 · deepdive collapses even faster —
-  tl.caption({
-    at: 78.6,
-    dur: 7.6,
-    text: 'Deepdive collapsed even faster, after just one epoch, because the model was memorizing retrieval outputs instead of learning to retrieve.',
-  });
-  tl.tween(mark3U, 1, { at: 78.9, dur: 1.2, ease: ease.pop });
-  tl.hold(85.9, 0.4);
-
-  // — beat 13 · help once, hurt repeatedly —
-  tl.caption({
-    at: 86.3,
-    dur: 7.2,
-    text: 'Outputs that are easy to memorize can help for a single training epoch, but they actively hurt once training runs across several.',
-  });
-  tl.hold(93.2, 0.4);
-
-  // — beat 14 · trusts the environment more —
-  tl.caption({
-    at: 93.6,
-    dur: 7.8,
-    text: 'One more signature: Echo trained agents use more total tokens per trajectory, but a smaller share are model generated. They lean on their tools, and trust the environment more.',
-  });
-  tl.tween(tokensChipU, 1, { at: 93.9, dur: 0.8, ease: ease.enter });
-  tl.hold(101.0, 0.5);
-
-  // — beat 15 · closing lesson —
-  tl.caption({
-    at: 101.5,
-    dur: 8.0,
-    text: 'Benefits do not transfer uniformly. The same method helps enormously where the world is complex but predictable, and can hurt where success means memorizing.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 102.0, dur: 2.0, ease: ease.move });
-  tl.tween(endU, 1, { at: 103.0, dur: 1.6, ease: ease.move });
-  tl.hold(109.6, 1.8);
+  // L14 verdict
+  const up = tl.channel('up', 0);
+  tl.tween(up, 1, { at: voice.on(14, 'clearly'), dur: 0.9, ease: ease.pop });
+  const upLabel = vis(tl, 'upLabel', voice.on(14, 'complex'), undefined, 0.5);
+  const down = tl.channel('down', 0);
+  tl.tween(down, 1, { at: voice.on(14, 'can hurt'), dur: 0.9, ease: ease.pop });
+  const downLabel = vis(tl, 'downLabel', voice.on(14, 'memorizing'), undefined, 0.5);
 
   return {
     tl,
-    cam,
-    introU,
-    lineU,
-    echoChipU,
-    gaugeU,
-    stepRaceU,
-    timeoutU,
-    generalizeU,
-    pullU,
-    lane1U,
-    lane2U,
-    lane3U,
-    mark2U,
-    mark3U,
-    onlyExecU,
-    tokensChipU,
-    endU,
+    main,
+    left,
+    right,
+    ch: {
+      life, mainO, tab2, typed, term, echoName, rlMark, supMark, tbName, example, rlBars, echoBars, ghost2, bars, race,
+      ceil, cross, brace, raceO, clock, toRL, toEcho, agent, err, errEcho, never, errO, sideO, forthName, deepName, code,
+      run2, codeO, search, facts, pile, factsO, factWords, fAxis, lineCode, lineAll, ahead, pairO, runLine, m500, qOver, qCrash,
+      evalDef, evalName, tenEp, dAxis, dLine, m1, epDef, helps1, hurts, merge, tokRL, tokEcho, longer, tokO, finalNames, up, upLabel,
+      down, downLabel,
+    },
   };
 }
-
 const scene = buildScene();
+type Ch = typeof scene.ch;
+type V = { [K in keyof Ch]: number };
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
-
-function Chip({
-  x,
-  y,
-  text,
-  color,
-  u,
-  anchor = 'middle',
-}: {
-  x: number;
-  y: number;
-  text: string;
-  color: string;
-  u: number;
-  anchor?: 'middle' | 'start';
-}) {
-  if (u <= 0.01) return null;
-  const w = text.length * 7.8 + 24;
-  const x0 = anchor === 'middle' ? x - w / 2 : x;
+/** A big terminal window: title bar with dots, a dark teal body. */
+function Win({ r, o, glow = 0, children }: { r: Rect; o: number; glow?: number; children?: ReactNode }) {
+  if (o <= 0.01) return null;
+  const bar = Math.min(TBAR, r.h * 0.3);
   return (
-    <g opacity={u}>
-      <rect x={x0} y={y - 15} width={w} height={28} rx={8} fill={colors.BG} stroke={color} strokeOpacity={0.7} />
-      <text x={x0 + w / 2} y={y + 5} textAnchor="middle" fill={color} fontSize={13} fontFamily={MONO}>
-        {text}
-      </text>
+    <g opacity={o}>
+      {glow > 0.01 && <rect x={r.x - 14} y={r.y - 14} width={r.w + 28} height={r.h + 28} rx={30} fill="none" stroke={TEAL_LIT} strokeWidth={10} opacity={0.12 * glow} />}
+      <rect x={r.x} y={r.y + 10} width={r.w} height={r.h} rx={18} fill="#000" opacity={0.4} />
+      <rect x={r.x} y={r.y} width={r.w} height={r.h} rx={18} fill={`url(#${UID}-teal)`} />
+      <path d={`M${r.x} ${r.y + bar} V${r.y + 18} Q${r.x} ${r.y} ${r.x + 18} ${r.y} H${r.x + r.w - 18} Q${r.x + r.w} ${r.y} ${r.x + r.w} ${r.y + 18} V${r.y + bar} Z`} fill={TEAL} />
+      {[0, 1, 2].map((i) => (
+        <circle key={i} cx={r.x + 20 + i * 18} cy={r.y + bar / 2} r={5.5} fill="#0b2e2a" />
+      ))}
+      <rect x={r.x + 1} y={r.y + 1} width={r.w - 2} height={r.h - 2} rx={18} fill="none" stroke={TEAL_LIT} strokeWidth={2} opacity={0.8} />
+      {children}
     </g>
   );
 }
 
-/** lerp a rect between two bounds */
-function rectAt(from: typeof TERM_FULL, to: typeof TERM_FULL, u: number) {
-  return {
-    x: lerp(from.x, to.x, u),
-    y: lerp(from.y, to.y, u),
-    w: lerp(from.w, to.w, u),
-    h: lerp(from.h, to.h, u),
-  };
+/** Title text in a window's bar. */
+function BarText({ r, text, o, side = 'left', color = '#06231f', size = 28 }: { r: Rect; text: string; o: number; side?: 'left' | 'right' | 'center'; color?: string; size?: number }) {
+  if (o <= 0.01) return null;
+  const bar = Math.min(TBAR, r.h * 0.3);
+  const x = side === 'left' ? r.x + 82 : side === 'right' ? r.x + r.w - 20 : r.x + r.w / 2;
+  return (
+    <text x={x} y={r.y + bar / 2 + size * 0.35} fontSize={size} fontWeight={800} fontFamily={ui} fill={color} textAnchor={side === 'left' ? 'start' : side === 'right' ? 'end' : 'middle'} opacity={o}>
+      {text}
+    </text>
+  );
 }
 
-function LanePlot({
-  bounds,
-  reveal,
-  f,
-  color,
-  label,
-  markX,
-  markLabel,
-  markU,
-}: {
-  bounds: { x: number; y: number; w: number; h: number };
-  reveal: number;
-  f: (x: number) => number;
-  color: string;
-  label: string;
-  markX?: number;
-  markLabel?: string;
-  markU?: number;
-}) {
-  if (reveal <= 0.01) return null;
-  const xs = scaleLinear().domain([0, 1000]).range([bounds.x, bounds.x + bounds.w]);
-  const ys = scaleLinear().domain([0, 1]).range([bounds.y + bounds.h, bounds.y]);
+function Arrow({ x, y, len, dir, color, o }: { x: number; y: number; len: number; dir: 1 | -1; color: string; o: number }) {
+  if (o <= 0.01) return null;
+  const tip = y - dir * len;
+  const hw = 46;
   return (
-    <g opacity={reveal}>
-      <rect x={bounds.x - 14} y={bounds.y - 14} width={bounds.w + 28} height={bounds.h + 30} rx={12} fill={colors.PANEL} opacity={0.55} />
-      <Axes x={xs} y={ys} reveal={reveal} xTicks={4} yTicks={2} fontSize={12} color={colors.MUTED} />
-      <FunctionPlot x={xs} y={ys} f={f} domain={[0, 1000]} reveal={reveal} color={color} width={3} />
-      {/* axis titles: y = reward (top-left, clear of the rising curve), x = steps (on the tick-label row, after the 1,000 tick) */}
-      <text x={bounds.x + 6} y={bounds.y + 14} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-        reward
-      </text>
-      <text x={bounds.x + bounds.w + 20} y={ys(0) + 22} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-        steps
-      </text>
-      <text x={bounds.x - 4} y={bounds.y - LANE_TITLE_DY} fill={color} fontSize={13} fontWeight={600}>
-        {label}
-      </text>
-      {markX !== undefined && markU !== undefined && markU > 0.01 && (
-        <g opacity={markU}>
-          <line
-            x1={xs(markX)}
-            y1={ys(0)}
-            x2={xs(markX)}
-            y2={ys(1)}
-            stroke={colors.NEGATIVE}
-            strokeWidth={1.6}
-            strokeDasharray="5 5"
-          />
-          <text x={xs(markX)} y={ys(1) - 8} textAnchor="middle" fill={colors.NEGATIVE} fontSize={12} fontFamily={MONO}>
-            {markLabel}
-          </text>
-        </g>
-      )}
+    <g opacity={o}>
+      <rect x={x - 18} y={Math.min(y, tip + dir * 50)} width={36} height={Math.abs(len - 50)} rx={8} fill={color} />
+      <path d={`M${x - hw} ${tip + dir * 56} L${x} ${tip} L${x + hw} ${tip + dir * 56} Z`} fill={color} />
     </g>
   );
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const introU = s.get(scene.introU);
-  const lineU = s.get(scene.lineU);
-  const echoChipU = s.get(scene.echoChipU);
-  const gaugeU = s.get(scene.gaugeU);
-  const stepRaceU = s.get(scene.stepRaceU);
-  const timeoutU = s.get(scene.timeoutU);
-  const generalizeU = s.get(scene.generalizeU);
-  const pullU = s.get(scene.pullU);
-  const lane1U = s.get(scene.lane1U);
-  const lane2U = s.get(scene.lane2U);
-  const lane3U = s.get(scene.lane3U);
-  const mark2U = s.get(scene.mark2U);
-  const mark3U = s.get(scene.mark3U);
-  const onlyExecU = s.get(scene.onlyExecU);
-  const tokensChipU = s.get(scene.tokensChipU);
-  const endU = s.get(scene.endU);
+  const v = {} as V;
+  for (const k of Object.keys(scene.ch) as (keyof Ch)[]) v[k] = s.get(scene.ch[k]) as number;
+  const t = v.life;
+  const M = s.get(scene.main);
+  const L = s.get(scene.left);
+  const R = s.get(scene.right);
 
-  // Fully clear the old content under the closing card so the card reads alone.
-  const dim = 1 - endU;
-  const panel = rectAt(TERM_FULL, LANE1, pullU);
-  const termOpacity = introU * (1 - pullU);
-  const passRate0 = 42; // baseline pass-rate bar height, arbitrary units
-  const passRate1 = lerp(passRate0, passRate0 * 2, gaugeU);
-  const timeoutPct = lerp(19.8, 9, timeoutU);
+  // L13 merges the two panels into one wide window and back
+  const mg = ease.move(v.merge);
+  const Lm: Rect = { x: lerp(L.x, WIDE.x, mg), y: lerp(L.y, WIDE.y, mg), w: lerp(L.w, WIDE.w, mg), h: lerp(L.h, WIDE.h, mg) };
+  const Rm: Rect = { x: lerp(R.x, WIDE.x, mg), y: lerp(R.y, WIDE.y, mg), w: lerp(R.w, WIDE.w, mg), h: lerp(R.h, WIDE.h, mg) };
+
+  // --- terminal text ------------------------------------------------------------------------------------------------
+  let left = v.typed;
+  const termLines = TERM.map((ln) => {
+    const need = ln.cmd ? ln.s.length : 1;
+    const shown = Math.max(0, Math.min(need, left));
+    left -= need;
+    return { ...ln, txt: ln.cmd ? ln.s.slice(0, Math.floor(shown)) : shown >= 1 ? ln.s : '', done: shown >= need };
+  });
+  const cursorLine = termLines.findIndex((l) => !l.done);
+  const blink = Math.sin(t * 6) > 0 ? 1 : 0.15;
+
+  // --- race chart geometry --------------------------------------------------------------------------------------------
+  const RX0 = 210;
+  const RX1 = 1060;
+  const RYB = 440;
+  const CEIL = 180;
+  const rx = (x: number) => lerp(RX0, RX1, x);
+  const ry = (y: number) => RYB - y * CEIL;
+  const curve = (f: (x: number) => number, upto: number) => {
+    const pts: string[] = [];
+    for (let k = 0; k <= 60; k++) {
+      const x = (k / 60) * upto;
+      pts.push(`${rx(x)},${ry(f(x))}`);
+    }
+    return pts.join(' ');
+  };
+
+  // --- forth / deepdive chart geometry --------------------------------------------------------------------------------
+  const cx0 = PANEL_L.x + 50;
+  const cx1 = PANEL_L.x + PANEL_L.w - 40;
+  const cyB = PANEL_L.y + PANEL_L.h - 70;
+  const cyT = PANEL_L.y + TBAR + 70;
+  const fx = (st: number) => lerp(cx0, cx1, st / 1000);
+  const fy = (y: number) => lerp(cyB, cyT, y);
+  const fLine = (f: (u: number) => number, upto: number, x0 = cx0, x1 = cx1) => {
+    const pts: string[] = [];
+    for (let k = 0; k <= 70; k++) {
+      const u = (k / 70) * upto;
+      pts.push(`${lerp(x0, x1, u)},${fy(f(u))}`);
+    }
+    return pts.join(' ');
+  };
+  const codeF = (u: number) => 0.78 * (1 - Math.exp(-3.4 * u)) + 0.03 * Math.sin(u * 9) * u;
+  const allF = (u: number) => 0.75 * (1 - Math.exp(-3.2 * u)) + 0.02 * Math.sin(u * 7 + 1) * u;
+  const runF = (u: number) => (u < 0.5 ? 0.8 * (1 - Math.exp(-5 * u)) : 0.8 * (1 - Math.exp(-2.5)) - 0.55 * smooth((u - 0.5) / 0.12) + 0.02 * Math.sin(u * 30));
+  const dx0 = PANEL_R.x + 50;
+  const dx1 = PANEL_R.x + PANEL_R.w - 40;
+  const EP1 = 1 / 3.2; // where one epoch sits on the deepdive axis
+  const dF = (u: number) => (u < EP1 ? 0.72 * Math.sin((u / EP1) * Math.PI * 0.5) : 0.72 - 0.5 * smooth((u - EP1) / 0.55));
+
+  // --- token bars (L13) -----------------------------------------------------------------------------------------------
+  const PXK = 11.5;
+  const tbX = 330;
+
+  const tabO = v.tab2 <= 1 ? v.tab2 : 1;
+  const tabPos = v.tab2 <= 1 ? { x: 690, y: 250, w: 380, h: 100, lit: 0.5 } : v.tab2 <= 2 ? { x: lerp(690, 860, v.tab2 - 1), y: lerp(250, 40, v.tab2 - 1), w: lerp(380, 350, v.tab2 - 1), h: lerp(100, 46, v.tab2 - 1), lit: 0.5 } : { x: lerp(860, 445, clamp01(v.tab2 - 2)), y: 40, w: 390, h: 46, lit: lerp(0.5, 1, clamp01(v.tab2 - 2)) };
+  const tabFade = v.tab2 > 3 ? 1 - clamp01(v.tab2 - 3) : 1;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={dim}>
-          {/* ---------------- the persistent panel: terminal → lane 1 ---------------- */}
-          {introU > 0.01 && (
-            <g opacity={introU}>
-              <rect
-                x={panel.x}
-                y={panel.y}
-                width={panel.w}
-                height={panel.h}
-                rx={14}
-                fill={colors.PANEL}
-                stroke={colors.ACCENT}
-                strokeOpacity={0.55}
-              />
-              {/* terminal content — fades as the panel morphs into lane 1 */}
-              {termOpacity > 0.01 && (
-                <g opacity={termOpacity}>
-                  <circle cx={panel.x + 22} cy={panel.y + 22} r={5} fill={colors.NEGATIVE} opacity={0.7} />
-                  <circle cx={panel.x + 40} cy={panel.y + 22} r={5} fill={colors.WARM} opacity={0.7} />
-                  <circle cx={panel.x + 58} cy={panel.y + 22} r={5} fill={colors.POSITIVE} opacity={0.7} />
-                  <text x={panel.x + 84} y={panel.y + 27} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                    agent terminal — Terminal-Bench 2.0
+    <g>
+      <CastDefs uid={UID} />
+      {DUST.map((d, k) => (
+        <circle key={k} cx={d.x} cy={(((d.y - t * d.v) % 720) + 720) % 720} r={d.r} fill={SOFT} opacity={0.12} />
+      ))}
+
+      {/* the second paper's tab */}
+      {tabO * tabFade > 0.01 && (
+        <g opacity={tabO * tabFade}>
+          <rect x={tabPos.x} y={tabPos.y} width={tabPos.w} height={tabPos.h} rx={12} fill="#141a26" stroke={mix('#4a5568', '#e2e8f0', tabPos.lit)} strokeWidth={2} />
+          <text x={tabPos.x + tabPos.w / 2} y={tabPos.y + tabPos.h / 2 + 8} textAnchor="middle" fontSize={22} fontWeight={700} fill={mix('#7d889b', '#f1f5f9', tabPos.lit)}>
+            True Agents Model the World
+          </text>
+        </g>
+      )}
+
+      {/* ---------------- the main window ---------------- */}
+      <Win r={M} o={v.mainO} glow={v.supMark}>
+        <text x={M.x + M.w / 2} y={M.y + M.h / 2 + 22} textAnchor="middle" fontSize={34} fontWeight={800} fill={INK} opacity={(1 - clamp01((M.w - TAB.w) / 120)) * (t < 8 ? 1 : 0)}>
+          Echo
+        </text>
+        <BarText r={M} text="Echo" o={v.echoName} size={30} />
+        <BarText r={M} text="Terminal-Bench 2.0" o={v.tbName} side="right" />
+        <BarText r={M} text="terminal" o={clamp01((HALF_L.w - M.w) / 200) * (M.w < 300 ? 1 : 0)} side="left" size={26} />
+
+        {/* L0–L1: the session */}
+        {v.term > 0.01 && M.w > 900 && (
+          <g opacity={v.term}>
+            {termLines.map((ln, i) => {
+              const y = M.y + TBAR + 50 + i * 40;
+              if (!ln.txt) return null;
+              return (
+                <g key={i}>
+                  {ln.cmd && v.rlMark > 0.01 && <rect x={M.x + 40} y={y + 8} width={ln.s.length * 14.4 * v.rlMark} height={4} rx={2} fill={AMBER_LIT} />}
+                  {!ln.cmd && v.supMark > 0.01 && <rect x={M.x + 32} y={y - 26} width={ln.s.length * 14.4 + 16} height={36} rx={8} fill={GLOW} opacity={0.16 * v.supMark} />}
+                  <text x={M.x + 40} y={y} fontSize={24} fontFamily={mono} fontWeight={600} fill={ln.cmd ? '#ffe2a8' : TEAL_LIT}>
+                    {ln.txt}
                   </text>
-                  {TERM_LINES.map((ln, i) => {
-                    const u = win(lineU, TERM_LINES.length, i, 1.3);
-                    if (u <= 0) return null;
-                    const rowY = panel.y + 58 + i * 56;
-                    return (
-                      <g key={i} opacity={u} transform={`translate(0 ${8 * (1 - u)})`}>
-                        <text x={panel.x + 22} y={rowY} fill={colors.TEXT} fontSize={13.5} fontFamily={MONO}>
-                          {ln.cmd}
-                        </text>
-                        <text x={panel.x + 22} y={rowY + 20} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                          {ln.out}
-                        </text>
-                        <circle cx={panel.x + panel.w - 26} cy={rowY - 5} r={9} fill={ln.pass ? colors.POSITIVE : colors.NEGATIVE} />
-                        <text
-                          x={panel.x + panel.w - 26}
-                          y={rowY - 1}
-                          textAnchor="middle"
-                          fill={colors.BG}
-                          fontSize={12}
-                          fontWeight={700}
-                        >
-                          {ln.pass ? '✓' : '✗'}
-                        </text>
-                      </g>
-                    );
-                  })}
+                </g>
+              );
+            })}
+            {cursorLine >= 0 && (
+              <rect x={M.x + 40 + termLines[cursorLine].txt.length * 14.4 + 2} y={M.y + TBAR + 50 + cursorLine * 40 - 22} width={13} height={26} fill={TEAL_LIT} opacity={blink} />
+            )}
+            {v.rlMark > 0.01 && (
+              <g opacity={v.rlMark}>
+                <rect x={M.x + 640} y={M.y + TBAR + 22} width={72} height={40} rx={20} fill={AMBER_LIT} />
+                <text x={M.x + 676} y={M.y + TBAR + 51} textAnchor="middle" fontSize={26} fontWeight={800} fill="#2b1d00">
+                  RL
+                </text>
+              </g>
+            )}
+            {v.supMark > 0.01 && (
+              <g opacity={v.supMark}>
+                <rect x={M.x + 640} y={M.y + TBAR + 62} width={170} height={40} rx={20} fill={GLOW} />
+                <text x={M.x + 725} y={M.y + TBAR + 91} textAnchor="middle" fontSize={26} fontWeight={800} fill="#062431">
+                  supervised
+                </text>
+              </g>
+            )}
+            <text x={M.x + M.w - 24} y={M.y + M.h - 22} textAnchor="end" fontSize={22} fill={DIM} opacity={v.example}>
+              made-up example commands
+            </text>
+          </g>
+        )}
+
+        <text x={M.x + 40} y={M.y + TBAR + 44} fontSize={26} fontWeight={700} fill={SOFT} opacity={v.rlBars * v.raceO}>
+          pass rate
+        </text>
+        {/* L2: pass rate, plain RL vs Echo */}
+        {v.bars > 0.01 && v.rlBars > 0.01 && (
+          <g opacity={v.bars}>
+            <line x1={M.x + 120} y1={PASS_BASE} x2={M.x + M.w - 120} y2={PASS_BASE} stroke={DIM} strokeWidth={2} />
+            {PASS.map((p, k) => {
+              const gx = M.x + 250 + k * 400;
+              const hRL = p.rl * PX_PER_PCT * v.rlBars;
+              const hE = p.echo * PX_PER_PCT * v.echoBars;
+              const hG = p.rl * PX_PER_PCT * v.ghost2;
+              return (
+                <g key={k}>
+                  <rect x={gx} y={PASS_BASE - hRL} width={100} height={hRL} rx={6} fill="#7c8aa0" />
+                  {v.ghost2 > 0.01 && <rect x={gx + 2} y={PASS_BASE - hRL - hG} width={96} height={hG} rx={6} fill="none" stroke="#c3ccd9" strokeWidth={2.5} strokeDasharray="7 6" />}
+                  <rect x={gx + 130} y={PASS_BASE - hE} width={100} height={hE} rx={6} fill={TEAL_LIT} />
+                  <rect x={gx + 130} y={PASS_BASE - hE} width={100} height={Math.min(hE, 12)} rx={6} fill="#ffffff" opacity={0.35} />
+                  <text x={gx + 50} y={PASS_BASE - hRL + 32} textAnchor="middle" fontSize={24} fontWeight={800} fill="#0e1420" opacity={v.rlBars}>
+                    {p.rlS}
+                  </text>
+                  <Label x={gx + 180} y={PASS_BASE - hE - 12} size={32} color={TEAL_LIT} weight={800} opacity={v.echoBars}>
+                    {p.echoS}
+                  </Label>
+                  <Label x={gx + 50} y={PASS_BASE + 30} size={22} color={SOFT} weight={600} opacity={v.rlBars}>
+                    plain RL
+                  </Label>
+                  <Label x={gx + 180} y={PASS_BASE + 30} size={22} color={TEAL_LIT} weight={600} opacity={v.echoBars}>
+                    Echo
+                  </Label>
+                  <Label x={gx + 115} y={PASS_BASE + 62} size={28} color={INK} weight={800} opacity={v.rlBars}>
+                    {p.model}
+                  </Label>
+                </g>
+              );
+            })}
+          </g>
+        )}
+
+        {/* L3: the race (a sketch) */}
+        {v.race > 0.01 && v.raceO > 0.01 && (
+          <g opacity={v.raceO}>
+            <line x1={RX0} y1={RYB} x2={RX1} y2={RYB} stroke={DIM} strokeWidth={2} />
+            <line x1={RX0} y1={RYB} x2={RX0} y2={RYB - 230} stroke={DIM} strokeWidth={2} />
+            <Label x={RX1} y={RYB + 32} anchor="end" size={22} color={SOFT} weight={500}>
+              training steps
+            </Label>
+            {v.ceil > 0.01 && (
+              <g>
+                <line x1={RX0} y1={ry(1)} x2={lerp(RX0, RX1, v.ceil)} y2={ry(1)} stroke={SOFT} strokeWidth={2.5} strokeDasharray="10 8" />
+                <Label x={RX1 - 10} y={ry(1) + 50} anchor="end" size={24} color={SOFT} opacity={v.ceil}>
+                  plain RL's best (8B)
+                </Label>
+              </g>
+            )}
+            <polyline points={curve(plainY, v.race)} fill="none" stroke="#9aa6b8" strokeWidth={5} strokeLinecap="round" />
+            <polyline points={curve(echoY, v.race)} fill="none" stroke={TEAL_LIT} strokeWidth={6} strokeLinecap="round" />
+            <circle cx={rx(v.race)} cy={ry(plainY(v.race))} r={8} fill="#c3ccd9" opacity={v.race < 1 ? 1 : 0} />
+            <circle cx={rx(v.race)} cy={ry(echoY(v.race))} r={9} fill={TEAL_LIT} opacity={v.race < 1 ? 1 : 0} />
+            <Label x={rx(0.28) - 8} y={ry(echoY(0.28)) - 14} anchor="end" size={26} color={TEAL_LIT} opacity={clamp01(v.race * 4 - 1)}>
+              Echo
+            </Label>
+            <Label x={rx(0.36) + 10} y={ry(plainY(0.36)) + 34} anchor="start" size={26} color="#c3ccd9" opacity={clamp01(v.race * 4 - 1)}>
+              plain RL
+            </Label>
+            {v.cross > 0.01 && (
+              <g opacity={v.cross}>
+                <circle cx={rx(XE)} cy={ry(1)} r={11} fill="none" stroke={REWARD} strokeWidth={3.5} />
+                <circle cx={rx(1)} cy={ry(1)} r={11} fill="none" stroke={REWARD} strokeWidth={3.5} />
+              </g>
+            )}
+            {v.brace > 0.01 && (
+              <g>
+                <path
+                  d={`M${rx(XE)} ${ry(1) - 14} V${ry(1.3)} H${rx(1)} V${ry(1) - 14}`}
+                  fill="none"
+                  stroke={REWARD}
+                  strokeWidth={3}
+                  pathLength={1}
+                  strokeDasharray={`${v.brace} 1`}
+                />
+                <Label x={(rx(XE) + rx(1)) / 2} y={ry(1.3) - 14} size={28} color={REWARD} opacity={v.brace}>
+                  Echo reaches RL's best 1.5–2.3× sooner
+                </Label>
+              </g>
+            )}
+            <text x={RX0 + 16} y={M.y + M.h - 22} textAnchor="start" fontSize={22} fill={DIM}>
+              sketch, not the real curves
+            </text>
+          </g>
+        )}
+
+        {/* L4: timeouts */}
+        {v.clock > 0.01 && (
+          <g opacity={v.clock}>
+            <circle cx={M.x + 230} cy={M.y + 230} r={86} fill="#0b2422" stroke={SOFT} strokeWidth={5} />
+            {Array.from({ length: 12 }, (_, k) => {
+              const a = (k / 12) * Math.PI * 2;
+              return <line key={k} x1={M.x + 230 + 70 * Math.cos(a)} y1={M.y + 230 + 70 * Math.sin(a)} x2={M.x + 230 + 78 * Math.cos(a)} y2={M.y + 230 + 78 * Math.sin(a)} stroke={SOFT} strokeWidth={3} />;
+            })}
+            <line x1={M.x + 230} y1={M.y + 230} x2={M.x + 230 + 60 * Math.sin(t * 2.2)} y2={M.y + 230 - 60 * Math.cos(t * 2.2)} stroke={BAD} strokeWidth={5} strokeLinecap="round" />
+            <line x1={M.x + 230} y1={M.y + 230} x2={M.x + 230 + 38 * Math.sin(t * 0.18)} y2={M.y + 230 - 38 * Math.cos(t * 0.18)} stroke={SOFT} strokeWidth={6} strokeLinecap="round" />
+            <Label x={M.x + 230} y={M.y + 360} size={30} color={BAD}>
+              timed out
+            </Label>
+            <line x1={M.x + 440} y1={PASS_BASE} x2={M.x + 940} y2={PASS_BASE} stroke={DIM} strokeWidth={2} />
+            {[
+              { x: M.x + 500, val: 19.8, s: '19.8%', u: v.toRL, name: 'plain RL', col: BAD },
+              { x: M.x + 740, val: 9.0, s: '9.0%', u: v.toEcho, name: 'Echo', col: mix(BAD, '#ffd1d9', 0.25) },
+            ].map((b) => {
+              const h = b.val * 12 * b.u;
+              return (
+                <g key={b.name} opacity={clamp01(b.u * 3)}>
+                  <rect x={b.x} y={PASS_BASE - h} width={130} height={h} rx={6} fill={b.col} opacity={0.9} />
+                  <Label x={b.x + 65} y={PASS_BASE - h - 14} size={36} color={b.col} weight={800}>
+                    {b.s}
+                  </Label>
+                  <Label x={b.x + 65} y={PASS_BASE + 34} size={26} color={b.name === 'Echo' ? TEAL_LIT : SOFT}>
+                    {b.name}
+                  </Label>
+                </g>
+              );
+            })}
+          </g>
+        )}
+
+        {/* L5: prediction error on a stronger agent's outputs */}
+        {v.err > 0.01 && v.errO > 0.01 && M.w > 400 && (
+          <g opacity={v.errO}>
+            <Label x={M.x + 40} y={M.y + TBAR + 52} anchor="start" size={28} color={INK}>
+              prediction error
+            </Label>
+            {[
+              { y: M.y + 190, w: 0.3, s: 'before training: 0.30', u: v.err, col: SOFT },
+              { y: M.y + 280, w: 0.23, s: 'after Echo: 0.23', u: v.errEcho, col: TEAL_LIT },
+            ].map((b) => (
+              <g key={b.s} opacity={clamp01(b.u * 3)}>
+                <Label x={M.x + 40} y={b.y} anchor="start" size={26} color={b.col}>
+                  {b.s}
+                </Label>
+                <rect x={M.x + 40} y={b.y + 14} width={b.w * 1500 * b.u} height={34} rx={6} fill={b.col} opacity={0.85} />
+              </g>
+            ))}
+            <Label x={M.x + 40} y={M.y + 350} anchor="start" size={24} color={SOFT} weight={500} opacity={v.errEcho}>
+              plain RL barely changes it
+            </Label>
+          </g>
+        )}
+      </Win>
+
+      {/* the stronger agent's window */}
+      {v.agent > 0.01 && (() => {
+        const u = v.agent <= 1 ? ease.move(v.agent) : 1;
+        const out = v.agent > 1 ? v.agent - 1 : 0;
+        const r: Rect = { x: lerp(1300, HALF_R.x, u) + out * 300, y: HALF_R.y, w: HALF_R.w, h: HALF_R.h };
+        return (
+          <Win r={r} o={1 - out}>
+            <BarText r={r} text="another, stronger agent" o={1} size={26} />
+            {Array.from({ length: 6 }, (_, k) => (
+              <rect key={k} x={r.x + 40} y={r.y + TBAR + 40 + k * 40} width={(0.35 + 0.55 * (((k * 7) % 10) / 10)) * (r.w - 80)} height={12} rx={6} fill={k % 2 === 0 ? '#ffe2a8' : TEAL_LIT} opacity={0.55} />
+            ))}
+            <Label x={r.x + r.w / 2} y={r.y + r.h - 36} size={28} color={REWARD} opacity={v.never}>
+              never trained on them
+            </Label>
+            {/* its outputs are what the model tries to predict */}
+            {[0, 1, 2].map((k) => {
+              const p = (((t * 0.6 + k / 3) % 1) + 1) % 1;
+              return <rect key={k} x={lerp(r.x - 4, HALF_L.x + HALF_L.w + 4, p) - 7} y={r.y + 200 + k * 30} width={14} height={14} rx={3} fill={TEAL_LIT} opacity={bump(p) * u * (1 - out)} />;
+            })}
+          </Win>
+        );
+      })()}
+
+      {/* ---------------- the two domains ---------------- */}
+      {v.sideO > 0.01 && (
+        <g>
+          {[
+            { r: Rm, name: 'deepdive', nameO: v.deepName, isL: false },
+            { r: Lm, name: 'forth lang', nameO: v.forthName, isL: true },
+          ].map((p) => {
+            const o = p.isL ? v.sideO : v.sideO * (1 - clamp01(v.merge * 1.6));
+            const small = p.r.w < 260;
+            return (
+              <Win key={p.name} r={p.r} o={o}>
+                {small && p.nameO < 0.5 && (
+                  <text x={p.r.x + p.r.w / 2} y={p.r.y + p.r.h / 2 + 26} textAnchor="middle" fontSize={40} fontWeight={800} fill={SOFT}>
+                    ?
+                  </text>
+                )}
+                <BarText r={p.r} text={p.name} o={p.nameO * (p.isL ? 1 - clamp01(v.merge * 2) : 1)} size={30} />
+                <BarText r={p.r} text={p.isL ? 'forth lang' : 'deepdive'} o={v.finalNames * (1 - v.merge)} size={30} />
+              </Win>
+            );
+          })}
+        </g>
+      )}
+      <BarText r={Lm} text="Terminal-Bench 2.0, 8B" o={clamp01(v.merge * 2 - 1) * v.tokO} size={28} />
+
+      {/* L7: forth code */}
+      {v.code > 0.01 && v.codeO > 0.01 && (
+        <g opacity={v.codeO}>
+          {[': square dup * ;', '5 square .'].map((ln, k) => {
+            const u = clamp01(v.code * 2 - k);
+            return (
+              <text key={k} x={PANEL_L.x + 40} y={PANEL_L.y + TBAR + 70 + k * 56} fontSize={32} fontFamily={mono} fontWeight={700} fill="#ffe2a8">
+                {ln.slice(0, Math.floor(ln.length * u))}
+              </text>
+            );
+          })}
+          <text x={PANEL_L.x + 270} y={PANEL_L.y + TBAR + 126} fontSize={32} fontFamily={mono} fontWeight={700} fill={TEAL_LIT} opacity={clamp01(v.code * 4 - 3)}>
+            25
+          </text>
+          {v.run2 > 0.01 && (
+            <g opacity={v.run2}>
+              <text x={PANEL_L.x + 40} y={PANEL_L.y + TBAR + 196} fontSize={32} fontFamily={mono} fontWeight={700} fill="#ffe2a8">
+                5 square .
+              </text>
+              <text x={PANEL_L.x + 270} y={PANEL_L.y + TBAR + 196} fontSize={32} fontFamily={mono} fontWeight={700} fill={TEAL_LIT}>
+                25
+              </text>
+              <Mark x={PANEL_L.x + 360} y={PANEL_L.y + TBAR + 160} r={34} ok />
+              <Label x={PANEL_L.x + 40} y={PANEL_L.y + TBAR + 272} anchor="start" size={28} color={TEAL_LIT}>
+                same code, same output
+              </Label>
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* L8: deepdive search and facts */}
+      {v.search > 0.01 && v.factsO > 0.01 && (
+        <g opacity={v.factsO * v.search}>
+          <rect x={PANEL_R.x + 36} y={PANEL_R.y + TBAR + 26} width={PANEL_R.w - 72} height={50} rx={25} fill="#0a1c1a" stroke={TEAL_LIT} strokeWidth={2} />
+          <circle cx={PANEL_R.x + 66} cy={PANEL_R.y + TBAR + 51} r={10} fill="none" stroke={TEAL_LIT} strokeWidth={3} />
+          <line x1={PANEL_R.x + 73} y1={PANEL_R.y + TBAR + 58} x2={PANEL_R.x + 81} y2={PANEL_R.y + TBAR + 66} stroke={TEAL_LIT} strokeWidth={3} />
+          <text x={PANEL_R.x + 94} y={PANEL_R.y + TBAR + 60} fontSize={24} fontFamily={mono} fill={TEAL_LIT} opacity={v.factWords}>
+            search: facts
+          </text>
+          {FACTS.map((f, k) => {
+            const u = stag(v.facts, k, 3, 1);
+            if (u <= 0.01) return null;
+            const pileU = ease.move(v.pile);
+            const x = PANEL_R.x + 40 + pileU * (60 + k * 16);
+            const y = PANEL_R.y + TBAR + 100 + k * lerp(62, 26, pileU);
+            return (
+              <g key={k} opacity={u} transform={`rotate(${pileU * (k - 1) * 4} ${x + 200} ${y + 26})`}>
+                <rect x={x} y={y} width={400} height={54} rx={10} fill="#f3efe2" stroke="#c9bfa5" strokeWidth={1.5} />
+                <g opacity={k === 2 ? 1 : 1 - pileU}>
+                  <text x={x + 18} y={y + 35} fontSize={24} fontWeight={600} fill="#2a2418">
+                    {f.q}
+                  </text>
+                  <text x={x + 382} y={y + 35} textAnchor="end" fontSize={24} fontWeight={800} fill="#7a3d12">
+                    {f.a}
+                  </text>
+                </g>
+              </g>
+            );
+          })}
+          <Label x={PANEL_R.x + 40} y={PANEL_R.y + PANEL_R.h - 30} anchor="start" size={26} color={REWARD} opacity={v.pile}>
+            made-up facts to recall
+          </Label>
+        </g>
+      )}
+
+      {/* L9–L10: forth chart */}
+      {v.fAxis > 0.01 && (
+        <g opacity={v.fAxis * (1 - clamp01(v.merge * 3))}>
+          <line x1={cx0} y1={cyB} x2={cx1} y2={cyB} stroke={DIM} strokeWidth={2} />
+          {[0, 500, 1000].map((st) => (
+            <Label key={st} x={fx(st)} y={cyB + 28} size={20} color={SOFT} weight={500}>
+              {String(st)}
+            </Label>
+          ))}
+          <Label x={cx1} y={cyB + 56} anchor="end" size={22} color={SOFT} weight={500}>
+            training steps
+          </Label>
+          <Label x={cx0} y={cyT - 30} anchor="start" size={22} color={SOFT} weight={500} opacity={1 - v.evalName}>
+            score
+          </Label>
+          <Label x={cx0} y={cyT - 30} anchor="start" size={22} color={SOFT} weight={500} opacity={v.evalName}>
+            held-out eval
+          </Label>
+          {v.pairO > 0.01 && (
+            <g opacity={v.pairO}>
+              <polyline points={fLine(allF, v.lineAll)} fill="none" stroke={TEAL_LIT} strokeWidth={5} strokeLinecap="round" />
+              <polyline points={fLine(codeF, v.lineCode)} fill="none" stroke={GLOW} strokeWidth={4} strokeLinecap="round" strokeDasharray="12 7" />
+              <Label x={cx1} y={fy(codeF(1)) - 18} anchor="end" size={24} color={GLOW} opacity={clamp01(v.lineCode * 2 - 1)}>
+                code only
+              </Label>
+              <Label x={cx1} y={fy(allF(1)) + 34} anchor="end" size={24} color={TEAL_LIT} opacity={clamp01(v.lineAll * 2 - 1)}>
+                all observations
+              </Label>
+              <Label x={cx0 + 20} y={cyB - 16} anchor="start" size={22} color={DIM} weight={500} italic>
+                sketch, not measured
+              </Label>
+              {v.ahead > 0.01 && (
+                <g opacity={v.ahead}>
+                  <Label x={lerp(cx0, cx1, 0.34)} y={fy(codeF(0.34)) - 52} size={24} color={REWARD}>
+                    ahead in one 200-turn run
+                  </Label>
+                  <line x1={lerp(cx0, cx1, 0.34)} y1={fy(codeF(0.34)) - 44} x2={lerp(cx0, cx1, 0.34)} y2={fy(codeF(0.34)) - 10} stroke={REWARD} strokeWidth={2.5} />
                 </g>
               )}
             </g>
           )}
-
-          <Chip x={740} y={98} text="ECHO: GRPO on actions + cross-entropy on outputs" color={colors.SECONDARY} u={echoChipU * termOpacity} anchor="start" />
-
-          {/* ---------------- pass-rate bars: plain RL vs ECHO (inside the panel, clear of the pass/fail badges) ---------------- */}
-          {gaugeU > 0.01 && (
-            <g opacity={gaugeU * termOpacity} transform="translate(960 0)">
-              <text x={0} y={250} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                pass rate
-              </text>
-              <rect x={-46} y={360 - passRate0} width={38} height={passRate0} rx={4} fill={colors.MUTED} opacity={0.5} />
-              <text x={-27} y={376} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                plain RL
-              </text>
-              <rect x={8} y={360 - passRate1} width={38} height={passRate1} rx={4} fill={colors.POSITIVE} />
-              <text x={27} y={376} textAnchor="middle" fill={colors.POSITIVE} fontSize={12} fontFamily={MONO}>
-                ECHO
-              </text>
-              <text x={27} y={360 - passRate1 - 8} textAnchor="middle" fill={colors.POSITIVE} fontSize={12} fontWeight={700}>
-                {gaugeU > 0.5 ? '~2x' : ''}
-              </text>
+          {v.runLine > 0.01 && (
+            <g>
+              <polyline points={fLine(runF, v.runLine)} fill="none" stroke={TEAL_LIT} strokeWidth={5} strokeLinecap="round" />
+              <Label x={cx0 + 20} y={cyB - 16} anchor="start" size={22} color={DIM} weight={500} italic opacity={1 - v.pairO}>
+                sketch, not measured
+              </Label>
             </g>
           )}
-
-          {/* ---------------- step-to-ceiling race (track sits above the caption band) ---------------- */}
-          {stepRaceU > 0.01 && (
-            <g opacity={stepRaceU * termOpacity}>
-              <text x={panel.x} y={412} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                steps to plain-GRPO&apos;s ceiling
-              </text>
-              <rect x={panel.x} y={418} width={700} height={10} rx={5} fill={colors.GRID} />
-              <rect x={panel.x} y={418} width={700 * Math.min(1, stepRaceU)} height={10} rx={5} fill={colors.MUTED} opacity={0.55} />
-              <rect x={panel.x} y={432} width={700} height={10} rx={5} fill={colors.GRID} />
-              <rect x={panel.x} y={432} width={700 * Math.min(1, stepRaceU * 1.9)} height={10} rx={5} fill={colors.POSITIVE} />
-              <text x={panel.x + 712} y={428} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                plain GRPO
-              </text>
-              <text x={panel.x + 712} y={446} fill={colors.POSITIVE} fontSize={12} fontFamily={MONO}>
-                ECHO — 1.5–2.3x fewer steps
-              </text>
+          {v.m500 > 0.01 && (
+            <g opacity={v.m500}>
+              <line x1={fx(500)} y1={cyT - 10} x2={fx(500)} y2={cyB} stroke={BAD} strokeWidth={3} strokeDasharray="8 6" />
+              <Label x={fx(500) + 12} y={cyT + 18} anchor="start" size={24} color={BAD} opacity={1 - v.tenEp}>
+                step 500: evals drop
+              </Label>
+              <Label x={fx(500) + 12} y={cyT + 18} anchor="start" size={22} color={BAD} opacity={v.tenEp}>
+                500 steps ≈ 10 epochs
+              </Label>
             </g>
           )}
-
-          {/* ---------------- timeout percentage ---------------- */}
-          {timeoutU > 0.01 && (
-            <g opacity={timeoutU * termOpacity}>
-              <text x={panel.x} y={466} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                timeout rate
-              </text>
-              <text x={panel.x + 130} y={470} fill={colors.WARM} fontSize={22} fontWeight={700} fontFamily={MONO}>
-                {timeoutPct.toFixed(1)}%
-              </text>
-            </g>
-          )}
-
-          <Chip
-            x={640}
-            y={58}
-            text="generalizes: trains on another agent's trajectories too"
-            color={colors.ACCENT}
-            u={generalizeU * termOpacity}
-          />
-
-          {/* ---------------- the three-lane comparison ---------------- */}
-          <LanePlot bounds={LANE1} reveal={lane1U * pullU} f={terminalCurve} color={colors.POSITIVE} label="terminal — Terminal-Bench 2.0" />
-          <LanePlot
-            bounds={LANE2}
-            reveal={lane2U * pullU}
-            f={forthCurve}
-            color={colors.ACCENT}
-            label="forth-lang — predictable code"
-            markX={500}
-            markLabel="500 steps: overfit"
-            markU={mark2U}
-          />
-          <LanePlot
-            bounds={LANE3}
-            reveal={lane3U * pullU}
-            f={deepdiveCurve}
-            color={colors.NEGATIVE}
-            label="deepdive — retrieval, memorization risk"
-            markX={150}
-            markLabel="1 epoch: memorized"
-            markU={mark3U}
-          />
-          {/* ghost curve: "all observations" underperforming baseline, in lane 2 */}
-          {onlyExecU > 0.01 && (
-            <g opacity={onlyExecU * pullU * 0.8}>
-              <FunctionPlot
-                x={scaleLinear().domain([0, 1000]).range([LANE2.x, LANE2.x + LANE2.w])}
-                y={scaleLinear().domain([0, 1]).range([LANE2.y + LANE2.h, LANE2.y])}
-                f={allObsCurve}
-                domain={[0, 1000]}
-                reveal={onlyExecU}
-                dash
-                color={colors.MUTED}
-                width={2}
-              />
-              <text x={LANE2.x + LANE2.w - 4} y={LANE2.y - LANE_TITLE_DY} textAnchor="end" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                training on every observation type — worse
-              </text>
-            </g>
-          )}
-
-          {/* token-share chip sits above the lanes, clear of the lane-3 x-ticks and the caption band */}
-          <Chip
-            x={640}
-            y={112}
-            text="more tokens per trajectory, smaller share model-generated"
-            color={colors.SECONDARY}
-            u={tokensChipU * pullU}
-          />
+          <Label x={cx1 + 26} y={fy(0.7)} anchor="end" size={24} color={REWARD} opacity={v.qOver}>
+            overfitting?
+          </Label>
+          <Label x={cx1 + 26} y={fy(0.5)} anchor="end" size={24} color={REWARD} opacity={v.qCrash}>
+            a random crash?
+          </Label>
+          <Label x={PANEL_L.x + PANEL_L.w / 2} y={PANEL_L.y + PANEL_L.h + 40} size={22} color={SOFT} weight={500} opacity={v.evalDef}>
+            eval = score on separate test tasks
+          </Label>
         </g>
+      )}
 
-        {/* ---------------- closing backdrop ---------------- */}
-        {endU > 0.01 && (
-          <g opacity={endU}>
-            <rect x={140} y={260} width={1000} height={170} rx={18} fill={colors.BG} stroke={colors.MUTED} strokeOpacity={0.5} />
-            <text x={640} y={330} textAnchor="middle" fill={colors.TEXT} fontSize={22} fontWeight={600}>
-              complex but predictable: helps a lot
-            </text>
-            <text x={640} y={368} textAnchor="middle" fill={colors.NEGATIVE} fontSize={22} fontWeight={600}>
-              memorization-prone: can hurt
-            </text>
-          </g>
-        )}
-      </Camera>
-    </>
+      {/* L11–L12: deepdive chart */}
+      {v.dAxis > 0.01 && (
+        <g opacity={v.dAxis * (1 - clamp01(v.merge * 3))}>
+          {v.helps1 > 0.01 && <rect x={dx0} y={cyT - 20} width={(dx1 - dx0) * EP1} height={cyB - cyT + 20} fill={GOOD} opacity={0.16 * v.helps1} />}
+          {v.hurts > 0.01 && <rect x={dx0 + (dx1 - dx0) * EP1} y={cyT - 20} width={(dx1 - dx0) * (1 - EP1)} height={cyB - cyT + 20} fill={BAD} opacity={0.16 * v.hurts} />}
+          <line x1={dx0} y1={cyB} x2={dx1} y2={cyB} stroke={DIM} strokeWidth={2} />
+          {[1, 2, 3].map((e) => (
+            <g key={e}>
+              <line x1={lerp(dx0, dx1, e * EP1)} y1={cyB} x2={lerp(dx0, dx1, e * EP1)} y2={cyB + 8} stroke={DIM} strokeWidth={2} />
+              <Label x={lerp(dx0, dx1, e * EP1)} y={cyB + 30} size={20} color={SOFT} weight={500}>
+                {String(e)}
+              </Label>
+            </g>
+          ))}
+          <Label x={dx1} y={cyB + 56} anchor="end" size={22} color={SOFT} weight={500}>
+            epochs
+          </Label>
+          <polyline points={fLine(dF, v.dLine, dx0, dx1)} fill="none" stroke={TEAL_LIT} strokeWidth={5} strokeLinecap="round" />
+          <Label x={dx1} y={fy(0.72) - 10} anchor="end" size={22} color={DIM} weight={500} italic>
+            sketch, not measured
+          </Label>
+          {v.m1 > 0.01 && (
+            <g opacity={v.m1}>
+              <line x1={lerp(dx0, dx1, EP1)} y1={cyT - 10} x2={lerp(dx0, dx1, EP1)} y2={cyB} stroke={BAD} strokeWidth={3} strokeDasharray="8 6" />
+              <Label x={lerp(dx0, dx1, EP1) + 12} y={cyT + 18} anchor="start" size={24} color={BAD}>
+                deepdive: 1 epoch
+              </Label>
+            </g>
+          )}
+          <Label x={(dx0 + lerp(dx0, dx1, EP1)) / 2} y={cyB - 20} size={24} color={GOOD} opacity={v.helps1}>
+            1 epoch: helps
+          </Label>
+          <Label x={lerp(dx0, dx1, 0.66)} y={cyB - 20} size={24} color={BAD} opacity={v.hurts}>
+            several epochs: overfits
+          </Label>
+          <Label x={PANEL_R.x + PANEL_R.w / 2} y={PANEL_R.y + PANEL_R.h + 40} size={22} color={SOFT} weight={500} opacity={v.epDef}>
+            epoch = one full pass over the training data
+          </Label>
+        </g>
+      )}
+
+      {/* L13: tokens per trajectory */}
+      {v.tokRL > 0.01 && v.tokO > 0.01 && (
+        <g opacity={v.tokO * clamp01(v.merge * 2 - 0.6)}>
+          <Label x={WIDE.x + 40} y={WIDE.y + TBAR + 54} anchor="start" size={28} color={AMBER_LIT}>
+            model-written: 43.2k to 30.3k tokens
+          </Label>
+          {[
+            { y: 280, name: 'plain RL', k: 43.2, s: '43.2k', u: v.tokRL },
+            { y: 380, name: 'Echo', k: lerp(43.2, 30.3, v.tokEcho), s: v.tokEcho > 0.5 ? '30.3k' : '', u: v.tokRL },
+          ].map((b) => {
+            const w = b.k * PXK * b.u;
+            return (
+              <g key={b.name}>
+                <Label x={tbX - 20} y={b.y + 10} anchor="end" size={28} color={b.name === 'Echo' ? TEAL_LIT : SOFT}>
+                  {b.name}
+                </Label>
+                <rect x={tbX} y={b.y - 26} width={w} height={52} rx={8} fill={`url(#${UID}-amber)`} />
+                <text x={tbX + 16} y={b.y + 9} fontSize={26} fontWeight={800} fill="#2b1d00" opacity={b.u}>
+                  {b.s}
+                </text>
+                <rect x={tbX + w + 4} y={b.y - 26} width={190 * b.u} height={52} rx={8} fill={TEAL} stroke={TEAL_LIT} strokeWidth={2} strokeDasharray="8 6" opacity={0.85} />
+              </g>
+            );
+          })}
+          <Label x={tbX + 43.2 * PXK + 100} y={232} size={22} color={TEAL_LIT} weight={600}>
+            from tools: not measured
+          </Label>
+          <Label x={WIDE.x + WIDE.w / 2} y={WIDE.y + WIDE.h - 36} size={26} color={REWARD} opacity={v.longer}>
+            forth lang, code-only: longer tool outputs
+          </Label>
+        </g>
+      )}
+
+      {/* L14: the verdict */}
+      {v.up > 0.01 && <circle cx={PANEL_L.x + PANEL_L.w / 2} cy={PANEL_L.y + 200} r={150} fill={`url(#${UID}-g-teal)`} opacity={0.6 * clamp01(v.up) * (0.85 + 0.15 * Math.sin(t * 2))} />}
+      {v.down > 0.01 && <circle cx={PANEL_R.x + PANEL_R.w / 2} cy={PANEL_R.y + 190} r={150} fill={`url(#${UID}-g-rose)`} opacity={0.6 * clamp01(v.down) * (0.85 + 0.15 * Math.sin(t * 2 + 1))} />}
+      <Arrow x={PANEL_L.x + PANEL_L.w / 2} y={PANEL_L.y + 300} len={190 * v.up} dir={1} color={GOOD} o={clamp01(v.up * 3) * v.finalNames} />
+      <Label x={PANEL_L.x + PANEL_L.w / 2} y={PANEL_L.y + 350} size={30} color={GOOD} opacity={v.upLabel}>
+        complex but predictable: helps
+      </Label>
+      <Arrow x={PANEL_R.x + PANEL_R.w / 2} y={PANEL_R.y + 90} len={190 * v.down} dir={-1} color={BAD} o={clamp01(v.down * 3) * v.finalNames} />
+      <Label x={PANEL_R.x + PANEL_R.w / 2} y={PANEL_R.y + 350} size={30} color={BAD} opacity={v.downLabel}>
+        memorizing: can hurt
+      </Label>
+    </g>
   );
 }
-
 export const vizScene = () => scene;

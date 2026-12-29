@@ -122,6 +122,7 @@ function spelledForTheVoice(slug) {
 /** Everything a grader is told, as text. The pictures are read from disk. */
 export function evidenceText(slug, evidence, sources) {
   const cited = new Map((sources?.chapters ?? []).map((c) => [c.number, c.claims]));
+  const none = new Map((sources?.chapters ?? []).map((c) => [c.number, c.none]));
   const spelled = spelledForTheVoice(slug);
   const parts = [`## The book\n\n“${evidence.title}”, ${evidence.chapters.length} chapters, ${clock(evidence.chapters.reduce((n, c) => n + c.duration, 0))} long. The player adds no music and no effects to a book: the voice is all there is to hear.`];
   if (!sources) parts.push('This book has no sources file: nothing it says is traced to a source.');
@@ -154,7 +155,7 @@ export function evidenceText(slug, evidence, sources) {
         : 'This chapter has no recording: it is silent.',
       claims.length
         ? `Sources:\n${claims.map((k) => `- line ${k.caption} (${k.status ?? 'verified'}): ${k.claim}\n${k.sources.map((s) => `    ${s.label}${s.path ? ` ${s.repo} ${s.path}${s.lines ? `:${s.lines}` : ''}` : s.url ? ` ${s.url}` : ''}${s.quote ? `: “${s.quote}”` : ''}`).join('\n')}`).join('\n')}`
-        : 'Sources: none for this chapter.',
+        : `Sources: none for this chapter.${none.get(c.number) ? ` The page says so: “${none.get(c.number)}”` : ''}`,
       c.errors.length ? `Errors in the page: ${c.errors.join('; ')}` : '',
     ].filter(Boolean).join('\n\n'));
   }
@@ -266,7 +267,9 @@ export function gradedBy(g) {
   return `median of ${g.graders} independent ${g.model} graders${after > 0 ? ` who had never seen it, after ${after} earlier round${after > 1 ? 's' : ''}` : ''}, ${g.gradedAt}`;
 }
 
-async function grade(slug, graders, again) {
+/** `again` is why a book that hasn't changed is graded once more. With `instead`, the new grade takes the place of the last one, which
+ *  was given on wrong evidence: it isn't a round of the book. */
+async function grade(slug, graders, again, instead = false) {
   const watched = join(ROOT, '.orly-work', 'watched', slug);
   const evidence = read(join(watched, 'evidence.json'));
   const print = fingerprint(slug);
@@ -290,8 +293,8 @@ async function grade(slug, graders, again) {
   };
   const grades = await Promise.all(Array.from({ length: graders }, (_, i) => one(i + 1)));
   const now = combine(grades);
-  const history = roundsOf(before);
-  const round = (before?.round ?? history.length) + 1;
+  const history = instead ? roundsOf(before).slice(0, -1) : roundsOf(before);
+  const round = instead ? (history.at(-1)?.round ?? 0) + 1 : (before?.round ?? history.length) + 1;
   const out = {
     slug,
     title: evidence.title,
@@ -342,11 +345,11 @@ async function main() {
   if (argv.includes('--publish')) return publish(opt('date', new Date().toISOString().slice(0, 10)), opt('note', ''));
   const slug = opt('slug');
   if (!slug) {
-    console.error('usage: node generator/grade-book.mjs --slug <slug> [--graders 3] [--again "why"] | --slug <slug> --done <file> [--previous <grade.json>] | --publish --date YYYY-MM-DD --note "…"');
+    console.error('usage: node generator/grade-book.mjs --slug <slug> [--graders 3] [--again "why" | --instead "why the last grade is wrong"] | --slug <slug> --done <file> [--previous <grade.json>] | --publish --date YYYY-MM-DD --note "…"');
     process.exit(2);
   }
   if (opt('done')) await reviewAgain(slug, resolve(opt('done')), opt('previous') && resolve(opt('previous')));
-  else await grade(slug, Number(opt('graders', 3)), opt('again'));
+  else await grade(slug, Number(opt('graders', 3)), opt('instead') ?? opt('again'), argv.includes('--instead'));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

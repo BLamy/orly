@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Player } from '../../core';
 import { Render, vizScene } from './chapter-5';
 
-function Chapter5() {
+function Chapter() {
   return (
     <div style={{ padding: '4vh 4vw' }}>
       <Player timeline={vizScene().tl} loop>{(s) => <Render s={s} />}</Player>
@@ -10,10 +10,6 @@ function Chapter5() {
   );
 }
 
-const meta: Meta<typeof Chapter5> = {
-  title: 'Books/The Relay/Chapter 5',
-  component: Chapter5,
-};
+const meta: Meta<typeof Chapter> = { title: "Books/The Relay/Chapter 5", component: Chapter };
 export default meta;
-
-export const C: StoryObj<typeof Chapter5> = { name: 'No Center' };
+export const Scene: StoryObj<typeof Chapter> = {};

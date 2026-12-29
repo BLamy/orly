@@ -1,0 +1,90 @@
+{
+ "version": 1,
+ "slug": "coherence-theater",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Orderly Failure",
+   "none": "No public source was found for what this chapter says.",
+   "claims": []
+  },
+  {
+   "number": 2,
+   "title": "Five Forces, One Balance",
+   "none": "No public source was found for what this chapter says.",
+   "claims": []
+  },
+  {
+   "number": 3,
+   "title": "When the Summary Becomes the Chart",
+   "claims": [
+    {
+     "id": "c3-7",
+     "claim": "If a number is pushed to be the target, it can stop tracking the goal, so a check on that number no longer checks the goal.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Manheim & Garrabrant, Causal Goodhart",
+       "url": "https://arxiv.org/abs/1803.04585",
+       "quote": "If a regulator intervenes to maximize a metric, the causal pathway can change such that the proxy no longer tracks the goal"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "After a long run of acceptable output, the person watching stops watching closely, and the checking gets worse.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Bainbridge 1983, section 1.1.3 Monitoring",
+       "url": "https://gwern.net/doc/sociology/technology/1983-bainbridge.pdf#page=2",
+       "quote": "the operator will not monitor the automatics effectively if they have been operating acceptably for a long period"
+      },
+      {
+       "label": "Bainbridge 1983, section 1.1.3 Monitoring",
+       "url": "https://gwern.net/doc/sociology/technology/1983-bainbridge.pdf#page=2",
+       "quote": "The human monitor has been given an impossible task"
+      },
+      {
+       "label": "Bainbridge 1983, Automatica 19(6), page header",
+       "url": "https://gwern.net/doc/sociology/technology/1983-bainbridge.pdf#page=1",
+       "quote": "© 1983InternationalFederationof AutomaticControl"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Threshold Has Memory",
+   "claims": [
+    {
+     "id": "c4-7",
+     "claim": "The usual repairs work on code, but this debt sits at the system level, and those repairs are not enough for it.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sculley et al. 2015, Introduction",
+       "url": "https://papers.nips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf#page=1",
+       "quote": "This debt may be difficult to detect because it exists at the system level rather than the code level"
+      },
+      {
+       "label": "Sculley et al. 2015, Introduction",
+       "url": "https://papers.nips.cc/paper_files/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf#page=1",
+       "quote": "Typical methods for paying down code level technical debt are not sufficient to address ML-specific technical debt at the system level"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Intervention Test",
+   "none": "No public source was found for what this chapter says.",
+   "claims": []
+  }
+ ]
+}

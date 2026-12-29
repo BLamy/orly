@@ -15,7 +15,7 @@ const voice = voiceTrack(recording);
 // ---------------------------------------------------------------------------
 // Geometry
 // ---------------------------------------------------------------------------
-const CARD = { x: 50, y: 110, w: 340, h: 380 };
+const CARD = { x: 50, y: 110, w: 340, h: 400 };
 const ROW_X = CARD.x + 24;
 const ROW_KW = 102;
 const ROW_Y = [262, 314, 366, 418];
@@ -167,7 +167,7 @@ function buildScene() {
   const next = ch('next');
   show(away, l3done, 0.6, ease.move);
   show(phone, voice.on(4, 'invoice') - 0.1, 0.5);
-  tl.tween(toPhone, 1, { at: voice.on(4, 'travels'), dur: 1.2, ease: ease.move });
+  tl.tween(toPhone, 1, { at: voice.on(4, 'travels'), dur: 1.6, ease: ease.move });
   show(paid, voice.on(4, 'pays it') - 0.1, 0.4);
   tl.tween(srv, 1, { at: voice.at(4), dur: 0.6, ease: ease.enter });
   const net = ch('net');
@@ -183,22 +183,24 @@ function buildScene() {
   hide(next, l4done, 0.5);
   hide(srv, l4done, 0.5);
 
-  // line 5: one digest, two worlds
+  // line 5: one digest, two worlds. The pair slides in as line 4's picture leaves, so the stage is never empty.
   const pair = ch('pair');
   const join = ch('join');
   const sameLbl = ch('sameLbl');
-  const factLbl = ch('factLbl');
+  const lock = ch('lock');
+  const paidQ = ch('paidQ');
   const receipt = ch('receipt');
-  tl.tween(pair, 1, { at: voice.at(5) - 0.2, dur: 1.2, ease: ease.move });
+  tl.tween(pair, 1, { at: l4done + 0.1, dur: 1.2, ease: ease.move });
   tl.tween(join, 1, { at: voice.on(5, 'fingerprinted') - 0.3, dur: 1.2, ease: ease.draw });
   show(sameLbl, voice.on(5, 'fingerprinted') + 0.4, 0.5);
-  show(factLbl, voice.on(5, 'same fact') - 0.1, 0.5);
-  show(receipt, voice.on(5, 'receipt') - 0.1, 0.6);
+  tl.tween(lock, 1, { at: voice.on(5, 'tied') - 0.05, dur: 0.7, ease: ease.pop });
+  show(paidQ, voice.on(5, 'whether') - 0.05, 0.5);
+  show(receipt, voice.on(5, 'heard nothing') - 0.1, 0.6);
 
   return {
     tl, cam, life, card, srv, hold, idTag, press, hashTag, strip, feed, slam, shaName, reveal, bits, hex, fromLeft, real,
     inv, head, rows, gridGo, gridWait, subGone, descLbl, forLbl, pulse, live, flip, scatter, verdict, verdictOn, bound, pGlow, eGlow,
-    amountSep, away, toPhone, phone, paid, flow, net, netLbl, slot, next, pair, join, sameLbl, factLbl, receipt,
+    amountSep, away, toPhone, phone, paid, flow, net, netLbl, slot, next, pair, join, sameLbl, lock, paidQ, receipt,
   };
 }
 const scene = buildScene();
@@ -219,6 +221,19 @@ function Press({ slam, opacity, label }: { slam: number; opacity: number; label:
       <Txt x={x} y={y + 36} size={28} color={YELLOW} weight={800} halo={false}>
         {label}
       </Txt>
+    </g>
+  );
+}
+
+/** A small padlock; shut goes 0 (open shackle) to 1 (closed). (x, y) is the middle of its body. */
+function Padlock({ x, y, shut }: { x: number; y: number; shut: number }) {
+  const lift = (1 - smooth(shut)) * 14;
+  return (
+    <g>
+      <circle cx={x} cy={y} r={34} fill="#0b0a04" />
+      <path d={`M${x - 12},${y - 6 - lift} L${x - 12},${y - 20 - lift} A12,12 0 0 1 ${x + 12},${y - 20 - lift} L${x + 12},${y - 6 - (shut > 0.5 ? 0 : lift)}`} fill="none" stroke={YELLOW} strokeWidth={5} strokeLinecap="round" />
+      <rect x={x - 20} y={y - 8} width={40} height={30} rx={6} fill={YELLOW} />
+      <circle cx={x} cy={y + 5} r={4} fill="#3d3410" />
     </g>
   );
 }
@@ -298,6 +313,8 @@ export function Render({ s }: { s: SceneState }) {
   const invK = lerp(1, 0.16, tp);
   const invCx = lerp(INV.x + INV.w / 2, PHONE.x, tp);
   const invCy = lerp(INV.y + INV.h / 2, PHONE.y, tp);
+  // small writing leaves as the invoice starts to shrink, so nothing is ever drawn too small to read
+  const textOp = 1 - clamp(tp * 6);
   const invOp = clamp(inv * 2) * (1 - clamp((tp - 0.85) / 0.15)) * (1 - smooth(pair));
   const cardOp = card * (1 - away);
   const sheen = (life * 0.25) % 1;
@@ -335,15 +352,13 @@ export function Render({ s }: { s: SceneState }) {
             <tspan fill={INK}>te ⚡"</tspan>
           </Txt>
           {g(scene.bound) > 0.01 && (
-            <Txt x={CARD.x + CARD.w / 2} y={CARD.y + CARD.h - 26} size={24} color={GREEN} opacity={g(scene.bound)} weight={700}>
+            <Txt x={CARD.x + CARD.w / 2} y={CARD.y + CARD.h - 62} size={24} color={GREEN} opacity={g(scene.bound)} weight={700}>
               bound by the hash
             </Txt>
           )}
-          {g(scene.bound) < 0.99 && (
-            <Txt x={CARD.x + CARD.w / 2} y={CARD.y + CARD.h - 26} size={22} color={DIM} opacity={1 - g(scene.bound)} weight={500}>
-              made-up example
-            </Txt>
-          )}
+          <Txt x={CARD.x + CARD.w / 2} y={CARD.y + CARD.h - 22} size={22} color={DIM} weight={500}>
+            made-up example
+          </Txt>
         </g>
       )}
 
@@ -359,7 +374,7 @@ export function Render({ s }: { s: SceneState }) {
       )}
       {g(scene.idTag) > 0.01 && (
         <Txt x={720} y={330} size={28} color={SLATE_LIT} opacity={g(scene.idTag)} weight={600}>
-          every nostr event is hashed to get its id
+          nostr hashes a fixed form of each event: its id
         </Txt>
       )}
       {g(scene.hashTag) > 0.01 && (
@@ -396,14 +411,14 @@ export function Render({ s }: { s: SceneState }) {
                 <Txt x={INV.x + 76} y={INV.y + 60} size={40} anchor="start" color={ORANGE} weight={800} mono>
                   bolt11
                 </Txt>
-                <Txt x={INV.x + 236} y={INV.y + 56} size={22} anchor="start" color={DIM} weight={500} opacity={subOp}>
+                <Txt x={INV.x + 236} y={INV.y + 56} size={22} anchor="start" color={DIM} weight={500} opacity={subOp * textOp}>
                   = the lightning invoice format
                 </Txt>
               </g>
-              <g opacity={rows}>
+              <g opacity={rows * textOp}>
                 <rect x={RIGHT_X - 12} y={248} width={INV.x + INV.w - RIGHT_X - 2} height={48} rx={10} fill="none" stroke={YELLOW} strokeWidth={2.5} strokeDasharray="8 6" strokeDashoffset={-march} opacity={amountSep} />
                 <Row x={RIGHT_X} y={280} kw={monoW(24, 7)} k="amount" v="21000 msat" size={24} />
-                <Row x={RIGHT_X} y={360} kw={monoW(22, 6)} k="payee" v="wallet.example" size={22} />
+                <Row x={RIGHT_X} y={360} kw={monoW(22, 10)} k="payee key" v="02a7…9e41" size={22} />
                 {amountSep > 0.01 && (
                   <g opacity={amountSep}>
                     <Txt x={RIGHT_X + 120} y={322} size={22} color={YELLOW} weight={700} halo={false}>
@@ -415,7 +430,7 @@ export function Render({ s }: { s: SceneState }) {
               {gu < 0.99 && (
                 <rect x={SMALL.x - 8} y={SMALL.y - 8} width={gridSize(SMALL.cell, SMALL.gap) + 16} height={gridSize(SMALL.cell, SMALL.gap) + 16} rx={10} fill="none" stroke={YELLOW} strokeWidth={2} strokeDasharray="8 6" strokeDashoffset={-march} opacity={0.7 * (1 - gu)} />
               )}
-              <g opacity={g(scene.descLbl)}>
+              <g opacity={g(scene.descLbl) * textOp}>
                 <Txt x={SMALL.x - 2} y={224} size={24} anchor="start" color={YELLOW} weight={700} halo={false}>
                   description hash
                 </Txt>
@@ -444,14 +459,14 @@ export function Render({ s }: { s: SceneState }) {
               mono
               color={YELLOW}
               weight={700}
-              opacity={hex}
+              opacity={hex * textOp}
               halo={inv < 0.01}
             >
               {HASH_SHORT}
             </Txt>
           )}
           {g(scene.forLbl) > 0.01 && (
-            <Txt x={SMALL.x + 205} y={224} size={22} anchor="start" color={DIM} opacity={g(scene.forLbl)} weight={500} halo={false}>
+            <Txt x={SMALL.x + 205} y={224} size={22} anchor="start" color={DIM} opacity={g(scene.forLbl) * textOp * subOp} weight={500} halo={false}>
               = what it is for
             </Txt>
           )}
@@ -470,7 +485,10 @@ export function Render({ s }: { s: SceneState }) {
             computed from
           </Txt>
           <Txt x={905} y={406} size={26} anchor="start" color={INK} weight={600}>
-            the request on the left
+            the whole request
+          </Txt>
+          <Txt x={905} y={440} size={22} anchor="start" color={DIM} weight={500}>
+            shown in part on the left
           </Txt>
           <Arc x1={BIG.x - 14} y1={330} cx={460} cy={350} x2={CARD.x + CARD.w + 12} y2={300} u={g(scene.fromLeft)} color={GREEN} width={3} dash="3 7" />
         </g>
@@ -497,6 +515,19 @@ export function Render({ s }: { s: SceneState }) {
             </g>
           )}
         </g>
+      )}
+
+      {/* ============ line 4: the invoice travels back to the sender's wallet along a dotted line ============ */}
+      {toPhone > 0.01 && toPhone < 0.999 && (
+        <path
+          d={`M${INV.x + INV.w / 2},${INV.y + INV.h / 2} L${invCx},${invCy}`}
+          stroke={ORANGE}
+          strokeWidth={4}
+          strokeDasharray="2 10"
+          strokeLinecap="round"
+          strokeDashoffset={march}
+          opacity={bump(toPhone)}
+        />
       )}
 
       {/* ============ line 4: the phone pays; sats flow over lightning; nostr has seen nothing ============ */}
@@ -591,27 +622,34 @@ export function Render({ s }: { s: SceneState }) {
                     )}
                   </g>
                 )}
-                <Txt x={640} y={cg.y + gs / 2 - 26} size={30} color={YELLOW} weight={800} opacity={g(scene.sameLbl)}>
+                <Txt x={640} y={cg.y + gs / 2 - 50} size={30} color={YELLOW} weight={800} opacity={g(scene.sameLbl)}>
                   same digest in both
                 </Txt>
-                <Txt x={640} y={cg.y + gs / 2 + 58} size={26} color={INK} weight={600} opacity={g(scene.factLbl)}>
-                  same fact,
-                </Txt>
-                <Txt x={640} y={cg.y + gs / 2 + 92} size={26} color={INK} weight={600} opacity={g(scene.factLbl)}>
-                  two protocols
-                </Txt>
+                {g(scene.lock) > 0.01 && (
+                  <g opacity={clamp(g(scene.lock) * 2)}>
+                    <Padlock x={640} y={cg.y + gs / 2 + float} shut={g(scene.lock)} />
+                    <Txt x={640} y={cg.y + gs / 2 + 78} size={26} color={INK} weight={600}>
+                      tied to this request
+                    </Txt>
+                  </g>
+                )}
               </>
             );
           })()}
+          {g(scene.paidQ) > 0.01 && (
+            <g opacity={g(scene.paidQ)} transform={`translate(0,${float})`}>
+              <rect x={L5_INV.x + 20} y={56} width={L5_INV.w - 40} height={64} rx={14} fill="none" stroke={ORANGE} strokeWidth={2.5} strokeDasharray="9 7" strokeDashoffset={-march} />
+              <Txt x={L5_INV.x + L5_INV.w / 2} y={98} size={26} color={ORANGE} weight={700}>
+                paid? not known here
+              </Txt>
+            </g>
+          )}
           {receipt > 0.01 && (
             <g opacity={receipt} transform={`translate(0,${(1 - smooth(receipt)) * -16})`}>
-              <Card x={520} y={44} w={240} h={84} tone="green" dashed march={march} r={18} />
-              <Megaphone x={562} y={86} s={0.9} />
-              <Txt x={680} y={96} size={28} color={GREEN} weight={700}>
-                receipt
-              </Txt>
-              <Txt x={778} y={96} size={24} color={GREEN} weight={600} anchor="start">
-                says so in public
+              <Card x={470} y={44} w={320} h={84} tone="green" dashed march={march} r={18} />
+              <Megaphone x={516} y={86} s={0.9} />
+              <Txt x={668} y={96} size={26} color={GREEN} weight={700}>
+                no receipt yet
               </Txt>
             </g>
           )}

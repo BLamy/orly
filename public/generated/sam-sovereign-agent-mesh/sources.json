@@ -1,0 +1,942 @@
+{
+ "version": 1,
+ "slug": "sam-sovereign-agent-mesh",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The identity earns a route",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Before enrollment the node holds only the private key it generated and stored locally, and the control plane accepts it only after the login and enrollment checks pass.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "GetOrGenerateKey",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/enroll.go",
+       "lines": "37",
+       "quote": "retrieves a persistent private key or creates one if it's the first run"
+      },
+      {
+       "label": "HandleRegister",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/controlplane/server.go",
+       "lines": "433",
+       "quote": "claims, token, err := identity.VerifyJWT(ctx, req.Jwt, s.config.AllowedAudiences, s.getProviders())"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The node loads its stored private key when one exists; otherwise it generates an Ed25519 key pair and saves the private key.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GetOrGenerateKey",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/enroll.go",
+       "lines": "37",
+       "quote": "retrieves a persistent private key or creates one if it's the first run"
+      },
+      {
+       "label": "GetOrGenerateKey",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/enroll.go",
+       "lines": "42",
+       "quote": "priv, _, err := crypto.GenerateKeyPair(crypto.Ed25519, -1)"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The enrollment request holds the JWT, peer ID, public key, requested role and operator labels.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Enroll",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/enroll.go",
+       "lines": "69",
+       "quote": "req := &api.EnrollRequest{"
+      },
+      {
+       "label": "EnrollRequest",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "api/sam.proto",
+       "lines": "47",
+       "quote": "message EnrollRequest {"
+      },
+      {
+       "label": "EnrollRequest",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "api/sam.proto",
+       "lines": "56",
+       "quote": "map<string, string> labels = 5;"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The request is marshalled as binary protobuf and posted to the control plane's /register route; protobuf encodes small values in fewer bytes.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Enroll",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/enroll.go",
+       "lines": "76",
+       "quote": "data, err := proto.Marshal(req)"
+      },
+      {
+       "label": "routes",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/controlplane/server.go",
+       "lines": "156",
+       "quote": "mux.HandleFunc(\"/register\", s.HandleRegister)"
+      },
+      {
+       "label": "Encoding guide",
+       "url": "https://protobuf.dev/programming-guides/encoding/",
+       "quote": "with small values using fewer bytes"
+      },
+      {
+       "label": "EnrollRequest.labels",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "api/sam.proto",
+       "lines": "53",
+       "quote": "Validated fail-closed by the control plane and, once attested by the"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The control plane verifies the JWT's signature and claims in VerifyJWT before it decodes the peer ID.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HandleRegister",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/controlplane/server.go",
+       "lines": "433",
+       "quote": "claims, token, err := identity.VerifyJWT(ctx, req.Jwt, s.config.AllowedAudiences, s.getProviders())"
+      },
+      {
+       "label": "HandleRegister",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/controlplane/server.go",
+       "lines": "440",
+       "quote": "pID, err := peer.Decode(req.PeerId)"
+      },
+      {
+       "label": "VerifyJWT",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/identity/oidc.go",
+       "lines": "86",
+       "quote": "token, err := verifier.Verify(ctx, jwtStr)"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "HandleRegister validates the labels, then resolves the roles bound to this identity and refuses any requested role it does not allow.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HandleRegister",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/controlplane/server.go",
+       "lines": "463",
+       "quote": "if err := api.ValidateLabels(req.Labels); err != nil {"
+      },
+      {
+       "label": "HandleRegister",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/controlplane/server.go",
+       "lines": "475",
+       "quote": "resolvedRoles := resolveRoles(pID.String(), claims, bindings)"
+      },
+      {
+       "label": "HandleRegister",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/controlplane/server.go",
+       "lines": "496",
+       "quote": "is not authorized for this identity"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A Biscuit is a token protected by public-key signatures: its creator holds a secret key and any authorizer needs only the public key. The control plane mints one with peer, roles, policy roles and labels.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Overview",
+       "repo": "biscuit-auth/biscuit@b0f852155eb6c3ddc9df4911423dd19dd84c755d",
+       "path": "SPECIFICATIONS.md",
+       "lines": "48",
+       "quote": "any authorizer for the token needs only to know"
+      },
+      {
+       "label": "HandleRegister",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/controlplane/server.go",
+       "lines": "505",
+       "quote": "identity.MintBiscuitToken(privKey, claims, token, pID, biscuitExpiry, finalRoles, policyRoles, req.Labels)"
+      },
+      {
+       "label": "BiscuitTokenTTL",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "api/network.go",
+       "lines": "65",
+       "quote": "BiscuitTokenTTL = 24 * time.Hour"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "When a role is required, the node checks that the returned Biscuit carries it before it saves the token and the mesh configuration.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "processEnrollResponse",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/enroll.go",
+       "lines": "139",
+       "quote": "identity.VerifyBiscuitRole(enrollResp.BiscuitToken, ed25519.PublicKey(enrollResp.ControlPlanePublicKey), n.config.RequiredRole, n.BiscuitTimeout)"
+      },
+      {
+       "label": "processEnrollResponse",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/enroll.go",
+       "lines": "140",
+       "quote": "enrolled biscuit token lacks required role"
+      },
+      {
+       "label": "processEnrollResponse",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/enroll.go",
+       "lines": "144",
+       "quote": "if err := n.Store.SaveIdentity(enrollResp.BiscuitToken); err != nil {"
+      },
+      {
+       "label": "processEnrollResponse",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/enroll.go",
+       "lines": "152",
+       "quote": "n.Store.SaveMeshConfig(enrollResp.ControlPlanePublicKey, enrollResp.RouterAddresses)"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The enrollment response carries the router addresses with the Biscuit, and the node then connects to those routers and authenticates.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HandleRegister",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/controlplane/server.go",
+       "lines": "558",
+       "quote": "routers nodes multiaddresses"
+      },
+      {
+       "label": "Enroll",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/enroll.go",
+       "lines": "109",
+       "quote": "return n.connectToRouters(ctx, enrollResp.RouterAddresses)"
+      },
+      {
+       "label": "EnrollResponse",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "api/sam.proto",
+       "lines": "63",
+       "quote": "repeated string router_addresses = 4;"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The control plane answers an enrolment with a signed Biscuit that holds the peer, its roles, its policy roles and its labels.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HandleRegister",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/controlplane/server.go",
+       "lines": "505",
+       "quote": "identity.MintBiscuitToken(privKey, claims, token, pID, biscuitExpiry, finalRoles, policyRoles, req.Labels)"
+      },
+      {
+       "label": "DefaultRenewalFallback",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/node.go",
+       "lines": "97",
+       "quote": "DefaultRenewalFallback = (api.BiscuitTokenTTL * 8) / 10 // 80% of TTL (19.2h)"
+      },
+      {
+       "label": "refresh",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/node.go",
+       "lines": "1005",
+       "quote": "Refresh rejected: Node is banned (403 Forbidden). Initiating hard-kill."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The gate before the road",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The router verifies the Biscuit before it marks the peer authenticated, so the token is checked at the door and not just carried.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "HandleAuthHandshake",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/router/router.go",
+       "lines": "871",
+       "quote": "identity.VerifyBiscuit(exchange.Biscuit, remotePeer, r.getTrustedPublicKeys(), r.config.BiscuitTimeout)"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The node opens a stream on the auth protocol and sends an AuthFrame that carries its Biscuit.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ConnectAndAuthWithRouter",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/node.go",
+       "lines": "727",
+       "quote": "s, err := n.Host.NewStream(replicaCtx, addrInfo.ID, api.AuthProtocolID)"
+      },
+      {
+       "label": "performRouterAuthHandshake",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/node.go",
+       "lines": "773",
+       "quote": "authFrame := &api.AuthFrame{Biscuit: biscuitBytes}"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The router verifies the presented Biscuit against its trusted control-plane keys before it accepts the peer.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HandleAuthHandshake",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/router/router.go",
+       "lines": "871",
+       "quote": "identity.VerifyBiscuit(exchange.Biscuit, remotePeer, r.getTrustedPublicKeys(), r.config.BiscuitTimeout)"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "After a passing check the router stores the peer in authenticatedPeers.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HandleAuthHandshake",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/router/router.go",
+       "lines": "878",
+       "quote": "r.authenticatedPeers.Store(remotePeer, true)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The router answers with its own Biscuit, and the node verifies that Biscuit against the trusted keys, so each side checks the other.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HandleAuthHandshake",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/router/router.go",
+       "lines": "883",
+       "quote": "ourBiscuit := r.biscuitToken"
+      },
+      {
+       "label": "performMutualAuth",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/router/router.go",
+       "lines": "936",
+       "quote": "identity.VerifyBiscuit(resp.Biscuit, remotePeer, trustedKeys, r.config.BiscuitTimeout)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A relay bridges two peers' streams into one connection, and in SAM it reserves a spot only for authenticated peers.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "circuit relay v2",
+       "repo": "libp2p/specs@d017f46a3a526d13a6f15fcec023176b77bb0ee8",
+       "path": "relay/circuit-v2.md",
+       "lines": "164",
+       "quote": "proceeds to bridge the two streams into a relayed connection."
+      },
+      {
+       "label": "relayACL.AllowReserve",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/router/router.go",
+       "lines": "73",
+       "quote": "_, ok := a.r.authenticatedPeers.Load(p)"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Address preparation skips a private address that failed before, and adds a /p2p-circuit address through the relay's peer ID.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "preparePeerAddrs",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp.go",
+       "lines": "537",
+       "quote": "Skipping private IP %s for %s due to previous failure"
+      },
+      {
+       "label": "preparePeerAddrs",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp.go",
+       "lines": "548",
+       "quote": "Also synthesize a generic /p2p-circuit using the relay's peer ID."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A relay with a reservation for the target opens the second hop and bridges the two streams, so a request sent through the relay reaches the peer and its reply comes back on the same path.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Overview",
+       "repo": "libp2p/specs@d017f46a3a526d13a6f15fcec023176b77bb0ee8",
+       "path": "relay/circuit-v2.md",
+       "lines": "158-159",
+       "quote": "The relay verifies that it has a reservation and connection for"
+      },
+      {
+       "label": "Overview",
+       "repo": "libp2p/specs@d017f46a3a526d13a6f15fcec023176b77bb0ee8",
+       "path": "relay/circuit-v2.md",
+       "lines": "164",
+       "quote": "proceeds to bridge the two streams into a relayed connection."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Yes. Inbound connections are accepted, and after the secure handshake only revoked and banned peers are refused. The Biscuit is needed for relay use and for each stream.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "InterceptAccept",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/gate.go",
+       "lines": "63",
+       "quote": "return true // Connection allowed, but InterceptSecured will verify the PeerID"
+      },
+      {
+       "label": "InterceptSecured",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/gate.go",
+       "lines": "74",
+       "quote": "InterceptSecured denying %s: banned in store"
+      },
+      {
+       "label": "relayACL.AllowReserve",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/router/router.go",
+       "lines": "73",
+       "quote": "_, ok := a.r.authenticatedPeers.Load(p)"
+      },
+      {
+       "label": "ban event handler",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/node.go",
+       "lines": "1176",
+       "quote": "n.revokedPeers.Add(event.PeerId, event.Timestamp)"
+      },
+      {
+       "label": "VerifyBiscuitToken",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/middleware.go",
+       "lines": "156",
+       "quote": "if _, isRevoked := n.revokedPeers.Get(remotePeer.String()); isRevoked {"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Interest finds the tool",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Consumers subscribe to a routing key only when they actively use it, so the mesh does not push every tool to every node.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "package comment",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/discovery/discovery.go",
+       "lines": "18",
+       "quote": "subscribe only for keys they actively use."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A ServiceAnnounce carries the service name, the routing keys, the labels and runtime load hints.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ServiceAnnounce",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "api/sam.proto",
+       "lines": "142",
+       "quote": "repeated string keys = 4;"
+      },
+      {
+       "label": "ServiceAnnounce",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "api/sam.proto",
+       "lines": "146",
+       "quote": "Runtime load hints; zero values mean unknown."
+      },
+      {
+       "label": "DefaultAnnounceInterval",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/discovery/discovery.go",
+       "lines": "35",
+       "quote": "DefaultAnnounceInterval = 10 * time.Second"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A local search for a tool calls Discovery.Ensure on that tool's key, which subscribes to the key's topic and nothing else.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Ensure",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/discovery/view.go",
+       "lines": "27",
+       "quote": "Ensure registers interest in a routing key: it subscribes to the key's"
+      },
+      {
+       "label": "handleFindRemoteTools",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp_handlers.go",
+       "lines": "340",
+       "quote": "n.Discovery.Ensure(api.ServiceType_SERVICE_TYPE_MCP, params.ToolName)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Discovery subscribes per key, so the cost of gossip follows how many keys are in use, not the number of mesh nodes.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "package comment",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/discovery/discovery.go",
+       "lines": "18",
+       "quote": "Cost therefore scales with"
+      },
+      {
+       "label": "Ensure",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/discovery/view.go",
+       "lines": "27",
+       "quote": "it subscribes to the key's"
+      },
+      {
+       "label": "DefaultInterestTTL",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/discovery/discovery.go",
+       "lines": "38",
+       "quote": "DefaultInterestTTL = 5 * time.Minute"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Announcements are signed routing hints, and a stale one is dropped; neither decides authorization.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ServiceAnnounce",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "api/sam.proto",
+       "lines": "135",
+       "quote": "never for authorization."
+      },
+      {
+       "label": "observe",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/discovery/view.go",
+       "lines": "125",
+       "quote": "dropping stale/future announce from %s"
+      },
+      {
+       "label": "DefaultStaleAfter",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/discovery/discovery.go",
+       "lines": "41",
+       "quote": "DefaultStaleAfter = 30 * time.Second"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "If the gossip lookup yields no rows, the handler lists the MCP providers and fans out to them for their tool catalogues.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleFindRemoteTools",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp_handlers.go",
+       "lines": "378",
+       "quote": "rows = n.fanOutFetch(ctx, peerIDs, params.ServiceName)"
+      },
+      {
+       "label": "handleFindRemoteTools",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp_handlers.go",
+       "lines": "337",
+       "quote": "Exact-name lookup: gossip fast path, avoiding the catalog fan-out"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The catalog call lists local services, then opens a separate stream to each MCP service to fetch its tools; MCP lets servers expose tools to language models.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fetchRemoteToolCatalogue",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp_handlers.go",
+       "lines": "455",
+       "quote": "then opens a separate libp2p stream to each MCP service to fetch its tools."
+      },
+      {
+       "label": "fetchRemoteServiceCatalog",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp.go",
+       "lines": "422",
+       "quote": "fetchRemoteServiceCatalog calls the remote peer's list_local_services"
+      },
+      {
+       "label": "MCP tools",
+       "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+       "quote": "The Model Context Protocol (MCP) allows servers to expose tools that can be invoked by"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "No. The fallback asks every candidate provider's catalogue, eight at a time, with a five-second limit on each.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fanOutFetch",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp_handlers.go",
+       "lines": "531",
+       "quote": "const maxConcurrent = 8"
+      },
+      {
+       "label": "fanOutFetch",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp_handlers.go",
+       "lines": "548",
+       "quote": "peerCtx, cancel := context.WithTimeout(ctx, 5*time.Second)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "One call, many proofs",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The sidecar serves the node's local API on a TCP address, behind a local auth token.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "StartSidecarServer",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/sidecar.go",
+       "lines": "42",
+       "quote": "StartSidecarServer serves the node's local API on a TCP address"
+      },
+      {
+       "label": "StartSidecarServer",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/sidecar.go",
+       "lines": "69",
+       "quote": "withAuth(token, false, withMeshConnection(node, egress))"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The call parameters are the peer ID, the namespaced tool name, the arguments and an optional label requirement that fails closed.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CallRemoteToolParams",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp_handlers.go",
+       "lines": "230",
+       "quote": "type CallRemoteToolParams struct {"
+      },
+      {
+       "label": "CallRemoteToolParams",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp_handlers.go",
+       "lines": "234",
+       "quote": "Fails closed: the call is rejected unless the peer attests any one of them."
+      },
+      {
+       "label": "call_remote_tool",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp.go",
+       "lines": "128",
+       "quote": "tool_name must be a namespaced 'scheme://service/tool' name as returned by find_remote_tools."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "callMCPToolOnce splits the tool name into service and tool before ConnectMCPSession opens the stream.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "callMCPToolOnce",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp.go",
+       "lines": "396",
+       "quote": "targetService, originalToolName, err := api.SplitToolName(toolName)"
+      },
+      {
+       "label": "callMCPToolOnce",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp.go",
+       "lines": "401",
+       "quote": "session, cleanup, err := n.ConnectMCPSession(ctx, targetPeer, targetService, requiredLabels)"
+      },
+      {
+       "label": "ConnectMCPSession",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp.go",
+       "lines": "290",
+       "quote": "s, err := n.Host.NewStream(dialCtx, targetPeer, api.MCPProtocolID)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "ConnectMCPSession writes the AuthFrame first and does not go on until it reads the auth response.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ConnectMCPSession",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp.go",
+       "lines": "339",
+       "quote": "Writing auth frame to %s"
+      },
+      {
+       "label": "ConnectMCPSession",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp.go",
+       "lines": "347",
+       "quote": "Reading auth response from %s"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The target verifies the Biscuit against the requested target service, and returns its own Biscuit in the response.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "WithBiscuitAuth",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/middleware.go",
+       "lines": "127",
+       "quote": "err = n.VerifyBiscuitToken(authFrame.Biscuit, reqCtx)"
+      },
+      {
+       "label": "Authorize",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/middleware.go",
+       "lines": "219",
+       "quote": "opType, opName = api.ParseServiceTarget(req.Target)"
+      },
+      {
+       "label": "WithBiscuitAuth",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/middleware.go",
+       "lines": "139",
+       "quote": "resp := &api.AuthResponse{Success: true, Biscuit: n.GetIdentity()}"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "After the handshake the MCP client hands the arguments to the tools/call request, so the selected tool receives them as structured input.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "callMCPToolOnce",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp.go",
+       "lines": "407",
+       "quote": "We don't need to marshall the params, the SDK takes care of it"
+      },
+      {
+       "label": "Calling tools",
+       "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+       "quote": "To invoke a tool, clients send a tools/call request:"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The stream gate passes the stream through to a registered MCP service, or serves the local catalog when the target is empty or the catalog.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HandleMCPStream",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/gate.go",
+       "lines": "85",
+       "quote": "If the TargetService is for a registered local backend, dumb-pipe proxy to it."
+      },
+      {
+       "label": "HandleMCPStream",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/gate.go",
+       "lines": "83",
+       "quote": "serves the internal MCP catalog if the TargetService is empty/catalog."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The egress proxy rewrites the request to a libp2p peer and service path, and sets the node's Biscuit in X-Sam-Biscuit, which the remote ingress reads and verifies.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createEgressProxy",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/sidecar.go",
+       "lines": "663",
+       "quote": "Rewriting URL to libp2p://%s%s"
+      },
+      {
+       "label": "createEgressProxy",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/sidecar.go",
+       "lines": "681",
+       "quote": "r.Header.Set(api.HeaderSamBiscuit, base64.StdEncoding.EncodeToString(biscuitBytes))"
+      },
+      {
+       "label": "ingress",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/node.go",
+       "lines": "1844",
+       "quote": "// Extract biscuit from X-Sam-Biscuit header"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Each hop carries the node's Biscuit and the receiving side checks it: the router handshake, the MCP stream and the HTTP ingress each verify it.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ConnectMCPSession",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/mcp.go",
+       "lines": "321",
+       "quote": "// Load this node's biscuit"
+      },
+      {
+       "label": "HandleAuthHandshake",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/router/router.go",
+       "lines": "870",
+       "quote": "// Verify Biscuit"
+      },
+      {
+       "label": "ingress",
+       "repo": "google/sam@0fb93d87b89881977cc77589b35c98444b6b5270",
+       "path": "internal/node/node.go",
+       "lines": "1844",
+       "quote": "// Extract biscuit from X-Sam-Biscuit header"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

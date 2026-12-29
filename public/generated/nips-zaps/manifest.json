@@ -40,8 +40,18 @@
       ],
       "provider": "anthropic",
       "authentication": "claude-plan"
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
     }
   },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -87,10 +97,10 @@
         12.391,
         25.303,
         38.453,
-        51.437,
-        66.513
+        51.459,
+        66.557
       ],
-      "duration": 81.369
+      "duration": 81.981
     },
     {
       "number": 4,
@@ -126,6 +136,5 @@
       ],
       "duration": 111.974
     }
-  ],
-  "sources": "sources.json"
+  ]
 }

@@ -1,0 +1,375 @@
+{
+ "version": 1,
+ "slug": "one-project-many-environments",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Problem",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Today a Replay QA project stores a default target URL and testing guidelines. It can also hold logins, GitHub settings and environments.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "POST /api/v1/projects (testing_guidelines)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Standing instructions for how this app must be tested"
+      },
+      {
+       "label": "POST /api/v1/projects/{project_id}/reverse-proxy",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Idempotently creates or updates the Local environment for an interactive client or the Preview environment for CI"
+      },
+      {
+       "label": "PATCH /api/v1/projects/{project_id} (github.mainBranchDeploymentUrl)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Deployment URL polled when mainBranchTesting is detect."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "A product is reached at several addresses: dev, staging, production, and localhost.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Test across every environment",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "Point a project at dev, staging, production, or localhost."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Staging, pull request previews, and local builds all want a home. The default URL is one slot, and typing a new URL overwrites the last answer.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "PATCH /api/v1/projects/{project_id} (target_url)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Replace the project default app URL for future QA runs."
+      },
+      {
+       "label": "POST /api/v1/projects/{project_id}/reverse-proxy (target_url)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Local or private-network app URL reachable from the frpc client"
+      },
+      {
+       "label": "PATCH /api/v1/projects/{project_id} (github.prPreview.target_url_pattern)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Full-URL pattern the preview URL must match"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The public API lets a run's override take precedence over the project's default URL.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "PATCH /api/v1/projects/{project_id} (target_url)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Environment and run overrides still take precedence."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A URL is an identifier, and the API stores the target as one bare string, apart from the logins and instructions, which are separate fields.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 1.1.3",
+       "url": "https://www.rfc-editor.org/rfc/rfc3986",
+       "quote": "A URI is an identifier consisting of a sequence of characters"
+      },
+      {
+       "label": "POST /api/v1/projects (target_url)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "URL of the application to test"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Guidelines have the same flaw. Staging needs its own steps, but the project keeps one set of testing guidelines.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "POST /api/v1/projects (instructions)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Instructions for the initial AI exploration"
+      },
+      {
+       "label": "POST /api/v1/projects (testing_guidelines)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Standing instructions for how this app must be tested"
+      },
+      {
+       "label": "POST /api/v1/projects (logins)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Login credentials for the app under test"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Database Solution",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The project stores a default target URL and standing testing instructions; the public API shows no global-variables field.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "PATCH /api/v1/projects/{project_id} (target_url)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Replace the project default app URL for future QA runs."
+      },
+      {
+       "label": "POST /api/v1/projects (testing_guidelines)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Standing instructions for how this app must be tested"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A foreign key requires each environment row to match an existing project row, so many environment rows can point at one project.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "5.5. Constraints",
+       "url": "https://www.postgresql.org/docs/current/ddl-constraints.html",
+       "quote": "A foreign key constraint specifies that the values in a column (or a group of columns) must match the values appearing in some row of another table."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A value set on an environment or run takes precedence over the project default, as COALESCE returns its first non-null argument.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "PATCH /api/v1/projects/{project_id} (target_url)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Environment and run overrides still take precedence."
+      },
+      {
+       "label": "9.19. Conditional Expressions",
+       "url": "https://www.postgresql.org/docs/current/functions-conditional.html",
+       "quote": "The COALESCE function returns the first of its arguments that is not null."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Each field resolves to the environment's value when it is set and to the project's otherwise, so a staging row can set only the fields that differ.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "9.19. Conditional Expressions",
+       "url": "https://www.postgresql.org/docs/current/functions-conditional.html",
+       "quote": "The COALESCE function returns the first of its arguments that is not null."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "With no environment rows, every environment value is null, so COALESCE returns the project default for each field.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "9.19. Conditional Expressions",
+       "url": "https://www.postgresql.org/docs/current/functions-conditional.html",
+       "quote": "Null is returned only if all arguments are null."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A nullable column added to an existing table is NULL in every existing row, and NULL here means the project defaults, so old runs still read the same.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ALTER TABLE, ADD COLUMN",
+       "url": "https://www.postgresql.org/docs/current/sql-altertable.html",
+       "quote": "If no column constraints are specified, NULL is used as the DEFAULT"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Adding a nullable column with no default needs no rewrite of the table, so existing rows are left alone.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ALTER TABLE, ADD COLUMN",
+       "url": "https://www.postgresql.org/docs/current/sql-altertable.html",
+       "quote": "In neither case is a rewrite of the table required."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Different Environments, Different Triggers",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "Production watches the clock. We propose a nightly run every weekday, so each morning starts with fresh results against the live site, unless GitHub delays or drops the run.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "schedule",
+       "url": "https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows",
+       "quote": "cron: '30 5 * * 1-5'"
+      },
+      {
+       "label": "schedule",
+       "url": "https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows",
+       "quote": "The schedule event can be delayed during periods of high loads of GitHub Actions workflow runs."
+      },
+      {
+       "label": "schedule",
+       "url": "https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows",
+       "quote": "If the load is sufficiently high enough, some queued jobs may be dropped."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A workflow can be triggered when another workflow run completes.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "workflow_run",
+       "url": "https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows",
+       "quote": "This event occurs when a workflow run is requested or completed."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Not the merge itself, the deployment. We test staging once the deploy pipeline has finished successfully, when the new code should be serving.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "workflow_run",
+       "url": "https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows",
+       "quote": "A workflow run is triggered regardless of the conclusion of the previous workflow."
+      },
+      {
+       "label": "Run QA after a production deployment",
+       "url": "https://docs.replay.io/basics/replay-qa/frpc-ci",
+       "quote": "The reference workflow starts after GitHub reports a successful deployment to the Production environment."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A pull request workflow can run only when the pull request is ready for review, so a draft does nothing and marking it ready arms the trigger.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Add the pull request workflow",
+       "url": "https://docs.replay.io/basics/replay-qa/frpc-ci",
+       "quote": "The following workflow runs only when a pull request is ready for review"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A preview's URL can be stored as a full-URL pattern where * matches anything, not as one fixed address.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "PATCH /api/v1/projects/{project_id} (github.prPreview.target_url_pattern)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Full-URL pattern the preview URL must match; * matches anything, case-insensitive."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Replay QA matches the preview URL against a pattern and scrapes it from PR comments once a named deploy check succeeds.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "PATCH /api/v1/projects/{project_id} (github.prPreview.completion_check_name)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "its success triggers scraping the URL from PR comments."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "A journey's URL is optional and defaults to the project's, so a journey need not name a world of its own.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "POST /api/v1/projects/{project_id}/journeys (target_url)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "When omitted, the project's URL is used."
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "A journey with no URL of its own records against the project's URL, so journeys without overrides already behave this way.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "POST /api/v1/projects/{project_id}/journeys (target_url)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "When omitted, the project's URL is used."
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "If production runs with live keys, checkout charges real money: sandboxes move none, and live keys are what start real payments.",
+     "caption": 11,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Overview",
+       "url": "https://docs.stripe.com/test-mode",
+       "quote": "Sandboxes simulate creating real objects without affecting actual transactions or moving real money."
+      },
+      {
+       "label": "Overview",
+       "url": "https://docs.stripe.com/test-mode",
+       "quote": "use the live API keys in your integration"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

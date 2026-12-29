@@ -1,0 +1,331 @@
+{
+ "slug": "nips-the-relay",
+ "title": "The Relay",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "98930ff150e4688e",
+ "watchedAt": "2026-12-29T09:03:01.736Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7,
+  "clarity": 8,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to a quote, and the numbers are the spec's own example values (20 subscriptions, 5000 limit, 10 minutes). Held back by ch4 0:40, where the client sends the expiring note to relay B, although the NIP-40 text the book cites says clients SHOULD NOT send expiration events to relays that lack NIP-40. Also held back by ch2 1:35 ('no session tokens to steal', marked verified though the quote does not say it), ch3 1:07 ('come back ranked by relevance' where NIP-50 says SHOULD), and ch5 1:36 ('none required' and 'no home server', neither supported by the quoted indexer sentence).",
+  "depth": "Each of the five NIPs gets a working mechanism with real numbers and one honest trade-off (ch4 1:14 to 1:40: deletion is a request). It is held at 7 by ch2 1:02, where the ten-minute window is called a guard against yesterday's proof but the chapter never says that inside the window only the challenge tag stops reuse; and by ch3 0:45, where the sketch merge is called a 'reasonable estimate' with no word on error. It otherwise reads as a careful survey rather than the mechanism-level treatment an expert would want.",
+  "clarity": "A newcomer can follow it: the door and client come first, each term is shown before the next line uses it, and the sentences are short enough to say aloud. Two terms are used before anything defines them: 'subscriptions' (ch1 0:59) and 'kind' (ch2 0:34). ch1 0:59 also packs five limits into one beat.",
+  "story": "The arc holds: door, proof of identity, asking without downloading, forgetting, then routing. The best plant is ch1 1:37, where 'which conversations' lands on a 'Which relay?' card that ch5 answers at 0:00 with the same visual. The weak point is ch5 0:00, which says the question has haunted every chapter, yet chapters 2 to 4 never ask it.",
+  "visual": "The pictures carry the ideas: a door per relay, outbox and inbox outlines, the expiry ring, relevance cards, and every chapter ends on a clean frame. Held back by the ch3 sketch frames at 0:50 to 0:57, where a 'no sketch' label sits on sketch bars, by the faint REQ label at ch2 0:12 to 0:14, and by the kind 5 card covering the relay A label at ch4 1:17.",
+  "sync": "Labels appear 0.1 to 0.6 s after the word they show, and motion follows the marked words: the 'auth' frame at 1:12, the 'restricted:' label at 1:27, 'SHOULD' over a struck-through 'MUST' at 0:36, and 'request: kept, indefinitely' at 1:18. The only exception is the ch1 'Which relay?' card at 1:38 to 1:40, which appears without a narrated word.",
+  "sound": "Loudness is steady (-17.3 LUFS, peaks -1.5 to -1.8 dB), pauses run 1.0 to 1.3 s, and no word is lost. Ten thousand and two heard as 1002 is a spelling change, not a fault. Chapter pace sits in the 139 to 151 wpm band, but single lines run 118 to 178 wpm, and three ch5 lines were hurried and then time-stretched, so the voice is not even. There is no music, which the brief does not require.",
+  "curiosity": "It leaves three portable models: authentication is not authorization, the outbox and inbox split, and publishing is the permanent act. It sends a viewer to NIP-42 and NIP-65 with a real question each: how a relay knows a proof is fresh, and where a reply should go."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "'No cookies, no passwords, no session tokens to steal' is not in NIP-42 and overreaches. The authenticated state lasts for the open connection, and the quoted text says nothing about cookies or passwords.",
+   "fix": "Say what the spec supports: the proof is one signed event, bound to this relay and this connection's challenge, so it cannot be replayed elsewhere.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The ten-minute window is called 'a third fence, this one against replaying yesterday's proof'. Inside the window, a copy of a proof is stopped only by the challenge tag, which the chapter never says, so a viewer leaves thinking the timestamp does the work.",
+   "fix": "Say that a proof is accepted only on the connection whose challenge it echoes, and that the window limits how old a proof can be.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The 'no sketch: client counts it' label sits beside sketch bars ('256 cells each', then 'max per cell'), so the frame says the sketch is absent while showing one. 'merged ≈ 3802' appears with no explanation of how it was reached.",
+   "fix": "Split the frame: 'without sketch' shows the naive sum with double-counting, 'with sketch' shows the per-cell max merge, and the narration says what max per cell does.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The sketch panel is hard to read. 'no sketch: client counts it' sits beside the two sketch bars for relays B and C, while relay A (the one without a sketch) is never drawn. 'max per cell' is unexplained, and '256 cells each' has no source in the evidence.",
+   "fix": "Put one sketch under each door that sends one, mark A 'no sketch', say the merge rule in the narration, and cite the cell count to NIP-45 or drop it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "Relay B is shown receiving the expiring note. The NIP-40 text the book cites says clients SHOULD NOT send expiration events to relays that do not support NIP-40. The scene shows the client doing what the spec warns against, and the narration credits only the relay ('entirely within the rules').",
+   "fix": "Show the client checking for NIP-40 first, or skip relay B, or add a line such as 'the client should not have sent it there; the relay breaks no rule'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "The narration says a careful client knocks on the front door, but the client does not appear until about 0:07 and no knock is drawn. The door stands still under the first sentence.",
+   "fix": "Draw the client's knock on the door as the word 'knocks' is spoken.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'131 KB' is shown beside '131072 bytes'. 131072 bytes is 128 KiB. The label is right only in decimal kilobytes, and a reader who knows the binary unit will be confused.",
+   "fix": "Show '128 KiB (131,072 bytes)', or drop the rounded label.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "'Which relay?' appears over the closing frames. It is not narrated and is missing from the on-stage text list, so it reads as a stray title, not a planted question.",
+   "fix": "Narrate it on the closing line, or let it land on 'which conversations it can hold', and keep it on screen into the chapter 5 setup.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The 'someone else's DMs' label and the REQ chip are dim grey on near-black, so the request that starts the chapter's problem is barely readable.",
+   "fix": "Raise the contrast and hold the label through the CLOSED reply.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'It will never mean anything again' goes past the spec, which says a challenge is valid for the connection or until another challenge is sent.",
+   "fix": "Say 'it means nothing on any other connection'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "The 'no cookies' label runs into the key's check mark, so both are hard to read for a moment.",
+   "fix": "Move the label clear of the key and its check.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "'No cookies, no passwords, no session tokens to steal' is marked verified, but the quoted NIP-42 sentence only says auth is done by signing an ephemeral event. The authenticated state also lasts for the whole connection, which is a form of session.",
+   "fix": "Keep to what the quote supports: the proof is a signature from the key the user already has. Cite that sentence and drop the 'no cookies' list.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "One line runs at 178 wpm, above the 170 band, and ch3 has one at 175 wpm. Three ch5 lines were hurried and then time-stretched rather than re-read, which is a post-production fix for a delivery problem. The evidence does not give line times for these.",
+   "fix": "Re-read the rushed lines at a steady pace, or split the longest lines so each fits under 170 wpm.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Search results break the oldest rule in the protocol' and 'the limit is applied after scoring' are stated as fact. NIP-50 says these SHOULD happen, and NIP-01 says newer events should come first. Chapter 4 is careful about this distinction; chapter 3 is not.",
+   "fix": "Say 'the spec asks relays to rank by relevance' and use 'should', as chapter 4 does.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The narration names 'language, domain, spam switches', but the stage only shows language:en and include:spam. Domain is spoken and never shown.",
+   "fix": "Show a domain: chip on the relay 1 and relay 2 lists, or drop 'domain' from the line.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'They come back ranked by relevance' is stated as fact. NIP-50 says relays SHOULD return results in that order.",
+   "fix": "Say 'the spec asks relays to rank results by relevance'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The narration says search results 'come back ranked by relevance'. NIP-50 says relays SHOULD do this. Chapter 4 makes a point of SHOULD versus MUST, so this line turns a SHOULD into a fact.",
+   "fix": "Say 'the spec asks relays to rank by relevance', or 'a relay should rank by relevance'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The kind 5 card drops onto relay A and covers its label for about 2 s during the 'should be deleted' beat.",
+   "fix": "Float the kind 5 card above the doors, or offset it so the relay label stays visible.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "Relay B is 'within the rules', but the chapter never says the client should not have sent an expiring note to a relay without NIP-40. NIP-40 says clients SHOULD NOT do that, so the chapter lets the client's mistake pass.",
+   "fix": "Add one line: 'and your client should not have sent it there'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The teal glow ring cuts across the 'a made-up note' caption at the top of the note.",
+   "fix": "Move the caption above the glow, or drop the glow below the caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "The grey tiles around the note in the closing frames are never labelled, so the final picture says less than the words do.",
+   "fix": "Label them as copies or relays, or remove them.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "'Indexers help, none required' is not in the quoted NIP-65 text. The quote says relay lists can serve as public indexers, which says nothing about whether indexers are required.",
+   "fix": "Show only what the quote supports, such as 'relays can index these lists', or source the 'none required' claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'One question has haunted every chapter' is not borne out: chapters 2 to 4 never ask 'which relay?' in narration or on screen.",
+   "fix": "Plant the question in one line of ch2 to ch4 narration, or soften it to 'one question has been waiting since the first door'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'The spec's one piece of lifestyle advice' is overclaimed. Line 5 of the same chapter cites another SHOULD: spread the list to as many relays as viable.",
+   "fix": "Drop 'one': 'The spec's advice on list size is...'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The 'Rule 1' label appears about 3 s after the narrator says 'Rule one' (the label arrives at 0:41).",
+   "fix": "Bring the label in on the word 'Rule'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Four chapters of verbs' is wrong: ch1 is a served document (NIP-11) and ch4 is tags and an event. 'It fits in three tags' suggests the rule has three tags, when the rule takes any number of r tags and three is only Alice's example.",
+   "fix": "Say 'four chapters of protocol', and 'Alice's list fits in three tags'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'One question has haunted every chapter' is not shown: 'Which relay?' appears on screen only at the end of ch1 (1:37) and in ch5. Ch2 to ch4 never show it.",
+   "fix": "Show the question at the end of ch2 to ch4, or narrate it as a thread running under the book rather than a visible question in every chapter.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "The on-screen 'indexers help, none required' is not narrated, and no quoted source says none are required. Line 7's 'no home server' is cited to a sentence about public indexers, which does not say that.",
+   "fix": "Narrate the indexer point and quote it, or remove 'none required' and cite 'no home server' to something that says it.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'One question has haunted every chapter: which relay?' is not true of chapters 2 to 4, where the question is never asked. 'Four chapters of verbs' does not fit ch1 (a document) or ch4 (tags and kinds).",
+   "fix": "Say 'the question you may have had since chapter 1', or 'four chapters of messages and tags'.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4 at 1:34. 'Nothing in the protocol can reach into every database, or into a screenshot': relay B still holds its copy with a struck-through kind 5, and a phone appears under 'a screenshot'. The picture makes the point without the caption, and it is the clearest statement of why publishing is permanent.",
+ "confidence": "High on visual, sync and on-stage text: I read all 32 frame pages and every per-second sheet. Medium on sound: I scored it from the measured figures and did not hear the recording, so I cannot judge voice quality or prosody. I could not check the '256 cells' figure against NIP-45, which the evidence does not quote. The ch1 'Which relay?' card at 1:38 is on screen but missing from the text list, so the list may be incomplete elsewhere too. I did not open the grader-*.jsonl files in the folder, so this is an independent read.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8,
+   "depth": 7,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 9,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims trace to their quoted lines: the NIP-11 fields (ch1 0:36 to 1:17), kind 22242 and the ten-minute window (ch2 0:33 to 1:05), and the SHOULD/MUST and kind 5 rules (ch4 0:24 to 1:17). Three claims go past their quotes: 'no session tokens to steal' (ch2 1:34), 'none required' (ch5 1:36), and search ranking stated as fact where NIP-50 says SHOULD (ch3 1:07).",
+   "depth": "The authentication chapter explains the mechanism: the challenge, the relay and created_at fences, and why restricted is not the same as allowed (ch2 0:24 to 1:36). Chapter 3 names the HyperLogLog sketch and the approximate flag but never says how a merge works, and ch1 lists the limitation numbers without saying what clamping does to a query. Trade-offs appear in places (approximate counts, expiration as a request) but are thin elsewhere.",
+   "clarity": "Most lines are speakable, and terms arrive before use: relay (ch1 0:00), filter (defined on screen at ch3 0:25), tag (ch4 0:18). Event, subscription and NIP are never defined aloud; the book says 'proposal' instead. Ch3 1:07 packs ranking, limit order and the newest-first rule into one sentence, and the sketch frames at ch3 0:50 contradict their own labels.",
+   "story": "The arc holds: door, proof of identity, asking without downloading, forgetting, then routing. The best plant is ch1 1:37, where 'which conversations' lands on a 'Which relay?' card that ch5 answers at 0:00 with the same visual. The weak point is ch5 0:00, which says the question has haunted every chapter, yet chapters 2 to 4 never ask it.",
+   "visual": "The pictures carry the ideas: a door per relay, outbox and inbox outlines, the expiry ring, relevance cards, and every chapter ends on a clean frame. Held back by the ch3 sketch frames at 0:50 to 0:57, where a 'no sketch' label sits on sketch bars, by the faint REQ label at ch2 0:12 to 0:14, and by the kind 5 card covering the relay A label at ch4 1:17.",
+   "sync": "Labels land about 0.1 to 0.6 s after their words, and motion follows the narration: the expiry ring and 'expired' at ch4 0:24 to 0:30, the approximate pill on 'true' at ch3 0:39, and kind 5 as deletion is named at ch4 0:52. Two lapses: the 'Rule 1' label arrives about 3 s after 'Rule one' at ch5 0:38, and the door stands still for about seven seconds at the start of ch1 before the client appears.",
+   "sound": "Loudness is steady (-17.3 LUFS, peaks -1.5 to -1.8 dB), pauses run 1.0 to 1.3 s, and no word is lost. Ten thousand and two heard as 1002 is a spelling change, not a fault. Chapter pace sits in the 139 to 151 wpm band, but single lines run 118 to 178 wpm, and three ch5 lines were hurried and then time-stretched, so the voice is not even. There is no music, which the brief does not require.",
+   "curiosity": "It leaves three portable models: authentication is not authorization, the outbox and inbox split, and publishing is the permanent act. It sends a viewer to NIP-42 and NIP-65 with a real question each: how a relay knows a proof is fresh, and where a reply should go."
+  },
+  {
+   "accuracy": "The numbers I checked against their quotes match: 5000 clamp, twenty subscriptions, 131072 bytes, kind 22242, ten minutes, two to four relays, approximate true. Overstatements: ch5 0:00 'four chapters of verbs' (ch1 is a served document, ch4 is tags and an event) and 'fits in three tags' (the rule takes any number of r tags; three is only the example); ch3 1:07 states as fact what NIP-50 says relays SHOULD do; ch2 0:24 'never mean anything again' goes past the spec's 'valid for the connection'. Contested points are handled well: 'self-reported' at ch1 1:19, 'SHOULD, not MUST' at ch4 0:38.",
+   "depth": "Each of the five NIPs gets a working mechanism with real numbers and one honest trade-off (ch4 1:14 to 1:40: deletion is a request). It is held at 7 by ch2 1:02, where the ten-minute window is called a guard against yesterday's proof but the chapter never says that inside the window only the challenge tag stops reuse; and by ch3 0:45, where the sketch merge is called a 'reasonable estimate' with no word on error. It otherwise reads as a careful survey rather than the mechanism-level treatment an expert would want.",
+   "clarity": "A newcomer can follow it: the door and client come first, each term is shown before the next line uses it, and the sentences are short enough to say aloud. Two terms are used before anything defines them: 'subscriptions' (ch1 0:59) and 'kind' (ch2 0:34). ch1 0:59 also packs five limits into one beat.",
+   "story": "Five chapters, each answering one question: the front door, identity, cheap queries, forgetting, routing. 'Which relay?' is planted at ch1 1:37 and paid off in ch5 0:00. The chapter-menu in ch1 0:57 and the closing 'no center to seize' give the arc its shape. The overclaim at ch5 0:00 is that the question 'haunted every chapter': on screen it appears only in ch1's last frames and in ch5.",
+   "visual": "One consistent door-and-card language, and the pictures carry the ideas: the 'self-reported' stamp at ch1 1:19, MUST struck through SHOULD at ch4 0:38, 'COUNT: a verb' beside 'search: a filter word' at ch3 1:38. Weakest spots: the dense network at ch5 1:43 to 1:54 with small labels; the glow ring over 'a made-up note' at ch4 0:21; and the 'no cookies' label running into the key's check mark at ch2 1:36. The last frame of each chapter is clean.",
+   "sync": "Motion lands on the named word throughout: 'approximate, true' at ch3 0:39 as the field lights up, 'challenge' at ch2 0:27 as the AUTH card appears, 'writes' at ch5 0:43 as the arrows reach the write relays. No chapter has a still stretch. Labels appear 0.1 to 0.6 s after their word, and none of the numbers arrives early.",
+   "sound": "Whole chapters run at 139 to 151 wpm. Identifiers are written for the ear: 'kind ten thousand and two', 'the eleventh proposal' for NIP-11, 'websocket address' for wss://. No slips were heard. Some lines reach 178 wpm (ch2) and 173 (ch5), above the 170 band, and three ch5 lines were time-stretched to 168 wpm, which a listener may hear.",
+   "curiosity": "Four models a viewer can reuse: authentication is who you are, not what you may do (ch2 1:32); publishing is the permanent act (ch4 1:49); outbox and inbox (ch5 0:14); smart clients over dumb pipes (ch5 1:48). It ends by pointing at the spec and its sources, which makes the code worth reading. It leaves no open question beyond the ch5 relay question."
+  },
+  {
+   "accuracy": "Most claims trace to a quote, and the numbers are the spec's own example values (20 subscriptions, 5000 limit, 10 minutes). Held back by ch4 0:40, where the client sends the expiring note to relay B, although the NIP-40 text the book cites says clients SHOULD NOT send expiration events to relays that lack NIP-40. Also held back by ch2 1:35 ('no session tokens to steal', marked verified though the quote does not say it), ch3 1:07 ('come back ranked by relevance' where NIP-50 says SHOULD), and ch5 1:36 ('none required' and 'no home server', neither supported by the quoted indexer sentence).",
+   "depth": "Each chapter gives a mechanism with its checks: the relay and challenge tags, the created_at fence, the approximate flag, extensions that relays ignore, SHOULD versus MUST, and the same-key rule for deletions. It stays at overview in places. The HyperLogLog merge is a picture with 'max per cell' and '256 cells each' and no account of how a merge works, and the search ranking rests on one example.",
+   "clarity": "A newcomer can follow the chain from door to proof to question to forgetting to routing, and terms are introduced before use. Held back by the ch3 sketch panel at 0:47 to 0:57, where the 'no sketch' label sits beside the two sketch bars for relays B and C while the relay without a sketch is never drawn. Also held back by the letter tags e, k and r, which are spoken without being defined.",
+   "story": "The arc is clear: front door, identity, asking, forgetting, routing. 'Which relay?' appears on the ch1 closing frames and is paid off in ch5, and the ending ('no center to seize') answers the ch1 promise that everything else is a conversation with the relay. Held back because ch1 never narrates the planted question, and ch5's 'one question has haunted every chapter' claims more than chapters 2 to 4 pose.",
+   "visual": "The door, client and relay vocabulary is consistent, and most frames carry the idea: the NIP-11 menu mapped to the book's chapters at 0:49 to 0:59, the outbox and inbox brackets in ch5, and the expired note with its still-served copy in ch4. Held back by the ch3 sketch panel, the unlabelled grey tiles in the ch4 closing frames at 1:42 to 1:52, and the on-screen 'indexers help, none required' at ch5 1:36.",
+   "sync": "Labels appear 0.1 to 0.6 s after the word they show, and motion follows the marked words: the 'auth' frame at 1:12, the 'restricted:' label at 1:27, 'SHOULD' over a struck-through 'MUST' at 0:36, and 'request: kept, indefinitely' at 1:18. The only exception is the ch1 'Which relay?' card at 1:38 to 1:40, which appears without a narrated word.",
+   "sound": "Chapter averages sit at 139 to 151 wpm, pauses stay under 1.4 s, and the recording is level at about -17 LUFS. Held back by lines up to 178 wpm in ch2 and 175 wpm in ch3, three ch5 lines that were hurried and then time-stretched, and the 'ten thousand and two' that came out as '1002'. The evidence does not say which lines were hurried, so the audio itself was not heard for this grade.",
+   "curiosity": "'Which relay?' is a sharp question, and ch5 answers it with a concrete rule that makes a usable mental model (write relays as outbox, read relays as inbox). The closing line of ch4 ('publishing is the permanent act') and the links to the NIP text give a reason to open the spec. Held back by the unnarrated ch1 question card, which leaves the hook unannounced."
+  }
+ ]
+}

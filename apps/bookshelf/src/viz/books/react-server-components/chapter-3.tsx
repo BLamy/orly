@@ -118,9 +118,10 @@ function buildScene() {
   tl.tween(resolve, 1, { at: voice.on(3, 'follows'), dur: 0.9, ease: ease.move });
   const laterLab = tl.channel('laterLab', 0);
   tl.tween(laterLab, 1, { at: voice.on(3, 'follows') + 0.4, dur: 0.5, ease: ease.enter });
-  [promLab, laterLab, slot5, tapeO].forEach((ch) => tl.tween(ch, 0, { at: voice.end(3) + 0.2, dur: 0.5, ease: ease.enter }));
-  tl.tween(rowMap, 2, { at: voice.end(3) + 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(rowSet, 2, { at: voice.end(3) + 0.2, dur: 0.5, ease: ease.enter });
+  const tClear = Math.max(voice.end(3) + 0.2, voice.on(3, 'follows') + 0.9 + 2.0);
+  [promLab, laterLab, slot5, tapeO].forEach((ch) => tl.tween(ch, 0, { at: tClear, dur: 0.5, ease: ease.enter }));
+  tl.tween(rowMap, 2, { at: tClear, dur: 0.5, ease: ease.enter });
+  tl.tween(rowSet, 2, { at: tClear, dur: 0.5, ease: ease.enter });
   go('promise', 1, voice.end(3) + 0.1, 0.8);
 
   // line 4: a function walks up; the gate slams shut
@@ -166,9 +167,11 @@ function buildScene() {
   go('plain', 0.86, voice.on(6, 'board'), 0.9);
   const protoLab = tl.channel('protoLab', 0);
   tl.tween(protoLab, 1, { at: voice.on(6, 'methods'), dur: 0.5, ease: ease.enter });
-  const shell = tl.channel('shell', 0);
-  tl.tween(shell, 1, { at: voice.on(6, 'hollow'), dur: 0.6, ease: ease.enter });
-  [errC, protoLab, shell].forEach((ch) => tl.tween(ch, 0, { at: voice.end(6) + 0.2, dur: 0.5, ease: ease.enter }));
+  const plainLab = tl.channel('plainLab', 0);
+  tl.tween(plainLab, 1, { at: voice.on(6, 'board') + 0.5, dur: 0.5, ease: ease.enter });
+  const refusedLab = tl.channel('refusedLab', 0);
+  tl.tween(refusedLab, 1, { at: voice.on(6, 'bounce') + 0.5, dur: 0.5, ease: ease.enter });
+  [errC, protoLab, plainLab, refusedLab].forEach((ch) => tl.tween(ch, 0, { at: voice.end(6) + 0.2, dur: 0.5, ease: ease.enter }));
   go('plain', 1, voice.end(6) + 0.2, 0.8);
   const classGone = tl.channel('classGone', 0);
   tl.tween(classGone, 1, { at: voice.end(6) + 0.2, dur: 0.6, ease: ease.enter });
@@ -191,7 +194,7 @@ function buildScene() {
   [nestLab, pouch, exemptO, scan].forEach((ch) => tl.tween(ch, 0, { at: voice.end(7) + 0.2, dur: 0.5, ease: ease.enter }));
   go('nested', 1, voice.end(7) + 0.2, 0.8);
 
-  // line 8: the Counter's file is never loaded; a sealed proxy that throws
+  // line 8: the Counter's code never runs on the server; a sealed proxy that throws
   const file = tl.channel('file', 0);
   tl.tween(file, 1, { at: voice.on(8, 'counter'), dur: 0.6, ease: ease.enter });
   const notLoaded = tl.channel('notLoaded', 0);
@@ -267,7 +270,8 @@ function buildScene() {
     classGone,
     errC,
     protoLab,
-    shell,
+    plainLab,
+    refusedLab,
     scan,
     nestLab,
     pouch,
@@ -612,8 +616,8 @@ export function Render({ s }: { s: SceneState }) {
           <Txt x={X(0.78)} y={BELT_Y - 86} text="a lie" size={28} weight={800} color={C.errorHi} o={s.get(S.lieX)} />
         </g>
       )}
-      <ErrorCard o={s.get(S.errA)} lines={['Event handlers cannot be passed to', 'Client Component props.']} />
-      <ErrorCard o={s.get(S.errB)} lines={['Functions cannot be passed directly', 'to Client Components']} />
+      <ErrorCard o={s.get(S.errA)} lines={['Event handlers cannot', 'be passed to Client', 'Component props.']} />
+      <ErrorCard o={s.get(S.errB)} lines={['Functions cannot be', 'passed directly to', 'Client Components']} />
       <ErrorCard o={s.get(S.errC)} lines={['Classes or null prototypes', 'are not supported.']} />
 
       {/* line 5: two ways through */}
@@ -626,15 +630,10 @@ export function Render({ s }: { s: SceneState }) {
       )}
       <Txt x={(DOOR_CM.x + DOOR_US.x) / 2} y={DOOR_CM.y - 44} text="two ways through" size={28} weight={800} color={C.tapeHi} o={s.get(S.ways)} />
 
-      {/* line 6: the prototype and the hollow shell */}
+      {/* line 6: the prototype; the class instance is refused, the plain object boards */}
       <Txt x={250} y={BELT_Y - 150} text="prototype = a class's shared methods" size={22} weight={700} color={C.markerHi} o={s.get(S.protoLab)} />
-      {s.get(S.shell) > 0.01 && (
-        <g opacity={s.get(S.shell)}>
-          <rect x={X(0.8) - 75} y={BELT_Y - 118} width={150} height={118} rx={14} fill="none" stroke={C.neutral} strokeWidth={2.5} strokeDasharray="8 7" />
-          <rect x={X(0.8) - 60} y={BELT_Y - 46} width={120} height={30} rx={6} fill="none" stroke={C.errorHi} strokeWidth={2} strokeDasharray="5 5" />
-          <Txt x={X(0.8)} y={BELT_Y - 136} text="hollow shell" size={26} weight={700} color={C.neutral} />
-        </g>
-      )}
+      <Txt x={X(0.86)} y={BELT_Y - 76} text="plain object" size={26} weight={700} color={C.tapeHi} o={s.get(S.plainLab)} />
+      <Txt x={250} y={BELT_Y + 64} text="refused" size={26} weight={800} color={C.errorHi} o={s.get(S.refusedLab)} />
 
       {/* line 7: scanned all the way down; the pouch torn open */}
       {s.get(S.scan) > 0.01 && (
@@ -659,7 +658,7 @@ export function Render({ s }: { s: SceneState }) {
             <Txt x={160} y={318} text="'use client'" size={22} mono weight={600} color={C.muted} />
           </FileCard>
           <Cross x={160} y={300} r={44} u={s.get(S.notLoaded)} />
-          <Txt x={160} y={396} text="file never loaded" size={26} weight={700} color={C.errorHi} o={s.get(S.notLoaded)} />
+          <Txt x={160} y={396} text="code never runs" size={26} weight={700} color={C.errorHi} o={s.get(S.notLoaded)} />
         </g>
       )}
       {proxy > 0.01 && (
@@ -773,13 +772,14 @@ function ErrorCard({ o, lines }: { o: number; lines: string[] }) {
   if (o <= 0.01) return null;
   const x = 1004;
   const y = 196;
+  const h = 64 + 34 * lines.length;
   return (
     <g opacity={o} transform={`translate(${x} ${y}) scale(${0.94 + 0.06 * o}) translate(${-x} ${-y})`}>
-      <rect x={x - 228} y={y - 70} width={456} height={140} rx={16} fill="#2a1312" stroke={C.errorHi} strokeWidth={3} />
-      <circle cx={x - 196} cy={y - 38} r={14} fill={C.errorHi} />
-      <Txt x={x - 196} y={y - 31} text="!" size={22} weight={900} color="#2a1312" />
+      <rect x={x - 228} y={y - h / 2} width={456} height={h} rx={16} fill="#2a1312" stroke={C.errorHi} strokeWidth={3} />
+      <circle cx={x - 200} cy={y - h / 2 + 28} r={14} fill={C.errorHi} />
+      <Txt x={x - 200} y={y - h / 2 + 35} text="!" size={22} weight={900} color="#2a1312" />
       {lines.map((l, k) => (
-        <Txt key={k} x={x} y={y - 2 + k * 36} text={l} size={26} weight={700} color="#ffd9d4" />
+        <Txt key={k} x={x + 12} y={y + 9 - (34 * (lines.length - 1)) / 2 + k * 34} text={l} size={26} weight={700} color="#ffd9d4" />
       ))}
     </g>
   );

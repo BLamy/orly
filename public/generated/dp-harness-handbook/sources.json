@@ -1,0 +1,476 @@
+{
+ "version": 1,
+ "slug": "dp-harness-handbook",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Where Does the Behavior Live?",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "An agent's capability depends on its harness as well as its model; the harness constructs prompts, manages state, invokes tools and coordinates execution.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "depends not only on its foundation model but also on"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "its harness, which constructs prompts, manages state, invokes tools, and coordinates"
+      },
+      {
+       "label": "Number of source files in the Codex harness, in the prose describing where its implementation lives",
+       "url": "https://ruhan-wang.github.io/Harness-Handbook/",
+       "quote": "spread across 2,267 files"
+      },
+      {
+       "label": "Table 2 row, Codex column: row labels 'Program graph (Phase I)' and 'Source files', then Terminus-2 = 6, Codex = 2,267",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "| Program graph (Phase I) | Source files | 6 | 2,267 |"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "As models, APIs, execution environments and requirements change, the harness must be continually modified.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "As models, APIs, execution environments, and application requirements change"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "the harness must be continually modified to add capabilities or adapt existing behaviors"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "With no map of itself, the planner has to search. It explores the repository step by step, reading files and searching, and can still miss scattered or rarely run code.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "examining all relevant code at once"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "explore the repository iteratively"
+      },
+      {
+       "label": "Appendix C.3, Baseline",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "exploring the repository with read-only tools (file read, in-file search, and"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "This is a central bottleneck the paper names: behavior localization. Attention everywhere is attention nowhere. Tokens burn, and the planner often misses files.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "Behavior localization is therefore a central bottleneck in harness"
+      },
+      {
+       "label": "Table 1, Opus 4.8 reference, File Recall",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "| Codex | File | Recall | 55.4 | 69.7 |"
+      },
+      {
+       "label": "Table 1, Opus 4.8 reference, File Recall",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "| Terminus-2 | File | Recall | 74.7 | 83.9 |"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "rarely executed paths"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A single behavior can depend on several non-adjacent implementation sites, so finding all of them is hard.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "a single behavior may depend on several"
+      },
+      {
+       "label": "Part 02",
+       "url": "https://ruhan-wang.github.io/Harness-Handbook/",
+       "quote": "one behavior is often determined by implementation scattered across several modules"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The Handbook organizes implementation knowledge around system behaviors and links each behavior to the source code that implements it.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "We introduce the Harness Handbook , a behavior-centric representation"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "organizes implementation knowledge around"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "links each behavior to the corresponding source code"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Three Clean Levels",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The Handbook is a structured guide to a harness's behavior, laid out as a three-level hierarchy from system overview to unit detail.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "hierarchy progresses from a system-level overview to stage-level component"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Progressive disclosure means a reader moves from L1 to L3 only when a task requires more detail.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "disclosure means that readers move from L1 to L3 only when a task requires"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "L1 is the system overview: it summarizes the architecture, execution model, major stages and global data flow.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "architecture, execution model, major stages, and global data flow"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "L2 gives each component its responsibilities, inputs, outputs, dependencies and state.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "outputs, dependencies, and local state of a selected stage"
+      },
+      {
+       "label": "Part 03, L2",
+       "url": "https://ruhan-wang.github.io/Harness-Handbook/",
+       "quote": "records its responsibilities, inputs and outputs, dependencies, and key state"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "L3 opens one unit: how it runs, how its state changes, its edge cases, and source locations given as file path and line range.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Part 03, L3",
+       "url": "https://ruhan-wang.github.io/Harness-Handbook/",
+       "quote": "how state changes, which path is taken after an exception or failure"
+      },
+      {
+       "label": "Part 03, example L3 unit",
+       "url": "https://ruhan-wang.github.io/Harness-Handbook/",
+       "quote": "covering both the normal execution path and edge cases that need separate review"
+      },
+      {
+       "label": "Appendix C.2, SKILL.md manifest",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "location ( path : start - end ), and the card holds the"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "So localization becomes navigation. Read L1 to place the behavior, follow L2 to the right unit, open L3 only there. Right information, right level, right amount.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Part 05",
+       "url": "https://ruhan-wang.github.io/Harness-Handbook/",
+       "quote": "without searching the entire repository first"
+      },
+      {
+       "label": "Section 3.3.1, BGPD",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "resolves the candidate locators, and retains only the"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Built, and It Pays Off",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The Handbook is built automatically, in three phases: static fact extraction, behavioral organization, and hierarchical synthesis.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "construction proceeds in three phases"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "synthesized automatically from a harness codebase through static program analysis and"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Phase I parses the code into a program graph of functions, source locations, call edges, and observed state access, with no LLM calls.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, Phase I",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "repository and extract functions, named external boundaries, source locations,"
+      },
+      {
+       "label": "Section 3.2, Phase I",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "signatures, and call edges"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "enclosing class, and observed state access"
+      },
+      {
+       "label": "Section 3.2, Phase I",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "makes no LLM calls"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Phase two is where it gets clever. A model proposes a stage for each function, and a reviewer can check and repeat until it settles or the budget ends.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.2.1, Review and convergence",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "review before they are applied. The rounds stop when the stage skeleton and all"
+      },
+      {
+       "label": "Appendix A.2.1, Review and convergence",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "the process stops at the organization budget stored in"
+      },
+      {
+       "label": "Appendix A.2.2, file-as-leaf variants",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "oneshot , the default, ends after one stage draft and one file-assignment"
+      },
+      {
+       "label": "actor_critic_loop docstring",
+       "repo": "Ruhan-Wang/Harness_Handbook@d913d8cd6a5305f1070d15db656a530fea28cdf1",
+       "path": "handbook_generate_small/phase2/critic.py",
+       "lines": "349",
+       "quote": "One Actor proposes, one Critic reviews, optionally one revise round."
+      },
+      {
+       "label": "Part 04, step 2",
+       "url": "https://ruhan-wang.github.io/Harness-Handbook/",
+       "quote": "repeatedly corrects it until the stages, unit boundaries, and code evidence align"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Phase three synthesizes that mapping into the levels we just read — overview, stage cards, unit cards — anchored back to the real code.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, Phase III",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "Each L3 entry is linked to a"
+      },
+      {
+       "label": "Appendix A.3",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "an L1 system overview, an L2 component"
+      },
+      {
+       "label": "Appendix A.3",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "overview for each included stage, and source-backed L3 entries"
+      },
+      {
+       "label": "Appendix C.2, SKILL.md manifest",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "plus a card per leaf (function or"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The authors compared a planner with the Handbook and a planner without it, and judged which plan was better.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "We compare two arms: the Baseline explores the repository directly"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "Plan quality is judged independently by three models"
+      },
+      {
+       "label": "Number of behavior-driven modification requests contributed by each harness (Section 4.1, Benchmarks and Modification Requests)",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "Each harness contributes 30 behavior-driven modification requests"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Judged head to head, handbook-assisted planning wins. On the Codex harness the win rate climbs ten points; on Terminus, nearly nineteen. Same model, better plans — mainly because it could find its way.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "38.3% versus 28.3% on Codex and 45.6% versus"
+      },
+      {
+       "label": "Section 4.2.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "26.7% on Terminus-2. The improvement is consistent across all three judges"
+      },
+      {
+       "label": "Section 4.2.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "the gap is 10.0 percentage points for every judge on Codex"
+      },
+      {
+       "label": "Section 5, Conclusion",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "overall win rates rise by 10.0 and 18.9"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "Apart from handbook access and navigation, the two arms are identical in requests, model"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "And it isn't paying for those wins in tokens. Planner cost per request drops on both harnesses. Here are the authors' own numbers.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "from 0.102M to 0.089M tokens per Codex request (12.7%)"
+      },
+      {
+       "label": "Section 4.2.1",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "0.058M to 0.053M tokens per Terminus-2 request (8.6%)"
+      },
+      {
+       "label": "Figure 3 caption",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "(c) Average number of planner tokens per request"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Give a harness a readable map, and the planner plans its edits better and cheaper. That's the Harness Handbook, arXiv 2607.13285.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "This experiment evaluates localization and edit planning in the modification"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "quality without increasing planner token use"
+      },
+      {
+       "label": "Section 5, Conclusion",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "Our next step is to apply it to harness self-evolving"
+      },
+      {
+       "label": "arXiv abstract URL of the paper titled 'Harness Handbook: Making Evolving Agent Harnesses Readable,Navigable, and Editable' (the title is on the line above it, in the file header)",
+       "url": "https://arxiv.org/abs/2607.13285",
+       "quote": "https://arxiv.org/abs/2607.13285"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

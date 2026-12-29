@@ -1,0 +1,359 @@
+{
+ "slug": "arex",
+ "title": "The Answer Audits Itself",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "310438778b7a24af",
+ "watchedAt": "2026-12-29T08:00:16.054Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "gradedAgain": {
+  "previousMean": 7.69,
+  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
+ },
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every number matches its quote: 61.0% and 55.2% (ch3 1:03), 80.3% and 25,721 tokens (ch4 0:57), 59.6 to 71.4 (ch4 0:53), 82.5 vs 74.1 (ch5 0:36), 4B, 122B and 10B (ch5 1:11). Three claims are held back: 'nothing checks the tape against the model's limit' (ch2 0:43) is tagged verified, but the cited lines show only max_rounds and max_tokens; 'the threshold is never given a value' (ch3 1:09) is an absence claim with no quote; and the 'one round' label on the BrowseComp bars (ch4 0:53) has no source. The closing reward-loop summary (ch5 1:04) also overstates what line 7 (0:53) allows.",
+  "depth": "The book covers real mechanisms: the tool-call parser, observation wrapping, the page extractor, the 600-round cap, the 128K context bound, and step-level averaging. It also keeps the paper-only parts apart from the released code (ch2 1:03, ch4 1:09), which an expert would respect. It is held back by what it omits: the confidence score is never explained (ch3 0:16), the averaging is shown as 'each run counts once' with no arithmetic (ch5 0:46-0:53), and BrowseComp is never described.",
+  "clarity": "Terms defined on the stage before use work well: runner, tape and trajectory (ch2 0:22, ch3 0:33). Sentences are short and speakable. The weak point is that AREX, the system the whole book describes, is never said in the narration; it first and only appears as a footnote at ch5 1:11, and 'the paper' is never named. BrowseComp appears on stage (ch4 0:53, ch5 0:36) and is never defined.",
+  "story": "The arc is clear: one candidate (ch1), the quickstart loop (ch2), the outer gate (ch3), state kept across updates (ch4), and training (ch5). The ch3 point that 'the score can be wrong' pays off ch1's 'audit, then search where it points'. The ending, 'That is recursive research as a trainable loop' (ch5 1:12-1:16), restates the method, and nothing returns to the title's 'audits itself'.",
+  "visual": "The ch1 circles that turn into questions and then into strong, strong, weak, open bars (0:25 to 0:41) carry the idea without the caption. The ch3 gauge and the ch4 compact-state panel also read well. Held back by ch5 0:50 to 0:53, where the 'if every token counted' side is only empty dashed outlines, so the point that long runs would dominate is never drawn; and by ch2 0:36 to 0:43, where the long-page card covers the search and google_scholar cards.",
+  "sync": "Labels land within a few tenths of a second of their words, no number appears early, the picture keeps within 40 ms of the voice, and nothing stays still for long. The one clear lapse is ch5 'turning points': it is spoken at 0:31, but the stage first labels it at 1:10, 16 seconds later, and before that the flags say only 'found evidence', 'dropped a wrong path' and 'updated the context'.",
+  "sound": "The pace sits well inside the band: 136 wpm for ch2 and 119 to 136 for the others overall, with line speeds from 102 to 170. There are no slips, every word was heard as written, loudness is steady at -17.3 to -17.4 LUFS, and no pause runs past 1.5 s. Three lines in ch2 were hurried and slowed to reach the 168 cap, so listen there for artefacts. Identifiers are spoken plainly ('scholarly search', 'learned context-update tool'), and AREX is never spoken, which avoids a pronunciation risk.",
+  "curiosity": "'Labels need a known right answer' (ch5 0:55) and 'the score can be wrong; 39 to 45% of wrong answers scored 60 or higher' (ch3 1:02) leave sharp open questions, and they make a viewer want the paper and the code. The closing ring invites a second look."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "major",
+   "problem": "'Nothing checks the tape against the model's limit' is tagged verified, but the cited lines show max_rounds=600 and a response-length cap (max_tokens). Neither shows that no context check exists, and the 128K figure is the paper's, not the runner's.",
+   "fix": "Tag the claim as inferred, or cite the absence after checking the whole loop. Keep the 128K figure labelled as the paper's limit.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "major",
+   "problem": "The narration says the loop 'can run six hundred rounds, but nothing checks the tape against the model's limit', and the line is labelled 'verified'. The cited code shows max_rounds = 600 and a response max_tokens cap, not the absence of a context-length check, so a viewer learns an unproven fact about the runner.",
+   "fix": "Cite the exact code that establishes there is no context check, or reword to what the code shows: a 600-round cap and a per-response token limit. Attribute the 128K failure to the paper's limit explicitly.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The 'pass mark (threshold)' sits at about 75 on the 0 to 100 gauge from 0:25 to 1:00, but the narration at 1:09 says the threshold is never given a value. A viewer can read 75 as the threshold.",
+   "fix": "Remove the fixed position for the mark, or show 'threshold: no value given' from its first appearance, so the picture does not imply a number the paper does not give.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The gauge draws a fixed pass mark at about 75 from 0:25 to 1:12, while the stage ('threshold: no value given') and the narration say the threshold is never given. The 60 cut-off used in the final bars is never explained as separate from it.",
+   "fix": "Remove the fixed tick, or label it 'threshold unknown'. Say that the 60 in the bars is the paper's error-analysis cut-off, not the gate.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "AREX, the system the whole book is about, is never named in the narration. Its only mention is an on-stage footnote, 'AREX = the research agent in the paper', shown for five seconds at the end. The paper itself is never named either.",
+   "fix": "Name AREX and the paper in a narration line near 0:00 of chapter 1, for example: 'This is AREX, a research agent described in one paper.'",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The 'if every token counted' side (0:50 to 0:53) shows only empty dashed outlines, so the claim that longer runs would dominate is never drawn.",
+   "fix": "Draw the long run's token-weighted bar several times the short run's, show it outweighing the short run, then show the per-run bars equalised.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The 'if every token counted' side is empty dashed outlines (0:50-0:55), so the token-weighting bias the narration warns about is never drawn. The frame carries no idea.",
+   "fix": "Draw the long run's per-token weight stacking beside the per-run bar, so the imbalance a viewer should avoid is visible.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The red dotted path and X marks cross the 'asymmetry: checking is easier than finding' heading at 0:58-1:05.",
+   "fix": "Route the path below the heading, or move the heading clear of the path.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The 'possible answers' region shows only background dots. The candidate that the chapter is about is never drawn as an object, so the picture does not show what is being checked.",
+   "fix": "Draw a candidate as a card that enters the overlap and is tested against each circle.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Nothing checks the tape against the model's limit' is tagged verified, but the cited lines show only max_rounds=600 and max_tokens. No quoted line shows the missing check.",
+   "fix": "Tag the line as inferred and cite the absence directly, or soften 'nothing checks' to 'the released runner shows no such check'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The 'long page' card slides over the search and google_scholar tool cards (0:36 to 0:43), hiding them while the narration is about page visits.",
+   "fix": "Place the long-page card beside the tool stack instead of over it.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines were hurried to the 168 words-a-minute ceiling (the report does not say which), so pace in this chapter varies more than in the others.",
+   "fix": "Re-read those three lines at about 140 to 150 words a minute.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The long-page card sits over the google_scholar and visit tool boxes at 0:36-0:40, hiding their labels.",
+   "fix": "Place the card above the tool column, or shrink it so the tool labels stay readable.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The 600-round and 128K-token picture draws each message as a cell and then shows cells failing at a token limit. It conflates rounds, messages and tokens, so 'run fails' reads as a message-count failure.",
+   "fix": "Label the cells 'messages' and the bar 'tokens', or draw the bar by token count, so the unit is not implied to be the cell.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines were hurried and slowed to reach 168 wpm, which can leave time-stretch artefacts. The evidence does not say which lines.",
+   "fix": "Re-record those lines at a natural pace so they land under 170 without stretching, and check them by ear.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The bars show a higher share of confident errors with context updates (44.8% vs 39.0%), but the narration only says '39 to 45 percent', so the direction is never stated. A viewer may miss the paper's point.",
+   "fix": "Say the direction: 'with context updates, the share rises from 39 to 45 percent'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The gauge draws a pass mark at a fixed point (about 70) through the example frames, but the closing frame says 'threshold: no value given'. The picture contradicts the claim it is making.",
+   "fix": "Label the marker 'example threshold' throughout, or show a dashed band with no number, so the dial does not imply a value.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The stage says 'still current' while the narration and source say 'still timely' (temporal validity).",
+   "fix": "Change the on-stage label to 'still timely'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The BrowseComp chart is labelled 'one round' and 'full history'. Neither label has a source: the quote gives only 59.6 to 71.4.",
+   "fix": "Drop 'one round', and label the baseline as the paper defines it, or cite the sentence that defines it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "BrowseComp is shown on stage (ch4 0:53, ch5 0:36) but is never said in the narration or defined.",
+   "fix": "Add a short clause in the narration, such as 'on BrowseComp, a browsing benchmark'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The BrowseComp chart labels 'full history' and 'one round' do not appear in the quoted sentence ('from 59.6 to 71.4'). The numbers are right, but the baseline definition is the book's own.",
+   "fix": "Label the bars as the paper compares them ('without updates' / 'with updates'), or quote the sentence that defines the baseline.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'Update in 80.3% of cases' drops the BrowseComp qualifier from the source ('in 80.3% of BrowseComp cases'). 'BrowseComp' is itself never defined on screen or in the narration.",
+   "fix": "Add 'of BrowseComp cases' to the label, and add a short line saying what BrowseComp is, such as a web-research benchmark.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The tile colours (green evidence, orange conflict, X failed query, hatched duplicate, dashed old plan) appear before any key, and the labels point at one tile each. The first 16 seconds are hard to read.",
+   "fix": "Key each tile type on its first appearance, or add a one-line legend under the ribbon.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The chart labels 'BrowseComp accuracy, one round' and 'full history' (59.6) are not in the quoted sources. 'Full history' is an inference, and 'one round' is an added qualifier.",
+   "fix": "Drop 'one round', or cite the paper's table for the setting. Label 59.6 as 'without update_context' to match the paper's ablation wording.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The ribbon's cell types (failed query X, duplicate hatching, conflict orange, old plan lines) are explained only for the first seconds. After that a viewer cannot tell them apart.",
+   "fix": "Keep a small persistent legend beside the ribbon while the cells are in use.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The closing ring presents 'reward the turns that mattered' as one step of a single loop. Line 7 (0:53) says key-step labels need a known right answer and are not used at inference, so the summary overstates the loop.",
+   "fix": "Say 'in training, reward the turns that mattered, where the answer is known' before 'That is recursive research as a trainable loop'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "AREX-Turbo, AREX-Base, '4B, dense' and '122B total, 10B active' appear in the last five seconds, unspoken and unexplained. The 'AREX = ...' line runs to the stage's right edge.",
+   "fix": "Narrate the two model sizes in one sentence, and move the footnote inside the stage margin.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'Turning points' is spoken at 0:31 but first labelled on stage at 1:10, 16 seconds later. Until then the flags say only 'found evidence', 'dropped a wrong path' and 'updated the context'.",
+   "fix": "Put the 'turning points' label on the first flag when the phrase is spoken.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'Turning points' is spoken at 0:31 and 0:53 but first appears as a label at 1:10. Until then the flagged steps are only called 'found evidence' and 'key steps'.",
+   "fix": "Label the flags 'turning points' when the narration says the paper marks them (about 0:31-0:35).",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'AREX = the research agent in the paper' runs to within a few pixels of the stage's right edge in the 1:11-1:16 frames, so it risks clipping.",
+   "fix": "Wrap the line or move the right-hand column in.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The ring label 'turning points' appears at 1:10, about 16 s after the last spoken 'turning points' (0:53), while line 8 says 'turns that mattered'. The label and the words do not match.",
+   "fix": "Use the spoken phrase on the label ('turns that mattered'), or say 'turning points' in line 8.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "'Reinforcement learning' and 'auxiliary bonus' are not explained for a newcomer, and 'BrowseComp' (ch4 0:53) is never named in the voice or defined.",
+   "fix": "Add a short gloss for each on first use, for example 'reinforcement learning, where the model is trained by reward' and one line naming the benchmark.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1 at 0:25 to 0:41. The circles that showed overlap turn into questions ('right date?', 'right place?', 'good source?', 'relationship holds?'), then fill as strong, strong, weak, open. The uncertainty is drawn as bar length, so 'how strongly' is visible without reading the caption. It is the clearest picture of the idea in the book.",
+ "confidence": "High on the on-stage evidence: I read all 27 frame pages and all 10 per-second sheets, and checked the stage-text list against them. Medium on the sources: I checked the numbers against the quotes given, but could not open the paper or the repository, so the absence claims (no tape check, no threshold value) are unverified. I could judge the audio only through the measurements, not by listening. I did not open the grader-*.jsonl files in the same folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every number matches its quote: 61.0% and 55.2% (ch3 1:03), 80.3% and 25,721 tokens (ch4 0:57), 59.6 to 71.4 (ch4 0:53), 82.5 vs 74.1 (ch5 0:36), 4B, 122B and 10B (ch5 1:11). Three claims are held back: 'nothing checks the tape against the model's limit' (ch2 0:43) is tagged verified, but the cited lines show only max_rounds and max_tokens; 'the threshold is never given a value' (ch3 1:09) is an absence claim with no quote; and the 'one round' label on the BrowseComp bars (ch4 0:53) has no source. The closing reward-loop summary (ch5 1:04) also overstates what line 7 (0:53) allows.",
+   "depth": "The book gives real mechanisms and figures: the 600-round cap and 128K limit (ch2 0:48 to 0:55), hierarchical averaging so each run counts once (ch5 0:45), a capped key-step bonus given only to successful runs (ch5 0:37 to 0:45), and 39 to 45% of wrong answers still scoring 60 or higher (ch3 1:02). Trade-offs are named, such as cutting by age versus folding by meaning (ch4 0:12 to 0:16), and the released code lacking update_context (ch4 1:09). It falls short of 8 only because the score's composition and how a threshold is set are left unexplained.",
+   "clarity": "Terms defined on the stage before use work well: runner, tape and trajectory (ch2 0:22, ch3 0:33). Sentences are short and speakable. The weak point is that AREX, the system the whole book describes, is never said in the narration; it first and only appears as a footnote at ch5 1:11, and 'the paper' is never named. BrowseComp appears on stage (ch4 0:53, ch5 0:36) and is never defined.",
+   "story": "The chapters chain: the verify-each-constraint idea of ch1 (0:22 to 0:41) becomes the outer gate of ch3 (0:24 to 0:50); ch4's compact state feeds the ch5 training loop; ch5's open question ('labels need a known right answer', 0:55 to 1:04) pays off part of ch3's doubt about the score. The ch1 asymmetry line ('checking is easier than finding') is never revisited. The closing line is serviceable rather than memorable.",
+   "visual": "The ch1 circles that turn into questions and then into strong, strong, weak, open bars (0:25 to 0:41) carry the idea without the caption. The ch3 gauge and the ch4 compact-state panel also read well. Held back by ch5 0:50 to 0:53, where the 'if every token counted' side is only empty dashed outlines, so the point that long runs would dominate is never drawn; and by ch2 0:36 to 0:43, where the long-page card covers the search and google_scholar cards.",
+   "sync": "Labels land within a few tenths of a second of their words, no number appears early, the picture keeps within 40 ms of the voice, and nothing stays still for long. The one clear lapse is ch5 'turning points': it is spoken at 0:31, but the stage first labels it at 1:10, 16 seconds later, and before that the flags say only 'found evidence', 'dropped a wrong path' and 'updated the context'.",
+   "sound": "Pace is in band on every chapter (ch1 151, ch2 158, ch3 149, ch4 138, ch5 142 words a minute), loudness is steady at -17.3 to -17.4 LUFS, there are no slips, and the longest pause is 1.47 s. Identifiers are expanded for the ear (google_scholar as scholarly search, update_context as context-update tool). It stops short of 9 because three ch2 lines were hurried to the 168 ceiling, so pace is less even in that chapter.",
+   "curiosity": "'Labels need a known right answer' (ch5 0:55) and 'the score can be wrong; 39 to 45% of wrong answers scored 60 or higher' (ch3 1:02) leave sharp open questions, and they make a viewer want the paper and the code. The closing ring invites a second look."
+  },
+  {
+   "accuracy": "The numbers check out against their quotes: 61.0% and 55.2% become the 39.0% and 44.8% bars in ch3 (1:02-1:12), and the 600 rounds, 25,721 tokens, 80.3%, and 82.5/74.1 all match their sources. Two claims are tagged verified but the cited lines don't show them: 'nothing checks the tape against the model's limit' (ch2 0:43-0:55) and 'the threshold is never given a value' (ch3 1:09). The ch4 chart labels 'full history' and 'one round' (0:53) are not in the quoted BrowseComp sentence.",
+   "depth": "The book covers real mechanisms: the tool-call parser, observation wrapping, the page extractor, the 600-round cap, the 128K context bound, and step-level averaging. It also keeps the paper-only parts apart from the released code (ch2 1:03, ch4 1:09), which an expert would respect. It is held back by what it omits: the confidence score is never explained (ch3 0:16), the averaging is shown as 'each run counts once' with no arithmetic (ch5 0:46-0:53), and BrowseComp is never described.",
+   "clarity": "The narration is short, one idea per line, and mostly speakable, and the stage defines its metaphors ('the tape = every message so far', 'history = everything so far', 'trajectory = the whole run so far'). It loses ground in ch4 and ch5: the 0:00-0:16 tile field has no colour key, 'BrowseComp' appears as a chart label without a definition, and 'turning points' is spoken at 0:31 with no label until 1:10.",
+   "story": "The arc is clear: one candidate (ch1), the quickstart loop (ch2), the outer gate (ch3), state kept across updates (ch4), and training (ch5). The ch3 point that 'the score can be wrong' pays off ch1's 'audit, then search where it points'. The ending, 'That is recursive research as a trainable loop' (ch5 1:12-1:16), restates the method, and nothing returns to the title's 'audits itself'.",
+   "visual": "The strongest pictures carry their ideas without the caption: the four-circle overlap in ch1, the gauge in ch3, and the strong/weak/open bars in ch1 0:36-0:41. The weakest is ch5 0:50-0:55, where the 'if every token counted' side is empty dashed outlines, so the claim has no picture. The ch4 opening is a crowd of small tiles, and there are two minor collisions: the long-page card covers the tool boxes at 0:36-0:40 (ch2), and the red path crosses the asymmetry heading at 1:00 (ch1).",
+   "sync": "Labels land on their words: the measured stage labels appear a median of 0.2 to 0.4 s after the word, none early, and the picture stays within 40 ms of the sound. The one real lag is ch5, where 'turning points' is spoken at 0:31 and first shown as a label at 1:10. The ch3 pass mark is drawn from 0:25, so it appears on time but says a value the narration denies.",
+   "sound": "The pace is steady for most lines, but the measured range is 102 to 170 words a minute within chapters (ch3 at 104, ch4 at 102), and three ch2 lines were hurried and had to be slowed to 168 to be timed. There are no slips, loudness is steady at -17.3 to -17.4 LUFS, pauses stay under 1.5 s, and identifiers like google_scholar and update_context are spoken as plain phrases ('scholarly search', 'context-update tool').",
+   "curiosity": "The hooks are sharp: 'the score can be wrong' with 39 to 45 percent of wrong answers still scoring 60 or higher (ch3 1:02), 'no answer, no label' for the next training step (ch5 1:00), and the paper-only versus released-code split. Those make you want to open the runner. It falls short only because the threshold question is raised and never pursued."
+  },
+  {
+   "accuracy": "Nearly every number matches its quote. Ch3 at 0:58 to 1:12 gives 39.0% and 44.8% scoring 60 or higher, which is the paper's 61.0% and 55.2% below 60. Ch4 at 0:57 to 1:03 (80.3%, 25,721 tokens) and ch5 at 0:36 to 0:39 (82.5 and 74.1) also check out. It is held back by ch2 at 0:43 to 0:55, which says 'nothing checks the tape against the model's limit' under a 'verified' label, but the cited code only shows max_rounds = 600 and a response max_tokens cap, not the absence of a context check. The ch4 chart's 'one round' and 'full history' labels (0:53) are also not in the quoted sources.",
+   "depth": "Good on mechanism and numbers: the accept, refine and restart branches of the outer loop (ch3 0:24 to 0:58), the 128K-token trigger and the 80.3% update rate (ch4 0:57 to 1:03), and the paper-versus-released-code split (ch2 1:03, ch4 1:05 to 1:13), which an expert would respect. It is thinner on how the confidence score is produced beyond 'the model itself judges' (ch3 0:30), and it leaves out the evaluation budgets in the sources (300 inner turns, 5 outer loops), which would have shown the cost of the loop.",
+   "clarity": "Each narration beat carries one idea, and the on-stage labels track the speech closely. Some terms are never defined for a newcomer: 'BrowseComp' on stage (ch4 0:53), and 'reinforcement learning' and 'auxiliary bonus' in ch5 line 5 (0:37 to 0:45). 'Mid-training' is glossed only on screen. The voice never names AREX, so the system's name appears only in the ch5 label at 1:11.",
+   "story": "Five chapters move from the problem (ch1) to the public loop (ch2), the paper's second loop (ch3), the memory mechanism (ch4), and training (ch5). Ch1's 'the asymmetry: checking is easier than finding' (0:56) comes back as the closing audit loop. Ch3's 'threshold: no value given' (1:09) is picked up by ch5's 'open question: no answer, no label' (1:00). The closing line, 'That is recursive research as a trainable loop' (1:12 to 1:16), lands the arc.",
+   "visual": "Each chapter has its own picture: a Venn overlap that turns green as checks pass (ch1 0:29 to 0:56), a tape of messages (ch2), a gauge with accept, refine and restart (ch3), a ribbon that folds into a compact state (ch4), and a ring of steps (ch5). It is held back by the candidate never being drawn (ch1 0:00 to 0:22: 'possible answers' shows only dots), by the 600-round and 128K picture that counts messages as cells (ch2 0:48 to 0:55), and by ch4's cell glyphs (X, hatching, orange) that have no legend after the first seconds.",
+   "sync": "Motion lands on the words. The date, location and source circles light up as they are named (ch1 0:29 to 0:33), ACCEPT appears on 'accepts' (ch3 0:26), and the update_context pill appears on cue (ch4 0:18). Labels land 0.2 to 0.4 s after their word, no number comes early, and nothing sits still for long (0% still in every chapter). Two small gaps: the stage says 'still current' at ch3 0:23 where the narration says 'still timely', and ch5's ring label 'turning points' (1:10) where the line says 'turns that mattered'.",
+   "sound": "The pace sits well inside the band: 136 wpm for ch2 and 119 to 136 for the others overall, with line speeds from 102 to 170. There are no slips, every word was heard as written, loudness is steady at -17.3 to -17.4 LUFS, and no pause runs past 1.5 s. Three lines in ch2 were hurried and slowed to reach the 168 cap, so listen there for artefacts. Identifiers are spoken plainly ('scholarly search', 'learned context-update tool'), and AREX is never spoken, which avoids a pronunciation risk.",
+   "curiosity": "Three sharp open questions are left standing: the threshold has no value (ch3), the turning points need a known right answer (ch5 0:55 to 1:04), and the learned context update is in the paper but not in the released code (ch4 1:05 to 1:13). The sources link straight to the code, so a viewer can check each one. Ch1's 'checking is easier than finding' also gives a usable mental model."
+  }
+ ]
+}

@@ -1,0 +1,491 @@
+{
+ "slug": "bootstrapping-the-evidence-loop",
+ "title": "Bootstrapping the Evidence Loop",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "3e9883dd14520731",
+ "watchedAt": "2026-12-29T08:09:25.875Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 5,
+  "depth": 7,
+  "clarity": 6,
+  "story": 7.5,
+  "visual": 6.5,
+  "sync": 8,
+  "sound": 7,
+  "curiosity": 8
+ },
+ "mean": 6.88,
+ "pass": false,
+ "notes": {
+  "accuracy": "Chapter 4 is the best sourced: its lines trace to quotes in the list and read as supported. Chapters 1, 2, 3 and 5 each state claims with no source or with a source the book itself marks unconfirmed. In chapter 2, six of ten lines (0:11 to 1:54) have no source, including the AWS, frps and load-balancer architecture at 0:11. In chapter 3, 'or improve one that already exists' (0:22) and project chat as a way to start an exploration (1:14) go beyond what the cited spec says. In chapter 5, the 'no public run-all tool today' claim (0:44) and the queue rules (0:58) have no source.",
+  "depth": "Ch3 and ch4 have real mechanism: the exploration and the journey run are separate recordings, versions are kept, the sensitivity check forces the detector to go red, and a refutation is appended rather than edited. An expert would respect those. The book has almost no numbers or limits (no timeout, no retry count, no digest scheme), and ch2 describes a network topology without its trade-offs. That holds depth near the middle of the band.",
+  "clarity": "Chapters 1, 3 and 5 are easy to follow: short sentences, and each term is shown in the picture before or as it is named. Chapter 2 packs frps, frpc, network load balancer, allowlisted and domain-name lookup into single lines (0:11 and 0:40) and never says what frpc is. In chapter 4, 'state digest' (0:10) is used throughout but never defined.",
+  "story": "There is a clear arc. Chapter 1 sets one project key and two anchors (recording and stream offsets), chapter 4 pays both off, and chapter 5 closes with 'Initialize once', echoing chapter 1's 'Initialize those two anchors once'. Chapter 4's planted question, 'And who checks the critic?' (2:21 to 2:26 of the book, narrated at 0:21), is answered by the progress critic at 0:28. Chapter 2 is a detour in the middle; its closing 'without losing the recording or the catalog history' (2:09) only partly reconnects it.",
+  "visual": "One visual language runs through the book, and the best frames carry the idea: the tunnel with its gap at 1:27 to 1:42, the version stack with v1 kept beside v2 (1:03 to 1:14), and the verification log with REFUTED kept above VERIFIED (1:26 to 1:52). Chapter 1 is weaker: for most of 0:08 to 0:31 the picture is a ring with one-word labels. In chapter 5 the hexagons carry little beyond their names. There is clipping: the 'instructions' box runs off the stage at 0:28, and labels spill out of their hexagons at 0:14.",
+  "sync": "Measured lag is a median of 0.3 to 0.5 s after the spoken word, none early, and the picture stayed within 31 ms of the sound. Checked against the frames, the tunnel, the version stack, the epic gate and the closing four words land on their words. The one real slip is in chapter 2 around 2:14, where 'wait, suspend, reconnect, resume' labels arrive 2 to 3 s after they are spoken.",
+  "sound": "Pace is in band across all five chapters (chapter averages 123-141 wpm). No slips, loudness is steady at -17.4 to -17.3 LUFS, and the longest pause is 1.5 s. Held back by: 'frpc' and 'frps' are never expanded or pronounced for the ear (ch2 0:11 onward); some lines fall outside 110-170 wpm (ch3 is slowest at 107, ch5 fastest at 175); and four ch4 lines were time-stretched to 168 wpm, which a listener may hear as hurried.",
+  "curiosity": "The book ends on a usable model: 'two honest recordings', 'a history, not a green light', and the four-word close. Chapter 4's 'who checks the critic' and chapter 5's missing run-all tool both leave a question a viewer would want to chase into the cited repositories. The infrastructure detail in chapter 2 gives no reason to care about frps, which is the weakest hook."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The narration says the Model Context Protocol call supplies the target address, instructions and design document. The source list itself says no public tool list confirmed the MCP carrier.",
+   "fix": "Say 'the create-project call' unless the MCP tool is confirmed, or cite the tool definition.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "'Replay QA rejects a second project for the same target' is stated as fact with no source. It is a concrete behaviour a viewer would take as true.",
+   "fix": "Cite the API response for a duplicate target, or cut the sentence.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "Says the project is created through the MCP call. The cited createProject is a REST POST, and the source note says no public MCP tool list was found to confirm the carrier. The narration states as fact what the evidence says is unconfirmed.",
+   "fix": "Say the create-project call takes target_url, instructions and design_document, and drop the MCP claim unless an MCP tool is cited.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "'Replay QA rejects a second project for the same target' has no source. The AGENTS.md lines concern a repo convention, not a server refusal.",
+   "fix": "Cite the server behaviour, or reword to the convention the repo actually states (one reusable project per task).",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "'Replay QA rejects a second project for the same target' is stated as settled behaviour. No source is listed for this line, and the 'one history' argument depends on it.",
+   "fix": "Cite the create-project behaviour that enforces the refusal, or soften the line to what the docs state.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "'When the new project is active, it queues the journeys ... and wakes the workers' has no source. The cited concepts page only says a paused project schedules nothing.",
+   "fix": "Cite the activation behaviour, or cut the worker and queue detail to what is documented.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "'The Model Context Protocol call supplies a stable target address' is stated as fact, but the book's own source note says no public MCP tool list was found to confirm the carrier.",
+   "fix": "Say 'the create-project call, over the API or an MCP client', or drop MCP from the line.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "The AWS gateway, frps pod, private cluster-service name and network-load-balancer endpoint are stated as fact, and no source for line 1 appears in the list. This is the most specific infrastructure claim in the book.",
+   "fix": "Cite the gateway or managed-proxy documentation for each component, or drop the component names the sources cannot support.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "'frpc', 'frps', 'allowlisted' and 'domain-name lookup' are spoken without any explanation, so a newcomer cannot tell what frpc is.",
+   "fix": "Expand on first use, for example: 'frpc, the client half of a reverse tunnel, ...', and say what frps does at the cloud end.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "The claim that the load-balancer hostname can appear before DNS catches up, and that Replay QA polls instead of answering 'no' early, has no source. The early 'no' is shown on screen as a fact.",
+   "fix": "Cite the polling behaviour, or mark it as the designed behaviour rather than an observed one.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "The health gate's 'user-target: offline', the suspended browser work, and 'not a failure' are unsourced. The frame 'TEST FAILED?' is then shown as a question with the answer already given.",
+   "fix": "Source the health-gate and suspend behaviour, or state it as intent and show the evidence for it.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:54",
+   "severity": "major",
+   "problem": "The reaping and reprovisioning of a dead endpoint after a timeout is unsourced, and the timeout value is never stated.",
+   "fix": "Cite the gateway reaping behaviour and state the timeout, or name it as a configurable limit.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "The whole gateway design (AWS gateway, frps pod, private cluster-service name, NLB hostname, DNS polling, dial-out config write, reaper and reprovisioning) is stated as fact with no source. Only the ready, proxy-close and sign-in lines are cited.",
+   "fix": "Cite the managed-proxy source for each mechanism, or cut the components that have no source (AWS, frps pod, NLB) and keep only what the cited docs state.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "The AWS gateway, the frps pod, the private cluster-service name and the public NLB endpoint are named as fact with no source anywhere in the list. A viewer learns an architecture the book has not shown.",
+   "fix": "Cite the gateway or service documentation for these components, or present them explicitly as the design, with the source attached. Otherwise keep to what the docs state: managed reverse proxy, frpc, the proxy, and ready.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "Lines 2 and 3 (keeping the session row and polling instead of an early negative; config written, proxy started and outbound dial only after lookup) have no sources.",
+   "fix": "Cite the polling and startup order, or drop the 'early negative' and 'only after lookup' specifics.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "'The browser work suspends at the boundary, records the disconnect, and waits instead of turning a transient loss into a false test result' is uncited. The only source covers closing the proxy, not a dropped tunnel with suspend and resume.",
+   "fix": "Cite the health-gate behaviour, or mark the suspend-and-resume as intended design.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:54",
+   "severity": "major",
+   "problem": "'The gateway reaps it and the next poll reprovisions cleanly' after a timeout is uncited, and the timeout has no value anywhere in the piece.",
+   "fix": "Source the reaping behaviour and give the timeout, or present it as the intended design.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "'An exploration may create a journey or improve one that already exists, without discarding its earlier shape' is stated as fact. The source line says the improve-in-place behaviour is not stated publicly.",
+   "fix": "Say that explorations add journeys, and mark improving an existing one as unverified, or cite it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "Project chat is named as a way to start a later exploration. The cited spec only says project chat can perform project actions and does not name starting an exploration.",
+   "fix": "Remove project chat from the list, or cite the chat action that starts an exploration.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "major",
+   "problem": "Puts project chat among the ways to start an exploration. The cited spec says chat can perform project actions but does not name starting an exploration, and the source note says so.",
+   "fix": "Remove project chat from the list, or cite a chat-to-exploration path.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "'An exploration may create a journey or improve one that already exists, without discarding its earlier shape' is stated as fact. The book's own source note says the improvement part is not stated publicly.",
+   "fix": "Say that explorations add journeys, and that the public docs do not say they can improve one, or find a source for it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "'Later explorations currently begin through ... project chat' is stated as fact. The source says project chat can perform project actions but does not name starting an exploration among them.",
+   "fix": "Drop project chat from the list, or cite a source that says it starts an exploration.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:12",
+   "severity": "major",
+   "problem": "The three 'candidate tests' boxes stay empty for about 11 seconds, and the bars that a later exploration adds at 1:30 carry no labels. The picture never shows what a candidate or a new journey is, so 'adds coverage' is not visible.",
+   "fix": "Put made-up test or journey names in the boxes and bars, as the book already does with send-message, mention-agent and edit-message.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "'Replay QA has no public Model Context Protocol run-all tool today' is a time-bound negative claim with no source in the list.",
+   "fix": "Cite the tool list checked on a stated date, or qualify it as what the author could find.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The queue rules (never-run, bug-fixed and infra-failure journeys are scheduled, and green journeys are skipped on purpose) are presented as product fact with no source.",
+   "fix": "Cite the queue behaviour, or label these as the rules the epic driver relies on.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "The chapter's central claim, that Replay QA has no public MCP run-all tool and the full-QA path does not rerun passing journeys, has no source.",
+   "fix": "Cite the endpoint list or spec check that establishes the absence, and the full-QA behaviour.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The queue rules (never-run, bug-fixed, infra-failure journeys scheduled; green journeys skipped) are stated with no source.",
+   "fix": "Cite the scheduler behaviour, or label the queue rules as the repo's intended behaviour.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "'Replay QA has no public Model Context Protocol run-all tool today' is a current product fact stated flatly, and no source line supports it.",
+   "fix": "Cite the public spec it rests on, or say 'the public spec lists no run-all tool'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "'The ordinary queue schedules eligible work: never run, repaired after a bug, or recovering from infrastructure failure. Green journeys are intentionally skipped' is uncited. It is the mechanism the epic-driver argument depends on.",
+   "fix": "Cite the queue's scheduling rules, or mark the list as the intended behaviour.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "Queuing the known journeys and waking the workers when a project is active is unsourced, though the cited spec only says journeys are scheduled when the project is active.",
+   "fix": "Cite the scheduling behaviour and drop the worker detail unless it is sourced.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The 'instructions' box runs off the right edge of the stage, and at 0:31 the boxes overlap the ring.",
+   "fix": "Lay the three parameter boxes out inside the stage before they animate in.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The journeys and worker icons that illustrate the queuing have gone by the last frame of the line, so the picture never settles on what the narration describes.",
+   "fix": "Keep the queue and workers on screen until the line ends, then cut.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:14",
+   "severity": "minor",
+   "problem": "The 'wait, suspend, reconnect, resume' labels appear 2 to 3 seconds after the narration names them.",
+   "fix": "Time each label to the word that names it.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The 'TEST FAILED?' label is on screen for about one second, too short to read, while the narration says 'not a failure'.",
+   "fix": "Hold it for the length of 'not a failure', or remove the flash.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "'frpc' and 'frps' are used without definition and never pronounced for the ear, so a listener cannot tell the two apart.",
+   "fix": "Expand on first use (the tunnel client, frpc, and the cloud server, frps) and say the letters out loud.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "On frame 94.1 the 'run paused' text is drawn over the 'the run's recording' label, so both are unreadable for a moment.",
+   "fix": "Cross-fade the two labels instead of letting them overlap.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The narration says 'frps pod' and 'frpc configuration' without expanding the identifiers for the ear, and nothing defines them first.",
+   "fix": "Name them once in plain words on first use, such as 'the server-side tunnel, frps', and give the listener the same treatment.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "A CERTIFIED stamp appears over the candidate tests while the narration says the exploration 'does not certify one'. The picture reads as certified and then not certified.",
+   "fix": "Show the stamp crossed out, or hold it until the narration reaches 'not yet certified'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "A CERTIFIED stamp is shown on a candidate test while the narration says the exploration does not certify. The viewer sees the word before the 'not yet certified' label corrects it.",
+   "fix": "Show NOT CERTIFIED, or a struck-through stamp, or leave the word out of the frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "A red-underlined CERTIFIED stamp flashes on a candidate while the narrator says the exploration does not certify. The picture contradicts the line for about a second.",
+   "fix": "Show a 'not certified' mark, or hold the stamp until after 'does not'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The run arrows attach to the whole send-message card, not to v1 or v2, so 'version one and its run stay put' is only implied by the label.",
+   "fix": "Anchor the run_104 arrow to the v1 pill and the run_117 arrow to the v2 pill.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "In the sensitivity check, a green detector means the check failed and red means it caught the defect. No legend says so, and green normally reads as pass.",
+   "fix": "Label the detector states ('no detection' / 'caught') or add a short legend.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "'State digest' is used in the narration and on screen but never defined.",
+   "fix": "Add one clause, for example: 'a digest, a fingerprint of the state at that offset'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The REFUTED stamp appears over the ring while the narration is still on the detector staying green. The verification log that gives it meaning comes about two seconds later.",
+   "fix": "Hold the stamp until the verification log appears, or move it into the log.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The 'a fresh rerun' dashed box collides with the 'evidence' node label.",
+   "fix": "Move the rerun box below the ring, away from the node label.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The 'private' and 'mention' labels overflow their hexagons, and 'private' sits under the lock icon.",
+   "fix": "Shorten the labels or enlarge the hexagons.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "Hex labels overflow their cells ('mention', 'private'), and the pin covers the 'h' of 'head = the exact commit'.",
+   "fix": "Shorten the labels or enlarge the cells, and move the pin off the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:52",
+   "severity": "minor",
+   "problem": "The 'failing journey' label is dark brown on dark red and is hard to read.",
+   "fix": "Raise its contrast to match the other refutation labels.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The feature list (sign in, send, edit, mention, cancel) is presented as the next ticket's promise. The cited roadmap covers channels, edits and cancellation, but 'sign in' and 'mention' are not in the cited lines.",
+   "fix": "Cite the roadmap items for each feature, or present the list as an illustrative example.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4, 1:26 to 1:52: the verification log. Run 1 stays visible as REFUTED, run 2 is added beneath it, and VERIFIED appears under both with 'a history, not a green light' written beneath. The idea that verification is a record rather than a green light is drawn, not just said, and the picture matches the line exactly.",
+ "confidence": "High on sync, sound and the chapter-level visual reading, because they rest on the frame sheets and the measurements. Medium on accuracy: I checked which lines have a source in the list and read the quotes given, but I did not open the repositories, docs or API spec, so I could not confirm the quotes match or test the unsourced claims. I did not listen to the audio, so the sound scores rest on the measurements and transcript. I did not open the three grader-*.jsonl files in the folder, since they are not evidence.",
+ "each": [
+  {
+   "accuracy": 5,
+   "depth": 7.5,
+   "clarity": 6,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 5,
+   "depth": 6.5,
+   "clarity": 5.5,
+   "story": 7,
+   "visual": 6.5,
+   "sync": 7,
+   "sound": 7,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 7,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Chapter 4 is the best sourced: its lines trace to quotes in the list and read as supported. Chapters 1, 2, 3 and 5 each state claims with no source or with a source the book itself marks unconfirmed. In chapter 2, six of ten lines (0:11 to 1:54) have no source, including the AWS, frps and load-balancer architecture at 0:11. In chapter 3, 'or improve one that already exists' (0:22) and project chat as a way to start an exploration (1:14) go beyond what the cited spec says. In chapter 5, the 'no public run-all tool today' claim (0:44) and the queue rules (0:58) have no source.",
+   "depth": "Several real mechanisms: frpc polling and the health gate (ch2 0:54 to 1:31), journey versions with separate run recordings (ch3 0:34 to 1:14), recomputed digests and sensitivity checks (ch4 0:59 to 1:25), and the epic gate (ch5 1:37 to 1:58). Numbers are scarce: there is no timeout value (ch2 1:54), no digest detail, and only offsets 128 to 130 appear. The infrastructure chapter explains the path but not the failure cases it names.",
+   "clarity": "Chapters 1, 3 and 5 are easy to follow: short sentences, and each term is shown in the picture before or as it is named. Chapter 2 packs frps, frpc, network load balancer, allowlisted and domain-name lookup into single lines (0:11 and 0:40) and never says what frpc is. In chapter 4, 'state digest' (0:10) is used throughout but never defined.",
+   "story": "There is a clear arc. Chapter 1 sets one project key and two anchors (recording and stream offsets), chapter 4 pays both off, and chapter 5 closes with 'Initialize once', echoing chapter 1's 'Initialize those two anchors once'. Chapter 4's planted question, 'And who checks the critic?' (2:21 to 2:26 of the book, narrated at 0:21), is answered by the progress critic at 0:28. Chapter 2 is a detour in the middle; its closing 'without losing the recording or the catalog history' (2:09) only partly reconnects it.",
+   "visual": "One visual language runs through the book, and the best frames carry the idea: the tunnel with its gap at 1:27 to 1:42, the version stack with v1 kept beside v2 (1:03 to 1:14), and the verification log with REFUTED kept above VERIFIED (1:26 to 1:52). Chapter 1 is weaker: for most of 0:08 to 0:31 the picture is a ring with one-word labels. In chapter 5 the hexagons carry little beyond their names. There is clipping: the 'instructions' box runs off the stage at 0:28, and labels spill out of their hexagons at 0:14.",
+   "sync": "Measured lag is a median of 0.3 to 0.5 s after the spoken word, none early, and the picture stayed within 31 ms of the sound. Checked against the frames, the tunnel, the version stack, the epic gate and the closing four words land on their words. The one real slip is in chapter 2 around 2:14, where 'wait, suspend, reconnect, resume' labels arrive 2 to 3 s after they are spoken.",
+   "sound": "Measured clean: 123 to 141 wpm per chapter, most lines inside 110 to 170, loudness -17.3 to -17.4 LUFS, longest pause 1.49 s, every word heard as written, no slips, and no music to compete with the voice. It is held back by three things: frpc, frps and 'replayqa' are never expanded for the ear; chapter 2 line 1 stacks three nouns into one breath; and four lines in chapter 4 were time-stretched to 168 wpm to fit the picture. I did not listen to the audio, so this rests on the measurements and transcript.",
+   "curiosity": "The book ends on a usable model: 'two honest recordings', 'a history, not a green light', and the four-word close. Chapter 4's 'who checks the critic' and chapter 5's missing run-all tool both leave a question a viewer would want to chase into the cited repositories. The infrastructure detail in chapter 2 gives no reason to care about frps, which is the weakest hook."
+  },
+  {
+   "accuracy": "Well anchored in ch4: every line is quoted and the claims match (the builder's claim, the progress critic after the third failed run, the offset -1 replay, sensitivity on a copy, the appended refutation). Ch5 lines 0-3 and 6-9 are also sourced. Held back by unsourced or overreaching claims: ch2 (0:11-2:23) names an AWS gateway, frps pod, NLB hostname, DNS polling, a reaper and reprovisioning, none of which is cited. Ch1 0:23 says the project is created over MCP, but the cited createProject is REST and its own note says the MCP carrier is unconfirmed. Ch1 0:33 says Replay QA refuses a second project for a target, with no source. Ch3 1:20 lists project chat as an exploration starter, which the cited spec says it does not name. Ch5 0:46 and 0:58 state the missing run-all tool and the queue rules with no source.",
+   "depth": "Real mechanisms in ch3 (versions kept, each run pinned to its exact version), ch4 (a prediction at a timeline point, sensitivity on a disposable copy, append-only refutation) and ch5 (the run-all gap, digests rebuilt from offsets). Ch2 has a real trade-off: a dead endpoint is reaped, a DNS or client wait is not. Ch1 is mostly overview. The only numbers (offsets 128-130) are labelled made up, and there are no real run counts, timings or failure rates. The digest and the eligible-work rule are shown as a list, not explained, so an expert would want one level more.",
+   "clarity": "Ch2 is hard for a newcomer: frps, frpc, NLB, domain-name lookup, allowlisted proxy and user-target offline appear with no plain definition. Durable Streams, event-sourced, digest and offsets get one clause each. Several lines pack four or more ideas (ch2 0:11, ch3 1:20, ch4 1:39). Ch1 and ch5 are clearest: one idea per card, with the thesis stated up front and the recap at the end.",
+   "story": "Clear arc. Ch1 sets two anchors (the config project id and the stream offsets). Ch3 builds the catalog. Ch4 answers the question it raises itself ('who checks the critic?'). Ch5 widens to an epic and its closing card returns to ch1's 'Initialize'. The offsets from ch1 come back in ch4 and ch5. Ch2 (the tunnel) is a detour that reconnects only at 'one project key' and 'catalog history' near its end. The closing line 'Initialize once. Explore to discover. Regress to remember. Criticize to trust.' is worth remembering.",
+   "visual": "Diagrams carry ideas in ch3 (version rows, the ghosted 'earlier shape kept', runs beside versions) and ch4 (the role ring, a verification log that keeps REFUTED above VERIFIED). Held back by: ch5 hex labels overflowing their cells ('mention', 'private') and a pin covering the 'h' of 'head' (ch5 0:06, 0:14); a CERTIFIED stamp on screen while the narration says the exploration does not certify (ch3 0:14); 9-11 px labels in ch2 ('private name / data + health', 'cloud end') that read at about 15 px on the stage; the 'instructions' box cut at the stage edge (ch1 0:28) and the 'journeys' pill cut at the left edge (ch1 1:03); and 'failing journey' set dark brown on dark red (ch5 1:52).",
+   "sync": "Audio and picture stay within 24-31 ms. Labels land about 0.3-0.5 s after their word, and none arrive early. Lapses: 'TEST FAILED?' is up for about one second (ch2 1:41), while 'not a failure' is spoken over 1:41-1:42. 'REFUTED' lands on the ring at ch4 1:26, about two seconds before the verification log that gives it meaning. The journeys and workers are gone by the last frame of ch1 line 4 (0:49), so the queuing picture shows for about three seconds. At ch4 0:58 the tool row ghosts over the digest row during the handoff.",
+   "sound": "Pace is in band across all five chapters (chapter averages 123-141 wpm). No slips, loudness is steady at -17.4 to -17.3 LUFS, and the longest pause is 1.5 s. Held back by: 'frpc' and 'frps' are never expanded or pronounced for the ear (ch2 0:11 onward); some lines fall outside 110-170 wpm (ch3 is slowest at 107, ch5 fastest at 175); and four ch4 lines were time-stretched to 168 wpm, which a listener may hear as hurried.",
+   "curiosity": "Strong hooks: 'And who checks the critic?' (ch4 0:21), the admitted gap 'Replay QA has no public run-all tool' (ch5 0:46), and 'a dead endpoint is not a wait' (ch2 1:54). It names real repos and docs, so a viewer wants to open AGENTS.md and the spec. It leaves no open question for the viewer to take away."
+  },
+  {
+   "accuracy": "Where the lines cite the docs and the Slack repo, the quotes hold up: ch4 0:34 to 1:12 (fresh critic on the cited recording, offset -1, digest replay) and ch3 0:37 to 1:08 are sound. Several central claims have no source at all: ch1 0:31 (a second project is refused) and 0:40 (activation queues journeys and wakes workers), and ch2 0:11 to 0:54 (the AWS gateway, frps, NLB, the dial-out sequence). Ch2 1:27 (suspend and resume on a dropped tunnel) and 1:54 (timeout and reaping) are uncited too. Ch3 0:22 and 1:14, and ch5 0:44 and 0:58, state as fact things that the book's own source notes call unconfirmed or leave uncited.",
+   "depth": "Ch3 and ch4 have real mechanism: the exploration and the journey run are separate recordings, versions are kept, the sensitivity check forces the detector to go red, and a refutation is appended rather than edited. An expert would respect those. The book has almost no numbers or limits (no timeout, no retry count, no digest scheme), and ch2 describes a network topology without its trade-offs. That holds depth near the middle of the band.",
+   "clarity": "Ch1, ch3, ch4 and ch5 read cleanly, one idea per beat, with the picture doing the work. Ch2 loses a newcomer: frps, frpc, NLB, cluster-service name and domain-name lookup are never defined before use (0:11 to 0:40). 'Digest' and 'offset' appear in ch1 0:44 to 1:19 with no gloss. The idea of a fresh critic in ch4 0:21 to 0:33 is clear only because the picture shows it.",
+   "story": "The arc is clear: initialize, explore, regress, criticize. Callbacks land: ch1 1:30 'initialize those two anchors once' returns in ch5 2:00 'Initialize once', and ch2 2:15 'one project key' ties back to ch1. Ch2 is a networking detour that only the last line connects to the loop, so the middle sags. 'History, not a green light' (ch4 1:49) is a closing line worth remembering.",
+   "visual": "The diagram language is consistent, and motion does the explaining: a run appends beside v1 in ch3 1:05 to 1:14, the refutation sits in the log above the VERIFIED run in ch4 1:28 to 1:52, and the tunnel breaks with 'run paused' in ch2 1:31 to 1:42. Weak frames: ch3 0:12 to 0:23 shows three empty dashed 'candidate tests' boxes, and the unlabelled bars added at ch3 1:30 never say what a later journey is. Ch5 journeys are unlabelled hexagons, so the epic idea rests on the caption. Ch2 0:21 labels crowd the cloud edge.",
+   "sync": "Labels land on their words within about half a second: 'refused' at 0:32 on 'rejects' (ch1), 'no' at 0:37 on 'early negative' (ch2), 'REFUTED' at ch4 1:24, and 'VERIFIED' at ch4 1:46. The chapters have no still stretches. The one clear miss is ch3 0:14, where a red-underlined CERTIFIED stamp flashes while the narrator says the exploration does not certify.",
+   "sound": "Pace is steady at 123 to 141 wpm per chapter. Most lines sit in the 110 to 170 band, but one ch3 line runs at 107 and one ch5 line at 175, and four ch4 lines were time-stretched to 168 to fit the picture, which may sound processed. No slips; loudness is -17.3 to -17.4 LUFS with peaks at -1.7 to -1.8 dB; the longest pause is 1.49 s. 'frpc' and 'frps' are spoken unexpanded in ch2, and the long ch2 sentence at 1:54 is clause-heavy for the ear. No music, which suits the brief.",
+   "curiosity": "'And who checks the critic?' (ch4 0:21) is a real hook, and the source list links each claim to a file in the Slack or electric-forest repo, so a viewer wants to open AGENTS.md. It stops short of higher because ch2 is mostly plumbing with no question left open."
+  }
+ ]
+}

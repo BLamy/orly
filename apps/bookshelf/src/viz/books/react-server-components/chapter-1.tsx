@@ -109,7 +109,7 @@ const HOLE = { x: SPLIT[COUNTER * 3], y: SPLIT[COUNTER * 3 + 1] };
 
 // the bundle of line 3, drawn to scale: 4 px per K, from the bar's base
 const PX_PER_K = 4;
-const BAR = { x: GAP_X, base: 528, w: 100 };
+const BAR = { x: GAP_X, base: 528, w: 190 };
 const MARKED_K = 11.2;
 const SANITIZE_K = 63.3;
 
@@ -267,7 +267,7 @@ function buildScene() {
   tl.tween(bound, 0, { at: voice.end(4) + 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(clockO, 0, { at: voice.end(4) + 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(buildO, 0, { at: voice.end(4) + 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(cam, { x: 300, y: 330, k: 1.3 }, { at: voice.at(5), dur: 1.3, ease: ease.move });
+  tl.tween(cam, { x: 640, y: 318, k: 1.04 }, { at: voice.at(5), dur: 1.3, ease: ease.move });
   const once = tl.channel('once', 0);
   tl.tween(once, 1, { at: voice.on(5, 'runs once'), dur: 1.0, ease: ease.enter });
   const onceO = tl.channel('onceO', 0);
@@ -283,6 +283,9 @@ function buildScene() {
   tl.tween(codeTry, 1, { at: voice.on(5, 'no trace'), dur: 1.4, ease: ease.move });
   const survO = tl.channel('survO', 0);
   tl.tween(survO, 1, { at: voice.on(5, 'only what it rendered'), dur: 0.5, ease: ease.enter });
+  const survGo = tl.channel('survGo', 0);
+  tl.tween(survGo, 1, { at: voice.on(5, 'what survives'), dur: 1.6, ease: ease.move });
+  tl.tween(survGo, 0, { at: voice.at(6), dur: 0.01, ease: ease.linear });
 
   // line 6: the Counter seals into a reference
   tl.tween(cam, CAMERA_HOME, { at: voice.at(6), dur: 1.3, ease: ease.move });
@@ -405,6 +408,7 @@ function buildScene() {
     wallO,
     codeTry,
     survO,
+    survGo,
     fileO,
     useO,
     cGo,
@@ -813,8 +817,7 @@ export function Render({ s }: { s: SceneState }) {
       {/* the database */}
       <Database id={ID} x={db.x} y={db.y} s={db.s} o={s.get(S.dbO)} glow={fetchLine > 0 && fetchBack < 1 ? 0.8 : 0} />
 
-      <Txt x={db.x} y={db.y + 116} text="data" size={28} weight={700} color={C.serverHi} o={s.get(S.readsO) * (1 - split)} />
-      <Txt x={db.x} y={db.y + 84} text="the data" size={28} weight={700} color={C.serverHi} o={s.get(S.readsO) * (0.35 + 0.65 * clamp01(Math.abs(split - 0.5) * 4 - 1))} />
+      <Txt x={Math.max(db.x, 104)} y={lerp(db.y - 60, db.y + 84, split)} text="the data" size={28} weight={700} color={C.serverHi} o={s.get(S.readsO)} />
 
       {/* the nodes */}
       {[CONT, TODOS, NOTE, FORM, APP].map((i) => {
@@ -880,11 +883,12 @@ export function Render({ s }: { s: SceneState }) {
         <g opacity={bunO}>
           <rect x={BAR.x - BAR.w / 2} y={BAR.base - hA} width={BAR.w} height={Math.max(0, hA)} rx={6} fill={C.error} fillOpacity={0.55} stroke={C.errorHi} strokeWidth={2} />
           <rect x={BAR.x - BAR.w / 2} y={BAR.base - hA - hB} width={BAR.w} height={Math.max(0, hB)} rx={6} fill={C.error} fillOpacity={0.8} stroke={C.errorHi} strokeWidth={2} />
-          <path d={`M${BAR.x - 70} ${BAR.base} H${BAR.x + 70}`} stroke={TEXT} strokeWidth={2.5} opacity={0.7} />
-          <Txt x={BAR.x - BAR.w / 2 - 14} y={BAR.base - hA / 2 + 10} text="marked 11.2K" size={28} anchor="end" weight={700} color={C.errorHi} o={seg(bunA, 0.3, 1)} />
-          <Txt x={BAR.x - BAR.w / 2 - 14} y={BAR.base - hA - hB / 2 + 10} text="sanitize-html 63.3K" size={28} anchor="end" weight={700} color={C.errorHi} o={seg(bunB, 0.3, 1)} />
-          <path d={`M${BAR.x - BAR.w / 2 - 8} ${BAR.base - (MARKED_K + SANITIZE_K) * PX_PER_K} h-20`} stroke={TEXT} strokeWidth={2.5} opacity={s.get(S.totO)} />
-          <Txt x={BAR.x - BAR.w / 2 - 34} y={BAR.base - (MARKED_K + SANITIZE_K) * PX_PER_K + 11} text="75K gzipped extra" size={30} weight={800} anchor="end" o={s.get(S.totO)} />
+          <path d={`M${BAR.x - BAR.w / 2 - 12} ${BAR.base} H${BAR.x + BAR.w / 2 + 12}`} stroke={TEXT} strokeWidth={2.5} opacity={0.7} />
+          <Txt x={BAR.x} y={BAR.base - hA / 2 + 8} text="marked 11.2K" size={24} weight={800} color="#fff4f5" o={seg(bunA, 0.7, 1)} />
+          <Txt x={BAR.x} y={BAR.base - hA - hB / 2 - 6} text="sanitize-html" size={26} weight={800} color="#fff4f5" o={seg(bunB, 0.85, 1)} />
+          <Txt x={BAR.x} y={BAR.base - hA - hB / 2 + 30} text="63.3K" size={30} weight={800} color="#fff4f5" o={seg(bunB, 0.85, 1)} />
+          <Txt x={BAR.x} y={BAR.base - (MARKED_K + SANITIZE_K) * PX_PER_K - 50} text="75K" size={34} weight={800} o={s.get(S.totO)} />
+          <Txt x={BAR.x} y={BAR.base - (MARKED_K + SANITIZE_K) * PX_PER_K - 16} text="gzipped extra" size={24} weight={700} o={s.get(S.totO)} />
         </g>
       )}
 
@@ -927,6 +931,18 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
       <Txt x={app.x} y={app.y + 10} text="output survives" size={30} weight={800} color={C.tapeHi} o={s.get(S.survO)} />
+      {s.get(S.survGo) > 0.01 && s.get(S.survGo) < 1 && (() => {
+        const u = s.get(S.survGo);
+        const gx = u < 0.25 ? lerp(cont.x + 120, WIRE_A, u / 0.25) : lerp(WIRE_A, WIRE_B, (u - 0.25) / 0.75);
+        const gy = u < 0.25 ? lerp(cont.y, WIRE_Y, u / 0.25) : WIRE_Y;
+        return (
+          <g opacity={1 - seg(u, 0.9, 1)}>
+            <circle cx={gx} cy={gy} r={26} fill={C.tapeHi} opacity={0.22} />
+            <circle cx={gx} cy={gy} r={10} fill={C.tapeHi} />
+          </g>
+        );
+      })()}
+      <Ripple x={WIRE_B} y={WIRE_Y} u={seg(s.get(S.survGo), 0.85, 1)} color={C.tapeHi} r={60} />
 
       {/* line 6: the file says use client; the reference and its promise */}
       {s.get(S.fileO) > 0.01 && (

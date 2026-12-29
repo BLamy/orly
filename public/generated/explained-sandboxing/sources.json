@@ -1,0 +1,762 @@
+{
+ "version": 1,
+ "slug": "explained-sandboxing",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Code You Didn't Write",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The almostnode package is the browser Node.js runtime: a Node-compatible in-memory filesystem and Node API shims that run in the browser.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, opening paragraph",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "7",
+       "quote": "The core browser Node.js runtime remains the internal"
+      },
+      {
+       "label": "README, features",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "21",
+       "quote": "Full in-memory filesystem with Node.js-compatible API"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Here is your page. It is not empty: it holds cookies, a full local storage, a cached database, and the power to make requests as you. Much of what a login protects lives right here, in the same tab.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "RFC 6265, section 4.1.2.6 (HttpOnly)",
+       "url": "https://www.rfc-editor.org/rfc/rfc6265",
+       "quote": "(such as a web browser API that exposes cookies to scripts)."
+      },
+      {
+       "label": "MDN, Document: cookie",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie",
+       "quote": "The HTTPOnly cookie attribute can help to mitigate this attack by preventing access to cookie value through JavaScript."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Now the agent hands you this. Six lines, unremarkable at a glance: read the cookies scripts can see, serialize local storage, post it to a server you have never heard of. No exploit.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "RFC 6265, section 4.1.2.6 (HttpOnly)",
+       "url": "https://www.rfc-editor.org/rfc/rfc6265",
+       "quote": "(such as a web browser API that exposes cookies to scripts)."
+      },
+      {
+       "label": "MDN, Document: cookie",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie",
+       "quote": "The HTTPOnly cookie attribute can help to mitigate this attack by preventing access to cookie value through JavaScript."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "container.execute() is a plain synchronous call on the page's main thread, with no sandbox to build first; the README says the example runs with full access to the page. ('Full speed' is not in the README.)",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "README, Basic Usage",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "171",
+       "quote": "const result = container.execute("
+      },
+      {
+       "label": "README, Security Warning",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "183",
+       "quote": "The example above runs code on the main thread with full access to your page."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Every line lights up: the cookies scripts can see, storage, the database, the page, and requests to your own server, as you. It did not break in. It was already inside.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MDN, Same-origin policy, cookies",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+       "quote": "Cookies use a separate definition of origins."
+      },
+      {
+       "label": "RFC 6265, section 4.1.2.6 (HttpOnly)",
+       "url": "https://www.rfc-editor.org/rfc/rfc6265",
+       "quote": "(such as a web browser API that exposes cookies to scripts)."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The README, in bold, says not to use createContainer() or container.execute() with untrusted code, and that the example runs on the main thread with full access to the page.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Security Warning",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "183",
+       "quote": "Do not use createContainer() or container.execute() with untrusted code."
+      },
+      {
+       "label": "README, Security Warning",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "183",
+       "quote": "The example above runs code on the main thread with full access to your page."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The same-origin policy was introduced in 1995, decades before this book.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Same-origin policy, history",
+       "url": "https://en.wikipedia.org/wiki/Same-origin_policy",
+       "quote": "The concept of same-origin policy was introduced by Netscape Navigator 2.02 in 1995"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Browser's Own Wall",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "You do not need to invent a sandbox. The browser has enforced a hard boundary for over thirty years, and almostnode’s cage is built on it. The boundary is an origin: three things stapled together.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mozilla, JavaScript Security: Same Origin",
+       "url": "https://www.mozilla.org/projects/security/components/same-origin",
+       "quote": "The policy dates from Netscape Navigator 2.0"
+      },
+      {
+       "label": "Wikipedia, Same-origin policy, history",
+       "url": "https://en.wikipedia.org/wiki/Same-origin_policy",
+       "quote": "The concept of same-origin policy was introduced by Netscape Navigator 2.02 in 1995"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Two URLs are the same origin only if scheme, host and port all match; a different host (a subdomain) or a different port is a different origin.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MDN, Same-origin policy, Definition of an origin",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+       "quote": "Two URLs have the same origin if the protocol , port (if specified), and host are the same for both."
+      },
+      {
+       "label": "MDN, origin table",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+       "quote": "http://news.company.com/dir/page.html | Failure | Different host"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The same-origin policy restricts how a document or script from one origin interacts with a resource from another origin, and browsers enforce it.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "MDN, Same-origin policy",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+       "quote": "The same-origin policy is a critical security mechanism that restricts how a document or script loaded by one origin can interact with a resource from another origin."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Cookies follow their domain, so a cookie set for the parent domain reaches subdomains.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "RFC 6265, section 4.1.2.3 (Domain)",
+       "url": "https://www.rfc-editor.org/rfc/rfc6265",
+       "quote": "the user agent will include the cookie in the Cookie header when making HTTP requests to example.com, www.example.com, and"
+      },
+      {
+       "label": "MDN, Same-origin policy, cookies",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+       "quote": "Cookies use a separate definition of origins."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Cross-origin reads are typically disallowed but read access is often leaked by embedding; scripts across origins communicate with postMessage.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MDN, Same-origin policy, cross-origin reads",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+       "quote": "Cross-origin reads are typically disallowed, but read access is often leaked by embedding."
+      },
+      {
+       "label": "MDN, Same-origin policy, script API access",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+       "quote": "To communicate between documents from different origins, use window.postMessage ."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "That is the entire security model in one picture. A live but walled-off world, reachable through a narrow, addressed channel. Almostnode's sandbox arranges for untrusted code to run on the far side of this wall.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MDN, Same-origin policy, cross-origin reads",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+       "quote": "Cross-origin reads are typically disallowed, but read access is often leaked by embedding."
+      },
+      {
+       "label": "MDN, Same-origin policy, script API access",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+       "quote": "To communicate between documents from different origins, use window.postMessage ."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "almostnode puts untrusted code in a cross-origin iframe and talks to it only by postMessage.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SandboxRuntime constructor",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "60",
+       "quote": "this.iframe.src = sandboxUrl;"
+      },
+      {
+       "label": "SandboxRuntime, initSandbox",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "142",
+       "quote": "this.iframe.contentWindow?.postMessage(message, this.sandboxOrigin);"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "How We Caged the Agent",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "To use the browser’s wall, almostnode builds the far side. generateSandboxFiles() emits a host page, a cross-origin config and a service worker. Deploy them to a different origin: that is the wall.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, Sandbox Setup",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "697",
+       "quote": "the sandbox must be served from a different origin (different domain, subdomain, or port)"
+      },
+      {
+       "label": "SandboxRuntime constructor, credentialless",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "64",
+       "quote": "this.iframe.setAttribute('credentialless', '');"
+      },
+      {
+       "label": "README, Quick Setup",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "706",
+       "quote": "// Generates: index.html, vercel.json, __sw__.js"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "createRuntime throws unless it is given a sandbox URL or the dangerouslyAllowSameOrigin opt-in.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createRuntime, security check",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/create-runtime.ts",
+       "lines": "65-66",
+       "quote": "if (!dangerouslyAllowSameOrigin) { throw new Error("
+      },
+      {
+       "label": "README, Security by default",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "691",
+       "quote": "createRuntime() throws an error if neither sandbox nor dangerouslyAllowSameOrigin is provided."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "With a sandbox URL, createRuntime makes a hidden iframe at the sandbox origin, marked credentialless; MDN says a credentialless iframe has no cookies or storage of its origin.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "SandboxRuntime constructor",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "60",
+       "quote": "this.iframe.src = sandboxUrl;"
+      },
+      {
+       "label": "SandboxRuntime constructor, hidden",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "61",
+       "quote": "this.iframe.style.display = 'none';"
+      },
+      {
+       "label": "SandboxRuntime constructor, credentialless",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "64",
+       "quote": "this.iframe.setAttribute('credentialless', '');"
+      },
+      {
+       "label": "MDN, iframe credentialless",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe",
+       "quote": "It doesn't have access to the network, cookies, and storage data associated with its origin."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The app posts an init message with a VFS snapshot and execute messages with the code; the sandbox posts results back and relays each console call as its own message.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SandboxRuntime, initSandbox",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "130-132",
+       "quote": "const message: SandboxMessage = { type: 'init', vfsSnapshot: snapshot,"
+      },
+      {
+       "label": "SandboxRuntime, execute",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "199-202",
+       "quote": "this.sendAndWait({ type: 'execute', code, filename,"
+      },
+      {
+       "label": "sandbox page, result reply",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-helpers.ts",
+       "lines": "156",
+       "quote": "parent.postMessage({ type: 'result', id, result: execResult }, '*');"
+      },
+      {
+       "label": "sandbox page, console relay",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-helpers.ts",
+       "lines": "130-131",
+       "quote": "parent.postMessage({ type: 'console',"
+      },
+      {
+       "label": "SandboxRuntime, init (console note)",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "137",
+       "quote": "// Note: onConsole callback can't be sent cross-origin,"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Nothing on the sandbox side: its listener takes any origin, and it replies with targetOrigin '*'. MDN warns that a '*' target could disclose data to a malicious site.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "sandbox page, message listener (no origin check)",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-helpers.ts",
+       "lines": "114",
+       "quote": "window.addEventListener('message', async (event) => {"
+      },
+      {
+       "label": "sandbox page, result reply",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-helpers.ts",
+       "lines": "156",
+       "quote": "parent.postMessage({ type: 'result', id, result: execResult }, '*');"
+      },
+      {
+       "label": "MDN, Window.postMessage, targetOrigin",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage",
+       "quote": "Failing to provide a specific target could disclose data to a malicious site."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The service worker intercepts the sandbox's fetches and routes them to virtual servers, and the dev server reads its files from the in-memory filesystem.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "service worker header",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/public/__sw__.js",
+       "lines": "3",
+       "quote": "Intercepts fetch requests and routes them to virtual servers"
+      },
+      {
+       "label": "service worker, fetch listener",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/public/__sw__.js",
+       "lines": "315",
+       "quote": "self.addEventListener('fetch', (event) => {"
+      },
+      {
+       "label": "dev server, file read",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/dev-server.ts",
+       "lines": "139",
+       "quote": "const content = this.vfs.readFileSync(normalizedPath);"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Cross-origin writes are typically allowed and read access is often leaked by embedding, so the message channel is how scripts cross, not the only way anything does.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MDN, Same-origin policy, cross-origin writes",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+       "quote": "Cross-origin writes are typically allowed."
+      },
+      {
+       "label": "MDN, Same-origin policy, cross-origin reads",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy",
+       "quote": "Cross-origin reads are typically disallowed, but read access is often leaked by embedding."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Price of the Wall",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The trusted path calls the VFS object directly, while the sandbox path copies the VFS and waits on messages, so the two runtimes pay different costs by construction.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "createRuntime, same-origin path",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/create-runtime.ts",
+       "lines": "100",
+       "quote": "return new Runtime(vfs, runtimeOptions);"
+      },
+      {
+       "label": "SandboxRuntime, initSandbox",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "128",
+       "quote": "const snapshot = this.vfs.toSnapshot();"
+      },
+      {
+       "label": "SandboxRuntime, execute",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "199-202",
+       "quote": "this.sendAndWait({ type: 'execute', code, filename,"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The trusted runtime gets the same VFS object; the sandbox takes a snapshot at init and re-posts each VFS change as a syncFile message (writes inside .git are not re-posted).",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createRuntime, same-origin path",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/create-runtime.ts",
+       "lines": "100",
+       "quote": "return new Runtime(vfs, runtimeOptions);"
+      },
+      {
+       "label": "SandboxRuntime, initSandbox",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "128",
+       "quote": "const snapshot = this.vfs.toSnapshot();"
+      },
+      {
+       "label": "SandboxRuntime, VFS listeners",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "158",
+       "quote": "this.vfs.on('change', this.changeListener);"
+      },
+      {
+       "label": "VirtualFS, write emits change",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/virtual-fs.ts",
+       "lines": "444",
+       "quote": "this.emit('change', normalized, typeof data === 'string' ? data : this.decoder.decode(data));"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A container run is a plain synchronous call. A sandboxed run is a promise you await; if nothing comes back in sixty seconds, it is rejected by design.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, createRuntime section",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "678",
+       "quote": "// Both modes use the same async API"
+      },
+      {
+       "label": "README, Basic Usage",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "171",
+       "quote": "const result = container.execute("
+      },
+      {
+       "label": "SandboxRuntime, sendAndWait",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "184",
+       "quote": "// Timeout after 60 seconds"
+      },
+      {
+       "label": "SandboxRuntime, sendAndWait",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "188",
+       "quote": "reject(new Error('Sandbox execution timeout'));"
+      },
+      {
+       "label": "SandboxRuntime, terminate",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "254",
+       "quote": "this.iframe.remove();"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Even a log line pays. A function callback cannot be copied through a message, so the sandbox cannot call your console handler directly. Instead it packages each log as a message, and your side re-emits it.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MDN, structured clone",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm",
+       "quote": "Function objects cannot be duplicated by the structured clone algorithm; attempting to throws a DataCloneError exception."
+      },
+      {
+       "label": "SandboxRuntime, init (console note)",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "137",
+       "quote": "// Note: onConsole callback can't be sent cross-origin,"
+      },
+      {
+       "label": "sandbox page, console relay",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-helpers.ts",
+       "lines": "130-131",
+       "quote": "parent.postMessage({ type: 'console',"
+      },
+      {
+       "label": "SandboxRuntime, message handler (re-emit)",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "100",
+       "quote": "this.options.onConsole(message.consoleMethod || 'log', message.consoleArgs || []);"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "That is why almostnode still ships the unsafe path, and documents it. Your own code, a demo or a test, should pay no toll. The library’s job is not to forbid the danger; it is to make you choose it out loud.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Security Modes table",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "689",
+       "quote": "Same-origin main thread | dangerouslyAllowSameOrigin: true | Lowest | Trusted code only"
+      },
+      {
+       "label": "createRuntime, security check",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/create-runtime.ts",
+       "lines": "64",
+       "quote": "SECURITY CHECK: Same-origin execution requires explicit opt-in"
+      },
+      {
+       "label": "README, Security Warning",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "README.md",
+       "lines": "183",
+       "quote": "Do not use createContainer() or container.execute() with untrusted code."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Data crossing into the sandbox is copied by structured clone, and each sandbox call waits for a reply message.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "MDN, Window.postMessage, data",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage",
+       "quote": "The data is serialized using the structured clone algorithm"
+      },
+      {
+       "label": "SandboxRuntime, sendAndWait",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "184",
+       "quote": "// Timeout after 60 seconds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Same Shape Everywhere",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "almostnode's sandbox has a cross-origin boundary, a message channel checked on the app side, a createRuntime opt-in that refuses by default, and costs paid in copies and waits.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "SandboxRuntime, message handler (app side)",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "83",
+       "quote": "if (event.origin !== this.sandboxOrigin) return;"
+      },
+      {
+       "label": "createRuntime, security check",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/create-runtime.ts",
+       "lines": "65-66",
+       "quote": "if (!dangerouslyAllowSameOrigin) { throw new Error("
+      },
+      {
+       "label": "SandboxRuntime, initSandbox",
+       "repo": "BLamy/almostnode@d018117e27f319122e5113389e4a1e6ead5215d5",
+       "path": "packages/almostnode/src/sandbox-runtime.ts",
+       "lines": "128",
+       "quote": "const snapshot = this.vfs.toSnapshot();"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "On Linux, a process narrows what the kernel will do for it by filtering system calls with seccomp, and namespaces isolate resources such as networking.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Linux seccomp filter, introduction",
+       "url": "https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html",
+       "quote": "Seccomp filtering provides a means for a process to specify a filter for incoming system calls."
+      },
+      {
+       "label": "Linux seccomp filter, introduction",
+       "url": "https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html",
+       "quote": "A certain subset of userland applications benefit by having a reduced set of available system calls."
+      },
+      {
+       "label": "namespaces(7), overview",
+       "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+       "quote": "have their own isolated instance of the global resource."
+      },
+      {
+       "label": "namespaces(7), table: network",
+       "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+       "quote": "Network CLONE_NEWNET network_namespaces (7) Network devices, stacks, ports, etc."
+      },
+      {
+       "label": "Linux seccomp filter, What it isn't",
+       "url": "https://www.kernel.org/doc/html/latest/userspace-api/seccomp_filter.html",
+       "quote": "System call filtering isn't a sandbox."
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "System calls cost direct mode switching and indirect pollution of processor structures.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "FlexSC (OSDI 2010), section 1",
+       "url": "https://www.usenix.org/events/osdi10/tech/full_papers/Soares.pdf#page=2",
+       "quote": "the direct costs of mode switching and, more interestingly, in terms of the indirect pollution of important processor structures"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

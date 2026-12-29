@@ -23,7 +23,7 @@ const RELAY0 = { x: 800, y: 112 };
 const DASHED: Box = { x: 660, y: 215, w: 260, h: 130 };
 
 const RC_FULL: Box = { x: 60, y: 60, w: 590, h: 440 };
-const RC_L3: Box = { x: 320, y: 170, w: 420, h: 250 };
+const RC_L3: Box = { x: 300, y: 160, w: 460, h: 280 };
 const RC_L4: Box = { x: 50, y: 170, w: 380, h: 250 };
 const R_X = RC_FULL.x + 30;
 const R_KW = 160;
@@ -32,14 +32,29 @@ const R_Y = [212, 264, 316, 368, 420, 472];
 // the embedded request (description drawer)
 const EMB: Box = { x: 690, y: 92, w: 540, h: 390 };
 const E_X = EMB.x + 28;
-const E_KW = 130;
-const E_Y = [196, 238, 280, 322, 364, 406];
+const E_KW = 150;
+const E_PITCH = 28;
+const E_Y0 = EMB.y + 96;
+// all seven fields of the request, its four tags opened under "tags"
+const EMB_ROWS: { k: string; v: string; sub?: boolean; c?: string }[] = [
+  { k: 'id', v: 'a41c…09de' },
+  { k: 'pubkey', v: SENDER_SHORT },
+  { k: 'created_at', v: '1700003600' },
+  { k: 'kind', v: '9734', c: GREEN },
+  { k: 'tags', v: '' },
+  { k: 'relays', v: 'relay.damus.io nos.lol', sub: true },
+  { k: 'amount', v: '21000', sub: true },
+  { k: 'p', v: RECIPIENT_SHORT, sub: true },
+  { k: 'e', v: NOTE_SHORT, sub: true },
+  { k: 'content', v: '"great note ⚡"' },
+  { k: 'sig', v: '5d02…c7f1' },
+];
 // the invoice's description hash beside the bolt11 row, and the re-hash grid
 const G_CELL = 4;
 const G_GAP = 1.2;
 const GS = gridSize(G_CELL, G_GAP);
 const BOLT_GRID = { x: 552, y: R_Y[5] - 62 };
-const EMB_GRID = { x: EMB.x + EMB.w - GS - 26, y: EMB.y + 24 };
+const EMB_GRID = { x: EMB.x + EMB.w - GS - 30, y: EMB.y + 96 };
 
 // line 3
 const RELAYS = [
@@ -145,7 +160,11 @@ function buildScene() {
   show(rehash, voice.on(2, 're-hash') - 0.4, 0.5);
   tl.tween(fly, 1, { at: voice.on(2, 're-hash') + 0.1, dur: 1.1, ease: ease.move });
   tl.tween(match, 1, { at: voice.on(2, 'against') - 0.05, dur: 0.5, ease: ease.enter });
-  show(publicNote, voice.after(2, 'invoice') - 0.2, 0.5);
+  // while the request is open, the receipt's pubkey, p, P and e rows step back: their turn is over
+  const rowsBack = ch('rowsBack');
+  show(rowsBack, voice.on(2, 'entire') - 0.3, 0.6, ease.move);
+  tl.tween(key, { x: R_X + R_KW + monoW(26, 9) + 44, y: R_Y[0] - 9, k: 0.6, o: 0 }, { at: voice.on(2, 'entire') - 0.3, dur: 0.6, ease: ease.move });
+  show(publicNote, Math.max(voice.after(2, 'invoice') - 0.2, voice.on(2, 'does not summarize') + 2.2), 0.5);
 
   // line 3: to the two relays the request named; the sender chose
   const shrink3 = ch('shrink3');
@@ -238,7 +257,7 @@ function buildScene() {
 
   return {
     tl, cam, life, scene0, stamp, rise, firstTag, notSender, srvLit, byServer, grow, digits, rName, key, tags, gloss, tail, fromCh1,
-    descHi, drawer, embRows, whole, rehash, fly, match, publicNote, shrink3, relaysRow, ring, relays, lines, sender3, chose,
+    descHi, drawer, embRows, rowsBack, whole, rehash, fly, match, publicNote, shrink3, relaysRow, ring, relays, lines, sender3, chose,
     toL4, claim, nums, ck, tick, collapse, note, badge, trust, notProof, word, toRing, st, marker, count, wallet, askArc,
   };
 }
@@ -386,7 +405,7 @@ export function Render({ s }: { s: SceneState }) {
                 made-up example
               </Txt>
               <line x1={RC_FULL.x + 22} x2={RC_FULL.x + RC_FULL.w - 22} y1={RC_FULL.y + 116} y2={RC_FULL.y + 116} stroke={GREEN} strokeOpacity={0.35} strokeWidth={1.5} />
-              <Row x={R_X} y={R_Y[0]} kw={R_KW} k="pubkey" v={KEY_SHORT} vColor={YELLOW} opacity={clamp(gu * 2 - 1)} />
+              <Row x={R_X} y={R_Y[0]} kw={R_KW} k="pubkey" v={KEY_SHORT} vColor={YELLOW} opacity={clamp(gu * 2 - 1) * (1 - g(scene.rowsBack))} />
               {g(scene.fromCh1) > 0.01 && (
                 <Txt x={R_X + R_KW + monoW(26, 9) + 80} y={R_Y[0]} size={24} anchor="start" color={YELLOW} weight={600} opacity={g(scene.fromCh1)} halo={false}>
                   from chapter 1
@@ -397,7 +416,7 @@ export function Render({ s }: { s: SceneState }) {
                 { k: 'P', v: SENDER_SHORT, gl: 'who sent it' },
                 { k: 'e', v: NOTE_SHORT, gl: 'the note zapped' },
               ].map((r, i) => (
-                <g key={r.k}>
+                <g key={r.k} opacity={1 - g(scene.rowsBack)}>
                   <Row x={R_X} y={R_Y[i + 1]} kw={R_KW} k={r.k} v={<tspan fillOpacity={tags[i]}>{r.v}</tspan>} kColor={tags[i] > 0.5 ? GREEN : undefined} />
                   <Txt x={R_X + R_KW + monoW(26, 9) + 24} y={R_Y[i + 1]} size={24} anchor="start" color={GREEN} weight={600} opacity={gloss[i]} halo={false}>
                     {r.gl}
@@ -442,33 +461,35 @@ export function Render({ s }: { s: SceneState }) {
           <g transform={`translate(${lerp(-260, 0, smooth(drawer))},${float}) `}>
             <g transform={`translate(${EMB.x},${EMB.y + 120}) scale(${lerp(0.3, 1, smooth(drawer))}) translate(${-EMB.x},${-(EMB.y + 120)})`}>
               <Card x={EMB.x} y={EMB.y} w={EMB.w} h={EMB.h} tone="green" />
-              <Txt x={EMB.x + 28} y={EMB.y + 66} size={52} mono anchor="start" color={GREEN} weight={800}>
-                9734
-              </Txt>
-              <Txt x={EMB.x + 182} y={EMB.y + 60} size={26} anchor="start" weight={600}>
+              <Txt x={EMB.x + 28} y={EMB.y + 50} size={30} anchor="start" color={GREEN} weight={700}>
                 zap request
               </Txt>
-              <Seal x={EMB.x + EMB.w - 160} y={EMB.y + 48} r={20} />
-              {[
-                { k: 'relays', v: 'relay.damus.io nos.lol' },
-                { k: 'amount', v: '21000' },
-                { k: 'p', v: RECIPIENT_SHORT },
-                { k: 'e', v: NOTE_SHORT },
-                { k: 'content', v: '"great note ⚡"' },
-              ].map((r, i) => (
-                <Row key={r.k} x={E_X} y={E_Y[i]} kw={E_KW} k={r.k} v={r.v} size={24} opacity={clamp(embRows * 6 - i)} />
+              <line x1={EMB.x + 20} x2={EMB.x + EMB.w - 20} y1={EMB.y + 70} y2={EMB.y + 70} stroke={GREEN} strokeOpacity={0.35} strokeWidth={1.5} />
+              {EMB_ROWS.map((r, i) => (
+                <Row
+                  key={`${r.k}-${i}`}
+                  x={E_X + (r.sub ? 26 : 0)}
+                  y={E_Y0 + i * E_PITCH}
+                  kw={E_KW - (r.sub ? 26 : 0)}
+                  k={r.k}
+                  v={r.v}
+                  vColor={r.c ?? INK}
+                  size={22}
+                  opacity={clamp(embRows * 12 - i)}
+                />
               ))}
-              {g(scene.publicNote) > 0.01 && (
-                <Txt x={EMB.x + EMB.w / 2} y={EMB.y + EMB.h - 24} size={22} color={DIM} weight={500} opacity={g(scene.publicNote)} halo={false}>
-                  sender, recipient and note are public
-                </Txt>
-              )}
+              {embRows > 0.95 && <Seal x={E_X + E_KW + monoW(22, 10) + 26} y={E_Y0 + 10 * E_PITCH - 8} r={13} opacity={clamp((embRows - 0.95) * 20)} />}
               {rehash > 0.01 && fly < 0.999 && <DigestGrid x={EMB_GRID.x} y={EMB_GRID.y} cell={G_CELL} gap={G_GAP} bits={DESC_BITS} opacity={rehash * (1 - clamp(fly * 4))} />}
             </g>
           </g>
           {g(scene.whole) > 0.01 && (
-            <Txt x={EMB.x + EMB.w / 2} y={EMB.y - 22} size={28} color={GREEN} weight={700} opacity={g(scene.whole)}>
+            <Txt x={EMB.x + EMB.w / 2} y={EMB.y - 22} size={28} color={GREEN} weight={700} opacity={g(scene.whole) * (1 - g(scene.publicNote))}>
               carried whole, not summarized
+            </Txt>
+          )}
+          {g(scene.publicNote) > 0.01 && (
+            <Txt x={EMB.x + EMB.w / 2} y={EMB.y - 22} size={24} color={SLATE_LIT} weight={600} opacity={g(scene.publicNote)}>
+              sender, recipient and note are public
             </Txt>
           )}
         </g>
@@ -493,9 +514,14 @@ export function Render({ s }: { s: SceneState }) {
       {/* ============ line 3: the relays row, the two relays, the sender ============ */}
       {g(scene.relaysRow) > 0.01 && (
         <g opacity={g(scene.relaysRow)} transform={`translate(0,${float})`}>
-          <Row x={RC_L3.x + 28} y={RC_L3.y + 212} kw={monoW(24, 8)} k="relays" v="relay.damus.io nos.lol" size={24} vColor={GREEN} />
+          {/* the request carried inside the receipt, opened at its relays tag */}
+          <rect x={RC_L3.x + 14} y={RC_L3.y + 196} width={RC_L3.w - 28} height={66} rx={14} fill="rgba(74,222,128,0.06)" stroke={GREEN} strokeWidth={2} strokeDasharray="6 5" />
+          <Txt x={RC_L3.x + 30} y={RC_L3.y + 188} size={20} anchor="start" color={GREEN} weight={700}>
+            inside: the 9734 request
+          </Txt>
+          <Row x={RC_L3.x + 30} y={RC_L3.y + 238} kw={monoW(24, 8)} k="relays" v="relay.damus.io nos.lol" size={24} vColor={GREEN} />
           {g(scene.ring) > 0.01 && (
-            <rect x={RC_L3.x + 14} y={RC_L3.y + 180} width={RC_L3.w - 28} height={46} rx={23} fill="none" stroke={YELLOW} strokeWidth={3} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - g(scene.ring)} />
+            <rect x={RC_L3.x + 20} y={RC_L3.y + 208} width={RC_L3.w - 40} height={44} rx={22} fill="none" stroke={YELLOW} strokeWidth={3} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - g(scene.ring)} />
           )}
         </g>
       )}
@@ -512,7 +538,7 @@ export function Render({ s }: { s: SceneState }) {
       {g(scene.sender3) > 0.01 && (
         <g opacity={g(scene.sender3)}>
           <Person x={SENDER3.x} y={SENDER3.y} s={1.3} />
-          <path d={`M${SENDER3.x + 30},${SENDER3.y - 10} L${RC_L3.x + 10},${RC_L3.y + 203 + float}`} stroke={SLATE_LIT} strokeWidth={4} strokeLinecap="round" strokeDasharray="2 9" />
+          <path d={`M${SENDER3.x + 30},${SENDER3.y - 10} L${RC_L3.x + 10},${RC_L3.y + 230 + float}`} stroke={SLATE_LIT} strokeWidth={4} strokeLinecap="round" strokeDasharray="2 9" />
           <Txt x={SENDER3.x + 10} y={SENDER3.y + 100} size={26} weight={600} opacity={g(scene.chose)}>
             the sender
           </Txt>
@@ -698,7 +724,7 @@ export function Render({ s }: { s: SceneState }) {
             </g>
           )}
           {g(scene.marker) > 0.3 && (
-            <Txt x={RING.cx} y={RING.cy - 92} size={26} color={SLATE_LIT} weight={600} opacity={clamp((marker - 0.3) * 3)}>
+            <Txt x={RING.cx} y={RING.cy + 146} size={26} color={SLATE_LIT} weight={600} opacity={clamp((marker - 0.3) * 3)}>
               one round trip, two networks
             </Txt>
           )}

@@ -5,6 +5,26 @@
   "subtitle": "How a workspace becomes one context",
   "animal": "animal.webp",
   "accent": "#a01f3c",
+  "renewed": {
+    "on": "2026-12-29",
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,12 +34,12 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        12.98,
-        25.31,
-        37.315,
-        50.597
+        16.038,
+        30.756,
+        44.937,
+        60.047
       ],
-      "duration": 61.766
+      "duration": 73.609
     },
     {
       "number": 2,
@@ -29,13 +49,13 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        11.622,
-        23.545,
-        37.594,
-        52.954,
-        65.783
+        11.344,
+        24.961,
+        39.512,
+        56.517,
+        72.114
       ],
-      "duration": 72.772
+      "duration": 82.114
     },
     {
       "number": 3,
@@ -45,13 +65,13 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        14.466,
-        26.146,
-        39.729,
-        52.814,
-        67.106
+        16.309,
+        29.765,
+        45.279,
+        60.832,
+        76.882
       ],
-      "duration": 79.041
+      "duration": 90.187
     },
     {
       "number": 4,
@@ -61,13 +81,13 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        10.112,
-        24.207,
-        37.326,
-        49.145,
-        62.949
+        11.004,
+        27.11,
+        39.137,
+        52.777,
+        68.479
       ],
-      "duration": 71.843
+      "duration": 79.642
     },
     {
       "number": 5,
@@ -77,13 +97,14 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        15.755,
-        26.819,
-        38.696,
-        56.064,
-        68.069
+        11.647,
+        24.351,
+        38.081,
+        56.719,
+        62.912
       ],
-      "duration": 83.498
+      "duration": 75.924
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

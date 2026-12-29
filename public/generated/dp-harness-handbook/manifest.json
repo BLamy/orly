@@ -5,6 +5,26 @@
   "subtitle": "Making an evolving agent harness readable, navigable, editable",
   "animal": "animal.webp",
   "accent": "#38bdf8",
+  "renewed": {
+    "on": "2026-12-29",
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,13 +34,13 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        10.67,
-        22.57,
-        32.613,
-        44.06,
-        55.112
+        11.712,
+        25.038,
+        38.07,
+        50.417,
+        61.007
       ],
-      "duration": 66.13
+      "duration": 74.466
     },
     {
       "number": 2,
@@ -30,14 +50,14 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        10.577,
-        21.885,
-        32.09,
-        42.55,
-        52.419,
-        65.411
+        12.08,
+        23.849,
+        34.997,
+        46.624,
+        57.573,
+        71.307
       ],
-      "duration": 75.233
+      "duration": 85.145
     },
     {
       "number": 3,
@@ -47,15 +67,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.104,
-        18.274,
-        31.823,
-        41.831,
-        49.168,
-        61.788,
-        71.54
+        9.902,
+        20.979,
+        32.301,
+        42.804,
+        52.797,
+        66.935,
+        76.102
       ],
-      "duration": 80.99
+      "duration": 89.557
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

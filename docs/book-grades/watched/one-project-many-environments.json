@@ -1,0 +1,427 @@
+{
+ "slug": "one-project-many-environments",
+ "title": "One Project, Many Environments",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "446ee13f3c6251fe",
+ "watchedAt": "2026-12-29T08:16:22.551Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7
+ },
+ "mean": 7.25,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines trace to a quote that supports them, and the on-screen names and numbers match the narration. Points are lost at ch2 0:00, where the project is said to keep 'global variables' though the cited API note says there is no such field (the third box holds login_email). At ch2 1:10, 'keeps every run we have ever recorded truthful' is unsourced and conflicts with ch1's point that overwriting the default URL changes it. At ch3 1:13, 'the checks first' has no source, and at ch3 0:36 'finished successfully' sits beside a GitHub line saying workflow_run fires regardless of conclusion.",
+  "depth": "The mechanics are real and specific: a COALESCE fallback, a foreign key, a nullable column with no rewrite, an exclusion table, and a pattern matched against checks then comments. Missing are the edge cases an expert would ask about: what a preview does when its pattern matches nothing or several PRs, how a dropped nightly run gets noticed, and whether runs already store the URL they used. The ch2 staging example stays shallow (login only), so the guidelines problem never gets a worked answer.",
+  "clarity": "Terms are defined on screen as they arrive ('foreign key: a link to the project', 'overlay', 'nullable'), the sentences are short and speakable, and each beat carries one idea. The ch2 'variables' box holding a login muddles the fields that ch1 kept separate, and 'override URL', 'run' and 'environment' are used loosely around ch3 1:16.",
+  "story": "A clear arc: a problem with three named slots (ch1 1:11), a design in ch2, and a payoff in ch3 that answers the ch1 question about run history. The 'which login / which steps / which environment' questions are answered in ch2. Ch3 closes on 'every new run will finally say which world it ran in', which is a line worth remembering. It is held back because ch1 ends on the old problem markers under a 'fixed' caption, and the history payoff is never shown.",
+  "visual": "Most frames carry the idea rather than the caption: the URL slot overwritten (ch1 0:26 to 0:30), the typed preview URL (0:46), env-wins versus default-shows-through (ch2 0:37 to 0:51), and DRAFT, READY and armed states (ch3 0:48 to 1:06). Weak spots are ch2 1:09, where the defaults empty out while the narration says nothing changes; ch3 0:56 to 1:06, where 'armed, not fired' runs under the preview panel edge; and ch1 1:05 to 1:08, where the step chips overlap the guidelines box.",
+  "sync": "Labels land on their words, with a median of 0.1-0.4 s after the word and no number early. The URL typing at ch1 0:40 and the crossed-out merge at ch3 0:37 both match the narration. It is held back by the staging card going empty at ch3 0:45 before 'serving' is shown, by the defaults vanishing at ch2 1:09 during 'without touching a single row', and by the Tuesday failure marker at ch3 0:23 when the narration says Wednesday catches it.",
+  "sound": "Measured pace is 131 to 168 wpm per line and 132 to 140 wpm per chapter, inside the 110 to 170 band. Loudness is -17.4 LUFS, there are no slips, and the longest pause is 1.6 s. Eight lines had to be slowed to fit the band, and I cannot judge from the measurements whether that sounds unnatural. There is no music, as stated.",
+  "curiosity": "'One project, many environments' and 'armed, not fired' leave a clear model: triggers per environment, and previews defined as patterns rather than addresses. The viewer wants to read the foreign key and the search code. The open questions (no match, defaults that change) are never named, so the book does not pull the viewer past its key points."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The claim that a staging login fails against the preview build, and that production history cannot be filtered from staging noise, has no source. The sources list skips line 5.",
+   "fix": "Cite a real run or issue for the failure, or label the example as hypothetical ('imagine a staging login...').",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The closing line says 'fixed by this proposal', but the frames from 1:17 to 1:22 are the unchanged problem picture with red 1, 2 and 3 callouts and 'runs with no world'. The fix is never drawn, so the picture contradicts the caption.",
+   "fix": "Show the three fixed states: a URL per environment, guidelines per environment, and runs tagged with their environment. End on a clean frame with the callouts removed.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "The three default fields (URL, instructions, variables) go blank at about 1:09, while the line says existing projects keep working without touching a single row. The picture shows the defaults disappearing just as the claim is that they stay.",
+   "fix": "Keep the defaults on screen until the cut to line 6, or show them in a 'default' state instead of empty.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "'Null means the project defaults, which keeps every run we have ever recorded truthful' is neither shown nor sourced. Chapter 1 says overwriting the default URL changes it, so an old NULL run reads as whatever the default is now and names no URL unless runs already store one.",
+   "fix": "Say what NULL actually preserves, or add a stored target URL to each run and cite the runs schema.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The project is said to keep 'its global variables', and the third box shows login_email. The cited API note says there is no global-variables field, and chapter 1 keeps logins separate from the other fields.",
+   "fix": "Call the field logins, as chapter 1 does, or cite the API field that actually holds it.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "Chapter 1 promises that staging gets its own steps (1:03 to 1:13). The chapter 2 example has staging override only the login and inherit 'check the main flows', so the guidelines problem is never answered in the worked example.",
+   "fix": "Show a staging environment overriding instructions with its own steps, and say that this override is what fixes the single guidelines slot.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "Says NULL 'means the project defaults, which keeps every run we have ever recorded truthful'. Chapter 1 says the default URL is overwritten when a new one is typed, so an old NULL run cannot say which URL it ran against. This is the failure the proposal says it fixes.",
+   "fix": "Stop calling old runs truthful. Store the resolved URL on each run, or say plainly that NULL runs keep the defaults as they were when run only if the defaults are versioned.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "States that the project keeps 'its global variables'. The cited note says the public API has no global-variables field, so the viewer is told something the evidence contradicts.",
+   "fix": "Name the real field or table that holds these values, or drop 'global variables' from the line and the card.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "The defaults card empties completely (URL, instructions and variables all go blank) at 1:09-1:10, as the narration says existing projects keep working 'without touching a single row'. The picture suggests the defaults were erased.",
+   "fix": "Keep the three values on screen and fade only the overlay, or add a 'no change' check beside the card while the line is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'Its global variables' is stated as a fact, and the stage shows a 'login_email = qa@example.com' box in a 'variables' slot. The book's own source note says the public API shows no global-variables field, so nothing cited supports the claim.",
+   "fix": "Cite where project variables live, or drop the word. Either way, do not present the field as settled until a source backs it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:12",
+   "severity": "major",
+   "problem": "The third slot is 'variables' on the project card but 'login' on the staging overlay, and the staging line at 0:46 says 'staging can override just the login'. Chapter 1 and the sources treat logins as their own field, separate from instructions, so the viewer is told two different things about the same slot.",
+   "fix": "Name the slot 'logins' on the project card and on the overlay, matching chapter 1 and the API field name.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "Says the search runs 'the checks first, then the comments' and that 'the first match wins'. The cited source only says a named check's success triggers scraping URLs from PR comments. The search order is not in the source.",
+   "fix": "Cite the design doc or code that sets the search order, or mark the order as a proposal ('we would search the checks first').",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "The narration says 'Armed is not fired' and then, at the start of the next line, 'When the trigger arms, we search the pull request for links'. The search is attached to arming, the very state the previous line says does not fire it. The stage shows the same thing: 'armed, not fired' followed by a search.",
+   "fix": "Say 'when the trigger fires, meaning the named deploy check succeeds, we search the pull request for links', and keep 'arms' for the ready-for-review state only.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "'The checks first, then the comments' describes a two-stage link search. The cited source says only that a named check's success triggers scraping the URL from PR comments. Nothing cited says checks are searched for links, and the stage's '1 · checks' step with ci.example.com and docs.example.com is invented.",
+   "fix": "Cut the checks step. Say the links are scraped from the PR comments once the named check succeeds, and show the check as the trigger, not a source of links.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'The staging login fails against the preview build, and no one can filter production history' is presented as something that happens. Line 5 has no source at all.",
+   "fix": "Mark it as an example ('say a staging login fails against a preview build') or cite a source.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The 'production steps' and 'staging steps' chips sit over the testing-guidelines box and spill past the card's left edge.",
+   "fix": "Place the chips inside the card or stack them beside it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The run history is a row of '?' dots with a 'production only?' tag. What each dot stands for is unreadable, so the 'filter production history' point does not come across.",
+   "fix": "Label the dots with environment names, or show a short run list with names.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The chapter ends under a 'fixed by this proposal' caption while the same red problem markers (1, 2, 3) remain, so nothing shows the fix.",
+   "fix": "Change the markers to green checks or move them, so the picture shows the fix.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The 'logins', 'GitHub settings' and 'environments' chips disappear before the narration says 'One of each', so the referent is gone when it is needed.",
+   "fix": "Keep the three chips on screen until 'One of each' has been said.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The example 'the staging login fails against the preview build' is presented as something that happens, with no source. Line 5 has no citation at all.",
+   "fix": "Say 'can fail' or cite a concrete case.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The row of grey dots with '?' marks appears beside 'production only?' and is not labelled as runs until chapter 2, so the viewer cannot tell what they are.",
+   "fix": "Label the dots 'runs' the first time they appear.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The exclusions line ('Empty means a journey runs everywhere. One row keeps stripe checkout out of production.') has no source in the list, while the lines around it do.",
+   "fix": "Add a source for the exclusions design, or mark it as a design choice in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The overlay's header is an empty translucent slab labelled 'name · kind · trigger', so the three header fields are never shown.",
+   "fix": "Fill the header with an example, such as name 'staging', kind 'environment', trigger 'manual'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The 'project defaults' pill appears 11 to 14 s before the narration names it, hanging off an unexplained grey dot.",
+   "fix": "Introduce the pill when line 6 names it, or label the dot on first appearance.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'The checks first, then the comments' has no source. The cited line supports only scraping PR comments once a named deploy check succeeds; nothing cited says links are searched in the checks.",
+   "fix": "Cite a source for searching the checks, or cut 'the checks first'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'Finished successfully' is cited to a GitHub line that says a workflow_run trigger fires regardless of the previous run's conclusion. Success has to be a condition the workflow sets itself.",
+   "fix": "Say the trigger is gated on a successful conclusion and cite that condition.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:55",
+   "severity": "minor",
+   "problem": "'Stripe checkout would run real charges in production' is stated flatly. The cited Stripe line only supports that live keys move real money, so the claim depends on production using live keys.",
+   "fix": "Add 'if production uses live keys'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'Recorded against the preview environment' has no source, and the on-screen override URL fades without showing any run record.",
+   "fix": "Cite the run-record field, or show the record for a moment.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The 'armed, not fired' label runs under the edge of the preview panel and is cut at 'fired' in the frames at 0:56 and 0:59.",
+   "fix": "Move the label inside the card or widen the panel.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The cited GitHub docs say a workflow_run fires 'regardless of the conclusion' of the previous workflow. The narration says staging is tested 'once the deploy pipeline has finished successfully' without saying a success filter must be written.",
+   "fix": "Add one clause: 'GitHub fires on any completion, so we filter for success.'",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The run is called 'nightly', but the cited cron '30 5 * * 1-5' fires at 05:30 UTC, which is morning, not night.",
+   "fix": "Either say 'every weekday morning' or change the cron to a night-time UTC hour and cite that.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The Tuesday card is drawn as the failing run, but the narration says a Tuesday-night break is known by Wednesday standup. The picture shows the wrong run catching it.",
+   "fix": "Show the break at Tuesday night and the failure on Wednesday's card.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The staging card goes empty at 0:45, before 'when the new code should be serving' is said, and nothing shows the serving state.",
+   "fix": "Show a green check next to the staging URL, or a request that gets a response, as the line is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The 'armed, not fired' label runs under the edge of the preview panel and is partly hidden from about 0:56 to 1:02.",
+   "fix": "Move the label above the panel or inside the outer card.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The green 'preview-421.example.com' pill overflows the preview panel and crosses the outer card's edge.",
+   "fix": "Widen the panel or wrap the pill inside it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "'History still names its world' is shown only as a dot next to a PR label. No run-history row is shown with the preview environment name.",
+   "fix": "Show one history row, such as 'preview · PR 421 · 14:02', as the line is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:51",
+   "severity": "minor",
+   "problem": "States 'Stripe checkout would run real charges in production' as fact. The cited Stripe docs make it conditional on production using live keys.",
+   "fix": "Say 'if production uses live Stripe keys'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The 'armed, not fired' label runs under the edge of the preview panel and is clipped in frames from 0:56 to 1:06.",
+   "fix": "Move the label above the card or widen the space it has.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "On the 25 s sheet, 'known by Wed standup' appears to sit over the Wednesday run tile and its chevrons, so the caption and the run collide.",
+   "fix": "Move the caption below the card, clear of the run tiles.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:51",
+   "severity": "minor",
+   "problem": "'Stripe checkout would run real charges in production' is stated as a flat fact. The cited Stripe doc says sandboxes move no money and live keys do, so the claim depends on production using live keys, which the book never says.",
+   "fix": "Say 'if production runs with live Stripe keys, checkout would charge real cards'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:03",
+   "severity": "minor",
+   "problem": "The three environments are drawn inside a box labelled 'project defaults', which contradicts chapter 2, where defaults are the base beneath the environment overlays.",
+   "fix": "Put the defaults below the environment stack, as chapter 2 does.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch3 0:37-0:45, 'Not the merge itself, the deployment.' The merge is crossed out with a red X, the deploy step gets a green 'deploy finished OK', and the words land on the picture. One image makes the trigger choice concrete, and the timing is tight.",
+ "confidence": "High on visual, sync and sound: I read all 21 frame pages and the 7 second sheets, and I used the measured timings and loudness as given. Medium on accuracy: I checked each sourced line against the quote given, but did not open the cited documents, the 1028-word article, or the grader-*.jsonl files in the folder.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 6,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines trace to a quote that supports them, and the on-screen names and numbers match the narration. Points are lost at ch2 0:00, where the project is said to keep 'global variables' though the cited API note says there is no such field (the third box holds login_email). At ch2 1:10, 'keeps every run we have ever recorded truthful' is unsourced and conflicts with ch1's point that overwriting the default URL changes it. At ch3 1:13, 'the checks first' has no source, and at ch3 0:36 'finished successfully' sits beside a GitHub line saying workflow_run fires regardless of conclusion.",
+   "depth": "The mechanics are real and specific: a COALESCE fallback, a foreign key, a nullable column with no rewrite, an exclusion table, and a pattern matched against checks then comments. Missing are the edge cases an expert would ask about: what a preview does when its pattern matches nothing or several PRs, how a dropped nightly run gets noticed, and whether runs already store the URL they used. The ch2 staging example stays shallow (login only), so the guidelines problem never gets a worked answer.",
+   "clarity": "Terms are defined on screen as they arrive ('foreign key: a link to the project', 'overlay', 'nullable'), the sentences are short and speakable, and each beat carries one idea. The ch2 'variables' box holding a login muddles the fields that ch1 kept separate, and 'override URL', 'run' and 'environment' are used loosely around ch3 1:16.",
+   "story": "The arc is clear: the problem in ch1, the overlay design in ch2, and the trigger payoff in ch3. The 'which world did it run in' question is paid off in the last line, and ch3 closes on 'three worlds, three triggers, one project'. The arc breaks on guidelines: ch1 (1:03 to 1:13) promises that staging gets its own steps, but ch2 (0:44 to 0:58) shows staging inheriting the one set of instructions.",
+   "visual": "Most frames carry the idea rather than the caption: the URL slot overwritten (ch1 0:26 to 0:30), the typed preview URL (0:46), env-wins versus default-shows-through (ch2 0:37 to 0:51), and DRAFT, READY and armed states (ch3 0:48 to 1:06). Weak spots are ch2 1:09, where the defaults empty out while the narration says nothing changes; ch3 0:56 to 1:06, where 'armed, not fired' runs under the preview panel edge; and ch1 1:05 to 1:08, where the step chips overlap the guidelines box.",
+   "sync": "Labels appear 0.1 to 0.4 s after their word, and no number appears early. The 'deploy finished OK' tick arrives with 'finished successfully' at ch3 0:42, and the first-match highlight arrives with 'first match wins' at 1:14. The one miss is ch2 1:09, where the defaults are cleared while the line says they keep working.",
+   "sound": "Measured pace is 131 to 168 wpm per line and 132 to 140 wpm per chapter, inside the 110 to 170 band. Loudness is -17.4 LUFS, there are no slips, and the longest pause is 1.6 s. Eight lines had to be slowed to fit the band, and I cannot judge from the measurements whether that sounds unnatural. There is no music, as stated.",
+   "curiosity": "Each chapter ends on a hook: 'fixed by this proposal' (ch1 1:20), 'defaults = the floor' (ch2 1:31), and 'every new run will say which world it ran in' (ch3 2:03). The 'armed, not fired' idea and the one-row Stripe exclusion leave a sharp question about how a preview pattern picks between several deploy links. It makes the reader want the trigger code more than the schema."
+  },
+  {
+   "accuracy": "Most sourced lines hold: the API fields (ch1 0:00-0:37), the COALESCE and ADD COLUMN lines (ch2 0:35-1:10) and the GitHub events (ch3 0:08-0:45) match their quotes. Three claims are held back. Ch2 1:10 says a NULL run stays 'truthful', but ch1 says the default URL is overwritten, so an old NULL run cannot name the URL it ran against. Ch2 0:00 says the project keeps 'global variables', which the cited note says the public API does not have. Ch3 1:06 gives a checks-then-comments search order and 'first match wins' that the cited source does not state. Ch1 0:52 claims a staging login failure with no source at all.",
+   "depth": "The mechanisms are real: a foreign key, a COALESCE fallback, a nullable column, a workflow_run trigger, a URL pattern and a search order. An expert would immediately ask what happens when no link matches, how the success gate is written, which time zone the cron uses, and what a NULL run means after the defaults change. The only trade-off the book raises is the Stripe exclusion, so it is competent rather than respected.",
+   "clarity": "Terms are introduced before they are used: overlay (ch2 0:12), foreign key as 'a link to the project' (ch2 0:25), armed and fired (ch3 0:54). Each line carries one idea and reads aloud well. 'Nullable' and 'NULL' are never defined for a newcomer (ch2 1:10). The 'one of each' referent (ch1 0:10) disappears from the stage before it is spoken.",
+   "story": "A clear arc: a problem with three named slots (ch1 1:11), a design in ch2, and a payoff in ch3 that answers the ch1 question about run history. The 'which login / which steps / which environment' questions are answered in ch2. Ch3 closes on 'every new run will finally say which world it ran in', which is a line worth remembering. It is held back because ch1 ends on the old problem markers under a 'fixed' caption, and the history payoff is never shown.",
+   "visual": "The colour code is consistent across all three chapters (production green, staging gold, preview purple), and the frames are legible and uncluttered. The best diagrams are ch3 0:37-0:45 and ch2 1:22-1:42. It is held back by ch2 1:09, where the defaults card goes blank; ch1 0:59, where the run history is an unreadable row of '?' dots; ch3 0:55, where a label is clipped by a panel edge; and ch3 1:21, where a pill overflows its panel.",
+   "sync": "Labels land on their words, with a median of 0.1-0.4 s after the word and no number early. The URL typing at ch1 0:40 and the crossed-out merge at ch3 0:37 both match the narration. It is held back by the staging card going empty at ch3 0:45 before 'serving' is shown, by the defaults vanishing at ch2 1:09 during 'without touching a single row', and by the Tuesday failure marker at ch3 0:23 when the narration says Wednesday catches it.",
+   "sound": "Pace is in band in every chapter (overall 132-140 wpm, lines 131-181 wpm). Loudness is even at -17.4 LUFS, there are no slips, and the longest pause is 1.6 s. A few lines had to be slowed to 168 wpm, which a listener may hear as stretched. The script is written for the ear, and no identifiers are read aloud.",
+   "curiosity": "'One project, many environments' and 'armed, not fired' leave a clear model: triggers per environment, and previews defined as patterns rather than addresses. The viewer wants to read the foreign key and the search code. The open questions (no match, defaults that change) are never named, so the book does not pull the viewer past its key points."
+  },
+  {
+   "accuracy": "Chapter 1 is well sourced: the API quotes support the single URL slot, the single guidelines slot and the launch override. Chapter 2 asserts 'its global variables' at 0:00, which the book's own source note says the public API does not show, and it calls the third slot 'variables' where chapter 1 and the sources say logins. Chapter 3 invents a checks-then-comments link search at 1:08, and at 1:06 it says the search runs 'when the trigger arms', right after 'armed is not fired'.",
+   "depth": "The mechanisms are real: the COALESCE fallback (0:35 to 0:58), a nullable environment_id (1:10), an exclusions table, and a workflow_run trigger. Numbers and edge cases are thin: the source gives the cron '30 5 * * 1-5' and the chapter never uses it, there is no figure for how late GitHub runs, nothing on a PR that closes before its deploy, and 'the first match wins' is never defined. Trade-offs are mostly absent beyond the Stripe exclusion at 1:51.",
+   "clarity": "Lines are short, one idea per beat, and terms are defined before use: 'foreign key' becomes 'a link to the project' and 'null means the project defaults'. Three things hold it back: 'armed' and 'fired' blur at 1:06, the same field is called 'variables' and 'login' in chapter 2, and chapter 1's 'testing guidelines' becomes 'instructions' in chapter 2 with no link between them.",
+   "story": "The arc is clean: problem, design, payoff. The 'runs with no world' callout at 1:17 in chapter 1 is paid off by the environment column at 1:10 in chapter 2 and by 'every new run will finally say which world it ran in' at 2:03 in chapter 3. The closing line is clear but generic, and the chapter 1 close shows no resolution.",
+   "visual": "Colour is consistent (production green, staging gold, preview purple) across all three chapters, and the layouts are clean at stage size. The weak frames are the chapter 1 close, where 'fixed by this proposal' sits over an unchanged problem picture with red 1/2/3 callouts; the blank overlay header in chapter 2 at 0:18 to 0:24; the clipped 'armed, not fired' label in chapter 3 at 0:56 to 1:06; and fades to empty cards (chapter 2 at 1:09, chapter 3 at 0:45).",
+   "sync": "Labels land 0.1 to 0.4 s after their word and the motion matches the narration: the Tuesday failure at 0:23, the red X on 'merge' at 0:37, DRAFT to READY at 0:48 to 0:52, and '1 exclusion' at 1:58. The early labels are 'project defaults' at chapter 2 1:01 and 1:04, roughly 11 to 14 s before they are named. The longest still hold is chapter 1 at 1:17 to 1:22, where the picture is frozen under 'fixed'.",
+   "sound": "Pace is 131 to 168 wpm in every chapter's average band, with the hurried lines corrected in the recording. There are no slips, the longest pause is 1.6 s, there is no music to fight the voice, and identifiers like environment_id and login_email stay off the voice. The one line that still measures 181 wpm in chapter 1 is above the 170 band.",
+   "curiosity": "The chapter 1 hook ('runs with no world') and the chapter 3 promise pull you through, and the Stripe exclusion makes the stakes concrete. It is a design walk-through with little that makes you want to read the code, and it raises no sharp open question such as how several checks are ordered or what happens to a journey whose environment is deleted."
+  }
+ ]
+}

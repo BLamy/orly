@@ -156,6 +156,9 @@ function buildScene() {
   const question = tl.channel('question', 0);
   const tabMeters = tl.channel('tabMeters', [0, 0, 0, 0]);
   const madeUp = tl.channel('madeUp', 0);
+  const skewTag = tl.channel('skewTag', 0);
+  const seats24 = tl.channel('seats24', 0);
+  const everyRatio = tl.channel('everyRatio', 0);
 
   tl.tween(life, 1, { at: 0, dur: D, ease: ease.linear });
 
@@ -201,12 +204,15 @@ function buildScene() {
   tl.tween(rF, 1, { at: voice.on(3, 'frequency'), dur: 1.4, ease: ease.linear });
   tl.tween(ghostF, 1, { at: voice.on(3, 'far more'), dur: 0.5, ease: ease.enter });
   tl.tween(gap, 1, { at: voice.on(3, 'even spread') - 0.1, dur: 0.7, ease: ease.draw });
+  tl.tween(skewTag, 1, { at: voice.on(3, 'far more'), dur: 0.5, ease: ease.enter });
 
   // line 4: front-loading
   const l4 = voice.at(4);
   tl.tween(rF, 0, { at: l4, dur: 0.5, ease: ease.enter });
   tl.tween(gap, 0, { at: l4, dur: 0.4, ease: ease.enter });
+  tl.tween(skewTag, 0, { at: l4 + 0.6, dur: 0.4, ease: ease.enter });
   const frEnd = tl.tween(rFr, 1, { at: voice.on(4, 'whole layers'), dur: 1.4, ease: ease.linear });
+  tl.tween(seats24, 1, { at: voice.on(4, 'whole layers') + 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(tabMeters, [CAP.uniform, CAP.frequency, CAP.front, 0], { at: frEnd - 0.4, dur: 0.8, ease: ease.move });
   tl.tween(ghostFr, 1, { at: frEnd, dur: 0.5, ease: ease.enter });
   tl.tween(tags4, 1, { at: voice.on(4, 'testing'), dur: 0.5, ease: ease.enter });
@@ -217,6 +223,7 @@ function buildScene() {
   tl.tween(rFr, 0, { at: l5, dur: 0.5, ease: ease.enter });
   tl.tween(tags4, 0, { at: l5, dur: 0.4, ease: ease.enter });
   tl.tween(tags4b, 0, { at: l5, dur: 0.4, ease: ease.enter });
+  tl.tween(seats24, 0, { at: l5, dur: 0.4, ease: ease.enter });
   tl.tween(die, 1, { at: voice.on(5, 'seed'), dur: 0.6, ease: ease.pop });
   tl.tween(rR, 1, { at: voice.on(5, 'seed') + 0.2, dur: 1.3, ease: ease.linear });
   tl.tween(rR, 0, { at: voice.on(5, 'always'), dur: 0.4, ease: ease.enter });
@@ -233,6 +240,7 @@ function buildScene() {
   tl.tween(shrink, 1, { at: l6 + 0.3, dur: 1.4, ease: ease.move });
   tl.tween(bars, 1, { at: voice.on(6, 'frequency'), dur: 1.2, ease: ease.move });
   tl.tween(barsOthers, 1, { at: voice.on(6, 'every other'), dur: 1.2, ease: ease.move });
+  tl.tween(everyRatio, 1, { at: voice.on(6, 'each ratio'), dur: 0.6, ease: ease.enter });
   tl.tween(title80, 1, { at: voice.on(6, 'eighty percent'), dur: 0.5, ease: ease.enter });
   tl.tween(valF, 1, { at: voice.on(6, 'one hundred'), dur: 0.5, ease: ease.pop });
   tl.tween(unit, 1, { at: voice.on(6, 'tokens'), dur: 0.5, ease: ease.enter });
@@ -240,7 +248,7 @@ function buildScene() {
 
   // line 7: decided at boot; only frequency reads statistics; what if it moved?
   const l7 = voice.at(7);
-  for (const ch of [bars, barsOthers, title80, valF, valR, unit]) tl.tween(ch, 0, { at: l7, dur: 0.6, ease: ease.enter });
+  for (const ch of [bars, barsOthers, title80, valF, valR, unit, everyRatio]) tl.tween(ch, 0, { at: l7, dur: 0.6, ease: ease.enter });
   tl.tween(shrink, 0, { at: l7 + 0.2, dur: 1.2, ease: ease.move });
   tl.tween(rF, 1, { at: l7 + 0.8, dur: 1.2, ease: ease.linear });
   tl.tween(boot, 1, { at: voice.on(7, 'struck') - 0.1, dur: 0.5, ease: ease.pop });
@@ -251,7 +259,7 @@ function buildScene() {
   return {
     tl, life, wallIn, chip4, flagA, flagAOp, tabs, rU, rF, rFr, rR, defTag, noStats, bench50, slowest, receipt, stamp, flagB,
     flagBOp, meter, ghostU, ghostF, ghostFr, gap, tags4, tags4b, die, same, baseline, control, shrink, bars, barsOthers,
-    title80, valF, valR, unit, boot, yest, jump, question, tabMeters, madeUp,
+    title80, valF, valR, unit, boot, yest, jump, question, tabMeters, madeUp, skewTag, seats24, everyRatio,
   };
 }
 const scene = buildScene();
@@ -398,7 +406,7 @@ export function Render({ s }: { s: SceneState }) {
             (t.key === 'random' && rR > 0.5);
           return (
             <g key={t.key} opacity={p} transform={`translate(0,${(1 - p) * 12})`}>
-              <Txt x={x} y={WALL.y0 - 44} size={28} anchor="middle" color={active ? col : INK} weight={active ? 800 : 600}>
+              <Txt x={x} y={WALL.y0 - 44} size={28} anchor="middle" color={active || v > 0.001 ? col : INK} weight={active ? 800 : 600} op={1 - clamp01(s.get(S.bench50) * 2)}>
                 {t.name}
               </Txt>
               <rect x={x - 80} y={WALL.y0 - 30} width={160} height={9} rx={4.5} fill="#ffffff" fillOpacity={0.1} />
@@ -419,6 +427,11 @@ export function Render({ s }: { s: SceneState }) {
             {s.get(S.noStats) > 0.5 ? 'default · no statistics needed' : 'default'}
           </Txt>
         )}
+        {s.get(S.seats24) > 0.001 && (
+          <Txt x={tabX(2)} y={WALL.y0 - 86} size={22} anchor="middle" color={STRAT_COLOR.front} op={s.get(S.seats24)}>
+            same 24 seats: 16 + 8
+          </Txt>
+        )}
         {yest > 0.001 && (
           <Txt x={tabX(1) - 84} y={WALL.y0 - 86} size={22} anchor="start" color={HOT} op={yest}>
             yesterday's statistics
@@ -437,6 +450,9 @@ export function Render({ s }: { s: SceneState }) {
           </Txt>
           <Txt x={PC} y={330} size={28} anchor="middle">
             seats per layer
+          </Txt>
+          <Txt x={PC} y={366} size={24} anchor="middle" color={MUTED}>
+            24 seats in all
           </Txt>
         </g>
       )}
@@ -503,6 +519,7 @@ export function Render({ s }: { s: SceneState }) {
             on the card
           </Txt>
           <rect x={M.x} y={M.top} width={M.w} height={M.h} rx={20} fill="#ffffff" fillOpacity={0.05} stroke="#ffffff" strokeOpacity={0.3} strokeWidth={2} />
+
           <rect x={M.x + 6} y={meterY(meterV) + 6} width={M.w - 12} height={Math.max(0, M.h * meterV - 12)} rx={14} fill={HOT} />
           <rect x={M.x + 6} y={meterY(meterV) + 6} width={M.w - 12} height={Math.max(0, M.h * meterV - 12)} rx={14} fill={`url(#${ID}-tank)`} />
           {(
@@ -521,7 +538,7 @@ export function Render({ s }: { s: SceneState }) {
                 <line x1={M.x - 10} x2={M.x + M.w + 10} y1={y} y2={y} stroke={STRAT_COLOR[k]} strokeWidth={4} strokeLinecap="round" />
                 <line x1={M.x - 16} y1={y + dy} x2={M.x - 8} y2={y} stroke={STRAT_COLOR[k]} strokeWidth={2} />
                 <Txt x={M.x - 20} y={y + 8 + dy} size={22} anchor="end" color={STRAT_COLOR[k]} weight={700}>
-                  {NAMES[k]}
+                  {`${Math.round(v * 100)}%`}
                 </Txt>
               </g>
             );
@@ -552,6 +569,11 @@ export function Render({ s }: { s: SceneState }) {
                 baseline
               </Txt>
             </g>
+          )}
+          {s.get(S.skewTag) > 0.001 && (
+            <Txt x={1236} y={M.top + M.h + 42} size={22} anchor="end" color={MUTED} op={s.get(S.skewTag)}>
+              with skewed traffic
+            </Txt>
           )}
           {s.get(S.control) > 0.001 && (
             <Txt x={1236} y={M.top + M.h + 42} size={24} anchor="end" color={MUTED} op={s.get(S.control)}>
@@ -599,6 +621,9 @@ export function Render({ s }: { s: SceneState }) {
           </Txt>
           <Txt x={925} y={128} size={22} anchor="middle" color={MUTED} op={s.get(S.unit)}>
             tokens per second · Qwen3-Next-80B, 4x RTX 4090
+          </Txt>
+          <Txt x={925} y={BASE + 76} size={24} anchor="middle" color={HOT} weight={600} op={s.get(S.everyRatio)}>
+            top static strategy at every ratio, 10–100%
           </Txt>
           {AT80.map((b, i) => {
             const grow = b.key === 'frequency' ? bars : barsOthers;

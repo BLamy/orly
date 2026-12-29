@@ -162,8 +162,12 @@ export function ChapterPlayer({
     audioSrc: narrated ? audioUrl : null,
     muted,
   });
-  const { play, toggle, skip } = pb;
+  const { play, toggle, skip, broken } = pb;
   const ended = pb.status === 'ended';
+  // Without `recording`, it's the chapter before that was broken.
+  useEffect(() => {
+    if (broken && recording) setBrokenAudio(audioUrl);
+  }, [broken, recording, audioUrl]);
   // optional Strudel music (generator/book-score.mjs), mirrored off the narration
   const { music } = chapter;
   useMusicBed(audioRef, music ? assetUrl(`generated/${slug}/${music.audio}`) : null, {
@@ -350,8 +354,8 @@ export function ChapterPlayer({
       </footer>
 
       {audioUrl && (
-        // useChapter points it at the recording. Until it has, an error is about the chapter before.
-        <audio ref={audioRef} preload="auto" onError={() => { if (recording) setBrokenAudio(audioUrl); }} />
+        // useChapter points it at the recording
+        <audio ref={audioRef} preload="auto" />
       )}
     </div>
   );

@@ -22,9 +22,12 @@ export interface MediaLike {
   readonly ended: boolean;
   readonly seeking: boolean;
   readonly readyState: number;
-  readonly playbackRate: number;
+  playbackRate: number;
+  readonly error: { readonly code: number } | null;
   play(): Promise<void> | void;
   pause(): void;
+  /** Open the file again, from the start. */
+  load(): void;
   addEventListener(type: string, listener: () => void): void;
   removeEventListener(type: string, listener: () => void): void;
 }
@@ -51,6 +54,8 @@ export interface PlaybackSnapshot {
   status: PlaybackStatus;
   /** the browser won't allow sound until the visitor taps something */
   blocked: boolean;
+  /** the recording can't be played, so the picture carries on without it */
+  broken: boolean;
   /** someone is dragging the slider */
   scrubbing: boolean;
   looping: boolean;
@@ -84,6 +89,12 @@ const STALL = 250;
 const READOUT = 60;
 /** HTMLMediaElement.HAVE_FUTURE_DATA */
 const HAVE_FUTURE_DATA = 3;
+/** MediaError.MEDIA_ERR_DECODE */
+const CANNOT_DECODE = 3;
+/** Seconds. Wider than one frame of an MP3, too short to miss a word. */
+const PAST_THE_SPOT = 0.06;
+/** How often one jump may trip the decoder before we stop trying. */
+const MOST_RESCUES = 3;
 
 const nameOf = (error: unknown) => (error as { name?: string } | undefined)?.name;
 
@@ -108,6 +119,8 @@ export class PlaybackController {
   private silent = false;
   /** only the latest attempt to start the sound may report back */
   private attempt = 0;
+  /** times the recording was opened again since someone last moved the playhead */
+  private rescues = 0;
   private unfollow?: () => void;
 
   private frame: number | null = null;
@@ -123,6 +136,7 @@ export class PlaybackController {
       timeline,
       status: 'paused',
       blocked: false,
+      broken: false,
       scrubbing: false,
       looping: false,
       duration: timeline.duration,
@@ -224,7 +238,9 @@ export class PlaybackController {
     this.attempt++;
     this.media = media;
     this.silent = false;
-    if (this.snapshot.blocked) this.publish({ blocked: false });
+    this.rescues = 0;
+    if (this.snapshot.blocked || this.snapshot.broken)
+      this.publish({ blocked: false, broken: false });
     if (media) {
       media.muted = this.muted;
       this.unfollow = this.follow(media);
@@ -267,10 +283,30 @@ export class PlaybackController {
   private moveMedia(): void {
     const { media, playhead } = this;
     if (!media) return;
+    if (media.error) {
+      // It stays broken until it's opened again, and that forgets the speed.
+      const { playbackRate } = media;
+      media.load();
+      media.playbackRate = playbackRate;
+      if (this.snapshot.broken) this.publish({ broken: false });
+    }
     this.silent = media.duration > 0 && playhead >= media.duration - END_SLACK;
     if (!this.silent && Math.abs(media.currentTime - playhead) > SEEK_SLACK)
       media.currentTime = playhead;
     this.clock.reset(playhead, media.currentTime);
+  }
+
+  /** A jump inside an MP3 can land on bytes that only look like the start of a
+   *  frame. The decoder then gives up on a recording that is fine everywhere
+   *  else. Go on just past that spot; moving there opens the file again. */
+  private rescue(media: MediaLike): boolean {
+    if (media.error?.code !== CANNOT_DECODE) return false;
+    if (this.silent || this.rescues >= MOST_RESCUES) return false;
+    this.rescues++;
+    // Its own position: a jump made with a media key may not have reached us yet.
+    this.moveTo(Math.min(media.currentTime + PAST_THE_SPOT, this.snapshot.duration));
+    if (this.wantsToPlay) void this.play();
+    return true;
   }
 
   /** Whoever starts, stops or moves the element, make the playhead agree. */
@@ -281,7 +317,11 @@ export class PlaybackController {
     };
     const events: Record<string, () => void> = {
       ended: carryOnAlone,
-      error: carryOnAlone,
+      error: () => {
+        if (this.rescue(media)) return;
+        carryOnAlone();
+        this.publish({ broken: true });
+      },
       play: () => {
         if (!this.wantsToPlay && !media.paused) void this.play();
       },
@@ -374,6 +414,7 @@ export class PlaybackController {
   };
 
   readonly seek = (to: number): void => {
+    this.rescues = 0;
     this.moveTo(Math.max(0, Math.min(to, this.snapshot.duration)));
     // A recording that had run out needs starting again.
     if (this.wantsToPlay && this.sound?.paused) void this.play();

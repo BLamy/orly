@@ -248,7 +248,7 @@ const narration = (b) => b.chapters.map((c) => `### Chapter ${c.number}: ${c.tit
 /** Links the old book already names: its article, its manifest, its scenes' comments. */
 function knownLinks(slug) {
   const old = join(folder(slug), 'old');
-  const found = readdirSync(old).flatMap((f) => [...text(join(old, f)).matchAll(/https?:\/\/[^\s)\]"'<>`]+/g)].map((m) => m[0].replace(/[.,;:]+$/, '')));
+  const found = readdirSync(old).flatMap((f) => [...text(join(old, f)).matchAll(/https?:\/\/[^\s)\]"'<>`]+/g)].map((m) => m[0].replace(/[.,;:]+$/, '').replace(/^http:/, 'https:')));
   const papers = readdirSync(old).flatMap((f) => [...text(join(old, f)).matchAll(/arXiv[: ]\s?(\d{4}\.\d{4,5})/gi)].map((m) => `https://arxiv.org/abs/${m[1]}`));
   return [...new Set([...found, ...papers])].filter((l) => !/w3\.org\/2000|localhost|127\.0\.0\.1|example\.|orly\.brett-lamy/.test(l)).slice(0, 30);
 }
@@ -485,6 +485,8 @@ function check(slug, { brief = process.argv.includes('--brief') } = {}) {
     if (p?.sections?.length !== r.plan.chapters.length || p.sections.some((s) => !s.heading || !s.before || !s.after)) r.errors.push(`post: one section for each of the ${r.plan.chapters.length} chapters, each with heading, before and after`);
     if (!p?.closing || p.closing.length < 100) r.errors.push('post: the closing is missing or too short');
   }
+  // the renderer takes “https://<domain>/…” for a link without an address, and stops
+  for (const t of [direction.post?.intro, ...(direction.post?.sections ?? []).flatMap((s) => [s.before, s.after]), direction.post?.closing, ...(direction.postChanges ?? []).map((c) => c.put)]) for (const m of String(t ?? '').replace(/`[^`]*`/g, '').matchAll(/https?:\/\/(?=[<\s"')\]]|$)\S*/gi)) r.errors.push(`post: put “${m[0].slice(0, 60)}” in backticks: an address with a placeholder can't be a link`);
   const article = articleOf(slug);
   for (const c of direction.postChanges ?? []) if (article.split(c.find).length !== 2) r.errors.push(`postChanges: “${String(c.find).slice(0, 60)}” is in the article ${article.split(c.find).length - 1} times; it must be there exactly once`);
   r.errors.forEach((e) => console.log(`ERROR: ${e}`));
@@ -827,6 +829,11 @@ function authoring(slug) {
  *  built when two stories share a name. */
 export const galleryName = (story, title) => /title: ?(['"])Books\/(.+)\/Chapter \d+\1/.exec(story)?.[2].replace(/\\(['"\\])/g, '$1') ?? title;
 
+/** What the page says about a chapter without a single source, from what the researcher noted about its lines. */
+export const whyNone = (facts) => (facts.some((l) => /(isn['’]t|not) (in (any|a) )?public|private/i.test(l.problem ?? ''))
+  ? 'The code this chapter describes isn’t public, so there is nothing to link to.'
+  : 'No public source was found for what this chapter says.');
+
 async function bind(slug) {
   const dir = folder(slug);
   const b = was(slug);
@@ -845,6 +852,7 @@ async function bind(slug) {
     Object.assign(c, { scene: `books/${slug}/chapter-${c.number}`, cues: recording.lines.map((l) => l.at), duration: recording.duration });
   }
   const sources = { version: 1, slug, chapters: p.chapters.map((c, i) => ({ number: i + 1, title: c.title,
+    ...(c.lines.some((l) => l.claim) ? {} : { none: whyNone(read(join(dir, 'facts.checked.json')).chapters[i]?.lines ?? []) }),
     claims: c.lines.flatMap((l, li) => (l.claim ? [{ id: `c${i + 1}-${li}`, claim: l.claim.claim, caption: li, status: l.claim.status, sources: l.claim.sources }] : [])) })) };
   write(join(shelf(slug), 'sources.json'), sources);
   const { chapters, ...rest } = manifest;
@@ -866,7 +874,7 @@ async function bind(slug) {
     if (existsSync(f)) writeFileSync(f, story(galleryName(readFileSync(existsSync(old) ? old : f, 'utf8'), p.title), i + 1));   // a book that had none shares its stories with the explainers
     rmSync(join(ROOT, book(slug), `chapter-${i + 1}.overrides.json`), { force: true });   // timing edits for the old scene, kept in old/
   });
-  const covered = Math.min(...sources.chapters.map((c, i) => new Set(c.claims.map((k) => k.caption)).size / p.chapters[i].lines.length));
+  const covered = Math.min(...sources.chapters.filter((c) => c.claims.length).map((c) => new Set(c.claims.map((k) => k.caption)).size / p.chapters[c.number - 1].lines.length));
   const floor = Math.min(0.7, Math.floor(covered * 100) / 100);
   console.log((await node('generator/book-sources.mjs', '--slug', slug, '--min-coverage', String(floor))).trim().split('\n').at(-1) + (floor < 0.7 ? ` (thinnest chapter: ${Math.round(covered * 100)}% of its lines have a source)` : ''));
   console.log((await node('generator/blog-viz.mjs', '--slug', slug)).trim().split('\n').at(-1));

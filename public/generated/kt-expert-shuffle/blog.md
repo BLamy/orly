@@ -8,7 +8,7 @@ This book follows one open-source project, KTransformers and its SGLang integrat
 
 Lay the model flat: one row per layer, one cell per expert. DeepSeek-V3 has one shared expert and 256 routed experts in each MoE layer. The Qwen3-Next-80B model the project benchmarks has 512. The project's docs say expert activations can be highly skewed, and that is why a small seat budget on the card can pay off.
 
-{% viz scene="books/kt-expert-shuffle/chapter-1" section="chapter-1" cue="0" from="0.000" to="89.876" title="Hot and Cold" %}
+{% viz scene="books/kt-expert-shuffle/chapter-1" section="chapter-1" cue="0" from="0.000" to="90.839" title="Hot and Cold" %}
 {% endviz %}
 
 The budget is set with `--kt-num-gpu-experts`, the number of GPU experts per MoE layer, which the server multiplies by the number of layers. `--kt-gpu-experts-ratio` takes a fraction instead (0.1 means 10% of all experts across all layers) and overrides it. The project's guide states the trade: more GPU experts means lower latency but higher GPU memory use, and may cause out-of-memory errors. Which experts get the seats is a separate choice. The default strategy spreads seats evenly, so the hottest experts go up only with frequency placement. The heat in the animation is made up.
@@ -44,4 +44,4 @@ With 10% of experts on the cards, dynamic update reports 70.22 tokens per second
 
 This rests on the KTransformers repository (the kt-kernel README, the CPU-GPU Expert Scheduling tutorial and the `experts_base.py` source), the LMSYS post 'Accelerating Hybrid Inference in SGLang with KTransformers CPU Kernels' of 22 October 2025, the DeepSeek-V3 Technical Report (arXiv 2412.19437) and the Qwen3-Next-80B-A3B-Instruct `config.json`. The book leaves out the AMX CPU kernels, NUMA-aware parallelism, CUDA graphs and quantization, and it does not say what a live reshuffle costs, because the sources give no figure for it.
 
-**Main sources:** [kvcache-ai/ktransformers](https://github.com/kvcache-ai/ktransformers/tree/ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876) · [3. Expert Deferral](https://lmsys.org/blog/2025-10-22-KTransformers)
+**Main sources:** [DeepSeek-V3 report](https://arxiv.org/abs/2412.19437) · [Qwen3-Next-80B-A3B-Instruct config.json](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct/raw/main/config.json) · [kvcache-ai/ktransformers](https://github.com/kvcache-ai/ktransformers/tree/ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876) · [3. Expert Deferral](https://lmsys.org/blog/2025-10-22-KTransformers)

@@ -5,6 +5,43 @@
   "subtitle": "Depth Scaling for Looped Transformers",
   "animal": "animal.webp",
   "accent": "#198a8a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,16 +51,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        8.719,
-        17.369,
-        25.635,
-        34.157,
-        44.594,
-        54.521,
-        63.391,
-        73.991
+        9.984,
+        20.018,
+        30.239,
+        39.948,
+        51.817,
+        63.126,
+        73.342,
+        85.451
       ],
-      "duration": 79.877
+      "duration": 93.878
     },
     {
       "number": 2,
@@ -33,16 +70,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        9.346,
-        17.008,
-        23.788,
-        32.159,
-        43.305,
-        52.628,
-        63.506,
-        75.487
+        10.984,
+        19.764,
+        27.571,
+        37.099,
+        49.686,
+        59.7,
+        72.083,
+        85.288
       ],
-      "duration": 85.263
+      "duration": 96.386
     },
     {
       "number": 3,
@@ -52,16 +89,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        9.834,
-        18.088,
-        25.368,
-        36.711,
-        45.743,
-        53.894,
-        65.852,
-        76.963
+        11.22,
+        21.541,
+        31.693,
+        43.86,
+        53.744,
+        63.123,
+        78.059,
+        88.682
       ],
-      "duration": 83.685
+      "duration": 99.778
     },
     {
       "number": 4,
@@ -71,15 +108,15 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        13.468,
-        26.377,
-        35.793,
-        46.126,
-        56.97,
-        62.078,
-        72.492
+        14.506,
+        29.102,
+        41.184,
+        49.265,
+        61.45,
+        67.416,
+        79.837
       ],
-      "duration": 77.74
+      "duration": 88.079
     },
     {
       "number": 5,
@@ -89,15 +126,16 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        8.162,
-        19.62,
-        30.046,
-        38.347,
-        46.532,
-        55.692,
-        64.783
+        9.232,
+        21.87,
+        33.911,
+        43.45,
+        52.761,
+        63.479,
+        77.759
       ],
-      "duration": 69.52
+      "duration": 85.76
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

@@ -1,0 +1,398 @@
+{
+ "slug": "explained-probability",
+ "title": "Probability",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "09e5237893e0f05d",
+ "watchedAt": "2026-12-29T08:35:58.412Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 8,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 6.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "The arithmetic holds: 18/196 ≈ 9% (ch1 0:53), H = 1.75 bits for 1/2, 1/4, 1/8, 1/8 (ch3 0:40), H ≈ 0.42 for 94/2/2/2 (ch3 0:55), codes 0/10/110/111 averaging 1.75 (ch3 1:07), and K = 0.67/(0.67+0.30) ≈ 0.69 with posterior ≈ 0.21 (ch4 0:52–1:01). Every example number is labelled as an example. Held back by the ch1 1:09 sicker-crowd label, which shows '180 of 180 + 162' and so reads as every sick person lit up, contradicting the 90% sensitivity. The ch2 1:00 spoken CLT claim omits the finite-variance condition, which appears only as small on-screen text.",
+  "depth": "Ch1 gives the odds form and the PPV logic with real numbers, and ch3 gives the entropy sum, the bound and a Huffman code. Ch2 never states why the sum converges or the mean and spread of the sum (ch2 0:13–1:03): the bell is laid over the bars without its parameters. Ch4 shows the variance update and gain as numbers but never shows the mean update as an equation (ch4 1:02–1:10), so the 'pull toward the ping by K' step is asserted rather than explained.",
+  "clarity": "Ch1 and ch3 are easy to follow: terms come before use and the narration is short and speakable. Ch4 1:10 packs three ideas into one beat (the estimate hugs the truth; the model may be wrong; tuning and the extended filter). Ch3 1:00 to 1:07 stacks codewords vertically so they read top-down, and ch1 1:07 to 1:16 shows '180 of 180 + 162', which reads like a sum.",
+  "story": "The arc from counting to surprise to belief is sound, and ch3's 'Remember that number' (0:39) pays off at 1:07. The connections are not drawn, though. Ch4's 'belief × evidence ÷ …' (0:49–0:55) has the same structure as ch1's Posterior = Likelihood × Prior ÷ Evidence, and ch4's Gaussian is the bell from ch2, but no line links them. The book closes on a caveat ('which only approximates') rather than a line worth keeping.",
+  "visual": "The dot crowds, the bar-and-curve diagrams and the belief Gaussians carry each idea, and the frames are uncluttered and legible. The weak spots are the ch1 1:09 label, the floating 'noise' and 'measurement error' words beside the ch2 bell (0:55–1:03), and the ch3 codewords stacked in columns, whose reading direction is not explained. Overlapping labels on the ch4 Gaussian at 0:18–0:22 cost a little.",
+  "sync": "Labels land about 0.3–0.4 s after the word they show, and the picture never runs more than 30 ms from the sound. No number appears early. Some cues trail the voice by 2–4 s: ch2 'two dice' at 0:21–0:23, ch3 bars at 0:25–0:31, ch4 'a belief, not a number' at 0:12–0:15. Nothing is cut off and the stage is never still for long.",
+  "sound": "Chapter pace is 115–140 wpm, levels are steady at about -17 LUFS, there are no slips and no music to fight the voice. Some lines run above the band: ch2 line 5 at 200 wpm and several ch1 lines at 180–192 wpm. The ch4 line 10 sentence is written as a list, which is harder to follow by ear than short sentences.",
+  "curiosity": "Chapter 2 ends on the question of when the bell fails, and chapter 3 on 'exact here', which makes you want to know what happens when the probabilities are not powers of ½. Chapter 4 ends on 'curves need an extended filter, which only approximates', which makes you want the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "The sicker-crowd label reads '180 of 180 + 162' with no parentheses and no sick count, so it looks like all 180 sick people lit up, which contradicts the 90% sensitivity. The 53% is 180 / (180 + 162).",
+   "fix": "Show '180 of 200 sick lit up' and '162 healthy lit up', then '180 of (180 + 162) ≈ 53%', with the parentheses drawn.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:13",
+   "severity": "major",
+   "problem": "The bell is laid over the 5- and 30-dice histograms with no mean or spread stated, so the viewer sees a fit, not a derivation. Nothing says why the sum settles into this shape, and the normal distribution is never named.",
+   "fix": "Label the curve with its parameters: mean 17.5 and spread √(5×35/12) for 5 dice, mean 105 and √(30×35/12) ≈ 9.4 for 30 dice, and say 'the normal distribution' once.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "'noise' and 'measurement error' float beside the bell, joined to nothing, and the white specks that appear at 0:58 look like debris. The closing beat is a static picture with labels, and the link from many small pieces to the bell is never shown.",
+   "fix": "Show individual noise draws, each a small nudge, stacking into the bell, and tie each label to the pieces it names.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "The narration calls noise and measurement error examples of sums of many small independent pieces, but nothing is shown to back it. The finite-variance condition, which the sources stress, appears only as small caption text (0:58) and is never said aloud. The Cauchy counterexample in the sources is not used.",
+   "fix": "Say the finite-variance condition aloud, and either show a case that fails (a Cauchy-style sum that never settles) or soften 'noise, measurement error' to 'often, for example'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The mean update (estimate = prediction + K × (ping − prediction)) never appears as an equation. 'Pull toward the ping by K' is a legend, and the posterior variance 0.21 is printed faintly and never spoken, so the depth dimension is held back.",
+   "fix": "Show the mean and variance update equations beside the numbers at 0:50–0:62 and say the posterior variance aloud.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "The story never connects this update to chapter 1. 'Belief × evidence = new belief' has the same structure as Posterior = Likelihood × Prior ÷ Evidence, and the Gaussian here is the bell from chapter 2, but neither link is made.",
+   "fix": "Add a callback in the narration, for example 'This is the chapter 1 update, now for a bell, the one from chapter 2.'",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "major",
+   "problem": "The line 'The estimate hugs the truth tighter than any ping' is stated as a per-estimate fact. The number behind it is a variance (posterior 0.21 against the sensor's 0.30), and a single trajectory cannot show it. A viewer could come away believing every estimate beats every ping.",
+   "fix": "Say that the estimate's uncertainty is smaller than any single ping's, and put 'σ² 0.21 < 0.30' on screen next to the update. Drop 'hugs the truth tighter than any ping'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:21",
+   "severity": "major",
+   "problem": "The bell here is the ch2 bell, and the update at 0:51 is the ch1 formula in Gaussian form ('belief × evidence = new belief'). Neither link is said, so the four chapters read as separate pieces and the Bayes thread from ch1 is lost.",
+   "fix": "Add one line at 0:21 ('the same bell as chapter 2') and one at 0:51 ('Bayes' rule, for bells'). The payoff then falls where the arc needs it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "major",
+   "problem": "The 'model wrong: a straight line' panel is hard to read. Its axes are unlabelled and the dashed 'straight-line model' runs flat along the bottom, so it reads as 'no motion' rather than a straight-line prediction that misses a curve. The gap between model and truth is never drawn.",
+   "fix": "Label the axes (time, position). Draw the straight-line prediction as a sloped line through the pings and show the gap to the true curve.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "Narration line 10 holds three ideas in one beat: the estimate hugs the truth, the best estimate is not guaranteed if the model is wrong, and tuning plus the extended filter. Each is shown in a different panel, so the viewer has to hold all three at once.",
+   "fix": "Split it into three lines, one per idea, each with its own picture, and keep only the matching caption on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The story never ties back. 'Belief × evidence = new belief' is the Bayes' rule of chapter 1 (posterior = likelihood × prior ÷ evidence), and ch2's 'noise, measurement error' is the source of the sensor Gaussian. Neither link is said, so the four chapters read as separate demos.",
+   "fix": "Add one spoken line in ch4 saying this update is the chapter-1 Bayes' rule with Gaussians, and one that points back to ch2's noise.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "For about two seconds the formula boxes show raw counts (18, 196) while the narration says 'every factor is a share'. The shares (0.90, 0.01, 0.098) appear only at 1:06.",
+   "fix": "Show the shares from the first frame of the formula, or say 'counts, then shares' in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The label '180 of 180 + 162' reads as '180 of 180', because both 180s are red and there are no brackets. The fraction is 180 out of 342.",
+   "fix": "Write '180 ÷ (180 + 162) ≈ 53%' or '180 of (180 + 162)'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "For one frame, the 'people' label collides with '2,000' while it moves.",
+   "fix": "Hold the unit label fixed, or fade it in after the count settles.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The label '180 of 180 + 162' reads like a sum, and the narration never gives the 10%-sick numbers. The 10% crowd is a faint dot cloud at 1:08, so the 53% is shown but not explained.",
+   "fix": "Label it '180 of 342 positives', narrate the 53% in one sentence, and make the sicker crowd's dots as legible as the first crowd's.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The spoken line states the CLT without its condition ('tends toward this same bell'). The finite-variance caveat appears only as small on-screen text, and 'variance' is not defined.",
+   "fix": "Say 'if each piece has a finite spread' in the narration and define spread in one phrase.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "Line 5 is read at about 200 wpm (4.2 syllables a second), above the 110–170 band. Several ch1 lines reach 180–192 wpm.",
+   "fix": "Re-time that line to about 160 wpm or split it into two lines.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The key comparison, 'more ways to make 7 than 2', is spoken at about 200 wpm (4.2 syllables a second), faster than the rest of the chapter.",
+   "fix": "Slow this line to about 150 wpm and pause before 'there are more ways', so the point lands.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The finite-variance condition ('roughly: the pieces need finite variance') appears in small type for about 5 s and is never spoken. The chapter ends on the bell with the noise claim unqualified.",
+   "fix": "Say the condition in the voice (for example 'as long as no single piece dominates') and keep the on-screen note.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The two-dice bars appear at about 0:26 with no sum labels, and the 2 to 12 labels and the '7: 6 ways of 36' and '2: 1 way of 36' callouts come only at about 0:30. The narration names 7 and 2 in that gap, so the viewer cannot match them to bars.",
+   "fix": "Show the axis numbers in the same frame as the bars.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The scatter dots of the 30-dice roll run over the 'sums 30 to 180' subtitle (45.2 s), and the 5-dice scatter does the same to 'sums 5 to 30' (33.3 s).",
+   "fix": "Keep the subtitle clear of the plot area or fade the scatter in below it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "Codewords are stacked in columns above each bar, so '110' reads as a column of 1, 1, 0 and a viewer may read it bottom-up. The reading direction is never shown.",
+   "fix": "Draw each codeword horizontally under its bar, or add 'read top to bottom' beside the code label.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The stacked weights 0.5, 0.5, 0.375, 0.375 appear without the products that produce them (½ × 1 bit, ¼ × 2, ⅛ × 3). 'Weighted by how often it shows up' is therefore never visible.",
+   "fix": "Show '½ × 1 = 0.5' beside each bar as it is weighted, and only then stack the totals into H = 1.75.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The codewords are stacked as vertical columns of boxes with no direction marked. A viewer cannot tell whether rain is read top-down (110) or bottom-up (011).",
+   "fix": "Set each codeword horizontally beside its bar, for example '110' next to rain, so the string reads left to right.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The three rare-sky bars sit on the y-axis and merge into one thick block, so the three separate outcomes cannot be seen.",
+   "fix": "Space the three bars apart on the x-axis, with a small label on each, or show them as one group labelled '3 × 2%'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The codewords are stacked vertically and read top-down, so '110' and '011' look alike and the viewer must work out the reading order from the stack.",
+   "fix": "Write each codeword horizontally under its bar, so it reads left to right.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The four equal outcomes (each 1/4) are drawn spread along the 'how likely' axis, which implies four different probabilities.",
+   "fix": "Stack the four bars at one x-position, since they share a probability.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "Line 10 is one 36-word sentence that carries three claims (tighter estimates, model wrong, extended filter) over 16 seconds. The 'tuning helps' dials are unlabelled.",
+   "fix": "Split the line into three, and label the dials 'process noise ↑' and 'sensor noise ↓'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The closing line is one 40-word sentence that carries three claims (trust, the model being wrong, the extended filter). It is hard to follow by ear.",
+   "fix": "Split it into three beats: trust, weighted; if the model is wrong, the guarantee is gone; the extended filter only approximates. Give each its own picture.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The narration reads 'the guess (μ) and the doubt (σ)'. The symbols are fine on screen, but a voice reading them as written is a pronunciation risk.",
+   "fix": "Have the script say 'mu' and 'sigma' and keep the symbols for the stage only.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The peak of the belief Gaussian crosses the legend text 'correct: pull toward the ping by K', so the words 'the ping by K' are partly hidden.",
+   "fix": "Move the legend to the top-left corner, clear of the peak, or lower the peak's scale.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'The estimate hugs the truth tighter than any ping' is stated as a fact about each step. Under the model it holds only on average, and the chart is a sketch labelled 'example numbers'.",
+   "fix": "Say 'on average' in the voice, and show the spread of pings and estimates so the claim can be checked by eye.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The 'estimate' label sits under the oldest dot in the trail (70.2 s), while the current estimate is under the robot, so the label points at the wrong estimate.",
+   "fix": "Label only the current estimate.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1, 0:46 to 0:57: the 196 'lit up' crowd is counted down to 18 red dots as the narrator says 'Don't calculate. Count.' It makes the base-rate result visible at a glance, so the 9% can be seen rather than just heard.",
+ "confidence": "High on the arithmetic and the sync. I checked every number on the stage and matched labels to narration times from the frames and per-second sheets. Medium on sound: I worked from the measured figures (pace, loudness, slips), not from listening, so I cannot judge pronunciation of μ, σ and K or the voice itself. I did not open the source papers and took the quote-to-claim matches as given. I did not read the grader-*.jsonl files in the same folder.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 7,
+   "clarity": 7,
+   "story": 6.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 7,
+   "visual": 8,
+   "sync": 9,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 6.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The arithmetic holds: 18/196 ≈ 9% (ch1 0:53), H = 1.75 bits for 1/2, 1/4, 1/8, 1/8 (ch3 0:40), H ≈ 0.42 for 94/2/2/2 (ch3 0:55), codes 0/10/110/111 averaging 1.75 (ch3 1:07), and K = 0.67/(0.67+0.30) ≈ 0.69 with posterior ≈ 0.21 (ch4 0:52–1:01). Every example number is labelled as an example. Held back by the ch1 1:09 sicker-crowd label, which shows '180 of 180 + 162' and so reads as every sick person lit up, contradicting the 90% sensitivity. The ch2 1:00 spoken CLT claim omits the finite-variance condition, which appears only as small on-screen text.",
+   "depth": "Ch1 gives the odds form and the PPV logic with real numbers, and ch3 gives the entropy sum, the bound and a Huffman code. Ch2 never states why the sum converges or the mean and spread of the sum (ch2 0:13–1:03): the bell is laid over the bars without its parameters. Ch4 shows the variance update and gain as numbers but never shows the mean update as an equation (ch4 1:02–1:10), so the 'pull toward the ping by K' step is asserted rather than explained.",
+   "clarity": "Ch1 is the clearest chapter: each beat adds one thing and the narration is short. The ch1 1:09 label is hard to parse. In ch4 line 10 (1:10–1:26) three claims sit in one 36-word line. 'Likelihood', 'posterior' and 'finite variance' appear on screen but are never defined in the narration.",
+   "story": "The arc from counting to surprise to belief is sound, and ch3's 'Remember that number' (0:39) pays off at 1:07. The connections are not drawn, though. Ch4's 'belief × evidence ÷ …' (0:49–0:55) has the same structure as ch1's Posterior = Likelihood × Prior ÷ Evidence, and ch4's Gaussian is the bell from ch2, but no line links them. The book closes on a caveat ('which only approximates') rather than a line worth keeping.",
+   "visual": "The dot crowds, the bar-and-curve diagrams and the belief Gaussians carry each idea, and the frames are uncluttered and legible. The weak spots are the ch1 1:09 label, the floating 'noise' and 'measurement error' words beside the ch2 bell (0:55–1:03), and the ch3 codewords stacked in columns, whose reading direction is not explained. Overlapping labels on the ch4 Gaussian at 0:18–0:22 cost a little.",
+   "sync": "Labels land about 0.3–0.4 s after the word they show, and the picture never runs more than 30 ms from the sound. No number appears early. Some cues trail the voice by 2–4 s: ch2 'two dice' at 0:21–0:23, ch3 bars at 0:25–0:31, ch4 'a belief, not a number' at 0:12–0:15. Nothing is cut off and the stage is never still for long.",
+   "sound": "Chapter pace is 115–140 wpm, levels are steady at about -17 LUFS, there are no slips and no music to fight the voice. Some lines run above the band: ch2 line 5 at 200 wpm and several ch1 lines at 180–192 wpm. The ch4 line 10 sentence is written as a list, which is harder to follow by ear than short sentences.",
+   "curiosity": "The surprise curve, 'rare means informative', and K as a trust weight are sharp mental models. 'Entropy is the floor no code can beat' and the 'model wrong' straight-line sketch make you want to look further. The EKF close is a fair pointer, but nothing in the book leaves a concrete open question."
+  },
+  {
+   "accuracy": "I recomputed the numbers and they hold: 18/196 ≈ 9%, 0.90 × 0.01 ÷ 0.098 ≈ 9% (ch1 1:02), 180/342 ≈ 53% (ch1 1:10), H = 1.75 for ½, ¼, ⅛, ⅛ and ≈ 0.42 for 94/2/2/2 (ch3), K = 0.67/(0.67+0.30) ≈ 0.69 and posterior variance ≈ 0.21 (ch4 0:51–0:58). It loses ground at ch4 1:13, where 'the estimate hugs the truth tighter than any ping' is stated as a per-estimate fact, but the number behind it is a variance (0.21 against 0.30). It also loses ground at ch2 0:56, where 'noise, measurement error' are asserted as sums of small independent pieces, and the finite-variance condition appears only as small caption text.",
+   "depth": "Chapter 3 is the strongest: an exact dyadic example, entropy as the floor no code can beat, and the honest caveat that 1.75 is exact only because every chance is a power of ½ (ch3 1:13). Chapter 1 builds the odds intuition from counts. Chapter 2 stops at the bell: it never says why the normal shape, how the spread shrinks, or why 30 is not a rule, and it leaves that to one caption. Chapter 4 is a one-dimensional sketch with the gain formula, and it never names the filter as Bayes' rule for Gaussians, which its own sources state.",
+   "clarity": "Most terms appear on screen as they are spoken (prior, likelihood, evidence, surprise, σ², K), and sentences are short enough to follow by ear. Three spots are weaker: the 0.5 and 0.375 stack in ch3 (0:36–0:46) appears without the ½ × 1 bit product that explains the weighting, the ch3 codewords (1:03–1:07) are stacked vertically so the reading direction is unclear, and 'finite variance' in ch2 (0:58) is never defined.",
+   "story": "Each chapter is a clean unit, and there are real payoffs: 'Remember that number' (ch3 0:39) returns at 1:07, and ch1 closes on 'depends on how common it is'. The chapters do not connect, though. The ch4 bell (0:21) is the ch2 bell, and the ch4 update (0:51) is the ch1 formula in Gaussian form, but no line says so. The ch2 finite-variance caveat is planted and never paid off, and the ch4 close is a three-claim caption rather than a line worth remembering.",
+   "visual": "The pictures carry the ideas: the crowd being counted down to 18 red dots, the die morphing into a bell, the surprise curve with its bars, and the Gaussian product. The frames are clean and the last frames read. The faults are small: at ch3 0:56 the three rare-sky bars merge into one block on the axis, at ch4 1:10 the peak crosses the legend text 'the ping by K', and at ch1 0:12 'people' collides with '2,000' for a frame.",
+   "sync": "Labels appear about 0.3–0.4 s after the word that names them, and the picture is never more than 30 ms from the sound. Numbers arrive when spoken: 18 at 0:25, 178 at 0:32, 1.75 at 0:40, K ≈ 0.69 at 0:57. Nothing holds still for a stretch of the chapter.",
+   "sound": "The measured recording is clean: 115–140 wpm across chapters, about −17.4 LUFS, no slips, and pauses up to 1.9 s. Three lines need work: ch2 0:26, the key comparison '7 than 2', runs at 200 wpm; ch2 0:56 opens with a fragment ('Noise, measurement error:') that is hard to follow by ear; and ch4 1:10 is one 40-word sentence.",
+   "curiosity": "Chapter 2 ends on the question of when the bell fails, and chapter 3 on 'exact here', which makes you want to know what happens when the probabilities are not powers of ½. Chapter 4 ends on 'curves need an extended filter, which only approximates', which makes you want the code."
+  },
+  {
+   "accuracy": "Every number on the stage checks out: 18 + 178 = 196 and 0.90 × 0.01 ÷ 0.098 ≈ 9% (ch1, 1:04); H = 1.75 bits with Huffman lengths 1, 2, 3, 3 (ch3, 0:40 to 1:07); H ≈ 0.42 for 94/2/2/2 (ch3, 0:55); K ≈ 0.69 and posterior variance ≈ 0.21 (ch4, 0:52 to 0:58). The cited quotes fit their lines. Docked for ch4 1:12, where 'the estimate hugs the truth tighter than any ping' is stated as a per-step fact when it holds only on average, and for ch2 0:58, where the finite-variance condition appears only in small type and is never spoken.",
+   "depth": "Ch1 gives the base-rate mechanism through the odds form, and ch3 reaches Shannon's bound and an optimal prefix code, which an expert would respect. Ch2 corrects the thirty-dice rule of thumb (0:45, '30 is not a magic number'). Ch4 stays scalar and one-step: no covariance matrices, no multi-dimensional state, and the extended filter is only named (1:20 to 1:26).",
+   "clarity": "Ch1 and ch3 are easy to follow: terms come before use and the narration is short and speakable. Ch4 1:10 packs three ideas into one beat (the estimate hugs the truth; the model may be wrong; tuning and the extended filter). Ch3 1:00 to 1:07 stacks codewords vertically so they read top-down, and ch1 1:07 to 1:16 shows '180 of 180 + 162', which reads like a sum.",
+   "story": "Each chapter stands alone and the arc is weak. Ch1's 'depends on how common it is' is never picked up, and ch4 never says that its 'belief × evidence' update is the Bayes' rule from ch1. Ch2's 'noise, measurement error' sets up ch4's sensor Gaussian but is never referred to. The closing line 'only approximates' (ch4, 1:26) is memorable.",
+   "visual": "Ch1 (the dot crowd shrinking to 18 of 196), ch2 (dice histograms that fit the bell) and ch3 (the surprise curve with bars) carry their ideas in the picture. Ch4's 'model wrong' panel at 1:16 is hard to read, and ch2's last beat is words around a bell. The 10% crowd in ch1 (1:08) is a faint dot cloud. Scatter dots cross some subtitles (ch2 0:33 and 0:45).",
+   "sync": "Ch1 labels follow the words by a median 0.4 s and none is early (measured). Ch3 and ch4 land with the narration. In ch2 the two-dice bars arrive at about 0:26, but their sum labels only at 0:30, when the narration is already about 7 and 2. The ch4 'estimate' label (70.2 s) points at an old dot in the trail, not the current estimate.",
+   "sound": "Pace is 126 to 140 wpm per chapter, inside the band. Loudness is -17.3 to -17.4 LUFS with peaks under -1.6 dB, there are no slips, and there is no music to fight. Ch2 line 5 runs at 200 wpm, a brief burst. I could not listen, so pronunciation of μ, σ and K is unverified.",
+   "curiosity": "Each chapter opens a useful model: a crowd of 2,000 and the base rate (ch1, 'Count.'), a bell that emerges from dice (ch2), entropy as the floor on code length (ch3), and a filter that trusts a ping by a weight (ch4). The 'model wrong' question at 1:16 leaves a sharp open question."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.25,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 6.5,
+    "visual": 8,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 8,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 6.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

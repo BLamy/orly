@@ -2,7 +2,7 @@
 // the browser page; rows pour in from the tape, cells change state in place, and each one fills its patch of the page.
 import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
-import { C, CastDefs, CounterButton, FONT, FileCard, FlightText, Ripple, TEXT, Txt, clamp01, lerp, monoW, seg } from './cast';
+import { C, CastDefs, CounterButton, Cursor, FONT, FileCard, FlightText, Ripple, TEXT, Txt, clamp01, lerp, monoW, seg } from './cast';
 import recording from './chapter-4.voice.json';
 
 const voice = voiceTrack(recording);
@@ -66,6 +66,10 @@ function buildScene() {
   // line 0: the tape pours in; the page does not wait
   const strip = tl.channel('strip', 0);
   tl.tween(strip, 1, { at: 0, dur: voice.on(0, 'end'), ease: ease.linear });
+  // how many rows have reached the browser, in tape order (2, 0, 1 first; 3 and 4 later; 5 last; then the E row)
+  const onTape = tl.channel('onTape', 0);
+  tl.tween(onTape, 1, { at: 0, dur: 0.35, ease: ease.linear });
+  tl.tween(onTape, 3, { at: 0.35, dur: voice.on(0, 'first bytes') + 0.05, ease: ease.linear });
   const tapeLbl = tl.channel('tapeLbl', 1);
   tl.tween(tapeLbl, 0, { at: voice.at(2) - 0.4, dur: 0.5, ease: ease.enter });
   const pageO = tl.channel('pageO', 0);
@@ -124,6 +128,7 @@ function buildScene() {
   tl.tween(focus0, 0, { at: voice.end(3) + 0.2, dur: 0.5, ease: ease.enter });
 
   // line 4: the section row arrives and its corner pops in
+  tl.tween(onTape, 5, { at: voice.on(4, 'keep landing') - 0.2, dur: 0.6, ease: ease.linear });
   land(C1, voice.on(4, 'section row') - 0.2);
   land(C3, voice.on(4, 'arrives') - 0.1);
   land(C4, voice.on(4, 'arrives') + 0.3);
@@ -171,7 +176,8 @@ function buildScene() {
   // line 7: row five arrives last; its value threads into the counter's props
   const focus5 = tl.channel('focus5', 0);
   tl.tween(focus5, 1, { at: voice.on(7, 'promise'), dur: 0.5, ease: ease.enter });
-  land(C5, voice.on(7, 'arrives last') - 0.2);
+  tl.tween(onTape, 6, { at: voice.on(7, 'its row') - 0.2, dur: 0.4, ease: ease.linear });
+  land(C5, voice.on(7, 'arrives last'));
   setState(C5, DONE, voice.on(7, 'its cell settles'));
   const thread = tl.channel('thread', 0);
   tl.tween(thread, 1, { at: voice.on(7, 'threads'), dur: 0.9, ease: ease.draw });
@@ -184,7 +190,8 @@ function buildScene() {
   tl.tween(nGone, 1, { at: voice.at(8) - 0.3, dur: 0.5, ease: ease.enter });
 
   // line 8: an E row lands — the cell rejects — the nearest error boundary catches it
-  land(C6, voice.on(8, 'an e row') - 0.2);
+  tl.tween(onTape, 7, { at: voice.on(8, 'an e row') - 0.5, dur: 0.4, ease: ease.linear });
+  land(C6, voice.on(8, 'lands'));
   setState(C6, REJECTED, voice.on(8, 'rejects'));
   const rejO = tl.channel('rejO', 0);
   tl.tween(rejO, 1, { at: voice.on(8, 'rejects'), dur: 0.4, ease: ease.enter });
@@ -217,6 +224,7 @@ function buildScene() {
     fly,
     st,
     strip,
+    onTape,
     pageO,
     pageLit,
     buildO,
@@ -298,7 +306,8 @@ export function Render({ s }: { s: SceneState }) {
   const cellsShown = (i: number) => clamp01(cells * 9 - i * 1.1);
   /** How many rows ahead of row i have already left the strip (fractional while flying). */
   const gone = (i: number) => IDS.slice(0, i).reduce((a, _id, j) => a + fly(j), 0);
-  const stripLeft = IDS.length - gone(IDS.length);
+  const onTape = s.get(S.onTape);
+  const stripLeft = onTape - gone(IDS.length);
 
   return (
     <Camera {...s.get(S.cam)}>
@@ -379,6 +388,7 @@ export function Render({ s }: { s: SceneState }) {
                 press={(click % 1) > 0 && (click % 1) < 0.25 ? Math.sin(((click % 1) / 0.25) * Math.PI) : 0}
               />
               <Ripple x={P_CNT.x + P_CNT.w / 2 + 40} y={P_CNT.y + 40} u={click % 1} color={C.browserHi} r={70} />
+              <Cursor x={P_CNT.x + P_CNT.w / 2 + 40 + ((click % 1) < 0.25 ? 0 : 6)} y={P_CNT.y + 44} o={click > 0.01 && click < 1.99 ? clamp01(alive) * clamp01(Math.min(click * 5, (2 - click) * 5)) : 0} />
             </g>
           )}
           {/* the third patch: an error boundary when its row fails */}
@@ -402,7 +412,7 @@ export function Render({ s }: { s: SceneState }) {
           <rect x={STRIP.x} y={STRIP.y} width={STRIP.w} height={44 + stripLeft * STRIP.step + 6} rx={14} fill={`url(#${ID}-paper)`} stroke={C.tapeHi} strokeOpacity={0.6} strokeWidth={2} opacity={clamp01(strip * 3)} />
           <Txt x={STRIP.x + 18} y={STRIP.y + 30} text="the tape" size={24} weight={800} anchor="start" color={C.tapeHi} o={clamp01(strip * 3) * s.get(S.tapeLbl)} />
           {IDS.map((id, i) => {
-            const arrived = clamp01(strip * 8 - i * 0.9);
+            const arrived = clamp01(onTape - i);
             if (fly(i) > 0.001 || arrived <= 0.01) return null;
             return (
               <g key={id} opacity={arrived} transform={`translate(${(1 - arrived) * -60} 0)`}>
@@ -460,7 +470,7 @@ export function Render({ s }: { s: SceneState }) {
       )}
 
       {/* line 4 */}
-      <Txt x={cellX(C1)} y={CELL.y - 24} text="cell 1 settles" size={28} weight={800} color={C.tapeHi} o={s.get(S.settleO)} />
+      <Txt x={cellX(C1)} y={CELL.y - 24} text="section (row 1) settles" size={28} weight={800} color={C.tapeHi} o={s.get(S.settleO)} />
       <Txt x={cellX(C4) + 40} y={CELL.y - 24} text="no refetch" size={28} weight={800} color={TEXT} o={s.get(S.noRefO)} />
 
       {/* line 5: the import cell downloads the counter's script */}
@@ -509,7 +519,8 @@ export function Render({ s }: { s: SceneState }) {
       )}
       <Txt x={PAGE.x + PAGE.w + 34} y={P_CNT.y + 48} text="n = 42" size={34} mono weight={800} anchor="start" color={C.tapeHi} o={nO * (1 - s.get(S.nGone))} />
       <Txt x={PAGE.x + PAGE.w + 34} y={P_CNT.y + 82} text="(example)" size={22} weight={600} anchor="start" color={C.muted} o={nO * (1 - s.get(S.nGone))} />
-      <Txt x={cellX(C5)} y={CELL.y - 24} text="5:42" size={28} mono weight={800} color={C.tapeHi} o={s.get(S.focus5)} />
+      <Txt x={cellX(C5)} y={CELL.y - 24} text="$@5" size={30} mono weight={800} color={C.markerHi} o={s.get(S.focus5) * (1 - seg(fly(C5), 0.6, 1))} />
+      <Txt x={cellX(C5)} y={CELL.y - 24} text="5:42" size={28} mono weight={800} color={C.tapeHi} o={s.get(S.focus5) * seg(fly(C5), 0.6, 1)} />
 
       {/* line 8 */}
       <Txt x={cellX(C6)} y={CELL.y - 24} text="rejected" size={28} weight={800} color={C.errorHi} o={s.get(S.rejO)} />

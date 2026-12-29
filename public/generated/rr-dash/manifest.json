@@ -4,6 +4,26 @@
   "title": "rr-dash: Time Travel on a Stream",
   "animal": "animal.webp",
   "accent": "#198a8a",
+  "renewed": {
+    "on": "2026-12-29",
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -13,17 +33,17 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        11.111,
-        19.354,
-        31.835,
-        44.826,
-        55.682,
-        65.086,
-        76.777,
-        88.259,
-        97.373
+        13.87,
+        25.52,
+        39.277,
+        51.203,
+        62.994,
+        71.093,
+        81.152,
+        94.268,
+        103.13
       ],
-      "duration": 107.322
+      "duration": 115.422
     },
     {
       "number": 2,
@@ -33,17 +53,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        7.419,
-        15.07,
-        24.95,
-        35.841,
-        46.766,
-        53.558,
-        66.619,
-        78.449,
-        87.262
+        8.849,
+        18.402,
+        29.381,
+        42.221,
+        54.594,
+        62.419,
+        72.994,
+        86.42,
+        95.965
       ],
-      "duration": 98.361
+      "duration": 109.489
     },
     {
       "number": 3,
@@ -53,16 +73,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.824,
-        23.046,
-        33.402,
-        42.515,
-        55.321,
-        63.251,
-        72.272,
-        82.048
+        10.743,
+        26.368,
+        38.198,
+        49.537,
+        63.507,
+        73.439,
+        84.78,
+        95.809
       ],
-      "duration": 91.719
+      "duration": 107.803
     },
     {
       "number": 4,
@@ -72,18 +92,19 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        7.372,
-        18.228,
-        27.829,
-        37.895,
-        46.823,
-        59.072,
-        66.897,
-        77.16,
-        88.468,
-        99.881
+        7.853,
+        20.088,
+        31.361,
+        41.952,
+        52.128,
+        65.738,
+        74.941,
+        86.993,
+        100.129,
+        114.689
       ],
-      "duration": 105.419
+      "duration": 123.692
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

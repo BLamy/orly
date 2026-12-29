@@ -32,6 +32,43 @@
     "officialCodeCommit": "e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
     "popularityEvidence": "Ranked #1 Paper of the Day with 160 visible upvotes on the Hugging Face page for 2026-08-27; the next two papers showed 144 and 138 upvotes."
   },
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -41,15 +78,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        4.423,
-        11.517,
-        17.496,
-        23.011,
-        30.383,
-        36.815,
-        43.827
+        5.929,
+        13.894,
+        21.253,
+        27.935,
+        36.033,
+        43.012,
+        53.893
       ],
-      "duration": 51.316
+      "duration": 66.063
     },
     {
       "number": 2,
@@ -59,15 +96,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        5.851,
-        11.622,
-        18.889,
-        26.447,
-        31.81,
-        38.173,
-        43.966
+        6.69,
+        13.36,
+        21.785,
+        28.149,
+        35.083,
+        46.281,
+        53.004
       ],
-      "duration": 50.339
+      "duration": 61.846
     },
     {
       "number": 3,
@@ -77,16 +114,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        4.714,
-        11.413,
-        18.704,
-        25.438,
-        32.799,
-        40.264,
-        46.881,
-        54.706
+        6.599,
+        15.019,
+        24.839,
+        32.77,
+        41.35,
+        50.557,
+        59.485,
+        68.112
       ],
-      "duration": 60.837
+      "duration": 77.602
     },
     {
       "number": 4,
@@ -96,16 +133,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        6.037,
-        13.108,
-        19.923,
-        25.705,
-        35.295,
-        40.972,
-        49.122,
-        59.385
+        7.198,
+        15.304,
+        24.837,
+        31.524,
+        42.48,
+        49.433,
+        61.095,
+        71.876
       ],
-      "duration": 66.27
+      "duration": 82.305
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

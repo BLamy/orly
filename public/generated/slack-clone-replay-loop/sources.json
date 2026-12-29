@@ -1,0 +1,338 @@
+{
+ "version": 1,
+ "slug": "slack-clone-replay-loop",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Command, One World",
+   "claims": [
+    {
+     "id": "c1-2",
+     "claim": "The emulate CLI starts the services it is given, from a seed file, on local ports counted up from a base port; one of them is a browser login for auth.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "emulate README: intro",
+       "repo": "BLamy/emulate@2d3e21005f10071869ee6f73e9ccc821edaab971",
+       "path": "README.md",
+       "lines": "3",
+       "quote": "Local drop-in replacement services for CI and no-network sandboxes"
+      },
+      {
+       "label": "emulate README: options table",
+       "repo": "BLamy/emulate@2d3e21005f10071869ee6f73e9ccc821edaab971",
+       "path": "README.md",
+       "lines": "67",
+       "quote": "Comma-separated services to enable"
+      },
+      {
+       "label": "emulate README: options table",
+       "repo": "BLamy/emulate@2d3e21005f10071869ee6f73e9ccc821edaab971",
+       "path": "README.md",
+       "lines": "68",
+       "quote": "Path to seed config (YAML or JSON)"
+      },
+      {
+       "label": "emulate README: options table",
+       "repo": "BLamy/emulate@2d3e21005f10071869ee6f73e9ccc821edaab971",
+       "path": "README.md",
+       "lines": "66",
+       "quote": "Base port (auto-increments per service)"
+      },
+      {
+       "label": "start.ts: the port of each service",
+       "repo": "BLamy/emulate@2d3e21005f10071869ee6f73e9ccc821edaab971",
+       "path": "packages/emulate/src/commands/start.ts",
+       "lines": "150",
+       "quote": "?? options.port + i;"
+      },
+      {
+       "label": "emulate README: Auth0 section",
+       "repo": "BLamy/emulate@2d3e21005f10071869ee6f73e9ccc821edaab971",
+       "path": "README.md",
+       "lines": "1121",
+       "quote": "browser authorization code login with mandatory PKCE"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "And around all of it, stand-ins. The world is meant to stay local: emulated auth and streaming, not the real services.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Node net: server.listen, host",
+       "url": "https://nodejs.org/api/net.html",
+       "quote": "If host is omitted, the server will accept connections on the"
+      },
+      {
+       "label": "start.ts: the server is started with no host",
+       "repo": "BLamy/emulate@2d3e21005f10071869ee6f73e9ccc821edaab971",
+       "path": "packages/emulate/src/commands/start.ts",
+       "lines": "376",
+       "quote": "const httpServer = serve({ fetch: app.fetch, port });"
+      },
+      {
+       "label": "http.ts: serve passes the host on, unset",
+       "repo": "BLamy/emulate@2d3e21005f10071869ee6f73e9ccc821edaab971",
+       "path": "packages/@emulators/core/src/http.ts",
+       "lines": "379",
+       "quote": "server.listen(port, options.hostname);"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Yes. The emulators listen on every network interface unless a host is given, and the start command never gives one.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Node net: server.listen, host",
+       "url": "https://nodejs.org/api/net.html",
+       "quote": "If host is omitted, the server will accept connections on the"
+      },
+      {
+       "label": "start.ts: the server is started with no host",
+       "repo": "BLamy/emulate@2d3e21005f10071869ee6f73e9ccc821edaab971",
+       "path": "packages/emulate/src/commands/start.ts",
+       "lines": "376",
+       "quote": "const httpServer = serve({ fetch: app.fetch, port });"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Not by default. The Auth0 emulator makes a new signing key on first use, and tokens repeat byte for byte only with a fixed clock, seed and key.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Auth0 emulator docs: keys",
+       "repo": "BLamy/emulate@2d3e21005f10071869ee6f73e9ccc821edaab971",
+       "path": "apps/web/app/docs/auth0/page.mdx",
+       "lines": "34",
+       "quote": "If omitted, the emulator generates an RS256 key pair on first use."
+      },
+      {
+       "label": "Auth0 emulator docs: byte-repeatable",
+       "repo": "BLamy/emulate@2d3e21005f10071869ee6f73e9ccc821edaab971",
+       "path": "apps/web/app/docs/auth0/page.mdx",
+       "lines": "83",
+       "quote": "makes browser-flow codes and signed tokens byte-repeatable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Two Witnesses, One Room",
+   "claims": [
+    {
+     "id": "c2-2",
+     "claim": "A durable stream takes each message as an append, and a reader resumes from the offset it last read.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Durable Streams protocol, section 4",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "117",
+       "quote": "A stream is an append-only sequence of bytes"
+      },
+      {
+       "label": "electric.ax: Streams overview",
+       "url": "https://electric.ax/streams.md",
+       "quote": "pick up exactly where you left off"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The Replay Browser records each session as it runs, so each browser yields its own recording.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Replay CLI: commands, intro",
+       "url": "https://docs.replay.io/reference/replay-cli/commands",
+       "quote": "records sessions from the terminal"
+      },
+      {
+       "label": "Replay CLI: record",
+       "url": "https://docs.replay.io/reference/replay-cli/commands",
+       "quote": "Launches the Replay Browser and starts recording"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The stream orders appends by offset. Producer ids and sequence numbers catch a retried write, and a Stream-Seq that doesn't increase is refused with a 409.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Durable Streams protocol, section 4",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "121",
+       "quote": "Bytes are strictly ordered by offset"
+      },
+      {
+       "label": "Durable Streams protocol: producers",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "369",
+       "quote": "used for retry safety"
+      },
+      {
+       "label": "Durable Streams protocol: Stream-Seq",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "316",
+       "quote": "less than or equal to the last appended sequence"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A local recording stays listed as Recorded until it is uploaded or removed: the CLI lists local recordings, uploading changes their status, and remove deletes them.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Replay CLI: list",
+       "url": "https://docs.replay.io/reference/replay-cli/commands",
+       "quote": "display all your uploaded and local (Recorded) replays"
+      },
+      {
+       "label": "Replay CLI: remove",
+       "url": "https://docs.replay.io/reference/replay-cli/commands",
+       "quote": "Allows you to remove one or more recordings"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Evidence Must Be New",
+   "claims": [
+    {
+     "id": "c3-8",
+     "claim": "That summary is the run's receipt. Whoever doubts the claim needn't take the author's word: the recordings went to a team, and the links lead to them.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Replay docs: other CI providers, upload",
+       "url": "https://docs.replay.io/reference/test-runners/playwright/other-ci-providers",
+       "quote": "upload replays to your team"
+      },
+      {
+       "label": "Replay CLI: authentication",
+       "url": "https://docs.replay.io/reference/replay-cli/commands",
+       "quote": "Replay CLI requires you to log in when uploading your recordings"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Proof You Can Watch",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A recording is opened in Replay DevTools or analyzed with Replay MCP, so it is inspected with tools rather than played back as a video.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Replay CLI: intro",
+       "url": "https://docs.replay.io/reference/replay-cli/commands",
+       "quote": "can be opened in Replay DevTools or analyzed with Replay MCP"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Playwright's video size defaults to the viewport size scaled down to fit 800x800, so 1280x720 has to be set on purpose.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Playwright docs: videos",
+       "url": "https://playwright.dev/docs/videos",
+       "quote": "The video size defaults to the viewport size scaled down to fit 800x800."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Now one playhead sweeps both witnesses at once. The stagger, the crossing and the arrival of each message are things you can watch happen on screen.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Playwright docs: videos",
+       "url": "https://playwright.dev/docs/videos",
+       "quote": "The video of the viewport is placed in the top-left corner of the output video"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Loop, Closed",
+   "claims": [
+    {
+     "id": "c5-4",
+     "claim": "The finally block never runs after SIGKILL, which can't be caught. A runner that catches SIGTERM or SIGINT can still run its teardown.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MDN: try...catch, finally",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch",
+       "quote": "will always be executed before control flow exits the entire construct"
+      },
+      {
+       "label": "Node process: signal events",
+       "url": "https://nodejs.org/api/process.html",
+       "quote": "'SIGKILL' cannot have a listener installed"
+      },
+      {
+       "label": "Node process: signal events",
+       "url": "https://nodejs.org/api/process.html",
+       "quote": "Signal events will be emitted when the Node.js process receives a signal"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "That is the doctrine in one sentence: the world is disposable, and the evidence stays until someone deletes it. A green checkmark asks for your trust; this loop hands you two recordings and a film instead.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Replay CLI: remove",
+       "url": "https://docs.replay.io/reference/replay-cli/commands",
+       "quote": "Allows you to remove one or more recordings"
+      },
+      {
+       "label": "Replay CLI: remove, example output",
+       "url": "https://docs.replay.io/reference/replay-cli/commands",
+       "quote": "1 recording(s) deleted"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

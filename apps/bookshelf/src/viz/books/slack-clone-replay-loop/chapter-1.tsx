@@ -1,380 +1,639 @@
-// One Command, One World
-//
-// Backed by: scripts/record-two-replays.mjs (spawns
-// `emulate start --service durable-streams,auth0 --port 4100 --seed
-// emulate.config.yaml` and `src/server.mjs` with DURABLE_STREAMS_URL /
-// AUTH0_EMULATOR_URL / PORT=5175 env, then waitForHttp on /api/health),
-// README.md ("pnpm record:replay"), and the emulate submodule (BLamy/emulate)
-// that keeps the whole loop on loopback — no real network services.
-//
-// Machine: the local stage assembling itself. The command chip fires, the
-// emulator and app nodes rise inside a loopback boundary (services bind
-// 127.0.0.1 and the env wires point at them), a health probe round-trips until
-// READY — and the centerpiece beat is a packet aimed at the real internet that
-// turns back to 127.0.0.1 instead of leaving.
-import { CAMERA_HOME, Camera, Timeline, cameraInterp, colors, ease } from '../../core';
+// Looping the Slack Clone with Replay, chapter 1: one command builds a sealed room of stand-ins, and its doors stand open
+import { CAMERA_HOME, Camera, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
-import { Connection, RequestFlow, ServiceNode, Zone } from '../../primitives';
+import recording from './chapter-1.voice.json';
+import {
+  AuthBox,
+  BLUE_L,
+  Backdrop,
+  Browser,
+  CastDefs,
+  ChatApp,
+  Cloud,
+  CommandChip,
+  DIM,
+  GOOD,
+  Glow,
+  KeyIcon,
+  Laptop,
+  MUTED,
+  Avatar,
+  REC,
+  RED_L,
+  Room,
+  StreamsBox,
+  TEAL_L,
+  TEXT,
+  TROUBLE,
+  Txt,
+  bump,
+  clamp01,
+  commandWidth,
+  lerp,
+  mix,
+  mono,
+  span,
+  win,
+} from './cast';
+import type { Box } from './cast';
 
-const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const ID = 'slack-clone-replay-loop-1';
+const on = voice.on;
 
-/* ---------------------------------------------------------------- layout */
-const WALL = { x: 100, y: 120, w: 800, h: 440 };
-const CMD = { x: 150, y: 60 };
-const NODE_W = 270; // wide enough that the sublabels stay inside their boxes
-const STREAMS = { x: 270, y: 250 };
-const AUTH = { x: 270, y: 430 };
-const APP = { x: 700, y: 340 };
-const SCRIPT = { x: 700, y: 170 };
-const OUTSIDE = { x: 1120, y: 340 };
-const READY = { x: 700, y: 480 };
+const t = {
+  doctrine: on(0, 'doctrine'),
+  claim: on(0, 'claim'),
+  cheap: on(0, 'cheap'),
+  recording: on(0, 'a#2'),
+  loop: on(0, 'one full loop'),
+  realApp: on(0, 'real app'),
+  slack: on(0, 'a slack'),
+  users: on(0, 'two users'),
+  l1: voice.at(1),
+  command: on(1, 'one command'),
+  run: on(1, 'run it'),
+  script: on(1, 'script'),
+  building: on(1, 'building'),
+  before: on(1, 'before'),
+  l2: voice.at(2),
+  raises: on(2, 'raises'),
+  emulators: on(2, 'two emulators'),
+  seed: on(2, 'seed file'),
+  streams: on(2, 'a durable'),
+  carry: on(2, 'carry'),
+  auth: on(2, 'an auth'),
+  sign: on(2, 'sign users'),
+  ports: on(2, 'local ports'),
+  l3: voice.at(3),
+  app: on(3, 'chat app'),
+  env: on(3, 'environment'),
+  envDone: voice.after(3, 'variables'),
+  never: on(3, 'never learns'),
+  wire: on(3, 'every wire'),
+  l3end: voice.end(3),
+  l4: voice.at(4),
+  refuses: on(4, 'refuses'),
+  polls: on(4, 'polls'),
+  trips: on(4, 'round trip'),
+  until: on(4, 'until'),
+  l5: voice.at(5),
+  standins: on(5, 'stand-ins'),
+  local: on(5, 'meant to stay local'),
+  notReal: on(5, 'not the real'),
+  l6: voice.at(6),
+  reaches: on(6, 'reaches in'),
+  every: on(6, 'every network'),
+  another: on(6, 'another machine'),
+  reach: on(6, 'reach them'),
+  change: on(6, 'change'),
+  l7: voice.at(7),
+  green: on(7, 'goes green'),
+  seeded: on(7, 'seeded'),
+  notByte: on(7, 'not byte'),
+  noKey: on(7, 'no signing key'),
+  newKey: on(7, 'new signing key'),
+  l8: voice.at(8),
+  browsers: on(8, 'two browsers'),
+  record: on(8, 'record everything'),
+  only: on(8, 'a recording'),
+  still: on(8, 'holds still'),
+  end: voice.duration,
+};
 
-const CAM_CMD: CameraState = { x: 430, y: 220, k: 1.3 };
-const CAM_EMU: CameraState = { x: 420, y: 340, k: 1.25 };
-const CAM_APP: CameraState = { x: 640, y: 300, k: 1.18 };
-const CAM_WALL: CameraState = { x: 700, y: 340, k: 1.0 };
-const CAM_WIDE: CameraState = { x: 640, y: 340, k: 0.98 };
+// ── geometry, worked out once ──────────────────────────────────────────────
+const ROOM: Box = { x: 640, y: 292, w: 1080, h: 480 }; // x 100..1180, y 52..532
+const RL = ROOM.x - ROOM.w / 2;
+const RT = ROOM.y - ROOM.h / 2;
+const CHIP_W = commandWidth(28);
+const CHIP = { x: 150 + CHIP_W / 2, y: 108 };
+const SCRIPT: Box = { x: CHIP.x, y: 190, w: CHIP_W, h: 80 };
+const STREAMS: Box = { x: 300, y: 318, w: 300, h: 118 };
+const AUTH: Box = { x: 300, y: 450, w: 300, h: 100 };
+const SEED: Box = { x: 700, y: 392, w: 110, h: 140 };
+const APP: Box = { x: 1010, y: 340, w: 250, h: 240 };
+const PREVIEW: Box = { x: 640, y: 290, w: 400, h: 250 };
+// wires from the app back to the emulators
+const W1 = { x0: APP.x - APP.w / 2, y0: 300, x1: STREAMS.x + STREAMS.w / 2, y1: 322 };
+const W2 = { x0: APP.x - APP.w / 2, y0: 420, x1: AUTH.x + AUTH.w / 2, y1: 450 };
+const wirePath = (w: typeof W1) => `M${w.x0},${w.y0} C${w.x0 - 150},${w.y0} ${w.x1 + 150},${w.y1} ${w.x1},${w.y1}`;
+const cubic = (w: typeof W1, u: number) => {
+  const p0 = [w.x0, w.y0];
+  const p1 = [w.x0 - 150, w.y0];
+  const p2 = [w.x1 + 150, w.y1];
+  const p3 = [w.x1, w.y1];
+  const v = 1 - u;
+  return [0, 1].map((k) => v * v * v * p0[k] + 3 * v * v * u * p1[k] + 3 * v * u * u * p2[k] + u * u * u * p3[k]);
+};
+// the health ping: script → app, and back
+const HP = { x0: SCRIPT.x + SCRIPT.w / 2, y0: 190, cx: 780, cy: 108, x1: APP.x, y1: APP.y - APP.h / 2 };
+const quad = (u: number) => {
+  const v = 1 - u;
+  return [v * v * HP.x0 + 2 * v * u * HP.cx + u * u * HP.x1, v * v * HP.y0 + 2 * v * u * HP.cy + u * u * HP.y1];
+};
+const TRIP = 1.15; // seconds for one round trip
+const tripStarts = () => [t.polls, t.trips, t.until];
 
-/* -------------------------------------------------------------- timeline */
-export function buildScene() {
+// camera framings
+const ZOOM: CameraState = { x: 640, y: 340, k: 0.72 };
+const FINAL: CameraState = { x: 640, y: 262, k: 0.7 };
+
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const cmdU = tl.channel('cmdU', 0); // the pnpm record:replay chip
-  const wallU = tl.channel('wallU', 0); // the hermetic boundary draws on
-  const emuU = tl.channel('emuU', 0); // emulator nodes rise
-  const appU = tl.channel('appU', 0); // src/server.mjs rises
-  const wireU = tl.channel('wireU', 0); // env-var wires
-  const healthU = tl.channel('healthU', 0); // 0..3 = three /api/health round trips
-  const escapeU = tl.channel('escapeU', 0); // 0..1 the bounce-off-the-wall packet
-  const wallFlash = tl.channel('wallFlash', 0);
-  const readyU = tl.channel('readyU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
-
-  /* — beat 1 · the claim this book answers — */
-  let t = 0.4;
-  t = tl.caption({
-    at: t,
-    dur: 6.2,
-    text: 'In the last two books, the doctrine: a claim is cheap, a recording is evidence. This book is one full loop actually running, around a real app — a Slack style chat for two users.',
-  });
-  tl.tween(cam, CAM_CMD, { at: t - 5.6, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0.5);
-
-  /* — beat 2 · one command — */
-  t = tl.caption({
-    at: t,
-    dur: 5.4,
-    text: 'The whole loop hangs off one command. Run it, and a script starts building a world before a single test moves.',
-  });
-  tl.tween(cmdU, 1, { at: t - 4.8, dur: 0.7, ease: ease.enter });
-  t = tl.hold(t, 0.5);
-
-  /* — beat 3 · the emulators — */
-  t = tl.caption({
-    at: t,
-    dur: 6.4,
-    text: 'First it raises two emulators from a seed file: a durable streams service to carry the chat, and an auth service to sign users in. Both are local processes on local ports.',
-  });
-  tl.tween(cam, CAM_EMU, { at: t - 6.0, dur: 1.4, ease: ease.move });
-  tl.tween(emuU, 1, { at: t - 5.2, dur: 1.0, ease: ease.enter });
-  t = tl.hold(t, 0.5);
-
-  /* — beat 4 · the app — */
-  t = tl.caption({
-    at: t,
-    dur: 6.2,
-    text: 'Then the chat app itself, told where its dependencies live through environment variables. It never learns a real address — every wire points back into this room.',
-  });
-  tl.tween(cam, CAM_APP, { at: t - 5.8, dur: 1.4, ease: ease.move });
-  tl.tween(appU, 1, { at: t - 5.4, dur: 0.8, ease: ease.enter });
-  tl.tween(wireU, 1, { at: t - 4.2, dur: 1.2, ease: ease.draw });
-  t = tl.hold(t, 0.5);
-
-  /* — beat 5 · the health poll — */
-  t = tl.caption({
-    at: t,
-    dur: 6.0,
-    text: 'The script refuses to start testing on hope. It polls the health endpoint, round trip after round trip, until the app actually answers.',
-  });
-  tl.tween(healthU, 3, { at: t - 5.6, dur: 4.6, ease: ease.linear });
-  t = tl.hold(t, 0.4);
-
-  /* — beat 6 · the wall — */
-  t = tl.caption({
-    at: t,
-    dur: 5.6,
-    text: 'And around all of it, a wall. This world is hermetic: no real auth provider, no real streaming service, no network weather.',
-  });
-  tl.tween(cam, CAM_WALL, { at: t - 5.2, dur: 1.6, ease: ease.move });
-  tl.tween(wallU, 1, { at: t - 4.6, dur: 1.4, ease: ease.draw });
-  t = tl.hold(t, 0.4);
-
-  /* — beat 7 · the bounce — */
-  t = tl.caption({
-    at: t,
-    dur: 6.0,
-    text: 'Watch what happens if anything reaches for the real internet. It hits the boundary and comes straight back. Nothing outside this box can make two runs differ.',
-  });
-  tl.tween(escapeU, 1, { at: t - 5.4, dur: 3.2, ease: ease.linear });
-  tl.tween(wallFlash, 1, { at: t - 3.9, dur: 0.3, ease: ease.pop });
-  tl.tween(wallFlash, 0, { at: t - 3.0, dur: 0.9, ease: ease.move });
-  t = tl.hold(t, 0.5);
-
-  /* — beat 8 · ready — */
-  t = tl.caption({
-    at: t,
-    dur: 5.2,
-    text: 'The health check goes green. The stage is standing, sealed, and deterministic — the same run, every run.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: t - 4.8, dur: 1.6, ease: ease.move });
-  tl.tween(readyU, 1, { at: t - 3.6, dur: 0.5, ease: ease.pop });
-  t = tl.hold(t, 0.5);
-
-  /* — beat 9 · close — */
-  t = tl.caption({
-    at: t,
-    dur: 5.6,
-    text: 'That matters because of what comes next: two browsers are about to record everything they see. A recording is only evidence if the world it recorded holds still.',
-  });
-  tl.tween(dimU, 1, { at: t - 5.2, dur: 1.0, ease: ease.move });
-  tl.tween(closeU, 1, { at: t - 4.6, dur: 0.7, ease: ease.enter });
-  tl.hold(t, 1.0);
-
-  return { tl, cam, cmdU, wallU, emuU, appU, wireU, healthU, escapeU, wallFlash, readyU, dimU, closeU };
+  tl.tween(cam, ZOOM, { at: t.l5, dur: 1.3, ease: ease.move });
+  tl.tween(cam, CAMERA_HOME, { at: t.l7, dur: 1.2, ease: ease.move });
+  tl.tween(cam, FINAL, { at: t.l8 + 0.2, dur: 1.4, ease: ease.move });
+  return { tl, clock, cam };
 }
-
 const scene = buildScene();
 
-/* -------------------------------------------------- local subcomponents */
-
-function CommandChip({ u, dim }: { u: number; dim: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  return (
-    <g transform={`translate(${CMD.x}, ${CMD.y + (1 - uu) * 10})`} opacity={uu * (1 - 0.85 * dim)}>
-      <rect width={330} height={40} rx={9} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-      <text x={18} y={26} fill={colors.ACCENT} fontSize={16} fontFamily={MONO} fontWeight={700}>
-        $ pnpm record:replay
-      </text>
-    </g>
-  );
-}
-
-/** The packet that tries to leave — out toward the internet, then turns back to 127.0.0.1. */
-function EscapePacket({ u }: { u: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0 || uu >= 1) return null;
-  const x0 = APP.x + NODE_W / 2 + 8;
-  const y0 = APP.y;
-  const xw = WALL.x + WALL.w; // the wall
-  // out for the first half, reflected for the second
-  const leg = uu < 0.5 ? uu / 0.5 : 1 - (uu - 0.5) / 0.5;
-  const x = x0 + (xw - 6 - x0) * leg;
-  const out = uu < 0.5;
-  const col = out ? colors.WARM : colors.TEAL;
-  return (
-    <g>
-      <circle cx={x} cy={y0} r={6} fill={col} />
-      <text x={xw - 12} y={y0 + 56} textAnchor="end" fill={col} fontSize={13} fontFamily={MONO}>
-        {out ? 'to the real internet?' : 'addressed to 127.0.0.1: back here'}
-      </text>
-    </g>
-  );
-}
-
-/** What actually keeps the loop local: the bind address and the env wiring, nothing more. */
-function WallNote({ u, dim }: { u: number; dim: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  return (
-    <text
-      x={WALL.x + 16}
-      y={WALL.y + WALL.h - 14}
-      fill={colors.MUTED}
-      fontSize={12}
-      fontFamily={MONO}
-      opacity={uu * (1 - 0.85 * dim)}
-    >
-      services bind 127.0.0.1 · env vars point here
-    </text>
-  );
-}
-
-/** The ghost of the outside world — present only to be unreachable. */
-function Outside({ u, dim }: { u: number; dim: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  return (
-    <g opacity={0.4 * uu * (1 - 0.85 * dim)}>
-      <circle cx={OUTSIDE.x} cy={OUTSIDE.y} r={46} fill="none" stroke={colors.MUTED} strokeWidth={1.5} strokeDasharray="5 6" />
-      <text x={OUTSIDE.x} y={OUTSIDE.y - 2} textAnchor="middle" fill={colors.MUTED} fontSize={13}>
-        the real
-      </text>
-      <text x={OUTSIDE.x} y={OUTSIDE.y + 16} textAnchor="middle" fill={colors.MUTED} fontSize={13}>
-        internet
-      </text>
-    </g>
-  );
-}
-
-function ReadyBadge({ u }: { u: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  return (
-    <g transform={`translate(${READY.x}, ${READY.y})`} opacity={uu}>
-      <rect x={-108} y={-18} width={216} height={36} rx={18} fill={colors.POSITIVE} opacity={0.16} />
-      <rect x={-108} y={-18} width={216} height={36} rx={18} fill="none" stroke={colors.POSITIVE} strokeWidth={1.6} />
-      <text y={5} textAnchor="middle" fill={colors.POSITIVE} fontSize={13.5} fontFamily={MONO} fontWeight={700}>
-        GET /api/health → 200
-      </text>
-    </g>
-  );
-}
-
-function ClosingCard({ u }: { u: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  return (
-    <g transform={`translate(640, ${596 + (1 - uu) * 12})`} opacity={uu}>
-      <rect x={-330} y={-28} width={660} height={60} rx={12} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-      <text y={-4} textAnchor="middle" fill={colors.TEXT} fontSize={19} fontWeight={700}>
-        A local world holds still.
-      </text>
-      <text y={18} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-        emulate start --service durable-streams,auth0 · src/server.mjs · 127.0.0.1
-      </text>
-    </g>
-  );
-}
-
-/* ------------------------------------------------------------ the frame */
-function renderFrame(s: SceneState) {
-  const dim = clamp01(s.get(scene.dimU));
-  const emu = s.get(scene.emuU);
-  const app = s.get(scene.appU);
-  const wire = s.get(scene.wireU);
-  const health = s.get(scene.healthU);
-  const healthFrac = health > 0 && health < 3 ? health % 1 : 0;
-  const wallFlash = clamp01(s.get(scene.wallFlash));
-  return (
-    <>
-      <Outside u={s.get(scene.wallU)} dim={dim} />
-      <Zone
-        x={WALL.x}
-        y={WALL.y}
-        w={WALL.w}
-        h={WALL.h}
-        label="loopback — everything on 127.0.0.1"
-        kind="group"
-        u={s.get(scene.wallU)}
-        color={wallFlash > 0 ? colors.TEAL : undefined}
-        dim={0.7 * dim}
-      />
-      <WallNote u={s.get(scene.wallU)} dim={dim} />
-      <CommandChip u={s.get(scene.cmdU)} dim={dim} />
-
-      {/* env wires, beneath the nodes */}
-      <Connection
-        from={{ x: APP.x - NODE_W / 2, y: APP.y - 16 }}
-        to={{ x: STREAMS.x + NODE_W / 2, y: STREAMS.y }}
-        u={wire}
-        label="DURABLE_STREAMS_URL"
-        color={colors.TEAL}
-        dim={dim}
-        labelSize={12}
-      />
-      <Connection
-        from={{ x: APP.x - NODE_W / 2, y: APP.y + 16 }}
-        to={{ x: AUTH.x + NODE_W / 2, y: AUTH.y }}
-        u={wire}
-        label="AUTH0_EMULATOR_URL"
-        color={colors.SECONDARY}
-        dim={dim}
-        labelSize={12}
-      />
-      <Connection
-        from={{ x: SCRIPT.x, y: SCRIPT.y + 32 }}
-        to={{ x: APP.x, y: APP.y - 36 }}
-        u={clamp01(health * 3)}
-        dashed
-        dim={dim}
-        labelSize={12}
-      />
-
-      <ServiceNode
-        x={STREAMS.x}
-        y={STREAMS.y}
-        kind="queue"
-        label="durable-streams"
-        sublabel=":4100"
-        w={NODE_W}
-        labelSize={16}
-        u={clamp01(emu * 1.4)}
-        dim={dim}
-      />
-      <ServiceNode
-        x={AUTH.x}
-        y={AUTH.y}
-        kind="gateway"
-        label="auth0 emulator"
-        sublabel=":4101 · seed emulate.config.yaml"
-        w={NODE_W}
-        labelSize={16}
-        u={clamp01(emu * 1.4 - 0.3)}
-        dim={dim}
-      />
-      <ServiceNode
-        x={APP.x}
-        y={APP.y}
-        kind="server"
-        label="chat app"
-        sublabel="src/server.mjs · PORT 5175"
-        w={NODE_W}
-        labelSize={16}
-        u={app}
-        glow={clamp01(s.get(scene.readyU))}
-        status={s.get(scene.readyU) > 0.5 ? 'ok' : undefined}
-        dim={dim}
-      />
-      <ServiceNode
-        x={SCRIPT.x}
-        y={SCRIPT.y}
-        kind="fn"
-        label="the loop script"
-        sublabel="scripts/record-two-replays.mjs"
-        w={NODE_W}
-        labelSize={16}
-        u={s.get(scene.cmdU)}
-        dim={dim}
-      />
-
-      {/* the health poll: repeated round trips script → app */}
-      {healthFrac > 0 && (
-        <RequestFlow
-          path={[
-            { x: SCRIPT.x + 60, y: SCRIPT.y + 34 },
-            { x: APP.x + 60, y: APP.y - 38 },
-          ]}
-          u={healthFrac}
-          roundTrip
-          label="GET /api/health"
-          color={colors.WARM}
-          responseColor={health > 2 ? colors.POSITIVE : colors.MUTED}
-          labelSize={12}
-          opacity={1 - 0.85 * dim}
-        />
-      )}
-
-      <EscapePacket u={s.get(scene.escapeU)} />
-      <ReadyBadge u={s.get(scene.readyU) * (1 - dim)} />
-      <ClosingCard u={s.get(scene.closeU)} />
-    </>
-  );
-}
+const toScreen = (c: CameraState, X: number, Y: number) => [640 + (X - c.x) * c.k, 360 + (Y - c.y) * c.k];
 
 export function Render({ s }: { s: SceneState }) {
-  return <Camera {...s.get(scene.cam)}>{renderFrame(s)}</Camera>;
+  const T = s.get(scene.clock);
+  const cam = s.get(scene.cam);
+
+  // ── the room ──
+  const roomIn = win(T, 0, 0.5);
+  const stillAt = t.still;
+  const life = T < stillAt ? T : stillAt + (1 - Math.exp(-(T - stillAt) * 1.5)) / 1.5; // slows to a stop on "holds still"
+  const phase = life * 0.045 + win(T, t.loop, 1.6, ease.move);
+  const dashed = win(T, t.standins, 0.9, ease.move);
+  const doors = win(T, t.every, 0.8, ease.move);
+  const doorGlow = doors * (1 - win(T, t.l7, 1.0, ease.move));
+  const final = win(T, t.l8 + 0.2, 1.2, ease.move);
+  const innerLabels = 1 - win(T, t.l8, 0.5, ease.move);
+  const namesOut = 1 - win(T, t.l7, 0.6, ease.move); // names not talked about in line 7 leave
+
+  // ── line 0: the doctrine, then the example app ──
+  const claimIn = win(T, t.doctrine, 0.7, ease.move);
+  const strike = win(T, t.cheap, 0.5, ease.draw);
+  const evidIn = win(T, t.recording, 0.7, ease.move);
+  const doctrineOut = win(T, t.realApp, 0.6, ease.move);
+  const preview = win(T, t.slack, 0.7, ease.pop) * (1 - win(T, t.l1, 0.6, ease.move));
+  const usersIn = win(T, t.users, 0.6, ease.pop) * (1 - win(T, t.l1, 0.6, ease.move));
+
+  // ── line 1: the command and the script ──
+  const chipIn = win(T, t.command, 0.6, ease.pop);
+  const chipGlow = bump(T, t.run, 1.0) + win(T, t.green, 0.6) * 0.8;
+  const oneCmd = span(T, t.command, t.l2, 0.5, 0.5);
+  const scriptIn = win(T, t.script, 0.8, ease.move);
+  const scriptLines = win(T, t.building, 1.2, ease.linear);
+  const noTest = span(T, t.before, t.raises, 0.5, 0.5);
+
+  // ── line 2: emulators from a seed file ──
+  const emuIn = win(T, t.emulators, 0.7, ease.enter);
+  const seedIn = span(T, t.seed, t.l3, 0.6, 0.6);
+  const seeding = clamp01((T - t.seed - 0.4) / 0.9);
+  const streamsName = win(T, t.streams, 0.5);
+  const authName = win(T, t.auth, 0.5);
+  const flow = T < t.carry ? 0 : (life - t.carry) * 1.6;
+  const keyTurn = bump(T, t.sign, 1.2);
+  const ports = span(T, t.ports, t.l3end + 0.5, 0.5, 0.6);
+
+  // ── line 3: the app and its wires ──
+  const appIn = win(T, t.app, 0.8, ease.move);
+  const wires = win(T, t.env, 1.0, ease.draw) * (1 - win(T, t.l3end + 0.5, 0.8, ease.move));
+  const envLabels = span(T, t.env, t.l3end + 0.5, 0.5, 0.6);
+  const envNote = span(T, t.envDone, t.l3end + 0.5, 0.5, 0.6);
+  const wirePulse = T > t.wire ? ((T - t.wire) * 0.7) % 1 : -1;
+
+  // ── line 4: health check, three round trips ──
+  const health = span(T, t.polls, t.l5 + 0.6, 0.5, 0.6);
+  const trips = tripStarts();
+  const answered = win(T, trips[2] + TRIP, 0.4);
+
+  // ── line 5: stand-ins ──
+  const standLabel = span(T, t.standins, t.every, 0.5, 0.5);
+  const localLabel = span(T, t.local, t.l6, 0.5, 0.5);
+  const ghosts = span(T, t.notReal, t.l6, 0.5, 0.6);
+  const ghostCross = win(T, t.notReal + 0.3, 0.6, ease.draw);
+
+  // ── line 6: open doors, another machine ──
+  const cloud = span(T, t.reaches, t.another, 0.6, 0.6);
+  const everyLabel = span(T, t.every, t.l7, 0.5, 0.6);
+  const laptop = span(T, t.another, t.l7, 0.7, 0.7);
+  const intrude = clamp01((T - t.reach) / 1.0);
+  const notSeed = span(T, t.change, t.l7, 0.5, 0.6);
+
+  // ── line 7: green, seeded alike, not byte for byte ──
+  const badge = win(T, t.green, 0.6, ease.pop);
+  const seededIn = span(T, t.seeded, t.l8, 0.6, 0.6);
+  const notByte = span(T, t.notByte, t.l8, 0.6, 0.6);
+  const keysIn = span(T, t.noKey, t.l8, 0.6, 0.6);
+  const newKey = win(T, t.newKey, 0.7, ease.pop);
+
+  // ── line 8: two browsers about to record ──
+  const browsers = win(T, t.browsers, 0.8, ease.move);
+  const recDots = win(T, t.record, 0.5);
+  const twoLabel = span(T, t.browsers, t.only, 0.5, 0.5);
+  const argument = win(T, t.only, 0.8, ease.move);
+
+  const healthBadgeText = final > 0.5 ? '200' : 'health → 200';
+
+  // screen-space helpers for the outside world
+  const [rsL, rsT] = toScreen(cam, RL, RT);
+  const [rsR, rsB] = toScreen(cam, RL + ROOM.w, RT + ROOM.h);
+  const rsMidY = (rsT + rsB) / 2;
+
+  return (
+    <g>
+      <CastDefs id={ID} />
+      <Backdrop id={ID} />
+      <Camera {...cam}>
+        <Room id={ID} b={ROOM} opacity={roomIn} phase={phase} dashed={dashed} doors={doors} doorGlow={doorGlow}>
+          <Txt x={RL + ROOM.w - 40} y={RT + 42} size={32} anchor="end" color={TEXT} weight={700} opacity={roomIn}>
+            one machine
+          </Txt>
+        </Room>
+
+        {/* line 0: the doctrine */}
+        <g opacity={1 - doctrineOut} transform={`translate(0, ${-60 * doctrineOut})`}>
+          <g opacity={claimIn} transform={`translate(${-80 * (1 - claimIn)}, 0)`}>
+            <Txt x={640} y={235} size={50} weight={700} color={mix('#eef2f8', '#6b7488', strike)}>
+              a claim is cheap
+            </Txt>
+            {strike > 0 && (
+              <line x1={455} y1={237} x2={455 + 370 * strike} y2={237} stroke={TROUBLE} strokeWidth={5} strokeLinecap="round" />
+            )}
+          </g>
+          <g opacity={evidIn} transform={`translate(${80 * (1 - evidIn)}, 0)`}>
+            <Glow x={358} y={337} r={30} color={REC} opacity={evidIn} />
+            <circle cx={358} cy={337} r={12} fill={REC} />
+            <Txt x={665} y={335} size={56} weight={800} color="#ffffff">
+              a recording is evidence
+            </Txt>
+          </g>
+        </g>
+
+        {/* line 0: the example app, two users */}
+        {preview > 0.01 && (
+          <g transform={`translate(${PREVIEW.x},${PREVIEW.y}) scale(${preview}) translate(${-PREVIEW.x},${-PREVIEW.y})`}>
+            <ChatApp id={ID} b={PREVIEW} glow={0.6} />
+          </g>
+        )}
+        <Avatar id={ID} who="ada" x={330} y={290} r={56 * usersIn} opacity={usersIn} />
+        <Avatar id={ID} who="linus" x={950} y={290} r={56 * usersIn} opacity={usersIn} />
+        <Txt x={330} y={378} size={30} opacity={usersIn}>
+          Ada
+        </Txt>
+        <Txt x={950} y={378} size={30} opacity={usersIn}>
+          Linus
+        </Txt>
+        <Txt x={640} y={455} size={28} color={MUTED} opacity={preview}>
+          an example app: chat for two
+        </Txt>
+
+        {/* line 1: no test yet */}
+        {noTest > 0.01 && (
+          <g opacity={noTest}>
+            <circle cx={APP.x} cy={300} r={64} fill="none" stroke={DIM} strokeWidth={3} strokeDasharray="10 8" />
+            <path d={`M${APP.x - 20},${270} L${APP.x + 32},${300} L${APP.x - 20},${330} Z`} fill={DIM} opacity={0.6} />
+            <Txt x={APP.x} y={402} size={30} color={MUTED}>
+              no test yet
+            </Txt>
+          </g>
+        )}
+
+        {/* the script */}
+        {scriptIn > 0.01 && (
+          <g>
+            <clipPath id={`${ID}-script-clip`}>
+              <rect x={SCRIPT.x - SCRIPT.w / 2 - 4} y={SCRIPT.y - SCRIPT.h / 2 - 4} width={SCRIPT.w + 8} height={(SCRIPT.h + 16) * scriptIn} />
+            </clipPath>
+            <g clipPath={`url(#${ID}-script-clip)`}>
+              <rect x={SCRIPT.x - SCRIPT.w / 2} y={SCRIPT.y - SCRIPT.h / 2} width={SCRIPT.w} height={SCRIPT.h} rx={12} fill="#141a28" stroke="#5b6b88" strokeWidth={2} />
+              <Txt x={SCRIPT.x - SCRIPT.w / 2 + 20} y={SCRIPT.y - 14} size={28} anchor="start" color={TEXT} opacity={namesOut}>
+                the loop script
+              </Txt>
+              {[0, 1, 2, 3].map((i) => {
+                const p = clamp01(scriptLines * 4 - i);
+                const w = [70, 110, 52, 90][i];
+                const x0 = SCRIPT.x - SCRIPT.w / 2 + 20 + [0, 84, 208, 274][i];
+                return p > 0 ? <rect key={i} x={x0} y={SCRIPT.y + 16} width={w * p} height={9} rx={4.5} fill={[GOOD, BLUE_L, TEAL_L, RED_L][i]} opacity={0.75} /> : null;
+              })}
+            </g>
+          </g>
+        )}
+
+        {/* line 2: the seed file and the emulators */}
+        {seedIn > 0.01 && (
+          <g opacity={seedIn} transform={`translate(0, ${40 * (1 - seedIn)})`}>
+            <path
+              d={`M${SEED.x - SEED.w / 2},${SEED.y - SEED.h / 2} H${SEED.x + SEED.w / 2 - 26} L${SEED.x + SEED.w / 2},${SEED.y - SEED.h / 2 + 26} V${SEED.y + SEED.h / 2} H${SEED.x - SEED.w / 2} Z`}
+              fill="#e6ebf3"
+              stroke="#ffffff"
+              strokeWidth={2}
+            />
+            {[0, 1, 2, 3, 4].map((i) => (
+              <rect key={i} x={SEED.x - SEED.w / 2 + 16} y={SEED.y - 30 + i * 18} width={[60, 44, 70, 50, 62][i]} height={7} rx={3.5} fill="#4b5872" />
+            ))}
+            <Txt x={SEED.x} y={SEED.y + SEED.h / 2 + 30} size={30}>
+              seed file
+            </Txt>
+          </g>
+        )}
+        {seeding > 0 && seeding < 1 &&
+          [STREAMS, AUTH].map((b, i) => {
+            const u = clamp01(seeding * 1.4 - i * 0.4);
+            if (u <= 0 || u >= 1) return null;
+            const x = lerp(SEED.x - SEED.w / 2, b.x + b.w / 2, u);
+            const y = lerp(SEED.y, b.y, u) - Math.sin(Math.PI * u) * 40;
+            return <rect key={i} x={x - 18} y={y - 5} width={36} height={10} rx={5} fill="#e6ebf3" opacity={Math.sin(Math.PI * u)} />;
+          })}
+
+        <g opacity={emuIn} transform={`translate(0, ${30 * (1 - emuIn)})`}>
+          <StreamsBox id={ID} b={STREAMS} flow={flow} glow={bump(T, t.streams, 1.2)} />
+          {/* a message that is not in the seed */}
+          {notSeed > 0.01 && (
+            <g opacity={notSeed}>
+              <rect x={STREAMS.x + 70} y={STREAMS.y - STREAMS.h * 0.2 - 11} width={30} height={22} rx={4} fill={TROUBLE} />
+              <Glow x={STREAMS.x + 85} y={STREAMS.y - STREAMS.h * 0.2} r={30} color={TROUBLE} />
+            </g>
+          )}
+          <Txt x={STREAMS.x} y={STREAMS.y + 26} size={30} opacity={streamsName * namesOut}>
+            durable streams
+          </Txt>
+          <AuthBox id={ID} b={AUTH} glow={bump(T, t.auth, 1.2)} keyDx={-62} keyAngle={-25 * keyTurn} />
+          <Txt x={AUTH.x + 62} y={AUTH.y + 2} size={32} opacity={authName * innerLabels}>
+            auth
+          </Txt>
+          {bump(T, t.sign, 1.2) > 0 && <Glow x={AUTH.x - 62} y={AUTH.y + 5} r={50} color={TEAL_L} opacity={bump(T, t.sign, 1.2)} />}
+        </g>
+        {/* port tags */}
+        <g opacity={ports}>
+          <Txt x={STREAMS.x + STREAMS.w / 2 + 18} y={STREAMS.y - 24} size={28} anchor="start" font={mono} color={BLUE_L}>
+            :4100
+          </Txt>
+          <Txt x={AUTH.x + AUTH.w / 2 + 18} y={AUTH.y - 24} size={28} anchor="start" font={mono} color={TEAL_L}>
+            :4101
+          </Txt>
+          <Txt x={STREAMS.x + STREAMS.w / 2 + 18} y={258} size={22} anchor="start" color={MUTED}>
+            example ports
+          </Txt>
+        </g>
+
+        {/* line 3: the chat app and its wires */}
+        {wires > 0.01 && (
+          <g>
+            {[W1, W2].map((w, i) => (
+              <g key={i}>
+                <path d={wirePath(w)} fill="none" stroke={i === 0 ? BLUE_L : TEAL_L} strokeWidth={3} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - wires} opacity={0.9} />
+                {wirePulse >= 0 &&
+                  [0, 0.5].map((o) => {
+                    const u = (wirePulse + o) % 1;
+                    const [px, py] = cubic(w, u);
+                    return <circle key={o} cx={px} cy={py} r={6} fill={i === 0 ? BLUE_L : TEAL_L} opacity={wires} />;
+                  })}
+                <circle cx={w.x1} cy={w.y1} r={6} fill={i === 0 ? BLUE_L : TEAL_L} opacity={wires} />
+              </g>
+            ))}
+          </g>
+        )}
+        <g opacity={envLabels}>
+          <Txt x={735} y={283} size={21} font={mono} color={BLUE_L}>
+            DURABLE_STREAMS_URL
+          </Txt>
+          <Txt x={735} y={472} size={21} font={mono} color={TEAL_L}>
+            AUTH0_EMULATOR_URL
+          </Txt>
+        </g>
+        <Txt x={765} y={378} size={24} color={MUTED} opacity={envNote}>
+          env var = a setting
+        </Txt>
+
+        <g opacity={appIn} transform={`translate(0, ${50 * (1 - appIn)})`}>
+          <ChatApp id={ID} b={APP} live={answered} glow={answered * (1 - final) * 0.8} />
+          <Txt x={APP.x} y={APP.y + APP.h / 2 + 32} size={30} opacity={namesOut}>
+            chat app
+          </Txt>
+        </g>
+
+        {/* line 4: the health check, round trip after round trip */}
+        {health > 0.01 && (
+          <g opacity={health}>
+            <path d={`M${HP.x0},${HP.y0} Q${HP.cx},${HP.cy} ${HP.x1},${HP.y1}`} fill="none" stroke="#5b6b88" strokeWidth={2.5} strokeDasharray="6 8" />
+            {trips.map((at, i) => {
+              const u = (T - at) / TRIP;
+              if (u <= 0 || u >= 1) return null;
+              const along = u < 0.5 ? u * 2 : 2 - u * 2;
+              const [px, py] = quad(along);
+              const back = u >= 0.5;
+              const c = back ? (i === 2 ? GOOD : '#8a93a6') : '#e6ebf3';
+              return (
+                <g key={i}>
+                  <Glow x={px} y={py} r={22} color={c} />
+                  <circle cx={px} cy={py} r={9} fill={c} />
+                </g>
+              );
+            })}
+            {trips.map((at, i) => {
+              const r = win(T, at + TRIP, 0.4, ease.pop);
+              if (r <= 0) return null;
+              const x = [522, 650, 778][i];
+              const ok = i === 2;
+              return (
+                <g key={`r${i}`} opacity={r}>
+                  <rect x={x - 58} y={232} width={116} height={40} rx={20} fill={ok ? '#0f3b2c' : '#232a38'} stroke={ok ? GOOD : '#6b7488'} strokeWidth={2} />
+                  <Txt x={x} y={253} size={22} color={ok ? GOOD : '#c3cad6'} halo={false}>
+                    {['not yet', 'still not', 'answers'][i]}
+                  </Txt>
+                </g>
+              );
+            })}
+            <Txt x={705} y={318} size={22} color={MUTED}>
+              health check =
+            </Txt>
+            <Txt x={705} y={348} size={22} color={MUTED}>
+              a page that says the app is up
+            </Txt>
+          </g>
+        )}
+
+        {/* line 7: health badge and the two stamps */}
+        {badge > 0.01 && (
+          <g opacity={badge} transform={`translate(${APP.x},${APP.y - APP.h / 2 - 40}) scale(${0.6 + 0.4 * badge})`}>
+            <rect x={final > 0.5 ? -80 : -112} y={-24} width={final > 0.5 ? 160 : 224} height={48} rx={24} fill="#0f3b2c" stroke={GOOD} strokeWidth={2.5} />
+            <Txt x={0} y={1} size={final > 0.5 ? 40 : 26} font={mono} color={GOOD} halo={false} weight={700}>
+              {healthBadgeText}
+            </Txt>
+          </g>
+        )}
+        {seededIn > 0.01 && (
+          <g opacity={seededIn} transform={`translate(690, 262) scale(${0.85 + 0.15 * seededIn}) rotate(-3)`}>
+            <rect x={-150} y={-46} width={300} height={92} rx={14} fill="#0d2a22" stroke={GOOD} strokeWidth={3} />
+            <Txt x={0} y={-19} size={28} color="#e9fff6" halo={false}>
+              seeded the same
+            </Txt>
+            <Txt x={0} y={19} size={28} color="#e9fff6" halo={false}>
+              every start
+            </Txt>
+          </g>
+        )}
+        {notByte > 0.01 && (
+          <g opacity={notByte}>
+            <Txt x={690} y={345} size={34} weight={800} color={TROUBLE}>
+              not byte for byte
+            </Txt>
+          </g>
+        )}
+        {keysIn > 0.01 && (
+          <g opacity={keysIn}>
+            {[0, 1].map((i) => {
+              const x = 608 + i * 165;
+              const teeth = i === 0 ? [1, 0.3, 0.75, 0.5] : [0.4, 1, 0.2, 0.9];
+              const show = i === 0 ? 1 : newKey;
+              return (
+                <g key={i} opacity={show} transform={`translate(0, ${16 * (1 - show)})`}>
+                  <rect x={x - 70} y={406} width={140} height={70} rx={12} fill="#1b2232" stroke={TROUBLE} strokeWidth={2} />
+                  <KeyIcon x={x + 4} y={436} s={1.05} color={i === 0 ? TEAL_L : TROUBLE} teeth={teeth} />
+                  <Txt x={x} y={500} size={26} color={TEXT}>
+                    {i === 0 ? 'start 1' : 'start 2'}
+                  </Txt>
+                </g>
+              );
+            })}
+            <Txt x={690} y={384} size={24} color={MUTED} opacity={newKey}>
+              new key on first use
+            </Txt>
+          </g>
+        )}
+      </Camera>
+
+      {/* ── outside the room, drawn in screen space ── */}
+      {/* the command chip sits on top of everything */}
+      <Camera {...cam}>
+        <CommandChip x={CHIP.x} y={CHIP.y - 40 * (1 - chipIn)} opacity={chipIn} glow={chipGlow} />
+        <Txt x={CHIP.x + CHIP_W / 2 + 22} y={CHIP.y} size={28} anchor="start" color={MUTED} opacity={oneCmd}>
+          one command
+        </Txt>
+      </Camera>
+
+      {/* line 5: the real services, crossed out */}
+      {ghosts > 0.01 &&
+        [
+          { x: (40 + rsL) / 2, a: 'real auth', b: 'provider' },
+          { x: (rsR + 1240) / 2, a: 'real streaming', b: 'service' },
+        ].map((g, i) => (
+          <g key={i} opacity={ghosts}>
+            <rect x={g.x - 92} y={rsMidY - 62} width={184} height={124} rx={16} fill="none" stroke={MUTED} strokeWidth={2.5} strokeDasharray="9 7" />
+            <Txt x={g.x} y={rsMidY - 16} size={24} color={MUTED}>
+              {g.a}
+            </Txt>
+            <Txt x={g.x} y={rsMidY + 16} size={24} color={MUTED}>
+              {g.b}
+            </Txt>
+            {[-16, 16].map((dy) => (
+              <line key={dy} x1={g.x - 82} y1={rsMidY + dy} x2={g.x - 82 + 164 * ghostCross} y2={rsMidY + dy} stroke={TROUBLE} strokeWidth={4} strokeLinecap="round" opacity={ghostCross > 0 ? 1 : 0} />
+            ))}
+          </g>
+        ))}
+      <Txt x={640} y={rsT} size={30} weight={700} color={TEXT} opacity={standLabel}>
+        stand-ins
+      </Txt>
+      <Txt x={640} y={rsT - 50} size={28} color={MUTED} opacity={localLabel}>
+        meant to stay local
+      </Txt>
+
+      {/* line 6: the outside reaches in */}
+      {cloud > 0.01 && (
+        <g opacity={cloud}>
+          <Cloud x={1140} y={rsT + 40} s={0.85} />
+          <Txt x={1140} y={rsT + 100} size={22} color={MUTED}>
+            the real internet
+          </Txt>
+          {(() => {
+            const go = win(T, t.reaches, 1.0, ease.move);
+            const enter = win(T, t.every, 0.7, ease.move);
+            const x = lerp(1140, rsR + 14, go) - 70 * enter;
+            const y = lerp(rsT + 40, rsT + (rsB - rsT) * 0.33, go);
+            return (
+              <g opacity={1 - enter * 0.9}>
+                <Glow x={x} y={y} r={24} color={TROUBLE} />
+                <circle cx={x} cy={y} r={9} fill={TROUBLE} />
+              </g>
+            );
+          })()}
+        </g>
+      )}
+      <Txt x={640} y={rsB} size={28} weight={700} color={TROUBLE} opacity={everyLabel}>
+        every network interface
+      </Txt>
+      {laptop > 0.01 && (
+        <g opacity={laptop} transform={`translate(${-80 * (1 - laptop)}, 0)`}>
+          <Laptop x={(40 + rsL) / 2} y={rsT + (rsB - rsT) * 0.67 - 10} s={1} color={TROUBLE} />
+          <Txt x={(40 + rsL) / 2} y={rsT + (rsB - rsT) * 0.67 + 62} size={22} color={TEXT}>
+            another machine
+          </Txt>
+          <Txt x={(40 + rsL) / 2} y={rsT + (rsB - rsT) * 0.67 + 90} size={22} color={TEXT}>
+            on the network
+          </Txt>
+          {intrude > 0 && intrude < 1 && (() => {
+            const [sx, sy] = toScreen(cam, STREAMS.x + 85, STREAMS.y - STREAMS.h * 0.2);
+            const x0 = (40 + rsL) / 2 + 40;
+            const y0 = rsT + (rsB - rsT) * 0.67 - 20;
+            const dx = rsL;
+            const dy = rsT + (rsB - rsT) * 0.67;
+            const u = ease.move(intrude);
+            const x = u < 0.4 ? lerp(x0, dx, u / 0.4) : lerp(dx, sx, (u - 0.4) / 0.6);
+            const y = u < 0.4 ? lerp(y0, dy, u / 0.4) : lerp(dy, sy, (u - 0.4) / 0.6);
+            return (
+              <g>
+                <Glow x={x} y={y} r={24} color={TROUBLE} />
+                <circle cx={x} cy={y} r={9} fill={TROUBLE} />
+              </g>
+            );
+          })()}
+        </g>
+      )}
+      {notSeed > 0.01 && (() => {
+        const [sx, sy] = toScreen(cam, STREAMS.x + STREAMS.w / 2 + 14, STREAMS.y - STREAMS.h * 0.2);
+        return (
+          <Txt x={sx} y={sy} size={24} weight={700} color={TROUBLE} opacity={notSeed} anchor="start">
+            not in the seed
+          </Txt>
+        );
+      })()}
+
+      {/* line 8: two browsers about to record */}
+      {browsers > 0.01 &&
+        (['ada', 'linus'] as const).map((who, i) => {
+          const bx = i === 0 ? 150 : 1130;
+          const b: Box = { x: bx, y: 142 - 30 * (1 - browsers), w: 210, h: 150 };
+          return (
+            <g key={who} opacity={browsers}>
+              <path
+                d={`M${b.x - 70},${b.y + b.h / 2} L${b.x + 70},${b.y + b.h / 2} L${i === 0 ? rsL + 200 * cam.k : rsR - 200 * cam.k},${rsT + 160 * cam.k} Z`}
+                fill={i === 0 ? '#e0a030' : '#8b6fd0'}
+                opacity={0.1 * recDots}
+              />
+              <Browser id={ID} b={b} who={who} rec={recDots} title={who === 'ada' ? 'Ada' : 'Linus'} titleSize={22} />
+              <Avatar id={ID} who={who} x={b.x} y={b.y + 18} r={34} />
+            </g>
+          );
+        })}
+      <Txt x={640} y={110} size={32} weight={700} color={TEXT} opacity={twoLabel}>
+        two browsers will record
+      </Txt>
+      {argument > 0.01 && (
+        <g opacity={argument} transform={`translate(0, ${20 * (1 - argument)})`}>
+          <Txt x={640} y={72} size={22} color={MUTED}>
+            the book's argument
+          </Txt>
+          <Txt x={640} y={118} size={32} weight={700} color="#ffffff">
+            evidence needs a world
+          </Txt>
+          <Txt x={640} y={160} size={32} weight={700} color="#ffffff">
+            that holds still
+          </Txt>
+        </g>
+      )}
+    </g>
+  );
 }
+
 export const vizScene = () => scene;

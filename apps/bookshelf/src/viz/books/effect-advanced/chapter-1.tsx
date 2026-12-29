@@ -108,6 +108,28 @@ const T_FORM_C = voice.on(10, 'last crate');
 const T_PK4 = voice.on(10, 'next pull');
 const T_TOKEN = voice.on(10, 'amber');
 
+// line 11's demo run through filter and take
+const DEMO_T0 = voice.on(11, 'take') + 0.3;
+const DEMO_GAP = 0.55;
+const DEMO_V = 220; // px a second
+const DEMO_X0 = X0 + 30;
+const FILTER_X = 640;
+const TAKE_X = 840;
+const DEMO_N = 7;
+const DEMO_TAKE = 2;
+const demoDropped = (i: number) => i % 2 === 1;
+const demoSpawn = (i: number) => DEMO_T0 + i * DEMO_GAP;
+/** the gate shuts when the take-th kept element has passed the take station */
+const T_GATE = (() => {
+  let kept = 0;
+  for (let i = 0; i < DEMO_N; i++) {
+    if (demoDropped(i)) continue;
+    kept++;
+    if (kept === DEMO_TAKE) return demoSpawn(i) + (TAKE_X + 20 - DEMO_X0) / DEMO_V;
+  }
+  return DEMO_T0 + 4;
+})();
+
 function buildScene() {
   const tl = new Timeline();
   voice.captions(tl);
@@ -186,6 +208,8 @@ function buildScene() {
   tl.tween(open, 0, { at: T_BACK, dur: 1.3, ease: ease.move });
   const streamLbl = vis(tl, 'streamLbl', voice.on(6, 'thin wrapper') - 0.3, T_PULL);
   const chan = vis(tl, 'chan', voice.on(6, 'channel'), T_PULL + 0.6, 0.7);
+  // crates ride into the wrapper as soon as it is open, before the inner channel is named
+  const flowIn = vis(tl, 'flowIn', voice.on(6, 'A stream'), T_PULL + 0.6, 0.6);
   const arr = vis(tl, 'arr', voice.on(6, 'non-empty'), voice.at(7) + 0.4);
   const chanName = vis(tl, 'chanName', voice.on(7, 'channel'), T_PULL, 0.6, 0.6);
   const ports = [
@@ -231,7 +255,7 @@ function buildScene() {
   tl.tween(tokX, 1, { at: voice.on(10, 'flows'), dur: voice.on(10, 'and the collector') - voice.on(10, 'flows'), ease: ease.move });
   const lid = tl.channel('lid', 0);
   tl.tween(lid, 1, { at: voice.on(10, 'seals') - 0.25, dur: 0.6, ease: ease.move });
-  const list = vis(tl, 'list', voice.on(10, 'every value'), voice.end(10) + 0.3, 0.6, 0.6);
+  const list = vis(tl, 'list', voice.on(10, 'every value') - 0.1, voice.on(11, 'Map') + 0.3, 0.3, 0.5);
 
   // line 11: more stations, scoped bubbles
   const shiftMap = tl.channel('shiftMap', 0);
@@ -243,13 +267,16 @@ function buildScene() {
   const fm = vis(tl, 'fm', voice.on(11, 'flatMap'), undefined, 0.7);
   const cc = vis(tl, 'cc', voice.on(11, 'concat'), undefined, 0.7);
   const scope = vis(tl, 'scope', voice.on(11, 'may give'), undefined, 0.5);
+  // filter and take at work: a short run of elements, some dropped, then the take gate shuts
+  const gate = tl.channel('gate', 0);
+  tl.tween(gate, 1, { at: T_GATE, dur: 0.45, ease: ease.move });
 
   return {
     tl, cam, life, push, pullArrow, pullFade, desc, codeA, codeB, codeC, srcLit, mapIn, trayIn, running, pk1, demand,
     form, cx, flip, drop, chunkLbl, groups, many, mapLbl, station, pace, pk2, busy, parked, pk3, waiting, bp, open,
     streamLbl, chan, arr, chanName, ports, pullC, back, stepLbl, steps, exChunk, exFail, exDone, rails, shared, ride,
     checker, sortU, rename, renameFail, flipLbl, pk4, empty, tokIn, tokX, lid, list, shiftMap, filterIn, takeIn, fm,
-    cc, scope,
+    cc, scope, flowIn, gate,
   };
 }
 const scene = buildScene();
@@ -475,10 +502,59 @@ export function Render({ s }: { s: SceneState }) {
   }
   els.push(...boxEls, ...tilesEls);
 
+  // line 11: elements run through filter and take; filter drops some, take shuts its gate after two
+  const demo: ReactElement[] = [];
+  if (t > DEMO_T0 && lineOp > 0.01) {
+    let kept = 0;
+    for (let i = 0; i < DEMO_N; i++) {
+      const s0 = demoSpawn(i);
+      if (s0 >= T_GATE || t < s0) continue;
+      const dropped = demoDropped(i);
+      const keeper = !dropped && kept < DEMO_TAKE;
+      const parkX = 945 - kept * 52;
+      if (!dropped) kept++;
+      const age = t - s0;
+      let x = DEMO_X0 + age * DEMO_V;
+      let y = CY;
+      let a = clamp01(age * 4);
+      if (dropped && x > FILTER_X) {
+        const fall = (x - FILTER_X) / DEMO_V;
+        x = FILTER_X;
+        y = CY + 150 * fall * fall + 70 * fall;
+        a *= clamp01(1 - fall / 1.1);
+      }
+      if (keeper) {
+        x = Math.min(x, parkX);
+      } else if (t > T_GATE) {
+        // the source stops: whatever has not passed take fades where it is
+        const k = clamp01((t - T_GATE) / 0.5);
+        x = Math.min(x, DEMO_X0 + (T_GATE - s0) * DEMO_V);
+        if (!dropped) x = Math.min(x, TAKE_X - 44);
+        a *= 1 - k;
+      } else if (!dropped) {
+        x = Math.min(x, TAKE_X - 44);
+      }
+      if (a <= 0.01) continue;
+      demo.push(
+        <g key={`dm${i}`} opacity={a}>
+          <Tile x={x} y={y} v={9} text="A" s={50} />
+        </g>,
+      );
+    }
+  }
+  const gate = v(S.gate);
+  if (gate > 0.01) {
+    const gy = lerp(PY - HH, PY + HH, 0.5);
+    els.push(
+      <rect key="gate" x={TAKE_X - 7} y={PY - HH + 6} width={14} height={(gy - (PY - HH) - 6) * 2 * smooth(gate)} rx={6} fill={INK} opacity={0.85 * lineOp} />,
+    );
+  }
+
   // stations drawn over the crates (translucent), so the change happens inside
   els.push(<Station key="map" x={mapX} y={PY} name="map: n × 10" drop={v(S.mapIn)} pulse={stPulse} opacity={lineOp} />);
   els.push(<Station key="filter" x={640} y={PY} name="filter" drop={v(S.filterIn)} pulse={0} opacity={lineOp} />);
   els.push(<Station key="take" x={840} y={PY} name="take" drop={v(S.takeIn)} pulse={0} opacity={lineOp} />);
+  els.push(...demo);
 
   // the tray's lid and seal
   const lid = v(S.lid);
@@ -636,7 +712,9 @@ export function Render({ s }: { s: SceneState }) {
     const cx1 = lerp(CUT.x1 - 44, BOX.x + BOX.w / 2, m);
     const chh = lerp(72, BOX.h / 2, m);
     const boxOp = Math.max(chanA, pullC) * cutOp * (1 - back);
-    if (boxOp > 0.01) {
+    const flowA = Math.max(chanA, v(S.flowIn)) * (1 - pullC);
+    const flowOp = cutOp * (1 - back);
+    if (boxOp > 0.01 || flowA * flowOp > 0.01) {
       const lit = v(S.chanName);
       cut.push(
         <g key="chan" opacity={boxOp}>
@@ -709,7 +787,6 @@ export function Render({ s }: { s: SceneState }) {
         </Label>,
       );
       const arr = v(S.arr);
-      const flowA = chanA * (1 - pullC);
       if (flowA > 0.01) {
         const sizes = [2, 3, 1];
         const L = cx1 - cx0 - 120;
@@ -718,9 +795,9 @@ export function Render({ s }: { s: SceneState }) {
           const x = cx0 + 60 + u * L;
           const a = clamp01(Math.min(u, 1 - u) * 8) * flowA;
           const w = crateWidth(n, 38);
-          cut.push(<CrateBox key={`fc${i}`} uid={UID} x={x - w / 2} y={CUT.cy + 18 - 27} w={w} h={54} opacity={a * boxOp} />);
+          cut.push(<CrateBox key={`fc${i}`} uid={UID} x={x - w / 2} y={CUT.cy + 18 - 27} w={w} h={54} opacity={a * flowOp} />);
           for (let j = 0; j < n; j++) {
-            cut.push(<Tile key={`fa${i}-${j}`} x={x - w / 2 + 38 * 0.22 + 19 + j * 38 * 1.18} y={CUT.cy + 18} v={9} text="A" s={38} opacity={a * boxOp} />);
+            cut.push(<Tile key={`fa${i}-${j}`} x={x - w / 2 + 38 * 0.22 + 19 + j * 38 * 1.18} y={CUT.cy + 18} v={9} text="A" s={38} opacity={a * flowOp} />);
           }
         });
         cut.push(

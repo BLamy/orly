@@ -894,6 +894,15 @@ export function Render({ s }: { s: SceneState }) {
                 <Txt x={above ? x : x - 44} y={above ? RING.cy - RING.ry - 12 : y + 9} size={26} anchor={above ? 'middle' : 'end'} color={stn.color} weight={700}>
                   {stn.label}
                 </Txt>
+                {/* two keys, two jobs: the wallet service's key pays, the endpoint's key signs the receipt */}
+                {(i === 2 || i === 3) && (
+                  <Txt x={i === 2 ? x + 44 : x - 44} y={i === 2 ? y + 8 : y + 42} size={22} anchor={i === 2 ? 'start' : 'end'} color={DIM} weight={600}>
+                    {i === 2 ? 'its key ' : 'signed by '}
+                    <tspan fontFamily={MONO} fill={YELLOW} fontWeight={700}>
+                      {i === 2 ? 'a5f3…9c21' : '9630…8f31'}
+                    </tspan>
+                  </Txt>
+                )}
               </g>
             );
           })}

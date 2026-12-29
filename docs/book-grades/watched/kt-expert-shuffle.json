@@ -1,440 +1,313 @@
 {
  "slug": "kt-expert-shuffle",
  "title": "The Expert Shuffle",
- "gradedAt": "2026-12-25",
- "fingerprint": "644f31253500eeb6",
- "watchedAt": "2026-12-25T23:50:49.188Z",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "52bab4b02329503b",
+ "watchedAt": "2026-12-29T08:56:06.622Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
+ "round": 2,
  "scores": {
-  "accuracy": 6,
+  "accuracy": 6.5,
   "depth": 6.5,
-  "clarity": 7,
+  "clarity": 7.5,
   "story": 8,
-  "visual": 7.5,
-  "sync": 8,
-  "sound": 8,
-  "curiosity": 7.5
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 8
  },
- "mean": 7.31,
+ "mean": 7.56,
  "pass": false,
  "notes": {
-  "accuracy": "Most sourced lines hold: the ratio override (ch1 1:08), front-loading (ch2 0:42), the deferred lowest-weight experts (ch3 0:58) and the trigger conditions (ch4 1:10) all match their quotes. Held back by the ch1 1:19 budget display showing 24 seats after the 10% ratio has overridden it, by the ch4 0:37 headline figures (70.22 against 56.57 to 58.60 at 10%) which have no source line, and by the ch3 1:01 gauge bands (1–4, 5–7) that no quoted line contains. The ch1 1:06 'dies out of memory at boot' claim is unsourced and stated more firmly than the on-stage 'may cause'.",
-  "depth": "The mechanisms are real: the per-layer budget against the global ratio (ch1 0:43 to 1:18), the four placement rules, the deferred lowest-weight experts (ch3 0:35), and the three-condition trigger (ch4 1:10). It stops short of an expert's questions: the cost of the live reshuffle during prefill is absent, the ch4 0:12 dip of uniform at half the seats is never explained, and the accuracy price of deferral is only a label. This is a sharp overview, not a depth the expert would fully respect.",
-  "clarity": "Narration is speakable and one idea lands per beat; on-screen labels define 'router' (ch1 0:14) and 'prefill' (ch4 0:53). 'Mixture of experts', 'card versus system memory' and 'hot/cold' are used before they are explained. 'Everything above the line' (ch1 0:31) refers to a vertical line, so a newcomer has to translate it to 'left of'. The ch4 legend names 'dynamic update' from 0:02, before the term is explained at 0:37.",
-  "story": "The arc is strong: the ch1 'who gets them?' question (1:23) is answered by the four strategies in ch2; ch2's 'hold that thought' (1:16) is paid off in ch4 at 0:35; and ch4 closes on 'precision is the lever' (1:34). Chapter 3 is the weakest link to the seating thread, bridged only by its last line ('next: seats move', 1:31).",
-  "visual": "Most frames carry the idea without the caption: the two-lane clock at ch3 0:47–0:58, the heat meter at ch2 0:33, and the traffic bars at ch1 0:26 all read cleanly. The weak frames are ch1 0:16–0:22, where the router's dots sit on its label; ch2 0:42–1:11, where a bar chart appears with no ratio label until 1:11; ch3 0:01–0:09, where the lanes are nearly empty; and ch4 0:21–0:30, where every curve hooks down past 100% in a way that reads as a data drop.",
-  "sync": "Labels and motion land on their words in every chapter: the meter moves as it is named (ch2 1:33), '100.67' and '79.71' arrive with the 80% sentence (ch2 1:11 to 1:15), and the lanes close as 'the bubbles close' is said (ch3 0:55). Held back by the ch3 'gaps closed' label, which appears before the lanes visibly close, and by ch1 0:33 to 0:43, where the card region sweeps to five columns and back while 'a flag says how many' is spoken.",
-  "sound": "The recording is steady: -17.3 to -17.4 LUFS in every chapter, no slips, lines timed at 127 to 180 wpm, and identifiers are kept off the voice ('a flag says how many', 'the update flag'). Held back by the four hurried lines in ch3, which were slowed to 168 wpm after recording and can sound slow-motion, and by the spoken 'Qwen' at ch4 0:00, a pronunciation risk I cannot hear.",
-  "curiosity": "The planted question from ch2 pays off in ch4, and the 70-against-57 contrast at 10% is a result a viewer wants to check. The final 'precision is the lever' line leaves a clear next question. The trigger conditions and the placement table both invite reading the code. It is held back because the 10% figures are uncited, so the headline result cannot be checked from the film."
+  "accuracy": "Most numbers trace to quoted rows: the benchmark at 10, 40, 50 and 80%, the four placement values, 24 = 6 layers × 4, 72 left in system memory, and 96 → 10 at a 0.1 ratio. Ch1 at 0:56–1:09 says pushing too far 'dies out of memory at boot', but the README only says 'may cause OOM', and the on-screen label also says 'may cause'. Ch2 at 0:33–0:42 shows 19%, 27% and 69% heat-captured readings that are invented (tagged only 'made-up heat'), and the claim that frequency beats an even spread 'ever could' rests on them. Ch4 at 0:35 says the static strategies 'sit near fifty six' when they span 56.57–58.60, and the '512' threshold at 1:16 is not in any quoted source.",
+  "depth": "Good on trade-offs: the budget, the latency-versus-video-memory meter, the deferral dial with its use-with-care band, and the prefill gate. It stays at README level, though. It never says how the statistics file is built, what a live reshuffle costs or moves, or why one layer of lateness is safe. The 1.45× figure is a single quoted number with no conditions.",
+  "clarity": "Terms are defined on screen before the narration needs them: 'prefill: the model reads your prompt', 'activation_stats.pt', 'one layer later'. Each chapter makes one idea per beat and the sentences are speakable. The weak spot is ch2 at 0:15–0:24, where the uniform deal is drawn as one column of six cells, which the voice does not explain.",
+  "story": "The arc is tight. Ch1 ends by setting up 'which experts deserve them' (four strategies), ch2 ends with 'what if the seating chart could change while the server runs? Hold that thought', ch3 pays off the deferral question in its own right, and ch4 answers the held question with the live reshuffle. The closing line ('precision is the lever') sets up the next book without a loose end.",
+  "visual": "Frames are legible and uncluttered, the heat grids carry the idea, and the meter, bar and timeline sketches read at a glance, with honest 'made-up' or 'sketch' tags. Weak spots: ch1 0:47 to 0:53 draws the 24 seats as a left-justified block and then a staircase before they land on the hot cells at 0:56; ch3 0:33 'waiting on this' is tiny and collides with its arrow.",
+  "sync": "Labels land on their words: the median lag is about 0.1 to 0.5 s and nothing appears early. Examples: 'Card: video memory' at 0:38 with the line; 'gaps closed' at 0:55 with the bubbles; '70.22' at 0:42 with 'seventy'; 'while the server runs?' at 1:25 with its words. Two small mismatches: 'may cause out-of-memory' appears at 1:06 while the voice says 'dies out of memory at boot', and the meter reads 69% before the narration says 'with skewed traffic'.",
+  "sound": "Loudness is consistent across chapters (about -17.3 LUFS, peak about -1.7 dB), pauses are reasonable (longest 1.54 s), and not one word is a slip. Identifiers are spoken as plain phrases ('a flag', 'an eighty billion parameter Qwen'). Pace is in band overall (140–153 wpm), but ch1 lines run up to 180 wpm, and ch3 had four lines hurried in the take and then slowed in processing.",
+  "curiosity": "The hook works: 'Hold that thought', then 'next book... precision is the lever'. The live-reshuffle question is sharp, and the viewer wants to see how the prefill counter works. The open question about what happens to the seats after the prompt ends is left unasked."
  },
  "issues": [
   {
    "chapter": 1,
-   "at": "1:19",
+   "at": "0:56",
    "severity": "major",
-   "problem": "Right after the 10% ratio is shown overriding the per-layer count (the 4 per layer strikes out at 1:16), the budget reads '24 seats, how many: the budget' and the grid returns to 24 outlined cells. A viewer learns the budget is 24 when the narration has just said the ratio replaces that number.",
-   "fix": "Keep the seat count at 10 under the ratio (or show 'per layer' only when no ratio is set), and say which rule is in effect in the line-7 frames.",
+   "problem": "Narration says pushing the budget too far means 'the server dies out of memory at boot'. The README only says more GPU experts 'may cause OOM'; the on-screen label at 1:06 also says 'may cause'. The voice states a certain, boot-time crash the source does not support.",
+   "fix": "Say 'push too far and you may run out of video memory', matching the label and the README.",
    "grader": 1
   },
   {
    "chapter": 1,
-   "at": "0:47",
+   "at": "0:00",
    "severity": "major",
-   "problem": "The narration says 'the hottest cells across all layers lift onto the card', but the frame at 0:55 has exactly four outlined cells in every one of the six layers. The picture shows a per-layer ranking, which the words deny.",
-   "fix": "Say 'in each layer, the four hottest cells lift onto the card', and keep 'across all layers' for the ratio flag, where it is true.",
-   "grader": 1
+   "problem": "The narration says '256 columns in the big models', but the stage labels Qwen3-Next-80B at 512 (shown from 0:07). The spoken figure is wrong for the model the book later benchmarks.",
+   "fix": "Say '256 experts per layer in DeepSeek-V3, 512 in Qwen3-Next-80B'.",
+   "grader": 2
   },
   {
    "chapter": 1,
    "at": "1:06",
    "severity": "major",
-   "problem": "'Push too far and the server dies out of memory at boot' has no source line, and the on-stage label says 'may cause out-of-memory'. The narration states as fact what the stage hedges.",
-   "fix": "Source the boot-time failure or soften the narration to 'may run out of memory'; match the stage wording.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:48",
-   "severity": "major",
-   "problem": "'With frequency placement, the hottest cells across all layers lift onto the card' conflicts with the four-per-layer budget. The frames show exactly four cells per row (24 on the card), and the cited line says nothing about per-layer or global ranking.",
-   "fix": "State what the cited source says about ranking, and make the frames and narration agree on per-layer or global selection.",
+   "problem": "'Push too far and the server dies out of memory at boot' goes beyond the README, which says only 'May cause OOM'. A viewer learns a specific failure mode the source does not state.",
+   "fix": "Say 'push too far and it may run out of video memory'.",
    "grader": 2
   },
   {
    "chapter": 1,
-   "at": "1:02",
+   "at": "0:07",
    "severity": "major",
-   "problem": "'Push too far and the server dies out of memory at boot' has no source (line 5 is unsourced) and is stronger than the on-screen label 'may cause out-of-memory'.",
-   "fix": "Say 'may run out of memory at boot' and cite the flag's documentation for it.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:43",
-   "severity": "major",
-   "problem": "Line 4 says the hottest cells 'across all layers' lift onto the card. The budget is four per layer, and the frame at 0:55 shows 24 on the card, which is four in each of six layers. The on-screen mechanism is per layer, so a viewer learns the wrong ranking scope.",
-   "fix": "Say 'the hottest cells in each layer lift onto the card: four per layer, 24 in all', or otherwise match the per-layer picture.",
+   "problem": "The stage labels Qwen3-Next-80B at 512 experts per layer, but the narration says 256 columns in 'the big models'. The first number a viewer hears understates the larger model.",
+   "fix": "Say 'two hundred fifty six for DeepSeek-V3, five hundred twelve for Qwen3-Next', or name DeepSeek-V3 instead of 'the big models'.",
    "grader": 3
   },
   {
    "chapter": 1,
-   "at": "0:56",
+   "at": "1:06",
    "severity": "major",
-   "problem": "Line 5 says 'push too far and the server dies out of memory at boot'. It has no source line, and the stage says only 'may cause out-of-memory'.",
-   "fix": "Cite the memory note in the docs, or soften the line to 'can run out of memory at boot' to match the stage.",
+   "problem": "The narration says pushing too far makes 'the server dies out of memory at boot'. The README says only 'May cause OOM', and the on-screen label says 'may cause out-of-memory'.",
+   "fix": "Say 'push too far and it may run out of memory', matching the source and the on-screen label.",
    "grader": 3
   },
   {
    "chapter": 2,
    "at": "0:33",
    "severity": "major",
-   "problem": "'Frequency captures far more of the heat than an even spread ever could' is illustrated by a meter labelled 'made-up heat' with no numbers. 'Far more' is a magnitude no source gives; the source for this line is an inference that only supports 'at least as much'.",
-   "fix": "Narrate 'at least as much as an even spread, and usually more', or cite a measured figure. Keep the made-up badge visible on the meter.",
+   "problem": "The heat-captured meter shows 19% for uniform, 27% for front-loading and 69% for frequency with 'made-up heat' in small type. A viewer will take these as results, and the 'far more... than an even spread ever could' claim rests on them.",
+   "fix": "Drop the numbers, or label the meter 'illustrative, not measured' on screen, and soften 'ever could' to what the top-k property guarantees.",
    "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:15",
+   "severity": "major",
+   "problem": "The uniform deal is outlined as a single column of six cells, and the other three strategies as columns too. That reads as one seat per layer, while the narration says four per layer. The picture contradicts the 'spread evenly across every layer' line.",
+   "fix": "Draw each deal as four cells per layer across all six rows, one colour per strategy, or show one strategy at a time.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "'Frequency captures far more of the heat than an even spread ever could' is false when traffic is flat, where both capture the same share. The source supports only 'at least as much as' an even spread.",
+   "fix": "Say frequency always captures at least as much as an even spread, and far more when traffic is skewed.",
+   "grader": 2
   },
   {
    "chapter": 2,
    "at": "0:38",
    "severity": "major",
-   "problem": "'Frequency captures far more of the heat than an even spread ever could' is false in general. The cited line supports only 'at least as much', and a flat layer would give an even spread the same share.",
-   "fix": "Say frequency captures at least as much of the heat as an even spread, and far more when traffic is skewed as in this layer.",
+   "problem": "The meter values 19%, 69% and 27% are invented ('made-up heat' in small type) but read like measured results, and the viewer is likely to remember them.",
+   "fix": "Label the meter as an example on screen, or drop the numbers and keep the bar shape.",
    "grader": 2
   },
   {
    "chapter": 2,
    "at": "1:02",
    "severity": "major",
-   "problem": "'Frequency beats every other static strategy at each ratio above zero' is backed by one quoted row (80%). The chapter 4 chart shows all strategies meeting at 100%, so the universal claim fails there.",
-   "fix": "Cite every row used, or limit the claim to the ratios shown (40%, 50%, 80%) and drop 'each ratio'.",
-   "grader": 2
+   "problem": "'Frequency beats every other static strategy at each ratio above zero' is untrue at 100%: with every expert on the card, all strategies are the same deal, and the ch4 chart's lines meet there. Only the 80% row is quoted, and the 'top static strategy at every ratio, 10–100%' label repeats the claim.",
+   "fix": "Limit the claim to the ratios the benchmark table reports and show those rows, or drop 'every ratio' and the 100% end.",
+   "grader": 3
   },
   {
-   "chapter": 2,
-   "at": "0:18",
-   "severity": "major",
-   "problem": "The denominators clash. 'Four seats per layer' is 4 of the 16 cells drawn (25%), while the next frames say 'at 50% of seats' and later 'at 80% of experts on the card' for a 512-expert model. A viewer cannot tell which total a percentage refers to.",
-   "fix": "Show the denominator on screen when each percentage appears, or use 'of Qwen's 512 experts' for the benchmark figures and keep 'seats' for the drawn grid only.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "1:01",
-   "severity": "major",
-   "problem": "The gauge bands '1–4 recommended', '5–7 use with care' and '6: may lose accuracy' are given as numbers. The quoted README lines say 'recommended range' and 'use with care' without giving these values, and the 0–7 scale is not sourced at all.",
-   "fix": "Quote the README line that gives the numbers, or drop the numeric bands and say 'a small number is recommended; higher values trade accuracy for latency'.",
+   "chapter": 1,
+   "at": "0:05",
+   "severity": "minor",
+   "problem": "Narration says 'two hundred fifty six columns in the big models', but the stage also shows Qwen3-Next-80B at 512. The line implies 256 is the norm for the big models.",
+   "fix": "Say 'two hundred fifty six or five hundred twelve columns in the big models'.",
    "grader": 1
   },
   {
-   "chapter": 3,
-   "at": "0:55",
-   "severity": "major",
-   "problem": "'Gaps closed' is set beside a card lane that is still hatched for about a third of its length (roughly 3.4 of 7.4 units). The same hatch is kept in the 1:20 schematic. The viewer sees gaps still there.",
-   "fix": "Draw the trailing idle time differently from the gaps between layers, or move the label onto the four contiguous blocks so it reads as 'no gaps between layers'.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:37",
-   "severity": "major",
-   "problem": "The chapter's headline result, 'dynamic update reports seventy tokens per second at 10%' (70.22 on stage), has no source line in the evidence. Line 3 is missing from the sources list.",
-   "fix": "Add the 10% row of the benchmark table as a quote, with the static range 56.57 to 58.60 beside it.",
+   "chapter": 1,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "Several lines run at 170 to 180 words a minute, above the 110–170 band the rubric uses.",
+   "fix": "Add a comma or a beat to the fastest lines, or split the longest sentence in each.",
    "grader": 1
   },
   {
-   "chapter": 4,
-   "at": "0:35",
-   "severity": "major",
-   "problem": "Line 3 has no source. The 10% figures (dynamic 70.22; static 56.57 to 58.60) are not traced to any quote, and 'near fifty six' stretches the top of the static range (58.60).",
-   "fix": "Cite the 10% row of the performance table and describe the static range as 'about 57 to 59'.",
+   "chapter": 1,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'And that skew is money' is never explained, and 'heat' is never defined in the narration.",
+   "fix": "Add one line tying skew to the card catching most of the traffic, e.g. 'a few hot experts can carry most traffic, so a small card can catch most of it'.",
    "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:24",
-   "severity": "major",
-   "problem": "Every curve hooks sharply downward just past the 100% tick, dropping from about 115 to the 70s. The narration never explains it, and it reads as a cliff at full offload or a plotting error.",
-   "fix": "Stop each line at 100%, or label the end-point and explain it in a line of narration.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:29",
-   "severity": "major",
-   "problem": "Each curve ends at 100% and its leader line bends down past the 100% mark into the legend. All five lines seem to fall from about 115 to about 75 tokens per second at the right edge, which reads as a collapse at full card.",
-   "fix": "End the lines at their last point and place the labels directly beside those points with straight leaders, or drop the curved leaders.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:42",
-   "severity": "major",
-   "problem": "Line 3's headline comparison (dynamic update 70.22 at 10%; static strategies 56.57 to 58.60, narrated as 'near fifty six') has no source line. None of the quoted table rows covers the 10% row, and the stage range runs above 'near fifty six'.",
-   "fix": "Cite the 10% row of the benchmark table, and say 'in the high fifties' if the narration keeps 'near fifty six'.",
-   "grader": 3
   },
   {
    "chapter": 1,
    "at": "0:31",
    "severity": "minor",
-   "problem": "'Everything above the line earns video memory' refers to a vertical budget line, so 'above' has no referent on screen.",
-   "fix": "Say 'left of the line' to match the picture.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:16",
-   "severity": "minor",
-   "problem": "In the router frames (16.6s to 22.6s), the traffic dots are drawn over the 'router' label and its 'picks the experts' text, which makes both harder to read.",
-   "fix": "Move the dots below the label, or fade them while the label is on screen.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:07",
-   "severity": "minor",
-   "problem": "'Two hundred fifty six columns in the big models' has no source line, and the stage also shows 'Qwen3-Next-80B: 512', which the narration never mentions.",
-   "fix": "Source the 256 and 512 figures, or name the 512 in the narration.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:52",
-   "severity": "minor",
-   "problem": "The frequency reshuffle (cells moving to scattered positions) runs from about 0:52 to 0:55, roughly a second after the narration says 'lift onto the card'.",
-   "fix": "Start the reshuffle on the word 'lift'.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:07",
-   "severity": "minor",
-   "problem": "Line 0 says 'Two hundred fifty six columns in the big models', while the same frame shows 'Qwen3-Next-80B: 512'. Line 0 has no source, so the 512 figure is untraced.",
-   "fix": "Say 'two hundred fifty six or five hundred twelve columns' and cite the expert counts.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:16",
-   "severity": "minor",
-   "problem": "The rain of hit dots lands on the 'router' label and covers 'picks the experts' from about 0:16 to 0:19.",
-   "fix": "Keep the dots below the label band, or fade them out while the label is on screen.",
+   "problem": "'Everything above the line earns video memory' is said while the divider on screen is vertical, so 'above' points the wrong way.",
+   "fix": "Say 'to the left of the line'.",
    "grader": 2
   },
   {
    "chapter": 1,
    "at": "0:33",
    "severity": "minor",
-   "problem": "The caption says 'everything above the line earns video memory', but the flag is a vertical line, so 'above' is wrong. The card region also swings to five columns at 0:43 before settling at four.",
-   "fix": "Change 'above the line' to 'left of the line', and hold the card at four while the flag line is shown.",
-   "grader": 3
+   "problem": "The heat grid is redrawn as a different scatter between 0:31 and 0:33 with no cue, so the skew pattern just shown disappears.",
+   "fix": "Keep the same pattern through the transition, or add a cut or label that explains the redraw.",
+   "grader": 2
   },
   {
    "chapter": 1,
-   "at": "1:19",
+   "at": "0:47",
    "severity": "minor",
-   "problem": "'24 seats' returns after the ratio flag has been shown overriding the per-layer count, with no sign that the ratio is removed.",
-   "fix": "Add a short cue such as 'back to the per-layer budget' or show the ratio flag being cleared.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:14",
-   "severity": "minor",
-   "problem": "The 'router' label collides with the traffic dots from about 0:16 to 0:22, so the word is partly covered.",
-   "fix": "Move the dots below the label, or fade them out while the label is shown.",
-   "grader": 3
+   "problem": "The 24 seats first appear as a left-justified four-column block, then as a staircase, and only land on the hot cells at 0:56. For about 8 seconds the picture suggests the first experts, not the hottest ones, which the narration says.",
+   "fix": "Animate the seats from the hot cells directly, or show the hot-cell placement before the block appears.",
+   "grader": 2
   },
   {
    "chapter": 2,
    "at": "1:02",
    "severity": "minor",
-   "problem": "'Frequency beats every other static strategy at each ratio above zero' is supported only by the 80% row. The chart shows one ratio, with no sweep across the others.",
-   "fix": "Show the sweep, or cite the other rows that back 'each ratio'.",
+   "problem": "'Frequency beats every other static strategy at each ratio above zero' and the '10–100%' bar caption are backed only by the 80% row in the quoted source. The 10, 40 and 50% rows support it too, but the other ratios are not shown in the evidence.",
+   "fix": "Cite the full table, or say 'at 10, 40, 50 and 80 percent' in the narration.",
    "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:43",
-   "severity": "minor",
-   "problem": "The front-loading frame fills all sixteen cells of layer one, so the chapter's 'four seats per layer' picture (line 0 at 0:00) no longer holds for this strategy.",
-   "fix": "Label the front-loading total (24 seats filled in layer order) so the frame's count is explained.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:42",
-   "severity": "minor",
-   "problem": "'Workloads that hammer the early layers' is not in the cited quote, which says 'testing or specific workload patterns'.",
-   "fix": "Use the cited wording, or cite a source for 'early layers'.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "1:02",
-   "severity": "minor",
-   "problem": "Line 6 says frequency beats every static strategy 'at each ratio above zero'. The quoted sources cover only the 40%, 50% and 80% rows; no quote covers 10–30% or 60–100%.",
-   "fix": "Cite every ratio in the table, or limit the claim to the rows quoted (40, 50 and 80 percent).",
-   "grader": 3
   },
   {
    "chapter": 2,
    "at": "0:33",
    "severity": "minor",
-   "problem": "'Frequency captures far more of the heat than an even spread ever could' is an absolute claim drawn from made-up heat. The cited source says only that frequency places the most-activated experts on the GPU.",
-   "fix": "Say 'on this made-up heat, frequency captures far more than an even spread' and drop 'ever could'.",
+   "problem": "The 'heat captured on the card' meter shows 19% and 69% for uniform and frequency. These values are invented, and the only disclosure is a small grey 'made-up heat' chip that the narration never mentions.",
+   "fix": "Say 'illustrative' in the narration, or remove the figures and keep only the bar comparison.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "1:10",
+   "at": "1:03",
    "severity": "minor",
-   "problem": "The accuracy-risk lamp turns amber while the needle is near 5 (71.7s), before the narration says 'crank it to six'.",
-   "fix": "Make the lamp change at 6, not at 5.",
+   "problem": "Narration says past five 'the model starts paying in quality' and mentions 'stale answers per token'. The source says only 'may introduce noticeable accuracy loss'. The mechanism is not sourced and the outcome is stated as fact.",
+   "fix": "Say 'can cost accuracy', and drop 'stale answers' unless a source states it.",
    "grader": 1
   },
   {
    "chapter": 3,
-   "at": "0:01",
+   "at": "whole chapter",
    "severity": "minor",
-   "problem": "For about eight seconds the stage holds two empty lanes. The purple fill at 4s is decoration, not a process, so the chapter opens with nothing to watch.",
-   "fix": "Start the card and processor work sooner, or cut the wait.",
+   "problem": "Four lines were hurried in the take and then slowed in processing to reach 168 wpm, so the voice is artificial in those lines.",
+   "fix": "Re-record those four lines at a natural pace and remove the time-stretch.",
    "grader": 1
   },
   {
    "chapter": 3,
    "at": "1:09",
    "severity": "minor",
-   "problem": "'The model starts paying in quality' and 'real accuracy risk' (0:58) state as fact what the source says may happen ('may introduce noticeable accuracy loss').",
-   "fix": "Say 'may cost quality' and 'a real accuracy risk' to match the source's hedge.",
+   "problem": "'6: may lose accuracy' singles out six as the threshold. The README gives the 5 to 7 range as 'use with care'; six is not a documented boundary.",
+   "fix": "Label the band '5 to 7: may lose accuracy' to match the source.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "0:59",
+   "at": "1:31",
    "severity": "minor",
-   "problem": "The dial's range of 0 to 7 and the 5 to 7 'use with care' band are not in any cited quote.",
-   "fix": "Cite the maximum setting, or drop the seven from the scale.",
+   "problem": "The on-screen 'project's measured figure: up to 1.45x faster decoding' sits next to a sketch that finishes 'almost a third sooner'. A viewer may take the sketch as the benchmark, and the 'up to' qualifier is not narrated.",
+   "fix": "Say in the narration that the sketch is not the benchmark, and keep 'up to 1.45x' with its qualifier.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "1:28",
+   "at": "0:33",
    "severity": "minor",
-   "problem": "The sketch's 'almost a third sooner' (7.4 against 10.4 units, labelled made-up) sits beside 'project's own figure: up to 1.45x faster decoding'. The quoted source adds 'with accuracy variation below 0.5%', which the chapter leaves out while discussing accuracy risk.",
-   "fix": "Label the sketch as illustrative, and add the 0.5% accuracy figure when the 1.45x figure appears.",
+   "problem": "The 'waiting on this' label is very small and collides with its arrow, so it is hard to read.",
+   "fix": "Enlarge the label and move it clear of the arrow.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "1:03",
+   "at": "0:00",
    "severity": "minor",
-   "problem": "The 1–4 'recommended' and 5–7 'use with care' boundaries are not in the quoted README lines, which carry no numbers.",
-   "fix": "Cite the table cell that gives the boundaries, or say 'a low number' and 'a high number' with the cited wording.",
+   "problem": "Four lines of this chapter were time-stretched to 168 wpm before timing, so the listener hears altered audio. Chapter 1 lines also reach 180 wpm, above the 110 to 170 band.",
+   "fix": "Shorten those lines in the script rather than stretching the recording, and trim the fastest chapter 1 lines.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The deferral flag is never named on screen; the stage shows only 'deferred experts = 0' and later '= 2'. Chapters 1, 2 and 4 all name their flags.",
+   "fix": "Show --kt-max-deferred-experts-per-token once, as the other chapters do.",
    "grader": 3
   },
   {
-   "chapter": 3,
-   "at": "1:28",
-   "severity": "minor",
-   "problem": "The on-screen 'project's own figure: up to 1.45x faster decoding' sits under the made-up schematic, which shows 10.4 to 7.4 units (about 1.41x). The source's qualifier, 'accuracy variation below 0.5%', is left out.",
-   "fix": "Put the project figure in its own labelled caption with its source and the accuracy qualifier, separate from the sketch.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
+   "chapter": 4,
    "at": "0:35",
    "severity": "minor",
-   "problem": "'Waiting on this' overlaps its arrow at 0:35. At 1:01 to 1:03 the dial numerals 0 and 7 sit under the needle.",
-   "fix": "Nudge the labels clear of the arrow and the needle.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Four lines in this chapter were hurried and then slowed to 168 wpm after recording, so those lines can sound slow-motion.",
-   "fix": "Shorten those four lines so they fit at pace, or re-record them.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:46",
-   "severity": "minor",
-   "problem": "'Every static strategy sits near fifty six', while the stage shows 56.57 to 58.60. The upper end is about 2.6 points away and reads as a rounding error.",
-   "fix": "Say 'between about fifty-six and fifty-nine', or state the range.",
+   "problem": "Narration says every static strategy 'sits near fifty six' at 10%, but the quoted row runs 56.57 to 58.60. 58.60 rounds to 59.",
+   "fix": "Say 'between fifty-six and fifty-nine'.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:48",
+   "at": "1:16",
    "severity": "minor",
-   "problem": "'It refuses to trust yesterday' is stated as fact, with a red X over the statistics file. The cited lines say only that routing is collected during prefill, not whether the file is ignored.",
-   "fix": "Say 'it also counts this request's routing live' unless a source says the file is discarded.",
+   "problem": "The on-screen 'docs' example: 512' threshold is not in the quoted source for the prefill-threshold line.",
+   "fix": "Cite the docs line that gives 512, or remove the figure.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:24",
+   "at": "0:59",
    "severity": "minor",
-   "problem": "Each curve ends at 100% with a leader that hooks down to the legend. It reads as a sudden drop in tokens per second rather than a label.",
-   "fix": "Route the leaders to the right edge without bending the data, or label the endpoints directly.",
+   "problem": "The reshuffle frames at about 0:59–1:10 stack the white prefill dots, green arrows and purple outlines over the same grid, so the 'seats move' and 'pulled onto the card' labels compete with the arrows.",
+   "fix": "Fade the prefill dots once the reshuffle starts, and keep the arrows to the seats that actually change.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:02",
+   "at": "0:35",
    "severity": "minor",
-   "problem": "The legend lists 'dynamic update' from 0:02, but its line is first drawn near 0:40, so the viewer meets a term with nothing to show for it.",
-   "fix": "Add the legend entry when its line first appears.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:46",
-   "severity": "minor",
-   "problem": "The y-axis starts at 50 tokens per second, so the gap between 70 and about 57 looks much larger than it is.",
-   "fix": "Start the axis at zero, or mark the break in the axis.",
+   "problem": "'Every static strategy sits near fifty six' is loose: the static values run from 56.57 to 58.60, and 58.60 is not near 56.",
+   "fix": "Say 'between fifty six and fifty nine'.",
    "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:48",
+   "at": "0:23",
    "severity": "minor",
-   "problem": "The chapter sets up a seating chart that moves 'while the server runs' (ch2 1:25) and 'while the server is serving' (ch3 1:31). The reshuffle only happens during a long prefill past a threshold, and that limit is not stated until line 6.",
-   "fix": "Say 'during a long prompt' in the ch3 closing line, or add the prefill-only limit to line 4 here.",
+   "problem": "The 'uniform 66.82 → 65.25' callout appears about a second before the narration says 'uniform dips at half the seats'.",
+   "fix": "Hold the callout until 'dips'.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:00",
+   "at": "0:37",
    "severity": "minor",
-   "problem": "The first 12 seconds show empty axes, a hardware label and captions, with no data drawn.",
-   "fix": "Start with the first curve, or cut the intro to about 4 seconds.",
+   "problem": "The 'seats scarce' inset has a y-axis starting at 50 with a break mark, so 70 against about 58 looks like a much bigger gap than it is.",
+   "fix": "Start the axis at zero, or say in the narration that the axis is cut.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The narration says 'every static strategy sits near fifty six', but frequency reads 58.60 (the stage shows 56.57 to 58.60).",
+   "fix": "Say 'between fifty six and fifty nine'.",
    "grader": 3
   }
  ],
- "bestMoment": "Chapter 3, 0:47 to 0:58: the card runs layer two while the processor is still on layer one's experts, labelled 'processor: still on layer 1's experts', and the 'gaps closed' label appears on the lanes. The two lanes show the overlap directly, so the idea arrives without the caption.",
- "confidence": "High on the visual reading: I read all 25 frame pages and all 8 per-second sheets, and checked the on-stage text against them. Medium on sources: several lines are paraphrases, and the chapter 3 gauge bands and chapter 4 10% figures are not quoted. I could not judge the audio itself, only the measured figures. I did not open evidence.json or the grader-*.jsonl files in the folder, so this grade comes from the brief and the frames alone.",
+ "bestMoment": "Ch3 at 0:47–0:58, 'Look at the lanes now.' The processor is still on layer one's experts while the card starts layer two, and 'gaps closed' lands on the word 'close'. The picture explains deferral without any extra words, and it is the strongest single moment in the book.",
+ "confidence": "High on the frames, sync and per-second sheets: I read all 25 frame pages and all 8 per-second sheets. Medium on accuracy: the sources quote only some benchmark rows, so I could not check the 20–30%, 60–70% and 90% rows, the 'docs' example of 512, or the 5–7 dial range. The 19%/69% meter values are illustrative by design, so I scored only how they are disclosed. I did not open the grader-*.jsonl files in the evidence folder, so this grade rests on the pages, sheets, measurements and sources alone.",
  "each": [
   {
-   "accuracy": 6,
+   "accuracy": 6.5,
    "depth": 6.5,
-   "clarity": 7,
+   "clarity": 7.5,
    "story": 8,
-   "visual": 7.5,
-   "sync": 7.5,
+   "visual": 7,
+   "sync": 8.5,
    "sound": 7.5,
-   "curiosity": 7.5
+   "curiosity": 8
   },
   {
-   "accuracy": 6,
-   "depth": 6.5,
-   "clarity": 7,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 8.5,
-   "sound": 8.5,
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8,
+   "sound": 7.5,
    "curiosity": 8
   },
   {
@@ -442,42 +315,76 @@
    "depth": 6.5,
    "clarity": 7.5,
    "story": 8,
-   "visual": 7.5,
-   "sync": 8,
+   "visual": 8,
+   "sync": 8.5,
    "sound": 8,
-   "curiosity": 7.5
+   "curiosity": 8
   }
  ],
  "reasons": [
   {
-   "accuracy": "Most sourced lines hold: the ratio override (ch1 1:08), front-loading (ch2 0:42), the deferred lowest-weight experts (ch3 0:58) and the trigger conditions (ch4 1:10) all match their quotes. Held back by the ch1 1:19 budget display showing 24 seats after the 10% ratio has overridden it, by the ch4 0:37 headline figures (70.22 against 56.57 to 58.60 at 10%) which have no source line, and by the ch3 1:01 gauge bands (1–4, 5–7) that no quoted line contains. The ch1 1:06 'dies out of memory at boot' claim is unsourced and stated more firmly than the on-stage 'may cause'.",
-   "depth": "The mechanisms are real: the per-layer budget against the global ratio (ch1 0:43 to 1:18), the four placement rules, the deferred lowest-weight experts (ch3 0:35), and the three-condition trigger (ch4 1:10). It stops short of an expert's questions: the cost of the live reshuffle during prefill is absent, the ch4 0:12 dip of uniform at half the seats is never explained, and the accuracy price of deferral is only a label. This is a sharp overview, not a depth the expert would fully respect.",
-   "clarity": "Narration is speakable and one idea lands per beat; on-screen labels define 'router' (ch1 0:14) and 'prefill' (ch4 0:53). 'Mixture of experts', 'card versus system memory' and 'hot/cold' are used before they are explained. 'Everything above the line' (ch1 0:31) refers to a vertical line, so a newcomer has to translate it to 'left of'. The ch4 legend names 'dynamic update' from 0:02, before the term is explained at 0:37.",
-   "story": "The arc is strong: the ch1 'who gets them?' question (1:23) is answered by the four strategies in ch2; ch2's 'hold that thought' (1:16) is paid off in ch4 at 0:35; and ch4 closes on 'precision is the lever' (1:34). Chapter 3 is the weakest link to the seating thread, bridged only by its last line ('next: seats move', 1:31).",
-   "visual": "Most frames carry the idea without the caption: the two-lane clock at ch3 0:47–0:58, the heat meter at ch2 0:33, and the traffic bars at ch1 0:26 all read cleanly. The weak frames are ch1 0:16–0:22, where the router's dots sit on its label; ch2 0:42–1:11, where a bar chart appears with no ratio label until 1:11; ch3 0:01–0:09, where the lanes are nearly empty; and ch4 0:21–0:30, where every curve hooks down past 100% in a way that reads as a data drop.",
-   "sync": "Labels land within about half a second of their words, the lanes and meter follow the narration, and no chapter is cut off. The lapses are small: the ch1 frequency reshuffle (0:52–0:55) arrives about a second after 'lift onto the card'; the ch3 accuracy lamp turns amber near 5 at 1:10, just before the narrated 'six'; and the ch4 dynamic line is first drawn near 0:40, after its legend entry at 0:02.",
-   "sound": "Chapter pace is 140–150 wpm, inside the 110–170 band, with no slips and numbers spoken for the ear ('one hundred point six seven'). Held back by individual lines at up to 180 wpm in ch1, and by four ch3 lines that were slowed by time-stretching before measurement. I did not judge the audio itself, so any stretching artefacts are unknown.",
-   "curiosity": "The planted question from ch2 pays off in ch4, and the 70-against-57 contrast at 10% is a result a viewer wants to check. The final 'precision is the lever' line leaves a clear next question. The trigger conditions and the placement table both invite reading the code. It is held back because the 10% figures are uncited, so the headline result cannot be checked from the film."
+   "accuracy": "Most numbers trace to quoted rows: the benchmark at 10, 40, 50 and 80%, the four placement values, 24 = 6 layers × 4, 72 left in system memory, and 96 → 10 at a 0.1 ratio. Ch1 at 0:56–1:09 says pushing too far 'dies out of memory at boot', but the README only says 'may cause OOM', and the on-screen label also says 'may cause'. Ch2 at 0:33–0:42 shows 19%, 27% and 69% heat-captured readings that are invented (tagged only 'made-up heat'), and the claim that frequency beats an even spread 'ever could' rests on them. Ch4 at 0:35 says the static strategies 'sit near fifty six' when they span 56.57–58.60, and the '512' threshold at 1:16 is not in any quoted source.",
+   "depth": "Good on trade-offs: the budget, the latency-versus-video-memory meter, the deferral dial with its use-with-care band, and the prefill gate. It stays at README level, though. It never says how the statistics file is built, what a live reshuffle costs or moves, or why one layer of lateness is safe. The 1.45× figure is a single quoted number with no conditions.",
+   "clarity": "Terms are defined on screen before the narration needs them: 'prefill: the model reads your prompt', 'activation_stats.pt', 'one layer later'. Each chapter makes one idea per beat and the sentences are speakable. The weak spot is ch2 at 0:15–0:24, where the uniform deal is drawn as one column of six cells, which the voice does not explain.",
+   "story": "The arc is tight. Ch1 ends by setting up 'which experts deserve them' (four strategies), ch2 ends with 'what if the seating chart could change while the server runs? Hold that thought', ch3 pays off the deferral question in its own right, and ch4 answers the held question with the live reshuffle. The closing line ('precision is the lever') sets up the next book without a loose end.",
+   "visual": "The schematic approach carries the ideas well: the staircase that replaces the 4-per-layer block (ch1 0:49–0:56), the lanes that close (ch3 0:47–0:59), and the dial. Weaker frames: ch2 at 0:15–0:24 draws four columns of six outlined cells, which reads as six seats per strategy, not four per layer; ch2 at 0:33–0:42 has an invented meter; ch4 at 0:49–1:10 stacks arrows and dots over the grid until it is hard to read. The ch1 256-column blur at 0:07–0:10 is intentional but unreadable.",
+   "sync": "Labels land on their words: the median lag is about 0.1 to 0.5 s and nothing appears early. Examples: 'Card: video memory' at 0:38 with the line; 'gaps closed' at 0:55 with the bubbles; '70.22' at 0:42 with 'seventy'; 'while the server runs?' at 1:25 with its words. Two small mismatches: 'may cause out-of-memory' appears at 1:06 while the voice says 'dies out of memory at boot', and the meter reads 69% before the narration says 'with skewed traffic'.",
+   "sound": "Loudness is consistent across chapters (about -17.3 LUFS, peak about -1.7 dB), pauses are reasonable (longest 1.54 s), and not one word is a slip. Identifiers are spoken as plain phrases ('a flag', 'an eighty billion parameter Qwen'). Pace is in band overall (140–153 wpm), but ch1 lines run up to 180 wpm, and ch3 had four lines hurried in the take and then slowed in processing.",
+   "curiosity": "The hook works: 'Hold that thought', then 'next book... precision is the lever'. The live-reshuffle question is sharp, and the viewer wants to see how the prefill counter works. The open question about what happens to the seats after the prompt ends is left unasked."
   },
   {
-   "accuracy": "Chapter 2 at 0:38 says frequency captures 'far more of the heat than an even spread ever could'; the cited line supports only 'at least as much', and flat traffic would tie. Chapter 1 at 0:48 puts the hottest cells 'across all layers' onto the card, but the frames show exactly four per row. Chapter 4 at 0:35 gives the 10% figures (70.22 against 56.57 to 58.60) with no source at all.",
-   "depth": "Real mechanisms are named: the per-layer budget, the global ratio, four placement strategies, deferred experts merged into the next layer, and prefill-time statistics gated by three conditions. The benchmark numbers are real. But the book does not say how the statistics are counted, what a frequency file holds, or what a live reshuffle costs during prefill, so it reads as a tour rather than a lesson for someone who knows MoE serving.",
-   "clarity": "Most ideas are one per beat and the picture does most of the work in chapters 1 and 3. Two things blur it: chapter 2 at 0:18 sets 'four seats per layer' beside 'at 50% of seats', and chapter 4 at 0:24 gives 80% and 10% of experts without saying the denominator is Qwen's 512 experts. The curves in chapter 4 also hook down past 100%, which nothing explains.",
-   "story": "A clear arc across four chapters: a budget, who gets it, overlap that trades quality for time, then a live reshuffle. The planted question 'Hold that thought' at 1:16 in chapter 2 is paid off in chapter 4 at 0:48 with the crossed-out statistics file, and the closing line hands off to precision. Chapter 4's bracket 'dynamic leads, 10% to 50%' is an honest limit that the chapter does not otherwise state.",
-   "visual": "The grid, meter, dial and two lanes carry their ideas and most frames are legible at stage size. The weak spots are the chapter 4 hook past 100%, the router label covered by hit dots at chapter 1 0:16, and the chapter 2 front-loading frame at 0:43 that fills all of layer one and so breaks the four-per-layer picture.",
-   "sync": "Labels land a median 0.3 to 0.5 s after their word, none come early, and the picture stays within 32 ms of the sound. The lanes close as 'gaps closed' is said, the strategy bars and meters move on the words, and the gauge needle reaches six as the narration does. I found no label a viewer would notice as late.",
-   "sound": "Pace is mostly inside 110 to 170 wpm (line by line 127 to 180, usually 159 to 168), loudness is even at -17.3 to -17.4 LUFS, pauses run at most 1.54 s, and every word was heard as written. Numbers are spoken in full and the long identifiers stay on screen. The peak at -1.7 dB is hot but does not clip.",
-   "curiosity": "'What if the seating chart could change while the server runs?' is a sharp question, and the book answers it. The chapter 3 lanes give a usable mental model of overlap. What is missing is how the router statistics are gathered, which is the thing a viewer would most want to look up in the code."
+   "accuracy": "Most claims trace to a quoted line, and the benchmark figures used (50%, 80%, 10%) match the table. Three overstatements: ch1 0:00 says '256 columns in the big models' while the stage shows 'Qwen3-Next-80B: 512' at 0:07; ch1 1:06 says a too-high budget means the server 'dies out of memory at boot' where the README says only 'may cause OOM'; ch2 0:33 says frequency captures far more 'than an even spread ever could', which the source supports only as 'at least as much'.",
+   "depth": "The mechanisms are real: one pool of seats across layers, four placement rules with the docs' own use cases, the synchronous-versus-deferred timing gap, and the three-condition trigger for dynamic update. Held back by the invented meter values in ch2 (0:34 to 0:42), the 0.5% accuracy figure shown at ch3 1:31 but never explained, and no caveat that the benchmark is one model on one rig, single run.",
+   "clarity": "Sentences are speakable, one idea per beat, and the flags are kept off the voice. But 'skew is money' (ch1 0:30) is never explained, 'heat' is never defined, and 'above the line' (ch1 0:31) is said of a vertical divider. 'Prefill' (ch4 0:53) is defined only by its on-screen caption.",
+   "story": "A clear arc: budget (ch1), four deals with a question planted at ch2 1:16 ('What if the seating chart could change while the server runs?'), deferral as a detour that ends on 'Next: letting the whole seating chart move' (ch3 1:31), the hook paid off in ch4 0:48 to 1:10, and a closing line on precision (ch4 1:34). The ch1 skew question is also paid off in ch2 at 0:33.",
+   "visual": "Frames are legible and uncluttered, the heat grids carry the idea, and the meter, bar and timeline sketches read at a glance, with honest 'made-up' or 'sketch' tags. Weak spots: ch1 0:47 to 0:53 draws the 24 seats as a left-justified block and then a staircase before they land on the hot cells at 0:56; ch3 0:33 'waiting on this' is tiny and collides with its arrow.",
+   "sync": "Labels land on their words: the flag at ch1 0:36, the 'may cause out-of-memory' pill at 1:06, 'gaps closed' at ch3 0:55, the live reshuffle at ch4 1:01, and the accuracy-risk orb at ch3 1:08. The measured lag is small, but the heat grid is redrawn as a different scatter at ch1 0:33 with no cue, so the skew picture the narration just described is replaced.",
+   "sound": "Pace is inside the band across the book (142 to 153 wpm overall), no slips, the flags and identifiers stay off the voice, and loudness is steady (-17.3 to -17.4 LUFS). Held back by ch1 lines reaching 180 wpm, ch2 lines at 173 wpm, and four lines of ch3 that were time-stretched to 168 wpm, so the listener hears altered audio.",
+   "curiosity": "The 'Hold that thought' hook, the live reshuffle, and 'precision is the lever' each leave a sharp next question, and the sources are named down to file and line, so a curious viewer knows where to look."
   },
   {
-   "accuracy": "Most lines trace to a quoted source, and the quoted numbers match the table: 50% at ch2 0:18, 80% at ch2 1:11, and the 40/50/80% rows at ch4 0:21 and 0:24. Held back by ch1 0:43, where 'the hottest cells across all layers' contradicts the four-per-layer budget (24 on the card) shown on the same screen. It is also held back by ch1 0:56, where 'the server dies out of memory at boot' has no source and is stronger than the on-screen 'may cause', and by ch4 0:42, where the headline 70.22 against 56.57–58.60 at 10% has no source line at all.",
-   "depth": "The benchmark numbers and the trade-offs are real: latency against video memory (ch1 0:56), and the accuracy risk past four deferred experts (ch3 1:03). The sourced deferral mechanism is right: the lowest-weighted experts are delayed and folded into the next layer (ch3 0:35). Missing for an expert: why frequency beats uniform beyond 'the busy experts carry the traffic', what a live reshuffle costs in copying experts, and why the live reshuffle falls behind frequency from about 70% upward (ch4 1:30).",
-   "clarity": "Narration is short and speakable, one idea per beat, and the captions repeat it. Most terms are defined on screen (router, card, system memory, sketch labels). Two are not: 'token' is never defined (ch2 1:13), and 'prefill' is spoken at ch4 0:48 before its caption appears at 0:53. At ch1 1:13–1:19 the ratio flag is shown overriding the per-layer count, then '24 seats' returns with no explanation of whether the ratio is still set.",
-   "story": "A clear arc: ch1 sets the card budget, ch2 closes on 'What if the seating chart could change while the server runs? Hold that thought' (1:25), ch3 is the deferral detour, and ch4 pays off with the live reshuffle, a recap at 1:20 and a sharp closing line, 'precision is the lever' (1:34). The payoff is narrower than the setup: the reshuffle happens only during a long prefill past a threshold (ch4 0:48 to 1:21), which the setup never signalled.",
-   "visual": "The sketches show the idea rather than restating the narration: the grid fill, the frequency-versus-uniform placement, the synchronous lanes and the deferral dial all show what is named, and labels are legible at stage size. Held back by the ch4 curve leader lines that bend down past 100% (0:29), by the ch3 'gaps closed' lane that still shows a hatched third (0:55), by an empty axis for the first 12 seconds of ch4 (0:00), and by the ch1 'router' label colliding with the traffic dots (0:14 to 0:22).",
-   "sync": "Labels and motion land on their words in every chapter: the meter moves as it is named (ch2 1:33), '100.67' and '79.71' arrive with the 80% sentence (ch2 1:11 to 1:15), and the lanes close as 'the bubbles close' is said (ch3 0:55). Held back by the ch3 'gaps closed' label, which appears before the lanes visibly close, and by ch1 0:33 to 0:43, where the card region sweeps to five columns and back while 'a flag says how many' is spoken.",
-   "sound": "The recording is steady: -17.3 to -17.4 LUFS in every chapter, no slips, lines timed at 127 to 180 wpm, and identifiers are kept off the voice ('a flag says how many', 'the update flag'). Held back by the four hurried lines in ch3, which were slowed to 168 wpm after recording and can sound slow-motion, and by the spoken 'Qwen' at ch4 0:00, a pronunciation risk I cannot hear.",
-   "curiosity": "The chapters raise sharp questions: why frequency needs yesterday's statistics (ch2 0:22), what a live reshuffle can see (ch4 0:48), and why the lowest-weighted experts are safe to delay (ch3 0:35). The book stops short of the question its own chart raises: the live reshuffle leads only from 10% to 50%, and frequency wins above that (ch4 1:30)."
+   "accuracy": "Most numbers trace to the quoted benchmark rows (ch4 0:37 at 10%, ch2 1:12 at 80%, ch2 0:18 at 50%). Three claims overreach: ch1 1:06 says pushing too far makes the server die 'out of memory at boot' where the README says only 'may cause OOM'; ch1 0:07 says 256 columns in 'the big models' while the stage shows Qwen3-Next-80B at 512; ch2 1:02 says frequency beats every static strategy at every ratio above zero, which cannot hold at 100% where every strategy places the same experts (the ch4 chart's lines meet there), and only the 80% row is quoted.",
+   "depth": "The mechanisms are right at README level: frequency against uniform (ch2 0:09–0:33), the ratio overriding the per-layer count (ch1 1:09), and deferral folding late answers into the next layer (ch3 0:35–0:47). It never says what dynamic update costs (moving weights during prefill) or why its lead ends after 50% (ch4 1:30), and deferral's accuracy loss is only 'stale answers' (ch3 1:09). Trade-offs are shown on the ch1 meter (0:56–1:09) and the ch3 dial (1:01–1:20).",
+   "clarity": "Concepts are shown before they are named: the placement strategies (ch2 0:08–0:12), the seat budget (ch1 0:36–0:46), and the meters. Some terms go undefined in the narration: 'prefill' (ch4 0:53) is labelled on screen but not explained, and 'router weight' and 'card' for GPU arrive in ch3 0:36 without a gloss. The ch3 flag is never named; the stage shows only 'deferred experts = 2'.",
+   "story": "The arc holds. Ch1 ends on a question ('who gets them?', 1:20–1:30); ch2 answers it, and 'Hold that thought' (ch2 1:16–1:29) is paid off by the live reshuffle in ch4 (0:48–1:10). Ch3 closes on 'Next: letting the whole seating chart move' (1:31). Ch3 is the weakest link because deferral is about timing rather than seating, and it joins the arc only at its last line.",
+   "visual": "Frames are clean and each carries its idea: the pool forming (ch1 0:49–0:56), the lanes closing (ch3 0:47–0:58), seats moving (ch4 1:00–1:10). Weak points: the ch4 scarce-seats inset (0:37–0:48) has a y-axis starting at 50 with a break mark, which exaggerates the gap; the 'static strategies: 56.57 to 58.60' label (0:46–0:48) crowds 'seats scarce'; and ch2 0:33–0:42 shows invented 19% and 69% meter values marked only by a small grey chip.",
+   "sync": "Motion lands on the words almost throughout: the pool forms on 'one pool' (ch1 0:49), the frequency highlight comes on 'frequency' (ch2 0:24), 'card: layer 2' and 'gaps closed' track the narration (ch3 0:49–0:55), and the 70.22 callout lands on 'dynamic update reports seventy' (ch4 0:42). The stage is never still for long (0% still in every chapter). One callout, 'uniform 66.82 → 65.25' at ch4 0:23, comes about a second before 'uniform dips'.",
+   "sound": "Chapter pace is 140–153 wpm, inside the 110–170 band, but individual lines run from 156 to 180 in ch1 and from 127 to 173 in ch2. There are no slips, and numbers are spoken in full ('one hundred point six seven'). No flag or model name is read aloud, so identifiers do not need pronunciation work. In ch3 four lines were slowed to 168 wpm after the voice ran fast, so those lines are the ones to check for stretched vowels. Loudness is steady at -17.3 to -17.4 LUFS.",
+   "curiosity": "Sharp questions are left open: why dynamic update's lead ends after 50% (ch4 1:30), and what a seat change costs while the server runs (ch4 0:48–1:10). The hooks land: 'hold that thought' (ch2 1:29) and 'precision is the lever' (ch4 1:37). Ch3 names no flag on screen, so a curious engineer cannot go straight from the picture to the code."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 6,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

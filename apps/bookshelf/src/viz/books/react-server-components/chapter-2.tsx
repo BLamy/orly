@@ -67,7 +67,7 @@ const REFS = [
 
 const LETTERS = [
   { big: 'T', label: 'text', sample: '3:T11,Hello…', col: C.tapeHi },
-  { big: 'E', label: 'error (digest only)', sample: 'E{"digest":"…"}', col: C.errorHi },
+  { big: 'E', label: 'error, in production', sample: 'E{"digest":"…"}', col: C.errorHi },
   { big: 'H', label: 'hint: preload', sample: ':HL[…]', col: C.serverHi },
   { big: 'R  C', label: 'R open, C close', sample: 'R … C', col: C.markerHi },
 ];
@@ -102,9 +102,9 @@ function buildScene() {
   const dialO = tl.channel('dialO', 0);
   const dialV = tl.channel('dialV', 0);
   tl.tween(dialO, 1, { at: voice.on(1, 'counter'), dur: 0.5, ease: ease.enter });
-  tl.tween(dialV, 4.99, { at: voice.on(1, 'next free number'), dur: 1.5, ease: ease.linear });
+  // one tick per row on the tape (rows 0 to 4), then it stands at 5, the next free id
+  tl.tween(dialV, 5, { at: voice.on(1, 'next free number'), dur: 1.5, ease: ease.linear });
   const hexO = tl.channel('hexO', 0);
-  tl.tween(dialV, 16.99, { at: voice.on(1, 'printed in hex'), dur: 1.3, ease: ease.linear });
   tl.tween(hexO, 1, { at: voice.on(1, 'hex'), dur: 0.4, ease: ease.enter });
   const colonG = tl.channel('colonG', 0);
   tl.tween(colonG, 1, { at: voice.on(1, 'colon'), dur: 0.3, ease: ease.enter });
@@ -206,11 +206,14 @@ function buildScene() {
   tl.tween(page, 1, { at: voice.at(7) + 0.2, dur: 0.6, ease: ease.enter });
   const head = tl.channel('head', 0);
   tl.tween(head, 1, { at: voice.on(7, 'never waits'), dur: 0.5, ease: ease.enter });
-  tl.tween(head, 2, { at: voice.on(7, 'row zero') - 0.3, dur: 0.5, ease: ease.move });
+  tl.tween(head, 2, { at: voice.on(7, 'the tree') - 0.1, dur: 0.5, ease: ease.move });
   const pageUp = tl.channel('pageUp', 0);
-  tl.tween(pageUp, 1, { at: voice.on(7, 'lands'), dur: 0.8, ease: ease.pop });
+  tl.tween(pageUp, 1, { at: voice.on(7, 'stands up'), dur: 0.8, ease: ease.pop });
   const upO = tl.channel('upO', 0);
-  tl.tween(upO, 1, { at: voice.on(7, 'lands') + 0.2, dur: 0.4, ease: ease.enter });
+  tl.tween(upO, 1, { at: voice.on(7, 'stands up') + 0.2, dur: 0.4, ease: ease.enter });
+  const r0Read = tl.channel('r0Read', 0);
+  tl.tween(r0Read, 1, { at: voice.on(7, 'stands up') - 0.1, dur: 0.3, ease: ease.enter });
+  tl.tween(r0Read, 0, { at: voice.after(7, 'lands') + 0.3, dur: 0.6, ease: ease.enter });
   const print5 = tl.channel('print5', 0);
   tl.tween(print5, 1, { at: voice.on(7, 'late rows'), dur: 0.5, ease: ease.linear });
   tl.tween(head, 6, { at: voice.on(7, 'late rows'), dur: 0.7, ease: ease.move });
@@ -288,6 +291,7 @@ function buildScene() {
     page,
     head,
     pageUp,
+    r0Read,
     upO,
     print5,
     fill,
@@ -330,7 +334,7 @@ export function Render({ s }: { s: SceneState }) {
   const idGlow = s.get(S.idGlow);
   const dialV = s.get(S.dialV);
   const dialO = s.get(S.dialO);
-  const firstTicks = dialO > 0.5 && dialV < 5 && dialV > 0;
+  const firstTicks = dialO > 0.5 && dialV < 5 && dialV > 0.01;
   const colonG = s.get(S.colonG);
   const bodyG = s.get(S.bodyG);
   const slot = s.get(S.slot);
@@ -354,7 +358,7 @@ export function Render({ s }: { s: SceneState }) {
   const glowOf = (i: number): number => {
     let g = 0;
     if (firstTicks && Math.floor(dialV) === ROWS[i].id) g = 1;
-    if (i === R0) g = Math.max(g, s.get(S.rootO), s.get(S.lens) * 0.6, four > 0 ? 0.5 : 0);
+    if (i === R0) g = Math.max(g, s.get(S.rootO), s.get(S.lens) * 0.6, four > 0 ? 0.5 : 0, s.get(S.r0Read));
     if (i === R2) g = Math.max(g, r2G);
     if (i === R3) g = Math.max(g, s.get(S.lenO), s.get(S.letter) > 0.5 && s.get(S.letter) < 1.5 ? s.get(S.plate) : 0);
     if (i === R4) g = Math.max(g, once > 0 && once < 1.4 ? Math.sin(Math.PI * clamp01(once)) : 0, s.get(S.arc6) * 0.6);
@@ -668,7 +672,8 @@ export function Render({ s }: { s: SceneState }) {
   );
 }
 
-/** The server's id counter: a drum that rolls to the next hex number. */
+const HEX_STRIP = ['9', 'a', 'b', '…', 'f', '10'];
+/** The server's id counter: a drum that rolls to the next free id. */
 function Dial({ v, o, hexO }: { v: number; o: number; hexO: number }) {
   const n = Math.floor(v);
   const roll = clamp01((v - n - 0.55) / 0.45);
@@ -691,7 +696,12 @@ function Dial({ v, o, hexO }: { v: number; o: number; hexO: number }) {
           </text>
         )}
       </g>
-      <Txt x={x} y={y + 104} text="in hex" size={28} weight={700} color={C.muted} o={hexO} />
+      <g opacity={hexO}>
+        {HEX_STRIP.map((h, k) => (
+          <Txt key={k} x={x - 125 + k * 50} y={y + 108} text={h} size={28} mono weight={700} color={h === '10' ? C.tapeHi : TEXT} />
+        ))}
+        <Txt x={x} y={y + 146} text="how ids go on, in hex" size={24} weight={700} color={C.muted} />
+      </g>
     </g>
   );
 }
@@ -711,7 +721,7 @@ function LetterPlate({ x, y, u, o }: { x: number; y: number; u: number; o: numbe
           <text x={x} y={y + 6} textAnchor="middle" fontSize={110} fontWeight={800} style={{ fontFamily: FONT.mono }} fill={L.col}>
             {L.big}
           </text>
-          <Txt x={x} y={y + 56} text={L.label} size={26} weight={700} color={L.col} />
+          <Txt x={x} y={y + 56} text={L.label} size={24} weight={700} color={L.col} />
           <Txt x={x} y={y + 104} text={L.sample} size={24} mono weight={600} color={C.muted} />
         </>
       )}

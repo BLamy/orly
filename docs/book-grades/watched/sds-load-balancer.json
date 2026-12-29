@@ -1,403 +1,439 @@
 {
  "slug": "sds-load-balancer",
  "title": "The Load Balancer",
- "gradedAt": "2026-12-25",
+ "gradedAt": "2026-12-29",
  "fingerprint": "3efc0c70882720ad",
- "watchedAt": "2026-12-25T23:12:59.805Z",
+ "watchedAt": "2026-12-29T08:22:38.794Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
+ "gradedAgain": {
+  "previousMean": 7.63,
+  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
+ },
  "scores": {
   "accuracy": 7,
-  "depth": 7,
+  "depth": 6.5,
   "clarity": 7.5,
   "story": 8,
   "visual": 7.5,
   "sync": 8.5,
-  "sound": 8,
+  "sound": 7.5,
   "curiosity": 7.5
  },
- "mean": 7.63,
+ "mean": 7.5,
  "pass": false,
  "notes": {
-  "accuracy": "Most claims are backed by quotes that support them: the three-failure health check (ch1 0:28-0:36), TLS termination (ch1 0:47), the 28 ms fiber one-way and 56 ms round trip (ch3 0:10), and the 100-connection database cap (ch3 1:34). It is held back at ch1 0:59-1:09, where sticky sessions are offered as a neutral option even though the cited 12factor quote says they should never be relied on. Smaller issues: 'over 100 MB' at ch3 1:21 hardens the source's 'typically over 100 MB', and 'cost a fortune' at ch1 1:25 has no source.",
-  "depth": "The intro-level mechanisms are right and carry numbers: the fall count, least connections, the layer 4 rewrite versus the layer 7 connection split, the seven-job list, and the 20 x 10 = 200 connection arithmetic (ch3 1:34-1:44). Trade-offs are named: cheaper versus flexible (ch2 0:51), stale copies (ch3 1:03-1:15). It is still an overview: round-robin weights, connection draining and cache purge are absent, and sticky sessions get one beat with no stated cost.",
-  "clarity": "Lines are short, speakable, and mostly paired with on-screen labels that define terms (Sticky, Cookie, TTL, Origin, Edge). Some terms reach the ear undefined: 'authoritative server' (ch3 0:11 to 0:24), 'origin' and 'edge' (ch3 0:38 to 1:03), and 'stateless' (ch3 1:28). A newcomer hears them without a gloss, and the labels only partly cover for that.",
-  "story": "The callbacks work: 'Next chapter, it learns to open the mail' (ch1 1:25) pays off in ch2 0:10, and 'Double them. Next, we leave the building' (ch2 1:41) is shown on the globe in ch3. The closing recap ties the three chapters together, and 'The request never knows how many machines conspired to answer it' is a memorable close. The sticky-session thread from ch1 is quietly reversed in ch3 at 1:32 (sessions in a shared store), but the book never says so.",
-  "visual": "The vector style is clean and consistent, and the envelope and balancer metaphors carry over into the globe chapter. The strongest frame is ch3 1:10-1:15, where the edge's stale v1 copy sits beside the origin's v2 and the picture states the trade-off. It is held back at ch3 0:19-0:22, where the 'example.com ?' tag covers the 'Your user' label and dot, and at ch3 0:33-0:38, where 'Your user', 'Europe user' and 'Server 2' float without dots showing which user goes where.",
-  "sync": "Labels land 0.2 to 0.4 s after the word and none appear early. The picture tracks the voice: 'failed 1 of 3' at ch1 0:28, 'v2' on the origin at ch3 1:10 as 'changed an hour ago' is spoken, and 'Single point of failure' at ch1 1:16. Nothing sits still for long. The misses are small: ch2 0:36 stacks Message above Headers while the voice says 'headers, the message', and ch3 1:21 puts 'Push: you upload' beside the origin rather than the edge.",
-  "sound": "Pace runs 133 to 148 wpm per chapter, every word is heard as written, loudness is steady at -17.3 to -17.5 LUFS, and no pause runs past 1.2 s. Identifiers are spoken for the ear ('h a proxy', 'engine x', 'time to live', 'layer four'). One concern: ch3's three hurried lines were time-stretched to 168 wpm, so listeners hear altered speech at the top of the band.",
-  "curiosity": "The 200-of-100 database picture and the 'Honest staleness' stamp each leave a clear mental model, and the envelope makes layer 4 versus layer 7 easy to hold. Nothing points to a config or a source to read next, and the sticky-session tension is left open with no thread to pull."
+  "accuracy": "Most claims carry quotes that support them: the 28 ms one-way and 56 ms round-trip figures (ch3 0:00), the three-failure health check (ch1 0:28), and the seven reverse-proxy jobs (ch2 1:11). Held back by ch1 0:59, where sticky sessions are offered as a plain option although the book's own 12-factor source says they should never be relied upon, and by ch1 1:25, where 'cost a fortune' and 'same job on commodity machines' have no source listed for that line.",
+  "depth": "Good breadth with real numbers: round robin's blindness to load, the fall count, least connections, TLS termination, the layer 4 versus layer 7 split into two connections (ch2 0:28–0:39), DNS caching, and the connection arithmetic (ch3 1:34). The mechanisms stay shallow: nothing on how a standby takes over its virtual address (ch1 1:09–1:25), TLS passthrough versus termination, or purging a CDN before the TTL ends (ch3 1:02). 'Nothing in this book was free' (ch3 1:40) is asserted rather than costed.",
+  "clarity": "The envelope metaphor carries layer 4 versus layer 7 cleanly (ch2 0:00–0:39), and each beat is one idea in short, speakable sentences. Terms used before they are defined include 'origin' (ch3 0:38), 'edge', 'authoritative' (ch3 0:20), 'stateless' (ch3 1:26) and 'the dial' (ch1 0:35). At ch3 0:43 the same box is relabelled from 'Your servers' to 'Origin'.",
+  "story": "Each chapter answers the last one's hook: 'Who decides?' (ch1 0:04) is answered by the balancer, 'Next chapter, it learns to open the mail' (ch1 1:39) is paid off at the start of chapter 2, and 'we leave the building entirely' (ch2 1:48) opens chapter 3. The repeated single-point-of-failure beat at ch2 1:41 reads as carry-over, not padding. The closing line at ch3 1:43 is worth remembering. Held just below 8 by the 'last bottleneck' claim at ch3 0:00, which the database cap at ch3 1:34 then contradicts.",
+  "visual": "The frames are clean and consistent, and most beats show the idea rather than repeat the caption: the envelope becoming a header card, the seven-job counter, and the database counter climbing to 200 of 100. The collisions are in ch3: the 'example.com ?' card covers 'Your user' at 0:20, the Browser card sits over the .com node at 0:25, and the geography labels are ambiguous at 0:33. Ch2 has an unlabelled black rectangle in the balancer (0:12 to 0:28). Ch3's last frame has the envelope over the servers.",
+  "sync": "Labels land 0.2 to 0.4 s after their word and no number comes early. In ch2 the seven jobs appear one per named job (1:12 to 1:23), and the ch1 cookie, failure, active/passive and hardware beats land on their words. In ch3 the database counter climbs as 'connections' is said. Small lapses: the ch3 'authoritative' highlight comes 1 to 2 s after the word, and the geography beat names a user with no marker.",
+  "sound": "Voice only, and what is there comes through clean: no slips in any chapter, loudness steady at -17.3 to -17.5 LUFS, and no pause longer than 1.15 s. Chapter pace is 133–148 wpm, in band. Held back by one chapter 2 line that reads at 99 wpm, below the 110 floor, though the measurements do not name it; by three chapter 3 lines that were hurried and slowed to 168 wpm, which a listener may hear as processed; and by long list sentences that are hard to hold by ear, such as ch3 1:26.",
+  "curiosity": "Strong hooks: the 'Who decides?' question, the 'open the mail' hook, and the cookie pinning, which raises what happens to a session when its box dies (ch1 1:02–1:09). The layer 4 versus layer 7 trade and the DNS-to-edge tour leave clear mental models, and the HAProxy and nginx sources make it easy to go and read a real config. Held back by a closing line that resolves the story rather than leaving a sharp open question."
  },
  "issues": [
   {
    "chapter": 1,
    "at": "0:59",
    "severity": "major",
-   "problem": "Sticky sessions are presented as a neutral option. The cited 12factor source says sticky sessions should never be used or relied upon, and the book never states the cost: the pin is lost when the instance dies, and load skews toward it.",
-   "fix": "Add a caveat to the narration: sticky sessions trade balance for affinity and break when the pinned instance goes down. Then name shared session stores as the usual fix, which ch3 at 1:32 assumes without saying so.",
+   "problem": "Sticky sessions are presented as a plain option ('a cookie can pin each client to one instance'). The book's own 12-factor source says sticky sessions 'should never be used or relied upon', and the line never mentions that caveat. The 'if' framing is only a partial mitigation.",
+   "fix": "Add the caveat in line 5 or 7: sticky sessions are a workaround, a dead box takes its sessions with it, and a shared session store is the better fix. Chapter 3 at 1:30 already names the shared store, so point back to it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:25",
+   "severity": "major",
+   "problem": "Line 7 ('Hardware balancers exist and cost a fortune. Software like HAProxy does the same job on commodity machines') has no source in the sources list, so the cost and 'same job' claims are unsupported.",
+   "fix": "Cite a source for the cost claim and the HAProxy comparison, or soften to 'often cost far more than software'.",
    "grader": 1
   },
   {
    "chapter": 1,
    "at": "0:59",
    "severity": "major",
-   "problem": "Sticky sessions are presented as a fix ('a cookie can pin each client to one instance'). The 12-factor quote the chapter cites says sticky sessions 'should never be used or relied upon', and the chapter never mentions that. The on-screen session disappearing when its server fails (1:09) is also left unexplained.",
-   "fix": "Call sticky sessions a stopgap in one clause, say the session is lost when its server dies, and point to a shared session store, which chapter 3 already describes.",
+   "problem": "Sticky sessions are presented as a clean feature. The cited 12-factor page says sticky sessions violate the method and should not be relied on, and the narration never states the cost. The stage shows server 3 failing at 1:09 while requests A and B still arc toward it, with no line saying the session is lost.",
+   "fix": "Add a sentence stating the cost: if that instance dies, its sessions die with it, and the 12-factor advice is to keep session state in a shared store. Then show the session being lost at 1:09.",
    "grader": 2
   },
   {
    "chapter": 1,
    "at": "0:59",
    "severity": "major",
-   "problem": "Sticky sessions are presented as a plain feature. The 12-factor source cited for this line says sticky sessions 'should never be used or relied upon', and neither the narration nor the stage notes the disagreement. Chapter 3 then recommends a shared session store without linking back.",
-   "fix": "Add a caveat after the cookie pins a client: many teams avoid sticky sessions because an instance's sessions are lost when it fails. Point forward to the shared store in chapter 3.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "1:29",
-   "severity": "major",
-   "problem": "The reverse-proxy 'same seat' beat is a box with nginx and HAProxy labels on either side. It repeats the narration and shows nothing about the dual role.",
-   "fix": "Show one request arriving at the box, being proxied to a single backend, then fanned out to two backends. Put the product names on that motion rather than on a static box.",
+   "problem": "Cookie-pinned sessions are presented as a neutral feature, but the line's own source (12factor, VI. Processes) says sticky sessions 'should never be used or relied upon'. The only counterweight, a shared session store, appears in ch3 at 1:26 and is never named as the preferred alternative.",
+   "fix": "Add a clause saying sticky sessions break when the pinned instance dies and that a shared session store is the usual fix, and tie it to the ch3 1:26 beat.",
    "grader": 3
   },
   {
    "chapter": 3,
    "at": "0:33",
    "severity": "major",
-   "problem": "The 'By geography' scene has 'Your user', 'Europe user' and 'Server 2' with no dot marking which user is routed where. The idea of routing by geography is not carried by the picture.",
-   "fix": "Draw two labelled users, one per region, each with an arrow to its nearest server, and keep the 'an example' tag. Or cut the scene and let the voice carry geographic routing.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:08",
-   "severity": "major",
-   "problem": "The stale-cache lesson is not shown. The only edge request is served at about 1:08, before the origin changes at about 1:11. The edge then switches to v2 by about 1:15 while the TTL ring is still running, which contradicts 'the edge will happily serve yesterday's file' until the clock expires.",
-   "fix": "After the origin becomes v2, serve one more request from the edge that returns v1 with the 'stale' tag. Switch the edge to v2 only when the TTL ring completes, and show that moment.",
+   "problem": "The only picture of geographic routing is unreadable. The 'Europe user' label sits beside no marker of its own, 'Your user' and 'Server 2' are not tied to named places, and the viewer cannot see which server is chosen or why. The maintenance X at 0:35 lands on a spot with no named site.",
+   "fix": "Give each marker a place name, draw one arrow from the user to the nearest server, then cross that server out in the maintenance beat so the reroute is visible.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "0:33",
+   "at": "1:26",
    "severity": "major",
-   "problem": "The geographic routing and maintenance beats do not show what they name. The 'Europe user' label sits on the same North American dot marked 'Your user'. Only one user is drawn, so there is no second destination. The 'Maintenance' X is off the dashed route, so no traffic visibly avoids anything.",
-   "fix": "Draw two users, one in Europe and one in North America, each going to a different server pool. Put the maintenance X on the direct path and draw the detour around it.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "1:15",
-   "severity": "major",
-   "problem": "Push mode shows the file sitting on the origin, with an arc from the user to the edge. Nothing uploads to the edge, so the picture contradicts 'you upload files to the edge and point links at them'.",
-   "fix": "Animate the file leaving a 'you' node and landing on the edge before the user's link appears. Keep the origin out of the push frames.",
+   "problem": "'Stateless' appears on screen and in the narration but is never defined. 'Origin' and 'edge' are used at 0:38 before any explanation, and 'authoritative' at 0:11 is undefined. A newcomer cannot tell what 'cloned, stateless servers' means.",
+   "fix": "Define each term on first use: a stateless server keeps no session of its own, the origin is your own server, and an edge is a nearby copy.",
    "grader": 3
   },
   {
    "chapter": 1,
    "at": "0:44",
    "severity": "minor",
-   "problem": "Connection counts for servers 2 and 3 are partly hidden under envelopes during the least-loaded scene.",
-   "fix": "Lift the count labels above the envelope layer or move the envelopes out of their path.",
+   "problem": "Envelopes cover the load numbers on the servers (the '3' at 0:44 and the '5' at 0:47), so the figures cannot be read in those frames.",
+   "fix": "Keep envelopes out of the number strip, or fade them as they pass a label.",
    "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The 'failed 1 of 3' label sits over servers 3 and 4, not over failing server 2, so it is unclear which box it counts.",
+   "fix": "Anchor the label above server 2.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The cited HAProxy example's server line uses 'ssl', which means the balancer re-encrypts to the backend. The narration says backends get plain traffic and never mentions that option.",
+   "fix": "Add 'or re-encrypt to the backend if you need to', or cite a different example.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "Round robin is called fair without the condition the HAProxy source gives: it is fairest when servers take equal time per request. The narration drops the condition.",
+   "fix": "Add 'when every request costs about the same', or name the case where it fails.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The source for the balancer pair is RFC 5798 (VRRP), a router redundancy protocol. The claim that load balancers run as an active/passive or active/active pair is inferred from it, not stated in it, and nothing on the sheet says so.",
+   "fix": "Cite a load balancer source for pairing, such as HAProxy or nginx docs on redundant setups, or say that VRRP is the router version of the same idea.",
+   "grader": 2
   },
   {
    "chapter": 1,
    "at": "1:25",
    "severity": "minor",
-   "problem": "'Hardware balancers ... cost a fortune' has no source, and the line makes a price claim with no backing.",
-   "fix": "Cite a vendor price source, or soften to 'cost far more than software'.",
-   "grader": 1
+   "problem": "'Hardware balancers exist and cost a fortune' and 'software does the same job on commodity machines' have no source in the list.",
+   "fix": "Cite a vendor price or the HAProxy intro, or soften to 'often costs far more'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "'Hardware balancers ... cost a fortune' has no source; the ch1 source list stops at line 6.",
+   "fix": "Cite a vendor price list, or soften to 'cost far more than software'.",
+   "grader": 3
   },
   {
    "chapter": 1,
    "at": "0:19",
    "severity": "minor",
-   "problem": "'Fair, predictable' is stated without the condition the cited HAProxy text gives: round robin is fairest when servers take equal time per request.",
-   "fix": "Add 'when every server is equally quick' to the line, or put that caveat on screen.",
-   "grader": 2
+   "problem": "'Fair' is stated without the condition in its own HAProxy quote: round robin is 'the smoothest and fairest algorithm when the server's processing time remains equally distributed'.",
+   "fix": "Add 'when every server takes the same time per request'.",
+   "grader": 3
   },
   {
    "chapter": 1,
-   "at": "1:25",
+   "at": "1:09",
    "severity": "minor",
-   "problem": "'Hardware balancers exist and cost a fortune' has no source behind it.",
-   "fix": "Cite a price source or soften to 'are expensive'.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:41",
-   "severity": "minor",
-   "problem": "'Traffic starts flowing around the busy machine like water around a rock' is shown only as bar heights changing. No traffic moves around server 1.",
-   "fix": "Animate envelopes that visibly route around the 9-connection server.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "Envelopes cover the connection counts on servers 2 and 4 ('3' and '5') for part of the least-loaded demo.",
-   "fix": "Move the envelopes off the count labels.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "1:25",
-   "severity": "minor",
-   "problem": "'Hardware balancers exist and cost a fortune' has no source. It is the only line in chapter 1 without one.",
-   "fix": "Cite a price, or say 'cost far more than software' and cite that.",
+   "problem": "When the pinned instance goes down, the A and B arcs still point at it and the picture never shows where those sessions go, so the failure case in the narration is not drawn.",
+   "fix": "Redraw the arcs to reroute, or show the session breaking, to match the narration.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:20",
+   "at": "0:10",
    "severity": "minor",
-   "problem": "The caption 'some setups leave it unchanged' sits beside a packet already showing 'To 10.0.0.2', while the voice says the balancer always rewrites the address. The caveat is unexplained.",
-   "fix": "Say the exception aloud (direct server return keeps the address), or drop the caption.",
+   "problem": "'That refusal to open the mail is exactly why it is fast and cheap' asserts a cause. The source only says packet balancers 'can be very cheap and extremely fast'.",
+   "fix": "Soften to 'part of why', or cite a source that explains the cost of parsing.",
    "grader": 1
   },
   {
    "chapter": 2,
-   "at": "0:36",
+   "at": "0:11",
    "severity": "minor",
-   "problem": "The labels stack Message above Headers, but the voice says 'headers, the message, the cookies'.",
-   "fix": "Reorder the labels to Headers, Message, Cookies to match the narration.",
+   "problem": "The dark window in the layer 4 balancer is never explained, so it reads as an empty panel.",
+   "fix": "Label it, for example 'headers not read'.",
    "grader": 1
   },
   {
    "chapter": 2,
-   "at": "1:12",
+   "at": "0:41",
    "severity": "minor",
-   "problem": "The jobs counter reads '1 jobs' for the first job.",
-   "fix": "Use 'job' for 1, or show the counter as a bare number.",
+   "problem": "The 'Hardened servers' label runs into the shield icon.",
+   "fix": "Shorten the label or move the shield.",
    "grader": 1
   },
   {
    "chapter": 2,
-   "at": "0:20",
+   "at": "0:00",
    "severity": "minor",
-   "problem": "The on-screen caption 'some setups leave it unchanged' has no source in the chapter's list, though it is accurate for direct-server-return setups.",
-   "fix": "Cite a source for direct server return, or cut the caption.",
+   "problem": "One chapter 2 line reads at 99 wpm, below the 110 floor. The measurements do not say which line it is.",
+   "fix": "Find the line that times at 99 wpm and tighten or re-read it.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The narration says a layer four balancer 'rewrites the address' with no qualifier. The only caveat, 'some setups leave it unchanged', shows on screen for three seconds (0:20 to 0:23) and is not spoken. The line has no source.",
+   "fix": "Narrate the caveat ('usually rewrites the destination; some setups leave it alone') and add a source for the rewrite.",
    "grader": 2
   },
   {
    "chapter": 2,
    "at": "0:12",
    "severity": "minor",
-   "problem": "The Layer 4 box has an unlabeled black rectangle where the 'not looking inside' idea should be, so it reads as a hole rather than a deliberate blind spot.",
-   "fix": "Label it (for example 'headers unread') or replace it with a dimmed envelope.",
+   "problem": "The layer four balancer has an unlabelled black rectangle across its face from 0:12 to 0:28. It reads as a hole, not as 'the message is not opened'.",
+   "fix": "Label it, or replace it with a sealed-slot graphic that matches the envelope metaphor.",
    "grader": 2
   },
   {
    "chapter": 2,
-   "at": "0:41",
+   "at": "1:46",
    "severity": "minor",
-   "problem": "The 'Hardened servers' label collides with its shield icon at the box edge.",
-   "fix": "Shorten the label or move the shield.",
+   "problem": "The pink crack from the single-point-of-failure label runs straight through the 'Load balancer' caption, so the text is hard to read from 1:46 to 1:50.",
+   "fix": "Draw the crack behind the label, or move the label off the crack line.",
    "grader": 2
   },
   {
    "chapter": 2,
    "at": "0:10",
    "severity": "minor",
-   "problem": "'It rewrites the address and forwards the packet' is stated as the rule. The stage at 0:20 says 'some setups leave it unchanged', and the narration never says which setups.",
-   "fix": "Say 'most setups rewrite the destination; some leave it unchanged and let the server reply directly', and keep the on-stage caption.",
+   "problem": "The narration says the layer-4 balancer 'rewrites the address', which has no source (the ch2 source list skips line 1). The on-screen caveat at 0:20, 'some setups leave it unchanged', contradicts the spoken claim.",
+   "fix": "Say 'usually rewrites the address', cite a passage for it, or drop the claim.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:11",
-   "severity": "minor",
-   "problem": "The black window inside the Layer 4 balancer is never explained. As drawn it reads as a hole.",
-   "fix": "Label it, or remove it.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:40",
-   "severity": "minor",
-   "problem": "The shield icon covers the end of the 'Hardened servers' label from 0:40 to 0:52.",
-   "fix": "Move the shield or widen the label.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:19",
-   "severity": "minor",
-   "problem": "The 'example.com ?' tag covers the 'Your user' label and its red dot for about three seconds.",
-   "fix": "Move the query tag above or to the side of the user so it clears the label.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
    "at": "0:41",
    "severity": "minor",
-   "problem": "'56 ms' sits on the edge-to-origin link with no 'example' tag, and it reuses the New York to London figure. The 56 ms is also a propagation floor, not what a request pays.",
-   "fix": "Tag the figure 'an example', or say in the narration that this is the minimum light-in-fiber time.",
-   "grader": 1
+   "problem": "The 'Hardened servers' header runs into its shield icon.",
+   "fix": "Shorten the header or widen the box.",
+   "grader": 3
   },
   {
    "chapter": 3,
    "at": "1:21",
    "severity": "minor",
-   "problem": "'Large files, over 100 MB' hardens the vendor's 'typically over 100 MB'. Push and Pull labels also sit beside the origin, not the edge, so the upload path looks like it goes to the origin.",
-   "fix": "Write 'typically over 100 MB'. Place 'Push: you upload' along the user-to-edge arc and 'Pull' on the edge-to-origin fetch.",
+   "problem": "'Large files, over 100 MB' is one vendor's rule of thumb (Vultr) shown as a general threshold.",
+   "fix": "Attribute the figure ('one CDN vendor suggests over 100 MB') or drop the number.",
    "grader": 1
   },
   {
    "chapter": 3,
-   "at": "0:38",
+   "at": "0:16",
    "severity": "minor",
-   "problem": "'Origin', 'edge' and 'stateless' are used without definition. 'Your servers' is relabelled 'Origin' at 0:43 with no bridge, and 'authoritative' and 'address record' are never defined (0:11).",
-   "fix": "Add a short definition at first use, such as 'your origin, the server holding the real copy', and use one term consistently.",
+   "problem": "The Root, .com and Authoritative boxes all appear at 0:16, about four seconds before the narrator says 'authoritative' (about 0:20). The highlights step on about a second behind the words.",
+   "fix": "Reveal each box on its own word: Root on 'root', .com on 'top level', Authoritative on 'authoritative'.",
    "grader": 1
   },
   {
    "chapter": 3,
-   "at": "1:21",
+   "at": "0:43",
    "severity": "minor",
-   "problem": "On-screen 'large files, over 100 MB, rarely change' drops the source's 'typically'. The Vultr source gives that size as typical, not as a rule.",
-   "fix": "Change the caption to 'typically over 100 MB'.",
+   "problem": "'Origin' is never defined in the narration, and the same box is labelled 'Your servers' for the first 40 seconds and then 'Origin' from 0:43.",
+   "fix": "Define origin once ('your origin, the server that holds the original') and keep one label for the box through the line.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The geography example's 'Server 2' and 'Europe user' labels float near the globe, and no routing decision is drawn, so a viewer cannot tell which user goes where.",
+   "fix": "Draw the two routes and label them, for example 'European user to European server'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "On-screen 'an example: 20 × 10 = 200' and '200 of 100' are not narrated. The ten connections per server are never explained, and the picture does not say what happens over the limit.",
+   "fix": "Narrate it: twenty servers with ten connections each open two hundred, against a database that takes one hundred.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'Stateless' and 'shared store' are used without definition, which a newcomer may not follow.",
+   "fix": "Add a short gloss, such as 'servers that keep nothing about a user themselves'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening calls geography 'the last bottleneck', yet the closing section says the database's connection cap is the bill, which is a machine limit. The two claims conflict.",
+   "fix": "Drop 'last' or change the opening to 'the bottleneck you cannot buy your way out of'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "'56 ms round trip' is printed with '5,585 km, light in fiber', but nothing says it is the physical minimum rather than typical latency, and the two places are not named on stage. A viewer can read it as the usual delay.",
+   "fix": "Add 'the physical minimum, New York to London' to the caption or narration, and label the two sites.",
    "grader": 2
   },
   {
    "chapter": 3,
    "at": "0:20",
    "severity": "minor",
-   "problem": "The 'example.com ?' tag covers the 'Your user' label while it travels. The Authoritative box lights about a second after the word is spoken.",
-   "fix": "Route the tag clear of the user label, and light the Authoritative box as the word is spoken.",
+   "problem": "The 'example.com ?' card covers the 'Your user' label from about 0:20 to 0:23. At 0:25 to 0:27 the Browser cache card sits over the .com node. The word 'authoritative' is spoken at 0:21 while the .com box is still highlighted, and Authoritative lights only at 0:22.",
+   "fix": "Move the query card and the browser cache row clear of the hierarchy and the user label, and highlight the authoritative node on the word.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "0:26",
+   "at": "1:02",
    "severity": "minor",
-   "problem": "The 203.0.113.10 record card lands on the .com box and the Browser label while the hierarchy is still fading, for about a second.",
-   "fix": "Finish the hierarchy fade before the record card slides in.",
+   "problem": "'Time to live' names the DNS cache at 0:30 and the CDN copy at 1:02, but the CDN source is HTTP freshness (RFC 9111), not a TTL. One term means two things.",
+   "fix": "Call the CDN case 'freshness period' or 'cache lifetime' on stage and in narration, and keep 'time to live' for DNS.",
    "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "'Stateless' and 'authoritative' are used but never defined. Line 7 also packs four ideas into one beat: stateless servers, a shared session store, downstream caches, and the database connection limit.",
+   "fix": "Define 'stateless' in one clause (no request depends on the server it reached), and give the database limit its own beat.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "In the closing tour the envelope sits over the stateless server stack for the whole last frame, so the final picture hides the servers it is about. The teal 'edge' label is also low-contrast on the dark globe.",
+   "fix": "Park the envelope beside the server stack at the end, and brighten the 'edge' label.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The 203.0.113.10 card and the 'Browser' label sit on top of the Root and .com boxes, hiding the .com box for about three seconds.",
+   "fix": "Fade the hierarchy out before the cache card appears, or move the cache boxes off the hierarchy.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The 'example.com ?' label covers the 'Your user' text on the globe, so the user label is unreadable when the query starts.",
+   "fix": "Offset the query label away from the user dot.",
+   "grader": 3
   },
   {
    "chapter": 3,
    "at": "0:33",
    "severity": "minor",
-   "problem": "The geography example is hard to read: the 'Server 2' and 'Europe user' labels crowd the same spot, and it is unclear which dot is the European user.",
-   "fix": "Give the European user its own dot and label, and draw the route to Server 2.",
-   "grader": 2
+   "problem": "'Europe user' is labelled beside 'Your servers' with no dot of its own, while 'Your user' keeps a dot. The geographic routing decision the narration describes is never drawn.",
+   "fix": "Draw a second user dot in Europe and show each request going to the nearer server pool.",
+   "grader": 3
   },
   {
    "chapter": 3,
-   "at": "1:20",
+   "at": "0:43",
    "severity": "minor",
-   "problem": "'You upload files to the edge' is shown only as a link arrow from the user to the edge. No upload leaves 'you', and the 'Push: you upload' label sits under the origin.",
-   "fix": "Draw the upload path from the uploader into the edge, and move the label to match.",
-   "grader": 2
+   "problem": "The first pull-mode request is drawn going from the user straight to the origin, passing the edge without touching it, though the narration says the edge fetches and keeps the copy.",
+   "fix": "Route the first arc through the edge and show the edge-to-origin fetch as the step the first visitor pays for.",
+   "grader": 3
   },
   {
    "chapter": 3,
-   "at": "1:21",
+   "at": "1:15",
    "severity": "minor",
-   "problem": "The on-stage text 'large files, over 100 MB' drops the source's 'typically'.",
-   "fix": "Change it to 'typically over 100 MB'.",
+   "problem": "Push mode keeps a v2 file on the origin and shows no upload arrow, so the 'you upload' step the narration describes is never drawn.",
+   "fix": "Show an upload arrow into the edge and drop the origin copy from the push frames.",
    "grader": 3
   },
   {
    "chapter": 3,
    "at": "1:34",
    "severity": "minor",
-   "problem": "'Database typically 100 connections' and '200 of 100' use a number the cited quote does not give. The 100 is PostgreSQL's default max_connections, which the cited text does not state.",
-   "fix": "Name PostgreSQL and its default of 100, and cite the default setting.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:38",
-   "severity": "minor",
-   "problem": "'Origin' and 'edge' are used as known terms the first time, in line 3. 'Authoritative' (0:20) and 'stateless' (1:26) are never explained.",
-   "fix": "Define each on first use: 'the origin is your own server holding the files; the edge is a cache near the viewer'.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:20",
-   "severity": "minor",
-   "problem": "The 'example.com ?' query bubble covers the 'Your user' label between 0:20 and 0:22.",
-   "fix": "Move the bubble off the user's label.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "1:26",
-   "severity": "minor",
-   "problem": "The scale-out sentence is one long list: 'cloned, stateless servers, sessions in a shared store, and every downstream cache and database answering more simultaneous connections'. It is hard to follow by ear.",
-   "fix": "Split it into three short sentences: servers are cloned and stateless; sessions go to a shared store; every database behind them takes more connections at once.",
+   "problem": "'typically 100 connections' is the PostgreSQL default, but the quoted max_connections line does not contain the number 100, so the figure has no quoted source.",
+   "fix": "Quote the default from the PostgreSQL configuration docs, or say 'a common default of 100'.",
    "grader": 3
   }
  ],
- "bestMoment": "Chapter 3, 1:10-1:15. The edge still serves the stale v1 copy with a 'stale' stamp while the origin already holds v2, under the caption 'Cheap speed / Honest staleness'. One picture carries the whole trade-off, and it lands on 'changed an hour ago' as it is spoken.",
- "confidence": "High on visual, sync and sound. I read all 19 frame pages and all 8 per-second sheets, and the measured timings and recording figures agree with what I saw. Medium on accuracy: I judged the quotes as given in the evidence and did not check the live sources. I did not listen to the audio, so sound rests on the measurements. I did not open the grader-*.jsonl files in the folder, since they are not part of the stated evidence.",
+ "bestMoment": "ch3 1:34 to 1:44: the database counter climbs to '200 of 100' in red while the twenty cloned servers fan out toward it, and then 'Nothing was free, just cheaper than the outage' lands. It turns a sentence about scaling into one concrete number a viewer can hold.",
+ "confidence": "High on visual and sync: I read all 19 frame pages and all 8 per-second sheets and checked the on-stage text list against them. Medium on sound: I judged it from the measurements and the script, not by listening. I checked the sources only as quoted in the evidence, not against the papers. I did not open the grader-*.jsonl files in the folder, so this grade is independent of them.",
  "each": [
   {
    "accuracy": 7,
-   "depth": 7,
-   "clarity": 7,
-   "story": 8,
-   "visual": 7.5,
-   "sync": 8.5,
-   "sound": 8,
-   "curiosity": 7.5
-  },
-  {
-   "accuracy": 7,
-   "depth": 7,
+   "depth": 6.5,
    "clarity": 7.5,
    "story": 8,
-   "visual": 7.5,
-   "sync": 7.5,
-   "sound": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
    "curiosity": 7.5
   },
   {
    "accuracy": 7,
    "depth": 6.5,
    "clarity": 7.5,
-   "story": 8.5,
-   "visual": 6.5,
+   "story": 7.5,
+   "visual": 7.5,
    "sync": 8.5,
-   "sound": 8.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
    "curiosity": 7.5
   }
  ],
  "reasons": [
   {
-   "accuracy": "Most claims are backed by quotes that support them: the three-failure health check (ch1 0:28-0:36), TLS termination (ch1 0:47), the 28 ms fiber one-way and 56 ms round trip (ch3 0:10), and the 100-connection database cap (ch3 1:34). It is held back at ch1 0:59-1:09, where sticky sessions are offered as a neutral option even though the cited 12factor quote says they should never be relied on. Smaller issues: 'over 100 MB' at ch3 1:21 hardens the source's 'typically over 100 MB', and 'cost a fortune' at ch1 1:25 has no source.",
-   "depth": "The intro-level mechanisms are right and carry numbers: the fall count, least connections, the layer 4 rewrite versus the layer 7 connection split, the seven-job list, and the 20 x 10 = 200 connection arithmetic (ch3 1:34-1:44). Trade-offs are named: cheaper versus flexible (ch2 0:51), stale copies (ch3 1:03-1:15). It is still an overview: round-robin weights, connection draining and cache purge are absent, and sticky sessions get one beat with no stated cost.",
-   "clarity": "Sentences are short and each beat carries one idea. Several terms are used before they are defined: 'origin', 'edge' and 'stateless' (ch3 0:38-1:44), where the stage relabels 'Your servers' as 'Origin' with no bridge; and 'authoritative' and 'address record' (ch3 0:11). The black window on the layer 4 balancer (ch2 0:10-0:23) is never explained.",
-   "story": "The callbacks work: 'Next chapter, it learns to open the mail' (ch1 1:25) pays off in ch2 0:10, and 'Double them. Next, we leave the building' (ch2 1:41) is shown on the globe in ch3. The closing recap ties the three chapters together, and 'The request never knows how many machines conspired to answer it' is a memorable close. The sticky-session thread from ch1 is quietly reversed in ch3 at 1:32 (sessions in a shared store), but the book never says so.",
-   "visual": "The vector style is clean and consistent, and the envelope and balancer metaphors carry over into the globe chapter. The strongest frame is ch3 1:10-1:15, where the edge's stale v1 copy sits beside the origin's v2 and the picture states the trade-off. It is held back at ch3 0:19-0:22, where the 'example.com ?' tag covers the 'Your user' label and dot, and at ch3 0:33-0:38, where 'Your user', 'Europe user' and 'Server 2' float without dots showing which user goes where.",
-   "sync": "Labels land 0.2 to 0.4 s after the word and none appear early. The picture tracks the voice: 'failed 1 of 3' at ch1 0:28, 'v2' on the origin at ch3 1:10 as 'changed an hour ago' is spoken, and 'Single point of failure' at ch1 1:16. Nothing sits still for long. The misses are small: ch2 0:36 stacks Message above Headers while the voice says 'headers, the message', and ch3 1:21 puts 'Push: you upload' beside the origin rather than the edge.",
-   "sound": "Pace runs 133 to 148 wpm per chapter, every word is heard as written, loudness is steady at -17.3 to -17.5 LUFS, and no pause runs past 1.2 s. Identifiers are spoken for the ear ('h a proxy', 'engine x', 'time to live', 'layer four'). One concern: ch3's three hurried lines were time-stretched to 168 wpm, so listeners hear altered speech at the top of the band.",
-   "curiosity": "The 200-of-100 database picture and the 'Honest staleness' stamp each leave a clear mental model, and the envelope makes layer 4 versus layer 7 easy to hold. Nothing points to a config or a source to read next, and the sticky-session tension is left open with no thread to pull."
+   "accuracy": "Most claims carry quotes that support them: the 28 ms one-way and 56 ms round-trip figures (ch3 0:00), the three-failure health check (ch1 0:28), and the seven reverse-proxy jobs (ch2 1:11). Held back by ch1 0:59, where sticky sessions are offered as a plain option although the book's own 12-factor source says they should never be relied upon, and by ch1 1:25, where 'cost a fortune' and 'same job on commodity machines' have no source listed for that line.",
+   "depth": "Good breadth with real numbers: round robin's blindness to load, the fall count, least connections, TLS termination, the layer 4 versus layer 7 split into two connections (ch2 0:28–0:39), DNS caching, and the connection arithmetic (ch3 1:34). The mechanisms stay shallow: nothing on how a standby takes over its virtual address (ch1 1:09–1:25), TLS passthrough versus termination, or purging a CDN before the TTL ends (ch3 1:02). 'Nothing in this book was free' (ch3 1:40) is asserted rather than costed.",
+   "clarity": "The envelope metaphor carries layer 4 versus layer 7 cleanly (ch2 0:00–0:39), and each beat is one idea in short, speakable sentences. Terms used before they are defined include 'origin' (ch3 0:38), 'edge', 'authoritative' (ch3 0:20), 'stateless' (ch3 1:26) and 'the dial' (ch1 0:35). At ch3 0:43 the same box is relabelled from 'Your servers' to 'Origin'.",
+   "story": "Each chapter answers the last one's hook: 'Who decides?' (ch1 0:04) is answered by the balancer, 'Next chapter, it learns to open the mail' (ch1 1:39) is paid off at the start of chapter 2, and 'we leave the building entirely' (ch2 1:48) opens chapter 3. The repeated single-point-of-failure beat at ch2 1:41 reads as carry-over, not padding. The closing line at ch3 1:43 is worth remembering. Held just below 8 by the 'last bottleneck' claim at ch3 0:00, which the database cap at ch3 1:34 then contradicts.",
+   "visual": "The frames read clearly and the metaphors do the work: the doorman and dial (ch1 0:09–0:23), the health-check X on a greyed server (ch1 0:32), the cookie carts pinning clients A and B (ch1 1:02), the lock and certificate (ch1 0:49–0:59), the two-connection split (ch2 0:32), and the TTL ring with a stale copy (ch3 1:02–1:15). Held back by collisions and unclear labels: numbers hidden under envelopes (ch1 0:44, 0:47), the 'example.com ?' bubble over 'Your user' (ch3 0:20), and a geography example whose 'Server 2' and 'Europe user' labels match nothing the narration names (ch3 0:34).",
+   "sync": "Labels land close to the words: a median of 0.2–0.4 s after the word, no number early, and the picture never more than 29 ms from the sound. The health-check failure and 'Out of rotation' (ch1 0:28–0:32), the lock at 'decrypts' (ch1 0:49–0:55), and the 'Double them' pair at ch2 1:49 all track the voice. One gap: at ch3 0:16 the Root, .com and Authoritative boxes appear together about four seconds before 'authoritative' is said, and their highlights trail the words by a second or more.",
+   "sound": "Voice only, and what is there comes through clean: no slips in any chapter, loudness steady at -17.3 to -17.5 LUFS, and no pause longer than 1.15 s. Chapter pace is 133–148 wpm, in band. Held back by one chapter 2 line that reads at 99 wpm, below the 110 floor, though the measurements do not name it; by three chapter 3 lines that were hurried and slowed to 168 wpm, which a listener may hear as processed; and by long list sentences that are hard to hold by ear, such as ch3 1:26.",
+   "curiosity": "Strong hooks: the 'Who decides?' question, the 'open the mail' hook, and the cookie pinning, which raises what happens to a session when its box dies (ch1 1:02–1:09). The layer 4 versus layer 7 trade and the DNS-to-edge tour leave clear mental models, and the HAProxy and nginx sources make it easy to go and read a real config. Held back by a closing line that resolves the story rather than leaving a sharp open question."
   },
   {
-   "accuracy": "Most claims carry a quote that supports them: the 28 ms New York to London figure (ch3 0:00), HAProxy health checks and cookie persistence (ch1 0:23 and 0:59), nginx and HAProxy as reverse proxies (ch2 1:33), and the 20 × 10 = 200 against a typical 100 connections (ch3 1:34). It is held back by ch1 0:59, where sticky sessions are offered as a fix although the 12-factor quote the chapter itself cites says they 'should never be used or relied upon'. Also, ch3 1:21 drops the source's 'typically' from '100 MB', and ch1 1:25 'cost a fortune' has no source.",
-   "depth": "The mechanisms are real: the fall count for failed health checks, TLS termination at the balancer, VRRP-style failover, the layer 4 versus layer 7 cost trade-off, DNS caching under a TTL, and the connection arithmetic. It stays an overview: round robin's fairness depends on equal server speed (ch1 0:19), and that condition is dropped. The sticky-session failure is never explained (ch1 1:09), and cache invalidation and connection pooling are absent, so an expert gets the outline but little beyond it.",
-   "clarity": "Lines are short, speakable, and mostly paired with on-screen labels that define terms (Sticky, Cookie, TTL, Origin, Edge). Some terms reach the ear undefined: 'authoritative server' (ch3 0:11 to 0:24), 'origin' and 'edge' (ch3 0:38 to 1:03), and 'stateless' (ch3 1:28). A newcomer hears them without a gloss, and the labels only partly cover for that.",
-   "story": "The arc is clean. Each chapter hands off to the next ('Next chapter, it learns to open the mail' at ch1 1:40; 'we leave the building entirely' at ch2 1:55), and ch3 pays off 'Double them' and the shared session store. The closing line, 'The request never knows how many machines conspired to answer it,' lands. The gap is that ch1's sticky-session idea is answered in ch3 but never named as the same problem.",
-   "visual": "The envelope and server-bar motif carries most ideas: the round-robin deal, server 4 going blind to load at ch1 0:23, the cookie pin, the job counter for the reverse proxy, and the TTL ring. The defects are small but visible: the 'example.com ?' tag covers the 'Your user' label at ch3 0:20, the record card sits over the .com box and the Browser label at ch3 0:26, the black window in the Layer 4 box at ch2 0:12 to 0:23 is unlabeled, and the 'Hardened servers' label collides with its shield at ch2 0:41.",
-   "sync": "Labels land about 0.2 to 0.4 s after their word, no number shows early, and picture and sound stay within 30 ms. The main mismatch is ch3 1:02 to 1:15: the edge serves the only request that could look stale at 1:08, before the origin changes at about 1:11, then shows v2 by 1:15 while the TTL ring is still turning. So the 'happily serve yesterday's file' moment is never seen. The Authoritative box also lights about a second after the word (ch3 0:20).",
-   "sound": "Overall pace is 133 to 148 wpm, with line-level readings mostly 130 to 168 and one ch2 line at 99. Loudness is steady across chapters at -17.3 to -17.5 LUFS, peaks sit at -1.7 dB, pauses stay under 1.2 s, and every word was heard as written. 'Engine x' and 'h a proxy' are spelled for the ear, and no music or effects compete with the voice.",
-   "curiosity": "The session that vanishes when its server fails (ch1 1:09) and the promise that an edge serves yesterday's file (ch3 1:02) both raise questions a viewer wants answered. The sources are documentation pages rather than configuration files, so the pull to read real configs is there but is never pointed at."
+   "accuracy": "Most quotes support their lines, and the numbers check out against their sources (28 ms, 5,585 km, 100 MB, 100 connections). But ch1 0:59 presents sticky sessions as a clean feature while the cited 12-factor page calls them something to avoid, and the cost is never stated. Ch1 0:10 calls round robin fair without the source's condition (equal time per request). Ch1 1:25 and ch2 0:10 make uncited or absolute claims ('cost a fortune', 'rewrites the address'). Ch3 0:08 gives 56 ms without saying it is a physical floor, and ch3 1:02 uses 'time to live' for HTTP freshness.",
+   "depth": "Real mechanisms appear: the health-check fall count, cookie persistence, TLS ending at the balancer, the seven reverse-proxy jobs, TTL caching, and the PostgreSQL connection ceiling shown as 200 of 100. Trade-offs are thin. The cost of sticky sessions, the round-robin condition, and what a layer-four rewrite means in practice are all missing, though the cited sources cover them. Chapter 3 gives facts (DNS hierarchy, pull and push CDN) with less mechanism than an expert would want.",
+   "clarity": "The envelope, the doorman and the traffic cop carry the ideas, and most lines have one clear visual beat. Some terms are never defined: 'stateless' (ch3 1:28), 'authoritative' (ch3 0:21), and TLS is never named. 'Origin' and 'edge' are only implied. Ch3 1:28 packs stateless servers, a shared session store, downstream caches and the database limit into one line. The geography beat at ch3 0:33 has a label that points at nothing.",
+   "story": "The throughline holds. 'Next chapter, it learns to open the mail' pays off in ch2, 'Next, we leave the building' pays off in ch3, and the single-point-of-failure thread recurs (ch1 1:16, ch2 1:46). The closing 'Nothing was free' callback at ch3 1:40 ties the book together. It is held back by ch3 moving into DNS and CDNs, a different subject that rejoins the balancer only in the closing tour.",
+   "visual": "The frames are clean and consistent, and most beats show the idea rather than repeat the caption: the envelope becoming a header card, the seven-job counter, and the database counter climbing to 200 of 100. The collisions are in ch3: the 'example.com ?' card covers 'Your user' at 0:20, the Browser card sits over the .com node at 0:25, and the geography labels are ambiguous at 0:33. Ch2 has an unlabelled black rectangle in the balancer (0:12 to 0:28). Ch3's last frame has the envelope over the servers.",
+   "sync": "Labels land 0.2 to 0.4 s after their word and no number comes early. In ch2 the seven jobs appear one per named job (1:12 to 1:23), and the ch1 cookie, failure, active/passive and hardware beats land on their words. In ch3 the database counter climbs as 'connections' is said. Small lapses: the ch3 'authoritative' highlight comes 1 to 2 s after the word, and the geography beat names a user with no marker.",
+   "sound": "Pace averages 142, 133 and 148 wpm, with lines at 131 to 168, 99 to 168 and 146 to 168. Lines usually sit at 158 to 164, but three ch3 lines hurried and were slowed to 168 before timing, so the listener hears time-stretched speech at the top edge of the band. One ch2 line reads at 99 wpm, below the band; which line is not given. Every word was heard, and 'h a proxy' and 'engine x' are handled for the ear. No music, loudness -17.5 LUFS, pauses under 1.2 s.",
+   "curiosity": "The envelope and doorman models give a working picture of layer four versus layer seven and of reverse proxies. The closing line 'The request never knows how many machines conspired to answer it' sticks, and the source list invites a look at real HAProxy configs. The book raises no sharp open question beyond 'which knob would you set', so the hook is modest."
   },
   {
-   "accuracy": "Most claims trace to a quoted line, and the chapter 3 figures (5,585 km, 28 ms, 56 ms) match the source table. In chapter 1 at 0:59, sticky sessions are presented as a plain feature, but the 12-factor quote the book cites says they 'should never be used or relied upon', and neither narration nor stage mentions the disagreement. Smaller overreaches: 'over 100 MB' (chapter 3, 1:21; the source says 'typically'), 'typically 100 connections' (chapter 3, 1:34; the number is not in the quote), and 'cost a fortune' (chapter 1, 1:25; unsourced).",
-   "depth": "Real mechanisms are present: health-check fall counts, layer 4 versus layer 7 connection handling, TTL freshness, push versus pull, and a worked connection bottleneck (chapter 3, 1:34, 20 × 10 = 200). But chapter 2 at 1:11 lists seven reverse-proxy jobs with no mechanism behind any of them, and the stateless-scaling beat (chapter 3, 1:26) stays at the level of a list. Trade-offs are named (cheaper versus flexible, push versus pull) but rarely explored.",
-   "clarity": "The narration is speakable, one idea per beat, and the metaphors (traffic cop, envelope, doorman) carry through. 'Origin' and 'edge' (chapter 3, 0:38) are used as if the viewer already knows them, and 'authoritative' (chapter 3, 0:20) and 'stateless' (chapter 3, 1:26) are never explained. The scale-out sentence at chapter 3, 1:26 is a long list that is hard to follow by ear.",
-   "story": "A clear arc: chapter 1 ends 'Next chapter, it learns to open the mail' and chapter 2 opens on the envelope; chapter 2 ends with 'Double them' and chapter 3 starts from the globe. The single point of failure is planted in chapter 1 (1:16) and called back in chapter 2 (1:46). The closing line pays off the whole tour. It is held back only because the sticky-session question from chapter 1 is never answered when chapter 3 returns to shared sessions.",
-   "visual": "The frames are clean and legible, and state changes carry meaning: failed health checks, the job counter in chapter 2, the stale stamp on v1 in chapter 3. Three pictures do not show the idea they name: push mode (chapter 3, 1:15), where the file never leaves the origin; geographic routing and maintenance (chapter 3, 0:33 to 0:38), where the 'Europe user' label sits on the North American dot; and the proxy 'same seat' beat (chapter 2, 1:29), which is two product names on a box. Smaller clutter: the example.com bubble covers 'Your user' (chapter 3, 0:20) and the shield covers 'Hardened servers' (chapter 2, 0:40).",
-   "sync": "Labels land 0.2 to 0.4 s after their word, no number appears early, and the chapter 2 job counter steps up with each spoken job. The health-check drop (chapter 1, 0:26 to 0:36) and the stale-copy beat (chapter 3, 1:03 to 1:15) show motion arriving on cue. Nothing sits still long enough to count against it.",
-   "sound": "Pace is 133 to 148 wpm over the chapters with no slips and a steady level (about -17.5 LUFS). Chapter 3's three hurried lines were slowed to 168 wpm, which is a fix rather than a natural read, and one chapter 2 line reads at 99 wpm, so pace is not fully even. The script is written for the ear: 'engine x', 'h a proxy' and 'one calm doorman' all work spoken.",
-   "curiosity": "Each chapter break leaves a hook, and the envelope and doorman models are usable. The 'Nothing was free' bill (chapter 3, 1:40) is a sharp takeaway. It is held back because it raises the sticky-session question and never answers it, and it gives no pointer to what to read next or to the code behind a balancer."
+   "accuracy": "Almost every claim is sourced, the quotes support the spoken lines, and the on-stage numbers match the script (56 ms, fall of 3 failed checks, 200 of 100). It is held down by ch1 0:59, where the cited 12factor source says sticky sessions 'should never be used or relied upon' but the line presents cookie pinning with no caveat. It is also held down by two unsourced lines (ch1 1:25 'cost a fortune', ch2 0:10 'rewrites the address') and by ch3 1:34's '100 connections', which the quoted PostgreSQL line does not state.",
+   "depth": "Real mechanisms with numbers: health checks drop a server after three failures (ch1 0:19 to 0:36), least-connections routing (ch1 0:35 to 0:48), TLS ended at the balancer, a VRRP standby pair (ch1 1:09), the two-connection split of a layer-7 balancer (ch2 0:28 to 0:39), and the 20 × 10 = 200 connections against a 100-connection limit (ch3 1:26 to 1:44). It remains an overview: failover detection, weighting, cache keys and invalidation are absent, and the push-versus-pull rule rests on one vendor's 100 MB guideline (ch3 1:15).",
+   "clarity": "The script is speakable, with one idea per beat, and the envelope metaphor carries layer 4 versus layer 7 (ch2 0:00 to 0:39). It is held back by terms used before anyone defines them: 'origin' and 'edge' (ch3 0:38), 'authoritative' (ch3 0:11), and 'stateless' (ch3 1:26), which the stage labels 'Cloned stateless' but never explains.",
+   "story": "A clear arc runs from one overloaded server (ch1 0:00) to the whole planet (ch3 1:46). Setups are paid off: 'Next chapter, it learns to open the mail' (ch1 1:25) lands in ch2, and 'Next, we leave the building entirely' (ch2 1:41) lands in ch3. The single-point-of-failure thread returns in ch2 and closes with the doubled proxies, and the ending, 'Nothing was free... cheaper than the outage' (ch3 1:40), plus 'the request never knows how many machines conspired to answer it', is memorable.",
+   "visual": "Most frames carry the idea without the caption: the red server that is 'blind to load' (ch1 0:23), the layer-7 envelope opened into a card of Message, Headers and Cookies (ch2 0:36), the video and billing routing split (ch2 0:41 to 0:52), and 200 of 100 in red (ch3 1:34). It is held back by collisions: the cache card sits over the Root and .com boxes (ch3 0:27), the 'example.com ?' label covers 'Your user' (ch3 0:20), 'Hardened servers' runs into its shield (ch2 0:41), and the push frames keep a v2 file on the origin with no upload arrow (ch3 1:15).",
+   "sync": "Strong. Labels appear 0.2 to 0.4 s after the word, no number arrives early, and the picture changes on the named word ('blind' at ch1 0:23, 'video' at ch2 0:41, '200' at ch3 1:34). Nothing is still for more than a few seconds. The one weak spot is ch1 1:09, where the session arcs still point at the dead instance and the picture never shows where those sessions go.",
+   "sound": "Clean and easy to follow: every word was heard as written, loudness is -17.5 LUFS with a -1.7 dB peak, pauses stay under 1.2 s, and 'h a proxy' and 'engine x' are spelled for the ear. Pace averages 133 to 148 wpm, but one ch2 line runs at 99 wpm (the evidence does not say which line), and three ch3 lines were hurried and then time-stretched before measurement, which a steadier delivery would avoid. The book has no music or effects, so nothing to judge there.",
+   "curiosity": "Good mental models: a balancer as a doorman, layer 4 as reading the envelope and layer 7 as opening the letter, and a cache that is 'cheap speed, honest staleness' (ch3 1:12). The book shows no config or code, so nothing pulls you toward the code, and it leaves sticky sessions unexplored even though its own source warns against them, which was the sharpest open question available."
   }
  ]
 }

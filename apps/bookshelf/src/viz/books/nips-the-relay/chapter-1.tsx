@@ -1,301 +1,706 @@
-// Nostr Implementation Possibilities №5 — The Relay, chapter 1.
-// NIP-11 (Relay Information Document): fetch the wss:// URL over https with
-// Accept: application/nostr+json and the relay describes itself — identity
-// fields, supported_nips, and the limitation object (max_subscriptions,
-// max_message_length, auth_required, payment_required…). All field names are
-// the spec's own; values are an illustrative but typical relay.
+// The Relay, chapter 1: a rose door is asked the other way, hands out its information document, and the document
+// splits into identity, a menu of NIPs and house rules before shrinking back into the sign on the door.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-1.voice.json';
 import {
-  CAMERA_HOME, Camera, Timeline, cameraInterp, colors, ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { JsonDoc, ServiceNode, TokenFlight, layoutJson, shortHex } from '../../primitives';
+  CastDefs,
+  Card,
+  Chip,
+  Client,
+  DIM,
+  Door,
+  ExampleTag,
+  Glow,
+  INKD,
+  Label,
+  NO,
+  ROSE,
+  ROSE_LIT,
+  SKY,
+  SKY_LIT,
+  SOFT,
+  Stamp,
+  bump,
+  clamp01,
+  doorWidth,
+  lerp,
+  mix,
+  mono,
+  smooth,
+  stag,
+  ui,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const UID = 'nips-the-relay-1';
 
-const ADMIN_PK = '9f2b6d0e4a8c2f6b0d4e8a2c6f0b4d8e2a6c0f4b8d2e6a0c4f8b2d6e0a4c8f2b';
+// ── layout ─────────────────────────────────────────────────────────────────
+type DoorPos = { x: number; h: number; b: number };
+const DOOR_A: DoorPos = { x: 640, h: 370, b: 565 }; // alone in the middle
+const DOOR_B: DoorPos = { x: 320, h: 340, b: 545 }; // docked left, beside its document
+const DOOR_C: DoorPos = { x: 520, h: 400, b: 555 }; // back in front, with its sign
+const DOOR_D: DoorPos = { x: 640, h: 400, b: 555 }; // the last frame
+const SHEET = { x: 495, y: 64, w: 725, h: 480 };
+const ROW_X = SHEET.x + 34;
+const isIdRow = (i: number) => i <= 2;
+const ROW_Y0 = 190;
+const ROW_DY = 47;
+const ROW_SIZE = 25;
+const CH = ROW_SIZE * 0.6; // mono advance
 
-export const INFO = {
-  name: 'nest',
-  description: 'a public nostr relay',
-  pubkey: ADMIN_PK,
-  supported_nips: [1, 9, 11, 40, 42, 45, 50, 65],
-  software: 'git.example/nestrelay',
-  version: '1.4.2',
-  limitation: {
-    max_subscriptions: 20,
-    max_limit: 5000,
-    max_message_length: 131072,
-    auth_required: false,
-    payment_required: false,
-  },
+const ROWS: { key: string; value: string }[] = [
+  { key: '"name"', value: '"nest"' },
+  { key: '"description"', value: '"a public nostr relay"' },
+  { key: '"pubkey"', value: '"9f2b6d0e…c8f2b"' },
+  { key: '"supported_nips"', value: '[1,9,11,40,42,45,50,65]' },
+  { key: '"software"', value: '"git.example/nestrelay"' },
+  { key: '"version"', value: '"1.4.2"' },
+  { key: '"limitation"', value: '{ … }' },
+];
+const NIPS = [1, 9, 11, 40, 42, 45, 50, 65];
+// at "table of contents" the chips re-sort into the chapters that cover them
+const SLOT = [0, 6, 1, 5, 2, 3, 4, 7]; // NIPS[i] goes to slot SLOT[i]
+const SLOT_GROUP = [0, 1, 2, 3, 3, 4, 4, 5];
+const GROUP_LABEL = ['base', 'ch 1', 'ch 2', 'ch 3', 'ch 4', 'ch 5'];
+// where each number sits in the inline array text, in characters
+const NIP_COL: number[] = (() => {
+  const v = ROWS[3].value;
+  const out: number[] = [];
+  let from = 0;
+  for (const n of NIPS) {
+    const at = v.indexOf(String(n), from);
+    out.push(at + String(n).length / 2);
+    from = at + String(n).length;
+  }
+  return out;
+})();
+const CHIP_W = 68;
+const CHIP_GAP = 12;
+const CHIP_Y = 300;
+const NUM_X = SHEET.x + 236;
+const GAUGE_X = SHEET.x + 455;
+const chipX = (i: number) => SHEET.x + SHEET.w / 2 + (i - 3.5) * (CHIP_W + CHIP_GAP);
+const TOC_X: number[] = (() => {
+  const xs: number[] = [];
+  let x = 0;
+  for (let k = 0; k < 8; k++) {
+    if (k > 0) x += SLOT_GROUP[k] === SLOT_GROUP[k - 1] ? 6 : 24;
+    xs.push(x + CHIP_W / 2);
+    x += CHIP_W;
+  }
+  const mid = SHEET.x + SHEET.w / 2 - x / 2;
+  return xs.map((v) => v + mid);
+})();
+const groupX = (gi: number) => {
+  const xs = TOC_X.filter((_, k) => SLOT_GROUP[k] === gi);
+  return (xs[0] + xs[xs.length - 1]) / 2;
 };
 
-const LAYOUT = layoutJson(INFO, {
-  x: 96,
-  y: 130,
-  fontSize: 14.5,
-  inlineArrayMax: 60,
-  abbrev: (_p, raw) => (raw.length > 30 ? shortHex(raw, 8, 4) : raw),
-});
-
-const RELAY_NODE = { x: 1010, y: 170 };
-// the address sits above the relay node (node top ≈ y 142); the Accept pill
-// sits between the address and the node, so nothing touches the node's edge
-const URL_POS = { x: 1010, y: 74 };
-
-// supported_nips badges: values fly out of the array to a right-side column.
-const NIP_BADGES = INFO.supported_nips.map((n, i) => ({
-  n,
-  x: 880 + (i % 4) * 88,
-  y: 300 + Math.floor(i / 4) * 54,
-}));
-
-// limitation "gates" rendered under the relay: label + reading.
-const GATES = [
-  { key: 'limitation.max_subscriptions', label: 'subscriptions', val: '≤ 20' },
-  { key: 'limitation.max_limit', label: 'filter limit clamp', val: '≤ 5000' },
-  { key: 'limitation.max_message_length', label: 'message bytes', val: '≤ 131072' },
-  { key: 'limitation.auth_required', label: 'auth lock', val: 'open' },
+// the far doors of the last line
+const FAR = [
+  { x: 150, b: 400, h: 150 },
+  { x: 290, b: 360, h: 120 },
+  { x: 1000, b: 380, h: 140 },
+  { x: 1130, b: 410, h: 170 },
+  { x: 880, b: 330, h: 100 },
+  { x: 420, b: 320, h: 90 },
 ];
 
-// rows of the badge grid and the gate column share one left edge (x 848)
-const BADGE_LABEL_Y = 272;
-const GATE_TOP_Y = 412;
-
-// the document frame also keeps the relay node and its Accept header on
-// screen (x ≈ 1090), so the request and the document read as one picture
-const CAM_DOC: CameraState = { x: 560, y: 300, k: 1.15 };
-// wide enough that the document (x ≈ 96) AND the badge/gate column (→ ≈ 1178)
-// are both on screen — the flights read better when takeoff and landing show.
-// Centred on x ≈ 637 so the left-most JSON key stays inside the canvas.
-const CAM_RIGHT: CameraState = { x: 637, y: 300, k: 1.0 };
-
-interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  nodeU: ChannelRef<number>;
-  flipU: ChannelRef<number>;
-  docU: ChannelRef<number>;
-  whoU: ChannelRef<number>;
-  nipsU: ChannelRef<number>;
-  gatesU: ChannelRef<number>;
-  honestU: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
+  const D = voice.duration;
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const nodeU = tl.channel('nodeU', 0);
-  const flipU = tl.channel('flipU', 0);
-  const docU = tl.channel('docU', 0);
-  const whoU = tl.channel('whoU', 0);
-  const nipsU = tl.channel('nipsU', 0);
-  const gatesU = tl.channel('gatesU', 0);
-  const honestU = tl.channel('honestU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
+  const life = tl.channel('life', 0);
+  const door = tl.channel<DoorPos>('door', { ...DOOR_A });
+  const doorIn = tl.channel('doorIn', 0);
+  const addr = tl.channel('addr', 0);
+  const addrOut = tl.channel('addrOut', 0);
+  const clientTag = tl.channel('clientTag', 1);
+  const client = tl.channel('client', { x: -40, y: 420 });
+  const knock = tl.channel('knock', 0);
+  const narrowOpen = tl.channel('narrowOpen', 0);
+  const pin = tl.channel('pin', 0);
+  const badge = tl.channel('badge', 0);
+  const flip = tl.channel('flip', 0);
+  const header = tl.channel('header', 0);
+  const headerOut = tl.channel('headerOut', 0);
+  const sheet = tl.channel('sheet', 0);
+  const title = tl.channel('title', 0);
+  const keys = tl.channel('keys', 0);
+  const plug = tl.channel('plug', 0);
+  const idFocus = tl.channel('idFocus', 0);
+  const idVals = tl.channel('idVals', 0);
+  const dm = tl.channel('dm', 0);
+  const noReply = tl.channel('noReply', 0);
+  const others = tl.channel('others', 0);
+  const nips = tl.channel('nips', 0);
+  const toc = tl.channel('toc', 0);
+  const sort = tl.channel('sort', 0);
+  const lim = tl.channel('lim', 0);
+  const g20 = tl.channel('g20', 0);
+  const g5k = tl.channel('g5k', 0);
+  const g131 = tl.channel('g131', 0);
+  const auth = tl.channel('auth', 0);
+  const pay = tl.channel('pay', 0);
+  const stamp = tl.channel('stamp', 0);
+  const shrink = tl.channel('shrink', 0);
+  const contract = tl.channel('contract', 0);
+  const strike = tl.channel('strike', 0);
+  const contractOut = tl.channel('contractOut', 0);
+  const gaze = tl.channel('gaze', 0);
+  const ajar = tl.channel('ajar', 0);
+  const bubbles = tl.channel('bubbles', 0);
+  const far = tl.channel('far', 0);
+  const which = tl.channel('which', 0);
 
-  tl.caption({
-    at: 0.5,
-    dur: 5.8,
-    text: 'A relay is just a websocket address. But before a single event crosses that socket, a careful client knocks on the front door a different way — and asks the relay to introduce itself.',
-  });
-  tl.tween(nodeU, 1, { at: 0.8, dur: 0.8, ease: ease.enter });
-  tl.hold(6.3, 0.7);
+  tl.tween(life, 1, { at: 0, dur: D, ease: ease.linear });
 
-  tl.caption({
-    at: 7.0,
-    dur: 6.0,
-    text: 'The trick is in the eleventh proposal. Take the same address, speak plain web instead of websocket, and send one extra header asking for the relay description format. The relay answers with a document.',
-  });
-  tl.tween(flipU, 1, { at: 8.2, dur: 1.4, ease: ease.move });
-  tl.hold(13.0, 0.7);
+  // 0 · a websocket address; the client knocks a different way
+  tl.tween(doorIn, 1, { at: 0, dur: 0.6, ease: ease.enter });
+  tl.tween(addr, 1, { at: voice.on(0, 'websocket') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(client, { x: 330, y: 420 }, { at: voice.on(0, 'careful client'), dur: 0.8, ease: ease.move });
+  tl.tween(knock, 1, { at: voice.on(0, 'knocks'), dur: 1.0, ease: ease.linear });
+  tl.tween(narrowOpen, 0.75, { at: voice.on(0, 'different way'), dur: 0.9, ease: ease.move });
+  tl.tween(pin, 1, { at: voice.on(0, 'introduce'), dur: 0.8, ease: ease.move });
 
-  tl.caption({
-    at: 13.7,
-    dur: 5.6,
-    text: 'This is the relay information document. It is the relay describing itself, in one small structured file, before you commit a connection to it.',
-  });
-  tl.tween(docU, 1, { at: 14.2, dur: 2.4, ease: ease.draw });
-  tl.tween(cam, CAM_DOC, { at: 14.4, dur: 1.4, ease: ease.move });
-  tl.hold(19.3, 0.7);
+  // 1 · NIP-11: same address, plain web, one header; a document comes back
+  tl.tween(badge, 1, { at: voice.on(1, 'eleventh'), dur: 0.5, ease: ease.pop });
+  tl.tween(flip, 1, { at: voice.on(1, 'plain web'), dur: 0.6, ease: ease.move });
+  tl.tween(header, 1, { at: voice.on(1, 'extra header'), dur: 0.9, ease: ease.move });
+  const answers = voice.on(1, 'answers');
+  tl.tween(door, { ...DOOR_B }, { at: answers - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(client, { x: 100, y: 400 }, { at: answers - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(sheet, 1, { at: answers, dur: 1.3, ease: ease.move });
+  tl.tween(narrowOpen, 0.2, { at: answers + 0.6, dur: 0.8, ease: ease.move });
+  tl.tween(headerOut, 1, { at: voice.end(1) + 0.2, dur: 0.6, ease: ease.move });
 
-  tl.caption({
-    at: 20.0,
-    dur: 5.8,
-    text: 'The top half is identity: a name, a description, and an administrator public key — an actual person you can contact, which matters the day your notes stop appearing.',
-  });
-  tl.tween(whoU, 1, { at: 20.6, dur: 0.6, ease: ease.enter });
-  tl.tween(whoU, 0, { at: 24.8, dur: 0.6, ease: ease.move });
-  tl.hold(25.8, 0.7);
+  // 2 · the relay information document
+  tl.tween(title, 1, { at: voice.on(2, 'relay information'), dur: 0.7, ease: ease.enter });
+  tl.tween(keys, 1, { at: voice.on(2, 'describing'), dur: 1.4, ease: ease.move });
+  tl.tween(plug, 1, { at: voice.on(2, 'before you commit') - 0.05, dur: 0.6, ease: ease.enter });
 
-  tl.caption({
-    at: 26.5,
-    dur: 6.2,
-    text: 'Supported nips is the menu. Each number is one protocol extension this relay actually implements — and this particular menu happens to be the table of contents of this book.',
-  });
-  tl.tween(cam, CAM_RIGHT, { at: 26.8, dur: 1.4, ease: ease.move });
-  tl.tween(nipsU, 1, { at: 27.6, dur: 2.8, ease: ease.linear });
-  tl.hold(32.7, 0.7);
+  // 3 · identity: name, description, admin key; DM it, no reply promised
+  tl.tween(addrOut, 1, { at: voice.at(3), dur: 0.6, ease: ease.move });
+  tl.tween(clientTag, 0, { at: voice.at(3), dur: 0.6, ease: ease.move });
+  tl.tween(clientTag, 1, { at: voice.at(6), dur: 0.6, ease: ease.move });
+  tl.tween(plug, 0, { at: voice.at(3) + 0.6, dur: 0.6, ease: ease.move });
+  tl.tween(idFocus, 1, { at: voice.on(3, 'identity'), dur: 0.6, ease: ease.move });
+  tl.tween(idVals, 1, { at: voice.on(3, 'name'), dur: 0.4, ease: ease.enter });
+  tl.tween(idVals, 2, { at: voice.on(3, 'description'), dur: 0.4, ease: ease.enter });
+  tl.tween(idVals, 3, { at: voice.on(3, 'administrator'), dur: 0.6, ease: ease.enter });
+  tl.tween(dm, 1, { at: voice.on(3, 'message'), dur: 0.5, ease: ease.pop });
+  tl.tween(noReply, 1, { at: voice.on(3, "needn't") - 0.05, dur: 0.5, ease: ease.enter });
 
-  tl.caption({
-    at: 33.4,
-    dur: 6.4,
-    text: 'The limitation object is the house rules, machine-readable: at most twenty subscriptions per connection, filter limits clamped at five thousand, messages capped at a hundred thirty-one kilobytes — and two booleans saying whether authentication or payment is required.',
-  });
-  tl.tween(gatesU, 1, { at: 34.2, dur: 2.6, ease: ease.linear });
-  tl.hold(39.8, 0.7);
+  // 4 · supported_nips becomes a menu, and the menu is this book
+  tl.tween(idFocus, 0, { at: voice.at(4), dur: 0.5, ease: ease.move });
+  tl.tween(dm, 0, { at: voice.at(4), dur: 0.4, ease: ease.move });
+  tl.tween(noReply, 0, { at: voice.at(4), dur: 0.4, ease: ease.move });
+  tl.tween(others, 1, { at: voice.on(4, 'menu'), dur: 0.6, ease: ease.move });
+  tl.tween(nips, 1, { at: voice.on(4, 'menu'), dur: 1.1, ease: ease.move });
+  tl.tween(sort, 1, { at: voice.on(4, 'table of contents') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(toc, 1, { at: voice.on(4, 'table of contents') + 0.3, dur: 1.0, ease: ease.linear });
 
-  tl.caption({
-    at: 40.5,
-    dur: 5.6,
-    text: 'One honest caveat: every word of this document is self-reported. Nothing forces a relay to tell the truth here. It is a sign on a door, not a contract.',
-  });
-  tl.tween(honestU, 1, { at: 41.4, dur: 0.8, ease: ease.enter });
-  tl.hold(46.1, 0.7);
+  // 5 · limitation: house rules
+  const limAt = voice.on(5, 'limitation');
+  tl.tween(nips, 0, { at: limAt, dur: 0.8, ease: ease.move });
+  tl.tween(toc, 0, { at: limAt, dur: 0.4, ease: ease.move });
+  tl.tween(lim, 1, { at: limAt + 0.3, dur: 1.0, ease: ease.move });
+  tl.tween(g20, 1, { at: voice.on(5, 'twenty'), dur: 1.1, ease: ease.linear });
+  tl.tween(g5k, 1, { at: voice.on(5, 'five thousand'), dur: 0.9, ease: ease.linear });
+  tl.tween(g131, 1, { at: voice.on(5, 'hundred thirty'), dur: 1.0, ease: ease.move });
+  tl.tween(auth, 1, { at: voice.on(5, 'authentication'), dur: 0.5, ease: ease.pop });
+  tl.tween(pay, 1, { at: voice.on(5, 'payment'), dur: 0.5, ease: ease.pop });
 
-  tl.caption({
-    at: 46.8,
-    dur: 5.4,
-    text: 'Still — read the sign before you walk in. Everything else in this book is a conversation with this machine, and the document tells you which conversations it can hold.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 47.0, dur: 1.4, ease: ease.move });
-  tl.tween(dimU, 1, { at: 47.4, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 48.4, dur: 1.0, ease: ease.enter });
-  tl.hold(52.2, 1.2);
+  // 6 · self-reported; it shrinks into the sign; not a contract
+  const back = voice.at(6);
+  tl.tween(lim, 0, { at: back, dur: 0.8, ease: ease.move });
+  tl.tween(others, 0, { at: back + 0.3, dur: 0.8, ease: ease.move });
+  tl.tween(stamp, 1, { at: voice.on(6, 'self-reported') - 0.05, dur: 0.45, ease: ease.enter });
+  const signAt = voice.on(6, 'sign');
+  tl.tween(shrink, 1, { at: signAt - 0.1, dur: 1.1, ease: ease.move });
+  tl.tween(door, { ...DOOR_C }, { at: signAt - 0.1, dur: 1.1, ease: ease.move });
+  tl.tween(client, { x: 210, y: 420 }, { at: signAt - 0.1, dur: 1.1, ease: ease.move });
+  tl.tween(contract, 1, { at: voice.on(6, 'not a contract') - 0.15, dur: 0.4, ease: ease.enter });
+  tl.tween(strike, 1, { at: voice.on(6, 'not a contract') + 0.2, dur: 0.45, ease: ease.draw });
 
-  return { tl, cam, nodeU, flipU, docU, whoU, nipsU, gatesU, honestU, dimU, closeU };
+  // 7 · read the sign; the door opens a crack; which relay?
+  const readAt = voice.on(7, 'read the sign');
+  tl.tween(gaze, 1, { at: readAt, dur: 0.6, ease: ease.draw });
+  tl.tween(contractOut, 1, { at: voice.on(7, 'before'), dur: 0.6, ease: ease.move });
+  tl.tween(door, { ...DOOR_D }, { at: voice.on(7, 'walk in') - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(client, { x: 330, y: 420 }, { at: voice.on(7, 'walk in') - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(ajar, 1, { at: voice.on(7, 'walk in'), dur: 1.4, ease: ease.move });
+  tl.tween(bubbles, 1, { at: voice.on(7, 'conversation'), dur: 1.0, ease: ease.enter });
+  tl.tween(bubbles, 2, { at: voice.on(7, 'conversations'), dur: 0.8, ease: ease.enter });
+  tl.tween(far, 1, { at: voice.on(7, 'the document'), dur: 1.2, ease: ease.enter });
+  tl.tween(cam, { x: 640, y: 340, k: 0.94 }, { at: voice.on(7, 'the document'), dur: 1.6, ease: ease.move });
+  tl.tween(which, 1, { at: voice.on(7, 'which'), dur: 0.6, ease: ease.enter });
+
+  return {
+    tl, cam, life, door, doorIn, addr, addrOut, clientTag, client, knock, narrowOpen, pin, badge, flip, header, headerOut, sheet, title, keys,
+    plug, idFocus, idVals, dm, noReply, others, nips, toc, sort, lim, g20, g5k, g131, auth, pay, stamp, shrink, contract,
+    strike, contractOut, gaze, ajar, bubbles, far, which,
+  };
 }
-
 const scene = buildScene();
 
+// ── pieces ─────────────────────────────────────────────────────────────────
+function signRect(d: DoorPos) {
+  const w = doorWidth(d.h);
+  const top = d.b - d.h;
+  return { x: d.x - w * 0.31, y: top + d.h * 0.06, w: w * 0.62, h: w * 0.3 };
+}
+
+function Envelope({ x, y, p }: { x: number; y: number; p: number }) {
+  if (p <= 0.004) return null;
+  const k = 0.6 + 0.4 * p;
+  return (
+    <g transform={`translate(${x},${y}) scale(${k})`} opacity={clamp01(p * 1.5)}>
+      <rect x={-24} y={-16} width={48} height={32} rx={4} fill="#0e1a24" stroke={SKY} strokeWidth={2.5} />
+      <polyline points="-24,-16 0,4 24,-16" fill="none" stroke={SKY} strokeWidth={2.5} />
+    </g>
+  );
+}
+
+function Toggle({ x, y, label, p }: { x: number; y: number; label: string; p: number }) {
+  if (p <= 0.004) return null;
+  return (
+    <g opacity={clamp01(p * 1.4)} transform={`translate(${x},${y}) scale(${0.7 + 0.3 * p})`}>
+      <Label x={0} y={9} text={label} size={28} color={SOFT} anchor="end" />
+      <rect x={14} y={-17} width={62} height={34} rx={17} fill="#1d2433" stroke="#64748b" strokeWidth={2} />
+      <circle cx={31} cy={0} r={12} fill="#cbd5e1" />
+      <Label x={88} y={10} text="no" size={28} color={SOFT} anchor="start" weight={700} />
+    </g>
+  );
+}
+
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const nodeU = s.get(scene.nodeU);
-  const flipU = s.get(scene.flipU);
-  const docU = s.get(scene.docU);
-  const whoU = s.get(scene.whoU);
-  const nipsU = s.get(scene.nipsU);
-  const gatesU = s.get(scene.gatesU);
-  const honestU = s.get(scene.honestU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+  const g: SceneState['get'] = (c) => s.get(c);
+  const life = g(scene.life);
+  const t = life * voice.duration;
+  const d = g(scene.door);
+  const doorIn = g(scene.doorIn);
+  const w = doorWidth(d.h);
+  const top = d.b - d.h;
+  const cl = g(scene.client);
+  const knock = g(scene.knock);
+  const narrowOpen = g(scene.narrowOpen);
+  const pin = g(scene.pin);
+  const badge = g(scene.badge);
+  const flip = g(scene.flip);
+  const header = g(scene.header) * (1 - g(scene.headerOut));
+  const sheetU = g(scene.sheet);
+  const title = g(scene.title);
+  const keys = g(scene.keys);
+  const plug = g(scene.plug);
+  const idFocus = g(scene.idFocus);
+  const idVals = g(scene.idVals);
+  const dm = g(scene.dm);
+  const noReply = g(scene.noReply);
+  const others = g(scene.others);
+  const nips = g(scene.nips);
+  const toc = g(scene.toc);
+  const sortU = g(scene.sort);
+  const lim = g(scene.lim);
+  const shrink = g(scene.shrink);
+  const stampU = g(scene.stamp);
+  const contract = g(scene.contract) * (1 - g(scene.contractOut));
+  const strike = g(scene.strike);
+  const gaze = g(scene.gaze);
+  const ajar = g(scene.ajar);
+  const bubbles = g(scene.bubbles);
+  const far = g(scene.far);
+  const which = g(scene.which);
 
-  const mainOp = 1 - 0.85 * dimU;
+  const sway = Math.sin(t * 1.3) * 0.035 + (knock > 0 && knock < 1 ? Math.sin(knock * 30) * 0.05 * (1 - knock) : 0);
+  const breathe = 0.55 + 0.12 * Math.sin(t * 0.9);
 
-  // while the camera is parked on the right column, keep the document in a
-  // focus dim so its off-camera identity fields never clip at full opacity
-  // unfocused tokens stay readable (0.4) so the document reads as text, not
-  // texture; during the gates beat they recede (0.14) behind the gate column
-  const DOC_DIM = gatesU > 0 ? 0.14 : 0.4;
-  let focus: string[] | undefined;
-  let focusU = 0;
-  if (whoU > 0) {
-    focus = ['name', 'description', 'pubkey'];
-    focusU = whoU;
-  } else if (nipsU > 0) {
-    // gates beat: the subject is the right-column chips — the rest of the
-    // document recedes so the gate column carries the frame
-    focus = gatesU > 0 ? ['(nothing)'] : ['supported_nips'];
-    focusU = clamp01(nipsU * 3);
-  }
+  // the pinned card → the sheet → the sign
+  const narrowX = d.x + w / 2 - w * 0.15;
+  const pinFrom = { x: narrowX - 20, y: top + d.h * 0.45, w: 40, h: 54 };
+  const pinTo = { x: d.x - w * 0.36, y: top + d.h * 0.3, w: 64, h: 84 };
+  const pinned = {
+    x: lerp(pinFrom.x, pinTo.x, pin),
+    y: lerp(pinFrom.y, pinTo.y, pin),
+    w: lerp(pinFrom.w, pinTo.w, pin),
+    h: lerp(pinFrom.h, pinTo.h, pin),
+  };
+  const sr = signRect(d);
+  const sheetUs = smooth(sheetU);
+  const rect = {
+    x: lerp(lerp(pinned.x, SHEET.x, sheetUs), sr.x, shrink),
+    y: lerp(lerp(pinned.y, SHEET.y, sheetUs), sr.y, shrink),
+    w: lerp(lerp(pinned.w, SHEET.w, sheetUs), sr.w, shrink),
+    h: lerp(lerp(pinned.h, SHEET.h, sheetUs), sr.h, shrink),
+  };
+  const sheetShown = pin > 0.001 && shrink < 0.999;
+  const content = clamp01(sheetU * 2 - 1) * (1 - clamp01(shrink * 2.5));
+  const signShown = badge > 0;
+
+  // address over the door
+  const addrSize = d.h * 0.084;
+  const host = 'nest.example';
+  const hostW = host.length * addrSize * 0.6;
+  const addrY = top - d.h * 0.25;
+  const prefixOld = 'wss://';
+  const prefixNew = 'https://';
+  const flipSq = Math.abs(Math.cos(Math.PI * flip));
+  const prefix = flip < 0.5 ? prefixOld : prefixNew;
+  const totalW = (prefixNew.length * flip + prefixOld.length * (1 - flip)) * addrSize * 0.6 + hostW;
+  const hostX = d.x - totalW / 2 + (totalW - hostW);
+  const addrOp = g(scene.addr) * (1 - g(scene.addrOut));
+
+  // the header strip: it leaves the client and settles under the address
+  const hU = smooth(g(scene.header));
+  const hx = lerp(cl.x + 40, d.x, hU);
+  const hy = lerp(cl.y - 30, top - d.h * 0.105, hU);
+  const hSize = d.h * 0.058;
+  const hText = 'Accept: application/nostr+json';
+
+  // row visibility
+  const rowOp = (i: number) => {
+    const isId = i <= 2;
+    const focusDim = isId ? 1 : 1 - 0.35 * idFocus;
+    return content * focusDim * (1 - others);
+  };
+
+  // limitation gauges
+  const g20 = g(scene.g20);
+  const g5k = g(scene.g5k);
+  const g131 = g(scene.g131);
+  const authU = g(scene.auth);
+  const payU = g(scene.pay);
+  const limOp = clamp01(lim * 1.6 - 0.5) * content;
+
+  const farOp = far;
+  const flowPhase = t * 0.35;
 
   return (
-    <>
-      <rect width={1280} height={720} fill={colors.BG} />
-      <g opacity={mainOp}>
-        <Camera {...cam}>
-          {nodeU > 0 && (
-            <g>
-              <ServiceNode x={RELAY_NODE.x} y={RELAY_NODE.y} kind="server" label="relay.example" sublabel="a relay" u={nodeU} />
-              {/* the address, flipping scheme */}
-              <text x={URL_POS.x} y={URL_POS.y} textAnchor="middle" fontSize={15} fontFamily="ui-monospace, Menlo, monospace" opacity={nodeU}>
-                <tspan fill={flipU > 0.5 ? colors.WARM : colors.ACCENT}>{flipU > 0.5 ? 'https' : 'wss'}</tspan>
-                <tspan fill={colors.MUTED}>://relay.example</tspan>
-              </text>
-              {flipU > 0 && (
-                <g opacity={Math.min(1, flipU * 1.4)}>
-                  <rect x={790} y={92} width={300} height={28} rx={7} fill={colors.PANEL} stroke={colors.WARM} opacity={0.9} />
-                  <text x={940} y={111} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily="ui-monospace, Menlo, monospace">
-                    Accept: application/nostr+json
-                  </text>
-                </g>
-              )}
+    <Camera {...g(scene.cam)}>
+      <CastDefs uid={UID} />
+      {/* far doors, the question over them */}
+      {farOp > 0.004 &&
+        FAR.map((f, i) => (
+          <Door key={i} uid={UID} x={f.x} bottom={f.b} h={f.h * lerp(0.8, 1, farOp)} opacity={stag(farOp, i, FAR.length, 2) * 0.5} dim={0.55} glow={0.3} />
+        ))}
+      <Label x={640} y={90} text="Which relay?" size={44} color={SOFT} weight={700} opacity={which} />
+
+      {/* the relay */}
+      <g opacity={doorIn} transform={`translate(${d.x},${d.b}) scale(${lerp(0.92, 1, doorIn)}) translate(${-d.x},${-d.b})`}>
+        <Door
+          uid={UID}
+          x={d.x}
+          bottom={d.b}
+          h={d.h}
+          narrow={0.3}
+          narrowOpen={narrowOpen}
+          open={ajar * 0.55}
+          glow={breathe + bump(knock) * 0.3}
+          sign={signShown ? 'NIP-11' : undefined}
+          signOpacity={badge}
+          swing={sway}
+        />
+      </g>
+      {/* knocks: three rings on the main leaf */}
+      {knock > 0 &&
+        knock < 1 &&
+        [0, 1, 2].map((k) => {
+          const u = clamp01((knock - k * 0.25) / 0.45);
+          if (u <= 0 || u >= 1) return null;
+          return <circle key={k} cx={d.x - w * 0.2} cy={top + d.h * 0.5} r={8 + u * 46} fill="none" stroke="#fff1f2" strokeWidth={4} opacity={(1 - u) * 0.95} />;
+        })}
+
+      {/* conversations waiting behind the door */}
+      {bubbles > 0.004 &&
+        [0, 1, 2, 3, 4].map((i) => {
+          const u = clamp01(bubbles * 2.5 - i * 0.45);
+          if (u <= 0) return null;
+          const bx = d.x + w * 0.1 + (i % 2 ? 14 : -14) + Math.sin(t * 0.8 + i) * 4;
+          const by = top + d.h * (0.3 + 0.12 * i) + Math.cos(t * 0.7 + i * 2) * 4;
+          const c = i % 2 === 0 ? SKY : ROSE;
+          return (
+            <g key={i} opacity={u * 0.95}>
+              <rect x={bx - 22} y={by - 14} width={44} height={28} rx={12} fill={mix(c, '#ffffff', 0.55)} />
+              <polygon points={`${bx - 8},${by + 13} ${bx - 14},${by + 24} ${bx + 2},${by + 13}`} fill={mix(c, '#ffffff', 0.55)} />
+              {[-9, 0, 9].map((dx) => (
+                <circle key={dx} cx={bx + dx} cy={by} r={2.6} fill={mix(c, '#000000', 0.5)} />
+              ))}
+            </g>
+          );
+        })}
+
+      {/* the address over the door */}
+      {addrOp > 0.004 && (
+        <g opacity={addrOp}>
+          <text
+            x={hostX}
+            y={addrY}
+            textAnchor="end"
+            fontFamily={mono}
+            fontSize={addrSize}
+            fontWeight={700}
+            fill={flip < 0.5 ? ROSE_LIT : SKY_LIT}
+            transform={`translate(0,${addrY}) scale(1,${Math.max(0.02, flipSq)}) translate(0,${-addrY})`}
+            stroke="#070a10"
+            strokeWidth={5}
+            paintOrder="stroke"
+          >
+            {prefix}
+          </text>
+          <text x={hostX} y={addrY} fontFamily={mono} fontSize={addrSize} fontWeight={700} fill={SOFT} stroke="#070a10" strokeWidth={5} paintOrder="stroke">
+            {host}
+          </text>
+          <ExampleTag x={d.x} y={addrY - addrSize * 1.15} text="an example relay" opacity={1 - sheetUs} />
+        </g>
+      )}
+
+      {/* NIP-11 is named on the sign; say so the first time */}
+      <Label x={d.x + w / 2 + 34} y={top + d.h * 0.06 + w * 0.2} text="the eleventh proposal" size={24} color={ROSE_LIT} anchor="start" weight={500} opacity={badge * (1 - clamp01((t - voice.on(1, 'relay description')) / 0.5))} />
+
+      {/* the header strip */}
+      {header > 0.004 && (
+        <g opacity={header}>
+          <rect
+            x={hx - (hText.length * hSize * 0.6) / 2 - 14}
+            y={hy - hSize * 0.95}
+            width={hText.length * hSize * 0.6 + 28}
+            height={hSize * 1.5}
+            rx={hSize * 0.4}
+            fill="#0d1b26"
+            stroke={SKY}
+            strokeWidth={2}
+          />
+          <text x={hx} y={hy} textAnchor="middle" fontFamily={mono} fontSize={hSize} fill={SKY_LIT}>
+            {hText}
+          </text>
+        </g>
+      )}
+
+      {/* client and the wire it asks along */}
+      {cl.x > -30 && (
+        <g>
+          <line x1={cl.x + 18} y1={cl.y} x2={d.x - w / 2 - d.h * 0.05} y2={cl.y} stroke={SKY} strokeWidth={2} opacity={0.35 * (1 - plug)} strokeDasharray="6 8" strokeDashoffset={-flowPhase * 40} />
+          {/* not plugged in yet */}
+          {plug > 0.004 && (
+            <g opacity={plug}>
+              <line x1={cl.x + 18} y1={cl.y} x2={cl.x + 52} y2={cl.y} stroke={SKY} strokeWidth={4} />
+              <rect x={cl.x + 52} y={cl.y - 9} width={16} height={18} rx={3} fill={SKY} />
+              <line x1={cl.x + 68} y1={cl.y - 5} x2={cl.x + 76} y2={cl.y - 5} stroke={SKY} strokeWidth={3} />
+              <line x1={cl.x + 68} y1={cl.y + 5} x2={cl.x + 76} y2={cl.y + 5} stroke={SKY} strokeWidth={3} />
+              <Label x={cl.x} y={cl.y + 82} text="not yet" size={22} color={SKY_LIT} weight={500} />
+              <Label x={cl.x} y={cl.y + 108} text="connected" size={22} color={SKY_LIT} weight={500} />
             </g>
           )}
+          <Client uid={UID} x={cl.x} y={cl.y + Math.sin(t * 1.1) * 3} pulse={bump(knock)} nameOpacity={g(scene.clientTag)} />
+        </g>
+      )}
 
-          <JsonDoc layout={LAYOUT} reveal={docU} focus={focus} focusU={focusU} dim={DOC_DIM} />
+      {/* the gaze: the client reads the sign */}
+      {gaze > 0.004 && (
+        <line
+          x1={cl.x + 20}
+          y1={cl.y - 12}
+          x2={lerp(cl.x + 20, sr.x + sr.w * 0.1, gaze)}
+          y2={lerp(cl.y - 12, sr.y + sr.h * 0.5, gaze)}
+          stroke={SKY}
+          strokeWidth={2.5}
+          strokeDasharray="3 7"
+          opacity={0.9}
+        />
+      )}
 
-          {/* supported_nips badges */}
-          {NIP_BADGES.map((b, i) => {
-            const a = LAYOUT.anchor(`supported_nips[${i}]`);
-            const u = clamp01(nipsU * NIP_BADGES.length - i);
-            if (u <= 0) return null;
+      {/* the card / the information document */}
+      {sheetShown && (
+        <g>
+          {sheetUs > 0.02 && <Glow uid={UID} x={rect.x + rect.w / 2} y={rect.y + rect.h / 2} r={rect.w * 0.75} opacity={0.35 * sheetUs * (1 - shrink)} />}
+          <Card uid={UID} x={rect.x} y={rect.y} w={rect.w} h={rect.h} tone={sheetUs > 0.5 ? 'rose' : 'paper'} opacity={1 - clamp01((shrink - 0.85) * 7)}>
+            {sheetUs < 0.5 &&
+              [0, 1, 2, 3].map((k) => (
+                <rect key={k} x={rect.x + rect.w * 0.15} y={rect.y + rect.h * (0.2 + k * 0.17)} width={rect.w * (k === 3 ? 0.4 : 0.7)} height={rect.h * 0.06} rx={2} fill="#9ca3af" opacity={0.6} />
+              ))}
+          </Card>
+        </g>
+      )}
+      {content > 0.004 && (
+        <g opacity={content}>
+          <Label x={SHEET.x + 34} y={124} text="Relay Information Document" size={34} color={ROSE_LIT} anchor="start" weight={700} opacity={title} />
+          <ExampleTag x={SHEET.x + SHEET.w - 30} y={124} anchor="end" opacity={title} />
+          <line x1={SHEET.x + 30} y1={146} x2={SHEET.x + SHEET.w - 30} y2={146} stroke={ROSE} strokeWidth={1.5} opacity={0.45 * title} />
+          {ROWS.map((r, i) => {
+            const op = rowOp(i);
+            if (op <= 0.004) return null;
+            const y = ROW_Y0 + i * ROW_DY + (i > 2 ? 42 * smooth(idFocus) : 0);
+            const k = clamp01(keys * (ROWS.length + 2) - i);
+            const keyW = (r.key.length + 2) * CH;
+            const kk = isIdRow(i) ? k : k * (1 - idFocus);
+            const isId = i <= 2;
+            const valShown = isId ? clamp01(idVals - i) : 0;
+            const valW = r.value.length * CH;
+            const hl = isId ? idFocus * (valShown > 0 ? 1 : 0.4) : 0;
             return (
-              <g key={b.n}>
-                <TokenFlight
-                  from={{ x: a.cx, y: a.cy + 5 }}
-                  to={{ x: b.x, y: b.y + 5 }}
-                  u={u}
-                  text={String(b.n)}
-                  fill={colors.ACCENT}
-                  fontSize={15}
-                  lift={46}
-                />
-                {u >= 1 && (
-                  <rect x={b.x - 32} y={b.y - 16} width={64} height={34} rx={9} fill="none" stroke={colors.ACCENT} opacity={0.55} />
+              <g key={i} opacity={op}>
+                {hl > 0.01 && <rect x={ROW_X - 14} y={y - 30} width={keyW + valW * valShown + 28} height={42} rx={8} fill={ROSE} opacity={0.1 * hl} />}
+                {/* the key: a bar until it resolves into words */}
+                <rect x={ROW_X} y={y - 16} width={keyW - CH * 2} height={14} rx={4} fill={ROSE} opacity={0.35 * (1 - kk)} />
+                <text x={ROW_X} y={y} fontFamily={mono} fontSize={ROW_SIZE} fill={ROSE_LIT} opacity={kk} fontWeight={600}>
+                  {r.key}:
+                </text>
+                {/* the value */}
+                {i !== 3 && <rect x={ROW_X + keyW} y={y - 15} width={valW} height={12} rx={4} fill="#e2e8f0" opacity={0.16 * (1 - valShown)} />}
+                {valShown > 0.004 && (
+                  <text x={ROW_X + keyW} y={y} fontFamily={mono} fontSize={ROW_SIZE} fill={SOFT} opacity={valShown}>
+                    {r.value}
+                  </text>
+                )}
+                {/* the array keeps its numbers until they lift out */}
+                {i === 3 && k > 0.5 && (
+                  <text x={ROW_X + keyW} y={y} fontFamily={mono} fontSize={ROW_SIZE} fill={SOFT} opacity={(k - 0.5) * 2 * (1 - smooth(nips * 4)) * (1 - idFocus)}>
+                    {r.value}
+                  </text>
                 )}
               </g>
             );
           })}
-          {nipsU >= 1 && (
-            <text x={880 - 32} y={BADGE_LABEL_Y} fill={colors.TEXT} fontSize={14} opacity={Math.min(1, (nipsU - 0.9) * 10)}>
-              what this relay speaks
-            </text>
+          {/* identity, named once */}
+          <Label x={SHEET.x + SHEET.w - 30} y={ROW_Y0 + ROW_DY * 0.55} text="identity" size={30} color={ROSE} anchor="end" weight={700} opacity={idFocus} />
+          <Envelope x={ROW_X + (ROWS[2].key.length + 2 + ROWS[2].value.length) * CH + 46} y={ROW_Y0 + 2 * ROW_DY - 8} p={dm} />
+          <Label x={ROW_X + (ROWS[2].key.length + 2 + ROWS[2].value.length) * CH + 80} y={ROW_Y0 + 2 * ROW_DY} text="DM" size={26} color={SKY_LIT} anchor="start" weight={700} opacity={dm} />
+          <Label x={SHEET.x + SHEET.w - 30} y={ROW_Y0 + 3 * ROW_DY + 2} text="no reply promised" size={26} color={SKY_LIT} anchor="end" weight={500} opacity={noReply * idFocus} />
+
+          {/* supported_nips → a menu of chips */}
+          {nips > 0.004 && (
+            <g>
+              <Label
+                x={lerp(ROW_X, SHEET.x + SHEET.w / 2, smooth(nips))}
+                y={lerp(ROW_Y0 + 3 * ROW_DY, 222, smooth(nips))}
+                text={'supported_nips'}
+                size={lerp(ROW_SIZE, 32, smooth(nips))}
+                family={mono}
+                color={ROSE_LIT}
+                anchor={nips > 0.5 ? 'middle' : 'start'}
+                opacity={(nips > 0.5 ? (nips - 0.5) * 2 : 0) * (1 - clamp01(sortU * 2))}
+              />
+              <Label x={SHEET.x + SHEET.w / 2} y={222} text="the chapters of this book" size={32} color={ROSE_LIT} opacity={clamp01(sortU * 2 - 1) * nips} />
+              {NIPS.map((n, i) => {
+                const u = smooth(clamp01(nips * 1.4 - i * 0.05));
+                const fromX = ROW_X + (ROWS[3].key.length + 2 + NIP_COL[i]) * CH;
+                const fromY = ROW_Y0 + 3 * ROW_DY - 8;
+                const x = lerp(fromX, lerp(chipX(i), TOC_X[SLOT[i]], smooth(sortU)), u);
+                const y = lerp(fromY, CHIP_Y, u);
+                const cw = lerp(26, CHIP_W, u);
+                const chh = lerp(26, 70, u);
+                const isBase = i === 0;
+                const c = isBase ? '#94a3b8' : ROSE;
+                return (
+                  <g key={n}>
+                    <rect x={x - cw / 2} y={y - chh / 2} width={cw} height={chh} rx={12 * u} fill={mix(c, '#12060a', 0.75)} stroke={c} strokeWidth={2.5} opacity={u} />
+                    <text x={x} y={y + lerp(8, 14, u)} textAnchor="middle" fontFamily={mono} fontWeight={700} fontSize={lerp(ROW_SIZE, 38, u)} fill={isBase ? SOFT : ROSE_LIT}>
+                      {n}
+                    </text>
+                  </g>
+                );
+              })}
+              {GROUP_LABEL.map((lab, gi) =>
+                gi === 0 ? null : (
+                  <Label key={lab} x={groupX(gi)} y={CHIP_Y + 78} text={lab} size={28} color={SOFT} weight={700} opacity={clamp01(toc * 7 - gi) * nips} />
+                ),
+              )}
+              <text x={groupX(0)} y={CHIP_Y + 78} textAnchor="middle" fontFamily={ui} fontSize={24} fontWeight={500} fill={DIM} opacity={clamp01(toc * 7) * nips}>
+                base
+                <tspan x={groupX(0)} dy={28}>
+                  protocol
+                </tspan>
+              </text>
+            </g>
           )}
 
-          {/* limitation gates */}
-          {GATES.map((gate, i) => {
-            const u = clamp01(gatesU * GATES.length - i);
-            if (u <= 0) return null;
-            const y = GATE_TOP_Y + i * 40;
-            return (
-              <g key={gate.key} opacity={u}>
-                <rect x={848} y={y - 18} width={330} height={32} rx={8} fill={colors.PANEL} stroke={colors.GRID} />
-                <text x={866} y={y + 4} fill={colors.TEXT} fontSize={14}>{gate.label}</text>
-                <text x={1160} y={y + 4} textAnchor="end" fill={colors.WARM} fontSize={14} fontFamily="ui-monospace, Menlo, monospace">
-                  {gate.val}
-                </text>
+          {/* limitation → house rules */}
+          {limOp > 0.004 && (
+            <g opacity={limOp}>
+              <Label x={SHEET.x + 34} y={200} text={'"limitation": house rules'} size={30} family={mono} color={ROSE_LIT} anchor="start" />
+              {/* 20 subscription slots */}
+              <g opacity={clamp01(g20 * 4)}>
+                <Label x={NUM_X} y={264} text={`≤ ${Math.max(1, Math.round(g20 * 20))}`} size={60} color={SOFT} anchor="end" weight={800} />
+                <Label x={NUM_X + 22} y={256} text="subscriptions" size={26} color={SOFT} anchor="start" weight={500} />
+                {Array.from({ length: 20 }, (_, i) => {
+                  const on = clamp01(g20 * 20 - i);
+                  return <rect key={i} x={GAUGE_X + i * 12} y={230} width={8} height={34} rx={2.5} fill={on > 0.5 ? ROSE : '#2a1a22'} stroke={ROSE} strokeWidth={1} opacity={0.3 + 0.7 * on} />;
+                })}
               </g>
-            );
-          })}
-
-          {honestU > 0 && (
-            <text x={330} y={558} fill={colors.NEGATIVE} fontSize={14} opacity={honestU}>
-              self-reported — a sign on a door, not a contract
-            </text>
+              {/* limit clamped at 5000: a bar meets a ceiling */}
+              <g opacity={clamp01(g5k * 4)}>
+                <Label x={NUM_X} y={338} text="5000" size={60} color={SOFT} anchor="end" weight={800} />
+                <Label x={NUM_X + 22} y={330} text="limit clamped" size={26} color={SOFT} anchor="start" weight={500} />
+                {(() => {
+                  const wall = GAUGE_X + 236;
+                  const want = lerp(0, 330, g5k);
+                  const reach = Math.min(want, wall - GAUGE_X);
+                  const over = want - (wall - GAUGE_X);
+                  return (
+                    <g>
+                      <rect x={GAUGE_X} y={306} width={reach} height={26} rx={5} fill={ROSE} opacity={0.85} />
+                      <line x1={wall + 3} y1={294} x2={wall + 3} y2={344} stroke={SOFT} strokeWidth={5} strokeLinecap="round" />
+                      {over > 0 && <rect x={wall - 8} y={304 - 4 * bump(over / 94)} width={8} height={30} fill="#fff1f2" opacity={0.8} />}
+                    </g>
+                  );
+                })()}
+              </g>
+              {/* 131 KB a message */}
+              <g opacity={clamp01(g131 * 4)}>
+                <Label x={NUM_X} y={412} text="131 KB" size={56} color={SOFT} anchor="end" weight={800} />
+                <Label x={NUM_X + 22} y={396} text="per message" size={24} color={SOFT} anchor="start" weight={500} />
+                <Label x={NUM_X + 22} y={424} text="131072 bytes" size={22} color={DIM} anchor="start" weight={500} family={mono} />
+                <rect x={GAUGE_X} y={382} width={236} height={26} rx={5} fill="none" stroke="#64748b" strokeWidth={2} />
+                <rect x={GAUGE_X} y={382} width={236 * g131} height={26} rx={5} fill={ROSE} opacity={0.85} />
+                <line x1={GAUGE_X + 239} y1={372} x2={GAUGE_X + 239} y2={418} stroke={SOFT} strokeWidth={5} strokeLinecap="round" />
+              </g>
+            </g>
           )}
-        </Camera>
-      </g>
-
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={220} y={235} width={840} height={185} rx={14} fill={colors.PANEL} opacity={0.96} stroke={colors.GRID} />
-          <text x={640} y={303} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={600}>
-            Read the sign before you walk in
-          </text>
-          <text x={640} y={347} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
-            identity · supported extensions · machine-readable house rules
-          </text>
-          <text x={640} y={387} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="ui-monospace, Menlo, monospace">
-            NIP-11 · GET https://…  Accept: application/nostr+json
-          </text>
         </g>
       )}
-    </>
+      {/* the two booleans sit below the sheet's last row, inside it */}
+      {limOp > 0.004 && (
+        <g opacity={limOp}>
+          <Toggle x={SHEET.x + 190} y={484} label="auth" p={authU} />
+          <Toggle x={SHEET.x + 520} y={484} label="payment" p={payU} />
+        </g>
+      )}
+
+      {/* self-reported: across the document, then over the sign */}
+      {stampU > 0.004 && (
+        <Stamp
+          x={lerp(SHEET.x + SHEET.w - 190, sr.x + sr.w / 2 + 6, smooth(shrink))}
+          y={lerp(SHEET.y + SHEET.h - 44, sr.y + sr.h + 34, smooth(shrink))}
+          text="self-reported"
+          p={stampU}
+          size={lerp(44, 30, smooth(shrink))}
+          color={SOFT}
+          rot={-9}
+          opacity={1 - g(scene.contractOut)}
+        />
+      )}
+
+      {/* not a contract */}
+      {contract > 0.004 && (
+        <g opacity={contract} transform={`translate(${lerp(30, 0, contract)},0)`}>
+          <Card uid={UID} x={850} y={200} w={220} h={250}>
+            <text x={960} y={250} textAnchor="middle" fontFamily={ui} fontWeight={800} fontSize={32} fill={INKD}>
+              contract
+            </text>
+            {[0, 1, 2, 3].map((k) => (
+              <rect key={k} x={880} y={280 + k * 28} width={k === 3 ? 90 : 160} height={8} rx={3} fill="#9ca3af" />
+            ))}
+            <path d="M 890 420 q 20 -18 40 0 t 40 0" fill="none" stroke={INKD} strokeWidth={2} />
+          </Card>
+          {strike > 0 && (
+            <line x1={835} y1={440} x2={lerp(835, 1085, strike)} y2={lerp(440, 210, strike)} stroke={NO} strokeWidth={8} strokeLinecap="round" />
+          )}
+          <Label x={960} y={505} text="a sign, not a contract" size={30} color={SOFT} weight={700} />
+        </g>
+      )}
+    </Camera>
   );
 }
-
 export const vizScene = () => scene;

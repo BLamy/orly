@@ -2,386 +2,429 @@
  "slug": "nips-zaps",
  "title": "Zaps",
  "gradedAt": "2026-12-29",
- "fingerprint": "4745d1f53b24e418",
- "watchedAt": "2026-12-29T07:18:40.671Z",
+ "fingerprint": "591d5befae8a484e",
+ "watchedAt": "2026-12-29T08:37:26.818Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
+ "round": 2,
  "scores": {
-  "accuracy": 7,
+  "accuracy": 7.5,
   "depth": 7.5,
-  "clarity": 7.5,
-  "story": 8.5,
-  "visual": 7,
-  "sync": 8.5,
-  "sound": 8.5,
+  "clarity": 7,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
   "curiosity": 8
  },
- "mean": 7.81,
+ "mean": 7.69,
  "pass": false,
  "notes": {
-  "accuracy": "Most claims trace to their quotes: lud16 as a LUD-16 GET (ch1 0:26-0:41), the 9734 and 9735 tags (ch2 0:13-0:32, ch4 0:12-0:30), the bolt11 description hash (ch3 0:26-0:37), and NIP-47 kinds 13194, 23194 and 23195 (ch5 0:46-1:21). Three mock details go beyond the sources: ch3 0:28-0:52 labels the invoice 'payee wallet.example'; ch2 1:02-1:16 says the request is baked into the invoice while the picture draws the whole event card inside it, which ch3 later contradicts; and ch3 0:00-0:25 says nostr hashes 'the whole event, stringified', which is not NIP-01's serialization.",
-  "depth": "The book explains the real mechanisms: the description hash, why the request is signed but never published, the receipt's p, P, e, bolt11 and description tags, the three client checks, and the preimage and fee in the NWC response. It stays at the level of a tour, though. There are no edge cases (private or anonymous zaps, a mismatch between invoice and request, budget limits on NWC keys), and the only numbers are the made-up 21 sats and 4 msat.",
-  "clarity": "Terms are introduced before use (lud16, lnurlp, zap request, bolt11, description hash), each beat carries one idea, and the frames repeat the words the narrator says. It loses ground at ch2 0:25, where 'P: the person being zapped' is spoken with a capital P while the screen shows lowercase p, and ch4 at 0:26 uses capital P for the sender. Ch5 at 0:50 points to 'book three' for the encryption, which a newcomer cannot check.",
-  "story": "A planted question is paid off: ch5 at 0:00 asks 'Which wallet?' and the NWC answer lands at 0:14. The key that ch1 at 1:13 says to 'remember it' returns in ch4 at 0:20 ('from chapter 1'), and the request from ch2 is carried inside the receipt in ch4. The book closes on 'the wallet: next' at ch4 1:40, so each chapter hands the next one a named object.",
-  "visual": "The diagrams carry the ideas. In ch1 at 0:58-1:13 the menu becomes a tip jar and then a zap endpoint, and in ch3 at 0:41-0:44 one character change turns the digest grid and the match sign into a not-equal sign. The ch4 checks are clear, and the frames read cleanly at this scale. Visual is held down by the ch2 invoice picture, the ch3 payee row, and the ch4 relays row. Ch1 at 1:21 shows 'no receipt on nostr' as an empty dashed box with no nostr side drawn.",
-  "sync": "Labels land on their words: median 0.3 s in ch1, 0.4 s in ch2 and 0.3 s in ch4, with none late. The invoice appears on 'invoice' (ch2 1:07), and the allowsNostr row lights as it is named (ch1 1:02). Nothing sits still for long (0% in every chapter). Nothing is cut off before a chapter ends.",
-  "sound": "Pace is 139-146 words a minute per chapter, with loudness steady at -17.4 to -17.5 LUFS. Identifiers are spoken for the ear: 'kind nine seven three four', 'L-N-U-R-L-P', 'S-H-A two fifty six', 'twenty one thousand millisats'. One slip: ch4 0:57-1:13, where 'hash' is lost. Ch2 line 1 peaks at 173 words a minute, just over the band.",
-  "curiosity": "Each chapter ends on an open thread: 'Why sign something no relay will ever see?' (ch2 1:02), 'you are trusting the wallet that signed it' (ch4 1:17), and 'the wallet: next' (ch4 1:40). The NIP quotes give a reader exact paragraphs to open, so a viewer leaves wanting to read the spec rather than just knowing the outline."
+  "accuracy": "Most claims trace to a quoted line, and the numbers agree on screen: 21000 msat = 21 sats (ch2 0:22), 4 msat = 0.004 sat (ch5 1:19), the key values repeat correctly across chapters. It is held back by the ch5 close, where 'a public receipt anyone can verify' (1:21) follows ch4's 'not proof of payment' (1:13 to 1:24), so a viewer can leave thinking a receipt confirms payment. Ch3 0:00, 'the same thing nostr does to every event', also glosses over nostr hashing a serialized form to make an id.",
+  "depth": "The mechanisms are specific: the URL built from the lud16 name, the callback's min and max, the description hash, the receipt's p, P and e tags, the three checks, and the pay_invoice response with preimage and fee. Held back by what it skips. It never says why the invoice carries a hash of the request rather than the request, the preimage (ch5 1:08) is unexplained, and the privacy trade-off raised at ch2 0:32 is left open.",
+  "clarity": "The narration is clean and speakable, but terms arrive before they are defined. 'Kind' is used from ch1 0:00 and never explained, 'relay' first appears in ch2 0:16 ('publish my receipt to these two') with no gloss, and 'preimage' (ch5 1:12) and 'LNURL' are used without a definition. The on-screen 'the lightning invoice format' label (ch3 0:27) helps where it appears.",
+  "story": "The arc works: ch1 0:57 plants 'Remember it' for the nostrPubkey, ch4 0:12 pays it off ('from chapter 1'), ch2's 'this one must not' sets up the binding in ch3, and ch3's 'which wallet?' is answered in ch5 0:00. The weak point is the closing loop at ch5 1:30, which pairs the wallet's pay key a5f3…9c21 with a receipt signed by 9630…8f31 as if they were one wallet, and the book never says the two keys can differ.",
+  "visual": "The system is consistent (green for nostr, orange for lightning), and the hash grids and orbit diagrams carry the idea without the caption (ch3 0:12 to 0:25, ch4 1:27 to 1:44). Problems are collisions: at ch3 0:08 and 0:12 the caption 'nostr hashes a fixed form of each event: its id' runs into the wallet icon, and the 'zap request' title runs past the card border on the ch3 cards. Some diagram labels, such as 'profile address' at ch5 1:25, are small on the stage.",
+  "sync": "Labels land about 0.3 s after their words (median), and no number appears before it is spoken. Motion is continuous (0% still), and the lightning dots travel with 'sats move' (ch3 0:51 to 1:06). The timing faults are transitions: cards slide past the stage edges at ch3 1:06 for about a second, and old diagram labels sit under the 'events' title at ch5 1:38.",
+  "sound": "Pace is 139 to 147 wpm per chapter and the level is even (about -17.4 LUFS, peaks near -1.6 dB). The script is written for the ear: 'H-T-T-P', 'S-H-A two fifty six', 'twenty one thousand millisats'. A few lines run to 173 wpm, a little above the band. One slip in five chapters, and it lands on a key check: 'hash' is dropped from the third check in ch4 1:08. Pauses are short, the longest 1.8 s in ch1.",
+  "curiosity": "The book keeps opening sharp questions: 'Why sign something no relay will ever see?' (ch2 1:02), 'Which wallet?' (ch5 0:00), and 'Who runs it?' (ch5 1:45). Each chapter closes on a question the next one answers, and the closing 'what long-form content does with these same pieces' sets up the next book."
  },
  "issues": [
   {
-   "chapter": 2,
-   "at": "1:02",
-   "severity": "major",
-   "problem": "The narration says the wallet will 'bake this exact request into the invoice', and the frames at 1:08-1:16 show the whole 9734 request card inside the invoice box labelled 'this request, nothing else'. Ch3 says the invoice carries only a 256-bit description hash, so a viewer learns something false.",
-   "fix": "Change the line to 'commit the invoice to a hash of this request', and redraw the frame so the card is hashed into a short digest that sits in the invoice's description hash field. Drop the card-inside-invoice picture.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:25",
-   "severity": "major",
-   "problem": "The narration says 'P: the person being zapped' with a capital P, but the screen shows lowercase p, the spec's recipient tag. Ch4 at 0:26 uses capital P for the sender, so a viewer hears the same letter mean two different things.",
-   "fix": "Say 'lowercase p: the person being zapped', and keep 'capital P' for the sender only in ch4.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:02",
-   "severity": "major",
-   "problem": "The narration says the wallet 'bakes this exact request into the invoice', and at 1:11 the picture draws the whole zap-request card inside the invoice. The invoice carries only the 32-byte description hash; ch3 0:25 then corrects this.",
-   "fix": "Say the invoice commits to the request by its hash, and draw only the hash inside the invoice box at this point.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "1:08",
-   "severity": "major",
-   "problem": "The invoice box at 1:08–1:15 contains the whole signed zap request, and the narration at 1:02 says the wallet bakes \"this exact request into the invoice\". A BOLT11 invoice carries only the 32-byte hash in its description-hash field, which ch3 at 0:25–0:38 shows correctly.",
-   "fix": "Show only the hash inside the invoice's description-hash slot, with the request outside and an arrow labelled \"hashed\". Change the narration to \"bind a hash of this request into the invoice\".",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:51",
-   "severity": "major",
-   "problem": "'Outside nostr entirely... Nostr has not seen any part of this zap yet' is contradicted by ch5, where the pay instruction is a kind 23194 event sent over a relay (ch5 0:00-0:14 and 1:05).",
-   "fix": "Say the money moves on lightning and nostr has not yet seen the receipt, and leave out 'any part of this zap'. Or add a line here that the payment instruction can travel over nostr, as ch5 explains.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:28",
-   "severity": "major",
-   "problem": "The bolt11 invoice card shows a 'payee: wallet.example' row. A bolt11 invoice carries the payee's node public key, not a domain name, so this invents a field.",
-   "fix": "Show the payee as the node's public key, shortened, or remove the payee row.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:28",
-   "severity": "major",
-   "problem": "The invoice mock labels its payee 'wallet.example'. A bolt11 payee is a node public key, not a domain, so a viewer learns something false about invoices.",
-   "fix": "Show the payee as a node key, or remove the payee row from the invoice card.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
+   "chapter": 1,
    "at": "0:00",
    "severity": "major",
-   "problem": "The narration says nostr hashes 'the same' way it hashes every event, and the picture then hashes the request's JSON object. NIP-01 hashes the serialized array [0, pubkey, created_at, kind, tags, content]. The 'same digest in both' scene at 1:07-1:21 equates that JSON hash with nostr's side, which misstates what nostr hashes.",
-   "fix": "Show NIP-01's array serialization for the event id, or say that the wallet hashes the request's JSON, a different digest from the event id.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:44",
-   "severity": "major",
-   "problem": "The kind 9735 receipt card gains a 'relays relay.damus.io nos.lol' row. The receipt has no relays tag; the relays are only where it is published, which the arrows already show.",
-   "fix": "Remove the relays row from the receipt card and keep the arrows to the two relays, labelled 'published to'.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:26",
-   "severity": "major",
-   "problem": "The book says at ch2 0:34–0:47 that a zap request must never reach relays because publishing it would reveal what you tip. Ch4 then publishes the same information (sender key in P, recipient in p, amount in the bolt11 tag, and the whole request in description) to two public relays, and never reconciles the two.",
-   "fix": "Add a beat in ch4 or ch5 on what a public receipt reveals (who tipped whom, how much, on which note) and why the zap request is kept off relays while the receipt is public. Otherwise the privacy argument of ch2 reads as contradicted.",
+   "problem": "'nostr' is used in the first sentence without a definition, and 'Relays' (ch2 0:16) and 'event' are used before anything defines them. The first real explanation of a relay comes only at ch5 0:35, so a newcomer can't follow the early chapters.",
+   "fix": "Add a one-line gloss at ch1 0:00 (nostr: a network of signed notes, passed between servers called relays), and repeat the relay definition at ch2 0:13.",
    "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:33",
-   "severity": "major",
-   "problem": "The card labelled \"carried whole, not summarized\" (0:33–0:43) shows only relays, amount, p, e and content. It omits id, pubkey, created_at and sig, so the picture contradicts the claim that the request is embedded whole and a viewer cannot reproduce the hash from what is shown.",
-   "fix": "Show the full seven-field request, or show the JSON in the description tag in full (scrolling or small type), and drop the \"whole, not summarized\" label unless the card really contains every field.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "1:27",
-   "severity": "major",
-   "problem": "The loop ends on \"a public receipt anyone can verify\", which overstates ch4 at 1:20–1:24 (\"not proof of payment\"). A receipt can be checked for consistency with the invoice and the endpoint key, but not for whether payment happened.",
-   "fix": "Change to \"a public receipt anyone can check for consistency\" and keep the on-screen \"consistent, not proof of payment\" label.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "1:14",
-   "severity": "minor",
-   "problem": "The first frame of the line 'If those fields are missing' is a crossfade. The menu's '100000000 msat' text overlaps the dashed allowsNostr and nostrPubkey boxes.",
-   "fix": "Finish the fade before the line starts, or clear the overlap in that frame.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "1:21",
-   "severity": "minor",
-   "problem": "'No receipt on nostr' is shown as an empty dashed box with no nostr side drawn, so the absence is not pictured.",
-   "fix": "Draw the relay icon on the nostr side with an empty slot or a cross, so the missing receipt shows.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:41",
-   "severity": "minor",
-   "problem": "The line 'The client calls that address...' runs to 36 words in one sentence, which is hard to follow by ear.",
-   "fix": "Split it at the em dashes into two sentences.",
-   "grader": 1
   },
   {
    "chapter": 2,
    "at": "0:32",
-   "severity": "minor",
-   "problem": "\"Every event so far in this series went to a relay\" is an unsourced claim about earlier books. Nothing in this book shows it, and ch1 never shows a published event apart from the receipt.",
-   "fix": "Narrow the claim to what this book shows, e.g. \"Every event we have published so far went to a relay\", or drop it.",
+   "severity": "major",
+   "problem": "The chapter's reason for keeping the zap request off relays is that publishing it tells the network what you tip. ch4 0:12 to 0:44 then publishes the whole request (amount 21000, the sender's pubkey as P, the content) inside the public receipt's description tag. The book never says the tip becomes public once it is paid.",
+   "fix": "Add a beat in ch4 after line 2 saying the receipt publishes the request, amount and sender included. Then say what stays private, and point to the NIP's own future-work note on encrypting zap requests.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Clarity depends on terms the book never defines: 'kind' (0:00), 'relay' (0:32), 'pubkey' (ch1 0:00), 'preimage' (ch5 1:08). ch5 0:50 also refers to 'the encryption from book three', which assumes earlier books were watched.",
+   "fix": "Define each term in one clause at first use: kind as the event type number, pubkey as the author's public key, relay as a server that stores and forwards events, preimage as the secret whose hash is in the invoice and is revealed on payment. Name NIP-44 instead of 'book three'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:03",
+   "severity": "major",
+   "problem": "The receipt is labelled 'first nostr event of the zap', but ch2 0:00 made the zap request a signed kind-9734 note, which is also a nostr event. A viewer comes away with a false claim about the protocol.",
+   "fix": "Relabel it 'first published nostr event of the zap'.",
    "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The loop closes on 'a public receipt anyone can verify' and 'events, keys, and invoices agreeing in public' (1:35). This contradicts ch4 at 1:13 to 1:24 ('not proof of payment'), so a viewer can take away that a receipt confirms payment.",
+   "fix": "Say 'a public receipt anyone can check for consistency', and repeat that a receipt is not proof of payment in the closing beat.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "Ghosting: the 'tip jar' menu fades out over the zap-endpoint rows, so ghost values such as '1000 msat' show through allowsNostr and nostrPubkey.",
+   "fix": "Clear the menu fully before the zap-endpoint rows appear, or cross-fade over an empty area.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "During the cross-fade, the old menu values ghost over the allowsNostr row, so two sets of text overlap.",
+   "fix": "Finish the fade-out before the new row appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The strings '?amount=21000&nostr=' and '%7B%22kind%22…' overlap mid-animation at 0:53, so the URL reads as two colliding strings for a moment.",
+   "fix": "Stagger or fade the two strings so the URL never appears as two overlapping pieces.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "Transition overprint: '?amount=21000&nostr=' is printed over the start of the encoded '%7B%22kind%22...' string for about a second.",
+   "fix": "Fade the first string out before the second begins.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The label 'the signed zap request, shortened' sits over the nostr= parameter of the callback URL and partly covers it.",
+   "fix": "Move the label below the URL line, clear of the parameter.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The relays tag is shown as one value, 'relay.damus.io nos.lol', without wss://. A real tag holds one URL per entry, so a viewer copying the format would get it wrong.",
+   "fix": "Show the tag as ['relays', 'wss://relay.damus.io', 'wss://nos.lol'].",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The zap-request and bolt11 cards slide in past the stage edges, so the 9734 card is cut off at the left edge and the bolt11 card at the right for about a second (visible at 66.4 s and in the one-second sheet at 66 s).",
+   "fix": "Fade or scale the cards in rather than sliding them across the stage edges.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The caption 'nostr hashes a fixed form of each event: its id' runs into the wallet icon at 0:08 and 0:12. The 'zap request' title also runs past the card border on the ch3 cards (0:00 and 0:40).",
+   "fix": "Shorten the caption or move it clear of the wallet icon, and widen the card so 'zap request' sits inside it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'The same thing nostr does to every event' is loose. A nostr event id hashes a serialized array, not the JSON object shown on screen. The object form is the one the description hash uses, which is a different serialization.",
+   "fix": "Say 'the same kind of fingerprint nostr uses for event ids', and let the stage show the form each hash actually uses.",
+   "grader": 2
   },
   {
    "chapter": 3,
    "at": "0:12",
    "severity": "minor",
-   "problem": "'The same thing nostr does to every event... the whole event, stringified' is loose. A nostr event id hashes a specific serialization of the event, not the whole event with its signature. The zap description hash is over the whole request JSON, so the two are not the same operation.",
-   "fix": "Say 'a fingerprint of the request as JSON, the way nostr fingerprints an event to get its id'.",
-   "grader": 1
+   "problem": "'Computed from the request on the left' cannot be checked from the screen. The left card shows amount, p, e and content only. The hashed request also includes relays, id, pubkey, created_at, kind and sig, so a viewer who recomputes from the card gets a different digest.",
+   "fix": "Show the full serialized request, or say 'a digest of the whole request, part of which is shown'.",
+   "grader": 2
   },
   {
    "chapter": 3,
    "at": "0:47",
    "severity": "minor",
-   "problem": "The 'bound by the hash' label is clipped by the bottom border of the request card.",
-   "fix": "Move the label inside the card.",
+   "problem": "'Its recipient and note' sits beside 'payee key 02a7...9e41' on the invoice, while the p row (8234...e6a2) reads 'bound by the hash'. A viewer may take 02a7 to be the recipient, but it is a Lightning node key and differs from the Nostr p tag.",
+   "fix": "Label the invoice key as the wallet's Lightning node key, and say the hash binds the p tag, not the payee key.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The caption '= the lightning invoice format' runs past the right border of the bolt11 box from 0:27 to 0:38.",
+   "fix": "Shorten the caption or move it inside the box.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "Transition clipping: the zap request and bolt11 cards slide past the stage edges. The request card's '9734' is cut to '34' on the left, and the invoice card's right border is cut at the right.",
+   "fix": "Keep the cards inside the stage bounds during the slide, or hold them still for that second.",
    "grader": 2
   },
   {
    "chapter": 3,
    "at": "0:12",
    "severity": "minor",
-   "problem": "The narration says the 256 bits are \"computed from the request on the left\", but the left card omits kind, pubkey, created_at, tags, id and sig. The hashed text is not what is on screen.",
-   "fix": "Show the full JSON that is hashed, or say \"computed from the full request\".",
+   "problem": "The narration says the digest is computed 'from the request on the left, not an illustration', but the card omits id, pubkey, created_at and sig. The pubkey in the ch2 JSON ends ...b5d7 and the card shows ...9a1f, so a viewer can't check the claim on screen.",
+   "fix": "Show the full serialized JSON in the hash panel, or say the digest is from the sample's full request, and make the pubkey match the card.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:00",
+   "at": "0:47",
    "severity": "minor",
-   "problem": "\"The same thing nostr does to every event\" is loose. NIP-01 hashes a serialization of the event fields, excluding id and sig, while the description hash covers the full JSON of the zap request including id and sig.",
-   "fix": "Say \"a similar fingerprint to the one nostr uses for event ids\".",
+   "problem": "'Paying it pays for that exact request: its recipient and note' understates what the hash covers. The description hash commits to every field of the request, including the amount tag and relays. The amount check is about the bolt11 amount field.",
+   "fix": "Say the hash covers the whole request, then say the invoice's own amount field is checked separately against the amount tag.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The narration says 'the invoice travels back to the sender', but the picture only shows the payment moving from the phone to the server. The invoice never travels.",
+   "fix": "Animate the invoice moving from the server to the phone before the payment moves back.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The line 'nostr hashes a fixed form of each event: its id' runs into the wallet server's glow and the 'holds it' arc, so the text and the picture collide.",
+   "fix": "Shorten the line or move it clear of the server.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "During the slide to the next scene, the zap-request card is cut off at the left edge and the bolt11 card at the right edge, for about half a second.",
+   "fix": "Finish the slide before the new cards enter, or keep both cards inside the stage.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:37",
+   "at": "1:04",
    "severity": "minor",
-   "problem": "The card labelled 'carried whole, not summarized' shows five fields (relays, amount, p, e, content). It leaves out id, pubkey, created_at and sig, so the picture contradicts its own label.",
-   "fix": "Show the full seven-field JSON, or use an ellipsis on the card and relabel it 'carried unchanged'.",
+   "problem": "Measured slip: 'hash' is dropped from 'the embedded request still hashes to the invoice's description hash', so the line loses its key term.",
+   "fix": "Re-record the line with 'hashes' stressed, then check the take.",
    "grader": 1
   },
   {
    "chapter": 4,
    "at": "1:08",
    "severity": "minor",
-   "problem": "The speech-to-text transcript shows the word 'hash' dropped from 'request still hashes to the invoice's description hash'. This is a slip in the recording.",
-   "fix": "Re-record that phrase and check the take against the script.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "1:13",
-   "severity": "minor",
-   "problem": "The narration says the note gains a 'small yellow number', but the badge is a large pill that takes up most of the note.",
-   "fix": "Shrink the badge, or change 'small' to 'yellow'.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "1:32",
-   "severity": "minor",
-   "problem": "The check marks sit on top of the 'one round trip, two networks' label from 1:32 to 1:44, so the text and marks collide.",
-   "fix": "Move the check marks below the label or into the ring.",
+   "problem": "Recording slip: 'hash' is dropped from the third check, 'the embedded request still hashes to the invoice's description hash'. The sentence that states the verification step is the one that loses the word.",
+   "fix": "Re-record that line so 'hashes' is heard in full.",
    "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:17",
+   "at": "0:44",
    "severity": "minor",
-   "problem": "The narration says the note gains 'a small yellow number', but the picture shows a large 21-sat pill (1:15-1:24).",
-   "fix": "Shrink the pill, or change the narration to 'a yellow badge'.",
+   "problem": "The receipt's description row clears while the narration still says the receipt 'carries' the request. The card is left almost empty, with only 'signed by' and a stray arrow, until the layout settles at 0:46.",
+   "fix": "Hold the description row until line 2 ends, then transition.",
    "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:57",
+   "at": "1:25",
    "severity": "minor",
-   "problem": "Recording slip in line 4: 'hash' came out as nothing, so 'hashes to the invoice's description hash' loses a word.",
-   "fix": "Re-record the phrase or check the take; the word needs to be audible.",
+   "problem": "The three check marks in the ring around the note have no label, so the viewer cannot tell what the ring means.",
+   "fix": "Label it, for example 'all three checks pass'.",
    "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "1:32",
-   "severity": "minor",
-   "problem": "In the completion loop (1:32–1:44) the three check marks sit on the bottom of the label \"one round trip, two networks\" and partly cover it.",
-   "fix": "Move the check marks below the label or the label above the ring.",
-   "grader": 3
   },
   {
    "chapter": 4,
    "at": "1:08",
    "severity": "minor",
-   "problem": "Speech-to-text heard the word \"hash\" in \"still hashes to the invoice's description hash\" as blank: a dropped word in the recording.",
-   "fix": "Re-record that phrase, or check the take to confirm the word is audible.",
+   "problem": "Speech-to-text shows 'hash' dropped from 'the embedded request still hashes to the invoice's description hash', so the check loses a word at the point where it matters.",
+   "fix": "Re-record the line or check that take.",
    "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The loop shows the paying service's key a5f3…9c21 next to a receipt 'signed by 9630…8f31' (1:33) as if they were one wallet. The book never says the two keys can differ, and ch1 introduced 9630…8f31 as a different thing.",
+   "fix": "Label the receipt key as the endpoint's nostrPubkey and add one line saying the paying service and the receipt signer can be different keys.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "Labels from the closing loop ('profile address', 'public receipt', 'request bound into the invoice') are still visible under the 'events' title for about a second during the crossfade.",
+   "fix": "Finish fading the loop before the title appears, or move the title clear of the loop labels.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The dotted QR connector runs through the 'wallet service' label.",
+   "fix": "Move the connector or the label so the text is clear.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "'A public receipt anyone can verify' overstates what ch4 0:57 established. Checking a receipt confirms the signer, the amount and the hash. It does not prove payment, and ch4 1:20 says so.",
+   "fix": "Change to 'a public receipt anyone can check against the wallet's key'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'The fee it cost' is presented as always reported. In NIP-47, fees_paid is optional.",
+   "fix": "Say 'and the fee, when the wallet reports one'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "The card on the right of the closing events / keys / invoices slide has no label, so the picture does not say what it stands for.",
+   "fix": "Label the card or remove it.",
+   "grader": 2
   },
   {
    "chapter": 5,
    "at": "1:39",
    "severity": "minor",
-   "problem": "The events / keys / invoices slide holds for about 13 seconds with only a hand cursor moving, while the narration makes the point that these agree in public. Nothing draws that agreement.",
-   "fix": "Animate the three labels joining to the wallet, or shorten the slide and move to the custodial point sooner.",
-   "grader": 1
-  },
-  {
-   "chapter": 5,
-   "at": "0:31",
-   "severity": "minor",
-   "problem": "'Whoever holds it can spend' overstates the source. The NIP says these keys can have budgets and can be revoked, and the narration leaves that out.",
-   "fix": "Say 'whoever holds it can spend, up to the limits the wallet set'.",
-   "grader": 1
-  },
-  {
-   "chapter": 5,
-   "at": "0:16",
-   "severity": "minor",
-   "problem": "The example pairing string uses a real relay domain (relay.getalby.com) under a 'made-up values' label.",
-   "fix": "Use a placeholder relay such as wss://relay.example.",
-   "grader": 1
-  },
-  {
-   "chapter": 5,
-   "at": "0:50",
-   "severity": "minor",
-   "problem": "'Seals it with the encryption from book three' depends on the series numbering, so a newcomer cannot check the reference.",
-   "fix": "Name the standard (NIP-44) in a few words, or explain it in the chapter.",
-   "grader": 1
-  },
-  {
-   "chapter": 5,
-   "at": "0:53",
-   "severity": "minor",
-   "problem": "The instruction card shows a 'params' row with no value, while the narration says 'params: the invoice'.",
-   "fix": "Show the invoice string in the params row.",
+   "problem": "Leftover labels: 'profile address', 'request bound into the invoice' and 'public receipt' stay faintly behind the 'events keys invoices' heading while it fades in.",
+   "fix": "Finish fading the ring labels before the heading appears.",
    "grader": 2
   },
   {
    "chapter": 5,
-   "at": "1:44",
+   "at": "0:04",
    "severity": "minor",
-   "problem": "The 'made-up balance' of 10000 msat is 10 sats, less than the 21-sat invoice this chapter pays.",
-   "fix": "Use a balance above 21 sats.",
-   "grader": 2
+   "problem": "A dashed empty placeholder box sits beside the invoice card for about two seconds with no label, then disappears.",
+   "fix": "Remove it, or label it as the wallet's slot before the invoice moves.",
+   "grader": 3
   },
   {
    "chapter": 5,
-   "at": "1:12",
+   "at": "0:35",
    "severity": "minor",
-   "problem": "'Preimage' is used as the proof of payment and is never defined for a newcomer.",
-   "fix": "Add a short clause, for example: 'the preimage, a secret the wallet reveals only once it has paid'.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "0:14",
-   "severity": "minor",
-   "problem": "The narration relies on 'the previous book' and 'the encryption from book three', which a standalone viewer may not have seen.",
-   "fix": "Name the thing in a clause: for example, 'encrypted with NIP-44, a standard for private messages'.",
-   "grader": 2
+   "problem": "The narration points to 'the previous book' and 'the encryption from book three', and NIP-44 appears on screen at 1:01 with no explanation. A viewer of this book alone can't follow either reference.",
+   "fix": "Drop the series references, or add a one-line gloss of NIP-44 (the message is encrypted so only the two keys can read it).",
+   "grader": 3
   }
  ],
- "bestMoment": "Chapter 3 at 0:38-0:52. The narration says that one changed character scatters the digest so the invoice no longer matches. The picture shows the request's content change from 'great note' to 'great nate', the hash grid turn into a scatter of red squares, and a not-equal sign between two hashes. Then the 'checked separately' amount box stands beside a matching hash. A friend sees the binding happen in a single frame.",
- "confidence": "High on visuals, timing and clarity: I read all 25 pages and the every-second sheets for all five chapters. Medium on accuracy: I checked the mock details against the quoted sources, but I could not verify the digest values or the code that computes them, and I judged the sound from the measurements, not by hearing it.",
+ "bestMoment": "Chapter 3 at 0:40-0:52: 'great note' becomes 'great nate', and the digest turns red beside the invoice's unchanged description hash before the grids match again. It is the one frame where the picture proves the claim instead of illustrating it: the invoice is bound to the exact text, and a single changed letter breaks that.",
+ "confidence": "High on visuals, timing and sync: I read all five frame pages and the per-second sheets for each of the five chapters. Medium on accuracy: I took the quoted source sentences as given and did not open the NIP, LUD or BOLT texts, and I could not check the displayed digest values. Sound is judged from the measurements and transcript only, since I did not hear the audio. I did not open the grader-*.jsonl files in the folder.",
  "each": [
   {
-   "accuracy": 6,
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
    "depth": 7.5,
    "clarity": 7.5,
-   "story": 8.5,
-   "visual": 7,
-   "sync": 8,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
    "sound": 8,
    "curiosity": 8
   },
   {
-   "accuracy": 7,
+   "accuracy": 7.5,
    "depth": 7.5,
-   "clarity": 7.5,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 8.5,
-   "sound": 8.5,
-   "curiosity": 8
-  },
-  {
-   "accuracy": 7,
-   "depth": 7,
-   "clarity": 7.5,
+   "clarity": 6.5,
    "story": 8,
-   "visual": 7,
-   "sync": 8.5,
-   "sound": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
    "curiosity": 8
   }
  ],
  "reasons": [
   {
-   "accuracy": "Most lines trace to quotes that match the claim. But ch2 at 1:02 says the wallet bakes this exact request into the invoice, and the frames at 1:08-1:16 show the whole 9734 card inside it, while ch3 at 0:26 says the invoice holds only a 256-bit description hash. Ch3 at 0:51 says 'Nostr has not seen any part of this zap yet', which ch5 at 0:00-0:14 and 1:05 contradicts: the pay request is itself a relay event. Ch3's 'payee wallet.example' row and the 'relays' row on ch4's 9735 receipt show fields the spec does not define.",
-   "depth": "The book explains the real mechanisms: the description hash, why the request is signed but never published, the receipt's p, P, e, bolt11 and description tags, the three client checks, and the preimage and fee in the NWC response. It stays at the level of a tour, though. There are no edge cases (private or anonymous zaps, a mismatch between invoice and request, budget limits on NWC keys), and the only numbers are the made-up 21 sats and 4 msat.",
-   "clarity": "Terms are introduced before use (lud16, lnurlp, zap request, bolt11, description hash), each beat carries one idea, and the frames repeat the words the narrator says. It loses ground at ch2 0:25, where 'P: the person being zapped' is spoken with a capital P while the screen shows lowercase p, and ch4 at 0:26 uses capital P for the sender. Ch5 at 0:50 points to 'book three' for the encryption, which a newcomer cannot check.",
-   "story": "A planted question is paid off: ch5 at 0:00 asks 'Which wallet?' and the NWC answer lands at 0:14. The key that ch1 at 1:13 says to 'remember it' returns in ch4 at 0:20 ('from chapter 1'), and the request from ch2 is carried inside the receipt in ch4. The book closes on 'the wallet: next' at ch4 1:40, so each chapter hands the next one a named object.",
-   "visual": "The diagrams carry the ideas. In ch1 at 0:58-1:13 the menu becomes a tip jar and then a zap endpoint, and in ch3 at 0:41-0:44 one character change turns the digest grid and the match sign into a not-equal sign. The ch4 checks are clear, and the frames read cleanly at this scale. Visual is held down by the ch2 invoice picture, the ch3 payee row, and the ch4 relays row. Ch1 at 1:21 shows 'no receipt on nostr' as an empty dashed box with no nostr side drawn.",
-   "sync": "Labels land on their words: the median lag is 0.3 s in every chapter, and none appears early. Motion follows the narration in the ch1 menu (0:50-0:57) and the ch4 receipt checks (1:02-1:13). The weak point is ch5 at 1:39-1:51, where the events / keys / invoices slide holds for about 13 seconds with only a hand cursor moving.",
-   "sound": "Pace is 137-173 wpm with a 146 average, loudness is steady at about -17.5 LUFS, and the longest pause is 1.8 s. Acronyms are spelled for the ear (H-T-T-P, S-H-A two fifty six, kind nine seven three four). One word was dropped in ch4 at 1:08 ('hash'), and some sentences run long, notably the 36-word ch1 sentence at 0:41.",
-   "curiosity": "Each chapter ends on an open thread: 'Why sign something no relay will ever see?' (ch2 1:02), 'you are trusting the wallet that signed it' (ch4 1:17), and 'the wallet: next' (ch4 1:40). The NIP quotes give a reader exact paragraphs to open, so a viewer leaves wanting to read the spec rather than just knowing the outline."
+   "accuracy": "Most claims trace to a quoted line, and the numbers agree on screen: 21000 msat = 21 sats (ch2 0:22), 4 msat = 0.004 sat (ch5 1:19), the key values repeat correctly across chapters. It is held back by the ch5 close, where 'a public receipt anyone can verify' (1:21) follows ch4's 'not proof of payment' (1:13 to 1:24), so a viewer can leave thinking a receipt confirms payment. Ch3 0:00, 'the same thing nostr does to every event', also glosses over nostr hashing a serialized form to make an id.",
+   "depth": "Ch3 0:26 to 0:52 explains the description-hash mechanism well, and the one-character edit at 0:40 makes it concrete: the hash grid breaks into fbdf06df0f…bbec47 against b40dc219a2…934879. Edge cases are missing: anonymous zaps with no P tag, zaps to a profile rather than a note (the e tag is optional), and why the description must be the exact bytes of the request. The fee example (ch5 1:19) is a nice number but is never put in context.",
+   "clarity": "The narration is clean and speakable, but terms arrive before they are defined. 'Kind' is used from ch1 0:00 and never explained, 'relay' first appears in ch2 0:16 ('publish my receipt to these two') with no gloss, and 'preimage' (ch5 1:12) and 'LNURL' are used without a definition. The on-screen 'the lightning invoice format' label (ch3 0:27) helps where it appears.",
+   "story": "The arc works: ch1 0:57 plants 'Remember it' for the nostrPubkey, ch4 0:12 pays it off ('from chapter 1'), ch2's 'this one must not' sets up the binding in ch3, and ch3's 'which wallet?' is answered in ch5 0:00. The weak point is the closing loop at ch5 1:30, which pairs the wallet's pay key a5f3…9c21 with a receipt signed by 9630…8f31 as if they were one wallet, and the book never says the two keys can differ.",
+   "visual": "The system is consistent (green for nostr, orange for lightning), and the hash grids and orbit diagrams carry the idea without the caption (ch3 0:12 to 0:25, ch4 1:27 to 1:44). Problems are collisions: at ch3 0:08 and 0:12 the caption 'nostr hashes a fixed form of each event: its id' runs into the wallet icon, and the 'zap request' title runs past the card border on the ch3 cards. Some diagram labels, such as 'profile address' at ch5 1:25, are small on the stage.",
+   "sync": "Labels land about 0.3 s after their words (median), and no number appears before it is spoken. Motion is continuous (0% still), and the lightning dots travel with 'sats move' (ch3 0:51 to 1:06). The timing faults are transitions: cards slide past the stage edges at ch3 1:06 for about a second, and old diagram labels sit under the 'events' title at ch5 1:38.",
+   "sound": "Pace is inside the band (137 to 173 wpm per line), loudness is even at -17.4 LUFS, and identifiers are spoken as words ('kind nine seven three four', 'S-H-A two fifty six'). The one measured slip is ch4 1:04, where 'hash' is dropped from 'still hashes to the invoice's description hash'. The long sentences in ch2 1:16 and ch5 1:21 need a breath, and the recording is otherwise clean.",
+   "curiosity": "The book keeps opening sharp questions: 'Why sign something no relay will ever see?' (ch2 1:02), 'Which wallet?' (ch5 0:00), and 'Who runs it?' (ch5 1:45). Each chapter closes on a question the next one answers, and the closing 'what long-form content does with these same pieces' sets up the next book."
   },
   {
-   "accuracy": "Most claims trace to their quotes: lud16 as a LUD-16 GET (ch1 0:26-0:41), the 9734 and 9735 tags (ch2 0:13-0:32, ch4 0:12-0:30), the bolt11 description hash (ch3 0:26-0:37), and NIP-47 kinds 13194, 23194 and 23195 (ch5 0:46-1:21). Three mock details go beyond the sources: ch3 0:28-0:52 labels the invoice 'payee wallet.example'; ch2 1:02-1:16 says the request is baked into the invoice while the picture draws the whole event card inside it, which ch3 later contradicts; and ch3 0:00-0:25 says nostr hashes 'the whole event, stringified', which is not NIP-01's serialization.",
-   "depth": "The book explains why the request must stay off relays (ch2 0:32-0:47), what publishing would reveal, that a receipt is a claim and not proof of payment (ch4 1:17-1:24), the fee (ch5 1:12-1:21), and the custodial trade-off (ch5 1:42-1:51). It stops short of the mechanisms an expert would look for: budgets and revocation are named only in the sources, the description-hash amount check is waved off as 'checked separately' (ch3 0:49), and the invoice's exact contents are not shown.",
-   "clarity": "Terms are defined on the stage before they are used: lud16, U-R-L, nostr wallet connect, bolt11 ('the lightning invoice format'), and description hash ('what it is for'). Sentences are short and speakable. 'Preimage' is used as proof at ch5 1:12 and never defined, and ch5 0:14 and 0:50 lean on 'the previous book' and 'book three' for material a standalone viewer may not have seen.",
-   "story": "The arc is strong. The 'Remember it' key planted at ch1 1:13 pays off in ch4 0:12 ('from chapter 1'). The question 'Which wallet?' from ch3 1:05 is answered in ch5 0:00. The closing loop at ch5 1:21-1:38 ties the five chapters together. The last line, 'A custodial wallet still holds your balance, so check who runs it', is memorable.",
-   "visual": "Frames are legible and uncluttered, and the central ideas are drawn: the digest scatters and the invoice shows a not-equal sign when one character changes (ch3 0:38-0:52), and the folded web address unfolds (ch1 0:26-0:41). Held back by the invoice mock (ch2 1:02, ch3 0:28), a bound-by-the-hash label clipped by its card (ch3 0:47), check marks drawn over the 'two networks' label (ch4 1:32-1:44), and an empty params row (ch5 0:53). The ch5 closing card is mostly words in boxes.",
-   "sync": "Labels land on their words: median 0.3 s in ch1, 0.4 s in ch2 and 0.3 s in ch4, with none late. The invoice appears on 'invoice' (ch2 1:07), and the allowsNostr row lights as it is named (ch1 1:02). Nothing sits still for long (0% in every chapter). Nothing is cut off before a chapter ends.",
-   "sound": "Pace is 139-146 words a minute per chapter, with loudness steady at -17.4 to -17.5 LUFS. Identifiers are spoken for the ear: 'kind nine seven three four', 'L-N-U-R-L-P', 'S-H-A two fifty six', 'twenty one thousand millisats'. One slip: ch4 0:57-1:13, where 'hash' is lost. Ch2 line 1 peaks at 173 words a minute, just over the band.",
-   "curiosity": "It leaves sharp open loops: 'Which wallet?', 'One piece remains: the wallet that paid', and 'who runs it?'. It gives a usable mental model: a receipt is a claim the wallet signs, not proof of payment. It does not point at the code or the NIPs by name, so a viewer has no obvious next thing to open."
+   "accuracy": "Most claims trace to a quoted NIP, BOLT or FIPS line, and the on-stage numbers match the narration (21000 msat = 21 sats, the 4 msat fee). Held back by ch2 0:32, which says publishing a zap request tells the network what you tip, and ch4 0:12 to 0:30, which publishes that same request, amount and sender key included, in the public receipt. Also loose: ch3 0:00 says nostr hashes 'the same thing' as the object shown, but the event id hashes a serialized array; and ch3 0:12 says the digest is 'computed from the request on the left', but the card shows four of its fields.",
+   "depth": "The mechanisms are specific: the URL built from the lud16 name, the callback's min and max, the description hash, the receipt's p, P and e tags, the three checks, and the pay_invoice response with preimage and fee. Held back by what it skips. It never says why the invoice carries a hash of the request rather than the request, the preimage (ch5 1:08) is unexplained, and the privacy trade-off raised at ch2 0:32 is left open.",
+   "clarity": "Sentences are short and speakable, each beat carries one idea, and the picture shows the term when it is named. Held back by undefined terms and series back-references: 'kind' and 'pubkey' (ch1 0:00, ch2 0:00), 'relay' (ch2 0:32), 'preimage' (ch5 1:08), and 'the encryption from book three' (ch5 0:50). A newcomer who did not watch the earlier books has to guess at these.",
+   "story": "The arc is clear. The key that ch1 0:57 tells the viewer to 'remember' comes back as the signer in ch4 0:20. The request from ch2 returns as the hash in ch3 and as the embedded description in ch4. ch4 0:57 ends by asking which wallet paid, and ch5 opens on that question. The closing line leans on a slogan ('money as a social primitive'), and the custodial caveat arrives abruptly at 1:35.",
+   "visual": "The pictures carry the argument. In ch3 0:40 to 0:47, changing 'note' to 'nate' flips the digest and a red ≠ appears at the invoice. The lock in ch3 1:10 to 1:21 joins the two worlds, and the four-stage ring in ch4 1:24 to 1:44 shows the round trip. Held back by a few frames: an unlabelled card on the closing slide (ch5 1:42), an unlabelled ring of check marks (ch4 1:25), and a caption that runs past its box (ch3 0:27 to 0:38).",
+   "sync": "Labels land 0.1 to 0.4 s after the word they show, no number comes early, and the picture stays within 25 to 31 ms of the sound in every chapter. Motion fits the narration, for example the callback URL sliding in at ch2 0:54 as the narration names it. Held back by sliding transitions that clip or overlap for about a second: cards leave the stage edges at ch3 1:06, and old ring labels show behind the closing heading at ch5 1:39.",
+   "sound": "Pace is 139 to 147 wpm per chapter and the level is even (about -17.4 LUFS, peaks near -1.6 dB). The script is written for the ear: 'H-T-T-P', 'S-H-A two fifty six', 'twenty one thousand millisats'. A few lines run to 173 wpm, a little above the band. One slip in five chapters, and it lands on a key check: 'hash' is dropped from the third check in ch4 1:08. Pauses are short, the longest 1.8 s in ch1.",
+   "curiosity": "The 'letter of intent' frame and 'one digest, two worlds' give a sharp mental model, and 'which wallet pays?' is a real hook. A viewer leaves wanting to read the request JSON or the receipt's tags. The most interesting open question, whether a zap is private at all, is raised at ch2 0:32 and then left unanswered."
   },
   {
-   "accuracy": "Most sourced lines check out against their quotes, and the NIP mechanics are stated correctly. Two claims overreach. Ch2 at 1:08–1:15 draws the whole signed request inside the invoice, and the narration at 1:02 says it is \"baked into\" the invoice, but a BOLT11 invoice carries only the 256-bit hash (ch3 at 0:25–0:38 says this correctly). Ch5 at 1:27–1:35 ends the loop on \"a public receipt anyone can verify\", which contradicts ch4 at 1:20–1:24, where the book itself says a receipt is not proof of payment.",
-   "depth": "The mechanisms are concrete: the h-field binding, the signed request as the description, the NIP-44 request and response pair, and the fee field. The main gap is privacy. Ch2 at 0:34–0:47 says a zap request must stay off relays because it would reveal what you tip, and ch4 at 0:26–0:43 then publishes the sender key, recipient, amount and whole request to two public relays without reconciling the two. Nothing explains what the preimage is or how it relates to the payment hash.",
-   "clarity": "Most terms are defined on first use: lud16 and its L-N-U-R-L-P path, the zap request tags, \"description hash\" as \"what it is for\", and capital versus lowercase P. Two gaps: ch5 at 0:50–1:08 relies on \"the encryption from book three\" with no definition of NIP-44 for a reader who skipped that book, and \"preimage\" at ch5 1:12–1:21 is used as proof without being explained. Ch2 at 0:00–0:16 packs several facts into one beat.",
-   "story": "Good arc. The signing key that ch1 at 1:13 says to remember pays off in ch4 at 0:20 (\"from chapter 1\"). Ch3 at 0:51 raises \"your wallet\", ch5 at 0:00 asks \"Which wallet?\" and answers it, and ch5 closes the loop. The closing line in ch5 at 1:39–1:51 is a little neat but memorable.",
-   "visual": "The visual language is consistent, and the hash demo in ch3 at 0:38–0:52 is a real picture of the idea: a one-letter typo (\"great nate\") scatters the grid to fbdf06df and the invoice shows a not-equal sign. Weaker frames: the ch2 invoice at 1:08–1:15 holds the whole request, the ch4 card at 0:33–0:43 is labelled \"carried whole, not summarized\" yet omits id, pubkey, created_at and sig, and many frames are labelled cards that repeat the narration.",
-   "sync": "Labels land a median 0.3–0.4 s after the word they name, no number appears early, and nothing sits still for long. Examples: the ch3 typo at 0:39 on \"change one character\", the three ch4 checks at 1:02, 1:05 and 1:08 on the three claims, and the ch5 info card at 0:46 on \"the wallet announces\".",
-   "sound": "Steady pace: 139–146 wpm per chapter, every line within 125–173 wpm, no music or effects. Identifiers are written for the ear: \"lud sixteen\", \"L-N-U-R-L-P\", \"kind nine seven three four\", \"S-H-A two fifty six\", \"four millisats\". One slip: in ch4 at 1:08–1:13 the word \"hash\" came out blank.",
-   "curiosity": "Ends on real questions: why a signed event must never reach a relay (ch2 at 1:02), and who runs the wallet that holds the balance (ch5 at 1:45). The \"next: long-form\" hook at ch5 1:47 gives a reason to keep going."
+   "accuracy": "Nearly every line traces to a quoted sentence in the NIP, LUD or BOLT text, and the arithmetic holds (21000 msat = 21 sats; 4 msat = 0.004 sat). Held back by ch4 0:03, where the label 'first nostr event of the zap' contradicts ch2 0:00, which makes the zap request a signed kind-9734 nostr event. Ch3 0:12 says the digest is computed from 'the request on the left', but that card omits id, pubkey, created_at and sig, and the pubkey in the ch2 JSON ends ...b5d7 while the card shows ...9a1f.",
+   "depth": "The mechanisms and numbers are real: the LNURL menu and its min/max (ch1 0:50-1:15), allowsNostr and nostrPubkey (ch1 0:58-1:13), the receipt's p, P, e, description and bolt11 tags (ch4 0:12-0:30), the three receipt checks (ch4 1:00-1:13), and the NIP-47 request and response with preimage and fee (ch5 1:08-1:21). Trade-offs are named: 'not proof of payment' (ch4 1:20) and custody (ch5 1:42). The privacy point is only half made: ch2 0:34-0:47 says publishing a zap request reveals the amount, but the book never mentions the encrypted zap-request extension that the NIP lists as future work.",
+   "clarity": "Sentences are short, speakable, and mostly one idea each; ch1 0:13-0:26 is a clear model. But 'nostr', 'relay' and 'event' are used before anything defines them: 'nostr' at ch1 0:00, 'Relays' at ch2 0:16, and the first real description, 'a relay passing notes', only at ch5 0:35. Ch5 0:35 and 0:50 lean on 'the previous book' and 'book three', and NIP-44 appears on screen at ch5 1:01 with no gloss.",
+   "story": "The chapters call back on purpose. 'Remember it' (ch1 1:10) pays off as 'from chapter 1' (ch4 0:20). Ch2's 'why sign something no relay will ever see' is answered by ch4's 'anyone can re-hash it'. The 'which wallet pays?' question left by ch3 is opened again at ch5 0:00 and answered there. The closing line, 'check who runs it' (ch5 1:45-1:51), is one a viewer will repeat.",
+   "visual": "The strongest frames carry the idea without the caption: the one-letter change scattering the digest in red (ch3 0:40-0:44), the receipt splitting to two relays (ch4 0:46-0:59), and the invoice wrapping the request (ch2 1:07-1:15). Frames are clean and legible at stage size, and the final frames settle. Held back by key-value cards that repeat the narration, such as the tags card (ch2 0:13-0:32), the three checks (ch4 1:00-1:13) and the menu (ch1 0:50-1:15), and by cross-fades that ghost old text over new rows (ch1 1:16, ch5 1:39).",
+   "sync": "Labels land 0.1 to 0.4 s after the word they show (median 0.3 s in ch1, 0.1 s in ch3), and no number appears early. Motion follows the speech: 'sats arrive' at ch1 1:18-1:26, the hash grids forming as the narrator says 'computed' at ch3 0:21-0:25, and the loop's nodes appearing in turn at ch5 1:25-1:33. The one miss is ch3 0:52-0:58: the narration says the invoice 'travels back to the sender', but only the payment moves.",
+   "sound": "In band across the chapters (141-168 wpm in ch1, 137-173 in ch2, 125-173 in ch4) at about -17 LUFS, with pauses no longer than 1.8 s. Spoken forms are written for the ear: 'lud sixteen' (ch1 0:13), 'S-H-A two fifty six' (ch3 0:12), 'kind two three one nine four' (ch5 about 1:05). The one slip is 'hash' dropped in ch4 line 4 (about 1:08), so 'still hashes to the invoice's description hash' loses a word.",
+   "curiosity": "The book leaves real threads: 'paid? not known here' (ch3 1:16) and 'who runs it?' (ch5 1:45) are questions a viewer keeps. 'A receipt is not proof of payment' (ch4 1:20) is a usable mental model. Nothing on screen points to the spec or code, so a viewer who wants to check the claims has to go and find the NIP."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 8.06,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 8.5
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

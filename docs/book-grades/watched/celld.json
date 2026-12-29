@@ -3,397 +3,393 @@
  "title": "Celld",
  "gradedAt": "2026-12-29",
  "fingerprint": "4249b07b351148b1",
- "watchedAt": "2026-12-29T07:08:36.823Z",
+ "watchedAt": "2026-12-29T08:05:47.772Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
+ "gradedAgain": {
+  "previousMean": 7.56,
+  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
+ },
  "scores": {
-  "accuracy": 7,
-  "depth": 7.5,
+  "accuracy": 6.5,
+  "depth": 8,
   "clarity": 7.5,
   "story": 8,
-  "visual": 7.5,
+  "visual": 7,
   "sync": 8,
   "sound": 7.5,
-  "curiosity": 7.5
+  "curiosity": 8
  },
  "mean": 7.56,
  "pass": false,
  "notes": {
-  "accuracy": "Most lines match a quote that supports them, and chapter 2's ownership lines are the tightest. Two claims overreach. Chapter 3 at 0:00 calls an acknowledged write a 'hard promise' that leaves the data 'already safe', but at 1:11 the narration admits it can sit only on the owner and one follower until the bucket has it, and the source scopes the promise to surviving one failure. Chapter 4 at 0:00 says an idle cell hibernates, but the quoted source says it leaves memory only after CELLD_IDLE_EVICT_S is set.",
-  "depth": "The mechanisms are real: compare-and-swap ownership, epoch fencing, the output gate with tickets, epoch-prefixed pages, a minute-keyed wake calendar, a 16-way sweep, and a seeded simulator. Numbers are concrete (1,000 cells on 8 GB, 1 hour, 16 concurrent reads). The gaps are the trade-offs an expert would ask about: what survives if the owner and its one follower both die (ch3, 0:00 and 1:11), the lease duration, and the cost of peer replication.",
-  "clarity": "Each beat carries one idea, and the stage defines terms before the voice needs them: the V8 isolate panel, 'owner: nobody', the output gate, the calendar. 'Fence', 'prefix' and 'compare and swap' are used without a plain-words definition (ch2 at 0:23, ch3 at 0:50). Lines in ch3 and ch4 were written too dense and then sped up or slowed, which costs some ease for a newcomer.",
-  "story": "The room-7 thread is strong. The question planted at ch1 1:29 ('who runs room-7?') is answered in ch2, where the owner moves from node-a to node-b at epoch 4, and chapters 3 to 5 keep returning to room-7. The chapter 5 recap (0:01 to 1:38) retraces the four ideas from the earlier chapters. The closing line 'That is celld.' (ch5 1:28) is a flat tag, not a line to remember.",
-  "visual": "Most frames carry the idea without the caption: the owner card with its epoch, the gate opening on a peer's disk, the e3/e4 folders with the stale writer. Clutter and gaps hold it back: the bucket rim peeks out under the caption through ch3 at 0:12–0:20, the 'lease tick' pill covers 'timers' at ch5 0:50, the stage goes blank at ch5 0:18–0:20, and the 'removed once replaced or run' caption at ch4 0:47 shows no entry leaving. The ch5 core is a row of labelled boxes for long stretches.",
-  "sync": "Labels land 0.1–0.3 s after the words they name, and no number appears early. Chapter 2's epoch 1-2-3 counter lands on 'counts every handoff', and ch3's ticket and gate changes match the words. The early 'one write' label in ch2 at 0:31 is a name, which the rubric allows. The main misses are the unexplained removal in ch4 and the blank beat in ch5.",
-  "sound": "Whole chapters run 132 to 148 wpm. Single lines range from 118 to 175 wpm, with ch2 and ch4 lines past 170. Four hurried lines in ch3 and six in ch4 were time-stretched. No slips, and loudness is steady at -17.3 to -17.4 LUFS. 'celld' and 'workerd' are never given a pronunciation.",
-  "curiosity": "The mental models are strong: the cell as a durable object, the epoch in the path as the fence, and the wake calendar. The ch3 question of what 'acknowledged on a peer's disk first' means under two failures is a sharp one, but the book doesn't answer it. There are no links or source list under the video, so a viewer has little to follow up on."
+  "accuracy": "Most lines trace to a quote that supports them, but four do not. Ch5 0:12 says the windows are 'nanoseconds wide', which no cited source says (the paraphrase only says 'too narrow and too rare'). Ch4 0:00 says an idle cell hibernates, but the source says this happens only after CELLD_IDLE_EVICT_S is set. Ch4 1:11 introduces a 'fleet waker' that the source calls elected, which contradicts ch2 0:00's 'no leader election'. Ch3 0:00 promises the data is 'already safe' with no limit; the default-mode limit (owner and one follower only, until the upload) appears only at 1:11.",
+  "depth": "Strong mechanism: epoch fencing and the lease handoff in ch2 0:40–1:21, the output gate with batched tickets in ch3 0:21–0:49, the asymmetric wake-entry rule in ch4 0:38, and the seeded simulator in ch5 0:58. The numbers are concrete (1,000 cells on 8 GB, up to 16 concurrent reads, a one-hour residency window). Held back by two edge cases left out: alarms that can run late (ch4 1:21) and what a default acknowledgement loses if two nodes fail before the upload (ch3 1:11).",
+  "clarity": "Narration is short and speakable, with one idea per beat, and ch1 defines 'durable object' and 'V8 isolate' on screen. Held back by terms that appear before they are explained: 'output gate' (ch3 0:21, with an unlabelled red tower until 0:28), 'fence' (ch2 1:00), and 'elected waker' (ch4 1:11), which clashes with ch2. Ch4 0:33–0:51 never says which entry is removed or why.",
+  "story": "A clear arc. The planted 'who runs room-7?' at ch1 1:29 is answered by the owner record in ch2 0:23–0:52. The epoch number carries into ch3's 'room-7 / e3' and 'e4 live' path, and ch5 retraces each chapter's idea. Held back by the elected-waker contradiction, which breaks the rule ch2 sets.",
+  "visual": "In ch1 to ch4 the diagrams carry the ideas: the owner-record race, the e3 and e4 prefixes, the calendar strip, the workerd and celld comparison. The points lost are ch3 0:11 to 0:21, where the bucket sits behind the caption and the right-hand nodes are cut at the edge; ch5 0:50, where the lease tick pill covers the word 'timers'; ch5 1:08, where a document icon hides 'Cloudflare's runtime'; and the ch5 on_event ring, which is more diagram than picture.",
+  "sync": "Labels land 0.1 to 0.3 s after their word, and the failure beats (node dies, lease expires, node fenced, output gate opens) match the narration. Two slips: ch3 0:37 shows pages already in the bucket while 'bucket: upload landed' is still unlit, and ch4 1:17 to 1:21 moves the room-7 cell to node-c after its 14:32 alarm has fired, so the adoption does not match the orphaned entries the line describes.",
+  "sound": "Every word was heard as written, loudness is level across chapters (-17.3 to -17.4 LUFS), and pauses run about one second. Pace sits in the band line by line. Held back by pronunciation risks not handled ('SQLite', 'workerd', 'on_event' read as 'on event'), and by ch3 and ch4 lines that had to be sped up and then slowed to be timed, which may be audible.",
+  "curiosity": "The hooks are strong: 'who runs room-7?', the asymmetric rule ('a stale entry costs one spurious wake, a missing entry costs a lost alarm'), 'same seed, same failure', and sources that name real file paths, which make a curious viewer want to open the repo."
  },
  "issues": [
   {
-   "chapter": 3,
-   "at": "1:11",
-   "severity": "major",
-   "problem": "'By default a write can be acknowledged once the other nodes have it on disk.' The quoted source says this happens 'in fleet mode'. Nothing shown establishes that fleet mode is the default.",
-   "fix": "Confirm the default against the code. If the default is not fleet mode, say 'in fleet mode'. Repeat the same condition at 0:29.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:00",
-   "severity": "major",
-   "problem": "'A hard promise… the data is already safe' is said as a general guarantee. Only one node's loss is covered. At 1:11 the book admits the write may be on just the owner and one follower, but never says what happens if both are lost.",
-   "fix": "Qualify the promise: 'survives the loss of one node'. Add one beat on what two losses do, or say that the bucket upload is what protects against that.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:00",
-   "severity": "major",
-   "problem": "'An acknowledged write is durable' and 'the data is already safe' are stated as absolutes. At 1:11 the narration says an acknowledged write can sit only on the owner and one follower until the bucket upload lands, and the source scopes the promise to surviving one failure. The viewer is never told which failure is covered.",
-   "fix": "Say the promise is survival of one node's failure, add 'until the upload lands' to the 0:03 caption, and align chapter 2's 'durable before they answer' (ch2 0:00) with the same scope.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:00",
-   "severity": "major",
-   "problem": "The opening calls an acknowledged write a 'hard promise' that is 'already safe' after a node dies. By default the write is acknowledged once one other node holds it on disk, so safety depends on a peer surviving. The book admits this only at 1:11.",
-   "fix": "State the condition in the opening ('safe while the owner or one peer survives') and move the default-mode caveat up to the same line.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "major",
-   "problem": "The narration says an idle cell hibernates. The source says idle cells leave memory only once CELLD_IDLE_EVICT_S is set; otherwise only memory pressure or the cap removes them. The stage shows the variable at 0:03–0:08, but the voice never says it.",
-   "fix": "Say the condition aloud: 'Once you set an idle-eviction time, an idle cell hibernates…' and name CELLD_IDLE_EVICT_S for the ear or in a caption.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
+   "chapter": 2,
    "at": "1:21",
    "severity": "major",
-   "problem": "The source says the alarm response waits for its wake entry, 'so alarms can run late'. The narration gives only the benefit and drops the cost, so the viewer hears a free guarantee.",
-   "fix": "Add the cost: 'so a dead node's alarms can still fire, though they may run late.'",
+   "problem": "'Ownership is one conditional write. So exactly one node serves a cell at a time.' The 'So' skips the step that matters after a crash: the old owner is fenced only when its lease runs out, which depends on timing. The book shows fencing at 1:06 as instant, so the window and its clock assumption are hidden.",
+   "fix": "Separate the two claims: the conditional write settles a race between live nodes, while a crashed owner is stopped only when its lease expires. Show the expiry as the gap, and name the timing assumption.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'An acknowledged write is durable… the data is already safe' is stated with no limit. By default a write can be acknowledged once one or two other nodes hold it on disk, and the source says it is then 'only on the owner and on that one follower' until the upload. If the owner and that follower both fail first, the write is gone. The chapter mentions this only in passing at 1:11.",
+   "fix": "Qualify 0:00 to 'survives one node failure', and state the two-failure case where the default trade-off is introduced.",
    "grader": 1
   },
   {
-   "chapter": 4,
-   "at": "0:47",
+   "chapter": 3,
+   "at": "0:00",
    "severity": "major",
-   "problem": "The caption 'removed once replaced or run' appears, but the 14:32 entry never leaves the calendar and no alarm run is shown. The rule the chapter is built on is only stated.",
-   "fix": "Animate the 14:32 entry being replaced by a newer one, or leaving once its alarm has run, in step with the words 'an entry goes only once…'.",
-   "grader": 1
+   "problem": "The opening calls it a hard promise that an acknowledged write is 'never lost'. The default (ch3 1:11) acknowledges once peers hold it on disk, before the bucket does, and the source's 'in fleet mode' qualifier is dropped. A viewer walks away believing acknowledged writes survive any failure.",
+   "fix": "State the scope up front: an acknowledged write survives one node failure, because the owner and one peer hold it before the bucket upload lands. Name fleet mode in the narration and drop 'never lost'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "From about 0:11 to 0:21 the bucket sits at the bottom edge behind the caption band, and by 0:20 the node-b and node-c boxes are cut off at the right edge of the stage.",
+   "fix": "Settle the camera before the bucket appears, keep the node boxes inside the stage, and move the caption band off the bucket.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'A hard promise: an acknowledged write is durable... the data is already safe' is absolute. At 1:11 the chapter concedes that by default a write is acknowledged once one other node has it on disk, and until the bucket upload lands it is only on the owner and one follower. A viewer leaves with the wrong model of what survives.",
+   "fix": "State the condition in the opening line: 'an acknowledged write survives the owner's death, because another node already holds it.' Then say plainly that losing the owner and that one follower together loses the write.",
+   "grader": 3
   },
   {
    "chapter": 4,
    "at": "0:00",
    "severity": "major",
-   "problem": "Hibernation is stated as default behaviour. The quoted source says an idle cell leaves memory only after CELLD_IDLE_EVICT_S is set, and that variable appears on screen from 0:03 to 0:08 with no narration.",
-   "fix": "Narrate the condition ('with an idle timeout set, an idle cell hibernates') and say the variable name once.",
+   "problem": "'An idle cell hibernates to the bucket' is stated as the default. The source says an idle cell leaves memory only after CELLD_IDLE_EVICT_S is set. The on-screen label (0:03–0:08) is small and brief, and the narration omits the condition.",
+   "fix": "Say 'once you set CELLD_IDLE_EVICT_S, an idle cell hibernates to the bucket'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "'A fleet waker' is an elected role (the source says 'elected waker'). Ch2 0:00 says 'no leader election', and the 'waker' label appears at 1:16. A careful viewer will see a contradiction the chapter never resolves.",
+   "fix": "Say the wake sweep elects one waker, separate from ownership, or change ch2 0:00 to 'no leader for ownership'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "The narration says hibernation is what makes a cell for every user affordable, but the stage at 0:16 shows 'about $0.05 / cell / month' for a resident cell. That number says residency is already cheap, so the causal claim has no support.",
+   "fix": "Explain why resident cost still matters at scale (per-user cost times the number of users), or drop the causal line and state the idle versus active cost directly.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "The line says a healthy node adopts the orphaned entries. On screen, the room-7 cell moves to node-c at about 1:21, after its 14:32 alarm has already fired, while the highlighted orphans (14:34, 14:35) are never adopted or tied to a named cell.",
+   "fix": "Show the orphaned entry itself moving to the healthy node and having its cell revived, or highlight the room-7 entry that the waker found instead of the unrelated future minutes.",
    "grader": 2
   },
   {
    "chapter": 4,
    "at": "0:00",
    "severity": "major",
-   "problem": "'An idle cell hibernates to the bucket' reads as automatic. The cited source says idle cells leave memory only under pressure or the cap, or when CELLD_IDLE_EVICT_S is set. The stage shows that setting, but the narration does not.",
-   "fix": "Say 'with idle eviction on' in the narration, or state the default behaviour and show the setting as an option.",
+   "problem": "'An idle cell hibernates to the bucket' is stated as the default. The source ties idle eviction to CELLD_IDLE_EVICT_S, shown on screen at 0:03 to 0:08 but never spoken, so the default behaviour is misrepresented.",
+   "fix": "Say the condition aloud: 'Once you set an idle timeout, an idle cell hibernates to the bucket.' Then the on-screen setting is explained rather than left as a stray label.",
    "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:12",
+   "severity": "major",
+   "problem": "'Those windows are nanoseconds wide' has no source; the cited paraphrase says only 'too narrow and too rare'. Handoffs and lease renewals involve bucket round-trips, so a nanosecond figure is likely false.",
+   "fix": "Cut 'nanoseconds', or state a width that a source supports.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:12",
+   "severity": "major",
+   "problem": "'Those windows are nanoseconds wide' is a magnitude the cited passage does not give. The source says only 'too narrow and too rare to wait for'.",
+   "fix": "Cite the figure or drop it. 'Those windows are too narrow and too rare to wait for' matches the source.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:18",
+   "severity": "major",
+   "problem": "'Pure', 'adapter', 'effects', 'mailbox' and 'serializes' are never defined, and on_event is spoken as 'on event'. A newcomer cannot follow the chapter's central idea.",
+   "fix": "Define 'pure' once (it computes the next state from the event and does no disk, network or clock access), describe an effect as a request for work such as 'upload this page', and say 'on underscore event' or 'the on-event function'.",
+   "grader": 2
   },
   {
    "chapter": 5,
    "at": "0:11",
    "severity": "major",
-   "problem": "'Those windows are nanoseconds wide' is a magnitude with no support in the cited source, which says only 'too narrow and too rare to wait for'.",
-   "fix": "Drop the unit, or source a measured window width and cite it.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "0:19",
-   "severity": "major",
-   "problem": "The chapter's central idea (a pure core, effects going out, completions coming back, and deterministic replay) is drawn as a labelled on_event box, an orbit, and a seed number with four dots. No adversarial schedule or replay is shown, so the picture does not carry the idea.",
-   "fix": "Show a short event trace: the lease tick arriving while storage hangs, the fence on that step, then the same seed replaying to the same fence.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:59",
-   "severity": "minor",
-   "problem": "'Isolate' is a V8 term the viewer has not met, and the stage only calls it 'one JS heap' at 1:05.",
-   "fix": "Say 'a V8 isolate, one JavaScript heap' at 0:59.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "'Write-ahead log' and 'embedded V8 isolate' are used without a definition.",
-   "fix": "Add one short definition beat for each before its first use.",
+   "problem": "The narration says the crash windows are 'nanoseconds wide'. No quoted source gives that magnitude; the source says only 'too narrow and too rare to wait for'. Handoffs that wait on bucket writes and lease timers are not nanoseconds wide, so a viewer learns a likely false figure.",
+   "fix": "Cut the number and keep the sourced claim: 'Those windows are too narrow and too rare to wait for.' If a magnitude is wanted, measure one and cite it.",
    "grader": 3
   },
   {
    "chapter": 2,
    "at": "0:51",
    "severity": "minor",
-   "problem": "'An epoch that counts every handoff.' The source says the epoch advances on every activation, takeover or local wake, so local wakes are missed.",
-   "fix": "Say 'an epoch that counts every change of owner or wake'.",
+   "problem": "'An epoch that counts every handoff' is narrower than the source, which says the epoch advances on every activation, takeover, or local wake.",
+   "fix": "Say 'counts every activation and takeover'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The 'write not acknowledged' badge, which is the picture for the claim that a stale owner cannot get writes acknowledged, is small and on screen for about 1.5 s.",
+   "fix": "Hold the badge for 3 s and enlarge it.",
    "grader": 1
   },
   {
    "chapter": 2,
    "at": "0:51",
    "severity": "minor",
-   "problem": "'An epoch that counts every handoff' understates the source, which advances the epoch on every activation, takeover or local wake.",
-   "fix": "Say 'an epoch that goes up on every takeover, wake or activation'.",
+   "problem": "'An epoch that counts every handoff' understates the source, which says the epoch advances on every activation and local wake as well as on takeover.",
+   "fix": "Say 'counts every change of owner and every restart'.",
    "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The camera zooms into the owner record and crops the node row at the top edge from about 0:52 to 1:00, so node-b and node-c are half cut.",
+   "fix": "Keep the node row in frame during the zoom, or zoom only the record.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "'An epoch that counts every handoff' understates the source, which says the epoch advances on every activation, takeover or local wake.",
+   "fix": "Say 'an epoch that counts every activation and takeover.'",
+   "grader": 3
   },
   {
    "chapter": 2,
    "at": "0:32",
    "severity": "minor",
-   "problem": "'Compare and swap' is spoken without explanation; the picture shows only 'a conditional write'.",
-   "fix": "Add the meaning: the write succeeds only if the owner record still reads nobody.",
-   "grader": 2
+   "problem": "'Compare and swap' is spoken with no gloss, so a newcomer cannot tell what 'conditional write' means here.",
+   "fix": "Add one clause: 'a write that succeeds only if the owner field is still empty.'",
+   "grader": 3
   },
   {
    "chapter": 2,
    "at": "0:46",
    "severity": "minor",
-   "problem": "The narration says the loser 'proxies the request to the owner', but the frame shows only a red rejection and an owner label. The forwarding hop is a faint dotted line.",
-   "fix": "Draw the forwarded request as a clear arrow from node-b through to node-a's owner link.",
+   "problem": "The narration says the loser 'proxies the request to the owner', but the frame shows only a dotted line and a label. The forwarding is never drawn.",
+   "fix": "Draw the forwarded request leaving node-b and arriving at node-a, with its response returning.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:51",
+   "at": "0:53",
    "severity": "minor",
-   "problem": "'An epoch that counts every handoff' is not quite right. The cited source says the epoch also advances on every activation and local wake, which are not handoffs.",
-   "fix": "Say 'an epoch that advances on every takeover and wake'.",
+   "problem": "The zoom on the owner record crops the node names and the bucket edge, so the frame loses the three-node context the chapter has built.",
+   "fix": "Zoom less, or keep the node row in frame while the record is enlarged.",
    "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Lines run to 173 to 175 wpm in ch2 and ch4, and several hurried lines in ch3 and ch4 had to be time-stretched. The voice is not even across the book.",
-   "fix": "Split the longest lines and cut words so they land inside 110 to 170 wpm without stretching the audio.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:09",
-   "severity": "minor",
-   "problem": "Right after 'acknowledged = durable', node-b and node-c's disk icons go grey and nothing shows where the write went, so a viewer may read the data as gone.",
-   "fix": "Keep the peer disks lit until the gate closes, or show the write leaving them.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:14",
-   "severity": "minor",
-   "problem": "The bucket's top rim peeks out under the caption box at bottom right for the whole of line 1 (for example at 0:12 and 0:17), which looks like a layering mistake.",
-   "fix": "Move the caption up or hide the bucket until its own beat.",
-   "grader": 1
   },
   {
    "chapter": 3,
    "at": "0:37",
    "severity": "minor",
-   "problem": "Pages already sit in the bucket while 'bucket: upload landed' stays unlit, which contradicts the label.",
-   "fix": "Light the upload flag only when the batch containing the ticket lands.",
+   "problem": "Pages reach the bucket at about 0:37, but the 'bucket: upload landed' indicator stays unlit until about 0:39.",
+   "fix": "Light the indicator when the first page lands.",
    "grader": 1
   },
   {
    "chapter": 3,
-   "at": "0:58",
+   "at": "0:34",
    "severity": "minor",
-   "problem": "The 'superseded' stamp sits over the 'room-7 / e3 /' path label and hides part of it.",
-   "fix": "Move the stamp to the corner of the folder.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:29",
-   "severity": "minor",
-   "problem": "Lines 3, 4 and 7 of chapter 3 (and six lines of chapter 4) were too dense to speak at pace, so the audio was slowed to 168 wpm before timing instead of rewriting the lines.",
-   "fix": "Split or trim those lines in the script and re-record, rather than slowing the voice.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "'Write-ahead log' is used without a gloss, and 'output gate' at 0:21 is also undefined.",
-   "fix": "Add one clause each: the write-ahead log is a record of each change, and the output gate holds the reply until its write is safe.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:11",
-   "severity": "minor",
-   "problem": "Node-b and node-c slide in clipped at the right edge of the stage.",
-   "fix": "Fade them in fully inside the frame.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:58",
-   "severity": "minor",
-   "problem": "The 'superseded' stamp covers the 'room-7 / e3 /' path label.",
-   "fix": "Offset the stamp so it sits off the path text.",
+   "problem": "Pages are already in the bucket at 0:37 while 'bucket: upload landed' is still unlit, so the indicator lags the picture.",
+   "fix": "Light the upload indicator when the first page lands, or hold the pages back until it lights.",
    "grader": 2
   },
   {
    "chapter": 3,
    "at": "0:37",
    "severity": "minor",
-   "problem": "Pages already sit in the bucket while 'bucket: upload landed' is still unlit, which muddles the 'whichever is first' rule the narration explains.",
-   "fix": "Light 'upload landed' when the pages arrive, or let the gate open only after the upload finishes.",
+   "problem": "'Other nodes: on disk' lights and pages already sit in the bucket, but 'bucket: upload landed' stays unlit, which contradicts the 'whichever is first' rule the frame is showing.",
+   "fix": "Light 'bucket: upload landed' at the moment the pages reach the bucket.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The stale owner is drawn with a zigzag that reads as a severed link, yet the narration says it keeps writing and the e3 pages keep growing. The picture contradicts the claim.",
+   "fix": "Draw the stale writes as a dashed arrow into the superseded e3 prefix, so the continuing writes are visible.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:52",
+   "at": "1:21",
    "severity": "minor",
-   "problem": "'Alarms due within the hour keep their cell resident.' The one-hour threshold is the default of CELLD_ALARM_RESIDENT_MS. The stage says 'one hour by default' at 0:59, but the voice doesn't.",
-   "fix": "Add 'by default' to the narration to match the stage.",
+   "problem": "'So a dead node's alarms can still fire' drops the source's caveat that alarms can run late.",
+   "fix": "Add 'though possibly late'.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:28",
+   "at": "0:38",
    "severity": "minor",
-   "problem": "The 14:33 entry lights cream at about 1:28–1:31 with no caption or narration explaining it.",
-   "fix": "Label what the new entry is, or remove the highlight.",
+   "problem": "The minute slots 14:30 and 14:31 hold unlabelled entries, and a 14:30 entry is removed at about 0:51 even though no room-7 alarm is there. A viewer cannot tell which entry goes or why.",
+   "fix": "Label the entries with cell names, or remove the extra entries.",
    "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:47",
-   "severity": "minor",
-   "problem": "'Removed once replaced or run' appears, but no entry leaves the calendar; the 14:32 entry stays on screen throughout.",
-   "fix": "Fade the entry out only when its alarm runs, or show a newer entry replacing it.",
-   "grader": 2
   },
   {
    "chapter": 4,
    "at": "0:00",
    "severity": "minor",
-   "problem": "Six lines in chapter 4 (and four in chapter 3) were hurried and time-stretched to 168 wpm, which may change how they sound.",
-   "fix": "Re-record those lines at a natural pace under 170 wpm instead of stretching the audio.",
+   "problem": "The narration says an idle cell hibernates as if by default. The source says idle eviction happens only once CELLD_IDLE_EVICT_S is set, and that setting appears only as a stage label from 0:03 to 0:08.",
+   "fix": "Say 'once idle eviction is on' in the narration.",
    "grader": 2
   },
   {
    "chapter": 4,
    "at": "1:21",
    "severity": "minor",
-   "problem": "'An alarm response waits until its wake entry is in the bucket, so a dead node's alarms can still fire' omits the source's caveat that alarms can run late.",
-   "fix": "Add 'though the alarm may run late'.",
+   "problem": "'An alarm response waits until its wake entry is in the bucket, so a dead node's alarms can still fire' omits the source's caveat that alarms can run late. The chapter implies on-time firing.",
+   "fix": "Add the caveat: 'so the alarm can fire late, but it fires.'",
    "grader": 3
   },
   {
    "chapter": 4,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The white bars on the 14:30 and 14:31 minutes are never explained. A viewer will read them as entries but cannot tell whose they are.",
+   "fix": "Label them as other cells' entries, or dim them until they are discussed.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'The outputs must match' is shown for about one second as a pair of chips that vanish before the frame, so the match is asserted rather than shown.",
+   "fix": "Hold two matching outputs on screen for 2–3 s.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "'One function deciding all of it' conflicts with ch5 0:38, where adapters perform the effects and the function only returns them.",
+   "fix": "Say 'one function decides; adapters do the work'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "'No adapter may mutate it directly' is not in any of the quoted passages, and the cited actor.rs text supports only one-event-at-a-time handling.",
+   "fix": "Cite the rule from the source or soften the line to what the quotes support.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The orange 'lease tick' pill covers the word 'timers' at 0:50. At 1:08 a document icon covers the 'Cloudflare's runtime' subtitle under workerd.",
+   "fix": "Offset the pill from the timers label and move the document icon off the subtitle.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "Pronunciation risks are not handled: 'SQLite' and 'workerd' are not respelled for the ear, and on_event is read as 'on event'.",
+   "fix": "Put a respelled or phonetic form in the script for SQLite and workerd, and give on_event a consistent spoken form.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The stage is empty for about a second between 'the window' and the appearance of on_event, a dead beat in the middle of the chapter's hook.",
+   "fix": "Hold the window label or start the on_event fade-in earlier so nothing is blank.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The orange 'lease tick' pill covers the 'timers' label, so the label reads 'time' for about a second.",
+   "fix": "Move the pill off the label, or fade the timers label while the tick travels.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "A grey icon sits over the 'Cloudflare's runtime' subtitle on the workerd card, making the label unreadable at the moment the narration names it.",
+   "fix": "Move the icon below the subtitle.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
    "at": "1:29",
    "severity": "minor",
-   "problem": "The label 'the bucket keeps the calendar' sits across the bucket's top rim, which hurts legibility.",
-   "fix": "Move the label clear of the rim.",
+   "problem": "'One function decides' conflicts with chapter 2, where the bucket's conditional write decides who owns the cell. The closing recap overstates the centralisation.",
+   "fix": "Say that one function decides behaviour and the bucket decides ownership.",
    "grader": 3
   },
   {
-   "chapter": 4,
-   "at": "0:16",
+   "chapter": "whole book",
+   "at": "ch3 and ch4",
    "severity": "minor",
-   "problem": "'About $0.05 / cell / month' appears on the stage but not in the narration, and a viewer cannot tell whether it is the cost of a resident or a sleeping cell.",
-   "fix": "Say the figure aloud with its condition, or drop it from the stage.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "0:50",
-   "severity": "minor",
-   "problem": "The orange 'lease tick' pill covers the word 'timers' (the frame reads 'time' with the pill over it) for about 1.5 s.",
-   "fix": "Move the pill away from the 'timers' label, or place it on the arc, not on the text.",
-   "grader": 1
-  },
-  {
-   "chapter": 5,
-   "at": "0:18",
-   "severity": "minor",
-   "problem": "The stage is blank for about 1.5 s between the 'the window' graphic and the on_event box, a dead beat right after a line.",
-   "fix": "Cross-fade the window graphic into on_event, or start on_event before the window fades out.",
-   "grader": 1
-  },
-  {
-   "chapter": 5,
-   "at": "0:18",
-   "severity": "minor",
-   "problem": "'Pure function' is never defined, so a newcomer hears a mathematical term with no meaning given.",
-   "fix": "Add 'a function with no I/O of its own' at 0:18.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "0:18",
-   "severity": "minor",
-   "problem": "The stage is blank for about 1.5 s between 'too narrow, too rare' and the on_event box.",
-   "fix": "Hold the window diagram until the function box appears, or close the gap.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "1:28",
-   "severity": "minor",
-   "problem": "The closing line 'That is celld.' is a flat tag after a recap that has already said the same things.",
-   "fix": "End on an open question or on the one rule a viewer should keep.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "0:17",
-   "severity": "minor",
-   "problem": "The frame is blank for about 2 s while the narration sets up the pure function, which is a sync gap.",
-   "fix": "Start the on_event box on the first word of that line.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "0:50",
-   "severity": "minor",
-   "problem": "The 'lease tick' pill covers the 'timers' label.",
-   "fix": "Move the pill off the label.",
+   "problem": "Ten lines (four in ch3, six in ch4) were hurried and then slowed in the recording, so pace evens out only after time-stretching and the cadence varies from 118 to 173 wpm across lines.",
+   "fix": "Shorten those lines or spread them over more time, and re-record rather than stretch.",
    "grader": 3
   }
  ],
- "bestMoment": "Ch3 0:51 to 1:01, 'Look at the path the pages take ... the path is the fence'. The stale owner's red pages land under the superseded e3 prefix while e4 is live. The picture carries the idea, the labels land within a tenth of a second, and the sources back it.",
- "confidence": "High on the visuals and sync: I read all 39 frame pages and the small per-second sheets for every chapter. Medium on accuracy: I judged the claims against the quotes as given in the evidence block and did not open the repository. Sound is judged from the measured figures and transcript, not from listening to the audio.",
+ "bestMoment": "Chapter 3, 0:55 to 1:01: the stale owner's writes run into the struck-through 'superseded' e3 path while the 'live' e4 path takes over, and the caption reads 'the path is the fence'. An abstract epoch rule becomes one visible picture, and it shows why the bucket, not the node, decides which writes count.",
+ "confidence": "Medium-high. High confidence on visual, sync and sound: I read all five chapters' frame pages and the every-second sheets, and checked them against the text-on-stage timings and the measured numbers. Medium on accuracy: I judged each claim against the quoted text only and did not open the repository, so I could not confirm the defaults (fleet mode, idle eviction), the nanoseconds magnitude, or whether 'never lost' is qualified elsewhere in the docs. I did not read the grader-*.jsonl transcripts in the watched folder, since they are not part of this evidence.",
  "each": [
   {
    "accuracy": 6.5,
-   "depth": 7.5,
+   "depth": 8,
    "clarity": 7.5,
-   "story": 7.5,
+   "story": 8,
    "visual": 7.5,
-   "sync": 8,
-   "sound": 7,
-   "curiosity": 7.5
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
   },
   {
    "accuracy": 7,
    "depth": 8,
    "clarity": 7,
    "story": 8,
-   "visual": 7.5,
-   "sync": 8.5,
-   "sound": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
    "curiosity": 8
   },
   {
-   "accuracy": 7,
-   "depth": 7.5,
+   "accuracy": 6,
+   "depth": 7,
    "clarity": 7.5,
-   "story": 8,
+   "story": 7.5,
    "visual": 7,
    "sync": 8,
    "sound": 7.5,
@@ -402,34 +398,34 @@
  ],
  "reasons": [
   {
-   "accuracy": "Most lines match their quotes, and the chapter 1 and 5 claims hold. Chapter 4 at 0:00 says an idle cell hibernates, but the source makes that depend on CELLD_IDLE_EVICT_S, and the stage shows that variable at 0:03–0:08 while the voice never says it. Chapter 3 at 1:11 says acknowledgement before the bucket is 'by default', but the quoted source says 'in fleet mode'. Chapter 2 at 0:51 says the epoch counts 'every handoff', while the source says it also advances on local wakes. Chapter 4 at 1:21 drops the source's caveat that alarms can run late.",
-   "depth": "The mechanisms are real: compare-and-swap ownership, epoch fencing, the output gate with tickets, epoch-prefixed pages, a minute-keyed wake calendar, a 16-way sweep, and a seeded simulator. Numbers are concrete (1,000 cells on 8 GB, 1 hour, 16 concurrent reads). The gaps are the trade-offs an expert would ask about: what survives if the owner and its one follower both die (ch3, 0:00 and 1:11), the lease duration, and the cost of peer replication.",
-   "clarity": "Each beat carries one idea, and the stage defines terms before the voice needs them: the V8 isolate panel, 'owner: nobody', the output gate, the calendar. 'Fence', 'prefix' and 'compare and swap' are used without a plain-words definition (ch2 at 0:23, ch3 at 0:50). Lines in ch3 and ch4 were written too dense and then sped up or slowed, which costs some ease for a newcomer.",
-   "story": "The planted question 'who runs room-7?' (ch1 at 1:29) is answered by the owner record in ch2. Ch3's 'bucket is the source of truth' and ch4's calendar build on the same objects, and ch5's 'retrace the journey' ties the book together. The closing line 'That is celld.' is a tag rather than a line worth remembering.",
-   "visual": "Most frames carry the idea without the caption: the owner card with its epoch, the gate opening on a peer's disk, the e3/e4 folders with the stale writer. Clutter and gaps hold it back: the bucket rim peeks out under the caption through ch3 at 0:12–0:20, the 'lease tick' pill covers 'timers' at ch5 0:50, the stage goes blank at ch5 0:18–0:20, and the 'removed once replaced or run' caption at ch4 0:47 shows no entry leaving. The ch5 core is a row of labelled boxes for long stretches.",
-   "sync": "Labels land 0.1–0.3 s after the words they name, and no number appears early. Chapter 2's epoch 1-2-3 counter lands on 'counts every handoff', and ch3's ticket and gate changes match the words. The early 'one write' label in ch2 at 0:31 is a name, which the rubric allows. The main misses are the unexplained removal in ch4 and the blank beat in ch5.",
-   "sound": "Loudness is steady across the chapters (-17.3 to -17.4 LUFS), with no slips and no music. The overall pace of 136–148 wpm is in band. Ch3 (four lines) and ch4 (six lines) had to be sped up in the script and then time-stretched to 168 wpm, which points to dense sentences and carries a risk of stretch artefacts. Pronunciation of SQLite, workerd and celld is not measured.",
-   "curiosity": "The mental models are strong: the cell as a durable object, the epoch in the path as the fence, and the wake calendar. The ch3 question of what 'acknowledged on a peer's disk first' means under two failures is a sharp one, but the book doesn't answer it. There are no links or source list under the video, so a viewer has little to follow up on."
+   "accuracy": "Most lines trace to a quote that supports them, but four do not. Ch5 0:12 says the windows are 'nanoseconds wide', which no cited source says (the paraphrase only says 'too narrow and too rare'). Ch4 0:00 says an idle cell hibernates, but the source says this happens only after CELLD_IDLE_EVICT_S is set. Ch4 1:11 introduces a 'fleet waker' that the source calls elected, which contradicts ch2 0:00's 'no leader election'. Ch3 0:00 promises the data is 'already safe' with no limit; the default-mode limit (owner and one follower only, until the upload) appears only at 1:11.",
+   "depth": "Strong mechanism: epoch fencing and the lease handoff in ch2 0:40–1:21, the output gate with batched tickets in ch3 0:21–0:49, the asymmetric wake-entry rule in ch4 0:38, and the seeded simulator in ch5 0:58. The numbers are concrete (1,000 cells on 8 GB, up to 16 concurrent reads, a one-hour residency window). Held back by two edge cases left out: alarms that can run late (ch4 1:21) and what a default acknowledgement loses if two nodes fail before the upload (ch3 1:11).",
+   "clarity": "Narration is short and speakable, with one idea per beat, and ch1 defines 'durable object' and 'V8 isolate' on screen. Held back by terms that appear before they are explained: 'output gate' (ch3 0:21, with an unlabelled red tower until 0:28), 'fence' (ch2 1:00), and 'elected waker' (ch4 1:11), which clashes with ch2. Ch4 0:33–0:51 never says which entry is removed or why.",
+   "story": "A clear arc. The planted 'who runs room-7?' at ch1 1:29 is answered by the owner record in ch2 0:23–0:52. The epoch number carries into ch3's 'room-7 / e3' and 'e4 live' path, and ch5 retraces each chapter's idea. Held back by the elected-waker contradiction, which breaks the rule ch2 sets.",
+   "visual": "Most frames carry the idea: the compare-and-swap race with 'rejected' and 'owner: node-a' (ch2 0:40–0:46), the superseded e3 prefix (ch3 0:55–1:01), and the minute-slot calendar (ch4 0:33–1:10). Weakest are the abstract boxes in ch5 0:19–0:57 and the recap in ch5 1:16–1:38, where labels repeat the narration. The 'outputs must match' picture (ch5 1:07) is up for about a second. The 'write not acknowledged' badge that shows the fencing claim (ch2 1:00) is small and gone in about 1.5 s.",
+   "sync": "Labels land 0.1–0.3 s after the word they show, nothing is cut off, and the stage is never still for long. The only lag I found is in ch3 0:37–0:39, where pages reach the bucket before the 'bucket: upload landed' light turns on.",
+   "sound": "Pace is 132–148 wpm per chapter and 118–173 per line; loudness is steady at about -17.4 LUFS; no slips; pauses stay under 1.5 s; no music. Held back by the ch3 and ch4 lines that were slowed before timing; any audible artifact from that is unmeasured.",
+   "curiosity": "The hooks land: 'Here is what celld leaves out' (ch2 0:00), the stale-entry rule in ch4 0:38 ('a stale entry costs one spurious wake, a missing entry costs a lost alarm'), and seed 4182 replaying the same failure (ch5 0:58). They make you want to open the code, especially the wake calendar and the epoch path."
   },
   {
-   "accuracy": "Most lines match a quote that supports them, and chapter 2's ownership lines are the tightest. Two claims overreach. Chapter 3 at 0:00 calls an acknowledged write a 'hard promise' that leaves the data 'already safe', but at 1:11 the narration admits it can sit only on the owner and one follower until the bucket has it, and the source scopes the promise to surviving one failure. Chapter 4 at 0:00 says an idle cell hibernates, but the quoted source says it leaves memory only after CELLD_IDLE_EVICT_S is set.",
-   "depth": "Real mechanism throughout: compare-and-swap ownership with an epoch that fences a stale owner (ch2 0:32 to 1:21), an output gate that holds each reply on a numbered ticket (ch3 0:21 to 0:49), epoch-prefixed pages so a stale owner writes into a dead prefix (ch3 0:51 to 1:01), the asymmetric rule for wake entries (ch4 0:38), and a pure core driven by a seeded simulator (ch5 0:58 to 1:06). Trade-offs are stated, notably ack-before-bucket (ch3 1:11) and the one-hour residency threshold (ch4 0:52). Held back by the absence of numbers for lease length and for the one or two peer copies.",
-   "clarity": "Chapter 1 defines the cell before using it (0:10), and chapter 2 builds the ownership race one visible step at a time (0:23 to 0:51). Held back by terms a newcomer will not have: 'isolate' (ch1 0:59), 'compare and swap' (ch2 0:32), 'write-ahead log' and 'output gate' (ch3 0:10 and 0:21), and 'pure' (ch5 0:18). Each needs a clause. Most narration sentences are speakable.",
-   "story": "The room-7 thread is strong. The question planted at ch1 1:29 ('who runs room-7?') is answered in ch2, where the owner moves from node-a to node-b at epoch 4, and chapters 3 to 5 keep returning to room-7. The chapter 5 recap (0:01 to 1:38) retraces the four ideas from the earlier chapters. The closing line 'That is celld.' (ch5 1:28) is a flat tag, not a line to remember.",
-   "visual": "Concept diagrams carry most ideas: the shared-database contention (ch1 1:17 to 1:24), one thread with A and B (ch1 0:23 to 0:48), the epoch-stamped bucket folders (ch3 0:51 to 1:01), and the minute-slotted calendar (ch4 0:32 to 0:38). Held back by a blank stage for about 1.5 s (ch5 0:18), the 'removed once replaced or run' label that shows no removal (ch4 0:47), node boxes sliding in clipped at the right edge (ch3 0:11), and the 'superseded' stamp covering the 'room-7 / e3 /' label (ch3 0:58). The balance scale for the wake-entry rule (ch4 0:40) is abstract.",
-   "sync": "Labels land 0.1 to 0.3 s after the word, and no number shows early. Examples: 'node gone' at 0:28 as the narration reaches 'even if the node that slept it is gone' (ch4), 'the path is the fence' at 0:59 (ch3), 'owner: node-b' at 1:17 (ch2), and 'up to 16 at once' at 1:06 (ch4). Motion keeps pace with the voice in every chapter. The only gaps are the blank beat at ch5 0:18 and the slide-in at ch3 0:11.",
-   "sound": "Chapter pace is 132 to 148 wpm, loudness is steady at -17.3 to -17.4 LUFS, and every word was heard as written with no slips. Held back by sped-up lines: four in chapter 3 and six in chapter 4 were hurried and then time-stretched to 168 wpm, and the measure cannot judge the stretch artifacts. A chapter 2 line runs at 175 wpm. I could not hear the recording.",
-   "curiosity": "A viewer keeps usable models: the path is the fence (ch3 0:59), a stale wake entry is cheaper than a missing one (ch4 0:38), and ownership is one conditional write (ch2 1:21). 'Same seed, same failure' (ch5 1:05) makes you want to read the simulator. Nothing ends on an open question, so it stops short of 9."
+   "accuracy": "Most lines carry a quote that supports them, and the on-stage numbers (8 GB, 1,000 cells, 16 concurrent reads) match the sources. Three claims go past their evidence: ch5 0:12 says the windows are 'nanoseconds wide' but the cited passage only says 'too narrow, too rare'; ch3 0:00 promises an acknowledged write is 'never lost' while ch3 1:11 says the default acknowledges on peers before the bucket, and the source's 'in fleet mode' qualifier is dropped; ch4 0:08 says hibernation is what makes a cell affordable while the stage shows about $0.05 per resident cell at 0:16.",
+   "depth": "Real mechanisms are explained: the epoch as fence (ch2 0:51, ch3 0:50), compare-and-swap ownership (ch2 0:32), the asymmetric wake-entry rule (ch4 0:38), the default acknowledge-before-bucket trade-off (ch3 1:11), and the seeded simulator (ch5 0:56). It is held below 9 because the output gate and tickets get one sentence each, and the failure case of the default (owner and follower both lost before the upload lands) is never stated.",
+   "clarity": "Chapters 1 to 4 are easy to follow: durable object, lease, epoch and wake entry are introduced before use, and the sentences are short and speakable. Chapter 5 is the weak spot: 'pure', 'adapter', 'effects', 'mailbox' and 'serializes' are never defined (0:18 to 0:46), and on_event is spoken as 'on event' (0:18 to 0:28).",
+   "story": "Room-7 is planted in ch1 at 1:29 ('who runs room-7?'), answered on screen in ch2 at 0:40 (owner: node-a), and carried through the stale-owner case in ch3, the alarm in ch4 and the recap in ch5. The arc builds from cell to ownership to durability to sleep to decision, and the closing line 'That is celld' lands.",
+   "visual": "In ch1 to ch4 the diagrams carry the ideas: the owner-record race, the e3 and e4 prefixes, the calendar strip, the workerd and celld comparison. The points lost are ch3 0:11 to 0:21, where the bucket sits behind the caption and the right-hand nodes are cut at the edge; ch5 0:50, where the lease tick pill covers the word 'timers'; ch5 1:08, where a document icon hides 'Cloudflare's runtime'; and the ch5 on_event ring, which is more diagram than picture.",
+   "sync": "Labels land 0.1 to 0.3 s after their word, and the failure beats (node dies, lease expires, node fenced, output gate opens) match the narration. Two slips: ch3 0:37 shows pages already in the bucket while 'bucket: upload landed' is still unlit, and ch4 1:17 to 1:21 moves the room-7 cell to node-c after its 14:32 alarm has fired, so the adoption does not match the orphaned entries the line describes.",
+   "sound": "Every word was heard as written, loudness is level across chapters (-17.3 to -17.4 LUFS), and pauses run about one second. Pace sits in the band line by line. Held back by pronunciation risks not handled ('SQLite', 'workerd', 'on_event' read as 'on event'), and by ch3 and ch4 lines that had to be sped up and then slowed to be timed, which may be audible.",
+   "curiosity": "The hooks are strong: 'who runs room-7?', the asymmetric rule ('a stale entry costs one spurious wake, a missing entry costs a lost alarm'), 'same seed, same failure', and sources that name real file paths, which make a curious viewer want to open the repo."
   },
   {
-   "accuracy": "Most lines trace to their quotes. Ch3 0:00 'a hard promise ... the data is already safe' overstates the guarantee: the default acknowledges once one peer holds the write, and the book only admits this at ch3 1:11. Ch4 0:00 presents idle hibernation as automatic, but the cited source makes it conditional (memory pressure, the cap, or CELLD_IDLE_EVICT_S). Ch5 0:11 'nanoseconds wide' has no support in the cited source, which says only 'too narrow and too rare'.",
-   "depth": "Specific mechanisms and numbers: compare-and-swap with epochs (ch2 0:41 to 1:12), output-gate tickets and one batched upload (ch3 0:21 to 0:50), epoch-prefix fencing (ch3 0:50 to 1:01), stale-versus-missing wake entries (ch4 0:30 to 0:51), the one-hour residency rule and 16-way sweep (ch4 0:52 to 1:10). Held back by the missing cases: a partition, owner and follower failing together, and the caveat that alarms can run late, which the source states.",
-   "clarity": "Most lines are short and speakable, and identifiers are handled well for the ear. Held back by 'embedded V8 isolate' (ch1 0:59) and 'write-ahead log' (ch1 0:10), which are never defined, and by dense lines such as ch3 0:40 and ch5 1:16 that stack four or more clauses.",
-   "story": "room-7 recurs in every chapter. 'Who runs room-7?' (ch1 1:29) is answered in ch2 0:25 to 0:40. Epoch 3 to 4 carries into ch3's e3 and e4 prefixes and the ch5 recap. Ch3 ends on the acknowledge-before-bucket reversal, and the book closes on 'That is celld'. The only weak spot is that ch5 is mostly a recap.",
-   "visual": "Strong frames in ch1 0:21 (A and B on one thread), ch1 0:48 ('looks async' against 'Rust: runs to the end'), ch2 0:40 to 1:31 (owner card with lease and epoch), and ch3 0:51 to 1:01 (superseded e3 path). Ch5 is weaker: the pure core is an on_event box with labels, and the adversarial replay is a seed number and four dots. Small overlaps at ch4 1:29 and ch5 0:50 also cost points.",
-   "sync": "Labels land 0.1 to 0.3 s after the word, and no number appears early. Ch2 0:31 'one write' shows 9 s before it is said, which the rubric allows. Lags: ch3 0:37, where pages sit in the bucket while 'upload landed' is unlit; ch5 0:17 to 0:19, a blank of about 2 s; ch2 0:46, where the proxy hop is not drawn.",
-   "sound": "Whole chapters run 132 to 148 wpm. Single lines range from 118 to 175 wpm, with ch2 and ch4 lines past 170. Four hurried lines in ch3 and six in ch4 were time-stretched. No slips, and loudness is steady at -17.3 to -17.4 LUFS. 'celld' and 'workerd' are never given a pronunciation.",
-   "curiosity": "The ch3 1:11 reversal ('acknowledged on a peer's disk first') makes you ask what happens if the owner and its follower both fail. 'Same seed, same failure' in ch5 invites a look at the simulator. Held back by the absence of any pointer to where in the code to look, and by a closing that answers rather than opens."
+   "accuracy": "Most lines trace to a quoted source, but three claims go past it. Ch5 at 0:11 says the crash windows are 'nanoseconds wide'; no source gives that figure, and it is likely wrong for handoffs that wait on bucket writes. Ch4 at 0:00 presents hibernation as the default, while the source ties idle eviction to CELLD_IDLE_EVICT_S, which appears on screen at 0:03 to 0:08 but is never spoken. Ch3 at 0:00 calls the write a 'hard promise' with the data 'already safe', and ch3 at 1:11 then concedes that by default it is only on the owner and one follower.",
+   "depth": "The mechanisms are specific and real: compare-and-swap on the owner record (ch2 0:31), epoch-prefixed paths (ch3 0:50), the asymmetric stale-versus-missing wake rule (ch4 0:38), the 16-way concurrent sweep (ch4 1:01), and the seeded simulator (ch5 0:56). Trade-offs are thin. The one-follower durability limit, the lease-clock assumption behind fencing (ch2 1:00), and the source's warning that alarms can run late are all absent, and an expert would want them named.",
+   "clarity": "Each beat carries one idea, and the stage labels make the terms visible (owner, epoch, lease, output gate, wake entry). Several terms are not explained in speech: 'compare and swap' (ch2 0:32) is spoken with no gloss, while 'output gate' (ch3 0:21) and 'fence' (ch2 1:00) are shown without explanation. A newcomer has to infer them, and the longest single sentences (ch3 0:29, ch4 0:30) are hard to follow by ear.",
+   "story": "A planted question pays off: 'who runs room-7?' (ch1 1:29) is answered as the owner record moves from 'owner: nobody' (ch2 0:25) to 'node-a, epoch 3' and then 'node-b, epoch 4' (ch2 1:17). Room-7 carries through all five chapters, and the '1 ms later: node dies' setup in ch3 0:06 links back to ch3's durability claim. Ch5 is a recap that closes on 'That is celld.' and opens no new question.",
+   "visual": "Most frames carry the idea without the caption: the crossed-out crown and membership list (ch2 0:02 to 0:05), the 'rejected' stamp and 'no vote' ballot box (ch2 0:43 to 0:51), the superseded e3 prefix beside live e4 (ch3 0:56 to 1:01), and the calendar grid with the sweep (ch4 1:02 to 1:10). The weak frames are ch1 0:40 to 1:14, which repeats cell grids and boxes that restate the narration; ch2 0:53 to 0:59, where zooms crop node names; ch3 0:56 to 1:01, which draws a cut link where the book says writes continue; ch5 0:18, which is blank for about a second; ch5 0:50, where the 'lease tick' pill covers the 'timers' label; and ch5 1:07, where an icon covers 'Cloudflare's runtime'.",
+   "sync": "Labels arrive close to the words that name them: 'await' at 0:31 with 'awaits something slow', 'owner: node-a' at 0:40 with the race, 'alarm: 14:32' at 0:20 with 'appointment', and 'epoch 4' at 1:18 with 'epoch'. The one clear lag is ch3 0:37, where 'other nodes: on disk' lights while the bucket already holds pages and 'bucket: upload landed' stays unlit. Nothing moves and no label arrives early.",
+   "sound": "Pace sits in band for every chapter (132 to 148 wpm), loudness is steady at -17.3 to -17.4 LUFS, and there are no slips and no music to fight the voice. Line pace swings from 118 to 173 wpm, and ten lines in ch3 and ch4 (four and six) were hurried and then slowed in the recording, which a listener can hear as an uneven cadence. Identifiers such as CELLD_IDLE_EVICT_S and on_event stay on screen and are never read aloud, which suits the ear.",
+   "curiosity": "The book leaves a usable model: the owner record settles every race, the output gate holds each reply until a copy exists, and the bucket keeps the calendar. A curious viewer would want to know what happens when the bucket itself is unreachable, since the book makes the bucket the coordinator and never says what happens when it is down. The closing line is memorable, but it ends on a recap rather than a new question."
   }
  ]
 }
