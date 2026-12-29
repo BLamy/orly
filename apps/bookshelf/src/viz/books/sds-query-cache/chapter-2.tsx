@@ -331,7 +331,7 @@ function Table({ s }: { s: SceneState }) {
         const y = rowY(b);
         const isFlights = k === 'flights';
         const red = isFlights ? clamp01(popped * 3) : 0;
-        const gone = k === 'js' ? smooth(win(s.get(sc.forget), 0.2, 0.8)) : 0;
+        const gone = 0; // nothing leaves a cache that has room for it
         const o = (isFlights ? (popped > 0 ? 1 - smooth(popped) : u) : u) * (1 - gone);
         if (o <= 0.003) return null;
         const lines = [SHORT[k]];
@@ -413,8 +413,7 @@ function cardPoses(s: SceneState): CardPose[] {
     }
     if (k === 'js') {
       const f = s.get(sc.forget);
-      x += f * 260;
-      o *= 1 - smooth(win(f, 0.3, 1));
+      x += f * 14; // next to go, but only when a new card needs its place
     }
     if (o <= 0.003) continue;
     poses.push({ k, x, y, slot: sl, o, rot, scale });
@@ -683,7 +682,7 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
       <Label x={slotX(3) + CARD_W / 2} y={lowY + 42} size={26} anchor="end" color={SLATE_LIT} opacity={s.get(sc.forgetLbl)}>
-        forgets what you stop touching
+        first out when room is needed
       </Label>
     </g>
   );

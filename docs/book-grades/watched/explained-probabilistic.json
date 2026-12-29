@@ -1,0 +1,411 @@
+{
+ "slug": "explained-probabilistic",
+ "title": "Probabilistic ML",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "5af939208e1df2a9",
+ "watchedAt": "2026-12-29T13:32:37.293Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "Claims are sourced and the quoted lines support them, and the on-stage numbers match the narration (64 of 200 and 172 of 200 in ch5 at 0:37 and 0:51; KL 1.86 and 0.42 in ch4 at 1:13). Held back by: ch2 at 0:31-0:41 says 'no training loop, just a formula' while the kernel is 'learned from data', which in practice is itself an optimisation; ch3 at 1:17 applies the high-dimensional 0.234 rule to a two-dimensional walker without saying so; ch5 at 0:56 frames ensembles and dropout as 'Bayesian deep learning' as if that were settled.",
+  "depth": "The book reaches real mechanisms: bootstrap refits, the closed-form GP posterior with its n^3 cost (ch2 at 1:25), Metropolis acceptance and burn-in, folded R-hat (ch3 at 1:40), the reverse-KL mode-seeking asymmetry (ch4 at 1:18), and a coverage audit (ch5 at 0:30). The examples are small made-up scenes, and the diagnostic in ch4 at 1:41 is never named, so an expert would want more on trade-offs such as kernel length-scale choice or which R-hat variant.",
+  "clarity": "Terms are glossed before they are used: epistemic and aleatoric (ch1 0:52, 1:11), kernel and length scale (ch2 0:20), burn-in (ch3 0:41), and mode seeking via 'picks one island' (ch4 1:25). Sentences are short and speakable at 136–147 wpm. Gaps: 'marginal' (ch3 1:04) is never defined, KL is said as 'divergence' without its asymmetry being named, and the ch4 diagnostic at 1:45 is unnamed.",
+  "story": "The arc holds: ch1 splits the two doubts, ch2 gives the closed form of the first, ch3 and ch4 are two ways to get a posterior with no formula, and ch5 puts the bands on trial. The callbacks land: 'last chapter we doubted one curve at a time' (ch2 0:00), 'know the bill before you sign' (ch4 1:31), and 'probability is a promise; calibration is the audit' (ch5 1:33-1:38) pays off the ch1 question. It is held back by the target switch in ch4 and by the pointer to 'the evaluation book' in ch5 1:08-1:19, which the viewer has no access to.",
+  "visual": "The pictures carry the ideas: the bootstrap fan tearing apart (ch1 0:39-0:50), the posterior band pinching at each observation (ch2 0:52), the banana histogram filling in (ch3 0:56), the islands and the KL bars (ch4 1:06-1:25), and the counted 200-point trial (ch5 0:30). Held back by: ch1 at 0:58 'imagine more data' appears but the band beyond the data never narrows; ch3 at 1:31 'a basin it never found' is a dashed bump on the side histogram with no second basin on the landscape; ch4 at 0:31 the ELBO note runs across the KL axis.",
+  "sync": "Labels appear 0.1-0.5 s after their words and the numbers land on their lines (65% at 0:14, KL 0.42 at 0:44, 64 of 200 at 0:37, 86% at 0:51). Nothing is cut off, and picture and sound stay within about 35 ms. The gap is ch1 at 0:50-1:00: the words say more data would shrink the band, and the picture does not show it. Ch5 at 1:12 names 'classifiers' with only a legend on screen.",
+  "sound": "The chapter averages (136–147 wpm) sit in the band. Line-by-line pace runs 109–186 wpm, with a few hurried lines in ch1 and ch5 that were slowed before timing. Every word was heard as written, loudness is steady at −17.3 to −17.4 LUFS, and there is no music. The script is written for the ear and reads formulas as words. The lower end at ch3 line 0 (109 wpm) is slow but not a fault.",
+  "curiosity": "It leaves sharp open questions: why a single curve cannot show where it does not know, whether a missed basin can be seen, and which diagnostic flags a bad variational fit. The sources are primary papers with page-level quotes, so a curious viewer can follow up. It points to no code, so the pull toward the implementation is weaker than it could be."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The narration says more data would shrink the epistemic spread and the label 'imagine more data' appears at 0:58, but the band beyond the data never narrows on screen. Frames at 59.8 s and 60.3 s show the same fan with dotted placeholders.",
+   "fix": "Animate new points landing in the hatched region and the fan tightening there, then hold the shrunken band.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The narration says more data would shrink epistemic uncertainty. The stage shows only faint dotted placeholders at 0:58–1:00, and the fan does not visibly narrow. The key property of the chapter is asserted, not shown.",
+   "fix": "Refit the bundle on double the data and animate the fan collapsing into the new points, so the viewer sees the reduction happen.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "The narration says 'no training loop, just a formula' while the on-screen text at 0:31 says the length scale is 'learned from data'. In practice fitting the kernel is an optimisation loop, so a viewer would conclude a Gaussian process needs no training at all.",
+   "fix": "Say that conditioning with a fixed kernel needs no training loop, and show the length-scale fit as a separate optimisation step.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The EXACT stamp and 'computed exactly, not estimated' (0:41–0:52), plus 'epistemic uncertainty made exact' (1:07), overstate the result. The posterior is exact only given this kernel, ℓ = 0.5 and the noise level. The stage itself says ℓ is 'learned from data' (0:31).",
+   "fix": "Say 'exact given this kernel and noise'. Show that a different length scale changes the band, which matches the ℓ sweep the stage already runs.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "major",
+   "problem": "'One chain can miss a basin' is drawn as a small dashed bump on the side histogram. The landscape shows one connected banana, so the picture never shows the second basin the words describe.",
+   "fix": "Draw a second, unvisited basin on the landscape, park one chain in the first, and show a gap in the histogram where the second basin's mass belongs.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "major",
+   "problem": "The scene stays one unimodal banana for the whole chapter. The 'basin it never found' is a dashed bump beside the histogram, not a feature of the 2-D space, so the viewer cannot see the missed basin the narration describes.",
+   "fix": "Draw a second basin in the 2-D scene. Show one chain staying in the first basin and a second chain from another start finding the other one.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The opening scatter, labelled 'sampling: honest but slow', is a banana, and the ellipse is fitted to it ('variational: fit a shape' at 0:08). At 0:11 the same stage becomes 'p = the truth, two islands, made up' and the voice says 'here is the true posterior'. Nothing says the target changed, so a viewer can take the banana to be the posterior.",
+   "fix": "Use the two islands from the start, or say at about 0:10 that the banana is a different example and label it as such.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The chapter calls the plain-spread ensemble band 'sold as ninety percent' and says it 'never measured the noise'. At 1:06 it says 'both need the noise term'. The deep-ensembles paper it cites for this (line 4 source, 'learning the variance') trains each member to predict its own variance, so the real method already includes observation noise. A viewer learns that deep ensembles cannot capture noise and need an added term, which is false for the cited method.",
+   "fix": "Say the 32% is for plain squared-error members with no variance head. Show the variance-head ensemble that the cited paper describes, and report its coverage separately. Drop 'both need the noise term' for ensembles, or qualify it.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The 32% and 86% come from one synthetic run with a noise level the author chose (σ̂ ≈ 0.25). The chapter calls it 'the verdict' on ensembles and 'the honest state' of the field.",
+   "fix": "Label the figures as one toy run. Add a second noise level or several seeds, so the coverage gap is shown as a range that depends on the noise.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "'Bayesian deep learning' is applied to ensembles without marking it as contested. The cited deep-ensembles paper presents ensembles as an alternative to Bayesian neural networks, so the framing is disputed and is not shown as disputed.",
+   "fix": "Say 'uncertainty methods for deep networks' or add that ensembles are a non-Bayesian alternative that is often compared with Bayesian approaches.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "'Both need the noise term' and 'dropout is cheaper and rougher' are asserted after sources whose quoted sentences say MC-dropout is 'relatively simple to implement' and describe Monte Carlo integration for classification. Neither quote is about a noise term or about rough results.",
+   "fix": "Cite the sentences that support the comparison, or soften the claim to say what these runs showed.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The narration says 'every chapter in this book is a machine for telling those two apart'. Chapters 3 and 4 are inference methods and do not separate the two doubts, so the promise is not kept.",
+   "fix": "Reword to say each chapter shows what its method reports about the two doubts, or show explicitly how chapters 3 and 4 treat each doubt.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The chart is re-framed at about 0:41 and again near 1:02 with no transition, so the axes jump under the viewer.",
+   "fix": "Animate the change or keep the framing fixed.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The narration says the middle balloons to 'roughly ten times', but the stage shows '0.78 ÷ 0.07 ≈ 11' with the caption 'about ten times' beneath it.",
+   "fix": "Say 'about eleven times', or show the value and the words as the same rounding.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The narration says the band balloons to 'roughly ten times', but the stage shows '0.78 ÷ 0.07 ≈ 11' with the caption 'about ten times'. The spoken and on-screen numbers differ.",
+   "fix": "Say 'about eleven times', or change the on-screen figure so it matches the spoken one.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Ensemble: 12 refits, approximate' is presented as an approximation of the GP posterior fan. Bootstrapped refits do not approximate a GP's posterior variance. The sources support only the general idea of epistemic doubt.",
+   "fix": "Say that a bootstrap ensemble shows the same kind of doubt, and that the GP gives it in closed form for this prior. Do not say the ensemble approximates the GP.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The 6×6 and 12×12 matrices show exact zeros away from the diagonal. A squared-exponential kernel never gives zero correlation, so the picture misstates the matrix it is meant to show.",
+   "fix": "Show small but nonzero off-diagonal values, or label the matrix as a schematic.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "Sample curves spill above the 'Gaussian process' title at 0:04 and below the axis at 0:07.",
+   "fix": "Clip the prior curves to the plot area.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The stage shows '0.78 ÷ 0.07 ≈ 11' under the caption 'about ten times', and the voice says 'roughly ten times'.",
+   "fix": "Say 'about eleven times' in the voice and caption, or show the rounded ratio on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'In practice, learned from data' is drawn over the curves and is hard to read.",
+   "fix": "Place the caption below the kernel plot, outside the curves.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Accept about a quarter ... could hop farther' applies the high-dimensional 0.234 rule to a two-dimensional walker without saying so.",
+   "fix": "Say the quarter rule is a high-dimensional result, or soften 'could hop farther' for this two-dimensional target.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "A green marker crosses the 'a posterior with no formula' title, and the walker dot later sits on the 'Markov chain' subtitle at 0:14.",
+   "fix": "Move the markers and the walker start point clear of the title text.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Rule of thumb: ¼ accepted' is stated without its dimension. The 0.234 optimum is an asymptotic result for high-dimensional targets. This is a 2-D walker, whose best rate is higher. 'Could hop farther' still holds at 45%, but the rule is presented as universal.",
+   "fix": "Add 'in high dimensions' to the rule, or say that the best rate depends on the dimension.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "'The usual check can be fooled. Newer versions compare spread too' never names the check, so a viewer cannot look up the method. The source is R-hat and its folded version.",
+   "fix": "Name R-hat at 1:39 and folded R-hat at 1:46.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The walker's glowing dot sits on the title word 'chain' at 0:14-0:17, and a green marker overlaps 'formula' at 0:07-0:10.",
+   "fix": "Move the title or the walker's start point so they do not collide.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The 'ELBO: the same score, flipped' note runs across the KL axis and its label.",
+   "fix": "Move the ELBO note below the plot, clear of the axis.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "'A separate diagnostic can flag it' never names the diagnostic or says what it measures, so the viewer is asked to trust an unnamed check.",
+   "fix": "Name the diagnostic, say in one line what it measures, and show its threshold on the gauge.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The narration says 'one ellipse', but the candidate is drawn as a circle until the optimisation starts.",
+   "fix": "Draw an ellipse from the start, or say 'one Gaussian blob'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The diagnostic is an unnamed gauge. The book never says what it measures or what sets the threshold, so a viewer cannot tell what would flag the fit as poor.",
+   "fix": "Name the diagnostic, say in one sentence what it measures, and show the threshold on the gauge.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "Labels collide with the chart and the stage. 'ELBO: the same score, flipped' sits on the KL axis at 0:31–0:34, and 'pays: missed modes, overconfidence' runs over the plot border and the island outline at 1:37–1:42.",
+   "fix": "Move both labels off the axes and out of the island outlines.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The narration says 'one ellipse' while q is drawn as a circle until it starts to stretch mid-slide at about 0:40. The word and the shape disagree at the moment it is introduced.",
+   "fix": "Draw q as an ellipse from the start, or say 'one blob' at the introduction.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "Once the loss curve flattens, almost nothing moves for about six seconds while the labels change.",
+   "fix": "Shorten the hold, or use it to show the step counter or the ellipse settling.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'ELBO: the same score, flipped' is never defined and sits over the KL axis label.",
+   "fix": "Spell out 'evidence lower bound' the first time it appears and move the label off the axis.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The voice says 'one ellipse' and 'the ellipse slides, shrinks', but the candidate is drawn as a circle in nearly every frame; the stretched shape appears only briefly around 0:40.",
+   "fix": "Draw the Gaussian as an ellipse with its covariance, or say 'circle' in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'That is the honest state of Bayesian deep learning' presents a contested framing as settled, since deep ensembles are often not described as Bayesian.",
+   "fix": "Say 'the common uncertainty methods for deep networks', and note that the Bayesian reading is debated.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The narration points to the classifier version of this check, and the stage shows a legend (confidence, accuracy, 'an example') with no classifier on screen.",
+   "fix": "Draw a small classifier reliability bar, or cut the classifier reference.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'The count you just watched is calibration' equates a coverage count with calibration. Coverage is one related check; calibration is the match between stated and observed confidence.",
+   "fix": "Say 'the count you just watched is a coverage check. Calibration is the same kind of check for confidences'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "Some points are drawn above the top edge of the plot at 0:22–0:24, outside the axes.",
+   "fix": "Extend the y-range so every point falls inside the axes.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'The same trial the evaluation book runs on classifiers' points to another book the viewer may not have. The classifier bars are schematic rather than measured.",
+   "fix": "Name the source on screen, or drop the cross-reference.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch5 at 0:30-0:42: the 200 fresh points are counted live as pink and green, the bar drops to 32% against the dashed 'promised 90%' line, and the claim fails on data it never saw. It makes the book's thesis visible, and it is the trial a viewer can check for themselves.",
+ "confidence": "Medium-high. High on what the pages and text show: I read all 35 frame pages and every per-second sheet. Medium on sync within a second, because the sheets are small. I could not crop the ch2 cost bars (the Bash call needed approval), so I did not measure the 6-versus-12 bar heights against '8x'. I did not hear the audio, and I did not check the scene's own numbers (19.6x, 0.78/0.07, 1.86/0.42) or the quotes against the papers; I checked them only against each other on screen. I did not open the existing grader-*.jsonl files in the folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Claims are sourced and the quoted lines support them, and the on-stage numbers match the narration (64 of 200 and 172 of 200 in ch5 at 0:37 and 0:51; KL 1.86 and 0.42 in ch4 at 1:13). Held back by: ch2 at 0:31-0:41 says 'no training loop, just a formula' while the kernel is 'learned from data', which in practice is itself an optimisation; ch3 at 1:17 applies the high-dimensional 0.234 rule to a two-dimensional walker without saying so; ch5 at 0:56 frames ensembles and dropout as 'Bayesian deep learning' as if that were settled.",
+   "depth": "The book reaches real mechanisms: bootstrap refits, the closed-form GP posterior with its n^3 cost (ch2 at 1:25), Metropolis acceptance and burn-in, folded R-hat (ch3 at 1:40), the reverse-KL mode-seeking asymmetry (ch4 at 1:18), and a coverage audit (ch5 at 0:30). The examples are small made-up scenes, and the diagnostic in ch4 at 1:41 is never named, so an expert would want more on trade-offs such as kernel length-scale choice or which R-hat variant.",
+   "clarity": "Terms are defined on screen as they arrive: the epistemic and aleatoric labels in ch1, 'how far q is from p' for KL at ch4 0:26, 'burn in = the trip home' in ch3. The sentences are short and speakable, and one idea lands per beat. Minor drag: ELBO is said at ch4 0:22 before its meaning appears on screen at 0:31, and 'mode seeking' at ch4 1:18 is carried by the picture alone.",
+   "story": "Ch1's question, 'what kind of doubt comes attached?', is answered by the two-doubt split and paid off in ch5's 'separate the two doubts'. Each chapter hands off explicitly: ch2 ends 'we will have to sample our way in', ch3 opens on 'a posterior with no formula', and ch4 ends 'turn to sampling'. The closing line, 'probability is a promise; calibration is the audit', is worth remembering.",
+   "visual": "The pictures carry the ideas: the bootstrap fan tearing apart (ch1 0:39-0:50), the posterior band pinching at each observation (ch2 0:52), the banana histogram filling in (ch3 0:56), the islands and the KL bars (ch4 1:06-1:25), and the counted 200-point trial (ch5 0:30). Held back by: ch1 at 0:58 'imagine more data' appears but the band beyond the data never narrows; ch3 at 1:31 'a basin it never found' is a dashed bump on the side histogram with no second basin on the landscape; ch4 at 0:31 the ELBO note runs across the KL axis.",
+   "sync": "Labels appear 0.1-0.5 s after their words and the numbers land on their lines (65% at 0:14, KL 0.42 at 0:44, 64 of 200 at 0:37, 86% at 0:51). Nothing is cut off, and picture and sound stay within about 35 ms. The gap is ch1 at 0:50-1:00: the words say more data would shrink the band, and the picture does not show it. Ch5 at 1:12 names 'classifiers' with only a legend on screen.",
+   "sound": "Measured at about -17 LUFS across all five chapters, 136-147 words a minute overall, pauses up to 1.7 s, and no slips. Line pace runs 109-186 wpm but is usually 156-168, inside the band; the hurried lines were slowed before timing. The script is written for the ear ('the cube of the dataset', 'eighty six percent'), and there is no music under the voice.",
+   "curiosity": "It leaves sharp open questions: why a single curve cannot show where it does not know, whether a missed basin can be seen, and which diagnostic flags a bad variational fit. The sources are primary papers with page-level quotes, so a curious viewer can follow up. It points to no code, so the pull toward the implementation is weaker than it could be."
+  },
+  {
+   "accuracy": "Most numbers trace to the stage and the quotes: 19.6× (ch1 0:47), 0.42 and 1.86 (ch4 0:44, 1:13), 45% (ch3 1:00), 8× as 2³ (ch2 1:33), and 32% and 86% (ch5 0:37, 0:51). The main failure is ch5 0:30 and 1:00. The chapter presents a plain-spread ensemble as 'sold as ninety percent' and says ensembles 'both need the noise term', but the deep-ensembles paper it cites for that exact point (line 4 source, 'learning the variance') trains each member to predict its own variance. ch2 0:52 'computed exactly' holds only for the chosen kernel and ℓ=0.5, and ch3 1:31 shows a second basin that the 2-D scene never draws.",
+   "depth": "The mechanisms are real: bootstrap refits, the closed-form GP posterior with its n³ cost, the Metropolis accept rule and burn-in, reverse-KL mode seeking, and coverage checking on fresh points. An expert would respect the ch4 KL contrast (0.42 vs 1.86) and the ch5 trial. It stops short in places: ch3 never mentions autocorrelation or effective sample size, the ch3 acceptance rule is given without its dimension caveat, and the ch4 diagnostic (1:45) is a gauge that is never named or explained.",
+   "clarity": "Terms are glossed before they are used: epistemic and aleatoric (ch1 0:52, 1:11), kernel and length scale (ch2 0:20), burn-in (ch3 0:41), and mode seeking via 'picks one island' (ch4 1:25). Sentences are short and speakable at 136–147 wpm. Gaps: 'marginal' (ch3 1:04) is never defined, KL is said as 'divergence' without its asymmetry being named, and the ch4 diagnostic at 1:45 is unnamed.",
+   "story": "The chain holds together: ch1's two doubts are paid off in ch5 0:21 ('separate the two doubts'), ch2 ends on 'we will have to sample our way in' and ch3 picks it up, and ch4 ends on 'turn to sampling'. The closer 'Probability is a promise; calibration is the audit' is worth remembering. The weak point is ch1 1:31, which promises that 'every chapter in this book is a machine for telling those two apart', and ch3 and ch4 are inference methods that never do that.",
+   "visual": "The strongest frames carry the idea without the caption: the bundle tearing past the data at ch1 0:39–0:50, the walker's trail settling into a histogram that matches the curve at ch3 0:56–1:06, and the coverage bars at ch5 0:37 and 0:51. The weak frames are ch3 1:31, where the 'basin it never found' is a dashed bump beside a histogram rather than a feature of the scene, and ch1 0:58, where 'more data would shrink it' gets only dotted placeholders while the fan stays put. Label collisions appear at ch4 0:30 and 1:37, and some curves spill outside the plot in ch2 0:04–0:07.",
+   "sync": "Labels land within about half a second of the words they name, and the numbers appear when they are spoken: 0.78 ÷ 0.07 (ch2 1:00), 1.86 (ch4 1:13), and 86% (ch5 0:51). The pinch at the data points comes just before 'nearly shut' (ch2 0:54). Minor stillness: after the ch4 loss curve flattens, almost nothing moves from about 0:47 to 0:56. The ch3 basin beat is in sync with its label but shows nothing the label describes.",
+   "sound": "The chapter averages (136–147 wpm) sit in the band. Line-by-line pace runs 109–186 wpm, with a few hurried lines in ch1 and ch5 that were slowed before timing. Every word was heard as written, loudness is steady at −17.3 to −17.4 LUFS, and there is no music. The script is written for the ear and reads formulas as words. The lower end at ch3 line 0 (109 wpm) is slow but not a fault.",
+   "curiosity": "Several sharp hooks: ch2 ends on a question mark, ch3 asks 'do they agree?', and ch4 leaves the diagnostic open. The closing line invites a second look at the ensembles. The book does not point to code or to the next step in the sources, and the ch3 basin hook does not land on screen."
+  },
+  {
+   "accuracy": "Most lines carry a quote that supports them, and the on-screen numbers check out: 64 of 200 is 32% (ch5 0:37) and 172 of 200 is 86% (ch5 0:56). The 0.42 KL matches what a fit to the 65% island should score, since -ln 0.65 is about 0.43 (ch4 0:44). It is held back by ch5 1:00-1:08, where 'both need the noise term' and 'dropout is cheaper and rougher' rest on quotes about classification and about MC-dropout being simple to implement, and by ch4 0:00-0:11, where the 'true posterior' changes from a banana to two islands.",
+   "depth": "The mechanisms are real: the Metropolis ratio with its acceptance gauge (ch3 0:24-1:31), burn-in and the one-quarter rule (ch3 1:17-1:31), reverse-KL mode seeking with 1.86 against 0.42 (ch4 1:06-1:31), and cubic cost where doubling the data costs 8x (ch2 1:28-1:35). It stays at toy scale. The GP formula at ch2 0:35 is shown but its terms are never unpacked, ELBO is never defined, and the check that can be fooled in ch3 1:39-1:54 is never named, so an expert would want one more layer.",
+   "clarity": "Terms appear on screen before they are used (epistemic and aleatoric in ch1 1:11-1:41, kernel and length scale in ch2 0:23-0:32), the sentences are short and speakable, and each beat carries one idea. It is held back by ch4 0:31-0:34, where ELBO is named and never explained, by ch3 1:39-1:54, where 'the usual check' has no name, and by the banana-to-islands switch at ch4 0:00-0:11.",
+   "story": "The arc holds: ch1 splits the two doubts, ch2 gives the closed form of the first, ch3 and ch4 are two ways to get a posterior with no formula, and ch5 puts the bands on trial. The callbacks land: 'last chapter we doubted one curve at a time' (ch2 0:00), 'know the bill before you sign' (ch4 1:31), and 'probability is a promise; calibration is the audit' (ch5 1:33-1:38) pays off the ch1 question. It is held back by the target switch in ch4 and by the pointer to 'the evaluation book' in ch5 1:08-1:19, which the viewer has no access to.",
+   "visual": "Nearly every idea is drawn rather than captioned: the refit fan and the 19.6x figure (ch1 0:41-0:58), the pinched band with its 0.07 and 0.78 labels (ch2 0:56-1:13), the walker's trail and histogram (ch3 0:36-0:56), the islands with KL bars (ch4 1:13-1:31), and the residual sticks that open the band (ch5 0:45-0:56). The last frames are clean. It is held back by small collisions: the walker dot sits on the title word 'chain' (ch3 0:14-0:17), the ELBO label sits over the KL axis (ch4 0:31-0:34), and 'in practice, learned from data' sits on the curves (ch2 0:31-0:34).",
+   "sync": "Labels land on their words: 'a prediction' (ch1 0:02), 'the curves agree' (ch1 1:03), 'separate' (ch5 1:21), and 'sample / optimize' (ch5 1:25). The measured lag is 0.1-0.5 s, no number appears early, and the picture is never more than 35 ms from the sound. The one thing that keeps it below 9 is that the candidate the voice calls 'one ellipse' is drawn as a circle in nearly every frame of ch4 (0:14-1:12).",
+   "sound": "The chapters run at 136-147 wpm, the line rates sit mostly between 140 and 175, and loudness is steady at -17.3 to -17.4 LUFS. Every word was heard, and there is no music to compete with the voice. It is held back by the lines in ch1 and ch5 that had to be slowed to 168 wpm before timing, so the voice has been stretched, and by one ch3 line at 109 wpm, the bottom of the band. The script writes its numbers out ('nearly twenty', 'two thirds', 'thirty two percent') and leaves the formulas unspoken, which suits the ear.",
+   "curiosity": "Each chapter closes on a question or a new model: 'what kind of doubt comes attached?' (ch1 0:00), 'one chain can lie' (ch3 1:31), 'hedging scores 1.86, committing 0.42' (ch4 1:06), and 'probability is a promise' (ch5 1:33). The viewer leaves with a clean split of doubt and a sense of what each tool costs. The book points to no source code, so the urge to read the implementation is weaker than it could be."
+  }
+ ]
+}

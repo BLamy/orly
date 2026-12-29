@@ -1,122 +1,83 @@
-// Rendering the Rules — Chapter 1: Geometry becomes tokens
-//
-// Backing (AgentGarten, https://github.com/MirroS-Lab/AgentGarten @ 06bb4621deb9b380c34abb6dac42fe0b31eec2e3;
-// local checkout verified at that commit):
-//   wm/networks/cosmos3/geometry.py      colorize_depth (t = 1 − (1 + d·scale/10)^−2, seven linear RGB
-//                                        segments black→red→yellow→green→cyan→blue→magenta→white),
-//                                        downsample_geometry (avg_pool2d, kernel = stride = factor)
-//   wm/networks/cosmos3/conditioner.py   _geometry_pixels (colorize → prepare_normal → downsample),
-//                                        _encode_geometry (frozen codec.encode on the depth/normal pair)
-//   wm/networks/cosmos3/network.py       Cosmos3Condition {text, depth, normal, fps}; geometry_frames
-//                                        (proj_in(lerp(depth, normal, 0.5)) + geometry_modality_embed);
-//                                        GeometryFrames.chunk — frame-major [R_f, G_f]; _grid_positions
-//                                        ((i + ½)·rgb/grid − ½); rgb_tokens; decode_velocity
-//   paper arxiv:2610.12374 §§3.1–3.2, Appendix A.1–A.2 (28 geometry + 390 image tokens per latent
-//                                        frame at the 480×832 output setting)
-//
-// Illustrative data: the 8×12 depth toy, its normals, the hand-pooled 4×4 regions and every
-// "latent" tile value are made up for display and carry no model inference. The 4×7 = 28 and
-// 15×26 = 390 grids are the paper's actual per-latent-frame token counts at 480×832 output.
-// The released code packs tokens frame-major [R_f, G_f] (GeometryFrames.chunk), not the
-// modality-major schematic of the paper's Eq. 4 — the ribbon follows the code.
-//
-// Machine: ONE depth silhouette is colorized, pooled, pushed through a frozen encoder,
-// averaged with its normal twin, and finally laid out as the 28-token strip beside the
-// 390-token image grid that shares its extent.
+// Rendering the Rules, chapter 1: one example frame is coloured by depth, averaged, frozen-encoded and stamped
+// with a geometry marker, becomes a coarse teal 4 × 7 token grid laid over a dense amber 15 × 26 one, is cleaned
+// by the transformer, and comes out as a finished picture whose look comes from the reference.
 import type { ReactElement } from 'react';
-// Standalone blog sections load these scenes without ChapterPlayer's math stylesheet.
-import 'katex/dist/katex.min.css';
-import { CAMERA_HOME, Camera, MathLabel, Timeline, cameraInterp, colors, ease } from '../../core';
+import { Camera, Timeline, cameraInterp, ease, MathLabel, voiceTrack } from '../../core';
 import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { Brace } from '../../primitives';
+import recording from './chapter-1.voice.json';
+import {
+  BLUE,
+  BLUE_LIT,
+  CELL_H,
+  CELL_W,
+  COLS,
+  CastDefs,
+  DIM,
+  FRAME_H,
+  FRAME_W,
+  GEO,
+  GEO_DEEP,
+  GEO_LIT,
+  GOLD,
+  IMG,
+  IMG_DEEP,
+  IMG_LIT,
+  INK,
+  Label,
+  MiniFrame,
+  PaintedScene,
+  ROSE,
+  ROSE_LIT,
+  ROWS,
+  SOFT,
+  Tag,
+  VIOLET,
+  VIOLET_LIT,
+  arrowHead,
+  blobGeom,
+  bump,
+  clamp01,
+  colorPath,
+  css,
+  depthAt,
+  depthT,
+  greyOf,
+  hash,
+  hexRGB,
+  lerp,
+  mixRGB,
+  normalAt,
+  smooth,
+  stag,
+  ui,
+} from './cast';
+import type { RGB } from './cast';
 
-const { ACCENT, SECONDARY, POSITIVE, WARM, NEGATIVE, MUTED, TEXT, PANEL, TEAL, font } = colors;
+const voice = voiceTrack(recording);
+const UID = 'agentgarten-rendering-the-rules-1';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
-type RGB = [number, number, number];
-const mix = (a: RGB, b: RGB, u: number): RGB => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
-const css = (c: RGB): string => `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})`;
+// ── layout ─────────────────────────────────────────────────────────────────
+const HOME = { x: 640, y: 260, s: 1 };
+const SLAB_X = 640;
+const ICE = '#bfe3ff';
+const WRONG = '#ff6a4d';
 
-export const CAPTIONS = [
-  "A simulator can decide where a surface moves. The renderer's job is to turn that geometry into the next visible frame.",
-  'The released renderer takes depth and surface normals, alongside text and a clean reference frame that anchors appearance.',
-  'Depth becomes a color signal. Nearby and distant surfaces move along a fixed color path instead of becoming arbitrary labels.',
-  'Spatial averaging shrinks the geometry before a frozen video encoder turns it into latent patches.',
-  'Depth and normal patches are averaged, then passed through the shared image projection with a learned geometry marker.',
-  "At the paper's output resolution, each latent frame has twenty-eight geometry tokens beside three hundred and ninety image tokens.",
-  'Both grids share the same image extent and time coordinates, even though the geometry grid is much coarser.',
-  'The transformer reads geometry and image tokens together. Only the noisy image tokens produce the velocity used to clean the frame.',
-  'The geometry guides what the frame depicts, while the reference and text guide its appearance. The next problem is remembering earlier frames.',
-] as const;
+type Box = { x: number; y: number; s: number };
 
-// ---------------------------------------------------------------------------
-// Module-scope data — the toy depth field and the REAL colorize_depth mapping.
-// ---------------------------------------------------------------------------
-
-const ROWS = 8;
-const COLS = 12;
-const FAR = 9; // illustrative background depth
-/** Toy depth: a raised ellipse on a far background; `shift` moves it one column. */
-function toyDepth(shift: number): number[][] {
-  const ci = 3.5;
-  const cj = 5.0 + shift;
-  return Array.from({ length: ROWS }, (_, i) =>
-    Array.from({ length: COLS }, (_, j) => {
-      const d2 = ((i - ci) / 2.7) ** 2 + ((j - cj) / 2.5) ** 2;
-      return d2 < 1 ? 2.2 + 1.8 * d2 : FAR;
-    }),
-  );
-}
-export const DEPTH0 = toyDepth(0);
-export const DEPTH1 = toyDepth(1);
-
-/** colorize_depth: t = 1 − (1 + d·scale/10)^−2 with scale = 1. */
-export const depthU = (d: number, scale = 1): number => 1 - Math.pow(1 + (d * scale) / 10, -2);
-/** The seven linear RGB-cube segments of colorize_depth (geometry.py:99–106). */
-export function colorizeRGB(u: number): RGB {
-  const s = u * 7;
-  const c = (v: number) => clamp01(v);
-  const red = c(s) - c(s - 2) + c(s - 5);
-  const green = c(s - 1) - c(s - 4) + c(s - 6);
-  const blue = c(s - 3);
-  return [red, green, blue];
-}
-const gray = (d: number): RGB => {
-  const g = 0.15 + 0.75 * clamp01(1 - (d - 2) / 8);
-  return [g, g, g];
-};
-
-/** Toy normals from the depth gradient, displayed as (n + 1) / 2. */
-function toyNormals(depth: number[][]): RGB[][] {
-  return depth.map((row, i) =>
-    row.map((_, j) => {
-      const l = depth[i][Math.max(0, j - 1)];
-      const r = depth[i][Math.min(COLS - 1, j + 1)];
-      const up = depth[Math.max(0, i - 1)][j];
-      const dn = depth[Math.min(ROWS - 1, i + 1)][j];
-      const gx = (r - l) / 2;
-      const gy = (dn - up) / 2;
-      const len = Math.hypot(gx, gy, 1);
-      const n: RGB = [-gx / len, -gy / len, 1 / len];
-      return [(n[0] + 1) / 2, (n[1] + 1) / 2, (n[2] + 1) / 2];
-    }),
-  );
-}
-export const NORMAL1 = toyNormals(DEPTH1);
-const COLOR1: RGB[][] = DEPTH1.map((row) => row.map((d) => colorizeRGB(depthU(d))));
-
-/** Hand pooling of the toy in 4×4 regions → 2×3 (display only; not model latents). */
-const POOL = 4;
-const PR = ROWS / POOL; // 2
-const PC = COLS / POOL; // 3
-function poolRGB(field: RGB[][]): RGB[][] {
-  return Array.from({ length: PR }, (_, a) =>
-    Array.from({ length: PC }, (_, b) => {
+// ── data worked out once ───────────────────────────────────────────────────
+const SHIFT_END = 1;
+/** colourised depth and normals of the moved scene, and their 4 × 4 averages (2 × 3 tiles) */
+const colourCells: RGB[][] = Array.from({ length: ROWS }, (_, i) =>
+  Array.from({ length: COLS }, (_, j) => colorPath(depthT(depthAt(i, j, SHIFT_END)))),
+);
+const normalCells: RGB[][] = Array.from({ length: ROWS }, (_, i) => Array.from({ length: COLS }, (_, j) => normalAt(i, j, SHIFT_END)));
+const poolOf = (f: RGB[][]): RGB[][] =>
+  Array.from({ length: 2 }, (_, a) =>
+    Array.from({ length: 3 }, (_, b) => {
       const acc: RGB = [0, 0, 0];
-      for (let i = 0; i < POOL; i++)
-        for (let j = 0; j < POOL; j++) {
-          const c = field[a * POOL + i][b * POOL + j];
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 4; j++) {
+          const c = f[a * 4 + i][b * 4 + j];
           acc[0] += c[0] / 16;
           acc[1] += c[1] / 16;
           acc[2] += c[2] / 16;
@@ -124,561 +85,806 @@ function poolRGB(field: RGB[][]): RGB[][] {
       return acc;
     }),
   );
-}
-const POOLED_COLOR = poolRGB(COLOR1);
-const POOLED_NORMAL = poolRGB(NORMAL1);
+const POOL_D = poolOf(colourCells);
+const POOL_N = poolOf(normalCells);
+const lum = (c: RGB) => 0.3 * c[0] + 0.55 * c[1] + 0.15 * c[2];
+const V_DEEP = hexRGB('#3a2a7a');
+const V_LIT = hexRGB(VIOLET_LIT);
+const latentOf = (c: RGB, lift: number): RGB => mixRGB(V_DEEP, V_LIT, clamp01(0.15 + lum(c) * 0.9 + lift));
+const LAT_D = POOL_D.map((r) => r.map((c) => latentOf(c, 0)));
+const LAT_N = POOL_N.map((r) => r.map((c) => latentOf(c, 0.08)));
+const LAT_M = LAT_D.map((r, a) => r.map((c, b) => mixRGB(c, LAT_N[a][b], 0.5)));
+const TEAL_M = LAT_M.map((r) => r.map((c) => mixRGB(hexRGB(GEO_DEEP), hexRGB(GEO_LIT), clamp01((lum(c) - 0.25) * 1.6))));
+/** arbitrary labels: a jumble of unrelated colours */
+const JUMBLE = ['#e6194b', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4', '#46f0f0', '#f032e6'].map(hexRGB);
 
-// The paper's per-latent-frame token grids at 480×832 output.
-export const IMG_GRID = { rows: 15, cols: 26 }; // 390
-export const GEO_GRID = { rows: 4, cols: 7 }; // 28
-export const N_IMG = IMG_GRID.rows * IMG_GRID.cols;
-export const N_GEO = GEO_GRID.rows * GEO_GRID.cols;
-/** _grid_positions: coarse cell (i, j) → dense coordinates. */
-export const gridPos = (i: number, j: number) => ({
-  row: (i + 0.5) * (IMG_GRID.rows / GEO_GRID.rows) - 0.5,
-  col: (j + 0.5) * (IMG_GRID.cols / GEO_GRID.cols) - 0.5,
-});
-const FOCUS_CELL = { i: 1, j: 3 };
-const FOCUS_POS = gridPos(FOCUS_CELL.i, FOCUS_CELL.j); // row 5.125, col 12.5
+// token grids at 480 × 832 output
+const GR = 4;
+const GC = 7;
+const IR = 15;
+const IC = 26;
+const G_W = FRAME_W / GC;
+const G_H = FRAME_H / GR;
+const I_W = FRAME_W / IC;
+const I_H = FRAME_H / IR;
+const HI = { r: 1, c: 2 }; // the teal cell that lights up
 
-/** Schematic clean-frame mask on the dense grid (the same silhouette, nothing decoded). */
-const CLEAN_MASK: number[][] = Array.from({ length: IMG_GRID.rows }, (_, i) =>
-  Array.from({ length: IMG_GRID.cols }, (_, j) => {
-    const d2 = ((i - 7) / 5.2) ** 2 + ((j - 13) / 5.6) ** 2;
-    return d2 < 1 ? 1 - 0.5 * d2 : 0;
-  }),
-);
+// ── timeline ───────────────────────────────────────────────────────────────
+const NAMES = [
+  'life', 'frameIn', 'shift', 'simLabel', 'renLabel', 'scanIn', 'paint', 'exLabel',
+  'depthLabel', 'nOut', 'textIn', 'refIn', 'anchor', 'l1Out',
+  'colorP', 'strip', 'scramble', 'cross', 'l2Out',
+  'pool', 'poolLabel', 'slab', 'latLabel', 'chunkLabel', 'l3Out',
+  'split', 'merge', 'avgLabel', 'proj', 'projLabel', 'gTag', 'teal', 'markLabel', 'l4Out',
+  'deckOut', 'bgDim', 'resLabel', 'gGrow', 'iGrow', 'counts', 'overlay', 'sideNums', 'extentLabel', 'hi', 'stamp', 'coarse', 'l6Out',
+  'housing', 'read', 'noise', 'clean', 'vel', 'readOnly', 'l7Out',
+  'final', 'outline', 'geoLabel', 'warm', 'refLabel', 'spinNote', 'ghosts',
+] as const;
+type Num = (typeof NAMES)[number];
 
-// ---------------------------------------------------------------------------
-// Layout. Load-bearing content lives in y = 100…580; y ≥ 630 stays clear.
-// ---------------------------------------------------------------------------
-
-const CELL = 22;
-const DEPTH_AT = { x: 110, y: 210 };
-const NORMAL_AT = { x: 400, y: 210 };
-const FRAME_AT = { x: 760, y: 190, w: 400, h: 225 }; // schematic frame (beat 1)
-const BOUNDARY_X = 660;
-const LAT = 50; // latent tile size
-const latentTile = (kind: 'd' | 'n', r: number) => ({
-  x: (kind === 'd' ? 720 : 940) + (r % PC) * 60,
-  y: 210 + Math.floor(r / PC) * 60,
-});
-const MERGE_AT = { x: 820, y: 300 };
-const MERGE_REGION = 1; // the illustrative pair that converges in beat 5
-
-const IMG_AT = { x: 140, y: 190, cell: 14 };
-const GEO_AT = { x: 760, y: 190, cellW: (IMG_GRID.cols * 14) / GEO_GRID.cols, cellH: (IMG_GRID.rows * 14) / GEO_GRID.rows };
-const GRID_W = IMG_GRID.cols * IMG_AT.cell; // 364
-const GRID_H = IMG_GRID.rows * IMG_AT.cell; // 210
-const RIBBON = { x: 140, y: 476, h: 26, unit: 2.1 };
-const TAPE = { x: 560, y: 540, w: 44, h: 28, n: 6, dx: 52 };
-
-// ---------------------------------------------------------------------------
-// Timeline — nine fixed caption windows (0.5 + 8i, dur 8; the last 7.5 so it ends at 72), 72 authored seconds.
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const n = (k: string, v = 0) => tl.channel(k, v);
-  const to = (ch: ChannelRef<number>, v: number, at: number, dur = 0.6, e = ease.enter) =>
-    tl.tween(ch, v, { at, dur, ease: e });
-  const B = (i: number) => 0.5 + 8 * (i - 1);
+  voice.captions(tl);
+  const cam = tl.channel<CameraState>('cam', { x: 640, y: 300, k: 1 }, cameraInterp);
+  const deck = tl.channel<Box>('deck', HOME);
+  const nOff = tl.channel('nOff', { x: 0, y: 0 });
+  const rPos = tl.channel<Box>('rPos', { x: 1420, y: 230, s: 0.8 });
+  const vb = tl.channel('vb', 5000);
+  const tealX = tl.channel('tealX', -2000);
+  const projX = tl.channel('projX', -2000);
+  const ch = {} as Record<Num, ChannelRef<number>>;
+  for (const n of NAMES) ch[n] = tl.channel(n, 0);
+  const go = (n: Num, at: number, dur = 0.6, e = ease.enter, to = 1) => tl.tween(ch[n], to, { at, dur, ease: e });
+  const D = voice.duration;
 
-  const depthO = n('depthO');
-  const moveU = n('moveU'); // silhouette shifts one column
-  const frameO = n('frameO'); // schematic frame outline
-  const scopeLbl = n('scopeLbl');
-  const normalO = n('normalO');
-  const condLbl = n('condLbl'); // Cosmos3Condition chips
-  const colorU = n('colorU'); // gray → colorize_depth
-  const colorLbl = n('colorLbl');
-  const poolU = n('poolU'); // cells converge to 4×4 region means
-  const encU = n('encU'); // pooled regions cross the frozen boundary
-  const boundaryO = n('boundaryO');
-  const encLbl = n('encLbl');
-  const focusTiles = n('focusTiles'); // beat 5: dim the other tiles
-  const mergeU = n('mergeU');
-  const projO = n('projO');
-  const embedU = n('embedU');
-  const mergeLbl = n('mergeLbl');
-  const stageAO = n('stageAO', 1); // everything from beats 1–5
-  const gridsU = n('gridsU');
-  const gridLbl = n('gridLbl');
-  const overlayU = n('overlayU');
-  const focusU = n('focusU');
-  const posLbl = n('posLbl');
-  const ribbonU = n('ribbonU');
-  const ribbonLbl = n('ribbonLbl');
-  const sweepU = n('sweepU');
-  const cleanU = n('cleanU');
-  const geoO = n('geoO', 1);
-  const ribbonO = n('ribbonO', 1);
-  const cuesO = n('cuesO');
-  const tapeU = n('tapeU');
-  const chipO = n('chipO');
+  go('life', 0, D, ease.linear);
+  tl.tween(cam, { x: 640, y: 300, k: 1.035 }, { at: 0, dur: D, ease: ease.linear });
 
-  CAPTIONS.forEach((text, i) => tl.caption({ at: B(i + 1), dur: i < 8 ? 8 : 7.5, text }));
+  // line 0: the simulator moves the blob; the renderer paints the next frame
+  go('frameIn', 0.05, 0.5);
+  go('exLabel', 0.3, 0.5);
+  go('simLabel', voice.on(0, 'simulator') - 0.05, 0.5);
+  go('shift', voice.on(0, 'decide'), 1.4, ease.move);
+  go('renLabel', voice.on(0, "renderer's") - 0.1, 0.5);
+  go('scanIn', voice.on(0, "renderer's"), 0.5);
+  go('paint', voice.on(0, 'geometry'), voice.after(0, 'frame') - voice.on(0, 'geometry') - 0.1, ease.move);
 
-  // 1 — the silhouette moves; the schematic frame follows
-  to(depthO, 1, 0.5, 0.8);
-  to(frameO, 1, 1.2, 0.8);
-  to(chipO, 1, 1.4);
-  to(moveU, 1, 2.4, 1.4, ease.move);
-  to(scopeLbl, 1, 4.2);
-  tl.hold(B(1) + 7, 0.8);
+  // line 1: the four inputs
+  go('simLabel', voice.at(1) - 0.3, 0.4, ease.enter, 0);
+  go('renLabel', voice.at(1) - 0.3, 0.4, ease.enter, 0);
+  go('scanIn', voice.at(1) - 0.3, 0.4, ease.enter, 0);
+  tl.tween(deck, { x: 288, y: 300, s: 0.7 }, { at: voice.on(1, 'takes'), dur: 1.0, ease: ease.move });
+  go('paint', voice.on(1, 'depth') - 0.1, 0.7, ease.move, 0);
+  go('depthLabel', voice.on(1, 'depth') - 0.05, 0.5);
+  go('nOut', voice.on(1, 'surface') - 0.05, 0.9, ease.move);
+  tl.tween(nOff, { x: 160, y: -94 }, { at: voice.on(1, 'surface') - 0.05, dur: 0.9, ease: ease.move });
+  go('textIn', voice.on(1, 'text') - 0.1, 0.6, ease.move);
+  go('refIn', voice.on(1, 'clean') - 0.05, 0.7, ease.move);
+  go('anchor', voice.on(1, 'anchors') - 0.05, 0.5, ease.pop);
+  const l1out = voice.end(1) + 0.55;
+  go('l1Out', l1out, 0.5);
+  tl.tween(nOff, { x: 0, y: 0 }, { at: l1out, dur: 0.6, ease: ease.move });
+  go('nOut', l1out + 0.3, 0.3, ease.enter, 0);
+  tl.tween(deck, HOME, { at: l1out, dur: 0.85, ease: ease.move });
 
-  // 2 — depth + normals, with text and reference as quiet supports
-  to(frameO, 0.15, B(2), 0.8);
-  to(scopeLbl, 0, B(2));
-  tl.tween(cam, { x: 600, y: 330, k: 1.1 }, { at: B(2), dur: 1.2, ease: ease.move });
-  to(normalO, 1, B(2) + 1.0, 0.8);
-  to(condLbl, 1, B(2) + 2.6);
-  tl.hold(B(2) + 7, 0.8);
+  // line 2: depth becomes colour along a fixed path, not arbitrary labels
+  go('colorP', voice.on(2, 'becomes') - 0.05, 1.1, ease.move);
+  go('strip', voice.on(2, 'fixed'), 0.9, ease.draw);
+  go('scramble', voice.on(2, 'instead'), 0.35, ease.enter);
+  go('cross', voice.on(2, 'arbitrary') - 0.05, 0.4, ease.pop);
+  go('scramble', voice.end(2) + 0.05, 0.5, ease.move, 0);
+  go('cross', voice.end(2) + 0.05, 0.4, ease.enter, 0);
+  go('l2Out', voice.end(2) + 0.25, 0.5);
 
-  // 3 — push into the depth field; colorize_depth morphs the cells
-  to(frameO, 0, B(3));
-  to(normalO, 0.15, B(3), 0.8);
-  to(condLbl, 0, B(3)); // fully hidden: colorize_depth takes over the depth label slot
-  tl.tween(cam, { x: 300, y: 330, k: 1.5 }, { at: B(3), dur: 1.2, ease: ease.move });
-  to(colorU, 1, B(3) + 1.4, 1.5, ease.move);
-  to(colorLbl, 1, B(3) + 3.2);
-  tl.hold(B(3) + 7, 0.8);
+  // line 3: average 4 × 4, shrink, frozen encoder, latent patches
+  go('pool', voice.on(3, 'spatial'), 1.3, ease.move);
+  go('poolLabel', voice.on(3, 'averaging') - 0.1, 0.5);
+  tl.tween(nOff, { x: 14, y: 14 }, { at: voice.on(3, 'shrinks'), dur: 0.8, ease: ease.move });
+  go('nOut', voice.on(3, 'shrinks'), 0.5);
+  tl.tween(deck, { x: 300, y: 270, s: 0.55 }, { at: voice.on(3, 'shrinks'), dur: 1.0, ease: ease.move });
+  go('slab', voice.on(3, 'frozen') - 0.1, 0.7, ease.move);
+  go('poolLabel', voice.on(3, 'frozen') - 0.1, 0.4, ease.enter, 0);
+  tl.set(vb, SLAB_X, voice.on(3, 'frozen'));
+  tl.tween(deck, { x: 985, y: 270, s: 0.55 }, { at: voice.on(3, 'frozen') + 0.3, dur: voice.on(3, 'latent') + 0.3 - (voice.on(3, 'frozen') + 0.3), ease: ease.move });
+  go('latLabel', voice.on(3, 'latent') - 0.05, 0.5);
+  tl.set(vb, -5000, voice.on(3, 'latent') + 0.5);
+  go('chunkLabel', voice.on(3, 'small chunks') - 0.1, 0.5);
+  go('l3Out', voice.end(3) + 0.3, 0.5);
 
-  // 4 — pool 4×4, pull back, cross the frozen-encoder boundary
-  to(colorLbl, 0, B(4));
-  to(normalO, 1, B(4), 0.8);
-  tl.tween(cam, { x: 640, y: 320, k: 1.05 }, { at: B(4) + 1.4, dur: 1.4, ease: ease.move });
-  to(poolU, 1, B(4) + 0.3, 1.3, ease.move);
-  to(boundaryO, 1, B(4) + 1.8, 0.8);
-  to(encU, 1, B(4) + 2.8, 1.4, ease.move);
-  to(encLbl, 1, B(4) + 4.4);
-  tl.hold(B(4) + 7, 0.8);
+  // line 4: depth and normal patches averaged, shared projection, geometry marker
+  tl.tween(deck, { x: 640, y: 250, s: 0.72 }, { at: voice.end(3) + 0.35, dur: 1.0, ease: ease.move });
+  go('split', voice.on(4, 'depth') + 0.1, 0.8, ease.move);
+  go('merge', voice.on(4, 'averaged') - 0.05, 0.9, ease.move);
+  go('avgLabel', voice.on(4, 'averaged') + 0.3, 0.5);
+  go('projLabel', voice.on(4, 'shared') - 0.1, 0.5);
+  go('proj', voice.on(4, 'shared'), 1.1, ease.linear);
+  tl.set(projX, 0, voice.on(4, 'shared'));
+  go('gTag', voice.on(4, 'learned') - 0.05, 0.7, ease.linear);
+  go('teal', voice.on(4, 'learned') + 0.15, 0.8, ease.move);
+  go('markLabel', voice.on(4, 'geometry') - 0.1, 0.5);
+  tl.set(tealX, 0, voice.on(4, 'learned'));
+  go('l4Out', voice.end(4) + 0.4, 0.5);
 
-  // 5 — two tiles converge to their mean, through proj_in, plus e_geo
-  to(encLbl, 0, B(5));
-  to(boundaryO, 0.15, B(5));
-  to(focusTiles, 1, B(5), 0.8);
-  tl.tween(cam, { x: 820, y: 290, k: 1.4 }, { at: B(5), dur: 1.2, ease: ease.move });
-  to(mergeU, 1, B(5) + 1.2, 1.3, ease.move);
-  to(projO, 1, B(5) + 2.6, 0.6);
-  to(embedU, 1, B(5) + 3.4, 1.0, ease.move);
-  to(mergeLbl, 1, B(5) + 4.2);
-  tl.hold(B(5) + 7, 0.8);
+  // line 5: 28 geometry tokens beside 390 image tokens at 480 × 832
+  tl.tween(deck, { x: 340, y: 230, s: 0.8 }, { at: voice.on(5, 'output') - 0.1, dur: 1.1, ease: ease.move });
+  go('bgDim', voice.on(5, 'output'), 0.9);
+  go('resLabel', voice.on(5, 'resolution') - 0.1, 0.5);
+  go('gGrow', voice.on(5, 'twenty-eight') - 0.05, 0.95, ease.linear);
+  go('deckOut', voice.on(5, 'twenty-eight'), 0.6);
+  tl.tween(rPos, { x: 940, y: 230, s: 0.8 }, { at: voice.on(5, 'beside') - 0.1, dur: 0.6, ease: ease.move });
+  go('iGrow', voice.on(5, 'three'), voice.after(5, 'ninety') - voice.on(5, 'three'), ease.linear);
+  go('counts', voice.on(5, 'twenty-eight') - 0.05, 0.4);
 
-  // 6 — camera home; the full 28 and 390 grids emerge
-  to(mergeLbl, 0, B(6));
-  to(stageAO, 0, B(6), 1.0, ease.move);
-  tl.tween(cam, CAMERA_HOME, { at: B(6), dur: 1.2, ease: ease.move });
-  to(gridsU, 1, B(6) + 0.8, 2.2, ease.linear);
-  to(gridLbl, 1, B(6) + 3.4);
-  tl.hold(B(6) + 7, 0.8);
+  // line 6: same extent, same time; coarse
+  go('resLabel', voice.at(6) - 0.2, 0.4, ease.enter, 0);
+  tl.tween(deck, HOME, { at: voice.on(6, 'share') - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(rPos, HOME, { at: voice.on(6, 'share') - 0.1, dur: 1.2, ease: ease.move });
+  go('overlay', voice.on(6, 'share') - 0.1, 1.2, ease.move);
+  go('sideNums', voice.on(6, 'share') - 0.1, 1.2, ease.move);
+  go('extentLabel', voice.on(6, 'same') - 0.05, 0.5);
+  go('hi', voice.on(6, 'extent') - 0.1, 0.6);
+  go('stamp', voice.on(6, 'time') - 0.05, 0.45, ease.pop);
+  go('coarse', voice.on(6, 'much') - 0.05, 0.5);
+  go('hi', voice.on(6, 'much') - 0.15, 0.3, ease.enter, 0);
+  go('counts', voice.end(6) + 0.3, 0.5, ease.enter, 0);
+  go('l6Out', voice.at(7) + 0.5, 0.5);
 
-  // 7 — the coarse grid lays over the dense one; one cell center maps across
-  tl.tween(cam, { x: 420, y: 320, k: 1.5 }, { at: B(7), dur: 1.2, ease: ease.move });
-  to(overlayU, 1, B(7) + 0.4, 1.3, ease.move);
-  to(focusU, 1, B(7) + 1.9, 0.8);
-  to(posLbl, 1, B(7) + 3.0);
-  tl.hold(B(7) + 7, 0.8);
+  // line 7: the transformer reads both; only the image tokens give the velocity
+  go('housing', voice.on(7, 'transformer') - 0.1, 0.8, ease.move);
+  go('read', voice.on(7, 'reads'), voice.after(7, 'together') - voice.on(7, 'reads'), ease.linear);
+  go('noise', voice.on(7, 'noisy') - 0.05, 0.6);
+  go('vel', voice.on(7, 'produce'), 0.9, ease.draw);
+  go('readOnly', voice.on(7, 'produce') + 0.2, 0.5);
+  go('clean', voice.on(7, 'clean'), 1.9, ease.linear);
+  go('l7Out', voice.at(8) + 0.05, 0.6);
 
-  // 8 — frame-major ribbon [R_f, G_f]; sweep; only R cells clean up
-  to(posLbl, 0, B(8));
-  to(focusU, 0, B(8), 0.6);
-  tl.tween(cam, CAMERA_HOME, { at: B(8), dur: 1.2, ease: ease.move });
-  to(overlayU, 0, B(8), 1.2, ease.move);
-  to(ribbonU, 1, B(8) + 1.2, 1.2, ease.draw);
-  to(ribbonLbl, 1, B(8) + 2.2);
-  to(sweepU, 1, B(8) + 2.8, 1.6, ease.linear);
-  to(cleanU, 1, B(8) + 4.0, 1.4, ease.move);
-  tl.hold(B(8) + 7, 0.8);
+  // line 8: the finished frame; geometry gives shape, reference and text give the look; earlier frames?
+  go('final', voice.at(8), 0.9, ease.move);
+  go('outline', voice.on(8, 'geometry') + 0.1, 1.1, ease.draw);
+  go('geoLabel', voice.on(8, 'guides') - 0.1, 0.5);
+  go('warm', voice.on(8, 'reference') - 0.05, 1.3, ease.move);
+  go('refLabel', voice.on(8, 'reference') - 0.05, 0.5);
+  go('spinNote', voice.on(8, 'appearance'), 0.5);
+  go('geoLabel', voice.on(8, 'remembering') - 0.3, 0.4, ease.enter, 0);
+  go('spinNote', voice.on(8, 'remembering') - 0.3, 0.4, ease.enter, 0);
+  go('ghosts', voice.on(8, 'remembering'), 1.2, ease.move);
 
-  // 9 — quiet payoff: the schematic frame with three cues; a tape grows
-  to(ribbonLbl, 0, B(9));
-  to(gridLbl, 0, B(9));
-  to(ribbonO, 0, B(9), 0.8);
-  to(geoO, 0.15, B(9), 0.8);
-  to(cuesO, 1, B(9) + 1.2, 0.8);
-  to(tapeU, 1, B(9) + 2.8, 2.0, ease.linear);
-  tl.hold(B(9) + 7, 0.5); // ends at 72.0
-
-  return {
-    tl, cam, depthO, moveU, frameO, scopeLbl, normalO, condLbl, colorU, colorLbl, poolU, encU,
-    boundaryO, encLbl, focusTiles, mergeU, projO, embedU, mergeLbl, stageAO, gridsU, gridLbl,
-    overlayU, focusU, posLbl, ribbonU, ribbonLbl, sweepU, cleanU, geoO, ribbonO, cuesO, tapeU, chipO,
-  };
+  return { tl, cam, deck, nOff, rPos, vb, tealX, projX, ch };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Local SVG helpers
-// ---------------------------------------------------------------------------
+// ── drawing helpers ────────────────────────────────────────────────────────
+const boxOf = (b: Box) => ({ x0: b.x - (FRAME_W * b.s) / 2, y0: b.y - (FRAME_H * b.s) / 2, w: FRAME_W * b.s, h: FRAME_H * b.s });
 
-function Code({ x, y, text, o = 1, color = TEXT, size = 13, anchor = 'start' }: {
-  x: number; y: number; text: string; o?: number; color?: string; size?: number;
-  anchor?: 'start' | 'middle' | 'end';
-}) {
-  if (o <= 0) return null;
-  return (
-    <text x={x} y={y} fill={color} opacity={o} fontFamily={font.mono} fontSize={size} textAnchor={anchor}>
-      {text}
-    </text>
-  );
+interface LayerLook {
+  kind: 'depth' | 'normal';
+  shift: number;
+  colorP: number;
+  scramble: number;
+  pool: number;
+  latent: (b: number, a: number) => number;
+  merge: number;
+  teal: (b: number, a: number) => number;
+  flash: (b: number) => number;
 }
 
-function Note({ x, y, text, o = 1, color = MUTED, size = 13, anchor = 'start' }: {
-  x: number; y: number; text: string; o?: number; color?: string; size?: number;
-  anchor?: 'start' | 'middle' | 'end';
-}) {
-  if (o <= 0) return null;
+/** One layer of the deck: the frame as 8 × 12 cells that can be coloured, pooled into 2 × 3 tiles, encoded and tagged. */
+function Layer({ box, look, opacity }: { box: Box; look: LayerLook; opacity: number }) {
+  if (opacity <= 0.01) return null;
+  const { x0, y0 } = boxOf(box);
+  const p1 = clamp01(look.pool / 0.6);
+  const p2 = clamp01((look.pool - 0.4) / 0.6);
+  const cells: ReactElement[] = [];
+  if (p2 < 0.99) {
+    for (let i = 0; i < ROWS; i++)
+      for (let j = 0; j < COLS; j++) {
+        let c: RGB;
+        if (look.kind === 'depth') {
+          const d = depthAt(i, j, look.shift);
+          const wave = clamp01(look.colorP * (COLS + 5) - j - (ROWS - 1 - i) * 0.3);
+          c = mixRGB(greyOf(d), colorPath(depthT(d)), smooth(wave));
+          if (look.scramble > 0.01) c = mixRGB(c, JUMBLE[Math.floor(hash(i, j, 3) * JUMBLE.length)], look.scramble);
+        } else c = normalAt(i, j, look.shift);
+        const a = Math.floor(i / 4);
+        const b = Math.floor(j / 4);
+        const avg = look.kind === 'depth' ? POOL_D[a][b] : POOL_N[a][b];
+        c = mixRGB(c, avg, p1);
+        const bcx = (b * 4 + 2) * CELL_W;
+        const bcy = (a * 4 + 2) * CELL_H;
+        const ccx = lerp((j + 0.5) * CELL_W, bcx, p1 * 0.5);
+        const ccy = lerp((i + 0.5) * CELL_H, bcy, p1 * 0.5);
+        const w = (CELL_W - 4) * lerp(1, 0.62, p1);
+        const h = (CELL_H - 4) * lerp(1, 0.62, p1);
+        cells.push(<rect key={`${i}-${j}`} x={ccx - w / 2} y={ccy - h / 2} width={w} height={h} rx={5} fill={css(c)} opacity={1 - p2} />);
+      }
+  }
+  const tiles: ReactElement[] = [];
+  if (p2 > 0.01) {
+    const tw = 4 * CELL_W - 14;
+    const th = 4 * CELL_H - 14;
+    for (let a = 0; a < 2; a++)
+      for (let b = 0; b < 3; b++) {
+        const base = look.kind === 'depth' ? POOL_D[a][b] : POOL_N[a][b];
+        const lat = look.kind === 'depth' ? LAT_D[a][b] : LAT_N[a][b];
+        let c = mixRGB(base, lat, look.latent(b, a));
+        c = mixRGB(c, LAT_M[a][b], look.merge);
+        c = mixRGB(c, TEAL_M[a][b], look.teal(b, a));
+        c = mixRGB(c, [1, 1, 1], 0.35 * look.flash(b));
+        const s = lerp(0.55, 1, p2);
+        const cx = (b * 4 + 2) * CELL_W;
+        const cy = (a * 4 + 2) * CELL_H;
+        tiles.push(
+          <g key={`t${a}${b}`}>
+            <rect x={cx - (tw * s) / 2} y={cy - (th * s) / 2} width={tw * s} height={th * s} rx={16} fill={css(c)} opacity={p2} />
+            <rect x={cx - (tw * s) / 2 + 6} y={cy - (th * s) / 2 + 6} width={tw * s - 12} height={(th * s) * 0.32} rx={11} fill="#ffffff" opacity={0.09 * p2} />
+          </g>,
+        );
+      }
+  }
   return (
-    <text x={x} y={y} fill={color} opacity={o} fontFamily={font.ui} fontSize={size} textAnchor={anchor}>
-      {text}
-    </text>
-  );
-}
-
-function Chip({ x, y = 88, text, o, color = MUTED }: { x: number; y?: number; text: string; o: number; color?: string }) {
-  if (o <= 0) return null;
-  const w = text.length * 6.7 + 18;
-  return (
-    <g opacity={o}>
-      <rect x={x} y={y} width={w} height={24} rx={12} fill={PANEL} stroke={color} strokeOpacity={0.6} />
-      <text x={x + w / 2} y={y + 16} fill={color} fontFamily={font.mono} fontSize={11} textAnchor="middle">
-        {text}
-      </text>
+    <g opacity={opacity} transform={`translate(${x0},${y0}) scale(${box.s})`}>
+      <rect x={-6} y={-6} width={FRAME_W + 12} height={FRAME_H + 12} rx={26} fill="#121722" stroke="#2c3445" strokeWidth={2} opacity={1 - p2} />
+      {cells}
+      {tiles}
     </g>
   );
 }
 
-/** The toy field: cells gray→colorized, converge into 4×4 region means, then fly to latent tiles. */
-function ToyField({ at, kind, o, moveU, colorU, poolU, encU }: {
-  at: { x: number; y: number }; kind: 'd' | 'n'; o: number; moveU: number; colorU: number; poolU: number; encU: number;
-}) {
-  if (o <= 0) return null;
-  const cells: ReactElement[] = [];
-  for (let i = 0; i < ROWS; i++)
-    for (let j = 0; j < COLS; j++) {
-      const a = Math.floor(i / POOL);
-      const b = Math.floor(j / POOL);
-      const r = a * PC + b;
-      let base: RGB;
-      if (kind === 'd') {
-        const d = lerp(DEPTH0[i][j], DEPTH1[i][j], moveU);
-        base = mix(gray(d), colorizeRGB(depthU(d)), colorU);
-      } else {
-        base = NORMAL1[i][j];
-      }
-      const pooled = kind === 'd' ? POOLED_COLOR[a][b] : POOLED_NORMAL[a][b];
-      const col = mix(base, pooled, poolU);
-      // region center in the field
-      const cx0 = at.x + j * CELL;
-      const cy0 = at.y + i * CELL;
-      const rcx = at.x + (b * POOL + POOL / 2) * CELL - LAT / 2;
-      const rcy = at.y + (a * POOL + POOL / 2) * CELL - LAT / 2;
-      const px = lerp(cx0, rcx, poolU);
-      const py = lerp(cy0, rcy, poolU);
-      const size = lerp(CELL - 1, LAT, poolU);
-      const tile = latentTile(kind, r);
-      const x = lerp(px, tile.x, encU);
-      const y = lerp(py, tile.y, encU);
-      // once encoded, the cells read as schematic latent tiles (hue by modality, shade by region)
-      const latent: RGB = kind === 'd' ? [0.45 + 0.08 * r, 0.3, 0.75] : [0.15, 0.55 + 0.06 * r, 0.6];
-      const fill = css(mix(col, latent, encU));
-      // after pooling the 16 cells of a region coincide — draw only one of them past poolU
-      const dup = poolU > 0.999 && (i % POOL !== 0 || j % POOL !== 0);
-      if (dup) continue;
-      cells.push(
-        <rect key={`${i}-${j}`} x={x} y={y} width={size} height={size} rx={lerp(1.5, 6, encU)} fill={fill}
-          stroke={encU > 0 ? (kind === 'd' ? SECONDARY : TEAL) : 'none'} strokeOpacity={0.8 * encU} />,
-      );
-    }
-  return <g opacity={o}>{cells}</g>;
+function TextCard({ cx, cy, opacity }: { cx: number; cy: number; opacity: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <g opacity={opacity}>
+      <rect x={cx - 100} y={cy - 36} width={200} height={72} rx={12} fill="#e9edf3" stroke="#9aa4b4" strokeWidth={2} />
+      {[0, 1].map((k) => (
+        <rect key={k} x={cx - 80} y={cy - 16 + k * 22} width={k ? 110 : 160} height={10} rx={5} fill="#6b7588" />
+      ))}
+    </g>
+  );
 }
 
+function AnchorGlyph({ x, y, size, opacity }: { x: number; y: number; size: number; opacity: number }) {
+  if (opacity <= 0.01) return null;
+  const s = size;
+  return (
+    <g opacity={opacity} transform={`translate(${x},${y})`} stroke={GOLD} strokeWidth={s * 0.11} fill="none" strokeLinecap="round">
+      <circle cx={0} cy={-s * 0.42} r={s * 0.12} />
+      <line x1={0} y1={-s * 0.3} x2={0} y2={s * 0.45} />
+      <line x1={-s * 0.25} y1={-s * 0.12} x2={s * 0.25} y2={-s * 0.12} />
+      <path d={`M ${-s * 0.42} ${s * 0.12} Q ${-s * 0.36} ${s * 0.45} 0 ${s * 0.45} Q ${s * 0.36} ${s * 0.45} ${s * 0.42} ${s * 0.12}`} />
+    </g>
+  );
+}
+
+// ── render ─────────────────────────────────────────────────────────────────
 export function Render({ s }: { s: SceneState }) {
-  const g = <T,>(ch: ChannelRef<T>) => s.get(ch);
-  const moveU = g(scene.moveU);
-  const colorU = g(scene.colorU);
-  const poolU = g(scene.poolU);
-  const encU = g(scene.encU);
-  const mergeU = g(scene.mergeU);
-  const embedU = g(scene.embedU);
-  const stageAO = g(scene.stageAO);
-  const gridsU = g(scene.gridsU);
-  const overlayU = g(scene.overlayU);
-  const focusU = g(scene.focusU);
-  const ribbonU = g(scene.ribbonU);
-  const sweepU = g(scene.sweepU);
-  const cleanU = g(scene.cleanU);
-  const focusTiles = g(scene.focusTiles);
-  const geoO = g(scene.geoO);
-  const tapeU = g(scene.tapeU);
+  const v = (n: Num) => s.get(scene.ch[n]);
+  const cam = s.get(scene.cam);
+  const deck = s.get(scene.deck);
+  const nOff = s.get(scene.nOff);
+  const rPos = s.get(scene.rPos);
+  const vb = s.get(scene.vb);
+  const tealX0 = s.get(scene.tealX);
+  const projX0 = s.get(scene.projX);
+  const life = v('life');
+  const step = Math.floor(life * 400);
 
-  // beat 1: the schematic frame's silhouette follows the depth silhouette
-  const silX = FRAME_AT.x + FRAME_AT.w * ((5.0 + moveU + 0.5) / COLS);
-  const silY = FRAME_AT.y + FRAME_AT.h * (4 / ROWS);
+  const frameIn = v('frameIn');
+  const shift = v('shift');
+  const split = v('split');
+  const merge = v('merge');
+  const D = boxOf(deck);
+  // depth layer up, normal layer down while split (line 4)
+  const sepX = 248 * smooth(split) * (1 - merge);
+  const depthBox: Box = { x: deck.x - sepX, y: deck.y, s: deck.s };
+  const normBox: Box = { x: deck.x + nOff.x * (1 - split) + sepX, y: deck.y + nOff.y * (1 - split), s: deck.s };
+  const tileLeft = (b: Box, bi: number) => boxOf(b).x0 + bi * 4 * CELL_W * b.s;
+  const tileW = 4 * CELL_W * deck.s;
+  const latentFor = (b: Box) => (bi: number) => clamp01((tileLeft(b, bi) + tileW - vb) / tileW);
+  const proj = v('proj');
+  const projBand = D.x0 - 60 + proj * (D.w + 120);
+  const flashFor = (bi: number) => (projX0 > -1000 && proj > 0 && proj < 1 ? bump((projBand - tileLeft(depthBox, bi)) / tileW) : 0);
+  const tealP = v('teal');
+  const tealFor = (bi: number) => (tealX0 > -1000 ? clamp01(tealP * 3.4 - bi * 1.2) : 0);
+  const deckOut = v('deckOut');
+  const deckOpacity = frameIn * (1 - deckOut);
 
-  // beat 5: the two converging tiles
-  const dT = latentTile('d', MERGE_REGION);
-  const nT = latentTile('n', MERGE_REGION);
-  const dx = lerp(dT.x, MERGE_AT.x - LAT / 2, mergeU);
-  const nx = lerp(nT.x, MERGE_AT.x - LAT / 2, mergeU);
-  const my = lerp(dT.y, MERGE_AT.y - LAT / 2, mergeU);
-  const dCol: RGB = [0.45 + 0.08 * MERGE_REGION, 0.3, 0.75];
-  const nCol: RGB = [0.15, 0.55 + 0.06 * MERGE_REGION, 0.6];
-  const meanCol = mix(dCol, nCol, 0.5);
+  const look = (kind: 'depth' | 'normal', b: Box): LayerLook => ({
+    kind,
+    shift,
+    colorP: v('colorP'),
+    scramble: v('scramble'),
+    pool: v('pool'),
+    latent: latentFor(b),
+    merge,
+    teal: tealFor,
+    flash: flashFor,
+  });
 
-  // beat 7: the geometry grid slides over the image grid
-  const geoX = lerp(GEO_AT.x, IMG_AT.x, overlayU);
-  const focusCx = IMG_AT.x + (FOCUS_POS.col + 0.5) * IMG_AT.cell;
-  const focusCy = IMG_AT.y + (FOCUS_POS.row + 0.5) * IMG_AT.cell;
+  // the painted picture over the deck (line 0 wipe)
+  const paint = v('paint');
+  const scanIn = v('scanIn');
 
-  // beat 8: sweep position across the ribbon and both grids
-  const ribbonW = (N_IMG + N_GEO) * RIBBON.unit;
-  const sweepX = RIBBON.x + ribbonW * sweepU;
-  const sweepOn = sweepU > 0 && sweepU < 1;
+  // union box of the deck's visible layers, for the example label
+  const nOut = v('nOut');
+  const nb = boxOf(normBox);
+  const db = boxOf(depthBox);
+  const unionRight = nOut > 0.5 ? Math.max(db.x0 + db.w, nb.x0 + nb.w) : db.x0 + db.w;
+  const unionTop = nOut > 0.5 ? Math.min(db.y0, nb.y0) : db.y0;
+
+  // token grids
+  const gGrow = v('gGrow');
+  const iGrow = v('iGrow');
+  const bgDim = v('bgDim');
+  const overlay = v('overlay');
+  const noise = v('noise');
+  const clean = v('clean');
+  const noiseNow = noise * (1 - Math.min(4, Math.floor(clean * 4 + 0.0001)) / 4);
+  const final = v('final');
+  const l7Out = v('l7Out');
+  const gridsOpacity = 1 - final;
+  const gCount = Math.round(28 * clamp01(gGrow * 1.04));
+  const iCount = Math.round(390 * clamp01(iGrow * 1.03));
+
+  const gb = boxOf(deck);
+  const rb = boxOf(rPos);
 
   return (
-    <g>
-      <Camera {...g(scene.cam)}>
-        {/* ------------------------------------------------ beats 1–5 */}
-        {stageAO > 0 && (
-          <g opacity={stageAO}>
-            {/* schematic frame the renderer must produce (beat 1) */}
-            {g(scene.frameO) > 0 && (
-              <g opacity={g(scene.frameO)}>
-                <rect x={FRAME_AT.x} y={FRAME_AT.y} width={FRAME_AT.w} height={FRAME_AT.h} rx={10} fill={PANEL}
-                  stroke={MUTED} strokeOpacity={0.6} strokeDasharray="6 5" />
-                <ellipse cx={silX} cy={silY} rx={FRAME_AT.w * (2.5 / COLS)} ry={FRAME_AT.h * (2.7 / ROWS)}
-                  fill={POSITIVE} fillOpacity={0.18} stroke={POSITIVE} strokeOpacity={0.7} />
-                <Note x={FRAME_AT.x + FRAME_AT.w / 2} y={FRAME_AT.y + FRAME_AT.h + 22} text="next visible frame — schematic, nothing decoded here"
-                  size={12} anchor="middle" />
-                <line x1={DEPTH_AT.x + COLS * CELL + 8} y1={300} x2={FRAME_AT.x - 10} y2={300} stroke={MUTED}
-                  strokeOpacity={0.5} strokeDasharray="4 4" />
-              </g>
-            )}
-            <g opacity={g(scene.scopeLbl)}>
-              <Note x={DEPTH_AT.x} y={DEPTH_AT.y - 36} text="simulator decides the geometry" color={WARM} />
-              <Note x={FRAME_AT.x} y={FRAME_AT.y - 36} text="renderer scope: geometry → frame" color={POSITIVE} />
-              <Code x={DEPTH_AT.x} y={DEPTH_AT.y - 16} text="condition.depth" color={MUTED} size={12} />
-            </g>
+    <Camera {...cam}>
+      <CastDefs uid={UID} />
+      <defs>
+        <linearGradient id={`${UID}-strip`} x1="0" y1="0" x2="1" y2="0">
+          {Array.from({ length: 29 }, (_, k) => (
+            <stop key={k} offset={k / 28} stopColor={css(colorPath(k / 28))} />
+          ))}
+        </linearGradient>
+        <linearGradient id={`${UID}-slab`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#9fd2ff" stopOpacity="0.05" />
+          <stop offset="0.5" stopColor="#d8efff" stopOpacity="0.38" />
+          <stop offset="1" stopColor="#9fd2ff" stopOpacity="0.05" />
+        </linearGradient>
+        <linearGradient id={`${UID}-band`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${UID}-read`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c9c4ff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#c9c4ff" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#c9c4ff" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id={`${UID}-paint`}>
+          <rect x={0} y={-10} width={FRAME_W * paint} height={FRAME_H + 20} />
+        </clipPath>
+        <clipPath id={`${UID}-hi`}>
+          <rect x={HI.c * G_W} y={HI.r * G_H} width={G_W} height={G_H} />
+        </clipPath>
+      </defs>
 
-            {/* frozen encoder boundary (beat 4) */}
-            {g(scene.boundaryO) > 0 && (
-              <g opacity={g(scene.boundaryO)}>
-                <line x1={BOUNDARY_X} y1={170} x2={BOUNDARY_X} y2={450} stroke={SECONDARY} strokeWidth={2} strokeDasharray="8 6" />
-                <rect x={BOUNDARY_X - 160} y={146} width={320} height={24} rx={6} fill={PANEL} stroke={SECONDARY} strokeOpacity={0.7} />
-                <Code x={BOUNDARY_X} y={163} text="frozen video encoder · codec.encode" color={TEXT} size={14} anchor="middle" />
-                <rect x={BOUNDARY_X - 185} y={456} width={370} height={24} rx={6} fill={PANEL} stroke={SECONDARY} strokeOpacity={0.7} />
-                <Code x={BOUNDARY_X} y={473} text="pixels → latent patches (schematic values)" color={TEXT} size={14} anchor="middle" />
-                <Note x={BOUNDARY_X - 14} y={438} text="frozen = not trained here · latent patches = compact codes per image region" color={MUTED} size={12} anchor="end" o={1 - focusTiles} />
+      {/* ── ghosts of earlier frames (line 8) ─────────────────────────── */}
+      {v('ghosts') > 0.01 &&
+        [3, 2, 1].map((k) => {
+          const g = v('ghosts');
+          const off = [0, 92, 170, 236][k] * smooth(g);
+          const sc = 1 - 0.1 * k;
+          const bx = HOME.x - off;
+          const w = FRAME_W * sc;
+          const h = FRAME_H * sc;
+          return (
+            <g key={k} opacity={clamp01(g * 1.5) * (1 - 0.18 * k)}>
+              <g transform={`translate(${bx - w / 2},${HOME.y - h / 2}) scale(${sc})`}>
+                <PaintedScene uid={UID} shift={1 - 0.33 * k} warm={0.6} />
+                <rect x={0} y={0} width={FRAME_W} height={FRAME_H} rx={22} fill="#1d3570" opacity={0.45} />
               </g>
-            )}
-
-            {/* the persistent depth field and its normal twin */}
-            <g opacity={1 - 0.85 * focusTiles}>
-              <ToyField at={DEPTH_AT} kind="d" o={g(scene.depthO)} moveU={moveU} colorU={colorU} poolU={poolU} encU={encU} />
-              <ToyField at={NORMAL_AT} kind="n" o={g(scene.normalO)} moveU={moveU} colorU={1} poolU={poolU} encU={encU} />
+              <rect x={bx - w / 2} y={HOME.y - h / 2} width={w} height={h} rx={22 * sc} fill="none" stroke={BLUE_LIT} strokeWidth={3} />
             </g>
-            {/* focused pair: re-drawn on top so it can converge (beat 5) */}
-            {focusTiles > 0 && (
-              <g opacity={focusTiles}>
-                <rect x={dx} y={my} width={LAT} height={LAT} rx={6} fill={css(mix(dCol, meanCol, mergeU))} stroke={SECONDARY} strokeOpacity={0.9} />
-                <rect x={nx} y={my} width={LAT} height={LAT} rx={6} fill={css(mix(nCol, meanCol, mergeU))} stroke={TEAL} strokeOpacity={0.9} />
-                <Code x={dT.x + LAT / 2} y={dT.y - 8} text="D" o={1 - mergeU} color={SECONDARY} size={12} anchor="middle" />
-                <Code x={nT.x + LAT / 2} y={nT.y - 8} text="N" o={1 - mergeU} color={TEAL} size={12} anchor="middle" />
-                <Code x={MERGE_AT.x} y={MERGE_AT.y - LAT / 2 - 8} text="(D + N) / 2" o={clamp01(mergeU * 2 - 1)} color={TEXT} size={12} anchor="middle" />
-                {/* proj_in box below, the mean falls through it */}
-                <g opacity={g(scene.projO)}>
-                  <rect x={MERGE_AT.x - 70} y={MERGE_AT.y + 48} width={140} height={34} rx={8} fill={PANEL} stroke={ACCENT} strokeOpacity={0.8} />
-                  <Code x={MERGE_AT.x} y={MERGE_AT.y + 70} text="proj_in (shared)" color={ACCENT} size={12} anchor="middle" />
-                  <line x1={MERGE_AT.x} y1={MERGE_AT.y + 26} x2={MERGE_AT.x} y2={MERGE_AT.y + 46} stroke={ACCENT} strokeOpacity={0.7} />
-                </g>
-                {/* geometry_modality_embed joins from the right */}
-                {embedU > 0 && (
-                  <g opacity={clamp01(embedU * 3)}>
-                    <circle cx={lerp(MERGE_AT.x + 170, MERGE_AT.x + 92, embedU)} cy={MERGE_AT.y + 65} r={9} fill={PANEL} stroke={WARM} strokeWidth={2} />
-                    <Code x={lerp(MERGE_AT.x + 170, MERGE_AT.x + 92, embedU)} y={MERGE_AT.y + 69} text="+" color={WARM} size={12} anchor="middle" />
-                    <Code x={MERGE_AT.x + 116} y={MERGE_AT.y + 69} text="geometry_modality_embed" o={clamp01(embedU * 2 - 1)} color={WARM} size={12} />
+          );
+        })}
+
+      {/* ── the deck: depth layer in front, normals behind ─────────────── */}
+      {deckOpacity > 0.01 && (
+        <g>
+          <Layer box={normBox} look={look('normal', normBox)} opacity={deckOpacity * nOut * (1 - v('l4Out') * 0) * (1 - merge * 0.999)} />
+          <Layer box={depthBox} look={look('depth', depthBox)} opacity={deckOpacity} />
+          {/* line 0: the renderer paints the next frame */}
+          {paint > 0.005 && (
+            <g transform={`translate(${D.x0},${D.y0}) scale(${deck.s})`}>
+              <g clipPath={`url(#${UID}-paint)`}>
+                <PaintedScene uid={UID} shift={shift} />
+              </g>
+            </g>
+          )}
+          {scanIn * (paint < 0.995 ? 1 : 1 - clamp01((paint - 0.995) * 200)) > 0.01 && (
+            <g opacity={scanIn}>
+              <rect x={D.x0 + D.w * paint - 3} y={D.y0 - 14} width={6} height={D.h + 28} rx={3} fill="#ffffff" opacity={0.9} />
+              <ellipse cx={D.x0 + D.w * paint} cy={deck.y} rx={26} ry={D.h * 0.6} fill={`url(#${UID}-glow-white)`} />
+            </g>
+          )}
+          {/* line 4: the projection band and the G tags */}
+          {proj > 0.01 && proj < 0.999 && projX0 > -1000 && (
+            <g>
+              <rect x={projBand - 40} y={D.y0 - 24} width={80} height={D.h + 48} fill={`url(#${UID}-band)`} />
+              <rect x={projBand - 2} y={D.y0 - 24} width={4} height={D.h + 48} rx={2} fill="#ffffff" opacity={0.9} />
+            </g>
+          )}
+          {v('gTag') > 0.01 &&
+            deckOpacity > 0.01 &&
+            Array.from({ length: 6 }, (_, k) => {
+              const a = Math.floor(k / 3);
+              const b = k % 3;
+              const u = stag(v('gTag'), b + a * 0.5, 4, 1);
+              if (u <= 0) return null;
+              const tx = D.x0 + (b * 4 + 0.62) * CELL_W * deck.s;
+              const ty = D.y0 + (a * 4 + 0.62) * CELL_H * deck.s;
+              const sc = 1 + 0.6 * bump(u) * (1 - u);
+              return <Tag key={k} x={tx} y={ty} letter="G" size={26 * sc} opacity={clamp01(u * 2) * deckOpacity} />;
+            })}
+        </g>
+      )}
+
+      {/* ── the frozen encoder slab (line 3) ──────────────────────────── */}
+      {v('slab') * (1 - v('l3Out')) > 0.01 && (
+        <g opacity={1 - v('l3Out')}>
+          {(() => {
+            const sl = v('slab');
+            const hh = 150 * smooth(sl);
+            return (
+              <g>
+                <rect x={SLAB_X - 30} y={270 - hh} width={60} height={hh * 2} rx={14} fill={`url(#${UID}-slab)`} stroke={ICE} strokeOpacity={0.7} strokeWidth={2.5} />
+                {Array.from({ length: 9 }, (_, k) => {
+                  const yy = 270 - hh + ((k + 0.5) / 9) * hh * 2;
+                  const dx = Math.sin(life * 30 + k * 1.7) * 6;
+                  return <path key={k} d={`M ${SLAB_X - 16 + dx} ${yy} l 8 -7 l 8 7 l 8 -7`} fill="none" stroke={ICE} strokeOpacity={0.45 * sl} strokeWidth={1.6} />;
+                })}
+                <Label x={SLAB_X} y={96} size={30} color={ICE} opacity={sl}>frozen encoder</Label>
+                <Label x={SLAB_X} y={466} size={24} color={ICE} opacity={sl} weight={500}>fixed, not learning</Label>
+              </g>
+            );
+          })()}
+        </g>
+      )}
+
+      {/* ── example label, beside the deck ─────────────────────────────── */}
+      {(() => {
+        const o = frameIn * (1 - v('deckOut')) * (1 - v('l4Out')) * (1 - split) * (1 - clamp01(v('slab') * 3) * (1 - v('l3Out')));
+        return (
+          <Label x={unionRight} y={unionTop - 18} size={22} color={DIM} anchor="end" weight={500} opacity={o}>
+            an example scene
+          </Label>
+        );
+      })()}
+      {/* example label again in line 8 */}
+      <Label x={HOME.x + FRAME_W / 2} y={HOME.y - FRAME_H / 2 - 18} size={22} color={DIM} anchor="end" weight={500} opacity={final}>
+        an example scene
+      </Label>
+
+      {/* ── line 0 labels ─────────────────────────────────────────────── */}
+      <Label x={D.x0} y={D.y0 + D.h + 48} size={28} anchor="start" opacity={v('simLabel')}>
+        <tspan fill={SOFT}>simulator:</tspan> where things move
+      </Label>
+      <Label x={D.x0} y={D.y0 - 22} size={28} anchor="start" opacity={v('renLabel')}>
+        <tspan fill={SOFT}>renderer:</tspan> the next picture
+      </Label>
+      {/* motion trail for the blob's move */}
+      {shift > 0.02 && shift < 0.98 && (
+        <g opacity={bump(shift) * 0.9}>
+          {(() => {
+            const b0 = blobGeom(0);
+            const b1 = blobGeom(shift);
+            const y = D.y0 + b0.cy * deck.s;
+            return (
+              <g>
+                <line x1={D.x0 + b0.cx * deck.s} y1={y} x2={D.x0 + b1.cx * deck.s + 40} y2={y} stroke="#ffffff" strokeWidth={4} strokeLinecap="round" />
+                <path d={arrowHead(D.x0 + b1.cx * deck.s + 44, y, 0, 16)} fill="none" stroke="#ffffff" strokeWidth={4} strokeLinecap="round" />
+              </g>
+            );
+          })()}
+        </g>
+      )}
+
+      {/* ── line 1: inputs ────────────────────────────────────────────── */}
+      {(() => {
+        const out = v('l1Out');
+        const dl = v('depthLabel') * (1 - out);
+        const ti = v('textIn');
+        const ri = v('refIn');
+        const tx = 1080 + 260 * (1 - smooth(ti)) + 200 * out;
+        const rx = 1080 + 260 * (1 - smooth(ri)) + 200 * out;
+        return (
+          <g>
+            <Label x={db.x0} y={db.y0 + db.h + 40} size={26} anchor="start" opacity={dl}>
+              <tspan fill={SOFT}>depth:</tspan> distance from camera
+            </Label>
+            <Label x={nb.x0 + nb.w + 18} y={nb.y0 + 150} size={26} anchor="start" opacity={nOut * (1 - out) * clamp01(split < 0.01 ? 1 : 0) * (deck.s > 0.65 ? 1 : 0)}>
+              <tspan fill={SOFT}>normals:</tspan>
+            </Label>
+            <Label x={nb.x0 + nb.w + 18} y={nb.y0 + 182} size={26} anchor="start" opacity={nOut * (1 - out) * (deck.s > 0.65 ? 1 : 0)}>
+              which way a
+            </Label>
+            <Label x={nb.x0 + nb.w + 18} y={nb.y0 + 214} size={26} anchor="start" opacity={nOut * (1 - out) * (deck.s > 0.65 ? 1 : 0)}>
+              surface faces
+            </Label>
+            <TextCard cx={tx} cy={150} opacity={ti * (1 - out)} />
+            <Label x={tx} y={98} size={28} opacity={ti * (1 - out)}>text</Label>
+            <MiniFrame uid={UID} cx={rx} cy={320} w={200} kind="ref" opacity={ri * (1 - out)} glow={0.35 * ri} />
+            <AnchorGlyph x={rx - 100} y={262} size={40} opacity={v('anchor') * (1 - out)} />
+            <Label x={rx} y={414} size={26} opacity={ri * (1 - out)}>reference frame,</Label>
+            <Label x={rx} y={446} size={26} opacity={ri * (1 - out)}>
+              <tspan fill={GOLD}>clean</tspan>, never noisy
+            </Label>
+          </g>
+        );
+      })()}
+
+      {/* ── line 2: the fixed colour path ─────────────────────────────── */}
+      {(() => {
+        const st = v('strip') * (1 - v('l2Out'));
+        if (st <= 0.01) return null;
+        const x0 = 380;
+        const w = 520;
+        const y = 474;
+        return (
+          <g opacity={1 - v('l2Out')}>
+            <rect x={x0} y={y} width={w * v('strip')} height={28} rx={8} fill={`url(#${UID}-strip)`} />
+            <rect x={x0} y={y} width={w} height={28} rx={8} fill="none" stroke="#ffffff" strokeOpacity={0.35 * st} strokeWidth={2} />
+            <Label x={x0 - 14} y={y + 24} size={28} anchor="end" opacity={st}>near</Label>
+            <Label x={x0 + w + 14} y={y + 24} size={28} anchor="start" opacity={st}>far</Label>
+            <MathLabel tex={'t = 1 - \\left(1 + d/10\\right)^{-2}'} x={1104} y={262} fontSize={24} color={INK} opacity={clamp01(st * 1.4 - 0.3)} anchor="middle" />
+          </g>
+        );
+      })()}
+      {v('cross') > 0.01 && (
+        <g opacity={v('cross')}>
+          <path d={`M ${HOME.x - 120} ${HOME.y - 120} L ${HOME.x + 120} ${HOME.y + 120} M ${HOME.x + 120} ${HOME.y - 120} L ${HOME.x - 120} ${HOME.y + 120}`} stroke={WRONG} strokeWidth={18} strokeLinecap="round" />
+          <Label x={1100} y={140} size={28} color={WRONG}>arbitrary labels</Label>
+        </g>
+      )}
+
+      {/* ── line 3 labels ─────────────────────────────────────────────── */}
+      <Label x={deck.x} y={D.y0 + D.h + 46} size={28} opacity={v('poolLabel')}>
+        average 4 × 4 cells → 1
+      </Label>
+      <Label x={985} y={142} size={30} color={VIOLET_LIT} opacity={v('latLabel') * (1 - v('l3Out'))}>
+        latent patches
+      </Label>
+      <Label x={985} y={414} size={26} opacity={v('chunkLabel') * (1 - v('l3Out'))}>
+        <tspan fill={VIOLET_LIT}>patch</tspan> = compressed video chunk
+      </Label>
+
+      {/* ── line 4 labels ─────────────────────────────────────────────── */}
+      {(() => {
+        const o4 = 1 - v('l4Out');
+        const names = split * (1 - clamp01(merge * 1.6));
+        return (
+          <g>
+            <Label x={deck.x - sepX} y={D.y0 - 22} size={30} opacity={names}>depth</Label>
+            <Label x={deck.x + sepX} y={D.y0 - 22} size={30} opacity={names}>normal</Label>
+            <Label x={D.x0 + D.w + 30} y={deck.y - 20} size={30} anchor="start" opacity={v('avgLabel') * o4}>
+              (depth + normal) ÷ 2
+            </Label>
+            <Label x={deck.x} y={D.y0 + D.h + 48} size={28} opacity={v('projLabel') * o4}>
+              same projection as images
+            </Label>
+            <Label x={D.x0 + D.w + 30} y={deck.y + 36} size={30} anchor="start" color={GEO_LIT} opacity={v('markLabel') * o4}>
+              geometry marker G
+            </Label>
+          </g>
+        );
+      })()}
+
+      {/* ── token grids (lines 5 to 7) ─────────────────────────────────── */}
+      {gridsOpacity > 0.01 && (bgDim > 0.01 || gGrow > 0) && (
+        <g opacity={gridsOpacity}>
+          {/* the amber image grid */}
+          {rPos.x < 1400 && (
+            <g>
+              <g transform={`translate(${rb.x0},${rb.y0}) scale(${rPos.s})`}>
+                <PaintedScene uid={UID} shift={1} opacity={0.4 * (1 - overlay)} />
+                <rect x={0} y={0} width={FRAME_W} height={FRAME_H} rx={22} fill="#141925" opacity={0.5 + 0.3 * overlay} />
+                {Array.from({ length: IR * IC }, (_, k) => {
+                  const r = Math.floor(k / IC);
+                  const c = k % IC;
+                  const u = stag(iGrow, r + c * 0.04, IR, 2);
+                  if (u <= 0) return null;
+                  const h = hash(r, c, step);
+                  const n = noiseNow * (0.55 + 0.45 * hash(r, c, 7));
+                  const base = hexRGB(IMG);
+                  const nc: RGB = h > 0.5 ? [0.95, 0.93, 0.88] : [0.08, 0.07, 0.06];
+                  const col = mixRGB(base, nc, n * (0.35 + 0.6 * hash(c, r, step + 1)));
+                  const sz = (I_W - 5) * smooth(u);
+                  const inHi = r >= 3 && r <= 7 && c >= 7 && c <= 11;
+                  return (
+                    <rect key={k} x={(c + 0.5) * I_W - sz / 2} y={(r + 0.5) * I_H - sz / 2} width={sz} height={sz} rx={3} fill={css(col)} opacity={inHi ? 1 : 1 - 0.6 * v('hi')} />
+                  );
+                })}
+                {/* one teal cell's worth of image tokens lights up */}
+                {v('hi') > 0.01 && (
+                  <g clipPath={`url(#${UID}-hi)`} opacity={v('hi')}>
+                    {Array.from({ length: 5 * 5 }, (_, k) => {
+                      const r = 3 + Math.floor(k / 5);
+                      const c = 7 + (k % 5);
+                      return <rect key={k} x={c * I_W + 2.5} y={r * I_H + 2.5} width={I_W - 5} height={I_H - 5} rx={3} fill={IMG_LIT} />;
+                    })}
                   </g>
                 )}
-                {/* the finished geometry token */}
-                <g opacity={clamp01(embedU * 2 - 1)}>
-                  <rect x={MERGE_AT.x - 18} y={MERGE_AT.y + 104} width={36} height={36} rx={6} fill={css(meanCol)} stroke={WARM} strokeWidth={2} />
-                  <Code x={MERGE_AT.x + 30} y={MERGE_AT.y + 128} text="G — one geometry token" color={TEXT} size={12} />
-                </g>
               </g>
-            )}
-
-            {/* condition chips (beat 2) */}
-            <g opacity={g(scene.condLbl)}>
-              <Code x={DEPTH_AT.x} y={DEPTH_AT.y - 16} text="condition.depth" color={ACCENT} size={12} />
-              <Code x={NORMAL_AT.x} y={NORMAL_AT.y - 16} text="condition.normal" color={TEAL} size={12} />
-              <Code x={DEPTH_AT.x} y={DEPTH_AT.y + ROWS * CELL + 26} text="Cosmos3Condition { text, depth, normal, fps }" color={MUTED} size={12} />
-              <rect x={DEPTH_AT.x} y={DEPTH_AT.y + ROWS * CELL + 40} width={118} height={26} rx={6} fill={PANEL} stroke={MUTED} strokeOpacity={0.5} />
-              <Code x={DEPTH_AT.x + 59} y={DEPTH_AT.y + ROWS * CELL + 57} text="text prompt" color={MUTED} size={11} anchor="middle" />
-              <rect x={DEPTH_AT.x + 130} y={DEPTH_AT.y + ROWS * CELL + 40} width={196} height={26} rx={6} fill={PANEL} stroke={POSITIVE} strokeOpacity={0.6} />
-              <Code x={DEPTH_AT.x + 228} y={DEPTH_AT.y + ROWS * CELL + 57} text="clean reference frame C0" color={POSITIVE} size={11} anchor="middle" />
-              <Note x={DEPTH_AT.x + 340} y={DEPTH_AT.y + ROWS * CELL + 58} text="anchor appearance" size={11} />
+              <rect x={rb.x0} y={rb.y0} width={rb.w} height={rb.h} rx={22 * rPos.s} fill="none" stroke={IMG} strokeOpacity={0.8} strokeWidth={2.5} />
             </g>
-
-            {/* colorize_depth (beat 3) */}
-            <g opacity={g(scene.colorLbl)}>
-              <Code x={DEPTH_AT.x} y={DEPTH_AT.y - 16} text="colorize_depth(depth, scale)" color={WARM} size={12} />
-              <MathLabel tex={'u(d) = 1 - \\left(1 + \\tfrac{d \\cdot \\text{scale}}{10}\\right)^{-2},\\quad \\text{scale}=1'} x={DEPTH_AT.x}
-                y={DEPTH_AT.y + ROWS * CELL + 30} fontSize={15} color={TEXT} anchor="start" boxWidth={420} />
-              {/* the fixed RGB-cube path, seven segments */}
-              {Array.from({ length: 70 }, (_, k) => (
-                <rect key={k} x={DEPTH_AT.x + k * 3.8} y={DEPTH_AT.y + ROWS * CELL + 58} width={3.8} height={12}
-                  fill={css(colorizeRGB((k + 0.5) / 70))} />
-              ))}
-              <Note x={DEPTH_AT.x} y={DEPTH_AT.y + ROWS * CELL + 86} text="near: u→0 (black)" size={12} />
-              <Note x={DEPTH_AT.x + 266} y={DEPTH_AT.y + ROWS * CELL + 86} text="far: u→1 (white)" size={12} anchor="end" />
-            </g>
-
-            {/* downsample / encode labels (beat 4) */}
-            <g opacity={g(scene.encLbl)}>
-              <Code x={DEPTH_AT.x} y={DEPTH_AT.y - 16} text="downsample_geometry · avg_pool2d(factor)" color={ACCENT} size={12} />
-              <Note x={DEPTH_AT.x} y={DEPTH_AT.y + ROWS * CELL + 26} text="toy 4×4 pooling of the display field — not model latents" size={12} />
-              <Code x={720} y={190} text="_encode_geometry → latent patches" color={SECONDARY} size={12} />
-              <Code x={720} y={350} text="depth" color={SECONDARY} size={12} />
-              <Code x={940} y={350} text="normal" color={TEAL} size={12} />
-            </g>
-
-            {/* beat 5 formula */}
-            <g opacity={g(scene.mergeLbl)}>
-              {/* formula band above the tile grids (y ≈ 146), clear of the frozen-encoder badge */}
-              <MathLabel tex={'G = W_{\\text{in}}\\,\\tfrac{D + N}{2} + e_{\\text{geo}}'} x={MERGE_AT.x + 20} y={146} fontSize={18} color={TEXT}
-                anchor="start" boxWidth={300} />
-              <Code x={MERGE_AT.x + 20} y={172} text="proj_in(torch.lerp(depth, normal, 0.5))" color={MUTED} size={12} />
-              <Note x={MERGE_AT.x + 20} y={192} text="proj_in = the shared image projection · tile values illustrative" size={12} />
-            </g>
-          </g>
-        )}
-
-        {/* ------------------------------------------------ beats 6–9: the real grids */}
-        {gridsU > 0 && (
+          )}
+          {/* the teal geometry grid */}
           <g>
-            {/* image grid, 15×26 = 390 */}
-            {Array.from({ length: IMG_GRID.rows }, (_, i) =>
-              Array.from({ length: IMG_GRID.cols }, (_, j) => {
-                const k = i * IMG_GRID.cols + j;
-                const u = clamp01(gridsU * (N_IMG + N_GEO) * 1.15 - k);
-                const x = IMG_AT.x + j * IMG_AT.cell;
-                const y = IMG_AT.y + i * IMG_AT.cell;
-                const near = focusU * clamp01(1 - Math.hypot(j - FOCUS_POS.col, i - FOCUS_POS.row) / 2.6);
-                const hot = sweepOn ? clamp01(1 - Math.abs(sweepX - (RIBBON.x + k * RIBBON.unit)) / 40) : 0;
-                const m = CLEAN_MASK[i][j];
-                const base: RGB = [0.13, 0.2, 0.36];
-                const cleanCol: RGB = m > 0 ? mix([0.1, 0.22, 0.2], [0.2, 0.83, 0.6], m) : [0.09, 0.12, 0.2];
-                const fill = css(mix(base, cleanCol, cleanU));
-                return (
-                  <rect key={k} x={x + 0.5} y={y + 0.5} width={IMG_AT.cell - 1} height={IMG_AT.cell - 1} rx={1.5} fill={fill}
-                    opacity={u * (focusU > 0 ? 0.3 + 0.7 * near : 1)} stroke={hot > 0 ? WARM : ACCENT}
-                    strokeOpacity={hot > 0 ? hot : 0.35} />
-                );
-              }),
-            )}
-            {/* geometry grid, 4×7 = 28 — same extent, coarser cells */}
-            <g opacity={geoO}>
-              {Array.from({ length: GEO_GRID.rows }, (_, i) =>
-                Array.from({ length: GEO_GRID.cols }, (_, j) => {
-                  const k = N_IMG + i * GEO_GRID.cols + j;
-                  const u = clamp01(gridsU * (N_IMG + N_GEO) * 1.15 - k);
-                  const x = geoX + j * GEO_AT.cellW;
-                  const y = GEO_AT.y + i * GEO_AT.cellH;
-                  const isFocus = i === FOCUS_CELL.i && j === FOCUS_CELL.j;
-                  const hot = sweepOn ? clamp01(1 - Math.abs(sweepX - (RIBBON.x + k * RIBBON.unit)) / 40) : 0;
-                  const dim = focusU > 0 && !isFocus ? 0.25 : 1;
-                  return (
-                    <rect key={k} x={x + 1} y={y + 1} width={GEO_AT.cellW - 2} height={GEO_AT.cellH - 2} rx={4}
-                      fill={SECONDARY} fillOpacity={lerp(0.28, 0.06, overlayU) * (isFocus && focusU > 0 ? 2 : 1)}
-                      stroke={hot > 0 ? WARM : isFocus && focusU > 0 ? WARM : SECONDARY} strokeOpacity={hot > 0 ? 1 : 0.8}
-                      strokeWidth={isFocus && focusU > 0 ? 2 : 1} opacity={u * dim} />
-                  );
-                }),
-              )}
-            </g>
-            {/* focus: coarse center → dense coordinates (beat 7) */}
-            {focusU > 0 && (
-              <g opacity={focusU}>
-                <circle cx={focusCx} cy={focusCy} r={6} fill={WARM} />
-                <circle cx={focusCx} cy={focusCy} r={14} fill="none" stroke={WARM} strokeWidth={1.5} strokeDasharray="3 3" />
-                <line x1={focusCx} y1={IMG_AT.y - 6} x2={focusCx} y2={IMG_AT.y + GRID_H + 6} stroke={WARM} strokeOpacity={0.45} />
-                <line x1={IMG_AT.x - 6} y1={focusCy} x2={IMG_AT.x + GRID_W + 6} y2={focusCy} stroke={WARM} strokeOpacity={0.45} />
+            {overlay < 0.99 && (
+              <g transform={`translate(${gb.x0},${gb.y0}) scale(${deck.s})`}>
+                <PaintedScene uid={UID} shift={1} opacity={0.4 * bgDim * (1 - overlay)} />
+                <rect x={0} y={0} width={FRAME_W} height={FRAME_H} rx={22} fill="#141925" opacity={0.5 * bgDim * (1 - overlay)} />
               </g>
             )}
-            <g opacity={g(scene.posLbl)}>
-              <Code x={IMG_AT.x} y={IMG_AT.y + GRID_H + 36} text="_grid_positions(temporal, grid, rgb_grid)" color={WARM} size={12} />
-              <MathLabel tex={`\\text{row} = (i+\\tfrac12)\\tfrac{${IMG_GRID.rows}}{${GEO_GRID.rows}} - \\tfrac12 = ${FOCUS_POS.row}\\qquad \\text{col} = (j+\\tfrac12)\\tfrac{${IMG_GRID.cols}}{${GEO_GRID.cols}} - \\tfrac12 = ${FOCUS_POS.col}`}
-                x={IMG_AT.x} y={IMG_AT.y + GRID_H + 54} fontSize={14} color={TEXT} anchor="start" boxWidth={520} />
-              <Note x={IMG_AT.x} y={IMG_AT.y + GRID_H + 86} text={`coarse cell (${FOCUS_CELL.i}, ${FOCUS_CELL.j}) · same temporal coordinate as the image tokens of its frame`} size={12} />
-            </g>
-
-            {/* grid labels + braces (beat 6) */}
-            <g opacity={g(scene.gridLbl)}>
-              <Brace x0={IMG_AT.x} x1={IMG_AT.x + GRID_W} y={IMG_AT.y + GRID_H + 8} below u={1} color={ACCENT}
-                label={`${N_IMG} image tokens · ${IMG_GRID.rows}×${IMG_GRID.cols}`} fontSize={13} opacity={1 - overlayU} />
-              <Brace x0={geoX} x1={geoX + GRID_W} y={IMG_AT.y + GRID_H + 8} below u={1} color={SECONDARY}
-                label={`${N_GEO} geometry tokens · ${GEO_GRID.rows}×${GEO_GRID.cols}`} fontSize={13} opacity={(1 - overlayU) * geoO} />
-              {/* separate labels while the grids sit apart; one alignment label once they coincide */}
-              <Code x={IMG_AT.x} y={IMG_AT.y - 14} text="rgb_tokens — noisy image latents" color={ACCENT} size={12} o={(1 - cleanU) * (1 - overlayU)} />
-              <Code x={geoX} y={IMG_AT.y - 14} text="geometry tokens" color={SECONDARY} size={12} o={geoO * (1 - overlayU)} />
-              <Code x={IMG_AT.x} y={IMG_AT.y - 14} text="geometry tokens laid over rgb_tokens — same image extent" color={SECONDARY} size={12} o={overlayU} />
-              <Note x={640} y={150} text="at 480×832 output · per latent frame · actual counts, illustrative values" size={12} anchor="middle" o={1 - overlayU} />
-            </g>
-
-            {/* frame-major ribbon [R_f, G_f] (beat 8) */}
-            {ribbonU > 0 && (
-              <g opacity={g(scene.ribbonO)}>
-                <rect x={RIBBON.x} y={RIBBON.y} width={N_IMG * RIBBON.unit * ribbonU} height={RIBBON.h} rx={4} fill={ACCENT} fillOpacity={0.3} stroke={ACCENT} />
-                <rect x={RIBBON.x + N_IMG * RIBBON.unit} y={RIBBON.y} width={N_GEO * RIBBON.unit * ribbonU} height={RIBBON.h} rx={4}
-                  fill={SECONDARY} fillOpacity={0.4} stroke={SECONDARY} />
-                {sweepOn && <rect x={sweepX - 10} y={RIBBON.y - 6} width={20} height={RIBBON.h + 12} rx={4} fill={WARM} fillOpacity={0.45} />}
-                <g opacity={g(scene.ribbonLbl)}>
-                  <Code x={RIBBON.x} y={RIBBON.y - 10} text="GeometryFrames.chunk → frame-major [R_f, G_f]" color={TEXT} size={12} />
-                  <Code x={RIBBON.x + (N_IMG * RIBBON.unit) / 2} y={RIBBON.y + RIBBON.h + 18} text={`R_f · ${N_IMG}`} color={ACCENT} size={12} anchor="middle" />
-                  <Code x={RIBBON.x + (N_IMG + N_GEO / 2) * RIBBON.unit} y={RIBBON.y + RIBBON.h + 18} text={`G_f · ${N_GEO}`} color={SECONDARY} size={12} anchor="middle" />
-                  <Note x={RIBBON.x + ribbonW} y={RIBBON.y - 10} text="read together by every layer" size={12} anchor="end" />
-                  <Code x={RIBBON.x + ribbonW} y={RIBBON.y + RIBBON.h + 46} text="rgb_tokens(hidden) → decode_velocity" color={POSITIVE} size={12} anchor="end" o={cleanU} />
+            {Array.from({ length: GR * GC }, (_, k) => {
+              const r = Math.floor(k / GC);
+              const c = k % GC;
+              const u = stag(gGrow, r * GC + c, GR * GC, 3);
+              if (u <= 0) return null;
+              const x = gb.x0 + c * G_W * deck.s;
+              const y = gb.y0 + r * G_H * deck.s;
+              const w = G_W * deck.s;
+              const h = G_H * deck.s;
+              const sz = smooth(u);
+              const isHi = r === HI.r && c === HI.c;
+              const hi = isHi ? v('hi') : 0;
+              const fillA = lerp(0.88, 0.1, overlay);
+              return (
+                <g key={k}>
+                  <rect
+                    x={x + 5 + (w - 10) * (1 - sz) * 0.5}
+                    y={y + 5 + (h - 10) * (1 - sz) * 0.5}
+                    width={(w - 10) * sz}
+                    height={(h - 10) * sz}
+                    rx={10}
+                    fill={GEO}
+                    fillOpacity={fillA}
+                    stroke={hi > 0.01 ? '#ffffff' : GEO_LIT}
+                    strokeWidth={3 + 2 * hi}
+                  />
                 </g>
-              </g>
-            )}
-            <Code x={IMG_AT.x} y={IMG_AT.y - 14} text="velocity (update direction) → cleaner frame (schematic)" color={POSITIVE} size={12} o={cleanU * (1 - g(scene.cuesO))} />
+              );
+            })}
+            <rect x={gb.x0} y={gb.y0} width={gb.w} height={gb.h} rx={22 * deck.s} fill="none" stroke={GEO_LIT} strokeOpacity={0.8 * bgDim * (1 - overlay)} strokeWidth={2.5} />
+          </g>
+          {/* the transformer reading sweep */}
+          {v('read') > 0.01 && v('read') < 0.999 && (
+            <rect x={HOME.x - FRAME_W / 2} y={HOME.y - FRAME_H / 2 - 60 + v('read') * (FRAME_H + 60)} width={FRAME_W} height={60} fill={`url(#${UID}-read)`} />
+          )}
+          {/* frame t stamp */}
+          {v('stamp') * (1 - v('l6Out')) > 0.01 && (
+            <g opacity={v('stamp') * (1 - v('l6Out'))} transform={`translate(${HOME.x + FRAME_W / 2 - 70},${HOME.y - FRAME_H / 2 - 4}) scale(${1 + 0.3 * (1 - v('stamp'))})`}>
+              <rect x={-62} y={-22} width={124} height={44} rx={22} fill="#f1f4f8" />
+              <text x={0} y={10} fontSize={28} fontWeight={700} fontFamily={ui} fill="#141925" textAnchor="middle">
+                frame t
+              </text>
+            </g>
+          )}
+        </g>
+      )}
 
-            {/* beat 9: three cues + the tape toward chapter 2 */}
-            {g(scene.cuesO) > 0 && (
-              <g opacity={g(scene.cuesO)}>
-                <Note x={IMG_AT.x + GRID_W / 2} y={IMG_AT.y - 16} text="the frame" color={TEXT} size={14} anchor="middle" />
-                <g>
-                  <rect x={530} y={200} width={220} height={30} rx={8} fill={PANEL} stroke={SECONDARY} strokeOpacity={0.7} />
-                  <Code x={640} y={220} text="geometry → what is depicted" color={SECONDARY} size={12} anchor="middle" />
-                  <rect x={530} y={246} width={220} height={30} rx={8} fill={PANEL} stroke={POSITIVE} strokeOpacity={0.7} />
-                  <Code x={640} y={266} text="reference C0 → appearance" color={POSITIVE} size={12} anchor="middle" />
-                  <rect x={530} y={292} width={220} height={30} rx={8} fill={PANEL} stroke={MUTED} strokeOpacity={0.7} />
-                  <Code x={640} y={312} text="text → appearance" color={MUTED} size={12} anchor="middle" />
-                </g>
-                <Note x={TAPE.x} y={TAPE.y - 12} text="next: remembering earlier frames" color={WARM} size={12} />
-              </g>
-            )}
-            {tapeU > 0 &&
-              Array.from({ length: TAPE.n }, (_, k) => {
-                const u = clamp01(tapeU * TAPE.n - k);
+      {/* ── token labels ───────────────────────────────────────────────── */}
+      {(() => {
+        const cnt = v('counts');
+        if (cnt <= 0.01) return null;
+        const side = smooth(v('sideNums'));
+        const gx = lerp(340, 176, side);
+        const ix = lerp(940, 1104, side);
+        const ny = lerp(458, 262, side);
+        const ly = lerp(494, 302, side);
+        const iShown = iGrow > 0 ? 1 : 0;
+        return (
+          <g>
+            <Label x={gx} y={ny} size={92} weight={800} color={GEO_LIT} opacity={cnt}>{gCount}</Label>
+            <Label x={gx} y={ly} size={28} color={GEO_LIT} opacity={cnt}>geometry tokens</Label>
+            <Tag x={gx - 70 - 36 * (gCount > 9 ? 1 : 0)} y={ny - 30} letter="G" size={30} opacity={cnt} />
+            <Label x={ix} y={ny} size={92} weight={800} color={IMG_LIT} opacity={cnt * iShown}>{iCount}</Label>
+            <Label x={ix} y={ly} size={28} color={IMG_LIT} opacity={cnt * iShown}>image tokens</Label>
+            <Tag x={ix - 66 - 28 * (iCount > 9 ? 1 : 0) - 28 * (iCount > 99 ? 1 : 0)} y={ny - 30} letter="R" size={30} opacity={cnt * iShown} />
+          </g>
+        );
+      })()}
+      <Label x={640} y={62} size={28} opacity={v('resLabel')}>480 × 832 pixels</Label>
+      <Label x={HOME.x - FRAME_W / 2} y={62} size={28} anchor="start" opacity={v('extentLabel') * (1 - v('l6Out'))}>
+        same extent
+      </Label>
+      <Label x={640} y={HOME.y + FRAME_H / 2 + 50} size={28} opacity={v('hi')}>
+        one <tspan fill={GEO_LIT}>teal</tspan> cell ≈ 14 <tspan fill={IMG_LIT}>image</tspan> cells: 390 ÷ 28
+      </Label>
+      <Label x={640} y={HOME.y + FRAME_H / 2 + 50} size={28} opacity={v('coarse') * (1 - v('l6Out'))}>
+        coarse: can drop thin structures
+      </Label>
+
+      {/* ── line 7: the transformer ────────────────────────────────────── */}
+      {(() => {
+        const hs = v('housing') * (1 - l7Out);
+        if (hs <= 0.01) return null;
+        const g = smooth(v('housing'));
+        const x0 = HOME.x - FRAME_W / 2;
+        const y0 = HOME.y - FRAME_H / 2;
+        return (
+          <g opacity={1 - l7Out}>
+            {[42, 28, 14].map((m, k) => (
+              <rect
+                key={m}
+                x={x0 - m * g}
+                y={y0 - m * g}
+                width={FRAME_W + 2 * m * g}
+                height={FRAME_H + 2 * m * g}
+                rx={22 + m}
+                fill="none"
+                stroke="#b3adff"
+                strokeOpacity={(0.25 + 0.2 * k) * g}
+                strokeWidth={3}
+              />
+            ))}
+            <rect x={x0 - 42} y={y0 - 42 + ((life * 9) % 1) * (FRAME_H + 84 - 8)} width={FRAME_W + 84} height={8} fill="#b3adff" opacity={0.12 * g} />
+            <Label x={170} y={140} size={34} color="#c9c4ff" opacity={g}>transformer</Label>
+            {/* velocity: only from the image tokens */}
+            {v('vel') > 0.01 &&
+              [190, 260, 330].map((y, k) => {
+                const p = clamp01(v('vel') * 1.4 - k * 0.2);
+                const x1 = 962 + 34;
+                const x2 = x1 + 150 * smooth(p);
+                const pulse = clean > 0 && clean < 1 ? 0.5 + 0.5 * Math.cos((clean * 4 % 1) * Math.PI * 2) : 1;
                 return (
-                  <rect key={k} x={TAPE.x + k * TAPE.dx} y={TAPE.y} width={TAPE.w * u} height={TAPE.h} rx={4} fill={PANEL}
-                    stroke={k === 0 ? POSITIVE : WARM} strokeOpacity={0.8} opacity={u} />
+                  <g key={y} opacity={p > 0 ? 1 : 0}>
+                    <line x1={x1} y1={y} x2={x2} y2={y} stroke={ROSE} strokeWidth={7} strokeLinecap="round" opacity={0.6 + 0.4 * pulse} />
+                    {p > 0.3 && <path d={arrowHead(x2 + 4, y, 0, 18)} fill="none" stroke={ROSE_LIT} strokeWidth={6} strokeLinecap="round" />}
+                  </g>
                 );
               })}
+            <Label x={1110} y={128} size={32} color={ROSE_LIT} opacity={v('vel')}>velocity:</Label>
+            <Label x={1110} y={162} size={24} color={SOFT} opacity={v('vel')}>cleans the frame</Label>
+            <Label x={170} y={292} size={28} color={GEO_LIT} opacity={v('readOnly')}>geometry:</Label>
+            <Label x={170} y={326} size={28} color={GEO_LIT} opacity={v('readOnly')}>read only</Label>
+            <Label x={1110} y={398} size={24} color={IMG_LIT} opacity={v('noise')}>from the</Label>
+            <Label x={1110} y={428} size={24} color={IMG_LIT} opacity={v('noise')}>noisy image tokens</Label>
           </g>
-        )}
-      </Camera>
+        );
+      })()}
 
-      {/* HUD — outside the camera transform */}
-      <text x={48} y={64} fill={TEXT} fontFamily={font.ui} fontSize={24} fontWeight={600}>Geometry becomes tokens</text>
-      <Chip x={48} text="Illustrative values; no model inference" o={g(scene.chipO)} color={WARM} />
-      <Chip x={330} text="released renderer only · 06bb462" o={g(scene.chipO)} color={MUTED} />
-    </g>
+      {/* ── line 8: the finished frame ─────────────────────────────────── */}
+      {final > 0.01 && (
+        <g>
+          <g transform={`translate(${HOME.x - FRAME_W / 2},${HOME.y - FRAME_H / 2})`} opacity={final}>
+            <PaintedScene uid={UID} shift={1} warm={v('warm')} />
+            <rect x={0} y={0} width={FRAME_W} height={FRAME_H} rx={22} fill="none" stroke="#ffffff" strokeOpacity={0.25} strokeWidth={2} />
+          </g>
+          {v('outline') > 0.01 &&
+            (() => {
+              const b = blobGeom(1);
+              const cx = HOME.x - FRAME_W / 2 + b.cx;
+              const cy = HOME.y - FRAME_H / 2 + b.cy;
+              const per = Math.PI * (3 * (b.rx + b.ry) - Math.sqrt((3 * b.rx + b.ry) * (b.rx + 3 * b.ry)));
+              return (
+                <ellipse
+                  cx={cx}
+                  cy={cy}
+                  rx={b.rx + 6}
+                  ry={b.ry + 6}
+                  fill="none"
+                  stroke={GEO_LIT}
+                  strokeWidth={6}
+                  strokeDasharray={per + 40}
+                  strokeDashoffset={(per + 40) * (1 - v('outline'))}
+                />
+              );
+            })()}
+          <Label x={170} y={230} size={30} color={GEO_LIT} opacity={v('geoLabel')}>geometry:</Label>
+          <Label x={170} y={266} size={28} opacity={v('geoLabel')}>what and where</Label>
+          <Label x={1110} y={230} size={30} color={GOLD} opacity={v('refLabel')}>reference + text:</Label>
+          <Label x={1110} y={266} size={28} opacity={v('refLabel')}>how it looks</Label>
+          <MiniFrame uid={UID} cx={1110} cy={350} w={150} kind="ref" opacity={v('refLabel')} />
+          <Label x={640} y={HOME.y + FRAME_H / 2 + 50} size={26} color={SOFT} weight={500} opacity={v('spinNote')}>
+            geometry can’t show spin or colour
+          </Label>
+          <Label x={196} y={470} size={30} color={BLUE_LIT} opacity={clamp01(v('ghosts') * 1.6 - 0.4)}>earlier frames?</Label>
+        </g>
+      )}
+    </Camera>
   );
 }
 

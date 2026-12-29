@@ -5,6 +5,43 @@
   "subtitle": "Inside Qwen-RLCD generation",
   "animal": "animal.webp",
   "accent": "#a78bfa",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,15 +51,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        7.465,
-        17.299,
-        25.147,
-        34.145,
-        44.791,
-        52.186,
-        61.092
+        9.884,
+        21.105,
+        30.566,
+        40.909,
+        54.886,
+        64.07,
+        74.691
       ],
-      "duration": 69.938
+      "duration": 85.91
     },
     {
       "number": 2,
@@ -32,15 +69,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        7.709,
-        16.66,
-        24.81,
-        31.695,
-        42.11,
-        50.26,
-        57.911
+        8.901,
+        19.992,
+        30.711,
+        38.949,
+        50.816,
+        60.89,
+        71.052
       ],
-      "duration": 65.435
+      "duration": 82.003
     },
     {
       "number": 3,
@@ -50,15 +87,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.591,
-        16.997,
-        25.74,
-        32.996,
-        43.131,
-        52.826,
-        59.269
+        10.271,
+        24.447,
+        34.966,
+        49.138,
+        60.566,
+        71.595,
+        80.576
       ],
-      "duration": 67.199
+      "duration": 91.994
     },
     {
       "number": 4,
@@ -68,12 +105,13 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        7.953,
-        16.777,
-        26.518,
-        36.77
+        9.638,
+        20.612,
+        30.355,
+        42.842
       ],
-      "duration": 45.9
+      "duration": 59.817
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

@@ -2,343 +2,363 @@
  "slug": "sds-sales-rank",
  "title": "The Sales Rank",
  "gradedAt": "2026-12-29",
- "fingerprint": "25483574a06da39d",
- "watchedAt": "2026-12-29T08:28:09.396Z",
+ "fingerprint": "35afccf22b6a7759",
+ "watchedAt": "2026-12-29T14:17:12.661Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
- "round": 2,
- "gradedAgain": {
-  "previousMean": 7.31,
-  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
- },
+ "round": 3,
  "scores": {
-  "accuracy": 6.5,
+  "accuracy": 7,
   "depth": 6.5,
   "clarity": 7.5,
-  "story": 7,
-  "visual": 8,
+  "story": 7.5,
+  "visual": 7.5,
   "sync": 8.5,
   "sound": 8,
-  "curiosity": 7
+  "curiosity": 7.5
  },
- "mean": 7.38,
+ "mean": 7.5,
  "pass": false,
  "notes": {
-  "accuracy": "The arithmetic checks out: 40 bytes × 1 billion = 40 GB, 400 writes a second, 40,000 reads, 2 + 1 = 3, and 7 sold. The overreaches are in chapter 3 at 0:00, where the job's output is called 'a small relational table' although it holds a row for every product sold in each category, and at 0:53, where 'no single database should take that on alone' is a blanket rule the source does not state. Chapter 2 at 1:35 hides the cost of a hot key. The 250 µs memory figure at ch3 0:11–0:25 has no source.",
-  "depth": "The mechanisms are real: key and value, shuffle, the flip, and a partitioned sort, with the numbers that motivate them. Missing are the hot-key limit (one reducer gets every value for a popular product), why a full sort is wasteful for a top-N list, and how the cache stays fresh between hourly runs (ch3 1:09 to 1:34). The flip is called 'the cleverest line in the job' at ch2 0:51 but is never named, so an expert would find it oversold.",
-  "clarity": "Beats are short and speakable, with one idea per line, and the frame shows the idea. 'Key' and 'value' are defined before use at ch2 0:29 and 'shuffle' is explained at 0:38. 'Partition' (ch2 0:51, 1:06), 'reverse proxy' (ch3 0:26), 'REST' (ch3 0:38) and 'replica' (ch3 1:22) are used without a definition a newcomer would need.",
-  "story": "The arc works: ch1 plants the one-machine sort and ends with 'the next chapter watches it run'; ch2 returns to 'a billion receipts' and the sliding week; ch3 pays off with the hourly run and receipts retiring to the store. The finale 'That is sales rank.' (ch3 1:51) only restates the title and is not a closing line worth remembering.",
-  "visual": "The frames carry the idea: receipt fields light up as when, what, which category and how many (ch1 0:38 to 0:47); the shuffle arrows and '2 + 1 = 3' (ch2 0:40 to 0:52); partitions sorting smallest first and then the crown and '7 sold' (ch2 1:16 to 1:34). The frames are legible and the last frames are clean. Held back a little by the abstract 'map code' grid (ch1 1:29 to 1:37) and the dense table and replica stack in ch3 1:22.",
-  "sync": "Labels land about 0.1 to 0.4 s after their words, no number appears early, and the picture is never more than 36 ms from the sound. Motion lands on what is named: the sort appears as the flip is spoken (ch2 0:55 to 1:06), and the cache lights up when 'popular categories' is said (ch3 1:09). Nothing sits still for long.",
-  "sound": "Across 25 lines the pace is 118–168 wpm in ch1, 135–168 in ch2 and 146–168 in ch3, with no slips, steady loudness at −17.3 to −17.4 LUFS, and pauses of at most 1.1 s. Eight lines (five in ch1, three in ch2) were time-stretched to 168 wpm, so the audio itself was altered. The measurement does not say which lines, so I could not judge the audible effect.",
-  "curiosity": "The chapters leave a clear model: sort by key, partition, then read from the end. 'Move the code, not the data' is memorable, and the links to the sample code and the paper give a reason to look further. The sharpest question, what a hot key does to one reducer, is waved away at ch2 1:35 rather than posed."
+  "accuracy": "The arithmetic holds: 1 billion × 40 bytes is 40 GB, 400 writes a second, 40,000 reads, and the leaderboards follow from the seven receipts (ch 2, 1:20–1:34). Three claims are weak: the 250 µs memory read and the 4× SSD and 80× disk ratios (ch 3, 0:23) have no cited source and come from an old latency table; 'a sort, for free' (ch 2, 1:06–1:15) hides that pass 2 is a second full job; and 'analytics moves to a data warehouse' (ch 3, 1:25) is stated as a design where the source says it 'could'.",
+  "depth": "The mechanisms are real: mapper and reducer, key and value, shuffle grouping, the key flip that uses the framework's sort, partitioning, and the sliding window. It stops short of an expert's question. Ch2 1:37 to 1:48 says 'nothing about this changes' while a very popular product lands on one reducer; hot-key skew is the real scaling risk and is never named. There is no combiner or pre-aggregation. Ch3 1:43 says the board is 'up to an hour behind' but never ties that staleness to the cache.",
+  "clarity": "Most terms are defined on screen: mapper and reducer, 'same key, same pile' for shuffle, the balanced-tree index, and the reverse proxy as 'the front door'. 'Partition' is used at ch2 0:55 before anything explains it. 'REST response' at ch3 0:52 is never explained. The sentences are speakable at 118 to 168 words a minute, and each beat carries one idea.",
+  "story": "A clean three-part arc: the problem and the one-machine plan (ch 1), the trick (ch 2), and the serving path (ch 3). Ch 1's 'the next chapter watches it run' is paid off, ch 2 ends 'Next: where they land, and who reads them', and ch 3's first table reuses ch 2's exact leaderboard rows (category 1: product2 3; category 2: product3 7). The closer, 'That is sales rank.', is a plain recap, and in the second half of ch 3 the chapter becomes a tour of components.",
+  "visual": "Ch2 carries its idea best: the flip, the partitions and the ascending lists show the trick without the caption. The weakest frames are ch1 0:39 to 1:00, where an unlabelled spinning platter sits through the writes and reads narration; ch2 1:45 to 1:48, where a stacked column stands for 'one popular key' without showing the problem; and ch3 1:22 to 1:34, where stacked replicas have tiny labels. The last frame of all three chapters is clean and legible.",
+  "sync": "Labels appear 0.1 to 0.4 s after their words (median), no number comes early, and nothing sits still for long. The key flip at ch2 0:55 and 'seven sold' at ch2 1:34 land on the words. The one lag is ch3 0:56 to 0:58, where 'writes: 400 a second' appears about 2 s after 'writes' is spoken.",
+  "sound": "Pace is in band everywhere: 147 wpm for ch 1, 147 for ch 2 and 142 for ch 3, with every line between 118 and 168. Loudness is steady at about -17.3 LUFS, there are no slips, and the longest pause is 1.1 s. Numbers are spoken as words and the sentences suit the ear. Two cautions: eight lines (five in ch 1, three in ch 2) were slowed to 168 wpm after the fact, and I cannot hear whether that is audible; ch 3 lines 1 and 6 are long lists a listener has to hold in mind.",
+  "curiosity": "'Read from the end', the flip that puts the count into the key, and 'move the code, not the data' are sharp mental models, and the sort-in-the-key trick gives a viewer something to check in the source. It stops short of leaving a question open: the hot-key problem it raises at 1:35 is never explained."
  },
  "issues": [
   {
    "chapter": 1,
-   "at": "1:33",
+   "at": "1:29",
    "severity": "major",
-   "problem": "'One answer is to stop moving the data to the computation... That trick has a name, map reduce' presents the locality principle as the name of the MapReduce framework. The cited source (section 3.4) describes locality as one scheduling goal inside MapReduce.",
-   "fix": "Name the principle 'data locality' and say map reduce is the framework that exploits it, e.g. 'That trick is called data locality, and map reduce is built around it.'",
+   "problem": "The chapter's central idea, 'move the code, not the data', is a static grid of identical icons from 1:29 to the end. Nothing moves to show code travelling to the data, and about four seconds hold still while the narrator says 'map reduce'.",
+   "fix": "Animate the map-code icons travelling to their receipt piles, or reuse the reversed-arrow motion from 1:20 so the picture shows the direction of movement.",
    "grader": 1
   },
   {
    "chapter": 1,
-   "at": "0:47",
+   "at": "1:29",
    "severity": "major",
-   "problem": "Five lines were time-stretched up to 168 wpm to fit their slots, so the voice sounds rushed. The densest sentence, 'A billion transactions a month at roughly forty bytes each is forty gigabytes..., four hundred writes a second, and one hundred times as many reads', packs four numbers into one breath.",
-   "fix": "Give chapter 1 room: lengthen the slots instead of stretching the audio, and split the envelope-math line into three sentences, one per number, each on its own beat with its label.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "1:12",
-   "severity": "major",
-   "problem": "The case against one machine rests on 'a week is about ten gigabytes'. One machine sorts 10 GB without strain, and the 'sort time' gauge has no scale, so the picture does not show why the naive plan fails. The source's 1.44 TB over three years and the hourly deadline would make the case, and the chapter uses neither.",
-   "fix": "Use the three-year figure or the hourly refresh as the reason to move the code, and give the sort-time gauge a scale or a number.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "1:37",
-   "severity": "major",
-   "problem": "'Nothing about this changes at a billion receipts... a very popular product in one category still lands on one machine' frames a hot-key bottleneck as reassurance. The shown reducer stack is exactly the skew problem, and the book never says it is a limit.",
-   "fix": "Say plainly that one hot key is one reducer's job, name the skew problem, and give one mitigation such as a combiner that pre-sums on the mapper side or splitting the hot key.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:35",
-   "severity": "major",
-   "problem": "'Nothing about this changes at a billion receipts … a very popular product still lands on one machine' presents the hot-key case as a non-issue. One reducer receives all of a popular key's values, so it is the slowest task in the job, and the chapter never says so.",
-   "fix": "State the cost: one reducer does all of that key's work and finishes last. Name the usual fixes (pre-aggregate in a combiner, or split the hot key) and show one.",
+   "problem": "'Stop moving the data to the computation' and 'move the code, not the data' overstate the source. The cited paper says the scheduler 'attempts' to run a map task where a replica of its input lives. Ch2's shuffle then moves intermediate data across machines, which contradicts the slogan.",
+   "fix": "Say 'run the code where the data already sits, when it can', then note that the shuffle still moves the smaller intermediate results.",
    "grader": 2
   },
   {
    "chapter": 2,
    "at": "1:06",
    "severity": "major",
-   "problem": "The quantity-in-the-key trick is described as giving 'a distributed sort … for free', smallest first, with 'partition by category'. The narration never says that the default partitioner will not keep categories together, or how the quantity compares. If it compares as text, 10 sorts before 9. The example uses only single digits, which hides this.",
-   "fix": "Name the custom partitioner. Say whether the quantity is numeric or zero-padded, and show a category with a quantity of 10 so the order is visible.",
-   "grader": 2
+   "problem": "'A sort, for free' suggests the sort costs nothing, but pass 2 is a second MapReduce job that reads and reshuffles the whole first-pass output, which the chapter itself shows as 'pass 2'.",
+   "fix": "Say 'a sort you do not have to write, paid for by a second full shuffle', or show pass 2 as a separate job over all the data.",
+   "grader": 1
   },
   {
    "chapter": 2,
-   "at": "1:06",
+   "at": "1:01",
    "severity": "major",
-   "problem": "The narration says that with the quantity in the key 'each comes out smallest first'. The sample uses only one-digit quantities. If the key is compared as text, a 10 sorts before a 2, so the stated rule is false for real receipts.",
-   "fix": "Put a quantity of 10 or more in the sample, and say that the key must sort numerically (zero-padded or typed) or the order is wrong.",
-   "grader": 3
+   "problem": "The arrow labelled 'keys are sorted before each reduce' sits over a list that is still unsorted. The sort is never shown happening; the rows only reorder when the partition split occurs at about 1:08.",
+   "fix": "Animate the rows reordering into ascending key order before the split, so the picture shows the sort the narrator describes.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "'Partition' is used ('within each partition', 'partition by category') and never defined. The partition boxes appear only at 1:16, so a newcomer cannot follow why the flip works.",
+   "fix": "Add one sentence before the first use: a partition is the slice of keys one reducer receives, and the framework sorts inside each slice. Show the partition boxes when the word is first spoken.",
+   "grader": 1
   },
   {
    "chapter": 2,
    "at": "1:35",
    "severity": "major",
-   "problem": "'Nothing about this changes at a billion receipts ... a very popular product ... still lands on one machine' presents hot-key skew as a non-issue. One reducer must take all of that product's values.",
-   "fix": "Say that the single machine is the cost, and name the usual remedy, such as pre-aggregating in the mapper or splitting the hot key.",
-   "grader": 3
+   "problem": "'Nothing about this changes at a billion receipts' presents the hot key as harmless. One reduce call handles all of a popular product's values, so that product's reducer becomes the slowest task. The trade-off is named in passing and not explained.",
+   "fix": "State the cost plainly: the hot key becomes the straggler. Name the usual fix, which is to split the hot key across several sub-keys and sum them in a second step.",
+   "grader": 1
   },
   {
    "chapter": 2,
    "at": "1:37",
    "severity": "major",
-   "problem": "Chapter 1 promises 'move the code, not the data' and says 'the next chapter watches it run'. Chapter 2's picture shows receipts streaming into machines one line at a time, and no mapper is shown holding its own receipts.",
-   "fix": "Draw each mapper sitting on its own block of receipts, as in Chapter 1 at 1:29, and narrate that the code runs where the data sits.",
+   "problem": "'Nothing about this changes at a billion receipts' and 'a very popular product still lands on one machine' (1:37 to 1:48) present hot-key skew as harmless. One hot key makes one reducer the bottleneck. The frame at 1:45 to 1:48 shows a column for that key without showing the problem.",
+   "fix": "Name the hot key as the scaling risk and give a mitigation, such as a combiner or pre-aggregation, or splitting the key.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:35",
+   "severity": "major",
+   "problem": "'Nothing about this changes at a billion receipts... still lands on one machine' is said as reassurance, while the stage shows a tall stack of values piling onto one reducer (1:47 to 1:55). A viewer sees a bottleneck the narration waves away, and nothing says why it is fine.",
+   "fix": "Say why the reducer copes: it folds values into a running sum, so a hot product costs time on one machine, not memory. Or name it as the skew trade-off it is.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "The flip puts the quantity into the key, and the video says the framework sorts it 'for free' so that 'smallest first' follows. That order holds only if the quantity sorts as a number. As text, '10' comes before '2'. The sort is also paid for in the shuffle, so 'free' is an overstatement. None of this is said, and an engineer would hit it first.",
+   "fix": "Add one line: the quantity must sort numerically (zero-pad it or use a numeric type), and the sort costs shuffle time.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:22",
+   "at": "0:23",
    "severity": "major",
-   "problem": "'Reading a megabyte costs about two hundred fifty microseconds', with the on-screen 'SSD 4x slower' and 'disk 80x slower', has no source in the chapter's source list. The figures are plausible latency-table values, but the book cannot trace them.",
-   "fix": "Cite a latency table for the three figures and show the source in the list, or drop the numbers and keep 'memory is much faster than disk'.",
+   "problem": "The 250 µs figure for reading 1 MB from memory, and the 4× SSD and 80× disk ratios, are not in any cited source (line 1 cites only the index claim). They come from an old latency table and are presented as current fact, and the comparison is on screen for about two seconds.",
+   "fix": "Cite the latency table with its date, or drop the numbers. If they stay, say they are rough figures from older hardware and keep the panel on screen for the length of the sentence.",
    "grader": 1
   },
   {
    "chapter": 3,
-   "at": "0:00",
+   "at": "1:20",
    "severity": "major",
-   "problem": "The job's output is called 'a small relational table', but the job writes a row for every product sold in each category (ch2 1:20–1:34 shows all of them), across 1,000 categories and up to 10 million products. Nothing sizes the table, and 'small' is not in the cited source.",
-   "fix": "Give the row count, or say the table keeps only the top N per category. Drop 'small' unless it is sized.",
+   "problem": "Line 6 packs read replicas, cache misses, a data warehouse, the object store and retention into about 14 seconds. 'Cache misses' and 'read replicas' are never explained, and the viewer has to track five components at once.",
+   "fix": "Split it into two beats: first, a read replica takes the requests the cache cannot answer (define the miss in a clause); second, old receipts go to cold storage and analytics goes to a warehouse.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "The stage shows '250 µs', '4× slower' and '80× slower' (0:23 to 0:25), and the narration says 'about two hundred fifty microseconds' (0:11 to 0:26). None of the cited sources contains these figures; the sources support only log-time lookup and in-memory data.",
+   "fix": "Cite a latency reference for the three figures, or drop the multipliers and keep the qualitative claim.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "0:53",
+   "at": "0:23",
    "severity": "major",
-   "problem": "'No single database should take that on alone' is stated as a rule. The source only says popular content should be served from a memory cache. One database can serve 40,000 indexed reads a second, so the line overgeneralizes and a viewer learns the wrong lesson.",
-   "fix": "Say why this load strains one database: the peaks, the hot categories, and the spikes the cache absorbs. Use the source's actual reasoning instead of a blanket rule.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:11",
-   "severity": "major",
-   "problem": "The 250 µs figure for reading 1 MB from memory, and the 4× (SSD) and 80× (disk) labels at 0:23–0:25, come from no cited source. The only claim sourced for this part is the log-time index point.",
-   "fix": "Cite a latency reference for these figures, or drop the numbers and keep the log-time point the source supports.",
+   "problem": "'250 µs' for reading a megabyte from memory, and the SSD '4× slower' and disk '80× slower' panel, are on stage for about 2 s (0:23 to 0:25). The narration does not mention the comparison, the big frames do not show it, and no cited source contains these figures. A viewer cannot trace them.",
+   "fix": "Cite a source for the latency table, or drop the ratios. If kept, hold the panel long enough to read and narrate the comparison.",
    "grader": 3
   },
   {
    "chapter": 1,
-   "at": "1:12",
+   "at": "0:39",
    "severity": "minor",
-   "problem": "'A week is about ten gigabytes' is marked verified, but the quoted source gives only 40 GB a month and 1.44 TB over three years. The weekly figure is a derivation (roughly 40 divided by 4).",
-   "fix": "Say 'about ten gigabytes a week, since forty a month is about four weeks' so the derivation is visible.",
-   "grader": 1
+   "problem": "A spinning platter with a red needle sits on screen unlabelled through the writes and reads narration (about 0:39 to 1:00). A viewer cannot tell what it represents.",
+   "fix": "Label it (for example 'disk') or remove it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Several lines in ch1 (and three in ch2) were hurried and time-stretched to 168 words a minute, the top of the band. The densest lines sound rushed.",
+   "fix": "Shorten the densest lines, such as the envelope math, so they sit near 150 words a minute without stretching.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'Ten million products' is spoken, but none of the quoted lines for this sentence contains it. The quotes cover only the 1000 categories and the hourly refresh.",
+   "fix": "Add the source quote for the ten million figure, or mark it as an assumption.",
+   "grader": 3
   },
   {
    "chapter": 1,
    "at": "1:20",
    "severity": "minor",
-   "problem": "'The naive plan ... gets harder as the pile grows' is shown by a sort-time gauge that just loops, with no number and no visible growth.",
-   "fix": "Show sort time rising with pile size, or put a figure on the gauge.",
+   "problem": "'A week is about ten gigabytes' is marked 'verified', but the cited lines give 40 GB a month and 1.44 TB over three years. The weekly figure is derived (about 40 divided by 4.3), so the label overstates it.",
+   "fix": "Say the weekly figure is derived from the monthly one, or change the label to derived.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "'That trick has a name, map reduce' treats data locality as if it were MapReduce's name. The cited section describes one scheduling behaviour of MapReduce. The principle is data locality, and MapReduce is the framework that uses it.",
+   "fix": "Name the principle as data locality, and say MapReduce is the framework that exploits it.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The move-the-code promise is made at 1:29 and never returns in chapter 2. The chapter 2 machines hold no receipts, so the locality idea is asserted rather than shown.",
+   "fix": "In chapter 2, show each machine holding its own receipts when the mapper starts, so the code visibly goes to the data.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The last frame of line 4 (60.3 s) shows a grey rectangle sweeping across the disk while the '100 ×' and '40,000 a second' labels are still arriving. It reads as a wipe artifact, not a settled frame.",
+   "fix": "Remove the wipe, or finish it before the line ends.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Five lines of chapter 1 hurried past 170 words a minute and had to be time-stretched to 168 before measurement (chapter 2 has three such lines). The evidence does not say which lines, and stretched speech can colour the voice.",
+   "fix": "Trim those lines so they fit at natural pace, and name them in the evidence so the fix is targeted.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "1:04",
+   "at": "1:51",
    "severity": "minor",
-   "problem": "'Partition' is used in 'within each partition' and 'partition by category' without ever being defined, so a newcomer cannot follow why the sort stops at a partition.",
-   "fix": "Define it on first use in one clause: 'a partition is the group of keys one reducer receives.'",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:49",
-   "severity": "minor",
-   "problem": "'Two map functions, one reduce, one free sort, one pass-through' is a dense code-name list. 'Pass-through' and 'pass 1 / pass 2' are unexplained, and the viewer is never told the job runs twice.",
-   "fix": "Say 'the job runs in two passes: the first counts, the second flips and sorts, and the last passes the result through unchanged.'",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:06",
-   "severity": "minor",
-   "problem": "'The framework performs a distributed sort for you, for free' overstates it. The sort is within each partition, not a global sort, and it is not free in cost, only in the programmer's effort.",
-   "fix": "Say 'the framework sorts each partition for you' and drop 'distributed' and 'for free'.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:51",
-   "severity": "minor",
-   "problem": "'Partition' is used in the narration ('within each partition', 'partition by category') and is never defined. A newcomer cannot follow why the partition columns appear.",
-   "fix": "Add one clause: a partition is the group of keys one reducer receives.",
+   "problem": "The reducer_identity box, which is the 'one pass-through', is dimmed and its 'passes points through' label is tiny, so the pass-through step is nearly invisible.",
+   "fix": "Give reducer_identity full brightness and a legible label.",
    "grader": 2
   },
   {
    "chapter": 2,
-   "at": "0:21",
+   "at": "0:55",
    "severity": "minor",
-   "problem": "The bouncer rejects a receipt marked 'a month old', but the sample receipts show no dates, so the viewer cannot see why it fails the check.",
-   "fix": "Show the timestamp of the rejected row next to a 'now' marker.",
-   "grader": 3
+   "problem": "'Partition' is used in the narration before anything on screen or in the line explains it.",
+   "fix": "Add a short clause defining a partition as a group of keys sent to one machine.",
+   "grader": 2
   },
   {
    "chapter": 2,
-   "at": "0:09",
+   "at": "0:05",
    "severity": "minor",
-   "problem": "The stage is empty for about two seconds while 'the rest' is spoken, and the receipts only reappear after that.",
-   "fix": "Keep the receipts on screen through that line, or reveal them on the word.",
+   "problem": "On-screen names (mapper_sort, reducer_identity) and the 'pass 1' and 'pass 2' labels appear, but the narration never names or defines them, so the diagram's structure is unexplained.",
+   "fix": "Name the two passes once in the narration, or drop the code names and pass labels from the picture.",
    "grader": 3
   },
   {
-   "chapter": 2,
-   "at": "0:51",
+   "chapter": 3,
+   "at": "1:25",
    "severity": "minor",
-   "problem": "'Partition' appears in 'within each partition' before it is defined, and the first picture of partitions comes at 1:16.",
-   "fix": "Define partition in a clause where the word first appears.",
-   "grader": 3
+   "problem": "'Analytics moves to a data warehouse' and 'receipts retire to the object store' are stated as design decisions. The cited source says the warehouse 'could' be used and that a limited period of data is kept in the database, and the object store is not in the quoted text.",
+   "fix": "Use 'could' for the warehouse, and cite the object-store destination or mark it as a suggestion.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The 90,000 and 80,000 totals and the product IDs (50, 200, 3) have no quote. The only cited value is 100000.",
+   "fix": "Cite the response example for the other totals, or label the rows as an illustrative example.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'Spikes absorbed' is a label over a picture that does not change, so the cache's job during spikes is never shown.",
+   "fix": "Show a surge of requests hitting the cache while the database line stays flat.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The response values 90,000 and 80,000 (and the 'category 1234' response) go beyond the one quoted response value, 100000.",
+   "fix": "Cite the full response example, or label the three figures as illustrative.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'Writes: 400 a second' appears about 2 s after the narration says 'writes' (stage at 0:58, speech at about 0:56).",
+   "fix": "Bring the label up on the narrated word.",
+   "grader": 2
   },
   {
    "chapter": 3,
    "at": "1:22",
    "severity": "minor",
-   "problem": "'Analytics moves to a data warehouse, and receipts past their useful life retire to the object store' is stated as the design. The source says the analytics database 'could use' a warehouse and that the team 'might' keep a limited period.",
-   "fix": "Say 'analytics could move to a data warehouse, and old receipts could be kept in the object store' to match the source's hedging.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:28",
-   "severity": "minor",
-   "problem": "The on-screen caption reads 'read A P I service' with spaced letters, which was written for the voice and shows on the picture.",
-   "fix": "Show 'API' in the caption and keep the spelled-out form only in the narration's pronunciation.",
-   "grader": 1
+   "problem": "The stacked read replicas have overlapping index tags and a tiny 'primary' label, so the replica idea reads as clutter.",
+   "fix": "Enlarge the labels and offset the stack so each replica is distinct.",
+   "grader": 2
   },
   {
    "chapter": 3,
    "at": "1:51",
    "severity": "minor",
-   "problem": "The finale 'That is sales rank.' restates the title. The book's best phrase ('up to an hour behind') and its callback ('move the code, not the data') are not used to close.",
-   "fix": "End on the cost of the hourly run, e.g. 'the shopper reads a leaderboard up to an hour behind the sale', and return to the move-the-code idea.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:11",
-   "severity": "minor",
-   "problem": "'Reading a megabyte costs about two hundred fifty microseconds', and the '4× slower' and '80× slower' comparisons, are not in the cited source. Its only line for this beat is the log-time index claim.",
-   "fix": "Cite a latency table for these figures, or drop them.",
+   "problem": "The closing line 'That is sales rank.' is a flat recap and leaves no question open.",
+   "fix": "End on an open question, such as what a late receipt does to the hourly board.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "0:38",
+   "at": "1:22",
    "severity": "minor",
-   "problem": "The table shows 3, 2, 1, 7 and 3 sold for categories 1 and 2. The REST response then gives 100,000, 90,000 and 80,000 for 'category_id 1234' with no note that this is a much larger category. A viewer may take the table as the source of those numbers.",
-   "fix": "Label the response as a production-size category, or use the same ID in the table.",
-   "grader": 2
+   "problem": "'Analytics moves to a data warehouse' and 'read replicas share the misses' state as design facts what the source offers as options ('could use', 'might not be able to handle').",
+   "fix": "Use the source's hedges: 'could move to a warehouse', and replicas 'take the misses if they can keep up'.",
+   "grader": 3
   },
   {
    "chapter": 3,
    "at": "1:34",
    "severity": "minor",
-   "problem": "The close, 'That is sales rank', is a recap. The four fields planted in ch1 at 0:37 ('keep those four in mind') are used in ch2 but never called back.",
-   "fix": "Close on the four-field callback, or on the open question of what a hot key does to the leaderboard.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:38",
-   "severity": "minor",
-   "problem": "The running example changes from category1/category2 with products 1–4 (the Chapter 2 leaderboard) to category_id 1234 with 100,000 / 90,000 / 80,000, and nothing says it is the same job at scale.",
-   "fix": "Say 'the same leaderboard, at scale', or keep category1 and the small counts.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Calls the sales_rank table 'small' with no support in the sources.",
-   "fix": "Say 'a SQL table of top sellers' and drop 'small'.",
+   "problem": "The book ends on 'That is sales rank' after a summary, with no open question. The most interesting trade-off, the hour of lag ('up to an hour behind' at 1:43), is raised on screen and then not pressed.",
+   "fix": "Close on the lag: what does a shopper lose by reading an hour-old leaderboard, and what would it take to make it live?",
    "grader": 3
   }
  ],
- "bestMoment": "Chapter 2, 1:20–1:34: the crown on product two, then product three with '7 sold'. It pays off the whole chapter: a plain list, read from the end, with the answer marked. The picture carries it without the caption, and '7 sold' lands at 1:33 as it is spoken.",
- "confidence": "High for the visuals, sync and sound, since I checked every frame and sheet against the measurements, though I could not hear the audio. Medium for accuracy: the text-sort concern depends on how Hadoop-style shuffles compare keys, and I did not read the cited script's key serialization or run it. I checked the sources only through the quotes given, not the paper or repo. The latency figures are unsourced in the evidence; I have not verified them as wrong.",
+ "bestMoment": "Chapter 2, 0:55 to 1:34: the flip moves each quantity into the key, the partitions line up smallest first, and 'read from the end' crowns product two and product three with '7 sold' on the stage. It is the moment the 'sort for free' promise becomes visible, and the picture lands each word as it is spoken.",
+ "confidence": "High on visual, sync and sound: I read all 19 frame pages and all 8 per-second sheets, and used the measured timings and loudness. Medium on accuracy and depth: I checked the claims against the quoted source lines only, not the repository or the paper, and judged the 250 µs figures against general knowledge rather than the cited sources. I could not hear the audio, so the quality of the time-stretched lines is inferred from the measurements. The per-second sheets were too small to read labels, so label judgements come from the large pages.",
  "each": [
   {
    "accuracy": 7,
-   "depth": 6.5,
-   "clarity": 7,
-   "story": 7,
-   "visual": 8,
-   "sync": 8.5,
-   "sound": 7,
+   "depth": 7,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
    "curiosity": 7.5
   },
   {
-   "accuracy": 6.5,
-   "depth": 6,
+   "accuracy": 7,
+   "depth": 6.5,
    "clarity": 7.5,
-   "story": 7,
-   "visual": 8,
+   "story": 7.5,
+   "visual": 7.5,
    "sync": 8.5,
-   "sound": 8,
+   "sound": 7.5,
    "curiosity": 7
   },
   {
-   "accuracy": 6,
+   "accuracy": 7,
    "depth": 6.5,
    "clarity": 8,
-   "story": 6.5,
+   "story": 7,
    "visual": 8,
-   "sync": 8.5,
-   "sound": 8.5,
-   "curiosity": 7
+   "sync": 9,
+   "sound": 8,
+   "curiosity": 7.5
   }
  ],
  "reasons": [
   {
-   "accuracy": "Most numbers check out: 1 billion x 40 bytes = 40 GB, 400 a second, 100:1 reads to writes (ch1 0:47 to 1:00), and the chapter 2 sums (2 + 1 = 3, product3 at 7) match the primer's sample rows. Held back by ch3 0:22, where 250 µs, SSD 4x and disk 80x are on screen and spoken but no listed source supports them. Ch2 1:37 calls a hot key on one reducer a non-issue, and ch1 1:33 says the principle of moving code to data 'has a name, map reduce', which conflates locality with the framework.",
-   "depth": "The mechanisms are real: key and value, shuffle, the flip, and a partitioned sort, with the numbers that motivate them. Missing are the hot-key limit (one reducer gets every value for a popular product), why a full sort is wasteful for a top-N list, and how the cache stays fresh between hourly runs (ch3 1:09 to 1:34). The flip is called 'the cleverest line in the job' at ch2 0:51 but is never named, so an expert would find it oversold.",
-   "clarity": "Chapter 1 and the receipt walkthrough are easy to follow: one idea per beat, and labels arrive with the words. 'Partition' is used at ch2 1:04 without a definition, and 'pass-through' at ch2 1:49 is unexplained even though the job runs as two passes. In ch3, 'cache misses' (1:22) is undefined. The caption at ch3 0:28 to 0:38 reads 'read A P I service' with spaced letters.",
-   "story": "The arc works: ch1 plants the one-machine sort and ends with 'the next chapter watches it run'; ch2 returns to 'a billion receipts' and the sliding week; ch3 pays off with the hourly run and receipts retiring to the store. The finale 'That is sales rank.' (ch3 1:51) only restates the title and is not a closing line worth remembering.",
-   "visual": "The frames carry the idea: receipt fields light up as when, what, which category and how many (ch1 0:38 to 0:47); the shuffle arrows and '2 + 1 = 3' (ch2 0:40 to 0:52); partitions sorting smallest first and then the crown and '7 sold' (ch2 1:16 to 1:34). The frames are legible and the last frames are clean. Held back a little by the abstract 'map code' grid (ch1 1:29 to 1:37) and the dense table and replica stack in ch3 1:22.",
-   "sync": "Labels land about 0.1 to 0.4 s after their words, no number appears early, and the picture is never more than 36 ms from the sound. Motion lands on what is named: the sort appears as the flip is spoken (ch2 0:55 to 1:06), and the cache lights up when 'popular categories' is said (ch3 1:09). Nothing sits still for long.",
-   "sound": "No slips, loudness is about -17 LUFS, and pauses are about 1 s. The problem is pace: chapter 1 averages 147 wpm, five of its lines were time-stretched up to the 168 ceiling to fit their slots, and the densest sentence, ch1 0:47 ('A billion transactions a month at roughly forty bytes each...'), packs four numbers into one breath.",
-   "curiosity": "The hooks are good: 'move the code, not the data', the flip that gets a sort for free, and 'up to an hour behind'. The book does not plant an open question it leaves hanging; a sharp one would be what happens to a hot product's reducer, or how the cache stays fresh between hourly runs."
+   "accuracy": "The arithmetic holds: 1 billion × 40 bytes is 40 GB, 400 writes a second, 40,000 reads, and the leaderboards follow from the seven receipts (ch 2, 1:20–1:34). Three claims are weak: the 250 µs memory read and the 4× SSD and 80× disk ratios (ch 3, 0:23) have no cited source and come from an old latency table; 'a sort, for free' (ch 2, 1:06–1:15) hides that pass 2 is a second full job; and 'analytics moves to a data warehouse' (ch 3, 1:25) is stated as a design where the source says it 'could'.",
+   "depth": "The mechanics are real and tied to the paper: the date gate, the key/value split, the same-key shuffle, and the flip that puts the count into the key. What is missing is the cost. Ch 2 at 1:35 says a very popular product 'still lands on one machine' and then says 'nothing about this changes', without saying the hot key becomes the slowest reducer, which is the trade-off an expert would raise. Ch 3 gives the cache and staleness trade-off only as 'up to an hour behind'.",
+   "clarity": "Ch 1 and most of ch 2 are easy to follow, and most terms appear on screen as they are spoken. 'Partition' is said at 1:04 ('within each partition') and never defined; the partition boxes appear only at 1:16. Ch 3 line 6 (1:20–1:34) packs read replicas, cache misses, a warehouse, the object store and retention into one 14-second line, and 'cache misses' and 'read replicas' are never explained.",
+   "story": "A clean three-part arc: the problem and the one-machine plan (ch 1), the trick (ch 2), and the serving path (ch 3). Ch 1's 'the next chapter watches it run' is paid off, ch 2 ends 'Next: where they land, and who reads them', and ch 3's first table reuses ch 2's exact leaderboard rows (category 1: product2 3; category 2: product3 7). The closer, 'That is sales rank.', is a plain recap, and in the second half of ch 3 the chapter becomes a tour of components.",
+   "visual": "The ch 2 sorted partitions and the crown reveal (1:20–1:34) carry the idea well. The weakest frames: the 'move the code, not the data' picture (ch 1, 1:29–1:37) is a static grid of identical icons with no motion to show the code going to the data; the 'spikes absorbed' label (ch 3, 1:18–1:20) sits over an unchanged picture; and the 250 µs comparison panel (ch 3, 0:22–0:25) is on screen for about two seconds.",
+   "sync": "Label timing is tight: each label appears 0.1–0.4 s after its word, and no number comes early. The weak spot is ch 2 at 1:01–1:08: 'keys are sorted before each reduce' appears under a downward arrow while the list is still unsorted (category1,2 / category1,3 / category1,1), and the rows reorder only when the partition split happens at about 1:08. The sort the narrator names is never shown happening.",
+   "sound": "Pace is in band everywhere: 147 wpm for ch 1, 147 for ch 2 and 142 for ch 3, with every line between 118 and 168. Loudness is steady at about -17.3 LUFS, there are no slips, and the longest pause is 1.1 s. Numbers are spoken as words and the sentences suit the ear. Two cautions: eight lines (five in ch 1, three in ch 2) were slowed to 168 wpm after the fact, and I cannot hear whether that is audible; ch 3 lines 1 and 6 are long lists a listener has to hold in mind.",
+   "curiosity": "'Read from the end', the flip that puts the count into the key, and 'move the code, not the data' are sharp mental models, and the sort-in-the-key trick gives a viewer something to check in the source. It stops short of leaving a question open: the hot-key problem it raises at 1:35 is never explained."
   },
   {
-   "accuracy": "The arithmetic checks out: 40 bytes × 1 billion = 40 GB, 400 writes a second, 40,000 reads, 2 + 1 = 3, and 7 sold. The overreaches are in chapter 3 at 0:00, where the job's output is called 'a small relational table' although it holds a row for every product sold in each category, and at 0:53, where 'no single database should take that on alone' is a blanket rule the source does not state. Chapter 2 at 1:35 hides the cost of a hot key. The 250 µs memory figure at ch3 0:11–0:25 has no source.",
-   "depth": "Each mechanism gets the level of the sample code and no further. Missing: the custom partitioner the sort needs, how the sort compares quantities, a combiner, and the hot-key cost. The case for a cluster in ch1 at 1:12 rests on 'a week is about ten gigabytes', which one machine can sort, so the reason for map reduce is thin. The cache in ch3 1:09–1:20 is presented as a speed-up; its staleness appears only in the last few seconds at 1:43.",
-   "clarity": "Beats are short and speakable, with one idea per line, and the frame shows the idea. 'Key' and 'value' are defined before use at ch2 0:29 and 'shuffle' is explained at 0:38. 'Partition' (ch2 0:51, 1:06), 'reverse proxy' (ch3 0:26), 'REST' (ch3 0:38) and 'replica' (ch3 1:22) are used without a definition a newcomer would need.",
-   "story": "The three chapters make one arc: the problem and its numbers, the job run on seven receipts, and the serving path. Each chapter ends on a hook the next pays off, such as 'that trick has a name' at ch1 1:33 and 'Next: where they land, and who reads them' at ch2 1:49. The four fields planted in ch1 at 0:37 ('keep those four in mind') are used in ch2 but never called back. The ch3 close at 1:51 is a recap, not a line to remember.",
-   "visual": "Settled frames are clean and legible, with no clipping or overlap. The shuffle at ch2 0:40–0:55 with the '2 + 1 = 3' bracket, the partition columns at ch2 1:16, and the B-tree at ch3 0:15 show the idea rather than repeating the caption. Weak spots: the 'sort time' gauge in ch1 1:16–1:27 has no scale, and the memory, SSD and disk bars at ch3 0:23 are linear, so the memory bar is a sliver.",
-   "sync": "Measured labels follow the word by a median of 0.1 s in ch1, 0.2 s in ch2 and 0.4 s in ch3, and none is early or late. The motion lands on the words: the 'sold twice' bracket at 0:46, 'read from the end' at 1:23, the cache at ch3 1:09, and the object store at 1:30. Played live, the picture was never more than 36 ms from the voice.",
-   "sound": "Across 25 lines the pace is 118–168 wpm in ch1, 135–168 in ch2 and 146–168 in ch3, with no slips, steady loudness at −17.3 to −17.4 LUFS, and pauses of at most 1.1 s. Eight lines (five in ch1, three in ch2) were time-stretched to 168 wpm, so the audio itself was altered. The measurement does not say which lines, so I could not judge the audible effect.",
-   "curiosity": "The chapters leave a clear model: sort by key, partition, then read from the end. 'Move the code, not the data' is memorable, and the links to the sample code and the paper give a reason to look further. The sharpest question, what a hot key does to one reducer, is waved away at ch2 1:35 rather than posed."
+   "accuracy": "The arithmetic holds (1 billion x 40 bytes = 40 GB, 400 a second, 100x reads, 40,000 reads a second) and most quotes support their lines. Ch3 0:23 shows '250 µs', '4× slower' and '80× slower' on the stage, but none of the cited sources contains them. Ch3 0:38 adds 90,000 and 80,000 beyond the one quoted response value (100000). Ch1 1:29 says the design will 'stop moving the data', but the cited paper says the scheduler only 'attempts' locality, and ch2's own shuffle moves data between machines.",
+   "depth": "The mechanisms are real: mapper and reducer, key and value, shuffle grouping, the key flip that uses the framework's sort, partitioning, and the sliding window. It stops short of an expert's question. Ch2 1:37 to 1:48 says 'nothing about this changes' while a very popular product lands on one reducer; hot-key skew is the real scaling risk and is never named. There is no combiner or pre-aggregation. Ch3 1:43 says the board is 'up to an hour behind' but never ties that staleness to the cache.",
+   "clarity": "Most terms are defined on screen: mapper and reducer, 'same key, same pile' for shuffle, the balanced-tree index, and the reverse proxy as 'the front door'. 'Partition' is used at ch2 0:55 before anything explains it. 'REST response' at ch3 0:52 is never explained. The sentences are speakable at 118 to 168 words a minute, and each beat carries one idea.",
+   "story": "A clear arc: receipts (ch1), then the leaderboard (ch2), then serving it (ch3). Ch1's sort-time gauge and '?' slots pay off in ch2's 'you never write the sort' and 'seven sold'. Ch1's 100x and 40 GB envelope math returns in ch3's 40,000 reads and the cache. Ch2 closes by handing off ('where they land, and who reads them'). The final line, 'That is sales rank.' at ch3 1:51, is a flat recap.",
+   "visual": "Ch2 carries its idea best: the flip, the partitions and the ascending lists show the trick without the caption. The weakest frames are ch1 0:39 to 1:00, where an unlabelled spinning platter sits through the writes and reads narration; ch2 1:45 to 1:48, where a stacked column stands for 'one popular key' without showing the problem; and ch3 1:22 to 1:34, where stacked replicas have tiny labels. The last frame of all three chapters is clean and legible.",
+   "sync": "Labels appear 0.1 to 0.4 s after their words (median), no number comes early, and nothing sits still for long. The key flip at ch2 0:55 and 'seven sold' at ch2 1:34 land on the words. The one lag is ch3 0:56 to 0:58, where 'writes: 400 a second' appears about 2 s after 'writes' is spoken.",
+   "sound": "Average pace is 147 words a minute and lines run 118 to 168. Several lines in ch1 and ch2 were hurried and time-stretched to 168, the top of the band, so the delivery sounds rushed in places. Every word was heard as written, with no slips. Loudness is -17.3 LUFS, the longest pause is 1.1 s, and identifiers are spoken as words ('within the past week'). There is no music, which suits the brief.",
+   "curiosity": "The mapper_sort flip ('move the number into the key and the framework sorts it') is a memorable mental model that makes a viewer want the code. The hot-key question is raised implicitly and then dropped. The closing gives no open question to carry away."
   },
   {
-   "accuracy": "Chapter 1's numbers check out: 1 billion × 40 bytes = 40 GB, 1 billion over 2.5 million seconds = 400 writes a second, and 100 times as many reads is 40,000 a second. Chapter 2 (1:06, 1:13–1:21) says that putting the quantity in the key makes 'each come out smallest first', but the sample only has one-digit quantities. If the key is compared as text, as Hadoop-style shuffles do, a 10 sorts before a 2, and the book never mentions this. Chapter 3 (0:11, 0:23–0:25) gives 250 µs, 4× and 80× latency figures that none of the cited sources contain.",
-   "depth": "Chapter 1 gives real stakes, and Chapter 2 explains key, value, shuffle and per-partition sort well. It treats the hot-key case (Chapter 2, 1:35–1:48) as a non-issue when it is the main trade-off, and Chapter 3 says little about cache staleness beyond 'up to an hour behind' (1:43) and nothing about what the cache does to the hourly job. An expert would find the top layer right and the edges glossed over.",
-   "clarity": "The narration is speakable, one idea lands per beat, and most terms are defined on screen: key, value, shuffle, and 'reverse proxy' as 'the front door'. The one gap is 'partition' at Chapter 2, 0:51, which is used before it is explained and first pictured at 1:16. A curious newcomer can otherwise follow it.",
-   "story": "Receipts, then map reduce, then serving is a clean arc, and Chapter 1's 'keep those four in mind' is partly paid back by the mapper and key in Chapter 2. But Chapter 1 (1:29–1:37) promises 'move the code, not the data', and Chapter 2 (1:37–1:48) shows receipts streaming into machines one line at a time, which is the opposite. Chapter 3 also switches from the category1/category2 leaderboard to category 1234 with 100,000-scale numbers, without saying it is the same job at scale.",
-   "visual": "The frames are clean, legible and consistent. Chapter 2's card flip (0:55–1:06), the partition columns (1:16–1:23) and the crowned product (1:23–1:34) carry the idea without the captions. Weaker frames: the 'sort time' dial in Chapter 1 (1:13–1:27) loops without showing anything getting harder, and the billion-receipts noise field in Chapter 2 (1:37–1:48) is texture rather than information. I found no clipping.",
-   "sync": "Measured labels land 0.1–0.4 s after the word, no number arrives early, and the last frames of each chapter are settled. Examples: 'sold twice' at 0:46 matches the narration, 'a billion receipts' at 1:37, and 'object store' at 1:30. The one lapse is that the stage goes blank for about two seconds in Chapter 2 (0:09–0:11) while 'the rest' is spoken.",
-   "sound": "Pace is 118–168 wpm in Chapter 1, 135–168 in Chapter 2 and 146–168 in Chapter 3, with about -17 LUFS and no slips in any chapter. Identifiers are written for the ear ('category one, twelve thirty four', 'read A P I'). The hurried lines were slowed to 168 wpm, so the pace sounds even but sits at the fast end of the band. I judged this from the measurements, not by listening.",
-   "curiosity": "It opens on a hook ('Nothing about this changes at a billion receipts') and closes on a tidy line ('That is sales rank'). The hot-key question it raises is answered with reassurance, not with curiosity. The sort-key detail in the cited script is exactly what a curious viewer would want to check, and the book never raises it."
+   "accuracy": "The arithmetic holds: 40 GB a month, 400 writes and 40,000 reads a second, and 100 to 1 all match the cited lines. The chapter 3 REST rows (100,000, 90,000, 80,000) match the quoted response and the totals in chapter 2's flip. Held back by three things: the 250 µs memory figure and the SSD 4× and disk 80× panel (ch3 0:23) have no source; 'ten million products' (ch1 1:05) is not in the quoted lines; and ch3 1:22 turns 'could' and 'might' into design facts.",
+   "depth": "Real mechanisms are shown: key/value split, shuffle, sort within a partition, index lookups, and a cache in front of replicas. The flip at ch2 0:55 is the strongest part. Missing: the combiner (summing before the shuffle), which is the obvious next question. The hot-key trade-off is waved off at ch2 1:35, and the quantity-as-key sort depends on numeric ordering, which goes unmentioned. An expert would respect the flip and wince at 1:35.",
+   "clarity": "Each beat has one idea and speakable sentences, and terms are defined on screen: the receipt fields, key and value, partitions, and 'reverse proxy' with 'the front door'. Held back a little by 'read replica' and 'data warehouse' never being explained, and by function names on stage in chapter 2 (mapper_sort, reducer_identity, pass 1 and pass 2) that the narration never uses.",
+   "story": "Problem, mechanism, serving holds together. Chapter 1 promises the trick and chapter 2 pays it off. Chapter 2 promises 'where they land, and who reads them' and chapter 3 pays that off. The four fields from chapter 1 recur as the bouncer and the key/value split. Held back by the move-the-code promise (ch1 1:29) never being shown in chapter 2, and by a flat close, 'That is sales rank' (ch3 1:51), with no open question.",
+   "visual": "Almost every frame carries its idea: a receipt with fields tagged, a bouncer rejecting a month-old row, pairs flipping into two partitions, a sliding seven-day window, a cache chip in front of replicas, and a pipeline marked 'up to an hour behind'. Last frames are clean. Held back by the tall stack at ch2 1:47 that reads as a bottleneck while the narration says nothing changes, and by a grey wipe over the disk at ch1 1:00 (frame 60.3 s).",
+   "sync": "Labels trail their words by a median of 0.1 to 0.4 s, no number arrives early, and the picture stays within 33 ms of the sound. Motion lands on the words: 'sold twice' at 0:46 with '2 + 1 = 3' at 0:49, 'smallest first' at 1:18, and '7 sold' at 1:33 with 'seven sold' in the narration. No stretch is still for long. The one soft spot is the ch3 0:23 panel, which is up for about 2 s and gone before the sentence ends.",
+   "sound": "Pace is 142 to 147 words a minute over each chapter, and every line sits inside the 110 to 170 band. There are no slips, pauses are at most 1.1 s, and identifiers are spoken as people would say them ('product one', 'category two', 'a billion', 'twelve thirty four'). Held back by chapter 1 needing five lines time-stretched to reach 168 words a minute before measurement, which can colour the voice. I judged this from the measurements, not by listening.",
+   "curiosity": "The 'cleverest line in the job' hook at ch2 0:51 and 'move the code, not the data' give a reason to keep watching. On-screen names such as mapper_sort and reducer_identity point at real code. But the book ends on a summary with no open question, and the hot-key and hourly-lag tensions are raised and then left unexplored."
   }
  ],
  "rounds": [
@@ -370,6 +390,22 @@
     "sync": 8.5,
     "sound": 8,
     "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
    },
    "critical": 0,
    "by": "3 graders who had never seen it"

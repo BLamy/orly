@@ -1,0 +1,589 @@
+{
+ "version": 1,
+ "slug": "cross-tokenizer-sixteen-shared-words",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Response, Two Rulers",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Two models with different tokenizers cut the same response into different tokens, so cross-tokenizer distillation has to align them at the sequence and vocabulary levels.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "The same response can have different token boundaries, and the next token distributions are defined over different vocabularies."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Each side's tokens are turned into cumulative byte offsets, so both boundary sets sit on one byte scale.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kdflow/token_alignment.py, _align_segment_1to1: teacher_ends and student_ends",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/token_alignment.py",
+       "quote": "teacher_ends.append(cursor)"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The code returns no aligned pairs unless both token rows give the same bytes, because equal length alone would pair unrelated text.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kdflow/token_alignment.py, _align_segment_1to1 byte check (code comment)",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/token_alignment.py",
+       "quote": "aligning equal-length spans would silently pair unrelated content"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A boundary shared by both rows closes a group, and a group with one token on each side is a strict 1:1 match.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, token-group alignment, eq. 3",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "consists of one student token and one teacher token spanning the same interval of the response"
+      },
+      {
+       "label": "kdflow/token_alignment.py, _align_segment_1to1 strict test",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/token_alignment.py",
+       "quote": "teacher_group_size == 1 and student_group_size == 1"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "One student token against two teacher tokens is a mismatch group, and only strict 1:1 groups receive the strict loss, so this group receives none.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.3, eq. 3: mismatch groups",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "A mismatch group requires multiple tokens on at least one side to construct the same span."
+      },
+      {
+       "label": "Section 3.2, the lambda = 0 baseline",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "applies supervision only to strict"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "After each shared boundary the next group starts afresh, so a mismatched group does not stop later strict groups from being aligned.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kdflow/token_alignment.py, _align_segment_1to1 loop: group start reset",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/token_alignment.py",
+       "quote": "teacher_group_start = teacher_index"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "End markers are paired directly when both sides have one, and each sample is aligned on its own with the byte count restarting.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kdflow/token_alignment.py, align_byte_spans_1to1 docstring",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/token_alignment.py",
+       "quote": "the byte coordinate is reset for the next sample"
+      },
+      {
+       "label": "kdflow/token_alignment.py, align_byte_span_batch_1to1 docstring",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/token_alignment.py",
+       "quote": "Align each sample separately"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "For Qwen to Llama, strict student-token coverage over steps 1 to 100 is 93.56 percent, which rounds to about ninety-four.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1, row Qwen to Llama (columns: Jaccard 64.32; coverage over steps 1-100, 1-20, 41-60, 81-100)",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "93.56 | 94.63 | 93.20 | 93.43"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Static vocabulary overlap counts entries equally, while their use on student trajectories is uneven, so the 64.32 percent vocabulary Jaccard says little about which tokens the student uses.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Static vocabulary overlap counts vocabulary entries equally, whereas their frequency and predictive probability on student trajectories can be highly uneven."
+      },
+      {
+       "label": "Table 1, Qwen to Llama vocabulary Jaccard",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Llama | 64.32"
+      },
+      {
+       "label": "Table 4, Qwen to Llama vocabulary sizes",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Qwen $\\rightarrow$ Llama | 151,665 | 128,256 | 109,567 | 85.43 | 72.24 | 64.32"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "About six percent of Qwen to Llama student tokens get no strict loss. Adding a loss on them lowered the full average at every positive weight tested.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 11, Full row",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Full | 32.86 | 32.47 | 32.36 | 32.47 | 31.69 | 31.66 | 31.84"
+      },
+      {
+       "label": "Table 1, Qwen → Llama row. Columns: pair, J_vocab, Coverage (student strict token coverage, C^θ), then training steps 1–100 (complete run), 1–20, 41–60, 81–100. The 93.56 is the 1–100 value.",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "| Qwen $\\rightarrow$ Llama | 64.32 | $C_{1{:}1}^{\\theta}$ | 93.56 | 94.63 | 93.20 | 93.43 |"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Student Chooses Sixteen",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "At a strict position both models predict the next token, and the shared vocabulary is the set of entries identified by their underlying tokens.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3, shared vocabulary",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "The student and teacher predict according to"
+      },
+      {
+       "label": "Section 2.3, shared vocabulary",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "We identify vocabulary entries across models by their underlying tokens"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The overlap mapping builds the student and teacher id lists in the same order, so each column pairs the same candidate on both sides.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kdflow/algorithms/simple_ctkd.py, _find_overlap_tokens: student ids",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/algorithms/simple_ctkd.py",
+       "quote": "student_ids = [student_vocab[token] for token in overlap_tokens]"
+      },
+      {
+       "label": "kdflow/algorithms/simple_ctkd.py, _find_overlap_tokens: teacher ids",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/algorithms/simple_ctkd.py",
+       "quote": "teacher_ids = [teacher_vocab[token] for token in overlap_tokens]"
+      },
+      {
+       "label": "Table 4, Qwen to Llama shared vocabulary",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Qwen $\\rightarrow$ Llama | 151,665 | 128,256 | 109,567 | 85.43 | 72.24 | 64.32"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "torch.topk on the student's shared logits keeps sixteen entries per position, and the run script sets the top-k to 16 so the teacher is scored on those same entries.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kdflow/algorithms/topk_byte_align_ctkd.py, select_student_topk_logits: torch.topk",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/algorithms/topk_byte_align_ctkd.py",
+       "quote": "student_topk_logits, topk_indices = torch.topk("
+      },
+      {
+       "label": "run/topk_byte_align_ctkd/qwen25_7b_to_llama32_3b_topk_byte_align_ctkd.sh",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/run/topk_byte_align_ctkd/qwen25_7b_to_llama32_3b_topk_byte_align_ctkd.sh",
+       "quote": "--ctkd_topk 16"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The teacher's logits are gathered at the student's chosen indices; the teacher has no separate list of its own.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kdflow/algorithms/topk_byte_align_ctkd.py, select_student_topk_logits: gather",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/algorithms/topk_byte_align_ctkd.py",
+       "quote": "teacher_topk_logits = teacher_logits.gather(-1, topk_indices)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Both reduced rows are log-softmaxed over the sixteen entries alone, so each row sums to one on that support.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kdflow/algorithms/topk_byte_align_ctkd.py, select_student_topk_logits docstring",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/algorithms/topk_byte_align_ctkd.py",
+       "quote": "re-normalizes both distributions over exactly this top-k support"
+      },
+      {
+       "label": "kdflow/loss/reverse_kl_div.py, compute_reverse_kl_div",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/loss/reverse_kl_div.py",
+       "quote": "student_log_probs = torch.log_softmax(student_logits, -1, dtype=torch.float32)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Reverse KL sums the student's probability times the log ratio of student to teacher probability, so the student's probabilities weight each term.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kdflow/loss/reverse_kl_div.py, compute_reverse_kl_div",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/kdflow/loss/reverse_kl_div.py",
+       "quote": "rkl_div = (student_probs * (student_log_probs - teacher_log_probs)).sum(-1)"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The probability-mass probe scores both models on the student's top-k set using their original softmax probabilities, before any renormalization.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, measuring probability mass",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "using their original softmax probabilities"
+      },
+      {
+       "label": "Appendix B, probability-mass probe",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "from their original full-vocabulary probabilities"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "At k = 16 the teacher's retained mass is 93.92, 93.54 and 97.67 percent across the three pairs, so the lowest is 93.54 percent on average.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "retain at least 93.54% of teacher mass"
+      },
+      {
+       "label": "Table 5, row k = 16 (columns: Qwen to Llama student and teacher; Granite to Phi student and teacher; Granite to Qwen student and teacher)",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "94.55 | 93.92 | 94.68 | 93.54 | 98.44 | 97.67"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Gain retained is (top-16 minus Base) over (strict full minus Base) on the full average: 96.27, 96.13 and 98.37 percent for the three pairs, so at least 96 percent.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, top-k subsets retain most of the gains",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Top-16 retains at least 96% of the reported full-average improvement from Base to strict full in each pair."
+      },
+      {
+       "label": "Table 2, Base row (Full column is the third of each triple)",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Base | 18.32 | 35.60 | 26.96 | 33.06 | 40.04 | 36.55 | 24.61 | 34.51 | 29.56"
+      },
+      {
+       "label": "Table 2, Strict full row",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Strict full | 26.60 | 39.11 | 32.86 | 37.49 | 47.49 | 42.49 | 39.85 | 54.84 | 47.35"
+      },
+      {
+       "label": "Table 2, Strict top-16 row",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Strict top-16 | 26.86 | 38.42 | 32.64 | 37.23 | 47.29 | 42.26 | 39.07 | 55.06 | 47.06"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The paper trained only with k = 16 and k = 128 and found no consistent gain from the larger size, so it does not show sixteen is the best choice.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4, top-k subsets",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "with no consistent further gain from increasing its size"
+      },
+      {
+       "label": "run script, the example setting",
+       "url": "https://anonymous.4open.science/api/repo/Cross-Tokenizer-OPD/file/run/topk_byte_align_ctkd/qwen25_7b_to_llama32_3b_topk_byte_align_ctkd.sh",
+       "quote": "--ctkd_topk 16"
+      },
+      {
+       "label": "Table 5, k = 4",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "$k=4$ | 91.74 | 89.81 | 90.08 | 88.12 | 96.58 | 94.53"
+      },
+      {
+       "label": "Table 5, k = 8",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "$k=8$ | 93.60 | 92.43 | 92.90 | 91.43 | 97.81 | 96.48"
+      },
+      {
+       "label": "Table 5, k = 32",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "$k=32$ | 95.06 | 94.77 | 95.89 | 95.03 | 98.82 | 98.37"
+      },
+      {
+       "label": "Table 5, k = 64",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "$k=64$ | 95.35 | 95.29 | 96.75 | 96.14 | 99.07 | 98.82"
+      },
+      {
+       "label": "Table 5, k = 128",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "$k=128$ | 95.54 | 95.63 | 97.38 | 96.98 | 99.26 | 99.14"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "More Coverage, Less Learning",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The paper adds an extra loss on the mismatch groups that strict matching skips.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, span supervision",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "We test the learning value of the remaining mismatch groups by adding span supervision to the strict objective"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each token path's probability is the product of its per-token probabilities; eq. 7 gives the student's, and eq. 8 uses the teacher's q_T in the same way.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2, eq. 7",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "we compute the probabilities of these observed token paths as"
+      },
+      {
+       "label": "Section 3.2, eq. 7 product",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "\\prod_{i\\in S_{r}^{\\theta}}"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The log of a product is a sum of logs, and eq. 8 squares the difference between the student's and teacher's span log values.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2, eq. 8",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "using a log-probability formulation"
+      },
+      {
+       "label": "Section 3.2, eq. 8",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "\\left(\\log q_{\\theta}^{(r)}-\\log q_{\\text{T}}^{(r)}\\right)^{2}"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Every positive weight supervises every mismatch group, so each positive weight gives full structural coverage.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, after eq. 9",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "All positive weights therefore give 100% complete supervision coverage."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Adding span supervision to full coverage lowers downstream accuracy across the tested weights, so measuring accuracy is needed to judge it.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "With span log-probability MSE, achieving complete supervision coverage reduces downstream accuracy across the tested weights."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "For Qwen to Llama at step 100, the full average with no span loss (lambda = 0) is 32.86 percent.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 11, Full row, lambda = 0 column",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Full | 32.86 | 32.47 | 32.36 | 32.47 | 31.69 | 31.66 | 31.84"
+      },
+      {
+       "label": "Table 11, Math row",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Math | 26.60 | 26.46 | 25.93 | 26.01 | 25.50 | 25.40 | 25.44"
+      },
+      {
+       "label": "Table 11, Code row",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Code | 39.11 | 38.49 | 38.78 | 38.93 | 37.88 | 37.93 | 38.24"
+      },
+      {
+       "label": "Appendix A, how Full is computed",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Full is the equally weighted mean of Math and Code"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Each of the six positive weights gives a full average below 32.86; at lambda = 1.5 it is 31.84.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 11, Full row, lambda columns 0.25 to 1.5",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Full | 32.86 | 32.47 | 32.36 | 32.47 | 31.69 | 31.66 | 31.84"
+      },
+      {
+       "label": "Table 11, column header",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "| 0 | 0.25 | 0.5 | 0.75 | 1 | 1.25 | 1.5 |"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Three pairs times six positive weights gives 18 settings, and every one lowers the full average below its pair's strict baseline.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, contribution bullet",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "all 18 tested positive-weight settings lower the full-average accuracy"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "The 18 positive-weight settings score"
+      },
+      {
+       "label": "Table 12, Granite to Phi, Full row",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Full | 42.49 | 41.88 | 41.81 | 42.09 | 41.42 | 42.02 | 41.69"
+      },
+      {
+       "label": "Table 13, Granite to Qwen, Full row",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "Full | 47.35 | 47.03 | 47.08 | 46.82 | 46.51 | 46.79 | 46.55"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Gradient measurements suggest a reason: the span signal agrees only weakly with the strict signal, sometimes against it, while its relative size grows during training.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "weak or negative directional agreement with the strict gradients"
+      },
+      {
+       "label": "Section 5, Span gradients show weak agreement",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "instead starts with negative agreement and approaches zero later in training"
+      },
+      {
+       "label": "Section 5, Relative gradient scale changes during training",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "an increasing span-to-strict gradient norm ratio across the measured checkpoints in all three pairs"
+      },
+      {
+       "label": "Table 6, Qwen to Llama at step 100 (c_mis, c_ctrl, rho)",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "${-}0.021$ | $0.208$ | $1.942$"
+      },
+      {
+       "label": "Table 6, step 0 row",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "0 | $0.030$ | $0.956$ | $0.294$ | $0.066$ | $0.986$ | $0.008$ | ${-}0.360$ | $0.977$ | $0.015$"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The paper concludes that more coverage alone does not guarantee better distillation, so added supervision has to be judged by its effect on learning.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 7, Conclusion",
+       "url": "https://arxiv.org/abs/2610.08448",
+       "quote": "increasing coverage alone does not guarantee better distillation"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

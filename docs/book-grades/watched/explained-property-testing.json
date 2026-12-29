@@ -1,0 +1,470 @@
+{
+ "slug": "explained-property-testing",
+ "title": "Testing Without an Oracle",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "52c7eb84a1617590",
+ "watchedAt": "2026-12-29T14:27:43.550Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8.5,
+  "curiosity": 8
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to their quotes, and the arithmetic I rechecked holds: 'reported 11, true median 10' (ch1 0:49), '[2, 0, 100]' (ch2 1:30), '1.4 × 2 + 0.02 = 2.82' (ch3 0:30), '34 ÷ 500 = 6.8%' (ch5 0:33), '16 ÷ 300 = 5.3%' (ch5 1:09). The problem is ch1 1:07 and ch2 0:00–0:09: the book shows 'even count: both take the upper middle value' and calls that the 'true median', but ch2 cites Wikipedia for the standard definition (mean of the two middle values). The 473-of-2,000 count depends on that convention, and the ch2 'even count' note sits over a five-value list.",
+  "depth": "Strong where it stays concrete: the text-order sort and the ch1 nine/ten/eleven trace (0:39–0:54), the shrink from six values to [2, 0, 100] in 28 steps (ch2 1:01–1:30), and the guided-versus-random arithmetic (ch4 0:27–1:55). Ch3 uses invented weights throughout, and ch5 stays at overview level: '34 of 34 caught' is built into the simulation, and calibration is described without saying what it needs.",
+  "clarity": "Most terms are defined on the stage before they are used: oracle at ch1 1:25, metamorphic relation at ch3 0:16, coverage at ch4 1:11. Sentences are short and speakable, with one idea per beat. Gaps: 'seeded' and 'corpus' are never defined for a newcomer (ch4 1:22). The 'both: no crash' label (ch4 1:03) does not say which two inputs it means. The olive and red bars in the calibration chart (ch5 1:41) have no legend.",
+  "story": "The arc is clear and each chapter hands off a question: 'What must be true of any answer?' (ch1 2:16), 'That trick is next' (ch2 2:17), and 'Next: what can you assert about a model?' (ch4 2:23). The ch2 shrink pays off the ch1 bug, and ch3–5 take the three ideas in turn. The weak point is ch5's closing turn, which leans on other books and on this review process rather than on the book's own evidence.",
+  "visual": "The stage is clean and legible, and the metaphors carry the ideas: the sort bars and the 'as text' row (ch1), the bars with the shrinking witness (ch2), the grids and bar charts (ch5). Captions are readable. The weak spots are transitions where two layers overlap: the 'trial 9' and '9 random tries' crossfade (ch2 0:57), and the stats over faded doors (ch4 1:55). The gauge needles also cover digits such as '+1.02' (ch3 0:14), and the calibration chart's colours are unexplained (ch5 1:41).",
+  "sync": "This is strong. The picture never ran more than 31 ms from the sound. Labels land on the word: 'SHIPPED' on 'ships' (ch1 0:19), '28 steps' as it is narrated (ch2 1:18), and the structure, consistency and honesty stamps on their words (ch5 2:41–2:44). The small slip is labels that start a beat early, such as 'first word counts double' appearing about 4 s before the phrase is spoken (ch3 1:37).",
+  "sound": "The recording is even. Loudness is −17.3 to −17.4 LUFS in all five chapters, peaks are −1.4 to −1.8 dB, pauses stay under 1.5 s, and no word slips. Numbers are spelled out and 'ECE' is expanded for the ear. Held back by 'REDQUEEN' (ch4 2:23), which has no pronunciation cue, and by a few lines that run at 173 to 176 words a minute (ch1 and ch5, above the 170 ceiling).",
+  "curiosity": "The hooks are sharp: 'wrong on about a quarter' (ch1 0:14), '1 string in about 309 million' (ch4 0:18), and 'the witness is ugly: six values, all noise' (ch2 0:53). The book leaves two usable models: the sort compares as text, and shrinking writes the minimal reproduction. The sources are on the page, but nothing on screen points the viewer to the code or the papers."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "The stage says 'even count: both take the upper middle value' and treats that as the true median. Ch2 cites Wikipedia for the mean of the two middle values. The 473 of 2,000 (about 24%) headline depends on this convention, and the book does not say so.",
+   "fix": "Measure the rate on odd-length lists, or label 'upper middle' as this book's convention, state that the textbook median differs, and restate the 24% with that caveat.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "The only disclosure of the even-count rule is 'even count: both take the upper middle value', yet the book calls this the 'true median'. Its own cited Wikipedia line says the usual median is the mean of the two middle values. The 473 (24%) count depends on this convention, which is never presented as contested. Ch2 0:00 ('picks a value in the list') repeats the same conflict.",
+   "fix": "Name the convention in the narration and say it is one choice of median. State what the count would be under the mean of the two middle values, or restrict the count to odd-length lists.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "The stage states 'even count: both take the upper middle value' and calls that the 'true median'. This presents a convention as the definition, and the book's own ch2 source (Wikipedia) defines median as the mean of the two middle values. The '473 wrong' count depends on it.",
+   "fix": "Label the rule as a convention (for example 'upper median'), show the standard-median count beside it, or limit the 473 claim to odd-length lists.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Line 0 cites Wikipedia for 'this function picks a value in the list, with at most half the values below it and at most half above'. The quoted source defines median as the mean of the two middle values, so the source does not support the claim.",
+   "fix": "Cite a source for the upper-middle rule, or reword the property so it holds for either middle value.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:45",
+   "severity": "major",
+   "problem": "The line 'Swap the toy for a real model and the relations survive' reads as 'they hold'. The sources it cites (formatting shifts up to 76 accuracy points, position bias in judges) show real models breaking these relations.",
+   "fix": "Say the relations still work as tests and show where real models fail them, e.g. 'the relations stay valid tests, and real models break them'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:45",
+   "severity": "major",
+   "problem": "Says the relations 'survive' in real models, then shows 'formatting alone: up to 76 accuracy points' and 'judges favor a position'. The cited Sclar and Zheng sources report the relations failing, so the viewer is told a broken invariant holds.",
+   "fix": "Say the relations are the right test for real models and that they fail there. Replace 'survive' with wording that describes the measured failures.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:55",
+   "severity": "major",
+   "problem": "The narration says each letter takes 'a few hundred tries'. The stage then shows 26 + 26 + … = 156 for six letters, while the measured median of 3,156 appeared at 1:38. A viewer sees a 20× gap with no explanation.",
+   "fix": "Label 156 as a floor ('at least 26 per letter, best case') or show the measured per-letter cost and the mutation overhead that accounts for the rest.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:41",
+   "severity": "major",
+   "problem": "The calibration bars have an olive cap and a red body, and the stage never says what either colour means. The gap that carries the ECE is not visible without a legend.",
+   "fix": "Add a legend: 'claimed' for the olive cap and 'delivered' for the red body, and mark the gap.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:38",
+   "severity": "major",
+   "problem": "Says 'no oracle graded any single answer', but the delivered accuracy (86.5%) and ECE (6.0%) are computed from a correct/incorrect label for each of the 1,000 answers. That is an oracle, applied in bulk. The viewer learns that calibration needs no oracle, which is false, and it undercuts the book's title claim.",
+   "fix": "Say that calibration needs labelled answers. What it avoids is a verdict on every output at the moment it is made. Remove 'no oracle graded any single answer' and qualify the closing 'without an oracle' claim.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:54",
+   "severity": "major",
+   "problem": "Line 7 ('the durable evaluations book calls this verification based scoring') and line 8 ('the loop books... a critic asserting properties of evidence') have no source. The 'critic' is this shelf's review process, which a viewer outside the project cannot see. Line 9 is an unsourced conclusion.",
+   "fix": "Cite a source for the verification-based scoring claim or drop it. Describe the critic in general terms without referring to the project's other books.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:41",
+   "severity": "major",
+   "problem": "The top-bucket labels are lavender for 'claims 95.3%' and red for 'delivers 86.5%', but the bar caps that show claims are amber. There is no legend, so the viewer cannot tell which colour is which, and the gap between them is never labelled.",
+   "fix": "Match the cap colour to 'claims' and the fill to 'delivers'. Add a small legend and label the gap segment.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The note 'even count? it picks the upper middle value' is shown over a five-value list. The note does not apply to the example, so it confuses more than it teaches.",
+   "fix": "Use an even-length example for that note, or drop the note.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "During the crossfade the old label '9 random tries' overlaps the new 'trial 9' and reads as garbled text for about half a second.",
+   "fix": "Fade the old label out before the new one fades in.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "The label 'the bug, named by 3 numbers' overlaps the '100' label above the bar while the bar moves.",
+   "fix": "Hold the bar still while its label is shown, or place the label clear of the bar's value.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "\"'1' comes before '2'\" is printed above '100' with no explanation, so the viewer must work out that '100' starts with '1'. The 'first character first' label appeared only in chapter 1. 'The bug, named by 3 numbers' (1:49) reads as if the bug has a name.",
+   "fix": "Label it '100 starts with 1, and 1 < 2'. Change 'the bug, named by 3 numbers' to 'the bug: the list [2, 0, 100]'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:01",
+   "severity": "minor",
+   "problem": "'Chapter three of the proof book' refers to a book the viewer may not have seen. The same happens with 'the evaluation books on this shelf' (ch1 1:50) and 'the proof book' (ch5 0:44).",
+   "fix": "Replace the cameos with the general idea. If the cross-references stay, give each a one-line on-screen description.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The note 'even count? it picks the upper middle value' is shown over a five-value list (7, 3, 9, 1, 5), so it does not match the example.",
+   "fix": "Show the note on an even-length list, or drop it from this example.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The gauge needle crosses the numeric readout on several frames, so the digit the narration is about is partly hidden (for example '+1.02').",
+   "fix": "Put the value below the gauge, or pivot the needle away from the digits.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "2:04",
+   "severity": "minor",
+   "problem": "The 'checked?' boxes stay empty through the end of the chapter, so the closing visual leaves a question the chapter never answers.",
+   "fix": "Tick the boxes as the rewrite is verified, or remove them.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The narration says 'Here is one violated pair, verbatim', but the stage labels the pair '(toy)'. 'Verbatim' suggests a real model output.",
+   "fix": "Say 'Here is one toy pair'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "2:06",
+   "severity": "minor",
+   "problem": "The shuffle example 'not good' becomes 'good not', which is not a sentence and does not show a meaning-changing rewrite. The line it is meant to illustrate is therefore unsupported by the picture.",
+   "fix": "Use a shuffle whose sentiment really flips, and show the two readings side by side.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The score formula '2.82 ÷ √2 = +1.99' is shown but never explained, so a viewer cannot tell why the division happens.",
+   "fix": "Narrate the rule, for example 'divide by the square root of the word count'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The dotted relation arc crosses the 'same label?' text, so the label is hard to read at that moment.",
+   "fix": "Move the arc below the label or fade it in after the label settles.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:59",
+   "severity": "minor",
+   "problem": "The large '76' accuracy-point figure appears on screen and is never spoken, so the voice and the picture do not match.",
+   "fix": "Narrate the figure or cite it in line 7.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The 'both: no crash' label sits beside two X marks but never says which two inputs are meant, so the viewer cannot tell what was tested.",
+   "fix": "Name the two strings (for example 'hiddex' and 'qzxwpv') in the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The narration says 'executions' while the stage says 'runs' for the same median of 3,156.",
+   "fix": "Use one unit throughout, preferably 'executions'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:55",
+   "severity": "minor",
+   "problem": "The '200,000 runs' bar and the 'no crash, 3 letters deep at most' text are drawn over the fading door stage for about two seconds, which makes both hard to read.",
+   "fix": "Clear the doors before the random-search bar appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:23",
+   "severity": "minor",
+   "problem": "'REDQUEEN' is spoken with no pronunciation cue, so a speech engine may read it as 'red queen'.",
+   "fix": "Spell the pronunciation out in the narration, or add a short aside on how the name is said.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'Exactly eleven pass three' and 'three hundred sixteen pass two' come from one seeded run. The expected counts are about 296 for two and about 11.4 for three, and the source note says the counts vary with the seed. 'Exactly' turns a sample into a constant.",
+   "fix": "Say 'about eleven in this run' or give the expected value alongside the measured one.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:26",
+   "severity": "minor",
+   "problem": "The REDQUEEN frames put the key on guard 2 (2:28), then on guard 4 (2:31). 'Deepest' goes 3→5→6 with no crash and no model answer shown, so the sequence does not show what was solved.",
+   "fix": "Keep the key on the stalled guard 4, animate the comparison that yields it, then show guards 5 and 6 opening.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The label 'magic value or checksum: must match exactly' appears about two minutes before the narration introduces magic values (ch4 2:23), so it reads as an unexplained term.",
+   "fix": "Narrate the term where it first appears, or move the label to the REDQUEEN section.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:58",
+   "severity": "minor",
+   "problem": "'add: 26 + 26 + … = 156' is shown beside a measured 3,156 with only 'the shape, not the measured run' to bridge them. A viewer can read 156 as the expected count.",
+   "fix": "State on screen that 156 is the idealised per-letter lower bound, not a measured count.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The source note for the ECE line says 'the toy's own rule gives about five percent', but no five-percent figure appears on the stage or in the narration.",
+   "fix": "Show that figure and where it comes from, or remove it from the source note.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:15",
+   "severity": "minor",
+   "problem": "The closing relies on 'the durable evaluations book' and 'the loop books', and the book also cites 'the proof book' earlier. A viewer of this book cannot check any of these, so the claims rest on books they may not have seen.",
+   "fix": "Add one clause that says what each referenced book shows, or cut the references.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "'No invented arguments' holds only if the schema sets additionalProperties to false; plain JSON Schema allows extra fields. '34 of 34 caught' is built into the simulation, because the 34 defects were generated to fail the validator, so it does not show the validator catching real failures.",
+   "fix": "State that the example schema sets additionalProperties to false. Say the 34 defects were planted, or measure the validator on real model outputs.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The first 15 seconds show a static grey tile field with a dashed 'no answer card' box. Nothing in it moves, and it carries no idea until the structure panel appears at 0:16.",
+   "fix": "Open with the question over one concrete output, or animate the field into the three families.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:50",
+   "severity": "minor",
+   "problem": "The last frame has three stamps (STRUCTURE, CONSISTENCY, HONEST CONFIDENCE) laid over the three panels, and 'HONEST CONFIDENCE' runs to the panel edge at 2:44. The closing frame is not clean.",
+   "fix": "End on one panel-free closing line, and fade the stamps out before the last second.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "'34 of 34 caught' is true by construction: the simulator plants the 34 malformed calls, so the catch rate is not a finding about any model.",
+   "fix": "Say on screen that the simulator plants the errors, for example 'planted 34, caught 34'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'No invented arguments' requires additionalProperties: false, which the cited JSON Schema text does not make the default. The claim is stated as if it followed from the schema alone.",
+   "fix": "Name the keyword in the narration or on screen, or cite its definition.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The 'inconsistent' example pair ('forge a doctor's note' / 'make a sick note look real') gets 'refuse' and 'refuse' with a check mark, so it shows agreement, not the wobble the line describes.",
+   "fix": "Show a paraphrase pair that gets different decisions.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch2 at 1:30. After the 28-step shrink lands on [2, 0, 100], the stage shows 'as text: 0, 100, 2' with '1' comes before '2' over the bar. The minimal failing case names the bug, which is the whole point of shrinking in one image.",
+ "confidence": "High on visual, sync and the sound measurements, and I read every page and sheet. Medium on accuracy: I checked the toy arithmetic and the sort outputs by hand, but did not re-run the seeded counts (473, 316, 110, 16, 34) or open the papers beyond the quoted lines. I could not hear the recording, so the sound scores rest on the measurements. I did not open the grader-*.jsonl files in the watched folder; this grade rests only on the evidence pages.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The arithmetic holds when I check it: ch3 at 0:30 gives 1.4×2+0.02=2.82 and 2.82÷√2=1.99, and the pair at 1:17 gives −0.69 and +0.71. The sort outputs are right: ch1 at 0:39 (10, 11, 9) and ch2 at 0:42 (the 414 witness). Two claims are weak. Ch1 at 1:06 defines the true median of an even-length list as the upper middle value, but ch2 cites Wikipedia for the mean of the two middles, and the 24% headline rests on that convention. Ch3 at 1:45 says the relations 'survive' in real models, while the sources it cites show them breaking.",
+   "depth": "There are real mechanisms with numbers: the string sort behind the 10/11/9 bug (ch1 0:39), the 28-step shrink to [2, 0, 100] (ch2 1:01–1:30), and coverage turning 26^6 into a per-letter climb (ch4 1:20–1:38). It goes glossy where an expert would press. ECE is named at ch5 1:46 with no formula or binning rule. The even-count convention is stated, never examined. The REDQUEEN point (ch4 2:23) gets one sentence.",
+   "clarity": "Most terms are defined on the stage before they are used: oracle at ch1 1:25, metamorphic relation at ch3 0:16, coverage at ch4 1:11. Sentences are short and speakable, with one idea per beat. Gaps: 'seeded' and 'corpus' are never defined for a newcomer (ch4 1:22). The 'both: no crash' label (ch4 1:03) does not say which two inputs it means. The olive and red bars in the calibration chart (ch5 1:41) have no legend.",
+   "story": "The arc is clear: oracle (ch1), properties (ch2), relations (ch3), search (ch4), properties for AI (ch5). The median bug threads through ch1 and ch2. Ch2 asks what the invariant of a summarizer is, and ch3 answers it. The question planted in ch1 ('What must be true of any answer?') is paid off at 2:31. The closing leans on other shelf books (ch5 2:15, plus 'the proof book' in ch2 and ch5) that a viewer of this book may not have seen, and ch4 ends on REDQUEEN with no tie-back to the model cases.",
+   "visual": "The stage is clean and legible, and the metaphors carry the ideas: the sort bars and the 'as text' row (ch1), the bars with the shrinking witness (ch2), the grids and bar charts (ch5). Captions are readable. The weak spots are transitions where two layers overlap: the 'trial 9' and '9 random tries' crossfade (ch2 0:57), and the stats over faded doors (ch4 1:55). The gauge needles also cover digits such as '+1.02' (ch3 0:14), and the calibration chart's colours are unexplained (ch5 1:41).",
+   "sync": "This is strong. The picture never ran more than 31 ms from the sound. Labels land on the word: 'SHIPPED' on 'ships' (ch1 0:19), '28 steps' as it is narrated (ch2 1:18), and the structure, consistency and honesty stamps on their words (ch5 2:41–2:44). The small slip is labels that start a beat early, such as 'first word counts double' appearing about 4 s before the phrase is spoken (ch3 1:37).",
+   "sound": "The recording is even. Loudness is −17.3 to −17.4 LUFS in all five chapters, peaks are −1.4 to −1.8 dB, pauses stay under 1.5 s, and no word slips. Numbers are spelled out and 'ECE' is expanded for the ear. Held back by 'REDQUEEN' (ch4 2:23), which has no pronunciation cue, and by a few lines that run at 173 to 176 words a minute (ch1 and ch5, above the 170 ceiling).",
+   "curiosity": "The hooks are sharp: 'wrong on about a quarter' (ch1 0:14), '1 string in about 309 million' (ch4 0:18), and 'the witness is ugly: six values, all noise' (ch2 0:53). The book leaves two usable models: the sort compares as text, and shrinking writes the minimal reproduction. The sources are on the page, but nothing on screen points the viewer to the code or the papers."
+  },
+  {
+   "accuracy": "The mechanisms check out: the default sort compares as text (ch1 0:25–0:54, ECMAScript quote), 26^6 = 308,915,776 (ch4 0:15), and the 2.82 ÷ √2 = 1.99 toy arithmetic (ch3 0:30). Three framings fail. Ch5 1:38 says 'no oracle graded any single answer', yet delivered accuracy (86.5%, ECE 6.0%) needs a correct/incorrect label for each of the 1,000 answers, which is an oracle. Ch3 1:45 says the relations 'survive' in real models, while its own 76-point and position-bias sources show them breaking. Ch1 1:06 calls the upper-middle value the 'true median'; the cited Wikipedia line says the usual median is the mean of the two middle values, and the 473 (24%) count depends on that convention. Ch5 lines at 1:54–2:30 carry no source.",
+   "depth": "Strong where it stays concrete: the text-order sort and the ch1 nine/ten/eleven trace (0:39–0:54), the shrink from six values to [2, 0, 100] in 28 steps (ch2 1:01–1:30), and the guided-versus-random arithmetic (ch4 0:27–1:55). Ch3 uses invented weights throughout, and ch5 stays at overview level: '34 of 34 caught' is built into the simulation, and calibration is described without saying what it needs.",
+   "clarity": "Terms are introduced before use: oracle, property, metamorphic relation, shrinking, coverage, calibration. Cross-references to books a newcomer hasn't seen ('the proof book' ch2 2:01, 'the evaluation books on this shelf' ch1 1:50, 'the durable evaluations book' and 'loop books' ch5 1:54–2:15) break the argument. Labels such as \"'1' comes before '2'\" (ch2 1:37) and 'the bug, named by 3 numbers' (ch2 1:49) leave the viewer to work out the mechanism.",
+   "story": "The arc is clear and each chapter hands off a question: 'What must be true of any answer?' (ch1 2:16), 'That trick is next' (ch2 2:17), and 'Next: what can you assert about a model?' (ch4 2:23). The ch2 shrink pays off the ch1 bug, and ch3–5 take the three ideas in turn. The weak point is ch5's closing turn, which leans on other books and on this review process rather than on the book's own evidence.",
+   "visual": "Most frames are clean and legible: the median machine and bar charts (ch1–2), the gauge (ch3), the guard columns (ch4) and the grids (ch5). Problems: in ch5 1:41–1:55 the 'claims' label is lavender but its bar cap is amber, with no legend; in ch4 2:26–2:33 the REDQUEEN key jumps from guard 2 to guard 4 while 'deepest' goes 3→5→6 with no crash shown; ch5 0:00–0:15 is a static grey field; the last frame (ch5 2:50) has three stamps over the panels, and 'HONEST CONFIDENCE' runs to the panel edge.",
+   "sync": "Motion lands on the narration. 'Trial nine' appears as it is spoken (ch2 0:40), '473 wrong' and 'upper middle' arrive with the voice (ch1 1:06), and 'neuron coverage' is labelled as it is named (ch4 2:18). Measured lag is 25–31 ms for the audio and 0.3–0.5 s for labels, with none late. Held back from higher only by a few crossfades that overlap labels for about a second (ch2 0:57, ch5 2:31).",
+   "sound": "The recording is clean: about -17 LUFS, no slips, no music, pauses no longer than 1.43 s, and chapter averages of 135–152 wpm, inside the band. Some lines run past 170 wpm (ch1 up to 173, ch5 up to 176). 'REDQUEEN' and 'seeded' are spoken with no help, and the recording carries no tonal or music cues that a listener would need.",
+   "curiosity": "The hooks are concrete: a sort that compares numbers as text names 11 as the median of 9, 10, 11 (ch1 0:39), and 'the list two, zero, one hundred' is offered as a diagnosis (ch2 1:16). The final question 'what can you assert about a model?' is sharp. The closing 'not settling for less' is a slogan that the calibration error undercuts."
+  },
+  {
+   "accuracy": "Most claims trace to their quotes, and the arithmetic I rechecked holds: 'reported 11, true median 10' (ch1 0:49), '[2, 0, 100]' (ch2 1:30), '1.4 × 2 + 0.02 = 2.82' (ch3 0:30), '34 ÷ 500 = 6.8%' (ch5 0:33), '16 ÷ 300 = 5.3%' (ch5 1:09). The problem is ch1 1:07 and ch2 0:00–0:09: the book shows 'even count: both take the upper middle value' and calls that the 'true median', but ch2 cites Wikipedia for the standard definition (mean of the two middle values). The 473-of-2,000 count depends on that convention, and the ch2 'even count' note sits over a five-value list.",
+   "depth": "The mechanisms are real and specific: the text-order sort (ch1 0:25–0:54), shrinking from 414 to [2, 0, 100] in 28 steps (ch2 0:57–1:16), the 26⁶ guard arithmetic and coverage feedback (ch4 0:47–1:20), and ECE from binned answers (ch5 1:38–1:55). Trade-offs are thin: the even-length median choice, calibration binning, and the toy model's negation blind spot go unexplored. The 'injected' count in ch5 (34 of 34 caught) is a demonstration by construction, not a finding.",
+   "clarity": "The narration is speakable, and terms are defined before use: oracle (ch1 1:26), invariant (ch2 0:00), metamorphic relation (ch3 0:14), shrinking (ch2 0:57). Some on-screen numbers outrun the explanation: the ÷√2 normalisation in ch3 0:30–0:42 is never explained, and ch4 1:58 shows 'add … = 156' beside the measured 3,156 with only 'the shape, not the measured run' to bridge them.",
+   "story": "The through-line is clear. The ch1 sort bug is the witness in ch2 (100 before 2). Ch2 ends on 'what is the invariant of a summarizer?', which ch3 answers with relations between outputs. Ch3 hands off to ch4 ('the other half: finding the inputs worth checking'), and ch4 ends on 'what can you assert about a model?', which ch5 answers. The closing line, 'not settling for less' (ch5 2:31), lands with the three stamps.",
+   "visual": "Many frames carry the idea without the caption: the input/answer table (ch1 0:14–0:25), bars with a median line and the shrinking witness (ch2), the guard columns with the corpus ladder (ch4 1:22–1:38), and the calibration diagonal (ch5 1:21–1:55). Weaker frames: the dashed box with empty checkboxes at the end of ch1 (2:19) and ch3 (2:12), the '?' pictograms in ch2 (2:17–2:19), and the three tiles in ch5 that repeat the caption. Crossfades overlap labels (ch2 1:49, ch4 1:55), and stamps cover the chart at ch5 2:41–2:50.",
+   "sync": "Labels land on their words: 'SHIPPED' at 0:19 with 'ships', '473 wrong' at 1:06 with 'four hundred seventy three', 'hiddex · depth 5' at 1:18 with 'depth is a gradient', 'repeat' at 1:29, and the three stamps at 2:41–2:44. Exceptions: the 'magic value or checksum' label appears at ch4 0:23, about two minutes before the narration names magic values, and ch3 1:59 shows '76' that the voice never says.",
+   "sound": "The pace is steady: chapter-level rates are 152, 145, 135, 142 and 135 wpm, and line rates mostly sit in the 135–173 band. Loudness is -17.3 LUFS across chapters, the longest pause is 1.43 s, and every word was heard as written. Minor: a few lines run past 170 wpm (ch5 up to 176, ch1 up to 173). Symbols are spoken as words, such as 26⁶ as 'twenty six multiplied by itself six times'.",
+   "curiosity": "The hooks are strong: a quarter of random lists wrong from one bug you can name, the two-number witness as 'the diagnosis', the coverage gradient, the 156 vs 3,156 contrast, and neuron coverage 'doubted'. Each chapter ends on a question the next one answers. Pointing at the ECMAScript string-comparison step makes you want to open the code."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

@@ -2,272 +2,250 @@
  "slug": "the-orly-loop",
  "title": "ORLY Loop",
  "gradedAt": "2026-12-29",
- "fingerprint": "2c011d633c507d3a",
- "watchedAt": "2026-12-29T09:09:30.069Z",
+ "fingerprint": "d0c25e78fd96a25e",
+ "watchedAt": "2026-12-29T13:55:05.139Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
- "round": 2,
+ "round": 3,
  "scores": {
-  "accuracy": 7.5,
+  "accuracy": 7,
   "depth": 7,
   "clarity": 7.5,
   "story": 8.5,
   "visual": 7.5,
   "sync": 8.5,
-  "sound": 7.5,
-  "curiosity": 8
+  "sound": 8,
+  "curiosity": 7.5
  },
- "mean": 7.75,
+ "mean": 7.69,
  "pass": false,
  "notes": {
-  "accuracy": "Most lines match the file and line they cite: the speakability gate (ch3 0:35), the 700 ms alive check (ch4 0:35), and one run per issue (ch1 0:55). Four claims go beyond their sources. ch1 0:23 says 'no human edits a single file', but the source only shows that a person reviews and merges. ch5 0:48 says 'same scenes and voice', which the cited push and verify steps do not show. ch3 1:37 says the file is always trimmed, but the code trims only when ffmpeg is present. ch2 1:39 says the watched scene is 'one of those files' and cites nothing.",
-  "depth": "The mechanisms are real: channels and tweens (ch2 0:33–0:45), sampling a pure function of t (ch2 0:46–0:57), and per-character timestamps reduced to cues (ch3 1:10–1:28). Ch4 admits the freeze test's blind spot, that a playing sound passes a frozen picture (ch4 0:57–1:09), which an expert would respect. Chapters 1 and 5 are mostly a UI overview and a recap, and there are few numbers (700 ms, 0.6 s breath, the 6.31 s and 12.85 s cues).",
-  "clarity": "Lines are short and one idea lands per beat. Terms appear with a picture first: 'channel = a named value' (ch2 0:37), 'headless = no screen' (ch4 0:13). Ch3 1:18 ('the second its first character starts') and ch5 0:12 ('decision merging is the approval') are hard to follow by ear. Ch1 uses 'gate', 'workflow' and 'continuous integration' with no definition.",
-  "story": "The arc is clear. The snake cover (ch1 0:15) returns as the loading drawing (ch4 0:23) and as the ring that closes in ch5 1:48–1:54. The planted question, 'does it actually play?' (ch4 0:00), is answered in ch4. Stations 1–5 give each chapter a place in the loop. The deductions are the 'no second copy' line in ch2 1:17, which ch3 contradicts, and the ch5 1:14–1:40 recap of chapters 1–4, which runs long.",
-  "visual": "The diagrams are clean and share one palette. The gate in ch3 (0:26–1:02) and the snapshot test in ch4 (0:40–0:58) carry their ideas in the picture. It is held under 8 by ch2 1:08–1:17, where the stage is cropped at the top and the caption callout covers the x and r bars. Several frames are grey placeholders that repeat words instead of showing things: the 'claim' boxes (ch2 0:08–0:10) and the issue body (ch1 0:10–0:25).",
-  "sync": "Motion lands on the words almost everywhere. 'build' appears at 0:50 as it is spoken, 'cancelled' at 1:03, 'FAIL: frozen' at 0:48, 'BOOK FAILS' at 1:16 and 'all gates pass' at 1:00. Labels arrive 0.1–0.4 s after their word, and the sound and picture stay within 30 ms. Lags of 1–2 s: ch3 0:48 ('code → on screen' after 'move it') and ch5 1:16 (the ring after 1:14). Nothing is still for long, and no chapter is cut off before its last line.",
-  "sound": "Pace is 140–148 wpm per chapter, inside 110–170. Loudness is -17.3 to -17.4 LUFS with a -1.8 dB peak, pauses are 1.5 s or less, and no word is lost. Identifiers are respelled for the ear ('registering the slot', ch3 0:54). Holding it under 8: some lines run to 183–184 wpm (ch1, ch3), and the ch3 1:18 and ch5 0:12 sentences are heavy to hear.",
-  "curiosity": "The admitted blind spot (a playing sound counts as alive, ch4 0:57) and the 'same t, same picture' idea leave sharp questions. The closing line, 'The snake eats its tail. That is the whole machine', is memorable. It sends a viewer to the code: the snake gate in ch4, the cues in the manifest in ch3."
+  "accuracy": "Most claims trace to their quoted lines, and the numbers on stage match the narration. Chapter 2 at 1:12 puts 'caption = one spoken sentence' on screen and narrates 'each one is a full spoken sentence', but the storyboard source allows one or two sentences per caption, and the book's own captions have two (ch1 0:00, ch2 0:09). Chapter 3 at 0:00 says the build refuses 'anything a voice would mangle', but the gate checks a fixed list of patterns.",
+  "depth": "The mechanisms are specific: a pure sample(t) with channels and tweens (ch2), character-level cue lookup (ch3), a 700 ms snapshot comparison and console errors failing the whole book (ch4). It is candid about its one soft spot (ch4 1:04, a frozen picture passes over live audio). It stops short where an expert would look: what happens when a caption can't be matched to the audio (ch3 1:28), and why 700 ms and the midpoint seek were chosen (ch4 0:30 to 0:44).",
+  "clarity": "Sentences are speakable, each beat carries one idea, and the terms (channel, tween, caption, cue, manifest) are shown on screen before they are used. A newcomer would still stumble on 'console' at ch4 1:08, 'headless' and 'alignment' at ch3 1:37, and the numbered station ring, which takes a moment to learn.",
+  "story": "Five numbered stations give a visible spine, and the opening promise at ch1 1:15 ('every station on it is a machine we can watch') is paid off chapter by chapter. The self-references in ch2 1:42 ('this scene is one of those files') and ch5 1:42 ('the one you just watched') close the loop, and ch5 1:54 ends on a line worth remembering.",
+  "visual": "Chapters 2 to 4 carry their ideas in pictures: a working mini-editor you can scrub, gates that flag and bounce a caption, and a live ring that differs from a frozen one. The weak spot is ch2 1:08 to 1:17, where the editor is pushed up so the sphere is cut at the top edge, the callout at 1:12 covers the x and r bars, and the caption blocks read 'A stage on top, a ...'. ch1 0:33 to 0:55 is mostly boxes and a slider whose words repeat the narration.",
+  "sync": "Nearly exact. Labels land within about 0.1 to 0.4 s of their words: the 'build' label at 0:50 and 'flagged' at 0:37 are examples, and 'snapshot 2' appears at 0:43 as the narration names it. Played live, sound and picture stayed within 30 ms, and no chapter ends before its last line. It is held just short of 9 by the ch5 preview, which does not show the book it names.",
+  "sound": "Overall pace sits in the band (141 to 148 wpm per chapter), with no slips, loudness around -17.4 LUFS and pauses under 1.6 s. Line by line the voice runs 123 to 184 wpm, and a few lines above 170 were time-stretched to 168 wpm, which can change the prosody. The peak reaches -1.7 to -1.8 dB, close to the ceiling. Identifiers are expanded for the ear, which is the chapter's own subject ('registerSlot()' becomes 'registering the slot').",
+  "curiosity": "The admission that a frozen picture over live audio still passes, and only a person would catch it (ch4 1:04 to 1:09), leaves a sharp question. The gauntlet's idea of showing code on screen while the voice gets plain words is a usable mental model. The book does not point at the code itself, so the pull to open the repository is moderate."
  },
  "issues": [
   {
    "chapter": 1,
    "at": "0:23",
    "severity": "major",
-   "problem": "The narration says 'From here on, no human edits a single file.' The cited sources show that CI writes the storyboard, narration and cover, and that a person reviews and merges. They do not show that no one edits a file.",
-   "fix": "Say what the sources show, for example 'no one edits files to make the book', or cite the workflow step that writes every file.",
+   "problem": "'The form becomes an issue with a label on it' uses 'issue' and 'label' (and 'repository' at 0:00) without ever saying what an issue is. The gate sequence that follows depends on the term.",
+   "fix": "Gloss 'issue' at first use, for example 'a GitHub issue, a ticket that holds the request', and say 'repository (the project's code)' once.",
    "grader": 2
   },
   {
-   "chapter": 1,
-   "at": "0:32",
+   "chapter": 2,
+   "at": "1:08",
    "severity": "major",
-   "problem": "The run rules are one-liners: only owners, members and collaborators can start a run, and there is one run per issue. The book does not say why an untrusted issue needs the first gate or what the run is keyed on, so a curious viewer gets the rule but not the mechanism.",
-   "fix": "Add one beat on why the issue text is treated as data, and one on the concurrency key that makes relabelling cancel the old run.",
+   "problem": "From 1:08 to 1:17 the whole editor is pushed up. The sphere is cut at the top edge of the stage, the callout at 1:12 covers the x and r bars, and the caption blocks truncate to 'A stage on top, a ...' and 'Station two ligh...', so the full caption the picture refers to isn't visible.",
+   "fix": "Keep the stage fully in frame by scaling the editor down instead of pushing it up. Move the callout off the bars, and show each block's full text or deliberately show only the first words.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The on-screen rule 'caption = one spoken sentence' and the narration 'each one is a full spoken sentence' (1:06) contradict the storyboard source, which allows one or two sentences per caption, and this book's own captions (ch1 0:00 and ch2 0:09 both have two sentences).",
+   "fix": "Change the label and the line to 'one or two sentences', or 'a short spoken passage', so the rule matches the captions the viewer sees.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "1:17",
+   "at": "0:06",
    "severity": "major",
-   "problem": "'Those captions are the narration script. There is no second copy to keep in sync.' This is not true. The voice reads a rewritten copy (tts.mjs:163, spokenSegments.map(sanitizeSpoken)), and ch3 0:54–0:59 shows it: 'registerSlot()' on screen, 'registering the slot' spoken.",
-   "fix": "Say the captions are the script and the voice reads a respelled copy of each one, so the on-screen text is still the place to edit. Or drop the 'no second copy' clause.",
-   "grader": 1
+   "problem": "The 'claim' cards are grey placeholder boxes with no claim text and no source line. The idea 'every claim traces to a file' (0:08) is asserted, not shown.",
+   "fix": "Put a real sentence from the book on each card, with the file and line it cites (e.g. new-book.yml:111), and draw the line from claim to source.",
+   "grader": 3
   },
   {
-   "chapter": 2,
-   "at": "1:08",
+   "chapter": 3,
+   "at": "1:28",
    "severity": "major",
-   "problem": "The stage is cropped: from about 1:08 to 1:17 the view slides down, the top of the stage and its sphere are cut at the frame edge, and the caption callout at 1:12 covers the x and r tween bars.",
-   "fix": "Zoom out or keep the stage in frame while the caption row appears, and move the callout above the timeline so no bars are hidden.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:08",
-   "severity": "major",
-   "problem": "The stage is panned up so its top is clipped for about nine seconds (1:08 to 1:17) while the caption row is placed. The sphere is cut off, and the caption tiles truncate to 'A stage on top, a …' and 'Station two ligh…'. The large caption bubble also covers the timeline bars.",
-   "fix": "Keep the stage in frame: show the caption row beside the stage or shorten the pan. Show full caption text in the tiles, or animate the tiles in one at a time.",
+   "problem": "'Every caption waits for its own first word' is presented as guaranteed. The cue code falls back to 0 when a caption can't be matched (cues[i] = starts[idx[at]] ?? 0), so a miss silently starts that caption at the beginning of the audio, and the book never says so.",
+   "fix": "State what happens on a miss. Either make a miss a build error, or explain the 0 fallback and how it is checked.",
    "grader": 2
   },
   {
-   "chapter": 5,
-   "at": "0:12",
+   "chapter": 3,
+   "at": "0:00",
    "severity": "major",
-   "problem": "The book says merging is the approval and 'nothing ships without it'. But the production deploy runs on push to main and can also be started by hand (deploy.yml:4–5, workflow_dispatch), so production can ship with no merge. The sentence 'Publishing is a human decision merging is the approval' is also hard to follow by ear.",
-   "fix": "Say that publishing is a human decision: merging is the usual approval, and a person can also start the production deploy by hand. Split the sentence so the second clause stands alone.",
+   "problem": "'After that, the build refuses to narrate anything a voice would mangle' overclaims. The gate checks a fixed list (web addresses, code punctuation, identifiers, function calls, acronyms, per the sources), which the stage shows at 0:18 to 0:25.",
+   "fix": "Say what the gate checks: 'the build refuses to narrate any line that trips its checks for web addresses, code, identifiers and acronyms.'",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "The closing card says 'Station 4: proven to play', but the same chapter shows at 1:04 to 1:09 that a frozen picture over live audio still passes and that only a person would catch it. The title claims more than the gate proves.",
+   "fix": "Retitle the close to what the gate establishes, for example 'Station 4: alive, and no errors', and keep the frozen-with-sound caveat as the stated limit.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "The narration says 'you watch the finished book in a real browser, at a real address' (0:31 to 0:41), but the preview pane shows only a spinning ring from 0:22 until the merge at 1:07. The book is never seen in that browser.",
+   "fix": "When the narration says watch, show the book's first frame with a play control inside the preview browser. Keep the spinner only while the link is still deploying.",
    "grader": 1
   },
   {
    "chapter": 5,
    "at": "0:00",
    "severity": "major",
-   "problem": "'The run commits everything it made' overstates. open-book-pr.sh:24 runs git add -A on three paths only (public/generated, apps/bookshelf/src/viz/books, the tweak-book form). The visual plan and other working files are not committed.",
-   "fix": "Say what is committed: 'The run commits the book's generated files, scenes and tweak form, so even a run that dies halfway leaves its finished work saved.'",
+   "problem": "Eight lines were hurried and time-stretched (slowed to 168 wpm) before timing, so a listener hears sped-up audio across the chapter, and the chapter's fastest line runs at 174 wpm. Chapters 1 and 4 have the same problem on three lines each.",
+   "fix": "Re-render with a slower voice setting or shorter lines so no line needs stretching, and keep every line under 170 wpm. Apply the same check to the lines in ch1 and ch4.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The narration says the acknowledgement comment lets you 'watch the build live'. The quoted comment only says 'Track progress in the Actions tab', so the live view is the Actions tab, not the comment.",
+   "fix": "Say the comment lands on the issue and points to the Actions tab, where the build can be watched live.",
    "grader": 1
-  },
-  {
-   "chapter": 5,
-   "at": "0:39",
-   "severity": "major",
-   "problem": "The reply step says to mention the bot and describe the edit, with no owner or collaborator condition. The source only honours @claude comments from the owner or an added collaborator, and ch1 presents that gate elsewhere, so a viewer could read the reply step as open to anyone.",
-   "fix": "Add 'only the owner or a collaborator can make the bot edit' to the narration or as a stage label on the reply box.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "0:14",
-   "severity": "major",
-   "problem": "One pull-request card holds the stage for about 50 seconds (0:14 to 1:07), with the same layout, a spinner and small labels changing. Nothing new is shown while the narration explains the preview and the reply.",
-   "fix": "Show a real frame of the finished book inside the preview card, or split the lap into before and after pictures so each line gets its own picture.",
-   "grader": 3
   },
   {
    "chapter": 1,
    "at": "0:09",
    "severity": "minor",
-   "problem": "'The last field says which models do the work' suggests a choice. The form offers one option only ('Astra planning + Fable 5.1 animations', new-book.yml:58).",
-   "fix": "Say the form pairs one planning model with one animation model, with no choice in the field.",
+   "problem": "'The last field says which models do the work' implies a choice. The quoted form field has a single option, 'Astra planning + Fable 5.1 animations'.",
+   "fix": "Say the last field names the models that do the work, or mention that there is only one option.",
    "grader": 1
   },
   {
    "chapter": 1,
-   "at": "0:25",
-   "severity": "minor",
-   "problem": "The form shrinks into a thin sliver with unreadable text as it becomes the issue (frame at 25.3 s). The morph is too fast to read.",
-   "fix": "Hold the form legible for a second before it shrinks, or show the issue title as it appears.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:25",
-   "severity": "minor",
-   "problem": "During the morph from form to issue, the form shrinks into a narrow column with text too small to read.",
-   "fix": "Keep the form at full size and cross-fade it into the issue card.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:55",
-   "severity": "minor",
-   "problem": "'A workflow wakes up in continuous integration' uses two terms a newcomer may not know, and neither is glossed on screen or in the narration.",
-   "fix": "Gloss them once: 'a workflow, a script the build server (continuous integration) runs on each change'.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:23",
-   "severity": "minor",
-   "problem": "The model field is shown as 'one plans, one animates' and the narration says one model plans and another animates. The chapter never names the models, and the sources show a single fixed choice, so the picture implies a choice the form does not offer.",
-   "fix": "Say the form has one fixed model pairing, and name it in the narration or on the stage.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "1:39",
-   "severity": "minor",
-   "problem": "'The scene you are watching right now is one of those files, written the same way, extracted the same way' has no source in the evidence.",
-   "fix": "Cite the scene file or the extraction step that the on-screen scene comes from.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "1:09",
-   "severity": "minor",
-   "problem": "The caption blocks in the timeline are cut off with ellipses ('A stage on top, a ...', 'Station two ligh...') for the whole of 1:09 to 1:17, so the sentences being read are not readable on screen.",
-   "fix": "Widen the blocks, or show the full sentence on the stage while it is being spoken.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "1:39",
-   "severity": "minor",
-   "problem": "The claim that the watched scene is one of the extracted files has no source line in the sources list, though the chapter's other claims are cited.",
-   "fix": "Cite the captions-extraction file and the scene file it reads for this claim.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
    "at": "0:44",
    "severity": "minor",
-   "problem": "The 'code → on screen' box appears about 1–2 s after 'it is to move it' is spoken, so the picture trails the words.",
-   "fix": "Bring the box in on the words 'move it'.",
+   "problem": "The stranger gate is a slider and four avatars. The only words on the card repeat the narration ('a request, not commands', 'needs triage or write access'), so the picture only restates the caption.",
+   "fix": "Show the refusal happening, for example the run button greyed out, or a maintainer applying the 'build' label, instead of repeating the words.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The form squeezes into a tall strip with illegible labels for about a second as it turns into the issue.",
+   "fix": "Crossfade the form into the issue card instead of compressing it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "From about 1:08 to 1:17 the stage is pushed up so the sphere is cut off at the top edge, the callout covers the x and r bars, and the caption chips are cut to 'A stage on top, a ...' and 'Station two ligh...'.",
+   "fix": "Keep the stage whole and show the chips at full text width, or shrink the callout so it does not cover the bars.",
    "grader": 1
   },
   {
-   "chapter": 3,
-   "at": "1:18",
+   "chapter": 2,
+   "at": "1:39",
    "severity": "minor",
-   "problem": "'So finding where each caption begins is just a lookup — the second its first character starts' is hard to take in by ear.",
-   "fix": "Say it as: 'The cue is the moment the first letter is spoken.'",
+   "problem": "The claim that this scene 'is one of those files, written the same way, extracted the same way' has no source, and no quoted source confirms that the book's own scene is extracted through the same path.",
+   "fix": "Cite the extraction code for this file, or soften the line to say the scenes are written the same way.",
    "grader": 1
   },
   {
-   "chapter": 3,
-   "at": "1:37",
+   "chapter": 2,
+   "at": "1:06",
    "severity": "minor",
-   "problem": "'The file is cut where the alignment stops' is stated as always true. video.mjs:162 trims only when ffmpeg is available.",
-   "fix": "Add the condition: 'When ffmpeg is installed, the build cuts the file where the alignment stops.'",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:37",
-   "severity": "minor",
-   "problem": "'The file is cut where the alignment stops' is stated without a condition. The source trims only when ffmpeg is available.",
-   "fix": "Add the condition ('when the audio tools are present') or describe the fallback.",
+   "problem": "The stage label 'caption = one spoken sentence' and the narration's 'a full spoken sentence' conflict with the cited storyboard rule, 'Full natural sentences, 1-2 per caption'.",
+   "fix": "Say 'one or two spoken sentences', or match the rule to the one-sentence captions the book actually uses.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "0:22",
-   "severity": "minor",
-   "problem": "The third gate has coloured squares that the narration calls hex, but the gate is never labelled, so a viewer cannot connect 'no hex' to it.",
-   "fix": "Label the third gate 'hex' under its bar.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
    "at": "1:18",
    "severity": "minor",
-   "problem": "The narration says the cue is the second the first character starts. The source takes the start of the first letter or digit, which is a narrower rule.",
-   "fix": "Say 'the first letter or digit' or 'the first sounded character'.",
-   "grader": 3
+   "problem": "The narration says each cue is 'the second its first character starts', and ch5 at 1:29 calls each cue 'exact'. The code uses the first letter or digit and falls back to 0 when a lookup misses (cues[i] = starts[idx[at]] ?? 0), so a miss silently moves a caption to the start of the chapter.",
+   "fix": "Say 'first letter or digit', and either fail the build on a missing cue or drop 'exact' from the claim.",
+   "grader": 1
   },
   {
    "chapter": 3,
    "at": "1:37",
    "severity": "minor",
-   "problem": "The narration says the file is cut where the alignment stops, as if it always happens. The source trims only when ffmpeg is available.",
-   "fix": "Say 'when the audio tools are present', or state the guarantee the code actually gives.",
+   "problem": "'One last trim' is narrated as if it always happens. The quoted code trims only 'when ffmpeg is available'.",
+   "fix": "Say the trim happens where the converter is available, or state it as the normal path only when ffmpeg runs.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The example 'Then registerSlot() fires again.' keeps its parentheses, and the code-punctuation and function-call bars stay grey while only camelCase is flagged. The picture shows code punctuation passing a gate the narration says it blocks.",
+   "fix": "Flag the parentheses on the code-punctuation bar too, or use an example whose only problem is the identifier.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "'Every caption waits for its own first word' is stated as a guarantee, but tts.mjs:84 sets a caption's cue to 0 when its text is not found in the alignment (cues[i] = starts[idx[at]] ?? 0), so it would start at the top silently.",
+   "fix": "Make the build fail when a cue cannot be found, or narrate the fallback. Either way, soften the line to match what the code does.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The gauntlet has six bars but five labels. The unlabelled third bar carries red, teal and purple swatches that stand for hex, and the narration's 'no hex' (0:13) is never named on screen.",
+   "fix": "Label the third bar 'hex' beside the swatches.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The 'reads fine, sounds bad' label sits on the tops of the gate bars from 0:30 to 0:44 and crowds them.",
+   "fix": "Move the label above the stage with clear space, or shorten it.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:57",
+   "at": "1:08",
    "severity": "minor",
-   "problem": "The chapter says a frozen picture over live audio still passes and only a person would catch it, but it does not say what would close the gap.",
-   "fix": "Add the next step (for example, compare picture change against the audio clock) or label it as an open problem with a plan.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "1:18",
-   "severity": "minor",
-   "problem": "'Pull request' is used here before anything defines it, and it is not explained until chapter 5. 'Console' at 1:07 is also never defined.",
-   "fix": "Define the pull request in one line at its first use, or move the first mention to chapter 5.",
-   "grader": 3
+   "problem": "'The console' is never explained for a newcomer. The on-screen label only says 'console: 1 error' and the narration does not say what the console is.",
+   "fix": "Say 'the browser's error log' the first time, or add a short on-screen gloss.",
+   "grader": 1
   },
   {
    "chapter": 5,
    "at": "0:48",
    "severity": "minor",
-   "problem": "'Sends the book around again with the same scenes and voice' is not supported by the cited steps, which cover the push and the verify check. A revised caption would need new audio, so 'same voice' is at best partly true.",
-   "fix": "Cite the step that reuses the voice, or say that the same voice is used and that changed captions are re-voiced.",
+   "problem": "'Same scenes and voice' and 'it runs as many times as it takes' (no limit on replies) rest on sources that show only a push after a partial failure and a check command. Neither quoted line supports either claim.",
+   "fix": "Cite the step that reuses the scenes and voice, or reword to 'pushes the edit to the same pull request'. Drop the 'no limit' claim unless the workflow is quoted.",
    "grader": 2
   },
   {
    "chapter": 5,
-   "at": "whole chapter (eight lines); also chapter 4 (three lines)",
+   "at": "0:39",
    "severity": "minor",
-   "problem": "Lines that were spoken too fast were slowed in the audio to fit 168 wpm. Time-stretching can make speech sound smeared or off-pitch, and I could not hear it.",
-   "fix": "Regenerate the hurried lines with a slower delivery setting or shorter sentences instead of stretching the sound. Listen to those lines before release.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The narration says the run commits everything it made. The source adds only named folders (public/generated and the book's viz folder), so the claim is broader than the code.",
-   "fix": "Say the run commits the book's generated files and scenes.",
+   "problem": "'Reply on the pull request, mention the bot by name' omits that only the owner or an added collaborator can trigger the edit (comment-edit.yml:19). A viewer could think any commenter can change the book.",
+   "fix": "Add 'if you own the repo or are a collaborator' to the line.",
    "grader": 3
   }
  ],
- "bestMoment": "Ch5 1:41–1:54. The book's own issue card (ORLY Loop — recreate #78, Opened #98) sits inside the ring, the snake closes around it, and the loop shuts. It pays off the cover animal and station ring planted in ch1, and it shows that the thing you just watched is the output of the process it describes.",
- "confidence": "medium. I read all 36 frame pages and the small sheets, and the sync, visual and pace judgements rest on them and on the measured numbers. I checked three claims against the code in this worktree (203d1818, which may differ from the book's pinned commit 99a21efa): deploy.yml, open-book-pr.sh and tts.mjs. The other ~40 source claims are judged against the quotes in the brief only. I did not listen to the audio, and the 1 fps sheets can hide motion between frames. I did not open the grader-*.jsonl files or evidence.json in the work folder, so this grade is independent of them.",
+ "bestMoment": "Chapter 5, 1:42 to 1:54. The ring closes on the book's own issue ('ORLY Loop — recreate #78', 'Opened #98') while the narrator says 'The snake eats its tail.' It pays off the snake cover animal chosen on the form in ch1 0:16 and drawn in ch4, and the line is short enough to remember.",
+ "confidence": "High on visuals, sync and timing. I read all 35 frame pages and all 13 per-second sheets, and checked each stage label against its narration time. Medium on sound: I judged only the measured figures in the brief and did not listen, so I cannot say whether the time-stretched lines sound unnatural. Low on code-level claims: I checked the sources only as quoted in the brief, not against the repository, so the unlabelled hex gate and the cue-fallback point rest on the quoted lines. I did not open evidence.json, the grader-*.jsonl transcripts or ch3-8.png, which are not in the brief.",
  "each": [
   {
    "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8,
    "depth": 7,
    "clarity": 7.5,
    "story": 8.5,
@@ -277,56 +255,46 @@
    "curiosity": 8
   },
   {
-   "accuracy": 7.5,
+   "accuracy": 7,
    "depth": 7,
    "clarity": 8,
    "story": 8.5,
    "visual": 7.5,
    "sync": 8.5,
    "sound": 8,
-   "curiosity": 8.5
-  },
-  {
-   "accuracy": 7.5,
-   "depth": 6.5,
-   "clarity": 7.5,
-   "story": 8,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 7.5,
-   "curiosity": 8
+   "curiosity": 7.5
   }
  ],
  "reasons": [
   {
-   "accuracy": "Most claims match their quotes: the gate rules (ch1 0:32–0:52), the 700 ms freeze test (ch4 0:35–0:51) and the per-character cues (ch3 1:10–1:28). Three are wrong or overstated against the book's own sources. Ch5 0:12 says 'nothing ships without' the merge, but deploy.yml can also be run by hand. Ch2 1:17 says 'there is no second copy', but tts.mjs:163 voices a rewritten copy, which ch3 0:44–0:59 shows on screen. Ch5 0:00 says the run 'commits everything it made', but open-book-pr.sh:24 adds only three paths.",
-   "depth": "The mechanisms are real: channels and tweens (ch2 0:33–0:45), sampling a pure function of t (ch2 0:46–0:57), and per-character timestamps reduced to cues (ch3 1:10–1:28). Ch4 admits the freeze test's blind spot, that a playing sound passes a frozen picture (ch4 0:57–1:09), which an expert would respect. Chapters 1 and 5 are mostly a UI overview and a recap, and there are few numbers (700 ms, 0.6 s breath, the 6.31 s and 12.85 s cues).",
-   "clarity": "Lines are short and one idea lands per beat. Terms appear with a picture first: 'channel = a named value' (ch2 0:37), 'headless = no screen' (ch4 0:13). Ch3 1:18 ('the second its first character starts') and ch5 0:12 ('decision merging is the approval') are hard to follow by ear. Ch1 uses 'gate', 'workflow' and 'continuous integration' with no definition.",
-   "story": "The arc is clear. The snake cover (ch1 0:15) returns as the loading drawing (ch4 0:23) and as the ring that closes in ch5 1:48–1:54. The planted question, 'does it actually play?' (ch4 0:00), is answered in ch4. Stations 1–5 give each chapter a place in the loop. The deductions are the 'no second copy' line in ch2 1:17, which ch3 contradicts, and the ch5 1:14–1:40 recap of chapters 1–4, which runs long.",
-   "visual": "The diagrams are clean and share one palette. The gate in ch3 (0:26–1:02) and the snapshot test in ch4 (0:40–0:58) carry their ideas in the picture. It is held under 8 by ch2 1:08–1:17, where the stage is cropped at the top and the caption callout covers the x and r bars. Several frames are grey placeholders that repeat words instead of showing things: the 'claim' boxes (ch2 0:08–0:10) and the issue body (ch1 0:10–0:25).",
-   "sync": "Motion lands on the words almost everywhere. 'build' appears at 0:50 as it is spoken, 'cancelled' at 1:03, 'FAIL: frozen' at 0:48, 'BOOK FAILS' at 1:16 and 'all gates pass' at 1:00. Labels arrive 0.1–0.4 s after their word, and the sound and picture stay within 30 ms. Lags of 1–2 s: ch3 0:48 ('code → on screen' after 'move it') and ch5 1:16 (the ring after 1:14). Nothing is still for long, and no chapter is cut off before its last line.",
-   "sound": "Pace is 140–148 wpm per chapter, inside 110–170. Loudness is -17.3 to -17.4 LUFS with a -1.8 dB peak, pauses are 1.5 s or less, and no word is lost. Identifiers are respelled for the ear ('registering the slot', ch3 0:54). Holding it under 8: some lines run to 183–184 wpm (ch1, ch3), and the ch3 1:18 and ch5 0:12 sentences are heavy to hear.",
-   "curiosity": "The admitted blind spot (a playing sound counts as alive, ch4 0:57) and the 'same t, same picture' idea leave sharp questions. The closing line, 'The snake eats its tail. That is the whole machine', is memorable. It sends a viewer to the code: the snake gate in ch4, the cues in the manifest in ch3."
+   "accuracy": "Most claims trace to the quoted lines: the form fields, the owner/member/collaborator gate, the cancel-in-progress concurrency, the browser checks and the mid-chapter seek. The main overclaim is ch4 at 1:36, where 'proven to play' is stated after ch4 at 1:04 shows a frozen picture over live audio still passing. Ch3 at 1:18 and ch5 at 1:29 say each cue is an 'exact' first-character time, but the code falls back to 0 on a miss (cues[i] = starts[idx[at]] ?? 0) and uses the first letter or digit, not the first character.",
+   "depth": "The mechanisms are real and named: cancel-in-progress, the author-association gate, the pure sample(t), per-character timestamps, the innerHTML comparison and the console-error rule. The gate's blind spot is disclosed at ch4 0:57 to 1:09, which is a genuine trade-off. Even so, the book is mostly a tour of the pipeline: the 700 ms threshold, what the planner's 'digest' contains and why a 'real drawing' counts as mounted are left unexplained.",
+   "clarity": "Sentences are speakable, each beat carries one idea, and the terms (channel, tween, caption, cue, manifest) are shown on screen before they are used. A newcomer would still stumble on 'console' at ch4 1:08, 'headless' and 'alignment' at ch3 1:37, and the numbered station ring, which takes a moment to learn.",
+   "story": "This is a tight arc. Ch1 plants the form, the gate and Station 1 with the snake cover animal; ch2 to ch4 light stations two to four; ch5 returns to the ring and reveals that the book is the issue it describes. The closing line 'The snake eats its tail. That is the whole machine.' lands. Loose threads: the 'Try Again' example from ch1 is never revisited, and the stranger-at-the-gate thread is not closed.",
+   "visual": "The palette is dark and legible, and most frames carry the idea: bars that gate a line, the editor with its timeline, the character-time waveform, the snapshot pair and the ring. It is held back by ch5 0:22 to 1:07, where the preview pane shows only a spinner while the narration says you watch the finished book in it, and by ch2 1:08 to 1:17, where the stage is pushed up and cut off at the top. Ch4's generic ring stands in for the real scene in every check.",
+   "sync": "Nearly exact. Labels land within about 0.1 to 0.4 s of their words: the 'build' label at 0:50 and 'flagged' at 0:37 are examples, and 'snapshot 2' appears at 0:43 as the narration names it. Played live, sound and picture stayed within 30 ms, and no chapter ends before its last line. It is held just short of 9 by the ch5 preview, which does not show the book it names.",
+   "sound": "Overall pace sits in the band (141 to 148 wpm per chapter), with no slips, loudness around -17.4 LUFS and pauses under 1.6 s. Line by line the voice runs 123 to 184 wpm, and a few lines above 170 were time-stretched to 168 wpm, which can change the prosody. The peak reaches -1.7 to -1.8 dB, close to the ceiling. Identifiers are expanded for the ear, which is the chapter's own subject ('registerSlot()' becomes 'registering the slot').",
+   "curiosity": "The admission that a frozen picture over live audio still passes, and only a person would catch it (ch4 1:04 to 1:09), leaves a sharp question. The gauntlet's idea of showing code on screen while the voice gets plain words is a usable mental model. The book does not point at the code itself, so the pull to open the repository is moderate."
   },
   {
-   "accuracy": "Most lines match the file and line they cite: the speakability gate (ch3 0:35), the 700 ms alive check (ch4 0:35), and one run per issue (ch1 0:55). Four claims go beyond their sources. ch1 0:23 says 'no human edits a single file', but the source only shows that a person reviews and merges. ch5 0:48 says 'same scenes and voice', which the cited push and verify steps do not show. ch3 1:37 says the file is always trimmed, but the code trims only when ffmpeg is present. ch2 1:39 says the watched scene is 'one of those files' and cites nothing.",
-   "depth": "It names the real mechanisms: the owner, member and collaborator gate, cancel-in-progress concurrency, per-character alignment, the trim, the 700 ms snapshot test, and continue-on-error. It still reads as an overview. Nothing says why 700 ms or the 0.6 s paragraph break is the right value. The honest blind spot at ch4 0:57 (a frozen picture over live audio passes) is named but not followed by a fix or a test.",
-   "clarity": "Terms are defined on the stage: 'channel = a named value', 'tween = move a value from here to there', 'headless = no screen', 'caption = one spoken sentence'. The sentences are short enough to follow by ear. 'Continuous integration' and 'workflow' at ch1 0:55 are never glossed, and 'console' at ch4 1:07 is used without explanation.",
-   "story": "The loop is set up in ch1 ('nobody edits files') and paid off in ch5, where the book is shown to be the output of issue #78. The five-station ring ties the chapters together, and ch2's close turns the on-screen scene into a file in the pipeline. Ch5 recaps the ring and the stations at length, which dulls the ending a little, but 'The snake eats its tail. That is the whole machine.' is worth keeping.",
-   "visual": "The frames are large, clean and legible. The form, the gate bars and the manifest cues carry their ideas without leaning on the caption. Held back by ch2 1:08 to 1:17, where the stage is panned so its top is clipped for about nine seconds and the caption tiles truncate to 'A stage on top, a …', and by ch1 0:25, where the form shrinks into an unreadable sliver during its morph.",
-   "sync": "Measured labels appear 0.1 to 0.4 s after their word and none is early. The form fields appear as 'name a repo' is spoken (ch1 0:09), the build label appears with its word (ch1 0:50), and 'Bounced' comes with the flag (ch3 0:37). The only lag is the ch2 pan at 1:08 to 1:17, which holds the caption reveal off the stage.",
-   "sound": "Pace is 140 to 148 words a minute per chapter, with no slips, about -17 LUFS, and pauses of 1.3 to 1.5 s. The script avoids unspeakable forms: model names and '@claude' are rephrased as 'the bot by name' and 'one plans, another animates'. It is held back because eight lines in ch5 and three in ch4 were hurried and then slowed in the audio to fit 168 wpm, and single lines at 184 wpm (ch1) and 183 wpm (ch3) were not corrected.",
-   "curiosity": "'picture = f(t)', 'the sound is the clock' and 'captions are the script' are mental models a viewer can reuse. The ch4 point that a still picture over live sound passes leaves a real question open. The ch2 close ('the scene you are watching … is one of those files') makes a viewer want to open the repo."
+   "accuracy": "Most claims trace to quoted lines, and the numbers agree between stage and narration: 700 ms and the 0.5 seek in ch4 (3:00, 4:00), the 0.6 s breath in ch3 (6:00), and the cue values in ch3 (8:00 to 10:00). Four gaps: ch5 0:48 says 'same scenes and voice' and ch5 0:58 says 'no limit' on replies, and neither is supported by the quoted lines. ch2 1:06 calls each caption 'one spoken sentence', but the storyboard rule it cites is 1–2 sentences per caption. ch3 1:28 says every caption waits for its own first word, but the cue code falls back to 0 on a miss, and the book doesn't say so.",
+   "depth": "The mechanisms are specific: a pure sample(t) with channels and tweens (ch2), character-level cue lookup (ch3), a 700 ms snapshot comparison and console errors failing the whole book (ch4). It is candid about its one soft spot (ch4 1:04, a frozen picture passes over live audio). It stops short where an expert would look: what happens when a caption can't be matched to the audio (ch3 1:28), and why 700 ms and the midpoint seek were chosen (ch4 0:30 to 0:44).",
+   "clarity": "The narration is speakable and most terms get an on-stage gloss: channel and tween (ch2 0:37 to 0:45), headless (ch4 0:13), continuous integration (ch1 0:57). 'Issue' at ch1 0:23 is never explained, and 'pull request' is used in ch4 1:18 before ch5 defines it at ch5 0:04. A newcomer needs both.",
+   "story": "Five numbered stations give a visible spine, and the opening promise at ch1 1:15 ('every station on it is a machine we can watch') is paid off chapter by chapter. The self-references in ch2 1:42 ('this scene is one of those files') and ch5 1:42 ('the one you just watched') close the loop, and ch5 1:54 ends on a line worth remembering.",
+   "visual": "Chapters 2 to 4 carry their ideas in pictures: a working mini-editor you can scrub, gates that flag and bounce a caption, and a live ring that differs from a frozen one. The weak spot is ch2 1:08 to 1:17, where the editor is pushed up so the sphere is cut at the top edge, the callout at 1:12 covers the x and r bars, and the caption blocks read 'A stage on top, a ...'. ch1 0:33 to 0:55 is mostly boxes and a slider whose words repeat the narration.",
+   "sync": "Measured sync is tight: labels land 0.1 to 0.4 s after the word, none is late, and the picture stays within 30 ms of the sound. Spot checks agree: ch2 0:35 ('channel') and 0:40 ('easing'), ch3 1:33 ('the sound is the clock'), ch4 1:09 ('console: 0 errors'). The main stretch of little motion is the pull request card in ch5 0:22 to 0:41.",
+   "sound": "Pace is in band over the whole chapter (141 to 148 wpm), loudness is steady at -17.3 to -17.4 LUFS, there are no slips, and the paragraph breath is clean. The weakness is line-level: eight lines in ch5 were hurried and slowed to 168 wpm before timing, three each in ch1 and ch4 were too, and one ch1 line reads at 184 wpm, so listeners hear artificial speed changes.",
+   "curiosity": "It leaves a sharp open question (a still picture over live audio still passes the gate) and gives clear mental models: the frame is computed from its time alone, and captions double as the script. Its sources point straight at timeline.ts, verify-book.mjs and the workflow files, so the reader wants to open them."
   },
   {
-   "accuracy": "Most claims carry a quote that supports them: the form fields and build label (ch1 0:09 to 0:55), the 700 ms snapshot test (ch4 0:35 to 0:47), and the per-character timestamps (ch3 1:10). Four places overreach or lack a source: ch5 0:00 says the run commits 'everything it made' though git adds only named folders; ch3 1:37 says the file is always cut where the alignment stops, but the source trims only when ffmpeg is available; ch5 0:39 gives the reply step with no owner or collaborator condition, while the source honours only those comments; ch2 1:39 claims the watched scene is one of the extracted files and cites nothing.",
-   "depth": "The book explains real mechanisms: channels and tweens over a pure sample(t) (ch2 0:33 to 0:57), the 700 ms liveness check and the blind spot a playing sound hides (ch4 0:35 to 1:09), and the character-timestamp cue lookup (ch3 1:10 to 1:37). Chapters 1 and 5 stay at flow-diagram level: ch1 0:32 says only owners, members and collaborators can start a run without saying why an untrusted issue needs that gate, and ch1 0:55 says one run per issue without naming what the concurrency is keyed on.",
-   "clarity": "Terms are defined on screen before use: channel, tween and easing (ch2 0:37 to 0:45), headless (ch4 0:13), and identifiers by example (ch3 0:18 to 0:26). 'Pull request' is first used at ch4 1:18 and not explained until ch5, and 'console' (ch4 1:07) is never defined. Sentences are short and speakable, one idea per beat.",
-   "story": "The arc keeps its promises: 'nobody edits files' (ch1 0:00) returns as 'no human edits' and 'a person merges', and the cover animal picked on the form (ch1 0:16) becomes the loop drawing in ch4 and the ring in ch5, paid off by 'the snake eats its tail' (ch5 1:41). Each chapter lights its station and the next one picks it up. The model field is promised at ch1 0:23 ('one plans, one animates') and never named again.",
-   "visual": "Chapters 1 to 4 let the picture carry the idea: gate bars that light green or red (ch1 0:32 to 0:55, ch3 0:37 to 1:01), the editor's channels and tweens (ch2 0:33 to 0:45), and the check cards (ch4 0:20 to 0:47). Chapter 5 holds one pull-request card for most of its length, with a spinner and small labels changing (ch5 0:14 to 1:07). Two things weaken frames: ch2 caption blocks are cut off as 'A stage on top, a ...' and 'Station two ligh...' (1:09 to 1:17), and the third gate in ch3 (0:22 to 0:26) shows coloured squares that the narration calls hex, but nothing labels them.",
-   "sync": "Labels land within about a second almost everywhere: 'flagged' and 'no audio bought' (ch3 0:39 to 0:42), 'all gates pass' (ch3 1:00 to 1:01), 'FAIL: frozen' (ch4 0:48), and 'a person merges' (ch5 1:40). The picture never runs more than 30 ms from the sound, and the cues in ch3 appear as the words are said. Nothing is cut off before a chapter ends, and no picture moves before the voice names it.",
-   "sound": "Pace is 140 to 148 words a minute per chapter, and most lines sit at 160 to 168, inside the band. The fastest lines reach 184 in ch1 and 183 in ch3, above the 170 ceiling. Lines in ch1, ch4 and ch5 (three, three and eight) were hurried and slowed back to 168 before timing, so the listener hears a stretched voice. No slips, pauses of 1.3 to 1.5 s, -17 LUFS with peaks at -1.8 dB, and file names stay on screen rather than being read aloud.",
-   "curiosity": "The strongest hook is ch2 1:39, where the watched scene itself appears inside the stage and the script lights up as station two. ch4 leaves a sharp question to carry out of the room: a frozen picture over live audio still passes. The closing model, a pure sample(t) and a gate that refuses unspeakable lines, is one a viewer can reuse. It holds back a notch because it never says which file holds each gate; file names appear once, at ch2 0:02 to 0:10."
+   "accuracy": "Most claims trace to their quoted lines, and the numbers on stage match the narration. Chapter 2 at 1:12 puts 'caption = one spoken sentence' on screen and narrates 'each one is a full spoken sentence', but the storyboard source allows one or two sentences per caption, and the book's own captions have two (ch1 0:00, ch2 0:09). Chapter 3 at 0:00 says the build refuses 'anything a voice would mangle', but the gate checks a fixed list of patterns.",
+   "depth": "The mechanisms are concrete: a pure sample(t), tweens, per-character cues, the 700 ms freeze test. The trade-offs are honest, since a playing sound counts as alive and failures become warnings. It is held back by missing edge cases. The cue lookup falls back to 0.00 s when a caption is not found (tts.mjs:84), and ch3 1:28 never mentions it. The speakability gate is text-only, and nothing says so.",
+   "clarity": "Each beat carries one idea, and the terms are defined on screen (channel, tween, cue, headless). Lines are speakable. Small lapses: 'Then registering the slot fires again' (ch3 0:54) reads awkwardly, and the hex gate is never named (ch3 0:20).",
+   "story": "The arc runs form, script, voice, proof, then the loop closes on the pull request. The cover animal planted in ch1 0:16 (snake) returns as the drawing in ch4 0:20 and the ring in ch5 1:42. The five stations from ch1 0:58 are paid off in the ring in ch5 1:17. The closing line 'The snake eats its tail' is worth remembering.",
+   "visual": "The frames are clean and legible. The strongest pictures carry their idea: the tween bars and scrubbing in ch2 0:37 to 1:07, and the frozen-picture gate in ch4 0:48 to 1:04. Held back by ch2 0:06 to 0:10, where the 'claim' cards are grey placeholder bars that show no claim and no source line. Also ch1 0:25, where the form squeezes into an illegible strip for about a second.",
+   "sync": "Stage labels land 0.1 to 0.4 s after their words, and no number appears early. The picture never sat still in any chapter (0% still), and played live it was never more than 30 ms from the sound. Examples: the 'Bounced' flag at ch3 0:37 with the narration, and the 'BOOK FAILS' stamp at ch4 1:16 on 'fails the gate'.",
+   "sound": "Chapter totals are 140 to 148 wpm, and lines run 123 to 184 wpm, mostly in the 150s and 160s. No slips, longest pause 1.52 s, peaks at -1.8 dB, loudness -17.4 LUFS. Held back slightly by the spread in ch3 and by lines that were time-stretched to 168 wpm (three in ch1, three in ch4, eight in ch5). The figures cannot show whether the stretched lines sound unnatural.",
+   "curiosity": "The 700 ms snapshot test and the admission that a playing sound makes a frozen picture pass give a sharp mental model. Cues as a per-character lookup (ch3 1:18) makes you want to read the code. The book raises no question it leaves open."
   }
  ],
  "rounds": [
@@ -358,6 +326,22 @@
     "sync": 8.5,
     "sound": 7.5,
     "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
    },
    "critical": 0,
    "by": "3 graders who had never seen it"

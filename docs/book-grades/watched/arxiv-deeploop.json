@@ -2,451 +2,475 @@
  "slug": "arxiv-deeploop",
  "title": "The Loop That Went Deep",
  "gradedAt": "2026-12-29",
- "fingerprint": "2d187eedfde2d68a",
- "watchedAt": "2026-12-29T09:05:24.923Z",
+ "fingerprint": "029e855e05ecb1c8",
+ "watchedAt": "2026-12-29T14:11:41.838Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
- "round": 2,
+ "round": 3,
  "scores": {
   "accuracy": 7,
-  "depth": 7,
-  "clarity": 7.5,
-  "story": 8,
-  "visual": 8,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7.5,
   "sync": 7.5,
   "sound": 7.5,
   "curiosity": 8
  },
- "mean": 7.56,
+ "mean": 7.44,
  "pass": false,
  "notes": {
-  "accuracy": "Almost every number matches its quote: the Table 1 deltas (+0.0004, +0.0011, -0.0186, -0.0278), the Table 2 averages (52.95 to 53.88, 54.62 to 55.20) and the 7-of-8 wins, and the sqrt(2) toy's error after eight visits (ch5 0:25-0:34, about 2.7e-8). Held back by a block count that changes (ch3 0:49 says 4 blocks, ch1 and ch5 say 3), a fourth root called 'tuned' where the source says theoretically derived (ch3 0:11), and an unsourced 'reasoning models' comparison (ch5 0:33).",
-  "depth": "The mechanisms are real and carried by numbers: N = K×R (ch1 1:03–1:13), the visit sum and its √ growth (ch2 0:27), the first-order bound (ch2 1:16–1:25), the exponent swap (ch3 0:43–0:53), and the ch4 admission that the table cannot separate the square-root change from the new layout (ch4 1:21). It is held back because the key term, the visit-alignment coefficient, is never measured (ch2 1:30 says so), and the book gives no reason why alignment should sit near ½ in a trained model. The ch5 'depth did that' claim rests on a hand-picked toy contraction.",
-  "clarity": "Each beat carries one idea, the sentences are speakable, and formulas are read aloud as words ('update-to-residual ratio'). Held back by terms that are never defined: κ has no formula on screen (ch2 1:03-1:12), the sweep's 'p' is never named as the exponent and ¼ sits off the grid (ch3 1:03-1:12), and K changes between chapters (ch3 0:49 against ch1 0:25).",
-  "story": "This is a clear arc. Ch1 poses 'What breaks when depth loops back on itself, and what one line fixes it?' (ch1 1:27–1:33). Ch2 explains the breakage, ch3 gives the fix, ch4 tests it at scale, and ch5 closes on 'Depth is not how many weights you own. It is how many times the signal gets transformed' (ch5 1:17), a strong last line. The dial and the K/N counts link the chapters. One promise is undercut: ch3 1:28 says 'That is the method' about a single exponent change, then ch3 1:36 adds a branch-input norm, and ch4 says that norm cannot be separated out.",
-  "visual": "Most frames carry their idea: the weights column against the memory column (ch1 0:12-0:24), the unrolled chain with its arcs (ch1 0:42-0:52), the seed grid (ch3 1:03-1:28), and the bar charts (ch4 0:50-1:07). Held back by the κ gauge with no number on it (ch2 1:03), two R=7 labels sitting on the axis (ch4 0:42-0:49), and a blank frame before the ch2 equation (1:12-1:16).",
-  "sync": "Most labels land on their words, about 0.2–0.4 s after the word in ch1–ch4. The 'norm' tag at ch3 1:36 lands on 'also gets a norm'. The sweep fills in as the narration describes it. The problems: the 'error 2.7 × 10⁻⁸' label is shown at ch5 0:26 while the curve is still at visit 6, before 'after eight visits' is spoken. The ch5 labels measure −1.1 s median, so they lead the voice. Ch2 1:13–1:16 is nearly empty while 'And it controls stability directly' is spoken.",
-  "sound": "Whole-chapter pace is 134–149 wpm, inside the band, but the line rates in ch2–ch4 reach 165–168 wpm. Several lines were hurried and then time-stretched to 168 before timing, which a listener may hear. There are no slips, levels hold near −17.4 LUFS, and 'G P T' is spelled for the ear. I did not listen, so this rests on the measures.",
-  "curiosity": "Two sharp open questions stay on screen: whether visit alignment occurs in real loops ('never measured in a real model', ch2 1:30-1:36), and whether the square-root result holds past seven loops ('beyond 7: not tested', ch5 1:15-1:17). That sends a viewer to the paper's section 3.4 and Appendix C."
+  "accuracy": "The numbers I could check match the quotes: 0.0004 and 0.0011 nats at R=1, 0.0186 and 0.0278 at R=7, 52.95 to 53.88, 54.62 to 55.20, the seed counts per exponent, the losses, and 2.7e-8 after eight visits. Held back by ch3 0:49, where the stage says N = 4 × 8 = 32 while the toy shows three colours and ch1 and ch5 use K = 3 (24 at R=8); by ch2 0:59, where random visits sit near 1 on the κ scale although the chapter's own random baseline is √8 ≈ 2.8; and by ch5 0:33, which compares looping to reasoning models with no source.",
+  "depth": "The mechanisms are real: unrolled depth N = K·R, the aligned-visit sum against the random-walk baseline, the DeepNorm exponent sweep, the worst-case caveat, the single-run caveat, and the statement that loop counts above seven are untested. It is held back because κ is never defined on screen (the gauge in ch2 0:44 to 1:12 has no formula), and M is shown as 'depth' (ch2 1:19), so an expert gets the shape of the bound but not its terms.",
+  "clarity": "The sentences are short and speakable, each beat carries one idea, and the dial and unrolled-block pictures explain looping well. For a newcomer, the jargon is not glossed on screen: post-layer-norm, branch-input norm, κ and M·κ·(β/α)² appear in chapters 2 and 3 with no plain explanation.",
+  "story": "The planted question (ch1 1:27-1:33) is paid off in ch3 1:28-1:39 and tested in ch4, and the closing line 'Depth is not how many weights you own' lands. The payoff is weakened: the promised 'one line fix' is an exponent, plus a norm on the branch input, plus a change in what N counts. Ch4 1:21-1:27 concedes the table cannot tell these apart.",
+  "visual": "The frames are clean and legible, the seed grid and the flat square-root line carry their ideas, and the closing frames are clean. It is held back by near-identical average bars with no axis (ch4 1:02 to 1:07), gap labels resting on the x-axis (ch4 0:42 to 0:49), a strike line through the card text (ch1 1:16), and a blank stage of about three seconds (ch2 1:12 to 1:15).",
+  "sync": "The measured sync is tight: the picture is never more than about 31 ms from the sound, most stage labels land within about 0.3 s, and the chain, gauge and bars move with their words. It is held back by the chapter 4 opening labels, which trail the voice by 2 to 6 s (ch4 0:05 to 0:09), and by the blank beat in chapter 2.",
+  "sound": "Chapter pace is 134 to 149 wpm, loudness is steady at about -17.4 LUFS, and every word was heard as written with no slips. It is held back by three lines per chapter in chapters 2 to 4 that were hurried and then time-stretched to 168 wpm, by one line at 173 wpm in chapter 5, and by a usual line pace of 160 to 167 wpm in chapters 2 to 5, at the fast end of the band for a newcomer.",
+  "curiosity": "The hook is strong (ch1 1:27: 'What breaks when depth loops back on itself?... and what one line fixes it?'). The flagged worst case ('never measured in a real model', ch2 1:30) makes a viewer want the measurement, and the closing line is worth remembering."
  },
  "issues": [
   {
    "chapter": 1,
-   "at": "1:13",
-   "severity": "major",
-   "problem": "The narration says the loop 'quietly breaks the rules deep networks are trained by' and 'gradients stop behaving like they do in a standard stack', stamped 'a loop breaks it'. The source says weight sharing breaks an assumption behind the depth bound, and that this matters when visits align; when visits are nearly orthogonal, a loop behaves like untied depth up to constants. That caveat is dropped.",
-   "fix": "Say it can break the usual bound when the visits line up, and state the near-orthogonal case at 1:24 or point to ch2.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:49",
-   "severity": "major",
-   "problem": "The square-root case is labelled 'N = blocks × loops = 4 × 8 = 32', using four blocks. Chapter 1 (1:10, K = 3) and chapter 5 (0:04, K = 3, 3 × 8 = 24) use three, and the chapter 3 toy draws six blocks. A viewer can't reconcile the count.",
-   "fix": "Use K = 3 here as well (3 × 8 = 24), or state what the block count is and draw that many blocks.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
    "at": "1:25",
    "severity": "major",
-   "problem": "The highlighted 'theory: ½' column shows two of five seeds stuck at loop three, the exponent the method adopts. The narration only says stability 'stays' above one half and that each seed trains from 0.55 up. The failure at ½ is never mentioned, and chapter 5 (1:03) then says the dial 'trained' at every loop count tested.",
-   "fix": "Say on screen that at ½ two of five seeds still failed at loop three, that the sweep is one loop count and five seeds, and that the reliability of the method is not established at ½ alone.",
+   "problem": "Chapter 1 promises 'the one line fix', but chapter 3 ends with two changes: the exponent and 'the branch input also gets a norm. That is the method.' Chapter 4 then says the table cannot separate the square root from the new layout, so the promise is only partly delivered.",
+   "fix": "Say the exponent is the one-line change and the branch norm is an added part of DeepLoop, or show the fixed-exponent result before calling the method one line.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "major",
+   "problem": "The struck-through 'the usual rule, one layer, one set of weights' card with 'a loop breaks it', and the narration that revisiting 'quietly breaks the rules deep networks are trained by', state the effect flatly. The source says it matters when visits align, and that nearly orthogonal visits behave like untied depth up to constants.",
+   "fix": "Add the condition on screen and in the narration, for example 'a loop breaks it when the visits line up'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:31",
+   "severity": "major",
+   "problem": "Ch1 promises 'what one line fixes it', but the answer in ch3 1:28-1:39 is an exponent, a norm on the branch input, and a redefinition of N. Ch4 1:21 then says the table cannot separate them. The payoff is weaker than the setup.",
+   "fix": "Change the ch1 question to 'what fixes it?', or name the second change at the ch3 payoff and tie it to ch4's caveat.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:59",
+   "severity": "major",
+   "problem": "On the κ scale from 0 to R = 8, 'random' sits near 1 and 'toy' near 6.1. The chapter's own random baseline is √8 ≈ 2.8, and 6.1 is the same norm as the toy's √(8+56×0.53). On this scale random should sit near 2.8, so a viewer learns the wrong value for independent visits.",
+   "fix": "Place random at √8 ≈ 2.8 and print its κ beside the marker, checked against the paper's definition of κ for independent visits.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "On the κ scale, random sits at about 1 and the toy loop at about 6.1. The book's own numbers (eight unit visits, average cosine 0.53) give ||sum||^2 / sum of ||g||^2 = 1 + 7 x 0.53, about 4.7, which is the formula that puts random at 1. The 6.1 is the norm of the summed visits, not κ. The paper's exact definition is not in the evidence, so this rests on the book's own numbers.",
+   "fix": "Place the toy marker at about 4.7, or show the formula on screen and make the gauge use one quantity for both marks. Check the paper's definition first.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "major",
+   "problem": "The formula reads 'N = blocks × loops = 4 × 8 = 32', and the toy icon beside it shows six blocks in a teal, blue, green repeat. Chapter 1 uses K = 3 and chapter 5 gives N = 3 × 8 = 24 at the same loop count, so a viewer sees two depths for the same model.",
+   "fix": "Use K = 3 here (N = 3 × 8 = 24) and recompute the toy curves for that network, or state the block count on screen and draw that many blocks.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "'proof: the bound stays O(1) at a fixed block count' sits over one computed toy curve, flat at about 0.025 from loop 1 to 8. A numerical example is labelled as a proof, and the O(1) claim is the paper's worst-case result.",
+   "fix": "Change 'proof:' to 'toy:' or 'example:', and say on screen that the O(1) bound is the paper's, which this single toy network illustrates.",
    "grader": 1
   },
   {
    "chapter": 3,
    "at": "0:49",
    "severity": "major",
-   "problem": "The toy is labelled 'N = blocks × loops = 4 × 8 = 32', but its icon shows six tiles and the book never introduces K = 4. Chapters 1 and 5 use 3 blocks for their loop examples (ch5 shows '3 × 8 = 24').",
-   "fix": "State K for the ch3 toy and make the icon match it, or use K = 3 throughout so the ch3 N is 24.",
+   "problem": "The stage says N = blocks × loops = 4 × 8 = 32, but the toy row shows three repeating colours (teal, blue, green), and ch1 and ch5 use K = 3, which gives 24 at R = 8. A viewer gets two different counts for the same R = 8 and the picture contradicts the 4.",
+   "fix": "Use K = 3 here (N = 3 × 8 = 24), or draw four distinct blocks and say K = 4 once with a reason.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "0:49",
+   "at": "1:21",
    "severity": "major",
-   "problem": "The stage label 'N = blocks × loops = 4 × 8 = 32' sits beside a toy drawn with six boxes (visible from 0:32 and again at 1:30). A viewer who counts gets a different number. The evidence doesn't show whether the boxes are blocks or sublayers.",
-   "fix": "Draw four blocks, or label what the six boxes are and reconcile them with N.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:49",
-   "severity": "major",
-   "problem": "'Shows up downstream too … lifts the zero-shot average by nearly a full point' rests on one training run per cell, and the chart carries no such caveat. The loss gaps at R=1 are called 'neutral' as noise, but the R=7 gaps (0.0186, 0.0278) are treated as real, with no noise estimate.",
-   "fix": "Add 'one training run each' to the downstream chart, and say that gaps under about a point or a few thousandths could be run-to-run noise.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:14",
-   "severity": "major",
-   "problem": "'Deep Loop costs about four ten-thousandths of a nat' and the R=7 gains (0.0186, 0.0278) each come from one training run per cell. The on-screen caption says so only from 0:30 to 0:46, and the narration never says seed variance is unmeasured. The paper says so, and ch3 shows seeds failing at the same settings.",
-   "fix": "Narrate the caveat: 'in single runs; the spread across seeds isn't measured'. Call the R=1 gap within noise rather than a cost, and soften 'pays off'.",
+   "problem": "The loss labels 3.70, 3.73, 3.76 and 3.80 sit under a grid where three of five seeds are stuck at p = 0.45. The lowest loss therefore appears in the failure zone, and the rise starts at 0.45 while the narration says the creep starts past one half. The source says these are a shared checkpoint 'where available', and the stage does not say which seeds they cover.",
+   "fix": "Say how many seeds each loss covers, grey out or drop losses for failed cells, and make the narration match where the rise begins.",
    "grader": 2
   },
   {
    "chapter": 4,
    "at": "0:49",
    "severity": "major",
-   "problem": "'Deep Loop lifts the zero-shot average by nearly a full point, winning on seven of the eight tasks' rests on one training run per cell. The narration gives no caveat; the 'one training run per cell' note appears only on the loss chart (0:30–0:46). The paper says more runs would be needed to measure run-to-run variance.",
-   "fix": "Add the single-run caveat to the downstream claim, and say the paper itself asks for more runs.",
-   "grader": 3
+   "problem": "'It shows up downstream too' presents a +0.93 zero-shot average gain (52.95 to 53.88) as an effect. The 'one training run per cell' note appears only over the loss table, not over the downstream bars, and the paper says run-to-run variance was not quantified, so the one-point size is not shown against noise.",
+   "fix": "Put the run count on the downstream chart and say the gain comes from one run, or soften 'shows up' to 'one run suggests'.",
+   "grader": 2
   },
   {
    "chapter": 5,
-   "at": "0:00",
+   "at": "1:03",
    "severity": "major",
-   "problem": "'You choose at run time how deep the computation goes' and the dial imply one trained model at any depth. The stage says 'one run each' (1:11), and the paper trained each loop count separately. The toy is a hand-set rule, not a trained model.",
-   "fix": "Attribute the run-time claim to the paper's conclusion, and say the tested depths were separate training runs.",
+   "problem": "The closing claim that the dial trained at every loop count tested, up to seven, presents the method as reliable. The ch3 sweep at the same one-half exponent (p=0.50, shown 1:15-1:19) leaves two of five seeds stuck at loop count three.",
+   "fix": "Say that each loop count was one run, and that at the one-half exponent the sweep found two of five seeds stalled at loop count three.",
    "grader": 3
   },
   {
    "chapter": 1,
    "at": "1:16",
    "severity": "minor",
-   "problem": "The red strike through 'the usual rule / one layer, one set of weights' runs across the words, so the card is hard to read while the line about it is spoken.",
-   "fix": "Strike through the card as a whole, or offset the line so it does not cut the text.",
+   "problem": "The red strike line runs across the 'the usual rule' card text, which makes the card hard to read.",
+   "fix": "Draw the strike behind the text, or use a lighter line that leaves the words legible.",
    "grader": 1
   },
   {
    "chapter": 1,
-   "at": "1:27",
+   "at": "0:55",
    "severity": "minor",
-   "problem": "The red zigzag gradient line passes through 'loops back on itself?', the planted question, while it is on screen.",
-   "fix": "Keep the gradient path below the question text, or fade it out before the question appears.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:39",
-   "severity": "minor",
-   "problem": "'Unroll it in time' starts at 0:39, but the unrolled row and its 'unrolled in time' label arrive at 0:40-0:41.",
-   "fix": "Bring the row in on the word 'Unroll'.",
+   "problem": "The hidden-state path is an unlabelled curve with no target, so 'each visit refining the last one' is not visible in the picture.",
+   "fix": "Show a target point and the distance to it at each visit, or drop the 'refining' claim from the narration.",
    "grader": 2
   },
   {
    "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "'A transformer gets its power from depth' overstates the source, which says depth is 'one of the most reliable ways to improve Transformer expressivity'.",
-   "fix": "Use the source's wording.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:30",
-   "severity": "minor",
-   "problem": "'it owns only a quarter of the parameters' drops 'block' from the source's 'a quarter of the block parameters' (K/N = 1/R). The total parameter count is never shown to be a quarter.",
-   "fix": "Say 'a quarter of the block parameters'.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:20",
-   "severity": "minor",
-   "problem": "Looping is called a 'thrifty bet' and the book never says that R visits cost about R times the forward compute. The trade-off is only hinted at in ch5 0:33.",
-   "fix": "Add one sentence on the compute cost in ch1.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "1:16",
-   "severity": "minor",
-   "problem": "The red strike-through crosses 'one layer, one set of weights', making the card hard to read for about 8 seconds.",
-   "fix": "Fade the card, or move the strike line so it doesn't cross the words.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
    "at": "1:13",
    "severity": "minor",
-   "problem": "From about 1:13 to 1:16, while 'And it controls stability directly' is spoken, the stage is empty except for the caption. That is about three seconds with nothing to see.",
-   "fix": "Fade the bound equation in from the sentence start, or show the loop shift during those seconds.",
+   "problem": "The red strike line crosses the words 'the usual rule / one layer, one set of weights', so the card is hard to read at caption size.",
+   "fix": "Move the strike off the words or enlarge the card.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "various",
+   "severity": "minor",
+   "problem": "Some lines run at 172 to 173 wpm (ch1 up to 172, ch5 up to 173), just over the 170 ceiling in the rubric band.",
+   "fix": "Slow those lines a few percent or split their clauses so the pace stays under 170.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "'Quietly breaks the rules deep networks are trained by' overgeneralizes. The sources say weight sharing violates one assumption of the depth bound, and that when visits are nearly orthogonal a loop behaves like untied depth.",
+   "fix": "Say the loop breaks an assumption the depth bound relies on, and only when the visits line up.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The book says the loop 'owns only a quarter of the parameters' but never says the forward pass still runs twelve layers' worth of compute. A viewer could take looping as free.",
+   "fix": "Add one line in ch1: the saving is in stored weights and memory; the computation still takes twelve layers.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The red strike line runs through 'the usual rule' and 'one layer, one set of weights', so the words are hard to read at stage size.",
+   "fix": "Draw the strike below the text or at lower opacity, and keep the caption readable.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'Gradients' is used with no definition (ch1 1:13, and again in ch2 0:00). A curious newcomer has no picture of what a gradient is for the shared weights.",
+   "fix": "Add a short definition on first use, for example 'the signal that tells each weight how to change'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The tick 'doesn't grow with the loop count' is stamped on M·K·(β/α)² = O(1) before the square-root ratio is introduced. Chapter 3's fourth-root run shows the shift growing with loops, so the stamp only holds for the later ratio.",
+   "fix": "Move the tick to chapter 3, after the square-root ratio is shown, or say that the ratio must shrink with depth.",
    "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:03",
-   "severity": "minor",
-   "problem": "The κ gauge puts the toy near 6 and random near 1, with no value or formula on screen. The chapter's own cosine of 0.53 does not obviously give 6 under the usual form of the coefficient. The definition is not in the evidence, so this is unverified.",
-   "fix": "Label the toy's κ value and give the formula in one line, or drop the scale until it is defined.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "'The update to the block is the sum of all its visits.' The source says the update is proportional to the sum, with optimizer constants absorbed. With an adaptive optimizer the sum is not the update.",
-   "fix": "Say 'proportional to the sum of its visits'.",
-   "grader": 2
   },
   {
    "chapter": 2,
    "at": "1:12",
    "severity": "minor",
-   "problem": "The frame is blank from 1:12 to about 1:16, and the ‖ΔF‖ equation appears only after the line has begun.",
-   "fix": "Bring the equation in with the first word of the line.",
+   "problem": "The stage is blank for about three seconds while the stability sentence is read, and ‖ΔF‖ appears only at 1:16.",
+   "fix": "Bring ‖ΔF‖ in at the word 'shift', or give the blank beat a visual, such as the chain or gauge fading out slowly.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "M is labelled 'depth' on screen and in the narration. The source says M counts unrolled sublayer visits, which is not the same as the depth N used elsewhere.",
+   "fix": "Label M 'unrolled visits' or 'sublayer visits', and define it once before the formula.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Across chapters 2 to 4, three lines per chapter were hurried and time-stretched to 168 wpm before timing; in chapter 5 one line reaches 173 wpm. Usual pace is 160 to 167 wpm in chapters 2 to 5.",
+   "fix": "Re-read the hurried lines at a natural pace instead of stretching them, and keep every line at or under 170 wpm.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "M is labelled 'depth', but the source defines M as unrolled sublayer visits, which grow with R. The 'doesn't grow with the loop count' claim at 1:28 holds only because (β/α)² shrinks with N under the square-root scale, which the chapter has not named yet.",
+   "fix": "Label M 'unrolled visits' and say the square-root scale is what keeps the product flat, either here or as a forward reference.",
    "grader": 2
   },
   {
    "chapter": 2,
-   "at": "1:00",
+   "at": "1:13",
    "severity": "minor",
-   "problem": "The κ scale (0–8) marks the toy near 6.2, while the slide's average cosine of 0.53 gives about 4.7 if κ is the usual ratio. The scale has no stated definition, so this can't be checked from the evidence.",
-   "fix": "Label the scale with its definition and give each marker its value, or check the placement.",
+   "problem": "The stage is empty for about 3 s (73 to 76 s) while the narrator introduces the bound, so the κ scale goes out before the formula builds.",
+   "fix": "Hold the κ scale on screen until the first formula term appears, or start the formula on the narration's first words.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The caption 'doesn't grow with the loop count' drops the qualifier in the sources, which states O(1) at fixed physical depth (quoted in ch3 line 5).",
+   "fix": "Add 'at a fixed block count' to the caption, as the ch3 proof label does.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:15",
+   "at": "1:12",
    "severity": "minor",
-   "problem": "The counter reads 'Σ of 5 visits' while the narration says eight; it ticks up to 8 only at about 0:19.",
-   "fix": "Show all eight visits, or start the counter at 8.",
+   "problem": "The stage is nearly blank for about 4 s (roughly 72-76 s) while 'And it controls stability directly' is spoken, and the first symbol only appears at 1:17.",
+   "fix": "Start the ||ΔF|| build on the sentence, or show it at the start of the line.",
    "grader": 3
   },
   {
    "chapter": 2,
    "at": "0:00",
    "severity": "minor",
-   "problem": "Lines in ch2, ch3 and ch4 were hurried and then time-stretched to 168 wpm before timing, so the reported rate is for processed audio. A listener may hear the stretch, and these chapters' line rates sit at the top of the band.",
-   "fix": "Re-record those lines slower rather than stretching them, and leave more room between sentences.",
+   "problem": "Pace: in ch2 (and ch3 and ch4) three lines were hurried and slowed back to 168 wpm, and the chapter's usual per-line pace is 166 wpm, close to the top of the band for dense technical narration.",
+   "fix": "Shorten the densest lines or leave a longer gap after them, so the voice sits nearer 150 wpm.",
    "grader": 3
   },
   {
    "chapter": 3,
    "at": "1:21",
    "severity": "minor",
-   "problem": "The narration says the loss 'creeps upward' past one half, but the labels run 3.70 at p = 0.45 up to 3.80 at 0.60, so the rise begins below one half. The chart does not say the losses are at step 2000 or which seeds they average.",
-   "fix": "State the checkpoint and what the loss averages over, and describe the trend across the whole range.",
+   "problem": "The loss values (3.70 to 3.80) start at p = 0.45 and rise from there, while the narration places the creep 'past one half'. The chart does not say whether failing seeds are included in those losses.",
+   "fix": "Say the loss rises from 0.45 onward, and state how the losses are averaged.",
    "grader": 1
   },
   {
    "chapter": 3,
-   "at": "1:03",
+   "at": "1:00",
    "severity": "minor",
-   "problem": "The exponent 'p' is a column header and later 'p: ¼ → ½', but it is never defined as the exponent in α = (2N)^p.",
-   "fix": "Define p once, when the sweep starts, as the exponent in α = (2N)^p and β = (8N)^−p.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:28",
-   "severity": "minor",
-   "problem": "Chapter 1 promises 'the one line fix', and chapter 3 says 'That is the method'. The method then adds a branch-input norm (1:36), which chapter 4 says the table cannot separate from the exponent change.",
-   "fix": "Say plainly that the fix is an exponent change plus a branch norm, and that only the exponent is tested alone.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:59",
-   "severity": "minor",
-   "problem": "The 'proof: the bound stays O(1)' label sits on a computed toy curve of 8 loop counts. A numerical plot is not a proof.",
-   "fix": "Relabel it 'toy check, consistent with the bound', and keep 'proof' for the paper.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:11",
-   "severity": "minor",
-   "problem": "'That fourth root was tuned for a network where every layer is different.' The source says the initialization was theoretically derived.",
-   "fix": "Say 'derived' in place of 'tuned'.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "1:03",
-   "severity": "minor",
-   "problem": "The sweep axis is labelled 'p' and is never named as the exponent. The ¼ baseline is off the grid (it starts at 0.30), so 'p: ¼ → ½' is asserted rather than shown. The loss values (3.70 at p=0.45, where three of five seeds fail) have no stated basis.",
-   "fix": "Label the axis 'exponent p', mark ¼ as untested and off the grid, and say what the loss figures average over.",
+   "problem": "'proof: the bound stays O(1) at a fixed block count' is printed over a flat computed toy curve near 0.025. A numerical run is not a proof.",
+   "fix": "Label the flat line 'toy, computed' and keep 'proof' for the paper's bound.",
    "grader": 2
   },
   {
    "chapter": 3,
    "at": "0:53",
    "severity": "minor",
-   "problem": "'The output shift stays flat no matter how many times the blocks are revisited' generalizes one computed toy and a worst-case bound.",
-   "fix": "Say 'in this toy, and bounded in the worst case'.",
+   "problem": "The contrast 'same perturbation, same loop, stronger anchor' also changes what N counts: the fourth-root curve is labelled 'N = depth' and the square-root curve uses blocks × loops. The flat line therefore reflects two changes, though the narration names only the exponent.",
+   "fix": "Say that both the exponent and the N definition changed, or hold N fixed for one of the two curves.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "1:03",
+   "at": "0:43",
    "severity": "minor",
-   "problem": "'proof: the bound stays O(1)' labels a single toy curve ending at 0.025. The paper's bound is the proof; the picture is one computed example.",
-   "fix": "Label it 'toy, computed' and attribute the bound to the paper.",
+   "problem": "The label reads 'N = blocks x loops = 4 x 8 = 32', but the toy network thumbnail beside it shows six blocks.",
+   "fix": "Draw four blocks, or say what the four counts (for example, blocks per visit).",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "1:03",
+   "at": "1:18",
    "severity": "minor",
-   "problem": "The stage's 'p' (the exponent) is never named aloud. The narration says 'exponent' at 0:43, but the sweep axis is labelled 'p' from 1:03 with no spoken gloss.",
-   "fix": "Say 'the exponent p' when the sweep starts.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "1:25",
-   "severity": "minor",
-   "problem": "The 'theory: ½ = smallest bounded exponent' box sits over the 0.50 column, where 2 of 5 seeds are still stuck. The narration never says that.",
-   "fix": "Add 'and two seeds in five still get stuck' to the 1:25 line.",
+   "problem": "The loss line starts at p=0.45, its lowest point, though 0.45 is the exponent that leaves three of five seeds stuck. The chart does not say what the loss averages over, so 'loss creeps upward past one half' reads as if the lowest loss were at a failing exponent.",
+   "fix": "Label the loss as averaged over trained seeds only, or show per-seed values.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:00",
+   "at": "0:05",
    "severity": "minor",
-   "problem": "'Nat' is used in the narration from 0:00 and in the first gap lines, but the 'loss in nats' caption only appears at 0:26, and the term is never defined.",
-   "fix": "Define a nat in one clause the first time it is spoken, and put the unit on the axis from the start.",
+   "problem": "The GPT-2 labels, '50B tokens each' and the loop-count axes appear 1.8 to 5.8 s after the voice names them, per the measured timing.",
+   "fix": "Time each label to its spoken word, or hold the chart until the names are said.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The eight-task result is narrated as 'on an eight-task suite at seven loops' without saying it is the GPT-2 medium model only. The source says the medium model at R=7.",
+   "fix": "Add 'on the medium model' to the line, here and where the one-shot figure is given.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The one-shot average bars (54.62 against 55.20) are nearly the same height with no visible axis, so the picture does not carry the +0.58 gain.",
+   "fix": "Show the difference as a separate delta bar, or start the axis at a labelled non-zero value.",
    "grader": 1
   },
   {
    "chapter": 4,
    "at": "0:42",
    "severity": "minor",
-   "problem": "At R=7 the '0.0186' and '0.0278' labels sit on the x-axis at the plot edge and crowd the '7' tick.",
-   "fix": "Move the R=7 labels above their gap bars.",
+   "problem": "The gap labels (0.0186, 0.0278) sit on the x-axis and its tick labels. The small-model gap narrows from 0.0231 at R=5 to 0.0186 at R=7, which the narration does not mention.",
+   "fix": "Place the labels above the gap bars, and add a short line noting that the small-model gap narrows at seven loops.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The ×40 inset magnifies the R = 1 difference, which makes 'neutral' look like a visible gap. The medium inset has no magnification label.",
+   "fix": "Label both magnifications, or show the true-scale difference beside each inset.",
    "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:00",
+   "at": "0:50",
    "severity": "minor",
-   "problem": "The on-screen caption spells 'G P T' with spaces, while the stage says 'GPT-2'. The caption spacing reads as a typo.",
-   "fix": "Write GPT-2 in the caption and let the voice handle pronunciation.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:41",
-   "severity": "minor",
-   "problem": "'The aligned-visit bound is a worst case, not a forecast' is captioned under the medium gap widening. It reads as a caveat on the measured gap, which the bound does not predict.",
-   "fix": "Separate the caveat from the widening claim.",
+   "problem": "The downstream bars say Deep Loop 'lifts the average by nearly a full point, winning on seven of the eight tasks' with no single-run caveat. The loss charts carry 'one training run per cell', but the downstream chart does not.",
+   "fix": "Add 'one run per model' to the downstream chart and to its narration.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:42",
+   "at": "0:05",
    "severity": "minor",
-   "problem": "The '0.0186' and '0.0278' labels sit on the x-axis line, and the small-model label runs into the axis at R = 7.",
-   "fix": "Place the gap labels above the bars.",
+   "problem": "The 'GPT-2 small' and 'GPT-2 medium' labels appear 1.8-2.3 s after the words are spoken, and later labels 5.8 s after, so the visuals lag the narration.",
+   "fix": "Reveal each model label on the word that names it.",
    "grader": 3
   },
   {
-   "chapter": 5,
-   "at": "0:26",
+   "chapter": 4,
+   "at": "0:49",
    "severity": "minor",
-   "problem": "The 'error 2.7 × 10⁻⁸' label and its pointer at visit 8 appear while the curve is only at visit 6, before the narration says 'a few parts in a hundred million after eight visits'.",
-   "fix": "Reveal the label when the curve reaches visit 8.",
-   "grader": 1
-  },
-  {
-   "chapter": 5,
-   "at": "0:37",
-   "severity": "minor",
-   "problem": "'That is the same trade the reasoning models make' is an unsourced analogy, and the 'accuracy ↑' bar has no data behind it, so it reads as a measured result.",
-   "fix": "Soften to 'a similar trade' and either remove the bar or label it as illustrative.",
-   "grader": 1
+   "problem": "The stage is blank for about 3 s (roughly 49-52 s) at the start of 'It shows up downstream too', before the bars begin to grow.",
+   "fix": "Start the bar build on the first word of the line.",
+   "grader": 3
   },
   {
    "chapter": 5,
    "at": "0:33",
    "severity": "minor",
-   "problem": "'That is the same trade the reasoning models make' has no source. The cited line (Section 6) concerns looped models' test-time compute.",
-   "fix": "Cite a source for reasoning models, or soften to 'like the test-time compute of reasoning models'.",
-   "grader": 2
+   "problem": "'That is the same trade the reasoning models make' and the 'accuracy ↑' bar are not backed by any cited source. The source covers recurrent depth as test-time compute, not reasoning models, and the bar carries no data.",
+   "fix": "Soften to 'like spending more compute at test time', and drop the bar or label it illustrative.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The dial sweeps to 8 loops and shows 'N = 3 × 8 = 24' just after 'beyond 7: not tested', so the untested count is visually presented as if it were tested.",
+   "fix": "Keep the 'beyond 7: not tested' tag on screen while the dial sits at 8.",
+   "grader": 1
   },
   {
    "chapter": 5,
    "at": "0:26",
    "severity": "minor",
-   "problem": "The 'error 2.7 × 10⁻⁸' callout appears while the curve is at visits 5 to 6. The visit-8 point lands at 0:28-0:34, so the result is pinned before it is reached.",
-   "fix": "Attach the callout when the visit-8 point lands.",
+   "problem": "The 'error 2.7 × 10⁻⁸' callout appears at visit 6, about 0:26, before the curve reaches visit 8 at about 0:28 and before the narration says 'after eight visits'. A result appears before its point is drawn.",
+   "fix": "Draw the callout when the visit-8 point appears.",
    "grader": 2
   },
   {
    "chapter": 5,
    "at": "0:33",
    "severity": "minor",
-   "problem": "'That is the same trade the reasoning models make' has no source. The cited Section 6 covers recurrent-depth models and inference compute, not reasoning models. The 'accuracy ↑' bar has no number behind it.",
-   "fix": "Cite a reasoning-model source, or mark it plainly as an analogy.",
+   "problem": "'That is the same trade the reasoning models make' has no citation. The source cited is the paper's remark that looped depth is a differentiable form of test-time compute, not a claim about reasoning models.",
+   "fix": "Cite a reasoning-model source or soften the line to a comparison the source supports.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'That is the same trade the reasoning models make' is an analogy the sources do not support. They say only that looped depth acts as differentiable test-time compute.",
+   "fix": "Cite a source for the reasoning-model comparison, or soften it to 'like the trade reasoning models make'.",
    "grader": 3
   },
   {
    "chapter": 5,
    "at": "0:26",
    "severity": "minor",
-   "problem": "'error 2.7 × 10⁻⁸' is pinned to visit 8 from 0:26, but the curve only reaches visits 5–6 until about 0:33. The result appears before the iterations that produce it.",
-   "fix": "Show the callout when the curve reaches visit 8.",
+   "problem": "The 'error 2.7 x 10^-8' callout is on screen at visit 6 (frame at 26.9 s) and points at visit 8, before the curve has reached the value.",
+   "fix": "Reveal the callout when the curve lands on visit 8.",
    "grader": 3
   }
  ],
- "bestMoment": "Chapter 3 at 0:53–1:03: the fourth-root curve climbs to 0.136 while the square-root curve stays flat at about 0.025 on the same toy network, and the only change is one exponent. The picture carries the claim with almost no words, and 'Now the output shift stays flat' lands as the flat line draws.",
- "confidence": "High on the stage text, labels and arithmetic: I read all 30 frame pages and the 10 per-second sheets, and checked the numbers against the per-task values. Medium on the six-box toy (issue 4) and on whether the time-stretch is audible. Low on the κ marker placement (issue 16). I did not listen, so sound rests on the measures. I did not read ch4-6.png (not in the brief) or the grader-*.jsonl files in the evidence folder, so this grade rests only on the evidence in the brief.",
+ "bestMoment": "Ch3 1:12-1:19, the loop-three sweep. The 'at least 3 of 5 stuck' bracket appears over the failing columns, then the '5 of 5 train' bracket over p=0.55 and 0.60. A viewer can count the failures for themselves, and it is the clearest case in the book that the exponent matters.",
+ "confidence": "Medium-high. I read all 30 frame pages and all 10 one-per-second sheets, and checked the table averages, the sweep counts, the DeepNorm exponents and the 2.7e-8 error against the quotes. I judged sound only from the measurements, since I could not hear the recording. I could not check the κ definition, the toy computations (0.53, 0.076/0.136, 0.025), or the sweep's setup against the sources. I did not read ch4-6.png, which the evidence does not list, or the grader-*.jsonl files in the folder, so this grade is independent of them.",
  "each": [
   {
-   "accuracy": 6,
-   "depth": 7,
+   "accuracy": 6.5,
+   "depth": 7.5,
    "clarity": 7,
-   "story": 8,
+   "story": 7,
    "visual": 7.5,
    "sync": 7.5,
-   "sound": 7,
-   "curiosity": 7
-  },
-  {
-   "accuracy": 7,
-   "depth": 7.5,
-   "clarity": 7.5,
-   "story": 8.5,
-   "visual": 8,
-   "sync": 7.5,
-   "sound": 8.5,
+   "sound": 7.5,
    "curiosity": 8
   },
   {
    "accuracy": 7,
-   "depth": 7,
-   "clarity": 7.5,
+   "depth": 7.5,
+   "clarity": 8.5,
    "story": 8,
-   "visual": 8,
-   "sync": 8.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 7,
    "sound": 7.5,
    "curiosity": 8
   }
  ],
  "reasons": [
   {
-   "accuracy": "The quotes and arithmetic hold up: the cosine formula gives √(8+56×0.53) ≈ 6.1 and 6.1÷2.8 ≈ 2.2 (ch2 0:44–0:59); the toy error reaches about 2.7×10⁻⁸ after eight visits (ch5 0:17–0:34); the Table 2 averages recompute to 52.95, 53.88, 54.62 and 55.20. It is held back by three things. Ch3 0:49–0:51 shows 'N = blocks × loops = 4 × 8 = 32' with four blocks, while ch1 1:10 and ch5 0:04 use K = 3 and the ch3 toy draws six blocks. Ch3 1:25 highlights exponent ½ with two of five seeds stuck at loop three, and the narration never says so. Ch4 0:49–1:01 presents +0.93 as a downstream gain from one training run per cell, with no noise caveat, while calling the R=1 gap of 0.0004 'neutral'.",
-   "depth": "The mechanisms are real and carried by numbers: N = K×R (ch1 1:03–1:13), the visit sum and its √ growth (ch2 0:27), the first-order bound (ch2 1:16–1:25), the exponent swap (ch3 0:43–0:53), and the ch4 admission that the table cannot separate the square-root change from the new layout (ch4 1:21). It is held back because the key term, the visit-alignment coefficient, is never measured (ch2 1:30 says so), and the book gives no reason why alignment should sit near ½ in a trained model. The ch5 'depth did that' claim rests on a hand-picked toy contraction.",
-   "clarity": "Most lines are speakable, and each term gets a picture: the cosine gauge with 'right angle' and 'parallel' (ch2 0:44), and the labelled post-layer-norm diagram (ch3 0:00). It is held back by terms used before they are defined. 'Nat' appears in ch4 0:00–0:17 with its 'loss in nats' caption only from 0:26. The exponent 'p' is a column header in ch3 1:03 and reads 'p: ¼ → ½' in ch3 1:29 but is never defined as the exponent in α = (2N)^p. 'Gradient' is used in ch1 1:13 with no explanation. The K = 3 / 4 mismatch in ch3 0:49 also muddies the count.",
-   "story": "This is a clear arc. Ch1 poses 'What breaks when depth loops back on itself, and what one line fixes it?' (ch1 1:27–1:33). Ch2 explains the breakage, ch3 gives the fix, ch4 tests it at scale, and ch5 closes on 'Depth is not how many weights you own. It is how many times the signal gets transformed' (ch5 1:17), a strong last line. The dial and the K/N counts link the chapters. One promise is undercut: ch3 1:28 says 'That is the method' about a single exponent change, then ch3 1:36 adds a branch-input norm, and ch4 says that norm cannot be separated out.",
-   "visual": "The frames carry the ideas: the head-to-tail toy (ch2 0:49), the sweep dot grid with the bracket 'at least 3 of 5 stuck' (ch3 1:06–1:18), and the dial with the 'tested 1·3·5·7' marks (ch5 1:11). They are held back by a red strike through 'the usual rule / one layer, one set of weights' that runs across the words (ch1 1:16–1:24), and a red zigzag that crosses the question text (ch1 1:27). The '0.0186' label sits on the x-axis (ch4 0:35–0:49). The ch4 charts are plain bars and lines with no per-task values. In ch5 0:37 an 'accuracy ↑' bar has no data behind it.",
-   "sync": "Most labels land on their words, about 0.2–0.4 s after the word in ch1–ch4. The 'norm' tag at ch3 1:36 lands on 'also gets a norm'. The sweep fills in as the narration describes it. The problems: the 'error 2.7 × 10⁻⁸' label is shown at ch5 0:26 while the curve is still at visit 6, before 'after eight visits' is spoken. The ch5 labels measure −1.1 s median, so they lead the voice. Ch2 1:13–1:16 is nearly empty while 'And it controls stability directly' is spoken.",
-   "sound": "The measured recording is clean: no slips, about −17 LUFS, pauses up to 1.6 s, and identifiers spelled out (G P T, point zero one nine). It is held back by pace. Chapter medians sit at 149–167 wpm, and several lines in ch2–ch4 were faster than 170 and had to be slowed before timing, so a listener hears a hurried delivery there. There is no music, which the brief allows.",
-   "curiosity": "The book ends on open questions. It says the alignment term was never measured (ch2 1:30), and ch5 1:15 says 'beyond 7: not tested'. The 'one line fix' and the closing line give a model to carry away. Nothing points to code or to a check a viewer could run, and the sources are only arXiv and Wikipedia links."
+   "accuracy": "The figures check out against the quoted sources and my own arithmetic: the R=1 and R=7 gaps (0.0004, 0.0011; 0.0186, 0.0278), the +0.93 and +0.58 averages, the seed grid (at least 3 of 5 stuck at p≤0.45, 5 of 5 at 0.55 and 0.60), the 3.70 to 3.80 losses, the DeepNorm exponents, and the toy arithmetic (√(8+56×0.53) ≈ 6.1; error 2 − √2 falls to about 2.7×10⁻⁸ after 8 visits). Framing holds it back: a single toy curve is labelled 'proof' (ch3 1:00), chapter 3 uses four blocks (N = 4×8 = 32) where chapters 1 and 5 use three (N = 3×8 = 24 at 8 loops), and chapter 1 says 'a loop breaks it' without the aligned-visits condition the paper attaches (ch1 1:16 to 1:24).",
+   "depth": "The mechanisms are real: unrolled depth N = K·R, the aligned-visit sum against the random-walk baseline, the DeepNorm exponent sweep, the worst-case caveat, the single-run caveat, and the statement that loop counts above seven are untested. It is held back because κ is never defined on screen (the gauge in ch2 0:44 to 1:12 has no formula), and M is shown as 'depth' (ch2 1:19), so an expert gets the shape of the bound but not its terms.",
+   "clarity": "The sentences are short and speakable, each beat carries one idea, and the dial and unrolled-block pictures explain looping well. For a newcomer, the jargon is not glossed on screen: post-layer-norm, branch-input norm, κ and M·κ·(β/α)² appear in chapters 2 and 3 with no plain explanation.",
+   "story": "The question planted in chapter 1 (what breaks when depth loops back on itself, and what one line fixes it?) is answered in chapter 3, and chapter 5 closes on 'how many times the signal gets transformed'. It is held back because the 'one line' turns out to be an exponent plus a branch-input norm (ch3 1:28 to 1:39), and chapter 4 concedes the table cannot separate the two (ch4 1:19 to 1:27).",
+   "visual": "The frames are clean and legible, the seed grid and the flat square-root line carry their ideas, and the closing frames are clean. It is held back by near-identical average bars with no axis (ch4 1:02 to 1:07), gap labels resting on the x-axis (ch4 0:42 to 0:49), a strike line through the card text (ch1 1:16), and a blank stage of about three seconds (ch2 1:12 to 1:15).",
+   "sync": "The measured sync is tight: the picture is never more than about 31 ms from the sound, most stage labels land within about 0.3 s, and the chain, gauge and bars move with their words. It is held back by the chapter 4 opening labels, which trail the voice by 2 to 6 s (ch4 0:05 to 0:09), and by the blank beat in chapter 2.",
+   "sound": "Chapter pace is 134 to 149 wpm, loudness is steady at about -17.4 LUFS, and every word was heard as written with no slips. It is held back by three lines per chapter in chapters 2 to 4 that were hurried and then time-stretched to 168 wpm, by one line at 173 wpm in chapter 5, and by a usual line pace of 160 to 167 wpm in chapters 2 to 5, at the fast end of the band for a newcomer.",
+   "curiosity": "The hook is strong (ch1 1:27: 'What breaks when depth loops back on itself?... and what one line fixes it?'). The flagged worst case ('never measured in a real model', ch2 1:30) makes a viewer want the measurement, and the closing line is worth remembering."
   },
   {
-   "accuracy": "Almost every number matches its quote: the Table 1 deltas (+0.0004, +0.0011, -0.0186, -0.0278), the Table 2 averages (52.95 to 53.88, 54.62 to 55.20) and the 7-of-8 wins, and the sqrt(2) toy's error after eight visits (ch5 0:25-0:34, about 2.7e-8). Held back by a block count that changes (ch3 0:49 says 4 blocks, ch1 and ch5 say 3), a fourth root called 'tuned' where the source says theoretically derived (ch3 0:11), and an unsourced 'reasoning models' comparison (ch5 0:33).",
-   "depth": "The mechanisms are there: the sum of visit gradients and the sqrt(R) random-walk baseline (ch2 0:27-0:59), the bound M·κ·(β/α)² with the ratio that changes between DeepNorm and Deep Loop (ch2 1:12-1:36), the exponent sweep with its seed counts (ch3 1:03-1:28), and N = K×R. It does not show why visits align in a real model, which the book flags itself as unmeasured (ch2 1:30-1:36). Its headline gains come without the seed spread that would say how large they are.",
-   "clarity": "Each beat carries one idea, the sentences are speakable, and formulas are read aloud as words ('update-to-residual ratio'). Held back by terms that are never defined: κ has no formula on screen (ch2 1:03-1:12), the sweep's 'p' is never named as the exponent and ¼ sits off the grid (ch3 1:03-1:12), and K changes between chapters (ch3 0:49 against ch1 0:25).",
-   "story": "The question from ch1 ('What breaks when depth loops back on itself?', 1:27-1:33) is answered in ch2, and 'the one line fix' pays off in ch3 as p: ¼ → ½ (1:29-1:39). Ch4 asks whether it pays off at scale, and ch5 returns to the ch1 loop as a dial. The closing line, 'Depth is not how many weights you own' (ch5 1:17), echoes ch1's 'Depth is paid for in memory.'",
-   "visual": "Most frames carry their idea: the weights column against the memory column (ch1 0:12-0:24), the unrolled chain with its arcs (ch1 0:42-0:52), the seed grid (ch3 1:03-1:28), and the bar charts (ch4 0:50-1:07). Held back by the κ gauge with no number on it (ch2 1:03), two R=7 labels sitting on the axis (ch4 0:42-0:49), and a blank frame before the ch2 equation (1:12-1:16).",
-   "sync": "Labels land within about 0.2-0.4 s of their words, and the ch2 equation build lands on 'depth', 'alignment' and 'ratio' (ch2 1:16-1:36). Held back by three things: the ch2 equation starts about 4 s into its line, the ch3 plot is empty for the first 4 s of line 3 (0:31-0:35), and the ch5 callout 'error 2.7 × 10⁻⁸' appears at 0:26, before the curve reaches visit 8 (0:28-0:34).",
-   "sound": "Pace is 134-149 wpm across the chapters and every line sits in the 126-173 range. There are no slips, loudness is steady near -17.4 LUFS, and no pause is longer than 1.7 s. The script is written for the ear: 'four ten-thousandths of a nat', 'point five five', and formulas spoken as words. Held back by ten lines in ch2-ch4 that had to be slowed before timing, which may color the voice.",
-   "curiosity": "Two sharp open questions stay on screen: whether visit alignment occurs in real loops ('never measured in a real model', ch2 1:30-1:36), and whether the square-root result holds past seven loops ('beyond 7: not tested', ch5 1:15-1:17). That sends a viewer to the paper's section 3.4 and Appendix C."
+   "accuracy": "The numbers I could check match the quotes: 0.0004 and 0.0011 nats at R=1, 0.0186 and 0.0278 at R=7, 52.95 to 53.88, 54.62 to 55.20, the seed counts per exponent, the losses, and 2.7e-8 after eight visits. Held back by ch3 0:49, where the stage says N = 4 × 8 = 32 while the toy shows three colours and ch1 and ch5 use K = 3 (24 at R=8); by ch2 0:59, where random visits sit near 1 on the κ scale although the chapter's own random baseline is √8 ≈ 2.8; and by ch5 0:33, which compares looping to reasoning models with no source.",
+   "depth": "The chapter covers the mechanism well: unrolled N = K·R, the residual and update scalings, the alignment bound, and the exponent sweep. It states its limits on screen: worst-case alignment never measured (ch2 1:30), single runs (ch4 0:30), and the layout confound (ch4 1:19). It does not price the trade-off, since R visits multiply forward and backward compute, and the dial chapter sells that compute as a gain without a cost.",
+   "clarity": "Terms are defined before use (unrolled depth, visit, alignment), each chapter carries one idea, and the sentences are short enough to follow by ear. The one lapse is that 'depth' names two different counts: M in the ch2 bound and N in the ch3 formulas.",
+   "story": "The arc holds: depth costs memory (ch1), gradients compound (ch2), one exponent changes the fix (ch3), the results are checked (ch4), and the dial closes it (ch5). The question planted at ch1 1:27 is answered in ch2 (what breaks) and ch3 (what fixes it). The ch5 1:21 callback to ch1's memory bars pays off the setup.",
+   "visual": "Most frames carry the idea: the unrolled arcs in ch1, the sweep grid in ch3, the dial in ch5. It is held back by the κ scale (ch2 0:59), the N = 32 label over three colours (ch3 0:49), the loss labels over a failure grid (ch3 1:21), a hidden-state trajectory with no target so 'refining' is not visible (ch1 0:55), the strike line over the card text (ch1 1:13), and an empty stage for about 3 s (ch2 1:13).",
+   "sync": "Most motion lands on the spoken word: the grid fills as the sweep is spoken (ch3 1:06 to 1:12), and the bound formula builds with its words (ch2 1:16 to 1:26). It is held back by the 2.7e-8 callout that appears at visit 6, about 0:26, before the curve reaches visit 8 at about 0:28 and before 'after eight visits' is said (ch5); by the empty stages at ch2 1:13 to 1:16 and ch5 0:11 to 0:14; and by the loss labels that rise from 0.45 while the narration says the rise starts past one half (ch3 1:21 to 1:28).",
+   "sound": "Pace is in band for most lines (usually 149 to 167 wpm), loudness is about -17 LUFS with peaks at -1.7 to -1.9 dB, pauses stay under 1.7 s, no word is slipped, and there is no music to compete with the voice. A few lines reach 172 to 173 wpm, just over the 170 ceiling. The numbers are written for the ear ('point zero one nine nats', 'one half').",
+   "curiosity": "The opening question, 'What breaks when depth loops back on itself?', is sharp and answered in two steps. The closing line, 'Depth is not how many weights you own. It is how many times the signal gets transformed', leaves a usable mental model. The ch2 'the fix lives in that ratio' line makes a viewer want the derivation."
   },
   {
-   "accuracy": "Chapter 4's numbers check out: the loss gaps (0.0004, 0.0011, 0.0186, 0.0278) match Table 1, and I recomputed the 8-task averages (52.95 to 53.88, 54.62 to 55.20). The chapter 2 arithmetic holds too: √(8+56×0.53) ≈ 6.1, and 6.1 ÷ 2.8 ≈ 2.2. Three overclaims hold it back: ch1 1:13 says a loop 'quietly breaks the rules' and drops the paper's near-orthogonal case; ch4 0:49 presents a single-run +0.93 as a lift; ch5 0:33 compares to reasoning models with no source.",
-   "depth": "The mechanism is real: K blocks, R loops, N = K×R, DeepNorm's fourth root against the square root, the cosine bound, the 35-run sweep, and the toy error plot. The missing piece is the trade-off. Ch1 0:20 calls looping 'thrifty' and never says that R visits cost about R times the forward compute; test-time compute only appears at ch5 0:33. The scope caveats are good: 'one run per cell', 'not a forecast', 'worst case'.",
-   "clarity": "Terms arrive in order (block, loop, unrolled depth N, visit, exponent, alignment) and the lines are speakable. The gaps: the stage's 'p' (ch3 1:03–1:28) is never named aloud, and α, β and M are drawn but not glossed. At ch3 1:28, 'one exponent' is followed in the same breath by 'the branch input also gets a norm', and that second change is easy to miss.",
-   "story": "The arc runs problem (ch1), cause (ch2), fix (ch3), evidence (ch4), meaning (ch5), and the closing line pays off the ch1 hook. The planted question, 'what one line fixes it?', is answered at ch3 1:28 with an exponent plus a norm, and ch4 1:21 admits the layout change confounds the result. The book says this, but it never reconciles the 'one line' promise.",
-   "visual": "The pictures carry the ideas: the K×R=12 build (ch1 0:37), the eight-visit iteration (ch1 0:56–1:03), the cosine dial (ch2 0:44–0:50), the error plot (ch5 0:17–0:34), and the sweep grid (ch3 1:03–1:28). The caveats sit on the picture: 'not a real model', 'never measured in a real model', 'reported by the paper, not re-run'. The faults are small: the strike-through over 'one layer, one set of weights' (ch1 1:16–1:24) and the ch4 0:42–0:49 labels that sit on the axis lines.",
-   "sync": "Played live, the picture stayed within 31 ms of the sound. Labels arrive with their words (ch4 0:21 with 'four ten-thousandths', ch4 0:55 with 'nearly a full point'), and the sweep fills as its sentence is spoken. One result comes early: ch5 0:26 pins '2.7 × 10⁻⁸' to visit 8 while the curve is still at visits 5–6.",
-   "sound": "Whole-chapter pace is 134–149 wpm, inside the band, but the line rates in ch2–ch4 reach 165–168 wpm. Several lines were hurried and then time-stretched to 168 before timing, which a listener may hear. There are no slips, levels hold near −17.4 LUFS, and 'G P T' is spelled for the ear. I did not listen, so this rests on the measures.",
-   "curiosity": "The questions are sharp: 'same way? or random?' (ch2 0:24), 'the table can't tell which' (ch4 1:21), and the opening 'What breaks when depth loops back on itself?' (ch1 1:27). 'Depth is how many times the signal gets transformed' is a usable mental model. Nothing points to the code, so a viewer can't go and look."
+   "accuracy": "Sourcing is strong. I recomputed the ch4 zero-shot and one-shot averages (52.95 to 53.88, 54.62 to 55.20), the 7-of-8 win count, the ch3 sweep counts and loss values, and the 2.7e-8 error after eight visits in ch5, and all match the quotes. Held back by ch2 1:01-1:12, where the κ scale puts the toy loop near 6 when the book's own cosine (0.53 over eight visits) implies about 4.7, and by ch5 1:03-1:17, which says the dial trained at every loop count while the ch3 sweep shows two of five seeds stalled at loop count three at the same exponent.",
+   "depth": "Good mechanisms: K/N = 1/R, the DeepNorm exponent algebra, the alignment bound with its worst-case caveat, and the loop-three sweep, which is the book's strongest evidence. Held back by the absence, in ch1 0:00-0:39, of any statement that the looped forward pass still runs twelve layers of compute, so the saving is in memory, not time. The toy numbers (0.53 in ch2, 0.076/0.136 and 0.025 in ch3) are shown with no way to check them.",
+   "clarity": "Ch1 builds clearly, one beat at a time: stack, then weights, then memory. Ch2 and ch3 lean on terms a newcomer may not have: 'gradient' (ch1 1:13) is never defined, and 'post-layer-norm', 'weight-tied' and 'perturb' are also undefined. The ch2 formula build (1:16-1:36) comes faster than a newcomer can read it. The cosine gauge (ch2 0:44) and the 'tiny made-up block, not a real model' label are good defining moves.",
+   "story": "The planted question (ch1 1:27-1:33) is paid off in ch3 1:28-1:39 and tested in ch4, and the closing line 'Depth is not how many weights you own' lands. The payoff is weakened: the promised 'one line fix' is an exponent, plus a norm on the branch input, plus a change in what N counts. Ch4 1:21-1:27 concedes the table cannot tell these apart.",
+   "visual": "The frames carry the ideas: the K x R bracket in ch1, the shock trace in ch3, the sweep grid with its 5-of-5 bracket, and the dial in ch5. Labels are legible at stage size. Held back by the red strike line across 'the usual rule' (ch1 1:16-1:24), by stretches where the stage is nearly empty (ch2 1:12-1:16), and by a six-block toy beside a '4 blocks' label (ch3 0:43).",
+   "sync": "Most motion lands on its word: the ch2 formula builds term by term, the sweep grid fills in step with its counts (ch3 1:06-1:19), and the final frames are clean. Gaps: the stage is nearly blank for about 4 s while 'controls stability' is said (ch2 1:12-1:16), the model names appear 2-6 s after they are spoken (ch4 0:05-0:09), and the 2.7e-8 callout is on screen while the curve is still at visit 6 (ch5 0:26).",
+   "sound": "Clean recording: no slips across five chapters, loudness steady near -17.4 LUFS, peaks between -1.7 and -1.9 dB, longest pause 1.6 s. Numbers and symbols are written to be spoken ('point four five', 'physical blocks times the number of loops'). Held back by pace: chapters 2, 3 and 5 run at 165-173 wpm on their faster lines, near the top of the band for a newcomer, and in ch2, ch3 and ch4 three lines per chapter were hurried and slowed back to 168 wpm.",
+   "curiosity": "Strong: 'the paper never measured real alignment, so this is a worst case' and 'what breaks, and what one line fixes it' both leave a sharp question, and the loop-three sweep makes the viewer ask why one half. The toy computations invite a look at the code, but nothing on screen or in the sources says where it is."
   }
  ],
  "rounds": [
@@ -476,6 +500,22 @@
     "clarity": 7.5,
     "story": 8,
     "visual": 8,
+    "sync": 7.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
     "sync": 7.5,
     "sound": 7.5,
     "curiosity": 8

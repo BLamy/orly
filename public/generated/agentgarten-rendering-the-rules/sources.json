@@ -1,0 +1,772 @@
+{
+ "version": 1,
+ "slug": "agentgarten-rendering-the-rules",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Geometry becomes tokens",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The engine updates the scene state and captures a structured condition from the camera; the neural renderer then generates the next observation from visual history.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1, Formulation",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "The engine updates the state and captures a structured"
+      },
+      {
+       "label": "Section 2.1, Eq. 2",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "neural renderer generates subsequent observations from visual history"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The released renderer's condition holds text, depth, normal and fps, and a clean reference frame anchors the appearance.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cosmos3Condition",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/network.py",
+       "lines": "124",
+       "quote": "class Cosmos3Condition:"
+      },
+      {
+       "label": "Streaming loop, anchor comment",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "README.md",
+       "lines": "107",
+       "quote": "anchor: the clean first-frame latent; every condition holds the text context"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "clean-frame representation: it receives no diffusion timestep and is never"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "colorize_depth maps each depth through one fixed formula and then through one fixed seven-segment RGB path.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "colorize_depth",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/geometry.py",
+       "lines": "119",
+       "quote": "t = 1.0 - (1.0 + safe * scale[:, None, None, None, None] / 10.0).pow(-2.0)"
+      },
+      {
+       "label": "_rgb_cube_path",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/geometry.py",
+       "lines": "107",
+       "quote": "return torch.stack((red, green, blue), dim=1)"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A frozen video autoencoder maps the geometry video to latents, and latent patches are grouped from them after spatial pooling.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "A frozen Wan video autoencoder [ 22 ] maps RGB and geometry"
+      },
+      {
+       "label": "Section 3.2, Eq. 3",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "and $\\mathcal{P}$ groups latent patches"
+      },
+      {
+       "label": "Appendix A.2, Geometry preprocessing",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "The condition is average-pooled by four along each spatial axis and placed on"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Depth and normal latents are averaged (lerp at 0.5), projected by the shared RGB projection, and offset by a zero-initialised geometry embedding.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "geometry_frames",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/network.py",
+       "lines": "286",
+       "quote": "self.proj_in(torch.lerp(depth, normal, 0.5)) + self.geometry_modality_embed"
+      },
+      {
+       "label": "geometry_frames",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/network.py",
+       "lines": "284",
+       "quote": "proj_in is affine, so projecting the mean equals the mean projection."
+      },
+      {
+       "label": "Section 3.2, Eq. 3",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "add a zero-initialized modality embedding"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "At 480x832 output the paper gives 390 RGB tokens and 28 condition tokens per latent frame; the code's grid arithmetic agrees: 15 x 26 = 390, and 4 x 7 = 28 after the 4x pooling and the stretch to a multiple of 32.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.1, Backbone",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "produces 390 tokens per latent frame at"
+      },
+      {
+       "label": "Appendix A.2, Geometry preprocessing",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "output resolution this gives 28 condition tokens per latent frame,"
+      },
+      {
+       "label": "Section 4, Experiments",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "BF16 computation, $480\\times 832$ output, blocks of four latent frames"
+      },
+      {
+       "label": "spatial_compression_factor",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/codecs/wan22.py",
+       "lines": "1124",
+       "quote": "def spatial_compression_factor(self) -> int:"
+      },
+      {
+       "label": "module docstring",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/conditioner.py",
+       "lines": "10",
+       "quote": "frames of 16*h x 16*w."
+      },
+      {
+       "label": "Cosmos3Config",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/layers.py",
+       "lines": "40",
+       "quote": "patch_size: int = 2"
+      },
+      {
+       "label": "GeometryAugmentationConfig",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/geometry.py",
+       "lines": "46",
+       "quote": "geometry_spatial_downsample: int = 4"
+      },
+      {
+       "label": "GeometryAugmentationConfig",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/geometry.py",
+       "lines": "47",
+       "quote": "geometry_stretch_divisor: int = 32"
+      },
+      {
+       "label": "stretch_geometry",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/geometry.py",
+       "lines": "518",
+       "quote": "target_height = ((height + divisor - 1) // divisor) * divisor"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Geometry and RGB share temporal rotary coordinates and map both grids onto the same image extent, so the 4x7 grid's positions are spread over the 15x26 grid.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, Joint attention",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "and RGB share temporal rotary coordinates; spatial coordinates map both grids"
+      },
+      {
+       "label": "_grid_positions",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/network.py",
+       "lines": "555",
+       "quote": "rows = (torch.arange(height, device=device, dtype=torch.float32) + 0.5) * ("
+      },
+      {
+       "label": "Section 7, Future Work",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "downsampling reduces this cost but can remove thin structures, narrow gaps,"
+      },
+      {
+       "label": "Section 7, Future Work",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "and small contact changes needed for precise control."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Geometry and RGB tokens pass through the same layers in one sequence; only the noisy RGB tokens are decoded to a velocity.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, Joint attention",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "Only noisy RGB tokens produce velocity predictions."
+      },
+      {
+       "label": "Section 3.2, Joint attention",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "process them with the same Transformer layers"
+      },
+      {
+       "label": "forward",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/network.py",
+       "lines": "400",
+       "quote": "velocity = self.decode_velocity(rgb_hidden[:, known_frames:], grid)"
+      },
+      {
+       "label": "decode_velocity",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/network.py",
+       "lines": "315",
+       "quote": "Project RGB hidden states [B, T, N, D] to a latent velocity."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The condition sets what the frame depicts; the appearance reference and text set its colour and material. Earlier frames are the next problem.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "leave undetermined, such as color and material, are specified by"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "it only needs coarse geometry that faithfully conveys layout, silhouettes, occlusion, and motion dynamics"
+      },
+      {
+       "label": "Section 7, Future Work",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "can spin without changing its depth or normals"
+      },
+      {
+       "label": "Section 7, Future Work",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "material, color, and object identity are not determined by"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Replay restores the history gradient",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "In standard Self Forcing, later losses supervise prediction from the cache but not the computation that wrote the cache's keys and values.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "Subsequent losses therefore supervise prediction from that cache, but"
+      },
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "not the history-prefill computation that produced its keys and values."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The no-gradient rollout records each block's final noisy input (current, at the exit step) and its clean output.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "A no-gradient rollout records each block’s input"
+      },
+      {
+       "label": "_rollout",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/models/dmd.py",
+       "lines": "343",
+       "quote": "noisy_blocks.append(current)"
+      },
+      {
+       "label": "_rollout",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/models/dmd.py",
+       "lines": "344",
+       "quote": "clean_blocks.append(clean)"
+      },
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "Keeping this computation differentiable in a single serial rollout would"
+      },
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "retain the recursively connected cache-formation graphs across blocks, with"
+      },
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "substantial memory cost."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The second pass takes the detached recorded inputs and rebuilds their history encodings inside the graph.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "The recorded latents stay detached, but their history encodings are"
+      },
+      {
+       "label": "module docstring and _student_loss",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/models/dmd.py",
+       "lines": "459",
+       "quote": "Pass 2: teacher forcing over the detached Pass-1 queries and context."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Each block has a noisy query and a clean publication; later queries read the anchor and earlier publications only, never future blocks, and never their own clean target.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BlockCausalAttention",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/attention.py",
+       "lines": "182",
+       "quote": "becomes visible history for later blocks"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "without access to future blocks"
+      },
+      {
+       "label": "HistoryWindow",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/protocols.py",
+       "lines": "71",
+       "quote": "C0 is always visible on top."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Replay must match the rollout's kernels, shapes and reduction order, because the same mask can give different floating-point sums.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "reduction order differ; in finite precision, replay can consequently diverge"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The replay runs one attention call per block, with the same per-chunk projections and geometry row counts as the rollout.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "attention runs block by block with scaled dot-product attention (SDPA), using"
+      },
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "use the same block grouping as well"
+      },
+      {
+       "label": "forward_ar",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/network.py",
+       "lines": "436",
+       "quote": "Geometry is embedded per chunk so every GEMM has the same row"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Losses on the replayed prediction update the parameters that wrote the history; the recorded latents themselves are detached, and the sampling trajectory is not differentiated.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "Later losses thus update the parameters that"
+      },
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "without differentiating through the sampling"
+      },
+      {
+       "label": "_student_loss",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/models/dmd.py",
+       "lines": "469",
+       "quote": "x0 = rf_x0(rollout.noisy, rollout.sigma, velocity)"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The distribution-matching target and the generator's adversarial term both use x0 from the replayed forward pass.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "Both DMD and generator adversarial losses use this replayed"
+      },
+      {
+       "label": "_student_loss",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/models/dmd.py",
+       "lines": "470",
+       "quote": "target, gan_gradient, metrics = self._student_targets("
+      },
+      {
+       "label": "_student_loss",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/models/dmd.py",
+       "lines": "477",
+       "quote": "loss = loss + (x0 * gan_gradient).sum()"
+      },
+      {
+       "label": "Section 3.4.2",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "We match autoregressive student rollouts to the bidirectional teacher through"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The recorded frames stay fixed while their history encodings are trained; the same GEN layers that train this history run in the live stream.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4.2, Exact replay",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "The recorded latents stay detached"
+      },
+      {
+       "label": "module docstring",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "3",
+       "quote": "over the same GEN layers used for training"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "A bounded memory for a long stream",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The renderer commits clean predictions into a bounded KV cache; an unbounded history needs absolute rotary positions, which the trained horizon does not cover.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.5, Streaming inference",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "commits clean predictions into a bounded KV cache"
+      },
+      {
+       "label": "StreamPolicy.__post_init__",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "48",
+       "quote": "unbounded history requires absolute RoPE"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The stream prefills the clean reference frame with its matching condition and records its keys and values as history.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cosmos3Stream.start",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "123",
+       "quote": "Prefill the separate clean C0 once, with its matching condition."
+      },
+      {
+       "label": "Cosmos3Stream.start",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "140",
+       "quote": "self._run(anchor, None, condition, record=True, reference=True)"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A block is four latent frames; denoising runs without recording, so the completed history is not changed.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "StreamPolicy",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "32",
+       "quote": "block_frames: int = 4"
+      },
+      {
+       "label": "Cosmos3Stream.denoise",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "148",
+       "quote": "Predict velocity without changing the completed history."
+      },
+      {
+       "label": "Cosmos3Stream.denoise",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "150",
+       "quote": "hidden = self._run(noisy, sigma, condition, record=False)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Commit runs the clean block with recording on, so its image and geometry keys and values join the history for the next block.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cosmos3Stream.commit",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "157",
+       "quote": "Publish one clean block, then evict and relocate history for the next."
+      },
+      {
+       "label": "Cosmos3Stream.commit",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "159",
+       "quote": "self._run(clean, None, condition, record=True)"
+      },
+      {
+       "label": "GeometryFrames.chunk",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/network.py",
+       "lines": "189",
+       "quote": "Frame-major [R_f, G_f] so that every frame is one contiguous unit"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The default policy keeps five sink frames, the permanent first ones, and forty-four recent frames. The current block sits outside that budget.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "StreamPolicy",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "33",
+       "quote": "sink_frames: int = 5"
+      },
+      {
+       "label": "StreamPolicy",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "34",
+       "quote": "history_frames: int | None = 44"
+      },
+      {
+       "label": "StreamPolicy docstring",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "30",
+       "quote": "Frame budgets exclude the current block"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "The cache keeps five sink and 44 recent latent frames"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "When the cache is over capacity, _trim keeps the first sink frames and the newest recent frames, dropping older frames across both the image and geometry tokens together.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cosmos3Stream._trim",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "302",
+       "quote": "kept = tuple(range(sink)) + tuple(range(count - (capacity - sink), count))"
+      },
+      {
+       "label": "Section 3.5, Streaming inference",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "permanent sink prefix"
+      },
+      {
+       "label": "Section 7, Future Work",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "Visual history can preserve these attributes, but may lose them"
+      },
+      {
+       "label": "Section 7, Future Work",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "after long occlusions or revisits beyond the memory window."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Past the training horizon, the next block's position labels, called rotary coordinates, stop advancing. Recent history shifts to precede it.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "StreamPolicy.positions",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "78",
+       "quote": "shift = max(0, next_frame + self.block_frames - self.train_frames)"
+      },
+      {
+       "label": "StreamPolicy",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "36",
+       "quote": "train_frames: int = 61"
+      },
+      {
+       "label": "Section 3.5, Streaming inference",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "clamped at the horizon boundary while recent history is shifted to precede it"
+      },
+      {
+       "label": "Appendix C, Top-aligned rotary positions",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "$\\min(s,H-b)$ , so positions remain within the training range. Recent history"
+      },
+      {
+       "label": "Appendix C, Top-aligned rotary positions",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "fifteen-second model."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Retained history keys, image and geometry tokens alike, are re-rotated to their new positions. Values move without rotation. The geometry content is indexed by the true simulation timeline.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C, Top-aligned rotary positions",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "We re-rotate retained history keys from"
+      },
+      {
+       "label": "Appendix C, Top-aligned rotary positions",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "Condition contents are indexed by the simulation timeline, independently of"
+      },
+      {
+       "label": "Appendix C, Cache policy",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "Eviction removes a frame’s RGB and condition keys"
+      },
+      {
+       "label": "Cosmos3Stream._trim",
+       "repo": "MirroS-Lab/AgentGarten@06bb4621deb9b380c34abb6dac42fe0b31eec2e3",
+       "path": "wm/networks/cosmos3/streaming.py",
+       "lines": "303",
+       "quote": "frame_tokens = self.keys[0].shape[1] // count"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "During training each history frame gets a random contrast, noise or blur change, so the model sees imperfect history. The reference frame is never changed.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.3, Causal blocks and history perturbation",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "Each visible history frame independently receives one of four equally"
+      },
+      {
+       "label": "Appendix A.3, Causal blocks and history perturbation",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "likely perturbations: contrast and exposure scaling about its channel mean with"
+      },
+      {
+       "label": "Appendix A.3, Causal blocks and history perturbation",
+       "url": "https://arxiv.org/abs/2610.12374",
+       "quote": "The reference frame is never perturbed."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

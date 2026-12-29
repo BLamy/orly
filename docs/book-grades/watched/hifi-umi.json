@@ -1,358 +1,433 @@
 {
  "slug": "hifi-umi",
  "title": "Teach Without the Robot",
- "gradedAt": "2026-12-25",
- "fingerprint": "98757c8c743d1b47",
- "watchedAt": "2026-12-25T20:35:00.801Z",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "16f44150834a04ac",
+ "watchedAt": "2026-12-29T14:30:46.340Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
+ "round": 3,
  "scores": {
   "accuracy": 7.5,
   "depth": 7,
   "clarity": 6.5,
   "story": 7.5,
   "visual": 7,
-  "sync": 8,
-  "sound": 7.5,
+  "sync": 7.5,
+  "sound": 6.5,
   "curiosity": 7.5
  },
- "mean": 7.31,
+ "mean": 7.13,
  "pass": false,
  "notes": {
-  "accuracy": "Nearly every claim is backed by a quoted passage that supports it, and the arithmetic checks out (82/160 = 51.3%, 0.98 × 0.98 ≈ 96%). Two stage numbers have no quoted support: 'same 3,200 task trajectories' (ch 4, 1:19–1:31) and 'about 2 m of motion' (ch 2, 1:14–1:21). The 96% depends on the 98% replay figure being a share of reconstructed trajectories, and the cited quote, cut off at 'of raw captures, the figure reported in', does not settle that (ch 3, 0:39).",
-  "depth": "The book gives real mechanisms: a shared hardware trigger on one time axis (ch 1, 0:52–1:10), why loop closure is dropped when the scene moves (ch 2, 0:52–1:05), the two serial gates (ch 3, 0:39–0:48), and a fixed-recipe comparison (ch 4, 0:20). It stops short where an expert would press: 'fidelity' is never broken into the components the paper varies, 'action error' is never defined, and the 3 mm figure is for one workspace with no mention of how it was measured.",
-  "clarity": "Several terms are used before they are defined: 'policy' (ch2 0:00), 'loop closure' (ch2 0:52, shown only as a crossed-out icon), 'post-training' (ch4 0:09) and 'end effector' (ch2 1:12). Ch4 also stacks six percentage-point comparisons into about 70 seconds, which is hard for a newcomer to hold by ear.",
-  "story": "The arc is clear: ch1's 'no robot' premise pays off as the ch4 question 'can fidelity replace the anchor?', ch3's 'but can the robot run it?' is answered by the replay gate, and the 'reconstructed' trajectory carries from ch2 into ch3. The close, 'the boundary matters', is honest but sober, with no closing line worth remembering.",
-  "visual": "The style is consistent, the frames are legible, and most lines end on a clean stage. It is held back by the ch 4 '+18.1' comparison (1:27–1:31), which is two labelled chips and a dashed empty placeholder with no bars or magnitude, so the headline gap is never drawn. The ch 2 'global drift: bounded to centimeters' label is on screen for about a second with no picture of centimeter-scale drift, and the opener draws its 'person' as a visored humanoid beside the words 'no robot'.",
-  "sync": "Labels and highlights land within about 0.2 to 0.5 s of their words, and the frame-to-caption match is tight: 'one trigger' at 0:52, '< 40 µs' at 1:07, 'eighteen point one' at 1:27. The gaps are a blank stretch of about 3 s at ch2 0:15 to 0:17 while 'a steadier head trajectory' is spoken, and the clipped label at ch2 0:22.",
-  "sound": "Pace is 118, 125, 103 and 120 wpm across the four chapters, loudness is steady at about −17.4 LUFS, there are no slips and the longest pause is 1.74 s. Ch3 at 103 wpm sits under the 110 floor, and ch4's number-dense lines are hard to follow by ear.",
-  "curiosity": "'No loop closure because the world moves' (ch2 0:52) gives a sharp mental model, and 'not sample matched' (ch4 1:38) makes the reader question the 41% and 18.1-point claims. The book ends on a limitation rather than an open question, so it leaves less pull toward the paper's code than it could."
+  "accuracy": "Nearly every number traces to its quote and the arithmetic holds: 51.3 vs 53.8 is -2.5, 77.5 vs 74.4 is +3.1, 56.9 vs 57.5 is -0.6, and 0.98 x 0.98 = 0.96 is labelled as inferred (ch3 0:45). It is held back by ch2 1:18, where the stage says 'mean local translation error' but the quoted sentence says 'mean translational error' over about 2 m of path, and the 2 m appears only on screen. ch3 0:16 says 'raw captures' while the quoted line says 'trajectories'. The on-stage '100 raw captures', '98 of 100' and '96 of 100' (ch3 0:07 to 1:19) are illustrative counts with no label.",
+  "depth": "The mechanisms are real and specific: one shared hardware trigger (ch1 0:52), offline mapping that uses future frames (ch2 0:14), the marker-cube frame that measures gripper-to-gripper pose directly (ch2 0:25 to 0:51), the two serial replay gates with their failure modes (ch3 0:22 to 0:48), and the honest limits in ch4 1:31. It is held back by missing context for the headline numbers: the 3 mm is over about 2 m of path, the +18.1 is one model on four tasks with 40 rollouts per pair, and the book never says how 'fidelity' is measured. An expert would also want the replay gate's pass criteria.",
+  "clarity": "Chapters 1 to 3 are easy to follow: terms are shown on screen, numbers are spoken as words, and each beat carries one idea. Chapter 4 is held back: 'fidelity' (0:09 to 0:20, and again at 1:40) and 'backbone' and 'post-training' are used as if known, and 'fidelity' is never defined. UMI is spoken from ch1 0:21 onward, but its expansion appears only as small on-screen text in ch1 0:25 to 0:31. Ch4 1:16 is a 40-word sentence that a listener cannot hold.",
+  "story": "The arc is clear: capture (ch1), then reconstruction (ch2), then 'but can the robot run it?' (ch3, answered by gate 2), then 'can fidelity replace the anchor?' (ch4, answered with 'approximate parity'). Each question is paid off in the next chapter. It is held back because 'fidelity' is the book's thesis term but never connects to the sync, calibration and accuracy that chapters 1 and 2 built. The closing line (1:31, 'no ablation of each fidelity component') is accurate but flat.",
+  "visual": "The frames are clean, legible and consistent, and the pictures carry the ideas: the trigger, the blind spot, the marker-cube frame, the gate arithmetic, and the struck-out 'not UMI wins'. It is held back by the ch4 bar chart, whose axis changes from a 50% gridline to 100% at 0:48 so the StarVLA bars shrink mid-comparison. It is also held back by the ch4 +18.1 panel, which still sits under an 'action error' heading (1:19 to 1:31). Ch1 0:37 'around each gripper' is partly covered by the figure's arm, and 'contact stays in view' is faint.",
+  "sync": "Labels land 0.2 to 0.5 s after their word (median), none early, and the bar charts step with the narration. Two gaps: ch2 0:14 to 0:18 leaves the stage empty at the start of its line, with the head path arriving four seconds late, and ch3 0:23 to 0:38 keeps 'pass gate 1' on screen while the replay line runs.",
+  "sound": "The recording is clean: every word heard, no slips, about -17.4 LUFS, longest pause 1.74 s, and no music to compete with the voice. Pace falls short. Ch3 runs at 103 words a minute and ch4 at 102 over the whole chapter, both below the 110 floor, and ch4 lines run as slow as 98. UMI is never expanded for the ear, and 'StarVLA-QwenPI' and 'Qwen-VL' are not handled for pronunciation.",
+  "curiosity": "The ch4 hook 'can fidelity replace the anchor?' and the answer 'approximate parity, not UMI wins' leave a sharp question. The 'no per-part ablation' card and the three question marks show exactly what is still unknown. It does not make a viewer want to open the code; it sends them to the paper rather than to the mechanisms."
  },
  "issues": [
   {
-   "chapter": 2,
-   "at": "0:52",
+   "chapter": 1,
+   "at": "0:31",
    "severity": "major",
-   "problem": "'Loop closure' is central to line 6 but is never defined. It appears only as a crossed-out icon, and 'policy' (line 0) and 'end effector' (1:12) are also undefined for a newcomer.",
-   "fix": "Define each on first use in one plain clause: loop closure is recognising a place already visited and correcting the path back to it; a policy is the learned controller that turns camera views into robot actions.",
+   "problem": "The narration says 'the four hand cameras cover roughly two hundred degrees around each gripper'. The source says each hand's two fisheye cameras cover about 200 degrees, and the stage shows two cameras per gripper. A viewer can take this as four cameras per gripper.",
+   "fix": "Say: 'Each hand's two fisheye cameras cover roughly two hundred degrees around its gripper, so contact stays visible longer.'",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:03",
+   "severity": "major",
+   "problem": "The opening 'person in an ordinary room' is drawn with a visor band and two glowing lights, so it reads as a robot under the caption 'no robot'. The book's central contrast is confused in its first frames.",
+   "fix": "Draw the demonstrator as a plain person, with the head cameras shown as small lenses, not a visor, and keep the robot-free message clear.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:21",
+   "severity": "major",
+   "problem": "UMI is never expanded in the narration. 'Universal manipulation interface, a handheld gripper with sensors' appears only as a small on-screen caption at 0:25, so a listener never learns what HiFi-UMI is built on.",
+   "fix": "Add the expansion to the spoken line: 'HiFi-UMI, built on UMI, the universal manipulation interface, a handheld gripper with sensors, uses two head views...'",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:21",
+   "severity": "major",
+   "problem": "HiFi-UMI is the book's name and UMI its core device, but the voice never says 'universal manipulation interface'. That expansion appears only as on-screen text at 0:25. 'Fisheye' also goes unexplained by ear.",
+   "fix": "Say 'universal manipulation interface, UMI' once in the narration at first use, and add a short phrase explaining fisheye.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "The narration starts 'HiFi-UMI estimates a steadier head trajectory' at 0:14, but the stage is nearly empty from about 0:15 to 0:18 and the head path begins only at 0:18. The subject of the line appears after its first words.",
+   "fix": "Start drawing the head path at 0:14, or show the 'HiFi-UMI' label and the offline bar as the line begins.",
    "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "'Loop closure' is never defined. The crossed-circle icon and the static brown box ('the world moves') do not show what the chapter's key argument means, so the reason for the sliding window is lost.",
+   "fix": "Define it in the narration: 'Loop closure means noticing you have returned to a place and bending the whole path to match.' Animate the box moving, so the viewer sees why that assumption fails.",
+   "grader": 2
   },
   {
    "chapter": 2,
    "at": "1:18",
    "severity": "major",
-   "problem": "The 3 mm figure is labelled 'mean local error' on screen and 'mean local translation error' in the narration. The quoted sentence says 'mean translational error' over about 2 m of head-trajectory length, and 'local' is this chapter's term for sliding-window consistency, so the number reads as a different metric from the source.",
-   "fix": "Say 'mean translation error over about 2 m of motion' and drop 'local' unless Section 3.4 uses that word. Keep the 2 m on screen and say it aloud.",
+   "problem": "The 3 mm figure is voiced without its horizon. The cited sentence sets it over about 2 m of accumulated head-trajectory length, and that appears only as on-screen text at 1:14. Right after the centimetre drift line, the ear hears 3 mm as a long-horizon claim.",
+   "fix": "Say 'over about two metres of motion' in the narration, and state that the 3 mm is local error, not drift over long runs.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:35",
+   "at": "0:00",
    "severity": "major",
-   "problem": "'discarded before training' animates at gate 2 while the counter still reads '98 of 100 survive'. The count only changes to 96 at 0:46, so the discard appears to remove nothing.",
-   "fix": "Drop the counter from 98 to 96 as gate 2 discards a trajectory, or label the counter 'after gate 1' so it cannot read as zero loss.",
+   "problem": "Chapter pace is 103 words a minute overall, below the 110 floor. The longest pause is 1.44 s, which makes the chapter drag.",
+   "fix": "Cut the pauses between lines by about a third, or trim a few words from the longest lines, to bring the chapter to about 115 words a minute.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The source calls the replay 'whole-body retargeting in simulation', but the stage shows a single two-link arm on a base. A viewer may think the validation covers one arm.",
+   "fix": "Show a whole-body robot in the simulator, or label the arm as 'arm only' if that is what is tested.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The chapter runs at 103 words a minute over its full length, and chapter 4 at 102, both below the 110 to 170 band. The pauses, not the speaking, are what pull the rate down.",
+   "fix": "Shorten the held frames between lines, or lengthen the spoken beats, so each chapter reads at 110 words a minute or more over its full length.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Whole-chapter pace is 103 wpm including pauses, below the 110 to 170 band. Chapter 4 is 102 wpm, with the same problem. The slowest single lines read at 98 wpm.",
+   "fix": "Tighten the pauses or the wording so each chapter reads at 110 wpm or more including pauses. Check chapter 4 too.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:16",
+   "at": "0:48",
    "severity": "major",
-   "problem": "Line 8 is about real-robot success, but the −41% action-error chart stays on screen under its 'action error' heading. The '+18.1 points' appears only as an arrow with no success bars.",
-   "fix": "Clear the −41% panel before line 8 and show the two real-robot success rates as labelled bars with the 18.1-point gap between them.",
+   "problem": "The bar chart's axis changes from a 50% gridline to 100% when the OpenPI and LingBot-VA panels appear, so the StarVLA bars shrink mid-comparison and the viewer has to re-read the scale.",
+   "fix": "Fix the y-axis at 0 to 100% from the first bar, label it once, and keep it for all three backbones.",
    "grader": 1
   },
   {
    "chapter": 4,
    "at": "1:27",
    "severity": "major",
-   "problem": "The headline real-robot result, '+18.1', is drawn as two labelled chips with a dashed empty placeholder under 'UMI-pretrained start' and no bars or success rates, so the size of the gap is never shown.",
-   "fix": "Draw two bars with the actual success rates, with the 18.1-point gap drawn to scale, and remove the empty placeholder.",
+   "problem": "The '+18.1 points' figure sits beside the 'action error, 10 unseen tasks' heading and carries no metric label on screen. A viewer can read it as a change in action error, though the narration means real-robot success.",
+   "fix": "Give the +18.1 its own panel labelled 'real-robot success' and remove the action-error heading from that scene.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "'Fidelity' is the thesis term, and it is never defined or tied to chapters 1 to 3. The 'high' to 'low' slider has no scale, and terms such as 'backbone' and 'post-training' are also unexplained.",
+   "fix": "Define fidelity in one plain sentence before the question appears (for example, how closely the capture matches the robot's view and timing), point back to the sync and accuracy shown earlier, and say 'backbone' once.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Chapter pace is 102 words a minute overall, below the 110 floor, with line 3 reading as slowly as 98 words a minute.",
+   "fix": "Shorten the pauses at line boundaries and read the bar-value lines a little faster; the numbers are spoken clearly, so speed is the only fix needed.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:09",
+   "severity": "major",
+   "problem": "'Fidelity' is the question of the chapter, but it is never defined and the narration never names its components. The 'no per-part ablation' caveat at 1:40 refers to 'each fidelity component' that the book never listed, so the question has no clear answer.",
+   "fix": "Name the fidelity pieces once in ch4 line 1 (six synchronized views, shared trigger, reconstruction, replay), then say which the test varied and which it did not.",
    "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:19",
+   "at": "0:17",
    "severity": "major",
-   "problem": "The stage shows 'same 3,200 task trajectories' from 1:19 to 1:31. The narration does not say it, and none of the quoted passages for that line contain it.",
-   "fix": "Cite the passage that gives 3,200 or remove the number from the stage.",
-   "grader": 2
+   "problem": "The central variable, fidelity, is never defined. The slider labelled high to low appears at 0:20, and the narration uses 'fidelity' from 0:09, but nothing says what high and low fidelity mean or what the low end drops.",
+   "fix": "Define fidelity in one spoken sentence before the slider appears, using the paper's own terms, and say what the low end removes.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:27",
+   "at": "0:42",
    "severity": "major",
-   "problem": "The '+18.1 points' comparison draws no bar for either starting point. The UMI-pretrained start is an empty dashed box for about four seconds, and the chart fades at 1:32 before the comparison settles.",
-   "fix": "Draw both starting-point bars to scale (Qwen-VL start and UMI-pretrained start) and hold them until the narration ends at 1:31.",
+   "problem": "The bar chart rescales each time a backbone arrives. A 51.3% bar is about 168 px tall at 0:38, about 137 px at 0:42 and about 107 px by 0:48, so the first bars shrink while the viewer is comparing them.",
+   "fix": "Fix the vertical scale for the whole chapter, for example 0 to 100% with a visible axis, so the same value always has the same height.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "'Approximate parity' lands as a stamp with no uncertainty. Each policy is scored on 160 rollouts (82/160 vs 86/160 for StarVLA), so the 2.5-point gap is four rollouts, the 3.1 gap is five and the 0.6 gap is one. The book never says so.",
+   "fix": "Say the rollout count and what a 2.5-point gap on 160 rollouts means, or show an interval, before the parity stamp appears.",
    "grader": 3
   },
   {
    "chapter": 1,
-   "at": "0:03",
+   "at": "0:21",
    "severity": "minor",
-   "problem": "The opening 'person in an ordinary room' is a featureless visored figure under a 'no robot' caption, so it reads as a robot.",
-   "fix": "Give the figure a clearly human silhouette or show hands and face first, so the 'no robot' claim is visible.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "1:10",
-   "severity": "minor",
-   "problem": "Narration says the device warns about hands 'leaving the tracking field'; the source says hands leaving the head cameras' view.",
-   "fix": "Use 'leaving the head cameras' view' in the narration, to match the source and the stage label 'hands leaving view'.",
+   "problem": "'UMI' is spoken from line 2 onward, but its expansion ('universal manipulation interface') appears only as small on-screen text, so the listener never hears what it stands for.",
+   "fix": "Have the narrator say 'universal manipulation interface' once, in line 2 or line 1, and keep the on-screen label.",
    "grader": 1
   },
   {
    "chapter": 1,
    "at": "0:37",
    "severity": "minor",
-   "problem": "'≈ 200°' and 'around each gripper' are partly covered by the figure's arm, and 'contact stays in view' is faint over the torso.",
-   "fix": "Move the callout above the shoulder line, out of the arm's path, and raise the contrast of the faint label.",
+   "problem": "The '≈ 200°' label overlaps the figure's arm, partly covering 'around each gripper', and 'contact stays in view' is faint teal on the dark fan, close to illegible.",
+   "fix": "Move the '≈ 200°' label clear of the arm and raise the contrast of 'contact stays in view' or drop it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The fourth warning, 'hands leaving view', is on screen for about one second (1:18 to 1:19), though the narrator names it as one of four.",
+   "fix": "Hold the four warning pills together for about two seconds so each one can be read.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The grippers are drawn as small seated figures with stools, and the 'one wrist camera' label points at one of these figures. It is hard to tell they are hands or grippers.",
+   "fix": "Draw the grippers as the handheld UMI device with its camera, not as small people.",
    "grader": 2
   },
   {
    "chapter": 1,
-   "at": "0:03",
+   "at": "1:00",
    "severity": "minor",
-   "problem": "The 'person in an ordinary room' is drawn as a visored humanoid with glowing eyes. Beside the words 'no robot' the opening looks like a robot.",
-   "fix": "Draw the person as a plain human figure, or label the headset as a camera rig.",
+   "problem": "'The six sample trains snap onto one time axis' uses 'sample trains', a term the viewer never sees defined. The stage shows strips labelled 'one strip per camera'.",
+   "fix": "Say 'The six sensor streams line up on one time axis', matching the strips on screen.",
    "grader": 2
   },
   {
    "chapter": 1,
-   "at": "0:27",
+   "at": "0:36",
    "severity": "minor",
-   "problem": "The build label '+ 2 on one hand' reads as if only one hand has cameras, before '2 per hand' appears a few seconds later.",
-   "fix": "Label the build by hand ('left hand', then 'right hand') so the count is clear as it grows.",
+   "problem": "The '≈ 200°' label and the 'contact stays in view' label overlap the figure's arm and the arc, and the second is partly unreadable at 0:37 to 0:39.",
+   "fix": "Move both labels into clear space beside the arc.",
    "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening figure has a visored head that looks like a robot, under the caption 'no robot'. The human demonstration the narration describes is hard to see.",
+   "fix": "Draw the demonstrator as a clearly human figure and keep the camera rig on the head.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'The four hand cameras cover roughly two hundred degrees around each gripper' reads as if four cameras share one 200-degree view. Each gripper has two fisheye cameras that together cover about 200 degrees.",
+   "fix": "Say that each gripper's two cameras cover about 200 degrees around that gripper.",
+   "grader": 3
   },
   {
    "chapter": 1,
    "at": "0:40",
    "severity": "minor",
-   "problem": "'Prior systems ... millisecond-level software timestamps' drops the source's 'where reported' qualifier. The stage repeats the generalization as 'software timestamps: milliseconds' at 1:07.",
-   "fix": "Say 'some prior systems report millisecond-level software timestamps', and show the label with that hedge.",
+   "problem": "The source hedges that prior systems, where reported, use millisecond software alignment. The narration drops 'where reported', and the stage at 1:07 states 'software timestamps: milliseconds' as a general fact.",
+   "fix": "Keep the hedge in the voice, for example: prior systems that report it align streams with millisecond software timestamps.",
    "grader": 3
   },
   {
    "chapter": 1,
    "at": "0:36",
    "severity": "minor",
-   "problem": "The '200 degrees' label sits on the figure's right arm, and 'contact stays in view' is drawn under the torso at very low contrast (0:36 to 0:39).",
-   "fix": "Move the label off the figure and raise the contrast of the coverage-arc label.",
+   "problem": "'Contact stays in view' is drawn faint over the figure, and the arm covers part of 'around each gripper'. The labels are partly unreadable for about three seconds.",
+   "fix": "Move both labels off the figure's arm into a clear area and raise their contrast.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:15",
+   "at": "1:18",
    "severity": "minor",
-   "problem": "The stage is only a dot grid from about 0:15 to 0:17, while the narrator says 'High fidelity UMI estimates a steadier head trajectory'. The head path does not appear until 0:18.",
-   "fix": "Start the 'offline' bar or the head path at the start of line 2 (0:14), so the picture begins with the words.",
+   "problem": "The stage says 'mean local error' and the narration says 'mean local translation error', but the quoted sentence says 'mean translational error' measured over about 2 m of path. The 2 m appears on screen but is never spoken, so the 3 mm reads as a short-range figure.",
+   "fix": "Say 'mean error over about two metres of head motion', and keep 'local' only if the paper uses it for this measurement.",
    "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The stage is empty for about four seconds at the start of line 2 ('HiFi-UMI estimates a steadier head trajectory'). The head path appears at 0:18, so the trajectory is not shown while it is being described.",
+   "fix": "Start the head path drawing at 0:14, on the words 'HiFi-UMI estimates'.",
+   "grader": 2
   },
   {
    "chapter": 2,
    "at": "0:22",
    "severity": "minor",
-   "problem": "The 'stereo cameras + inertial sensor' label runs past the right edge of the stage and reads 'inertial sens' while the head marker is at the right.",
-   "fix": "Keep the label inside the stage: flip it to the left of the marker when the marker is near the right edge.",
+   "problem": "The 'offline' slider and the 'future' and 'past' labels do not show what 'using future observations as well as past ones' means. The viewer sees a dot moving along a path.",
+   "fix": "Show the optimizer taking a window of frames around one point, with arrows pointing to earlier and later observations.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The stage is nearly blank from about 0:14 to 0:18. The wander line fades before the head path starts drawing at about 0:18, while the narration has already moved to the head trajectory.",
+   "fix": "Begin the head path as the wander line fades, so the stage is never empty for more than a beat.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The 'can't reach' failure shows about a second before the narrator says 'kinematically', so the result appears before its name.",
+   "fix": "Delay the 'can't reach' label until the word 'kinematically' is spoken, at about 0:32.",
    "grader": 1
   },
   {
-   "chapter": 2,
-   "at": "0:59",
+   "chapter": 3,
+   "at": "0:07",
    "severity": "minor",
-   "problem": "The 'the world moves' label collides with the moving obstacle box, so the two overlap.",
-   "fix": "Offset the label above the box's path, clear of the trajectory.",
+   "problem": "The '100 raw captures' grid and the '98 of 100' and '96 of 100' counts are illustrative, but nothing on screen says so, and a viewer may read them as the real dataset counts.",
+   "fix": "Add a small 'illustrative: 100 captures' label to the grid the first time it appears.",
    "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:14",
-   "severity": "minor",
-   "problem": "'about 2 m of motion' is drawn on the stage from 1:14 to 1:21 and never spoken. The source list says 'about 2 m' but no quoted passage for that line contains it.",
-   "fix": "Quote the passage that gives 2 m and say it in the narration, or drop it from the stage.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "1:10",
-   "severity": "minor",
-   "problem": "'global drift: bounded to centimeters' is on screen for about one second, and nothing draws centimeter-scale drift, so the claim has no picture.",
-   "fix": "Hold the label for the whole clause and draw the drift against the millimeter path, or drop the stage text.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:21",
-   "severity": "minor",
-   "problem": "The 'stereo cameras + inertial sensor' label runs past the right edge of the stage while the head moves, so it reads 'sens' for about a second.",
-   "fix": "Wrap the label onto two lines inside the stage, or anchor it to the left of the head.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:52",
-   "severity": "minor",
-   "problem": "'loop closure' is used without definition, so a newcomer does not know what the pipeline is giving up.",
-   "fix": "Add a clause defining it, for example: 'loop closure, where the system recognizes a place it has seen before and corrects its path'.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:21",
-   "severity": "minor",
-   "problem": "The label 'stereo cameras + inertial sensor' runs off the right edge of the stage and is clipped to 'inertial sens' at 0:21 to 0:22. The stage text check reported no cut-off text, so it missed this.",
-   "fix": "Move the label left, or shorten it to 'stereo cameras + IMU'.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:52",
-   "severity": "minor",
-   "problem": "'Loop closure' appears in the narration and on screen ('no loop closure') before anything defines it. The viewer is never told it means recognising a revisited place to correct drift.",
-   "fix": "Add a short gloss in the narration: loop closure means noticing you have returned to a place and correcting the accumulated drift.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:15",
-   "severity": "minor",
-   "problem": "The stage is empty for about 2.5 s between line 1 and line 2 (0:15 to 0:17). The 'head path' drawing starts at 0:18, four seconds after the narration says 'head trajectory' at 0:14.",
-   "fix": "Start the head-path drawing on 'head trajectory' at 0:14 rather than after the pause.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "1:10",
-   "severity": "minor",
-   "problem": "'global drift: bounded to centimeters' is on screen for about 1.5 s (1:10 to 1:11), and no picture shows drift at centimetre scale, so the second half of line 7 is carried by one label.",
-   "fix": "Hold the label longer and show the orange path drifting from the true path at centimetre scale while the narration says it.",
-   "grader": 3
   },
   {
    "chapter": 3,
    "at": "0:16",
    "severity": "minor",
-   "problem": "Line 2 runs at about 98 wpm and the whole chapter at 103 wpm, below the 110 floor, with a 1.44 s pause.",
-   "fix": "Tighten the spoken lines in ch3 lines 2 and 5 and trim the longest pause.",
+   "problem": "The line says 'about ninety-eight percent of raw captures survive trajectory reconstruction', but the quoted sentence says the stage 'reconstructs 98% of trajectories'. The cited wording does not match the claim.",
+   "fix": "Quote the sentence that says 'raw captures', or change the narration to 'trajectories' to match the cited wording.",
    "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:32",
-   "severity": "minor",
-   "problem": "The failing 'can't reach' arm is a bent red figure that is hard to read, and 'too much for its motors' is not shown.",
-   "fix": "Show the target as a dashed circle the arm falls short of, and label the joint torque limit on the arm itself.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:39",
-   "severity": "minor",
-   "problem": "The 96% overall yield is shown as '96 of 100 survive both gates' from 98% × 98%. That assumes gate 2 runs on all gate-1 survivors and that the two rates are independent, which is not stated.",
-   "fix": "Say 'if the two gates are independent, about 96 of 100' or cite the paper's end-to-end figure.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:39",
-   "severity": "minor",
-   "problem": "The 96% overall figure rests on the 98% replay rate being a share of reconstructed trajectories. The quote cited for it is cut off before it names its denominator, though the source list labels the figure 'inferred'.",
-   "fix": "Cite the full sentence that gives the replay denominator, and say on screen or in the narration that 96% is 98% × 98%.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Chapter 3 runs at 103 wpm over the whole chapter, below the 110–170 band, with its slowest line at 98 wpm.",
-   "fix": "Tighten the longest pauses (1.44 s) and the slowest lines so the chapter lands nearer 115 wpm.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The chapter runs at 103 wpm overall, under the 110 floor. It has a 1.44 s longest pause and a six-second hold on line 0 (0:00 to 0:06).",
-   "fix": "Trim the pauses and shorten the line-0 hold so the chapter lands in the 110 to 170 band.",
-   "grader": 3
   },
   {
    "chapter": 3,
    "at": "1:05",
    "severity": "minor",
-   "problem": "'not all raw footage' is faint and overlaps the review icon (1:05 to 1:08), so it is hard to read.",
-   "fix": "Raise its contrast and separate it from the icon.",
+   "problem": "'not all raw footage' is drawn in near-black grey, crossed by a diagonal line, so it is almost unreadable.",
+   "fix": "Raise its contrast and keep it clear of the strike-through line.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "'98 of 100 pass gate 1' stays on screen while the gate 2 replay runs, and the gate 2 pass rate is not labelled until 0:40. The same 98% appears under two different gates.",
+   "fix": "At 0:23, relabel the number as the gate 2 pass rate, e.g. '98 of 98 pass gate 2', and keep the gate 1 figure separate.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The red labels 'can't reach' and 'too much for its motors' are never matched to the narrated 'kinematically' and 'dynamically' infeasible, so the viewer cannot tell which failure is which.",
+   "fix": "Say it in the narration: 'Kinematically infeasible, the arm can't reach it; dynamically infeasible, it's too much for the motors.'",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The narration says 'an uncertainty score' while the stage shows 'confidence: low' and the source says confidence score. The two are opposite scales, so the viewer sees one word and hears another.",
+   "fix": "Say 'confidence score' in the voice, matching the stage and the source.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The gate-2 replay shows one planar arm, but the source describes whole-body retargeting for a bimanual robot. The picture simplifies the replay without the narration saying so.",
+   "fix": "Show the whole-body replay, or say in the voice that the picture shows a single arm.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:32",
+   "at": "1:16",
    "severity": "minor",
-   "problem": "Ten numbers are spoken in about 90 seconds, including six percentage-point comparisons in lines 3 to 5, which the listener must hold by ear.",
-   "fix": "Speak one comparison per beat and leave the rest on screen, or split the chapter so each backbone gets its own beat.",
+   "problem": "Line 8 is one 40-word sentence with three nested clauses ('on that same model... starting from that checkpoint instead of from Qwen-VL with a randomly initialized action policy...'). It is hard to follow by ear.",
+   "fix": "Split it into two sentences: 'The same model, same recipe, same 3,200 trajectories. Starting from the UMI checkpoint, instead of Qwen-VL with a random action policy, adds 18.1 points of real-robot success.'",
    "grader": 1
   },
   {
    "chapter": 4,
    "at": "0:47",
    "severity": "minor",
-   "problem": "The y-axis rescales when LingBot-VA is added: the 50% gridline moves, the bars shrink by about a fifth, and a 100% label appears, so the earlier bars jump.",
-   "fix": "Fix the axis at 0–100% from the first bar chart so the bars never rescale.",
-   "grader": 1
+   "problem": "The chart rescales from a 50% scale to a 100% scale when the LingBot-VA bars arrive. The StarVLA and OpenPI bars shrink without any note.",
+   "fix": "Keep one fixed 0 to 100% axis from the first bar, so no bar changes height after it appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The '+18.1 points' arrow sits between two pills labelled 'Qwen-VL start' and 'UMI-pretrained start' with no success rates on them. The 18.1 cannot be checked from the picture.",
+   "fix": "Show both real-robot success rates beside the pills so the +18.1 difference can be read off the chart.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The chapter ends on its limits ('four tabletop tasks, forty rollouts, unequal sample counts, no ablation'). It leaves no single takeaway to remember.",
+   "fix": "Put one takeaway sentence before the caveats, e.g. 'Robot-free data reached rough parity with teleoperation on all three backbones, but this test cannot say which part of its fidelity did the work.'",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "'+18.1 points' is an arrow between two unlabelled boxes, with no axis and no success values for either start. The number the narrator says most has no scale.",
+   "fix": "Give both starts their real success rates on the same axis as the earlier bars, so the 18.1-point gap has a length.",
+   "grader": 3
   },
   {
    "chapter": 4,
    "at": "1:19",
    "severity": "minor",
-   "problem": "'same 3,200 task trajectories' is drawn on screen but is neither narrated nor in any cited quote, so the number is unsourced.",
-   "fix": "Cite the figure for it in the source list, or drop the label.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:47",
-   "severity": "minor",
-   "problem": "The bar chart's scale changes between about 0:46 and 0:48: a 100% label appears and the bars shrink without explanation.",
-   "fix": "Fix the y-axis at 0–100% from the first bar chart onward.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "The narration says StarVLA-QwenPI is 'the only backbone pre-trained on the 4,000 hours'. 'Only' is not in the quoted sentence ('We pre-train StarVLA-QwenPI on 4,000 hours'), yet the line is marked verified.",
-   "fix": "Say 'the backbone pre-trained on 4,000 hours', or quote the sentence that excludes the other backbones.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:09",
-   "severity": "minor",
-   "problem": "'Fidelity' is the variable of the whole chapter but appears only as a high/low slider (0:17 to 0:20). The book never says which parts of the stack from chapters 1 to 3 make a capture high fidelity.",
-   "fix": "Add one line naming the components (six views, shared hardware trigger, measured gripper state, replay validation) and say which of them the experiment varies.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "1:32",
-   "severity": "minor",
-   "problem": "The closing bars are unlabelled, so 'approximate parity inside these limits' sits over bars no viewer can read (1:32 to 1:44).",
-   "fix": "Label the three bar pairs with the backbone names, or remove the bars and keep the limits list.",
+   "problem": "Line 8 runs 36 words, and the main verb comes after two subordinate clauses. The ear loses the claim before the verb arrives, and the chapter uses this pattern more than once.",
+   "fix": "Split it: keep the post-training recipe and the 3,200 trajectories fixed, then say that starting from the UMI checkpoint instead of Qwen-VL adds 18.1 points of real-robot success.",
    "grader": 3
   }
  ],
- "bestMoment": "Chapter 3 at 0:31–0:38: the simulated arm stops short with a red marker, 'can't reach / too much for its motors' appears, and the trajectory is struck through with 'discarded before training'. It pays off the question 'but can the robot run it?' planted at 0:03, so the viewer sees a claim fail on screen before the narration explains the gate.",
- "confidence": "Medium-high on visuals and sync: I read every frame page and every per-second sheet for all four chapters, and the measured figures come from the bundle. Medium on accuracy: I judged claims against the quoted passages only, not the paper, so I could not verify '3,200', '2 m', or the denominator of the 98% replay figure. I did not listen to the recording, so sound rests on the measured loudness, pace, and transcript results.",
+ "bestMoment": "Chapter 4, 0:53 to 1:03. The bars settle into an 'approximate parity' stamp, then 'not UMI wins' is struck through and 'no pooled score' appears. The picture makes the book's most honest caveat, that the result is not a winner, without a line of text repeating the narration.",
+ "confidence": "High on visual and sync: I read all 27 frame pages and the 8 per-second sheets. Medium on accuracy: I judged each claim against the quoted sentences in the brief, not against the paper itself. I could not hear the recording, so sound rests on the measurements as given. I did not open the grader-*.jsonl files in the watched folder.",
  "each": [
   {
-   "accuracy": 8,
-   "depth": 7.5,
+   "accuracy": 7.5,
+   "depth": 7,
    "clarity": 6.5,
    "story": 7.5,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 7.5,
+   "visual": 7,
+   "sync": 7,
+   "sound": 7,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 6,
+   "story": 7,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 6.5,
    "curiosity": 7.5
   },
   {
@@ -361,51 +436,91 @@
    "clarity": 6.5,
    "story": 7.5,
    "visual": 7,
-   "sync": 8,
-   "sound": 7.5,
-   "curiosity": 7.5
-  },
-  {
-   "accuracy": 7,
-   "depth": 7,
-   "clarity": 7,
-   "story": 8,
-   "visual": 7,
-   "sync": 7.5,
-   "sound": 7.5,
+   "sync": 8.5,
+   "sound": 6.5,
    "curiosity": 7.5
   }
  ],
  "reasons": [
   {
-   "accuracy": "Every number I checked matches its quote: 82/160 is 51.3% and 86/160 is 53.8% (ch4 0:32), the 40 µs offset (ch1 1:07), the 3 mm error (ch2 1:18), and the 0.98 × 0.98 arithmetic. Points are docked for the on-screen '3,200 task trajectories' (ch4 1:19), which the narration and cited quotes do not support, for the 96% overall yield (ch3 0:39), which is a product of two pass rates that assumes independence, and for 'tracking field' where the source says the head cameras' view (ch1 1:10).",
-   "depth": "The chapter gives real mechanisms and numbers: a single hardware trigger, six views with about 200° coverage, offline stereo-inertial mapping, a marker cube per hand, two serial replay gates, and a fixed-variable design with caveats such as 'not sample matched' (ch4 1:32). It holds back on how a millisecond timestamp error turns into misaligned actions (ch1 0:40), which is named but never worked through.",
-   "clarity": "Several terms are used before they are defined: 'policy' (ch2 0:00), 'loop closure' (ch2 0:52, shown only as a crossed-out icon), 'post-training' (ch4 0:09) and 'end effector' (ch2 1:12). Ch4 also stacks six percentage-point comparisons into about 70 seconds, which is hard for a newcomer to hold by ear.",
-   "story": "The arc is clear: ch1's 'no robot' premise pays off as the ch4 question 'can fidelity replace the anchor?', ch3's 'but can the robot run it?' is answered by the replay gate, and the 'reconstructed' trajectory carries from ch2 into ch3. The close, 'the boundary matters', is honest but sober, with no closing line worth remembering.",
-   "visual": "The diagrams are clean, consistent and mostly legible, and the picture carries the idea in ch2 (sliding window, marker cubes) and ch3 (gate arithmetic). It is held back by a label clipped at the stage edge (ch2 0:22), a chart whose y-axis rescales when LingBot-VA is added (ch4 0:47), and a '+18.1 points' claim drawn as an arrow with no bars while the −41% action-error chart stays on screen (ch4 1:16).",
-   "sync": "Labels and highlights land within about 0.2 to 0.5 s of their words, and the frame-to-caption match is tight: 'one trigger' at 0:52, '< 40 µs' at 1:07, 'eighteen point one' at 1:27. The gaps are a blank stretch of about 3 s at ch2 0:15 to 0:17 while 'a steadier head trajectory' is spoken, and the clipped label at ch2 0:22.",
-   "sound": "Pace is 118, 125, 103 and 120 wpm across the four chapters, loudness is steady at about −17.4 LUFS, there are no slips and the longest pause is 1.74 s. Ch3 at 103 wpm sits under the 110 floor, and ch4's number-dense lines are hard to follow by ear.",
-   "curiosity": "'No loop closure because the world moves' (ch2 0:52) gives a sharp mental model, and 'not sample matched' (ch4 1:38) makes the reader question the 41% and 18.1-point claims. The book ends on a limitation rather than an open question, so it leaves less pull toward the paper's code than it could."
+   "accuracy": "Nearly every number traces to its quote and the arithmetic holds: 51.3 vs 53.8 is -2.5, 77.5 vs 74.4 is +3.1, 56.9 vs 57.5 is -0.6, and 0.98 x 0.98 = 0.96 is labelled as inferred (ch3 0:45). It is held back by ch2 1:18, where the stage says 'mean local translation error' but the quoted sentence says 'mean translational error' over about 2 m of path, and the 2 m appears only on screen. ch3 0:16 says 'raw captures' while the quoted line says 'trajectories'. The on-stage '100 raw captures', '98 of 100' and '96 of 100' (ch3 0:07 to 1:19) are illustrative counts with no label.",
+   "depth": "The mechanisms are real and specific: one shared hardware trigger (ch1 0:52), offline mapping that uses future frames (ch2 0:14), the marker-cube frame that measures gripper-to-gripper pose directly (ch2 0:25 to 0:51), the two serial replay gates with their failure modes (ch3 0:22 to 0:48), and the honest limits in ch4 1:31. It is held back by missing context for the headline numbers: the 3 mm is over about 2 m of path, the +18.1 is one model on four tasks with 40 rollouts per pair, and the book never says how 'fidelity' is measured. An expert would also want the replay gate's pass criteria.",
+   "clarity": "Chapters 1 to 3 are easy to follow: terms are shown on screen, numbers are spoken as words, and each beat carries one idea. Chapter 4 is held back: 'fidelity' (0:09 to 0:20, and again at 1:40) and 'backbone' and 'post-training' are used as if known, and 'fidelity' is never defined. UMI is spoken from ch1 0:21 onward, but its expansion appears only as small on-screen text in ch1 0:25 to 0:31. Ch4 1:16 is a 40-word sentence that a listener cannot hold.",
+   "story": "The arc is clear: capture (ch1), then reconstruction (ch2), then 'but can the robot run it?' (ch3, answered by gate 2), then 'can fidelity replace the anchor?' (ch4, answered with 'approximate parity'). Each question is paid off in the next chapter. It is held back because 'fidelity' is the book's thesis term but never connects to the sync, calibration and accuracy that chapters 1 and 2 built. The closing line (1:31, 'no ablation of each fidelity component') is accurate but flat.",
+   "visual": "The frames are clean, legible and consistent, and the pictures carry the ideas: the trigger, the blind spot, the marker-cube frame, the gate arithmetic, and the struck-out 'not UMI wins'. It is held back by the ch4 bar chart, whose axis changes from a 50% gridline to 100% at 0:48 so the StarVLA bars shrink mid-comparison. It is also held back by the ch4 +18.1 panel, which still sits under an 'action error' heading (1:19 to 1:31). Ch1 0:37 'around each gripper' is partly covered by the figure's arm, and 'contact stays in view' is faint.",
+   "sync": "Most labels appear 0.2 to 0.5 s after their word, the picture is never more than 29 ms from the sound, and no number appears early. It is held back by ch2 0:14 to 0:18: the line 'HiFi-UMI estimates a steadier head trajectory' plays over an almost empty stage for about four seconds before the head path draws. Ch3 0:31 shows 'can't reach' about a second before the narrator says 'kinematically'.",
+   "sound": "The level is even (-17.3 to -17.5 LUFS, peaks near -1.8 dB), no word slipped, and the picture stayed within 29 ms of the sound. It is held back by pace: chapters 3 and 4 run at 103 and 102 words a minute overall, under the 110 floor. Identifiers are not handled for the ear: 'StarVLA-QwenPI', 'OpenPI-π0.5' and 'LingBot-VA' are spoken unexplained, and 'UMI' is never expanded aloud.",
+   "curiosity": "The ch4 hook 'can fidelity replace the anchor?' and the answer 'approximate parity, not UMI wins' leave a sharp question. The 'no per-part ablation' card and the three question marks show exactly what is still unknown. It does not make a viewer want to open the code; it sends them to the paper rather than to the mechanisms."
   },
   {
-   "accuracy": "Nearly every claim is backed by a quoted passage that supports it, and the arithmetic checks out (82/160 = 51.3%, 0.98 × 0.98 ≈ 96%). Two stage numbers have no quoted support: 'same 3,200 task trajectories' (ch 4, 1:19–1:31) and 'about 2 m of motion' (ch 2, 1:14–1:21). The 96% depends on the 98% replay figure being a share of reconstructed trajectories, and the cited quote, cut off at 'of raw captures, the figure reported in', does not settle that (ch 3, 0:39).",
-   "depth": "The book gives real mechanisms: a shared hardware trigger on one time axis (ch 1, 0:52–1:10), why loop closure is dropped when the scene moves (ch 2, 0:52–1:05), the two serial gates (ch 3, 0:39–0:48), and a fixed-recipe comparison (ch 4, 0:20). It stops short where an expert would press: 'fidelity' is never broken into the components the paper varies, 'action error' is never defined, and the 3 mm figure is for one workspace with no mention of how it was measured.",
-   "clarity": "The narration is speakable and each chapter has a clear spine. A newcomer will trip on undefined terms: 'loop closure' (ch 2, 0:52), 'backbone' (ch 4, 0:20), 'embodiment' (ch 3, 0:22), and 'inertial' and 'encoder' (ch 1, 0:52). The ch 4 sentence at 0:20 packs five held-fixed items into one line, so the stage has to carry it.",
-   "story": "The arc is clear: capture, reconstruct, validate, then ask whether the robot anchor can go. 'But can the robot run it?' (ch 3, 0:03) is paid off at the replay gate, and 'can fidelity replace the anchor?' (ch 4, 0:17) gets a direct answer, approximate parity. The closing line is a limitation rather than a line a viewer will remember, so the last beat lands softer than the setup.",
-   "visual": "The style is consistent, the frames are legible, and most lines end on a clean stage. It is held back by the ch 4 '+18.1' comparison (1:27–1:31), which is two labelled chips and a dashed empty placeholder with no bars or magnitude, so the headline gap is never drawn. The ch 2 'global drift: bounded to centimeters' label is on screen for about a second with no picture of centimeter-scale drift, and the opener draws its 'person' as a visored humanoid beside the words 'no robot'.",
-   "sync": "Labels land close to their words (median 0.2–0.5 s after, none early in any chapter), the picture changes when the line names it, and nothing sits still for long. Examples: '3 mm' at 1:18 with 'three millimeters', '−41%' at 1:14 with 'forty-one percent', and '+18.1' at 1:27 with 'eighteen point one'.",
-   "sound": "The measured recording is clean: no slips, every word heard as written, loudness −17.3 to −17.5 LUFS, peaks at or below −1.7 dB, no music, and pauses under 1.8 s. Chapter 3 runs at 103 wpm overall (slowest line 98), below the 110 band. Identifiers are spelled letter by letter ('U M I', 'Star V L A Qwen P I') which is clear but clumsy to hear, and that phrasing recurs across ch 4.",
-   "curiosity": "The ch 4 result is interesting: parity rather than superiority, with the open question of which fidelity component does the work. Ch 3's failed arm, 'can't reach / too much for its motors', gives a concrete failure a viewer wants to see again. Nothing in the narration points to the code or dataset, though the links sit in the article."
+   "accuracy": "Most claims match their quotes, and every on-stage number agrees with the narration: 51.3 vs 53.8 is -2.5, 77.5 vs 74.4 is +3.1, 56.9 vs 57.5 is -0.6, and 0.98 x 0.98 is about 96. Two faults: ch1 at 0:31 says 'the four hand cameras cover roughly two hundred degrees around each gripper', but the source describes two fisheye cameras per hand, and the stage shows two per gripper. Ch3 at 0:25 draws a single two-link arm for what the source calls whole-body replay. The 3 mm figure and the 96% yield are not visible in the truncated quotes.",
+   "depth": "The mechanisms are named and real: a shared GPIO trigger, marker cubes that place both hands in one camera frame, the choice to skip loop closure, the two serial gates, and the caveats on 40 rollouts and no per-part ablation. It stays at overview level, though. It never says what an action is, how the marker cubes are tracked, or what the four tabletop tasks were, so an expert would want more.",
+   "clarity": "Undefined terms carry the narration: policy (ch2 0:00), loop closure (ch2 0:52), fidelity (ch4 0:09), embodiment and retargeting (ch3 0:22), rollouts and ablation (ch4 1:31), and post-training. UMI, the book's central name, is never expanded in the narration; only a small on-screen caption does it. Ch4 0:20 stacks five held-fixed items into one sentence, and the stage's 'gripper-to-gripper pose' (ch2 0:45) differs from the narrated 'intergripper pose'. Short lines and clean labels such as 'anchor', 'gate 1' and '96 of 100' do carry much of it.",
+   "story": "The arc holds. Ch1 gathers six views, ch2 builds trajectories, ch3 asks 'but can the robot run it?' and pays it off with the two gates, and ch4 asks 'can fidelity replace the anchor?' and answers 'approximate parity'. But 'fidelity' is never tied back to the capture, reconstruction and replay components of chapters 1 to 3, and the book closes on its caveat list (ch4 1:31) rather than a line worth remembering.",
+   "visual": "Most frames carry the idea without the caption: the anchor being removed (ch4 0:12), the trigger fanning out to every sensor (ch1 0:53), the gate arithmetic (ch3 0:39), and the parity chart (ch4 0:57). Weak frames: at ch1 0:03 the demonstrator is drawn with a visor and glowing lights under 'no robot', so it reads as a robot; at ch1 0:12 the hands look like small people on stools; ch2 0:22 shows an 'offline' slider that doesn't depict future frames; ch2 0:57's 'the world moves' box is static, so it shows no motion; and ch1 0:36's '200°' and 'contact stays in view' labels collide with the arm.",
+   "sync": "Labels land 0.2 to 0.5 s after their word (median), none early, and the bar charts step with the narration. Two gaps: ch2 0:14 to 0:18 leaves the stage empty at the start of its line, with the head path arriving four seconds late, and ch3 0:23 to 0:38 keeps 'pass gate 1' on screen while the replay line runs.",
+   "sound": "The recording is clean: every word heard, no slips, about -17.4 LUFS, longest pause 1.74 s, and no music to compete with the voice. Pace falls short. Ch3 runs at 103 words a minute and ch4 at 102 over the whole chapter, both below the 110 floor, and ch4 lines run as slow as 98. UMI is never expanded for the ear, and 'StarVLA-QwenPI' and 'Qwen-VL' are not handled for pronunciation.",
+   "curiosity": "The two questions ('but can the robot run it?' and 'can fidelity replace the anchor?') and the honest verdict ('not superiority, not a pooled architecture comparison') make a viewer want the paper, and each source links to its quote. It loses a point because the second question has no sharp edge: a viewer doesn't know which fidelity components were being tested, so the question has no clear answer."
   },
   {
-   "accuracy": "Nearly every number matches its quote: 51.3 vs 53.8, 77.5 vs 74.4, 56.9 vs 57.5, +18.1, and 98% x 98% = 96%. Three claims are shaky. Chapter 2 at 1:18 calls the 3 mm figure a 'mean local' error, but the quoted sentence says only 'mean translational' error over about 2 m. Chapter 4 at 1:04 says StarVLA-QwenPI is 'the only' backbone pre-trained on 4,000 hours, and 'only' is not in the quote. Chapter 3 at 0:35 to 0:47 animates a discard while the counter still reads '98 of 100 survive'.",
-   "depth": "For six minutes this goes well beyond a glossy overview. It justifies the sliding window by moving objects (ch2 0:53), contrasts the 40 microsecond sync with millisecond software timestamps (ch1 1:00 to 1:09), shows the two-gate arithmetic, and states its own limits (ch4 1:31 to 1:44). It is held back because the chapter 4 variable, 'fidelity', appears only as a high/low slider (ch4 0:17 to 0:20) and is never tied to the components built in chapters 1 to 3.",
-   "clarity": "Each line carries one idea and reads aloud cleanly. But 'policy', 'loop closure', 'retargeted to the target embodiment' and 'inter-gripper' are used before anything explains them (ch1 0:00, ch2 0:52, ch3 0:22). The model names in chapter 4 (0:32 to 0:53) come quickly and a newcomer will lose track of which bar belongs to which backbone.",
-   "story": "The arc is strong and deliberate. 'No robot' (ch1 0:03) becomes 'can the robot run it?' (ch3 0:03), answered by the replay gate, which becomes 'can fidelity replace the anchor?' (ch4 0:17), answered with 'approximate parity' and a struck-through 'not UMI wins'. The closing line is a list of limits rather than a memorable sentence, which keeps it from a higher score.",
-   "visual": "The frames are clean, consistent and legible. The trajectory drift, the sliding-window box and the gate pictures carry their ideas, and the bar charts are readable. It falls short in several places: the 'UMI-pretrained start' is an empty dashed box for about four seconds (ch4 1:27 to 1:31), the gate-2 counter contradicts the discard animation (ch3 0:35), the '200 degrees' label sits on the figure (ch1 0:36), and one label is clipped at the stage edge (ch2 0:21).",
-   "sync": "Labels land 0.2 to 0.5 s after their words, numbers never come early, and the bar charts appear with their narration ('-2.5 points' at 0:36, '-41%' at 1:14). The losses are dead air and fading. The stage is empty for about 2.5 s between ch2 lines 1 and 2, and the '+18.1' chart fades at 1:32 before its comparison has settled.",
-   "sound": "The recording is clean: no slips, even loudness at about -17.4 LUFS, and pace of 118 to 125 wpm in chapters 1, 2 and 4. Chapter 3 runs at 103 wpm overall, below the 110 floor, with a 1.44 s pause and a six-second hold on line 0. Chapter 4 packs model names and percentages densely, and that passage is the hardest to follow by ear.",
-   "curiosity": "Each chapter ends on something you can check. 'Not sample matched' and 'no per-part ablation' (ch4 1:38 to 1:40) make you want to read the paper's sections 6.2 and 7, and the moving-object reason for dropping loop closure (ch2 0:59) gives a usable mental model. It stops short of a new model beyond the sliding window."
+   "accuracy": "The numbers match their quotes: 51.3 vs 53.8 is -2.5, 77.5 vs 74.4 is +3.1, 56.9 vs 57.5 is -0.6, 0.98 x 0.98 is about 96%, below 40 microseconds, -41%, +18.1. Held back by the 3 mm figure being voiced without its roughly 2 m horizon (ch2 1:18), 'uncertainty score' where the source and the stage say confidence (ch3 0:58), and the 'where reported' hedge on prior systems being dropped (ch1 0:40).",
+   "depth": "The mechanisms are real: the shared trigger and time axis (ch1 0:52), head and hand pose composition (ch2 0:35), and the gate arithmetic (ch3 0:40). Chapter 4 presents 'approximate parity' (0:57, 1:32) without the noise: each policy is scored on 160 rollouts, so the 2.5-point gap is four rollouts, the 3.1 is five and the 0.6 is one. The cost of dropping loop closure gets one sentence (ch2 0:53 to 1:11).",
+   "clarity": "Chapters 1 and 2 are easy to follow, with one picture and one short sentence per beat. Several terms arrive undefined: 'fidelity', the book's central variable (ch4 0:17), plus 'post-training' and 'backbone' (ch4 0:20), 'fisheye' (ch1 0:21), and 'loop closure' and 'stereo inertial mapping' (ch2 0:14 to 0:53). Ch4 line 8 (1:19) holds its verb back until after two clauses.",
+   "story": "The arc holds across chapters: 'pixels, not actions?' (ch2 0:02) leads into reconstruction, 'but can the robot run it?' (ch3 0:03) is answered by the 98% x 98% gate, and 'can fidelity replace the anchor?' (ch4 0:17) gets 'approximate parity inside these limits' (ch4 1:32). The close is a list of caveats rather than a line a viewer will remember.",
+   "visual": "Most frames carry the idea: the trigger aligning six strips (ch1 0:52 to 1:09), the sliding window (ch2 0:54), the 96-of-100 grid (ch3 0:46). Held back by the ch4 bar charts, which rescale as each backbone arrives: a 51.3% bar is about 168 px tall at 0:38, about 137 px at 0:42, and about 107 px by 0:48. The opening figure (ch1 0:00) has a visored head that reads as a robot under 'no robot'.",
+   "sync": "Cues land on their words within a few tenths of a second: '200 degrees' at 0:34, 'one trigger' at 0:52, '-41%' at 1:14, '+18.1' at 1:27. The picture stayed within 29 ms of the sound. The one dead stretch is ch2 0:14 to 0:18, where the stage is almost blank while the narration moves on.",
+   "sound": "The recording is clean: -17.3 to -17.5 LUFS, no slips, pauses no longer than 1.8 s. Chapters 1 and 2 sit in the 110 to 170 band (115 and 122 wpm with pauses), but chapters 3 and 4 average 103 and 102 wpm. 'UMI' is never spoken in full, 'fisheye' and 'fidelity' go undefined by ear, and StarVLA-QwenPI, LingBot-VA and Qwen-VL have no pronunciation help.",
+   "curiosity": "The ch4 question and the 'boundary matters' turn give a reason to open the paper, and the dataset and paper links are in the sources. The sharpest question, what fidelity actually means, is the one thing the book never defines, which blunts it."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.31,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 6.5,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 6.81,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 6,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 7,
+    "sound": 6.5,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.13,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 6.5,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 7.5,
+    "sound": 6.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

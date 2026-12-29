@@ -1,80 +1,105 @@
-# The Oracle Rollout — visual plan
+# The Oracle Rollout: what is drawn
 
-- Paper: **Annotations as Rollouts: Efficient and Scalable Reinforcement Learning for Video MLLMs**
-- Stable ID: **arXiv:2608.20492**
-- Hugging Face: https://huggingface.co/papers/2608.20492
-- Canonical paper: https://arxiv.org/abs/2608.20492
-- Official source: https://github.com/HVision-NKU/OraRL at `a794756eb9b42988add88c39bd5157c81a569868`
+The plan the scenes were drawn from. Words in [brackets] are the spoken words a change lands on.
 
-Throughline: **one annotated video query and the rollout group built around it**.
+Dark navy stage, a few big shapes, labels set large enough to read on a phone, never more than three words on a label unless it is a sum. Things slide, split and fill; nothing is a bullet list. Red is used only for 'pushed down' and 'stopped'. The same nine slabs (eight blue, one amber) appear in chapters 1, 3 and 4, with the same example advantages from chapter 3.
 
-## Chapter 1 — The Annotation Joins the Group
+- **Sampled answer**: a wide rounded slab with a short title bar and two grey text lines; always blue; numbered 1 to 8 (#5AA9E6)
+- **Annotation card**: a tall cream paper card with a folded corner and the words 'annotation'; it is the human-made correct answer before it is converted (#EBD9B0)
+- **Oracle row**: the same slab shape as a sampled answer but amber, with a small star in the title bar; always numbered 9 or labelled 'oracle' (#D68B28)
+- **Mean line**: a tall dashed white vertical line with a small flag at the top saying what mean it is (#E6EDF7)
+- **Up and down**: green means pushed up (positive advantage), red means pushed down (negative advantage), grey means about zero (#3DBE8B)
 
-Visual machine: a persistent video strip and annotation ribbon. The ribbon is serialized into a valid answer card, then physically joins eight sampled cards as a ninth oracle row. The same task adapter scores every row while an `is_oracle_row` marker distinguishes the annotation-derived target.
+## 1. The Annotation Joins the Group
 
-Grounding: paper §3.2–3.3; `verl/trainer/ray_trainer.py::_build_oracle_append_rows`; `orarl/rewards`; `configs/orarl_9b.yaml`.
+One big group board in the middle: a grid of nine slab slots (two rows of four, plus one dashed ninth slot, all framed as one group). It starts empty. A cream annotation card sits to the left. Blue answer slabs fill eight slots, the annotation card is rewritten into an amber oracle slab that drops into the ninth slot, the slot is tagged 'oracle', and in the last frame the finished nine-slab group sits above the line 'assumes every label can be written as a valid answer'.
 
-Beats:
+0. “A video task comes with an annotation, the correct answer. Usually it has one job: score the answers a model samples.”
+   A short filmstrip of a video appears top left with the words 'video task'. Below it the cream annotation card slides in. Beside the card the words 'the correct answer' appear. A tick stamp lands on it with a small gauge, as a ruler is held against the empty group board [score]. The empty board with nine faint slots fades in on the right. [annotation] is the card pulsing once, [one job] is a single arrow from card to the board labelled 'score'.
+1. “The model still samples eight answers, preserving the full on-policy comparison.”
+   [eight answers] eight blue slabs drop into the eight solid slots one by one, numbered 1 to 8, and a counter ticks up to 8. The ninth slot stays dashed and empty. Beside the board the words 'sampled by the model itself'. [on-policy comparison] a bracket spans all eight slabs and they tilt slightly toward each other: 'compared with each other'.
+2. “The method gives the annotation a second job: serialize it into the model’s own response format.”
+   A second arrow leaves the annotation card [second job]. The card is [serialize]d: its plain text lines are poured through a funnel and come out as an amber slab whose title bar and grey lines look exactly like the blue slabs. The funnel is labelled with a few plain words. The slab hovers at the left of the board, not yet in a slot.
+3. “That known-correct response is appended as an oracle rollout. None of the eight sampled answers is replaced.”
+   The amber slab with a star is tagged [known-correct] and slides into the dashed ninth slot, which turns solid [appended]. The eight blue slabs do not move, and a small counter beside the board reads 8 + 1 = 9. [None of the eight sampled answers is replaced]: for a moment the eight blue slabs glow once together. A tag defines the word: 'oracle = the known-correct answer'. A second tag: 'rollout = one answer in the group'.
+4. “One task adapter evaluates every row, so an interval, a box, or a text answer keeps its own reward semantics.”
+   A single [task adapter] bar sweeps across the board from left to right, lighting every one of the nine slabs in turn. Above the board, three tiny example answer shapes appear: a time span on a bar [interval], a rectangle on a frame [a box], and a short text [a text answer]. Each is wired to its own task's adapter, not this bar, and keeps its own small scale, never merged [keeps its own reward semantics]. Label on the bar: 'one adapter, all nine rows'.
+5. “The batch marks exactly one row as the oracle, while every row keeps the same group identity.”
+   The sweep fades. [exactly one row] a bright amber tag 'oracle' pins onto slab 9 and only slab 9. [the same group identity] one thin outline wraps all nine slabs and a label sits on it: 'same group'. The eight blue slabs get no tag.
+6. “The oracle is not another model sample. It is a detached optimization target derived from ground truth.”
+   Slab 9 slides slightly away from the eight blue slabs so the board reads as two sets. Under the blue set: 'sampled by the model'. [not another model sample] a small cross over a model icon feeding slab 9. [detached optimization target] under slab 9 a lock-shaped tag: 'detached = a fixed target, not something the model produced'. [derived from ground truth] a thin line runs from the cream annotation card straight to slab 9.
+7. “One catch: the method assumes every label can be written as a valid answer. Noisy or partial labels were never tested, and a failed conversion stops the run.”
+   The annotation card and its funnel are drawn once more on the left, feeding slab 9 on the board. [valid answer] a green tick shows the card passing through the funnel. [Noisy or partial labels] two ragged, torn cards in grey are held up beside it, stamped 'never tested'. [a failed conversion stops the run] a torn card jams at the funnel, a red stop bar drops over the whole board. Last frame: the nine-slab group, the funnel and, under them, the line 'assumes every label can be written as a valid answer'.
 
-1. Reveal one video query and its task annotation.
-2. Sample eight policy response cards beneath the same query.
-3. Transform the annotation through `build_oracle_response_from_ground_truth`.
-4. Append the result without replacing any sampled response.
-5. Sweep one task reward adapter across all nine rows.
-6. Mark exactly one row with `is_oracle_row`.
-7. Separate “sampled exploration” from “known-correct optimization target.”
-8. Close on the complete nine-row group.
+## 2. Move the Baseline, Flip the Sign
 
-## Chapter 2 — Move the Baseline, Flip the Sign
+One huge horizontal reward ruler from 0 to 1 fills the stage, drawn with big round dots for answers. It holds four blue answer dots (0.0, 0.2, 0.4, 0.6), later an amber oracle dot at 1.0, and a dashed white mean line that slides between 0.30 and 0.44, snaps back, and then is joined by bars for advantages rising from the same ruler. Last frame: the ruler with the mean line fixed at 0.30, the amber anchor on its own rail, and both feeding one arrow into a box 'one update'.
 
-Visual machine: a score ruler whose four policy beads come from `test_directional_gain_is_positive_only_and_policy_recentered`: `0.0, 0.2, 0.4, 0.6`, plus oracle `1.0`. The policy mean sits at `0.3`; admitting the oracle into the mean shifts it to `0.44`, visibly pushing the `0.4` rollout across zero. The ruler then resets to OraRL's oracle-excluded baseline, applies positive-only directional gain, and adds the detached `0.24` oracle anchor from `test_complete_orarl_keeps_policy_zero_mean_and_sets_oracle_anchor`.
+0. “Four sampled rewards define the policy’s own comparison: zero, zero point two, zero point four, and zero point six.”
+   The big ruler draws from left to right with ticks 0.0 to 1.0. [zero] to [zero point six] four blue dots drop onto it at 0.0, 0.2, 0.4 and 0.6, each with its number above it. A small label: 'an example: 4 sampled answers' and 'reward = the score an answer gets'.
+1. “Their mean is zero point three. The rollout at zero point four is usefully above average.”
+   [mean] a dashed white line grows down at 0.30 with a flag 'mean 0.30'. Under the ruler the sum is written: (0.0 + 0.2 + 0.4 + 0.6) ÷ 4 = 0.30. [zero point four] the dot at 0.4 turns green and puffs up, with an up arrow and the words '0.40 − 0.30 = +0.10: above average'. A tag: 'advantage = reward − mean'.
+2. “Now mix in the perfect oracle before normalizing. The baseline slides from zero point three to zero point four four.”
+   [the perfect oracle] a big amber dot lands on the ruler at 1.0, labelled 'oracle 1.0'. It is [mix in]ed: it joins the row of dots. The mean line [slides] right from 0.30 to 0.44; the old 0.30 line stays as a faint ghost. Sum under the ruler: (1.2 + 1.0) ÷ 5 = 0.44. A tag on the sliding line: 'baseline = the mean everything is compared with'.
+3. “That zero point four rollout still beats the policy mean, yet the mixed baseline assigns it a negative advantage.”
+   Camera pushes to the 0.4 dot between the ghost line at 0.30 and the new line at 0.44. [still beats the policy mean] the dot is clearly right of the ghost line, green, '+0.10 vs 0.30'. [negative advantage] the same dot is clearly left of the new line, it flips to red and a down arrow pushes it, with the sum '0.40 − 0.44 = −0.04'. The gap between the two lines is shaded red.
+4. “This is advantage inversion. The better the oracle is, the wider that misleading interval becomes.”
+   The red shaded gap gets a big label [advantage inversion]: 'a better-than-average answer gets a negative score'. [the better the oracle is, the wider] the oracle dot slides left to 0.8 and the gap narrows to 0.30 to 0.40 with '(0.8 − 0.30) ÷ 5 = 0.10 wide'. It slides back to 1.0 and the gap widens to 0.14 with '(1.0 − 0.30) ÷ 5 = 0.14 wide' [misleading interval].
+5. “The method goes back to the policy's own baseline, so the oracle stops flipping rollouts. Re-centring afterward can still push the weakest above-average ones below zero.”
+   The amber dot is lifted off the row of dots and parked above the ruler with the words 'not in the mean'. The mean line [goes back to the policy's own baseline]: it slides from 0.44 to 0.30 and turns green. The 0.4 dot is green again, '+0.10'. [the oracle stops flipping rollouts] the red gap disappears. Then [Re-centring afterward] can still push a few [below zero]: one small red bar rises next to the ruler, named 'OraRL before pruning: 1.9%', with the caption 'of above-average rollouts that end up negative'.
+6. “A bounded directional gain then strengthens only the above-mean policy rollouts, using the oracle’s distance without moving the baseline.”
+   The mean line stays fixed at 0.30. [only the above-mean policy rollouts] the dots at 0.4 and 0.6 swell and lift off the ruler like pistons, the dots at 0.0 and 0.2 stay still. [the oracle's distance] a bracket runs from the mean line to the amber dot with the label 'gap to oracle', and its length sets how far the green dots are lifted [bounded directional gain]; a small ceiling line over them reads 'bounded boost'. [without moving the baseline] the mean line is shown still.
+7. “The transformed policy advantages are recentered to zero, preserving a clean relative comparison.”
+   The ruler lowers into a bar chart with a zero line: the four dots become bars up or down from zero. [recentered to zero] the whole group of bars slides down together until the bars above and the bars below balance, with a small balance beam: 'up = down'. [clean relative comparison] a bracket over the four bars: 'only the order and gaps matter'.
+8. “The oracle gets its own detached positive anchor, capped against the strongest useful policy signal.”
+   To the right of the four bars the amber oracle gets its own tall bar on a separate rail, [detached positive anchor], labelled 'oracle anchor'. [capped] a ceiling line sits a little above the tallest green bar: 'cap = a little above the tallest policy bar'; the amber bar rises and stops at the ceiling. Then a what-if: all four policy bars are at or below zero, and the amber bar stays as a short stub marked 'nothing above average: cap 0.05, small but not zero'. Beneath it: 'while the oracle still beats the policy mean'.
+9. “The oracle's anchor never moves the policy baseline. After selection, though, if the oracle would dip below zero, its shortfall is spread over every kept policy row, so the two signals share one update.”
+   Last frame. The ruler at the bottom with the mean line fixed at 0.30, 'policy mean 0.30'. [never moves the policy baseline] the amber anchor is on its own rail above and a lock keeps it away from the line. [After selection] only if the oracle would dip below zero, the kept policy bars each dip by the same small amount, with small arrows and 'spread to every kept row'. [share one update] the policy bars and the amber anchor both flow into one arrow into a box 'one update'.
 
-Grounding: paper equations 6–10; `orarl/algorithm/advantages.py`; `tests/test_algorithm_advantages.py`.
+## 3. Keep Both Signs
 
-Beats:
+One big bar board for the nine rows of one group, centred on a vertical zero line: positive advantages bars grow to the right, negative to the left, the amber oracle bar on its own rail. The board is sorted by sign, four bars are ringed and kept, five fade out, the four are corrected (recentred and shrunk), a cost table slides in beside it, and the last frame shows only the four corrected bars: one success, two failures and the oracle.
 
-1. Place four policy rewards and their mean on a ruler.
-2. Append the perfect oracle at one.
-3. Shift the naive mixed mean from `0.30` to `0.44`.
-4. Highlight the `0.40` rollout: better than policy average, now assigned a negative sign.
-5. Restore the policy-only baseline so signs recover.
-6. Show `g_q` amplifying only above-mean policy advantages.
-7. Recenter transformed policy advantages to zero mean.
-8. Compute the oracle separately, capped relative to the best positive policy signal.
-9. Close on two deliberately separate channels: policy comparison and oracle guidance.
+0. “The full rollout group carries useful positives, useful negatives, and a few rows that say almost nothing.”
+   A tall bar board with a zero line grows nine horizontal bars one after another: eight for the answers numbered 1 to 8 and one amber one for the oracle. [useful positives] the green bars glow, [useful negatives] the red bars glow, and [a few rows that say almost nothing] two grey bars sit right on the zero line and blink. A corner tag: 'advantage = how far above or below the group's average. Made-up example numbers.'
+1. “The method computes every advantage first, then sends the rows through a sign-balanced sorter.”
+   [computes every advantage first] the number of every bar is written at its tip, all nine, before anything moves. Then [sign-balanced sorter] the bars slide into lanes by sign: a green lane, a grey zero lane, a red lane, and the amber oracle in its own lane at the right. A tag: 'all 9 first, then sort by sign'.
+2. “The annotation-derived oracle is force-kept as the positive anchor.”
+   The amber oracle bar gets a thick ring and a lock: [force-kept]. A tag: 'oracle: always kept, counts as positive'. The other bars stay as they are.
+3. “The configured budget then keeps one strongest positive policy row and two strongest negative rows.”
+   A budget badge appears: '1 positive + 2 negative'. [one strongest positive] the +0.8 bar gets a ring and 'keep'; [two strongest negative rows] the −0.9 and the −0.3 bars get rings and 'keep'. The other positives (+0.4, +0.2) and the −0.2 bar stay unringed, the two zero bars too.
+4. “If one sign runs short, the selector borrows from the other sign, and uses a zero row only as the last fallback.”
+   A what-if replay on the same board, tagged 'what if only one row were negative'. The −0.3 bar greys out, and its empty ring [borrows from the other sign] flies to the positive side and rings the +0.4 bar. A second what-if: all signs short, a [zero row] as the [last fallback]: a ring drifts to a zero bar, labelled 'last resort'. A strip shows the order: 'other sign → zero row'. Then the board snaps back to the real selection.
+5. “The unselected rows disappear before the actor’s forward and backward passes, where the expensive work happens.”
+   The five unringed bars (+0.4, +0.2, 0.0, 0.0, −0.2) [disappear], fading out of the board. Below the board an 'actor' box rises: 'actor = the model being trained', with two arrows, down and up, labelled 'forward and backward passes: the costly work'. A counter reads '9 rows → 4 rows' and only the four kept bars feed the actor.
+6. “But selection changes the retained mean and scale, because large magnitudes and the positive oracle are favored.”
+   Four bars remain. [changes the retained mean] a mean tick appears just right of zero at +0.025 with the sum (0.8 − 0.9 − 0.3 + 0.5) ÷ 4 = +0.025, labelled 'the group mean is no longer 0'. [scale] two size brackets: 'typical size of all 8 policy rows: 0.47' and 'typical size of the kept rows: 0.67', each with its sum: √(1.78 ÷ 8) = 0.47 and √(1.79 ÷ 4) = 0.67. 'bigger rows and the oracle are favoured'.
+7. “Post-selection correction recenters the group, prevents a negative oracle, and only downscales the root-mean-square size.”
+   Step one, [recenters]: all four bars shift left by 0.025, the mean tick lands on zero; the row 8 bar goes −0.90 → −0.93 (−0.925). Step two, [prevents a negative oracle]: a gate with a check beside the amber bar, '≥ 0', it passes. Step three, [only downscales the root-mean-square size]: all four bars shrink by one factor 0.71 (0.706) toward zero, with 'shrink only, never grow'; the −0.925 bar becomes −0.65. A tag: 'root-mean-square = typical size'. The sum: λ = 0.47 ÷ 0.67 = 0.706.
+8. “Pruning has a price. Keeping four of nine rows cuts a step from 92.5 to 62.4 seconds, and lowers the average by 0.4 points. Keeping only two costs 2.9.”
+   The board slides left and shrinks. On the right a small cost table slides in with three rows, each named: 'no pruning: 92.5 s per step · average 63.1', 'keep 4 of 9 rows: 62.4 s · average 62.7', 'keep only 2 (oracle + 1): 45.0 s · average 60.2'. [cuts a step from 92.5 to 62.4 seconds] a time bar shrinks from 92.5 to 62.4. [lowers the average by 0.4 points] a small red tick: '−0.4'. [Keeping only two costs 2.9] the last row gets '−2.9' in red, bigger.
+9. “Four rows reach the update: the oracle, one policy success, and two policy failures. Both learning directions survive.”
+   The table slides away. The four corrected bars return, large and centred on the zero line: [the oracle] amber +0.34, [one policy success] green +0.55, [two policy failures] red −0.65 and red −0.23, each named 'oracle', 'success', 'failure', 'failure'. [Both learning directions survive] a green arrow points right 'reinforce what worked' and a red one points left 'suppress what failed'.
 
-## Chapter 3 — Keep Both Signs
+## 4. Decode Once, Update Four
 
-Visual machine: a mechanical sorter fed by group A from `test_strict_selection_meets_budget_with_all_fallback_paths`: policy advantages `0.8, 0.4, -0.9, -0.3, 0.0` plus oracle `0.5`. Beads split into positive/negative/zero lanes; the sorter retains row IDs `0, 2, 3, 5`, then a moment-correction press recenters and downscales the retained vector.
+One long conveyor of a single training step runs left to right across the stage and the camera travels along it with the video: a big filmstrip at the left, decoded once into one frame crate, the crate feeds nine rows (eight blue and one amber), the rows run through a reward lane and an old-probabilities lane at the same time, then through the driver where four of the nine are ringed, then into the actor. At the end a bar chart compares step times, and the last frame shows the conveyor shrunk into five stamps.
 
-Grounding: paper equations 11–13; `orarl/algorithm/selection.py`; `orarl/algorithm/correction.py`; `tests/test_algorithm_selection.py`; `tests/test_algorithm_correction.py`; `configs/orarl_9b.yaml`.
-
-Beats:
-
-1. Feed the full advantage group into the selector.
-2. Split rows by sign while keeping sequence-level magnitude visible.
-3. Force-keep the oracle.
-4. Retain one strongest positive policy row and two strongest negative rows.
-5. Explain cross-sign and zero fallback without changing the strict budget.
-6. Drop the remaining rows before actor forward/backward.
-7. Show selection's mean/scale distortion.
-8. Recenter, project the oracle nonnegative, and only downscale RMS.
-9. Close on four retained rows carrying both reinforcement directions.
-
-## Chapter 4 — Decode Once, Update Four
-
-Visual machine: a decoded film strip becomes one inline multimodal contract, then fans out by reference to the rollout group. After scoring and advantage construction, the same group collapses through the sign-balanced gate into four actor-update lanes. A final camera pullback retraces every earlier machine.
-
-Grounding: `verl/utils/multimodal_contract.py`; `verl/workers/rollout/vllm_rollout_spmd.py`; `verl/trainer/ray_trainer.py`; paper §4.1, Fig. 7, and Appendix B.
-
-Beats:
-
-1. Decode a video into tensors and metadata once.
-2. Package inline `frames`, `metadatas`, and traceable `paths`.
-3. Reuse that contract in rollout and forward consumers without re-decoding.
-4. Generate eight on-policy responses and append one oracle row with the same group identity.
-5. Overlap reward computation with old-log-probability computation.
-6. Compute advantages on the driver, then select before the actor update.
-7. Collapse nine rows to the configured four-row update group.
-8. Ground the efficiency result: `62.4 s` OraRL step time versus `135.6 s` for GRPO with chain-of-thought in the paper's matched comparison.
-9. Recap: serialize, compare, balance, reuse, update.
+0. “Video frames are the expensive input. The repository’s multimodal contract can decode them once.”
+   At the left, a big filmstrip fills the screen with the words 'about 120K tokens per video, 2 frames per second' and 'token = a chunk the model reads'. The strip is the expensive input; it glows. [decode them once] a single decoder box takes the whole strip and drops a neat stack of frames: counter 'decode: 1×'.
+1. “The inline contract carries frame tensors, metadata, and the original paths for traceability.”
+   The decoded frames are packed into one crate. Three labelled compartments light up in turn: [frame tensors] 'frames', [metadata] 'metadata (timing)', [original paths] 'original path, to trace it back'. A tag: 'contract = one package that travels together'.
+2. “The rollout worker hands those tensors to the video model without sampling or resizing the frames again.”
+   The crate moves along the conveyor to a 'rollout worker' station and is handed through a gate into the 'video model'. At the gate, [without sampling] a crossed-out 'sample frames again' and [resizing] a crossed-out 'resize again'. Under it the code settings in small type: do_sample_frames = False, do_resize = False.
+3. “The model generates eight policy responses, then the trainer appends one serialized oracle with the same group identity.”
+   From the one crate, [eight policy responses] eight blue slabs fan out, numbered 1 to 8, all drawn as pointing back to the same crate. Then [appends one serialized oracle] an amber slab drops in at the end as number 9. [same group identity] one outline wraps all nine. Counter: '8 + 1 = 9 rows, 1 video decode'.
+4. “Reward computation overlaps with old policy probability work, so the two branches meet without waiting in series.”
+   The nine rows split into two lanes that run side by side: the top lane 'reward', the bottom lane 'old log-probabilities: how likely the model found each answer before this update'. [overlaps] the two bars on a small time strip below run at the same time, while a faint ghost shows the slower version where one waits for the other. [meet without waiting] both lanes arrive at a join and merge into one stream.
+5. “The driver constructs advantages, applies the detached anchor, and runs sign-balanced selection.”
+   The merged stream enters a station 'driver = the main coordinating process'. [constructs advantages] bars appear on the nine rows with the same example values as chapter 3 (+0.8, +0.4, +0.2, 0.0, 0.0, −0.2, −0.3, −0.9, oracle +0.5); [detached anchor] the amber bar gets a lock; [sign-balanced selection] four of the nine are ringed: oracle, +0.8, −0.9, −0.3.
+6. “Nine evaluated rows collapse to four update rows before the actor performs forward and backward passes.”
+   [Nine evaluated rows] the nine rows all lit; [collapse to four] the five unringed rows drop off the conveyor and fade; the four ringed rows slide into the actor box 'actor = the model being trained' with 'forward + backward passes' written on it. Counter: '9 rows → 4 rows'.
+7. “In the paper's comparison, this step takes sixty-two point four seconds, versus ninety-three point nine for plain group training, and one hundred thirty-five point six with chain of thought.”
+   The conveyor slides away and three horizontal bars fill the stage, each named. [sixty-two point four seconds] 'OraRL' is the shortest, green, 62.4 s; [one hundred thirty-five point six] 'GRPO + chain of thought' is the longest, red, 135.6 s; between them in grey 'plain GRPO, no chain of thought' 93.9 s. Beside the long bar: 'chain of thought = the model writes out its reasoning first'. Under all of it: 'seconds per training step, the paper's setup'.
+8. “Serialize the annotation, protect the policy baseline, keep both signs, reuse the video, and spend the update only on the rows that teach.”
+   The whole conveyor shrinks into five round stamps in a row joined by a line, lit in turn as the words are said: [Serialize the annotation] 'serialize', [protect the policy baseline] 'compare', [keep both signs] 'balance', [reuse the video] 'reuse', [spend the update only on the rows that teach] 'update'. Under them: 'nine evaluated · four updated · one video decode'.

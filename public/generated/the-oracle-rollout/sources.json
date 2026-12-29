@@ -1,0 +1,729 @@
+{
+ "version": 1,
+ "slug": "the-oracle-rollout",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Annotation Joins the Group",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A video task comes with an annotation, the correct answer. Usually it has one job: score the answers a model samples.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "each annotation serves only as a scoring reference"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The recipe samples n = 8 on-policy rollouts per prompt, and the oracle is added to them rather than replacing any.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, sign-balanced pruning example with n = 8",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "For $n=8$ and $\\kappa=0.5$ , the retained set contains the oracle"
+      },
+      {
+       "label": "Section 3.2, annotation-as-rollout construction",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "Appending the oracle rather than replacing an on-policy rollout preserves all"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The annotation is serialized by a transform T_task into the model's response format, giving the oracle rollout.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, annotation-as-rollout construction",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "the transform that serializes it into the model’s response format"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The serialized annotation is appended to the group as an extra row, and none of the n sampled rollouts is replaced.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, annotation-as-rollout construction",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "Appending the oracle rather than replacing an on-policy rollout preserves all"
+      },
+      {
+       "label": "algorithm config",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "configs/orarl_9b.yaml",
+       "lines": "42",
+       "quote": "oracle_injection_mode: append"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Each rollout group is scored by one task adapter, so reward scales for intervals, boxes and text answers are never mixed.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, oracle serialization and task rewards",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "During reinforcement learning, each rollout group uses one adapter, so normalization never mixes task reward scales"
+      },
+      {
+       "label": "Section 3.3, oracle serialization and task rewards",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "Video question answering and spatial intelligence use textual answers rather than geometric predictions"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Each group has exactly one oracle row, and the appended rows keep the same keys, so they share the group identity.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "select_sign_balanced_rollouts docstring",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "orarl/algorithm/selection.py",
+       "lines": "94",
+       "quote": "Select exactly one oracle plus strict positive/negative policy quotas."
+      },
+      {
+       "label": "_build_oracle_append_rows docstring",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/trainer/ray_trainer.py",
+       "lines": "1628",
+       "quote": "with the SAME batch/non-tensor keys as"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The oracle is built from the ground-truth annotation and kept outside the sampled policy, as a detached optimization target.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "while retaining it as a detached optimization target"
+      },
+      {
+       "label": "Section 3.2, annotation-as-rollout construction",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "denote the annotation associated with"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Nobody has tested it. The method assumes every annotation can be written as a valid response and scored. Noisy, partial or ambiguous labels were never evaluated, and a failed conversion stops the run.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, limitations and future work",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "The current formulation assumes that each annotation can be serialized as a valid oracle rollout"
+      },
+      {
+       "label": "Section 5, limitations and future work",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "Its behavior under ambiguous, partial, or noisy supervision and learned oracles has not been evaluated"
+      },
+      {
+       "label": "_build_oracle_append_rows",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/trainer/ray_trainer.py",
+       "lines": "1652",
+       "quote": "requires one valid oracle rollout per prompt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Move the Baseline, Flip the Sign",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The on-policy baseline is the plain average of the sampled rewards: (0 + 0.2 + 0.4 + 0.6) / 4 = 0.3.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2, advantage inversion under mixed-group normalization",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "be the on-policy reward mean and let"
+      },
+      {
+       "label": "test_directional_gain_is_positive_only_and_policy_recentered",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "tests/test_algorithm_advantages.py",
+       "lines": "77",
+       "quote": "rewards = torch.tensor([0.0, 0.2, 0.4, 0.6, 1.0])"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A reward of 0.4 is above the on-policy mean of 0.3, so that rollout is above the policy mean.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2, on-policy advantage estimation",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "No rollout that outperforms the on-policy mean can therefore receive a negative"
+      },
+      {
+       "label": "test_directional_gain_is_positive_only_and_policy_recentered",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "tests/test_algorithm_advantages.py",
+       "lines": "77",
+       "quote": "rewards = torch.tensor([0.0, 0.2, 0.4, 0.6, 1.0])"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "With the oracle at reward 1.0 mixed in, the five-row mean is (4 × 0.3 + 1.0) / 5 = 0.44, which is the formula mu_aug = mu_op + (r_gt − mu_op)/(n+1).",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2, advantage inversion under mixed-group normalization",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "are normalized together, the group mean becomes"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Since 0.4 is below the mixed mean of 0.44 and the baseline has moved above it, the mixed normalization gives the 0.4 rollout a negative advantage.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2, advantage inversion under mixed-group normalization",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "the oracle raises the baseline, and"
+      },
+      {
+       "label": "Section 3.2, advantage inversion under mixed-group normalization",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "and therefore grows linearly with the oracle-policy reward gap"
+      },
+      {
+       "label": "test_directional_gain_is_positive_only_and_policy_recentered",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "tests/test_algorithm_advantages.py",
+       "lines": "77",
+       "quote": "rewards = torch.tensor([0.0, 0.2, 0.4, 0.6, 1.0])"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The inversion band has width (r_gt − mu_op)/(n+1), so it grows with the oracle-policy gap and a better oracle widens it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, advantage inversion under mixed-group normalization",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "and therefore grows linearly with the oracle-policy reward gap"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The method goes back to the policy's own baseline, so the oracle stops flipping rollouts. Re-centring afterward can still push the weakest above-average ones below zero.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.10, advantage inversion analysis",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "the advantages acquire a small positive mean whose subtraction pushes the weakest of them below zero"
+      },
+      {
+       "label": "Table 14, rollout-level flip rate",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "OraRL, before pruning | 1.0 | 3.5 | 0.3 | 1.9"
+      },
+      {
+       "label": "Table 14, rollout-level flip rate",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "Naive oracle mix | 18.8 | 38.7 | 4.5 | 22.4"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The directional gain is a clipped ratio of reward spreads, applied only to above-mean policy rollouts, so it does not change the policy baseline mu_op.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2, oracle-gap directional gain",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "We estimate this discrepancy from the change in reward dispersion"
+      },
+      {
+       "label": "Section 3.2, oracle-gap directional gain",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "only to above-mean rollouts"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "After the directional gain, the policy advantages are re-centred so that they sum to zero, and the separation above and below the mean is kept.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, oracle-gap directional gain",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "while the increased separation between rollouts above and below the on-policy mean is preserved"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The oracle's detached advantage is min(2 w_q, clip(1.2 A_max+, 0.05, 1)), so it is capped against the strongest useful policy advantage.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, detached oracle advantage",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "the second caps it relative to the strongest useful on-policy signal"
+      },
+      {
+       "label": "Section 3.2, detached oracle advantage",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "If no positive on-policy rollout exists, the cap is $0.05$ , yielding a small bootstrap signal"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The oracle's anchor never moves the policy baseline. After selection, though, if the oracle would dip below zero, its shortfall is spread over every kept policy row, so the two signals share one update.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, post-selection moment correction",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "distributes its offset uniformly across the remaining rollouts while preserving the zero sum"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Keep Both Signs",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A group contains positive, negative and zero-advantage rollouts; the zero ones add little to the update.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2, sign-balanced advantage pruning",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "zero-advantage rollouts are selected only when necessary"
+      },
+      {
+       "label": "Section 4.10, advantage inversion analysis",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "These rollouts carry negligible magnitude and are almost all pruned"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "All on-policy and oracle advantages are computed before any row is pruned.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, sign-balanced advantage pruning",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "OraRL computes all on-policy and oracle advantages before pruning"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The oracle is always kept and treated as a positive anchor when the quota is filled.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, sign-balanced advantage pruning",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "The oracle is always retained and treated as a positive anchor when allocating the quota."
+      },
+      {
+       "label": "select_sign_balanced_rollouts",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "orarl/algorithm/selection.py",
+       "lines": "194",
+       "quote": "selected_rows.extend([oracle_row, *chosen])"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "With n = 8 and kappa = 0.5, the retained set is the oracle, one positive on-policy rollout and two negative ones.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, sign-balanced advantage pruning",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "the retained set contains the oracle, one positive on-policy rollout, and two negative rollouts"
+      },
+      {
+       "label": "algorithm config",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "configs/orarl_9b.yaml",
+       "lines": "58",
+       "quote": "selection_positive_quota: 1"
+      },
+      {
+       "label": "algorithm config",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "configs/orarl_9b.yaml",
+       "lines": "59",
+       "quote": "selection_negative_quota: 2"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "If one sign has too few candidates, the unused slots go to the other sign, and zero-advantage rows are used only after that.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, sign-balanced advantage pruning",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "If one sign has insufficient candidates, its unused positions are reassigned to the other sign"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Rows that are not selected are dropped before the actor's forward and backward passes.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, sign-balanced advantage pruning",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "then performs the policy forward and backward passes only on the retained subset"
+      },
+      {
+       "label": "fit loop, OraRL stage 5",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/trainer/ray_trainer.py",
+       "lines": "2005",
+       "quote": "retain the oracle plus a strict sign-balanced"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Selection changes the retained mean and scale, because it always keeps the positive oracle and favours large-magnitude rollouts.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, post-selection moment correction",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "changes the mean and scale of the retained advantages because it always keeps the positive oracle and favors large-magnitude rollouts"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Post-selection correction re-centres the retained group, keeps the oracle non-negative, and shrinks the scale only, since its scale ratio is capped at 1.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, post-selection moment correction",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "keeps the oracle nonnegative, and controls the update scale relative to the full on-policy group"
+      },
+      {
+       "label": "Section 3.2, post-selection moment correction",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "The upper bound prevents amplification"
+      },
+      {
+       "label": "correct_post_selection_group",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "orarl/algorithm/correction.py",
+       "lines": "178",
+       "quote": "min=cfg.rms_min_scale,"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Keeping four of the nine rows cuts a step from 92.5 to 62.4 seconds and lowers the average by 0.4 points. Keeping only two rows costs 2.9 points.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.12, Table 16 (pruning ratio)",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "cuts step time from 92.5 to 62.4 s while lowering the average by 0.4 points"
+      },
+      {
+       "label": "Section 4.12, Table 16 (pruning ratio)",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "retaining only the oracle and one policy rollout removes sign contrast and lowers the average to 60.2"
+      },
+      {
+       "label": "Table 16, pruning ratio",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "| 0 | 8 | 92.5 | 62.4 | 63.1 | – |"
+      },
+      {
+       "label": "Table 16, pruning ratio",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "| 0.50 | 4 | 62.4 | 50.9 | 62.7 | 75.3 |"
+      },
+      {
+       "label": "Table 16, pruning ratio",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "| 0.75 | 2 | 45.0 | 47.5 | 60.2 | 16.4 |"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "With n = 8 and kappa = 0.5, the update has four rows: the oracle, one positive policy row, and two negative ones, so both learning directions remain.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2, sign-balanced advantage pruning",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "the retained set contains the oracle, one positive on-policy rollout, and two negative rollouts"
+      },
+      {
+       "label": "Section 3.2, sign-balanced advantage pruning",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "the sign quota preserves both reinforcing and suppressive signals when available"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Decode Once, Update Four",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Decoding is the preprocessing cost the pipeline removes, which is why it decodes each video once; a 2-fps video is about 120K tokens of input.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1, training protocol and system optimizations",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "reduces preprocessing overhead by decoding each video once and sharing its frames and temporal metadata"
+      },
+      {
+       "label": "Figure 7 caption",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "All models see the same 2-fps input of about 120K tokens per video"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The inline video contract carries decoded frames, their metadata, and the original paths.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "video contract builder",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/utils/multimodal_contract.py",
+       "lines": "203",
+       "quote": "\"frames\": list(inline_frames),"
+      },
+      {
+       "label": "video contract builder",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/utils/multimodal_contract.py",
+       "lines": "204",
+       "quote": "\"metadatas\": list(inline_metadatas),"
+      },
+      {
+       "label": "video contract builder docstring",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/utils/multimodal_contract.py",
+       "lines": "185",
+       "quote": "The original ``video_paths`` are still recorded under"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The rollout engine receives the decoded video tensors with frame sampling and resizing turned off, so frames are not resampled.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "video multi-modal kwargs",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/workers/rollout/vllm_rollout_spmd.py",
+       "lines": "101",
+       "quote": "mm_kwargs = {\"do_sample_frames\": False, \"do_resize\": False}"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The model generates eight policy responses per prompt, and the trainer appends one serialized oracle row per prompt with the same keys, uid included.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, sign-balanced pruning example with n = 8",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "For $n=8$ and $\\kappa=0.5$ , the retained set contains the oracle"
+      },
+      {
+       "label": "_build_oracle_append_rows docstring",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/trainer/ray_trainer.py",
+       "lines": "1628",
+       "quote": "with the SAME batch/non-tensor keys as"
+      },
+      {
+       "label": "_build_oracle_append_rows docstring",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/trainer/ray_trainer.py",
+       "lines": "1630-1631",
+       "quote": "growing each group from ``n`` to ``n+1``"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The reward is computed asynchronously, so it overlaps with the old log-probability pass, and the trainer waits for both before advantages are built.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fit loop, reward and old log-probs",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/trainer/ray_trainer.py",
+       "lines": "1881",
+       "quote": "compute reward asynchronously so it can overlap with old-log-prob compute"
+      },
+      {
+       "label": "fit loop, advantage stage",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/trainer/ray_trainer.py",
+       "lines": "1925",
+       "quote": "reward_tensor, reward_metrics = ray.get(reward_ref)"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Advantages are computed on the driver, the detached oracle anchor is applied, and sign-balanced selection runs before the actor update.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fit loop, advantage stage",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/trainer/ray_trainer.py",
+       "lines": "1940",
+       "quote": "compute advantages, executed on the driver process"
+      },
+      {
+       "label": "fit loop, OraRL stage 4",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/trainer/ray_trainer.py",
+       "lines": "1971",
+       "quote": "overwrite the oracle row with a detached"
+      },
+      {
+       "label": "fit loop, OraRL stage 5",
+       "repo": "HVision-NKU/OraRL@a794756eb9b42988add88c39bd5157c81a569868",
+       "path": "verl/trainer/ray_trainer.py",
+       "lines": "2005",
+       "quote": "retain the oracle plus a strict sign-balanced"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "With n = 8 and kappa = 0.5, each nine-rollout group is cut to four retained rows before the actor's forward and backward passes.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, training protocol",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "it compacts each nine-rollout group to four retained rollouts"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "In the paper's comparison, this step takes sixty-two point four seconds, versus ninety-three point nine for plain group training, and one hundred thirty-five point six with chain of thought.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.7, Table 11 (chain-of-thought ablation)",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "Under GRPO, CoT reduces the average from 58.7 to 58.5 while increasing step time by 44.4%, from 93.9 to 135.6 s"
+      },
+      {
+       "label": "Section 4.12, training cost",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "cuts step time from 93.9 to 62.4 s"
+      },
+      {
+       "label": "Section 5 (Conclusions)",
+       "url": "https://arxiv.org/abs/2608.20492",
+       "quote": "Matched evaluations show that OraRL outperforms SFT and GRPO across all controlled tasks"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

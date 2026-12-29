@@ -1,0 +1,874 @@
+{
+ "version": 1,
+ "slug": "explained-distributed-training",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Why One Chip Can't",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Embedding 32000 × 4096 = 131.1M. Each layer: attention 4d² = 67.1M and feed-forward 8d² = 134.2M for d = 4096. Thirty-two layers plus the embedding: 6.57 billion parameters.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5.1, parameter-count formula P = 12lh²(…)",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "The number of parameters in a model"
+      },
+      {
+       "label": "Hidden size of the GPT model in that figure's caption",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "hidden size of 4096"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "fp16 weights take 2 bytes per parameter: 6.57e9 × 2 = 13.1e9 bytes, which is 12.2 GiB (binary). The narration's 'twelve gigabytes' uses GiB.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1, mixed-precision Adam memory",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "Mixed precision training of a model with"
+      },
+      {
+       "label": "Section 3, GPT-2 1.5B: 3 GB of fp16 weights",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "requires 3GB of memory for its weights (or parameters) in 16-bit precision"
+      },
+      {
+       "label": "gibibyte definition",
+       "url": "https://csrc.nist.gov/glossary/term/gibibyte",
+       "quote": "1,073,741,824 Bytes"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The backward pass needs a gradient for every weight: twelve more gigabytes. Adam keeps two running notes on each of them: forty nine. And mixed precision keeps a thirty two bit master copy: twenty four more.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, optimizer states and master copy",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "the mixed-precision optimizer keeps an fp32 copy of the parameters"
+      },
+      {
+       "label": "Section 3.1, GPT-2 1.5B: at least 24 GB of training state",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "which is significantly higher than the meager"
+      },
+      {
+       "label": "Mixed-precision Adam: bytes per parameter for the fp32 copy, momentum and variance (4Ψ each)",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "an $fp32$ copy of the parameters, momentum and variance, with memory requirements of $4\\Psi$ , $4\\Psi$ , and $4\\Psi$ bytes, respectively."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "2 + 2 + 8 + 4 = 16 bytes per parameter. 16 × 6.57e9 = 97.96 GiB (about 105 decimal gigabytes), which the narration rounds to ninety eight. Against an 80 GB accelerator, the tower does not fit.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1, total 16 bytes per parameter",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "In total, this results in"
+      },
+      {
+       "label": "Section 1, 16 bytes per parameter with Adam",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "requires approximately 16 terabytes (TB) of memory to hold the optimizer states, gradients, and parameters"
+      },
+      {
+       "label": "Section 5.1 example, 7.5B model needs 120 GB with standard DP",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "while requiring 120 GB with standard DP"
+      },
+      {
+       "label": "H100 spec table, GPU Memory row (80GB)",
+       "url": "https://www.nvidia.com/en-us/data-center/h100/",
+       "quote": "| GPU Memory | 80GB | 94GB |"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Activation memory grows with layers, hidden size, sequence length and batch size, and is kept for the backward pass.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, residual memory",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "The activation memory of a transformer-based model is proportional to the number of transformer layers"
+      },
+      {
+       "label": "Equation for activation memory per layer (s = sequence length, b = microbatch size)",
+       "url": "https://arxiv.org/abs/2205.05198",
+       "quote": "Activations memory per layer"
+      },
+      {
+       "label": "memory and runtime analysis, activations used in forward and backward",
+       "url": "https://arxiv.org/abs/2006.16668",
+       "quote": "Activations (output of each layer that is used in both forward and backward pass)"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "So the wall is arithmetic, not engineering: sixteen bytes per parameter times enough parameters beats any chip you can buy. The only question left is how to split the tower — and three basic cuts come first.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4 overview, two sets of ZeRO optimizations",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "ZeRO has two sets of optimizations"
+      },
+      {
+       "label": "Section 2.1, MoE layers with top-2 gating (the expert cut)",
+       "url": "https://arxiv.org/abs/2006.16668",
+       "quote": "with a variant of top-2 gating in both the encoder and the decoder"
+      },
+      {
+       "label": "Megatron-LM at scale",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "can both be used to partition a model"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Three basic cuts: replicate the model and split the data; split each matrix across devices (tensor); split the layers by depth across devices (pipeline).",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2, tensor and pipeline partition parameters",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "can both be used to partition a model"
+      },
+      {
+       "label": "Section 4.1, data parallelism replicates model states",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "DP is memory inefficient as model states are stored redundantly across all data-parallel processes"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Remember the tower: weights, gradients, moments, master copy — twelve bytes of optimizer for every two bytes of model. Every trick that follows is a way of not keeping all of it everywhere.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, K = 12 for mixed-precision Adam",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "Mixed-precision Adam has $K=12$"
+      },
+      {
+       "label": "Section 3.1, total 16 bytes per parameter",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "In total, this results in"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Data Parallelism and the Ring",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Data parallelism keeps a full copy of the model on each device, each device computes gradients on its own slice of the batch, and the gradients are averaged before the optimizer step.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1, data parallelism replicates model states",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "DP is memory inefficient as model states are stored redundantly across all data-parallel processes"
+      },
+      {
+       "label": "Section 2.2, averaging and the optimizer step",
+       "url": "https://arxiv.org/abs/2006.15704",
+       "quote": "using optimizer step() functions as a hard separation point"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Each device shows its gradient as four chunks, in example numbers, and we need every device to end with the chunk-wise sum of all four.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.1, all-reduce as reduce-scatter plus all-gather",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "The result of these two steps is an all-reduce"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "In the ring's first phase, a node sends a chunk to its neighbour, and the receiving node adds it to its own buffer.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ring-allreduce description",
+       "url": "https://arxiv.org/abs/1802.05799",
+       "quote": "a node sends and receives chunks of the data buffer"
+      },
+      {
+       "label": "ring-allreduce, first N−1 iterations add",
+       "url": "https://arxiv.org/abs/1802.05799",
+       "quote": "received values are added to the values in the node"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The reduce-scatter takes N−1 = 3 steps for four devices. Afterwards each device holds exactly one fully summed chunk.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ring-allreduce, first N−1 iterations add",
+       "url": "https://arxiv.org/abs/1802.05799",
+       "quote": "received values are added to the values in the node"
+      },
+      {
+       "label": "Section 7.1, reduce-scatter reduces different parts on different processes",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "the first step is a reduce-scatter operation, which reduces different part of the data on different process"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The all-gather takes another N−1 = 3 steps, passing finished sums on unchanged, so each finished chunk takes three hops to reach every device.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ring-allreduce, second N−1 iterations replace",
+       "url": "https://arxiv.org/abs/1802.05799",
+       "quote": "received values replace the values held in the node"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The ring communicates with two peers 2(N−1) times: 2 × 3 = 6 steps for four devices.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ring-allreduce, communication count",
+       "url": "https://arxiv.org/abs/1802.05799",
+       "quote": "communicates with two of its peers"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Naive everyone-to-everyone ships thirty seven gigabytes per device. The ring ships eighteen: one and a half times the gradient, and never more than two.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.1, ring-based all-reduce scales with (d−1)/d",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "the communication time for a ring-based implementation scales with"
+      },
+      {
+       "label": "Section 7.1, each phase moves Ψ elements",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "Both reduce-scatter and all-gather are implemented using a pipelined approach"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "It can hide. PyTorch's DDP starts an all-reduce on each bucket of gradients while the backward pass is still running, so communication overlaps with computation. The link's 900 GB/s is a total for both directions.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.2, DDP launches AllReduce concurrently with the backward pass",
+       "url": "https://arxiv.org/abs/2006.15704",
+       "quote": "DDP can launch AllReduce operations concurrently with the backward pass to overlap communication with computation"
+      },
+      {
+       "label": "Section 3.2.3, the AllReduce can start before the backward pass finishes",
+       "url": "https://arxiv.org/abs/2006.15704",
+       "quote": "The AllReduce operation on gradients can start before the local backward pass finishes"
+      },
+      {
+       "label": "H100 NVLink total",
+       "url": "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/",
+       "quote": "H100 includes 18 fourth-generation NVLink links to provide 900 GB/sec total bandwidth"
+      },
+      {
+       "label": "PCIe, total split by direction (convention of the same article)",
+       "url": "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/",
+       "quote": "PCIe Gen 5 provides 128 GB/sec total bandwidth (64 GB/sec in each direction)"
+      },
+      {
+       "label": "Gibibyte: 2^30 bytes, in bytes",
+       "url": "https://csrc.nist.gov/glossary/term/gibibyte",
+       "quote": "Gibi Byte, Measuring Unit 2 30 Bytes = 1,073,741,824 Bytes"
+      },
+      {
+       "label": "giga prefix: 10^9 (the gigabyte's power)",
+       "url": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+       "quote": "giga Example: gigawatt | G | 10 9 | billion"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Data parallelism stores the full model state on every device; it splits the work, not the model.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, data parallelism replicates model states",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "DP is memory inefficient as model states are stored redundantly across all data-parallel processes"
+      },
+      {
+       "label": "Section 5.1 example, standard DP needs 120 GB for the 7.5B model",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "while requiring 120 GB with standard DP"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Cutting the Model",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "Column split: each device holds half the columns of the weight matrix and gets the same input X.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, splitting A along its columns",
+       "url": "https://arxiv.org/abs/1909.08053",
+       "quote": "Another option is to split"
+      },
+      {
+       "label": "Section 3, column split lets each half apply GeLU alone",
+       "url": "https://arxiv.org/abs/1909.08053",
+       "quote": "This partitioning allows the GeLU nonlinearity to be independently applied to the output of each partitioned GEMM"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "X·W = [X·W_A | X·W_B]: each block of output columns depends only on its own columns of W, so concatenating the two halves gives the full product.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3, output of each column block depends only on its own partition",
+       "url": "https://arxiv.org/abs/1909.08053",
+       "quote": "This partitioning allows the GeLU nonlinearity to be independently applied to the output of each partitioned GEMM"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The price comes at the second matrix, which is split by rows: each device's partial sums must be added with an all-reduce. Attention needs one too: twice per layer going forward, on the fast links between devices.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, f and g operators: forward all-reduce is the g operator",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "identity operator in the forward pass and all-reduce in the backward pass"
+      },
+      {
+       "label": "Section 2.3, two all-reduce operations in the forward pass per layer",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "requiring only two all-reduce operations in the forward pass"
+      },
+      {
+       "label": "Section 3, row split needs a synchronization point before GeLU",
+       "url": "https://arxiv.org/abs/1909.08053",
+       "quote": "this approach will require a synchronization point before the GeLU function"
+      },
+      {
+       "label": "Section 3.2, tensor parallelism across slower inter-node links",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "the overhead of performing tensor model parallelism across slower inter-node links can be impractical"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Splitting by depth: each stage holds consecutive layers. Without microbatches, the stages take turns and sit idle; the naive sequential version has that problem.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3, partitioning introduces idle time per accelerator",
+       "url": "https://arxiv.org/abs/1811.06965",
+       "quote": "partitioning introduces some idle time per accelerator"
+      },
+      {
+       "label": "Section 3, Table 1 caption, naive sequential version",
+       "url": "https://arxiv.org/abs/1811.06965",
+       "quote": "Naive-1 refers to the sequential version without GPipe"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "With one microbatch and four stages, each stage works one slot in four: bubble = (p−1)/(m+p−1) = 3/4, so 75% of the cluster is idle.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2.1, the bubble consists of p−1 passes at start and end",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "the pipeline bubble consists of"
+      },
+      {
+       "label": "Section 2.2.1, ideal time per batch",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "The ideal processing time for the batch is"
+      },
+      {
+       "label": "Section 3.3 figure caption, fraction of time idle from pipeline flush",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "Fraction of time spent idling due to pipeline flush"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "t_pb = (p−1)(t_f+t_b) and t_id = m(t_f+t_b), so the fraction of total time spent idle is t_pb/(t_id+t_pb) = (p−1)/(m+p−1). With m = 8, p = 4: 3/11 = 27.3%. (The paper's own ratio is to ideal time, (p−1)/m.)",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2.1, total time spent in the bubble",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "The total amount of time spent in the pipeline bubble is then"
+      },
+      {
+       "label": "Section 3.3 figure caption, fraction of time idle from pipeline flush",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "Fraction of time spent idling due to pipeline flush"
+      },
+      {
+       "label": "Section 2.3, bubble time amortized over microbatches (O((K−1)/(M+K−1)))",
+       "url": "https://arxiv.org/abs/1811.06965",
+       "quote": "amortized over the number of micro-steps"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "With m = 32, p = 4: 3/35 = 8.6%, under nine percent, as the line says. The fraction falls toward zero as microbatches grow, and at any finite count the fill and drain keep it above zero.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3, bubble negligible when M ≥ 4K",
+       "url": "https://arxiv.org/abs/1811.06965",
+       "quote": "we found the bubble overhead to be negligible when"
+      },
+      {
+       "label": "Section 2.2.1, fill at start and drain at end",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "the pipeline bubble consists of"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Tensor parallelism communicates inside each layer; pipeline parallelism pays idle bubbles at the ends; real systems combine them; ZeRO shards the optimizer as a third trick.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3, two all-reduces per layer in the forward pass",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "requiring only two all-reduce operations in the forward pass"
+      },
+      {
+       "label": "Section 3.2, tensor used up to the server's GPU count, then pipeline across servers",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "and then pipeline model parallelism can be used to scale up to larger models across servers"
+      },
+      {
+       "label": "Section 4 intro, ZeRO-DP reduces memory of model states",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "aimed at reducing the memory footprint of the model states"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "ZeRO — Shard the Redundancy",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Eight data-parallel devices each hold a full copy of model state, so seven of the eight copies are redundant. Optimizer state is 12 of the 16 bytes per parameter, the largest share.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1, data parallelism replicates model states",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "DP is memory inefficient as model states are stored redundantly across all data-parallel processes"
+      },
+      {
+       "label": "Section 3.1, optimizer states use the most memory",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "the optimizer states usually consume the most memory"
+      },
+      {
+       "label": "Section 5.1 example, standard DP needs 120 GB for the 7.5B model",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "while requiring 120 GB with standard DP"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Each data-parallel process updates only its own partition of the optimizer states, so it stores and updates only 1/N of them.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, optimizer state partitioning",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "each data parallel process only needs to store and update"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Stage 1: optimizer 12 bytes ÷ 8 = 1.5 bytes per parameter, so weights 2 + gradients 2 + optimizer 1.5 = 5.5 bytes × 6.57e9 ≈ 33.7 GiB, the narration's thirty four. The 73.5 GiB of optimizer state becomes 9.2 GiB.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5.1, memory after optimizer state partition",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "the memory consumption after optimizing state partition reduces from"
+      },
+      {
+       "label": "Section 5.1 example, 7.5B model with optimizer sharding: 31.4 GB",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "a 7.5 B parameter model requires 31.4GB of memory using"
+      },
+      {
+       "label": "Section 5.1, model-state memory 16Ψ to 4Ψ + 12Ψ/N_d",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "the memory requirement on model states reduces from"
+      },
+      {
+       "label": "H100 spec table, GPU Memory row (80GB)",
+       "url": "https://www.nvidia.com/en-us/data-center/h100/",
+       "quote": "| GPU Memory | 80GB | 94GB |"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Stage 2: weights 2 bytes (12.2 GiB) + gradients 2/8 (1.5 GiB) + optimizer 12/8 (9.2 GiB) ≈ 23.0 GiB. The weights are now the largest part.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5.2, removing gradient and optimizer redundancy",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "By removing both gradient and optimizer state redundancy, we reduce the memory footprint further down to"
+      },
+      {
+       "label": "Section 5.2 example, 7.5B model with gradient sharding: 16.6 GB",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "a 7.5 B parameter model requires only 16.6 GB of memory using"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Stage 3: 16 bytes per parameter ÷ 8 devices = 2 bytes = 97.96 ÷ 8 ≈ 12.2 GiB per device, an eight-fold reduction.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5.3, parameter partitioning 16Ψ/N_d",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "With parameter partitioning, we reduce the memory consumption of an"
+      },
+      {
+       "label": "Section 5.3 example, 7.5B model-state memory with full sharding: 1.9 GB",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "a 7.5 B parameter model requires 1.9 GB of model-state memory using"
+      },
+      {
+       "label": "ZeRO: memory per parameter, 16Ψ divided across devices",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "we reduce the memory consumption of an $\\Psi$ parameter model from $16\\Psi$ to $\\frac{16\\Psi}{N_{d}}$"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The whole story in four bars: ninety eight, thirty four, twenty three, twelve gigabytes per device. Our six point six billion model now needs twelve on each of eight chips. Fifty billion needs ten chips or more.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3, fits models of arbitrary size given enough devices",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "as long as there are sufficient number of devices to share the model states"
+      },
+      {
+       "label": "Section 5.3, parameter partitioning 16Ψ/N_d",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "With parameter partitioning, we reduce the memory consumption of an"
+      },
+      {
+       "label": "ZeRO: memory per parameter, 16Ψ divided across devices",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "we reduce the memory consumption of an $\\Psi$ parameter model from $16\\Psi$ to $\\frac{16\\Psi}{N_{d}}$"
+      },
+      {
+       "label": "H100 spec table, GPU Memory row (80GB)",
+       "url": "https://www.nvidia.com/en-us/data-center/h100/",
+       "quote": "| GPU Memory | 80GB | 94GB |"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "With parameters sharded, each layer is gathered for the forward and backward pass; total communication is 3Ψ, which is 1.5 times the baseline's 2Ψ.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.2.2, 1.5x communication volume",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "which is 1.5x compared to the baseline"
+      },
+      {
+       "label": "Section 4.1, a layer's parameters are needed only during its own forward and backward pass",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "parameters corresponding to each layer is only needed during the forward propagation and backward propagation of the layer"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Activations, temporary buffers and memory fragments sit outside the sixteen bytes. A second part of ZeRO, called ZeRO-R, goes after them. The twelve-gigabyte figure is model state only.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, residual states",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "the rest of the memory is consumed by activations, temporary buffers and fragmented memory which we call residual states"
+      },
+      {
+       "label": "Section 4 overview, ZeRO-R targets the residual memory",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "targeted towards reducing the residual memory consumption"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Expert Parallelism",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Expert parallelism: replace the feed-forward block with experts, and a router sends each token to its top two; each expert lives on its own device.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1, MoE layer with top-2 gating",
+       "url": "https://arxiv.org/abs/2006.16668",
+       "quote": "with a variant of top-2 gating in both the encoder and the decoder"
+      },
+      {
+       "label": "Section 5.4, expert and data parallelism: each core has its own expert",
+       "url": "https://arxiv.org/abs/2101.03961",
+       "quote": "Because each core has its own expert"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Eight experts per layer make it thirty six point six billion parameters, but each token touches only eleven billion. That costs about one and two-thirds times the compute of the dense model.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, top-2 routing has two FFNs and larger FLOPS",
+       "url": "https://arxiv.org/abs/2101.03961",
+       "quote": "The MoE Transformer, using top-2 routing, has two experts which each apply a separate FFN to each token and thus its FLOPS are larger"
+      },
+      {
+       "label": "Section 2.1, Switch routes to a single expert",
+       "url": "https://arxiv.org/abs/2101.03961",
+       "quote": "we instead use a simplified strategy where we route to only a single expert"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Expert layers do an all-to-all to send tokens to the devices holding their experts, and another to return the results.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Runtime breakdown, MoE dispatch and combine are AllToAll",
+       "url": "https://arxiv.org/abs/2006.16668",
+       "quote": "cross-partition communication with AllToAll"
+      },
+      {
+       "label": "Section 5.4, all-to-all with each core's own expert",
+       "url": "https://arxiv.org/abs/2101.03961",
+       "quote": "Because each core has its own expert"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "In our toy, four thousand ninety six tokens, times two experts, times the hidden size: sixty seven megabytes out and the same back, per layer. Counting the backward pass, over eight gigabytes per training step.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Runtime breakdown figure, the backward pass has similar all-to-all breakdown",
+       "url": "https://arxiv.org/abs/2006.16668",
+       "quote": "Only the forward pass is shown, and the backward pass has similar breakdown"
+      },
+      {
+       "label": "Runtime breakdown, all-to-all dispatch and combine",
+       "url": "https://arxiv.org/abs/2006.16668",
+       "quote": "cross-partition communication with AllToAll"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Routers can favor some experts. Here, expert two gets a head start: twenty seven hundred assignments, against a fair one thousand.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, auxiliary loss to encourage a balanced load",
+       "url": "https://arxiv.org/abs/2101.03961",
+       "quote": "To encourage a balanced load across experts we add an auxiliary loss"
+      },
+      {
+       "label": "Section 2.2, capacity overflow for only a few experts",
+       "url": "https://arxiv.org/abs/2006.16668",
+       "quote": "as this would lead to a capacity overflow for only a few experts"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Tokens past an expert's capacity skip its computation and pass through the residual connection. The capacity factor sets the room each expert gets, and a factor above 1.0 gives a buffer for imbalance.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, dropped tokens",
+       "url": "https://arxiv.org/abs/2101.03961",
+       "quote": "If too many tokens are routed to an expert (referred to later as dropped tokens), computation is skipped"
+      },
+      {
+       "label": "Section 2.2, token passed through the residual connection",
+       "url": "https://arxiv.org/abs/2101.03961",
+       "quote": "the token representation is passed directly to the next layer through the residual connection"
+      },
+      {
+       "label": "Section 2.2, capacity factor buffer",
+       "url": "https://arxiv.org/abs/2101.03961",
+       "quote": "A capacity factor greater than 1.0 creates additional buffer"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The standard fix is an auxiliary loss that punishes the router when its load drifts from uniform. In this toy, turning the favoritism down leaves the worst expert at one point two times the mean.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, auxiliary loss is minimized under a uniform distribution",
+       "url": "https://arxiv.org/abs/2101.03961",
+       "quote": "The auxiliary loss of Equation 4 encourages uniform routing since it is minimized under a uniform distribution"
+      },
+      {
+       "label": "Section 2.2, auxiliary loss to encourage a balanced load",
+       "url": "https://arxiv.org/abs/2101.03961",
+       "quote": "To encourage a balanced load across experts we add an auxiliary loss"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Summary: data parallelism ships gradients; tensor parallelism ships activations at each layer; pipeline pays bubbles; ZeRO trades memory for bandwidth; experts ship the batch's tokens.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 7.1, all-reduce of gradients",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "The result of these two steps is an all-reduce"
+      },
+      {
+       "label": "Section 2.3, tensor: two all-reduces per layer",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "requiring only two all-reduce operations in the forward pass"
+      },
+      {
+       "label": "Section 2.2.1, pipeline bubble",
+       "url": "https://arxiv.org/abs/2104.04473",
+       "quote": "the pipeline bubble consists of"
+      },
+      {
+       "label": "Section 7.2.2, ZeRO 1.5x communication",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "which is 1.5x compared to the baseline"
+      },
+      {
+       "label": "Runtime breakdown, experts exchange tokens with all-to-all",
+       "url": "https://arxiv.org/abs/2006.16668",
+       "quote": "cross-partition communication with AllToAll"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

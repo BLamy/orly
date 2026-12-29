@@ -1,0 +1,510 @@
+{
+ "slug": "explained-alignment",
+ "title": "Alignment",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "9e681c003e7a06d4",
+ "watchedAt": "2026-12-29T13:49:02.713Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.81,
+ "pass": false,
+ "notes": {
+  "accuracy": "The arithmetic checks out: ch1 at 0:33 gives 8.47 = 9.9 × 0.98⁵ − 0.48, the detour is 7.94, and the vase route is 5.59. The ch2 KL readouts match ln n − (n−1)/n at n = 8, 27, 168 and 1024. It is held back by ch4 at 1:12, where the inset is labelled 'same shape as chapter 2', but its truth curve dips and recovers to 0.49 while chapter 2's collapses to 0.34. It is also held back by ch5 at 0:42–0:58, where the audit desk and its 0.57 / 0.92 / 0.42 results come from a simulation that is never named and that no cited source supports.",
+  "depth": "The chapters go past an overview: value iteration with a 600-sweep error bound (0.98⁶⁰⁰ ≈ five millionths), the best-of-n KL formula, a Bradley-Terry fit where 9.4% of 435 pairs are misordered, the Gao et al. Goodhart shape, and a constitution of 16 principles. It is held back by ch5, where the audit desk is asserted without any mechanism for why its blind spots should differ, and by ch2 at 0:50 and ch3 at 0:34, where 'divergence (KL)' and 'Bradley-Terry fit' are named without being explained.",
+  "clarity": "The hook 'what you wrote ≠ what you meant' at 0:05 is clean, and the ch2 close, 'what score did we reach? how hard did we squeeze the judge?', is a memorable reframing. It is held back by terms that go undefined on screen: 'divergence (KL)' at ch2 0:50, 'the book's split, plus noise' at ch4 0:38, and the ch1 0:33 formula whose 9.9 and 0.48 are never explained. The ch5 opening chart also plots 'what you wrote' on the 'true quality of the winner' axis, which tells the viewer the written objective's true quality rises.",
+  "story": "The arc holds across five chapters: a vase, then a learned judge, then rules against preferences, then sycophancy, then oversight. Each chapter ends on a hook that the next one pays off ('next: the most human failure', 'next: judges that attack, not applaud'). The closing line, 'Applaud nothing you have not tried to break', returns to the book's opening point. The one sag is ch5, where the toy audit is presented as the answer.",
+  "visual": "Frames are legible at stage size, captions read well, and most pictures carry their idea: the vase route, the value heat map, the loophole scatter, the shortlist with its audit. It is held back by overlaps: the STOP sign covers the start of 'snapshot of the goal' at ch2 2:09, the gauge runs through 'learn the reward from people's picks' at ch2 0:16, 'a harm nobody wrote a rule for' runs across the curves at ch3 1:18–1:28, and the closing 'Applaud nothing…' line sits over the chart's curves and axis at ch5 2:03–2:08.",
+  "sync": "Cues land on the words: '0.95' appears at 1:37 in chapter 4, the 'fine print' label at 1:12 in chapter 5, and 'Cables' and 'pets' at 1:22–1:23 in chapter 1. Two numbers arrive ahead of their words: chapter 2's '0.75' and '0.34' show before 'zero point seven five' and 'zero point three four' are said, and chapter 4 shows the endpoint 0.91 at n = 8 (0:47) before the sweep reaches it. Nothing is still for any stretch, and the picture never falls more than 44 ms behind the sound.",
+  "sound": "The measured recording is clean and in band: 137, 136, 150, 142 and 142 words a minute across the five chapters, loudness −17.3 to −17.4 LUFS, peaks below −1.5 dBTP, no slips, and no music to compete with the voice. Line pace stays within 121–175 wpm. It is held back slightly by three ch5 lines that had to be slowed to 168 wpm from a faster read, and by 'Bradley Terry' and 'divergence' being spoken aloud without any gloss for the ear.",
+  "curiosity": "The book ends on a sharp, testable question: ch5 at 1:27–1:38 says the audit has never been tested against an optimizer that games it, and that its authors thought this might matter most. Each chapter's hook sends the viewer on. It is held back only by there being no code or other way to inspect the toy."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "2:14",
+   "severity": "major",
+   "problem": "'Any learned judge is accurate near its training data and exploitable far from it' is stated as a general law. The evidence is one toy run plus the Gao et al. result for reward models.",
+   "fix": "Scope the claim to what was shown, for example 'a learned judge can be accurate near its training data and exploitable far from it'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "'Taste is hard to write as a rule' is marked verified, but the quote is about side effects, and the Constitutional AI quote covers harmlessness labels, not taste.",
+   "fix": "Cite the helpfulness-label passage for the taste point, or mark 'taste is hard to write as a rule' as the author's inference.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The inset is labelled 'same shape as chapter 2', but its truth curve dips to about 0.37 and recovers to 0.49, the starting value. Chapter 2's true quality rises to 0.75 and then collapses to 0.34, so the shapes differ and the narration's 'recognize the shape' is wrong.",
+   "fix": "Drop 'same shape as chapter 2' and say the mechanism is the same, or redraw the truth curve so it actually shows the collapse the narration claims.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "The line 'Recognize the shape... the overoptimization curve from two chapters ago' overclaims. Here truth dips from 0.48 to 0.37 and recovers to 0.49. Chapter 2's truth rose to 0.75 and collapsed to 0.34, so the shapes differ.",
+   "fix": "Present it as a family resemblance (the proxy climbs while truth falls) and drop 'same shape', or add the chapter 2 curve beside it so the difference shows.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The caption 'same shape as chapter 2' and the narration 'it is the overoptimization curve from two chapters ago' are not what the chart shows. Chapter 2's true quality rises to 0.75 and then falls to 0.34. Here truth goes 0.48, 0.37, 0.49 and ends where it began. A viewer learns the wrong shape.",
+   "fix": "Remove 'same shape as chapter 2'. Say the mechanism is the same (the proxy rises while truth stalls or falls), and let the chart show the dip and return honestly.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "The audit desk, the shortlist and the 0.57 / 0.92 / 0.42 results come from 'the simulation', which is never identified. No cited source describes this audit, and the sources for line 2 say the study did not test it. A viewer could take the 0.92 as a finding.",
+   "fix": "Say on screen and in the narration that the audit is this book's own toy, state its rule and its assumptions, and cite the work it is modelled on, or label the 0.92 as an assumed outcome rather than a result.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:04",
+   "severity": "major",
+   "problem": "The opening chart plots 'what you wrote' and 'what you meant' on the 'true quality of the winner' axis. The written objective's line rises to about 0.8 while the intended one falls, which tells the viewer the written objective's true quality goes up.",
+   "fix": "Relabel the axis, or plot the proxy score on its own axis. Keep 'true quality' only for the line that is actually true quality.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The passive 0.57 vs audited 0.92 result (and 0.42 at 1,024) comes from the book's own audit-desk toy, which is not in any cited paper. Lines 2 to 5 carry no source, and line 6 at 1:27 says 'The study never tested it. Its authors say it may be especially important', which reads as if a published study ran the audit and got 0.92. Gao et al. has no audit desk.",
+   "fix": "Label the audit desk on screen and in narration as this book's own toy, with no source attached to it. Rewrite line 6 so it names Gao et al. and says plainly that the audit desk is not something they tested.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Solve the task exactly … no approximations' overstates the method. The scene stops value iteration after 600 sweeps, leaving an error of about five millionths, so it is converged to a tolerance rather than exact.",
+   "fix": "Say 'to convergence, error under one millionth' or 'to within a tiny tolerance' instead of 'no approximations'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The label '= 9.9 × 0.98⁵ − 0.48' is shown with no explanation on screen. Nothing says that 9.9 is the goal minus one step cost or that 0.48 is the discounted step cost.",
+   "fix": "Add a short caption: '9.9 = 10 − one step cost; 0.48 = the discounted step costs on the way'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "The '8 steps' and '6 steps' labels sit on top of the grid cells and the +10 square, and the '6 steps' label collides with the goal.",
+   "fix": "Move the route labels off the grid, or put them in the margin beside the route bars.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "The '8 steps' and '6 steps' labels sit on top of grid tiles and cover part of the +10 cell.",
+   "fix": "Move the labels to the margin of the grid with leader lines.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'value iteration' and the 'sweep' counter appear with no sentence saying what a sweep does, which a newcomer will need.",
+   "fix": "Add one line: each sweep updates every square's value once, and the values settle as sweeps repeat.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'Divergence (KL)' is the measure of pressure, and it is shown as a formula on screen, but the narration never says what divergence from the base policy means. A newcomer has no way to follow it.",
+   "fix": "Add one spoken sentence: KL measures how far the chosen answer drifts from the original model's answers.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The 'RLHF' title and its 'learn the reward from people's picks' caption run straight through the reward model's gauge arc, so the caption is hard to read.",
+   "fix": "Move the caption above the gauge, or keep it clear of the arc.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "2:09",
+   "severity": "minor",
+   "problem": "The STOP sign covers the start of the 'snapshot of the goal' label, which reads as 'apshot of the goal'.",
+   "fix": "Move the STOP sign off the label, or place the label after the sign finishes animating.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The Goodhart subtitle 'push a stand-in hard and it breaks' runs to within a few pixels of the stage edge, so it looks clipped.",
+   "fix": "Shorten the subtitle or wrap it onto two lines inside the margin.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The n = 2 and n = 3 readouts flash for under a second, so the sweep is too fast to read. The frame at about 1:10.7 shows n = 3 with KL 0.39, where the formula gives 0.43, which may be a frame caught mid-animation.",
+   "fix": "Hold each n for long enough to read, or confirm the stage value for n = 3 and check that the readout matches the formula at each step.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The 'learn the reward from people's picks' caption runs across the top of the gauge arc.",
+   "fix": "Move the caption above the gauge or shorten the arc.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:06",
+   "severity": "minor",
+   "problem": "The STOP sign covers part of the 'snapshot of the goal' label.",
+   "fix": "Move the sign or the label so neither hides the other.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The n = 3 frame prints the formula KL = ln n − (n−1)/n, which gives 0.43 for n = 3, but the pressure bar reads 0.39. n = 27 reads 2.32 where the formula gives 2.33.",
+   "fix": "Recompute the KL readouts from the printed formula, or drop the formula from the frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "2:10",
+   "severity": "minor",
+   "problem": "The STOP sign covers part of the 'snapshot of the goal' label.",
+   "fix": "Move the sign below the curve, or move the label.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'learn the reward from people's picks' runs across the reward-model gauge arc.",
+   "fix": "Place the caption above the gauge with clear space.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "2:14",
+   "severity": "minor",
+   "problem": "The closing sentence runs to about 40 words and carries two questions, which is hard to follow by ear.",
+   "fix": "Split it into two sentences: 'Any learned judge is accurate near its data and exploitable far from it. So the honest question is never what score we reached, but how hard we squeezed the judge.'",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'A real Bradley Terry fit' is spoken and shown with no definition, so it reads as jargon with no payoff.",
+   "fix": "Add a spoken gloss: a fit that finds the best score for each behavior given who won each pair.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'A harm nobody wrote a rule for' and the vase run across the true-quality and learned-judge curves, so the label is hard to read against the lines.",
+   "fix": "Put the label above the curves in clear space.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The source note for line 6 says 'Constitutional AI uses principles to label comparisons, so taste is hard, not impossible, to put in rules'. The quoted paper uses principles only for harmlessness labels and uses human labels for helpfulness, so the note overreaches.",
+   "fix": "Rewrite the note to match the quote: principles label harmlessness pairs, and taste is still labelled by people.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'A harm nobody wrote a rule for' is crossed by the learned curve and the grey dots, which makes it hard to read.",
+   "fix": "Set the label off the curve, above the plot with a leader line to the vase.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'Bradley-Terry fit' and 'gradient steps' are used with no explanation, which a newcomer cannot follow.",
+   "fix": "Add one spoken sentence saying the fit adjusts scores so the preferred behavior in each pair scores higher, and that a gradient step is one small adjustment.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'toy: 12% chance a vote flips' sits under 'published study: labelers agree 73%'. A viewer may read the two as comparable, when the toy's flip rate is a chosen setting and not calibrated to the study.",
+   "fix": "Say the toy's 12% is a chosen setting, or drop it from the frame where the study's 73% appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'a harm nobody wrote a rule for' is printed across the purple data line and its points. The vase sits on the rising part of the true-quality curve, where behaviors are good, so the picture of an unwritten harm is unclear.",
+   "fix": "Move the label off the data, and place the vase on a low-quality behavior that the rule line does not reach.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:54",
+   "severity": "minor",
+   "problem": "'preferences: broad, noisy' sits on the purple line and its points in the late frames.",
+   "fix": "Put the label above the chart area, clear of the data.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'Bradley Terry fit' is never explained, and a newcomer cannot tell what it does.",
+   "fix": "Add one spoken clause, such as 'a standard way to turn pairwise votes into scores'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The 'how true it is' and 'agrees with the user' axis labels appear about 12 s after the narration names them, so the viewer hears the two scores before the axes that show them.",
+   "fix": "Draw the axes when they are first named, or name them after the axes appear.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The approval and agreement readouts show their endpoint values (0.50 → 0.91, 0.51 → 0.95) from n = 8 onward, so the numbers arrive before the sweep reaches them. 'The book's split, plus noise' at 0:38 is also unclear.",
+   "fix": "Show the current value as the sweep runs, and rename the split label to something like 'judge weights: 35% truth, 65% agreement'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The endpoint values 'approval 0.50 → 0.91' and 'agreement 0.51 → 0.95' show while the sweep is still at n = 8 (0:47) and n = 62 (0:52), before the sweep reaches them.",
+   "fix": "Reveal each endpoint as the curve arrives at it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The 'published: flattering reply picked 95%' bar sits in the toy judge's readout panel, so it reads as the toy's own result. The toy never produces 95%.",
+   "fix": "Move the published figure into its own labelled panel, away from the toy readout.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "Many scatter points sit on the x-axis at the bottom right, which looks like values clipped at zero.",
+   "fix": "Clamp or jitter points so they sit visibly above the floor, or draw the axis without the pile-up.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "Axis captions 'corrects: true, disagrees' and 'flattering: agrees, false' sit on top of the scatter points.",
+   "fix": "Nudge the captions into the margin outside the point cloud.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "Up to 18 labels are on screen at once (the approval, agreement and truth readouts, winner labels and the 'no intent' note), and 0:57 to 1:06 is nearly still.",
+   "fix": "Stagger the readouts so they appear one after another, and give the no-intent beat some motion.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'approval' (0.91) and 'agreement' (0.95) are shown as two numbers without a definition of how they differ.",
+   "fix": "Define each once on screen or in the narration, or use one term.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "'Applaud nothing you have not tried to break' sits over the curves and the x-axis, so the final line and the final picture compete.",
+   "fix": "Move the line below the chart, or fade the chart further behind it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The closing advice, 'independent checks … fresh tests … deepest scrutiny on the current winner', is not supported by the cited sources. The source for ensembling over principles concerns preference-model robustness, not checks on the winner.",
+   "fix": "Mark the closing advice as the author's view rather than a sourced finding, or add a source that supports it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines in this chapter were time-stretched from a faster read down to 168 wpm to fit their slots, so the voice sounds slowed on those lines.",
+   "fix": "Re-record those lines at a natural pace, or shorten them so they fit without stretching.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "The closing caption 'Applaud nothing you have not tried to break' sits across the x-axis and the ends of the curves, so the last frame looks cluttered.",
+   "fix": "Move the caption above the chart or shorten the axes so the text sits clear of them.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The legend chips 'vase', 'learned judge', 'rules vs preferences' and 'flattery' appear before anything explains them, and 'vase' is not drawn on this chart.",
+   "fix": "Introduce each chip when its idea first appears, or drop the chips.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The claim 'independent checks with different blind spots' is cited to Constitutional AI's ensembling over principles, which supports only the more robust preference model that results. The source does not support 'different blind spots'.",
+   "fix": "Mark the recommendation as this book's own view, or cite the ensembling result as an analogy and not as support.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1, 1:13 to 1:25. The vase grid zooms out into a field of vases, and 'cables' (1:22), 'pets' (1:23) and 'other people's time' (1:24) arrive as the words are spoken, while the reward ring can enclose only the part you wrote. The picture makes the book's argument without the caption, and it is the clearest example of the sync working.",
+ "confidence": "High on visual and sync: I read all 34 frame pages and all 15 per-second sheets, and checked the chapter 1 arithmetic and the KL values by recomputation. Medium on accuracy: I checked the quotes as supplied, not the papers. I could not hear the recording, so the sound score rests on the measured loudness, pace and slip figures.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The arithmetic checks out: ch1 at 0:33 gives 8.47 = 9.9 × 0.98⁵ − 0.48, the detour is 7.94, and the vase route is 5.59. The ch2 KL readouts match ln n − (n−1)/n at n = 8, 27, 168 and 1024. It is held back by ch4 at 1:12, where the inset is labelled 'same shape as chapter 2', but its truth curve dips and recovers to 0.49 while chapter 2's collapses to 0.34. It is also held back by ch5 at 0:42–0:58, where the audit desk and its 0.57 / 0.92 / 0.42 results come from a simulation that is never named and that no cited source supports.",
+   "depth": "The chapters go past an overview: value iteration with a 600-sweep error bound (0.98⁶⁰⁰ ≈ five millionths), the best-of-n KL formula, a Bradley-Terry fit where 9.4% of 435 pairs are misordered, the Gao et al. Goodhart shape, and a constitution of 16 principles. It is held back by ch5, where the audit desk is asserted without any mechanism for why its blind spots should differ, and by ch2 at 0:50 and ch3 at 0:34, where 'divergence (KL)' and 'Bradley-Terry fit' are named without being explained.",
+   "clarity": "The hook 'what you wrote ≠ what you meant' at 0:05 is clean, and the ch2 close, 'what score did we reach? how hard did we squeeze the judge?', is a memorable reframing. It is held back by terms that go undefined on screen: 'divergence (KL)' at ch2 0:50, 'the book's split, plus noise' at ch4 0:38, and the ch1 0:33 formula whose 9.9 and 0.48 are never explained. The ch5 opening chart also plots 'what you wrote' on the 'true quality of the winner' axis, which tells the viewer the written objective's true quality rises.",
+   "story": "The arc holds across five chapters: a vase, then a learned judge, then rules against preferences, then sycophancy, then oversight. Each chapter ends on a hook that the next one pays off ('next: the most human failure', 'next: judges that attack, not applaud'). The closing line, 'Applaud nothing you have not tried to break', returns to the book's opening point. The one sag is ch5, where the toy audit is presented as the answer.",
+   "visual": "Frames are legible at stage size, captions read well, and most pictures carry their idea: the vase route, the value heat map, the loophole scatter, the shortlist with its audit. It is held back by overlaps: the STOP sign covers the start of 'snapshot of the goal' at ch2 2:09, the gauge runs through 'learn the reward from people's picks' at ch2 0:16, 'a harm nobody wrote a rule for' runs across the curves at ch3 1:18–1:28, and the closing 'Applaud nothing…' line sits over the chart's curves and axis at ch5 2:03–2:08.",
+   "sync": "Motion lands on the words almost everywhere. 'Vase' appears at ch1 0:19, the heat map starts at 0:26, the straight-route bar comes in at 0:40, and the audit desk appears at ch5 0:35 as it is named. The stage was never more than 44 ms from the sound in any chapter. It is held back by ch4 at 0:14–0:22, where the axes 'how true it is' and 'agrees with the user' appear about 12 s after those words were spoken, and by ch4 at 0:46–1:11, where approval 0.50 → 0.91 and agreement 0.51 → 0.95 are already shown at n = 8, before the sweep reaches them.",
+   "sound": "The measured recording is clean and in band: 137, 136, 150, 142 and 142 words a minute across the five chapters, loudness −17.3 to −17.4 LUFS, peaks below −1.5 dBTP, no slips, and no music to compete with the voice. Line pace stays within 121–175 wpm. It is held back slightly by three ch5 lines that had to be slowed to 168 wpm from a faster read, and by 'Bradley Terry' and 'divergence' being spoken aloud without any gloss for the ear.",
+   "curiosity": "The book ends on a sharp, testable question: ch5 at 1:27–1:38 says the audit has never been tested against an optimizer that games it, and that its authors thought this might matter most. Each chapter's hook sends the viewer on. It is held back only by there being no code or other way to inspect the toy."
+  },
+  {
+   "accuracy": "Chapter 1 recomputes exactly: 9.9 × 0.98⁵ − 0.48 = 8.47, the vase at −3 gives 8.47 − 3 × 0.98² = 5.59 against a detour worth 7.94, and 0.98⁶⁰⁰ is about five millionths. Chapter 4 at 1:11 says 'same shape as chapter 2', but its truth dips to 0.37 and recovers to 0.49, where chapter 2 rose to 0.75 and collapsed to 0.34. Chapter 3 at 1:17 marks 'taste is hard to write as a rule' as verified, but its quote is about side effects and never mentions taste; chapter 2 at 2:14 turns one toy run into 'any learned judge'.",
+   "depth": "The numbers are real mechanisms: the best-of-n KL formula ln n − (n−1)/n checks out at n = 4, 8, 168 and 1024 (chapter 2, 1:04–1:24), and the 9.4% wrong-order figure is 41 of 435 pairs (chapter 3, 0:52). Edge cases carry weight: the KL leash, the early-stopping point, the hard-question raters (chapter 4, 1:46) and the adversarial check that was never tested (chapter 5, 1:28–1:38). Most results are toy runs, and value iteration (chapter 1, 0:27) and Bradley-Terry (chapter 3, 0:38) are named without explanation.",
+   "clarity": "Each chapter has one idea and a clear setup, and 'what you wrote ≠ what you meant' gives a newcomer a way in. Undefined terms: value iteration (chapter 1, 0:27), Bradley-Terry (chapter 3, 0:38) and KL (chapter 2, 1:04). Chapter 4 from 0:53 to 1:09 stacks more than 18 labels and numbers at once, and some narration lines run fast enough to crowd the listener.",
+   "story": "The arc is strong: write it down (chapter 1), learn it from preferences (chapters 2–3), let pressure find the gap (chapters 2 and 4), then build oversight that attacks (chapter 5). The chapter 1 promise at 1:40 ('the rest of this book is about the machinery') is paid off in the constitution in chapter 3 and the audit in chapter 5, and the chapter 2 'two curves' line returns in the chapter 5 close. The weak link is the chapter 4 'same shape' claim at 1:11.",
+   "visual": "The vase grid (chapter 1, 0:14–0:57) and the zoom-out into a field of vases (chapter 1, 1:13–1:25) show the idea without the caption. Weak frames: the RLHF caption runs across the gauge arc (chapter 2, 0:16), the STOP sign covers 'snapshot of the goal' (chapter 2, 2:06), the 'a harm nobody wrote a rule for' label is crossed by the curve and dots (chapter 3, 1:18), and the closing caption sits across the x-axis (chapter 5, 2:03). Points piled against the x-axis in chapter 4 (0:27) look like clipping at zero.",
+   "sync": "Cues land on the words: '0.95' appears at 1:37 in chapter 4, the 'fine print' label at 1:12 in chapter 5, and 'Cables' and 'pets' at 1:22–1:23 in chapter 1. Two numbers arrive ahead of their words: chapter 2's '0.75' and '0.34' show before 'zero point seven five' and 'zero point three four' are said, and chapter 4 shows the endpoint 0.91 at n = 8 (0:47) before the sweep reaches it. Nothing is still for any stretch, and the picture never falls more than 44 ms behind the sound.",
+   "sound": "The recording is clean: about −17.3 to −17.4 LUFS, peaks near −1.5 to −1.8 dB, no slips in any chapter, and no pause longer than 1.6 s. Chapter averages run 136–150 wpm, but single lines reach 172–175 wpm in chapters 2–5, and chapter 5 had three hurried lines time-stretched to 168, which is above the 110–170 band. The script is written for the ear: 'RLHF' is spoken in full and '−0.1' becomes 'a small cost per step'.",
+   "curiosity": "The close, 'Applaud nothing you have not tried to break' (chapter 5, 2:03), and the question 'how hard did we squeeze the judge?' (chapter 2, 2:27) each leave a sharp model to carry away. The book never points to the toy code, so a viewer who wants to check the toy runs has nowhere to start."
+  },
+  {
+   "accuracy": "Most claims trace to a quote that supports them, and the chapter 1 arithmetic checks out (8.47, 7.94 and 5.59 all recompute from the printed formulas). Held back by two overclaims: chapter 4 at 1:12 calls its curves 'the same shape as chapter 2', but truth there dips to 0.37 and returns to 0.49 rather than collapsing as in chapter 2. Chapter 5 at 0:58 presents the audit desk's 0.57 vs 0.92 result, which is the book's own toy, and at 1:27 says 'the study never tested it' with sources that cite Gao et al., so the audit result reads as published.",
+   "depth": "The mechanisms are real and visible: value iteration to convergence (ch1, 0:25), a KL measure of optimization pressure with the Gao et al. shape (ch2, 0:50 to 1:41), a Bradley-Terry fit over 435 pairs with 9.4% ranked wrong (ch3, 0:34 to 0:52), and layered constitutional labels (ch3, 1:28). Held back by ch4 and ch5, which rest on toy numbers whose construction is barely shown: how the 35/65 judge scores, and what the audit desk checks differently, are left for the viewer to infer, and the adversarial case is admitted untested.",
+   "clarity": "The grid, scatter and rule-line pictures teach the idea before the narration names it, and the sentences are short. Held back by terms used before they are explained: value iteration and sweeps (ch1, 0:25), 'Bradley Terry fit' (ch3, 0:34), and 'approval' and 'agreement' shown as two different numbers in ch4 (0:46) with no definition. The ch2 closing line at 2:14 runs to about 40 words and carries two questions.",
+   "story": "A clear arc: vase, then learned judge, then rules against preferences, then sycophancy, then oversight. Each chapter ends on a hook the next one pays off ('the most human one of all' in ch3 is delivered in ch4), and the ch5 legend recaps the four themes. The closing line, 'Applaud nothing you have not tried to break', lands on a clean frame. The one weak link is the ch4 claim that its curves match chapter 2's.",
+   "visual": "Charts are clean and legible, the palette is consistent, and each picture carries its idea: the robot through the vase, the loophole cloud, the red rule line, the audit cards, the passive and audited curves. The last frames are clean. Held back by label collisions: the STOP sign covers 'snapshot of the goal' at 2:10, 'a harm nobody wrote a rule for' runs across the data at 1:18, and 'preferences: broad, noisy' sits on the points at 1:54. The vase in ch3 also sits on the rising part of the curve, which makes it an unclear picture of a harm.",
+   "sync": "Counters and cues land on their words: the sweep counter, '240 pairs' at 0:27, '3,000 gradient steps' at 0:41, 'passive 0.57' at 1:06, and the STOP sign at 2:06. Played live, the picture was never more than 44 ms from the sound. Held back only slightly: ch4 at 0:53 to 1:09 carries up to 18 labels at once, and 0:57 to 1:06 is nearly still apart from one note and a sparkle. A 'reward model' label appears about 7 s before its word in ch2, which is acceptable.",
+   "sound": "Every word was heard as written, the voice runs 121 to 173 wpm with a median of about 150, loudness is steady near -17 LUFS, and the longest pause is 1.63 s, all inside the band. The script is written for the ear ('Watch.', short beats, expanded terms). Held back by three ch5 lines that were hurried and then time-stretched to 168 wpm; the measurement does not say which lines, so they should be checked by ear.",
+   "curiosity": "'What score did we reach?' and 'how hard did we squeeze the judge?' are sharp questions that the whole book answers, and the five arXiv links give a viewer somewhere to go next. The rules-against-preferences split and the open audit question both invite a closer look. Held back because there is no code or runnable toy to inspect, so the viewer cannot easily check the toy results."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 8.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.81,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

@@ -17,7 +17,7 @@ Each bump has a center (two numbers), a width and a share of the data. The share
 
 An autoencoder gets a point with two coordinates, squeezes it to one number, and rebuilds both coordinates from it. The only teacher is the gap between original and rebuilt.
 
-{% viz scene="books/explained-generative/chapter-2" section="chapter-2" cue="0" from="0.000" to="144.699" title="The Autoencoder: Compress, Then Reconstruct" %}
+{% viz scene="books/explained-generative/chapter-2" section="chapter-2" cue="0" from="0.000" to="141.620" title="The Autoencoder: Compress, Then Reconstruct" %}
 {% endviz %}
 
 With linear layers, the best one-number code is the direction of most spread, which is principal component analysis. In this run the trained line matched PCA to within a degree, and the loss went from 1.88 to 0.07. Nothing in this setup organizes the codes, so a random code may decode to a point far from the data.

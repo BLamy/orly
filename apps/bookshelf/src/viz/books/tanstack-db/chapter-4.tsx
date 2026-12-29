@@ -1,564 +1,583 @@
-// Loading from Your API — query collections and the sync pump
-//
-// Backed by: docs/collections/query-collection.md and packages/
-// query-db-collection/src/query.ts (queryCollectionOptions: queryKey, queryFn,
-// queryClient, getKey; a QueryObserver per hashed key; applySuccessfulResult
-// diffs the fetched array against collection._state.syncedData and emits
-// write({type:'insert'|'update'|'delete'}) inside begin()/commit(), then
-// markReady(); utils.refetch confirms optimistic writes; deferDataRefresh
-// holds stale in-flight results while a write is pending), packages/db/src/
-// collection/sync.ts (the begin/write/commit/markReady protocol every adapter
-// speaks), and docs/collections/* for the adapter roster. ONE machine: the
-// sync pump — a fetched snapshot tray scanned row by row against the store,
-// leaking only deltas.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
+// TanStack DB, chapter 4: a collection's ledger of rows diffs each snapshot from your API into a few deltas, then takes other plugs.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { Packet, RequestFlow, ServiceNode } from '../../primitives';
+import recording from './chapter-4.voice.json';
+import {
+  Arrow,
+  BLUE,
+  CARD,
+  CastDefs,
+  DELTA,
+  DIM,
+  DeltaChip,
+  FONT,
+  GREEN,
+  Glow,
+  INK,
+  Label,
+  MAG,
+  MONO,
+  Note,
+  PINK,
+  RED,
+  ReqDot,
+  RowCard,
+  SERVER,
+  Server,
+  StoreBox,
+  TxPill,
+  breathe,
+  clamp,
+  lerp,
+  smooth,
+  span,
+  stag,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+const voice = voiceTrack(recording);
+const P = 'tanstack-db-4';
 
-// ---------------------------------------------------------------------------
-// Layout
-// ---------------------------------------------------------------------------
+// ───────────────────────── layout ─────────────────────────
+const LED = { x: 640, y: 150, w: 300, h: 320 };
+const LED_X = LED.x + LED.w / 2;
+const SLOT_Y = [195, 255, 315, 375, 435];
+const CARD_W = 250;
+const CARD_H = 46;
+const TRAY_X = 390;
+const TRAY = { x: 255, y: 160, w: 270, h: 305 };
+const SRV = { x: 60, y: 175, w: 120, h: 250 };
+const SCREEN = { x: 1060, y: 220, w: 160, h: 180 };
+const STAMP_X = 958;
 
-const SERVER = { x: 1118, y: 118 } as const;
-
-const CFG = { x: 70, y: 74, w: 360, h: 128 } as const;
-const CFG_LINES = [
-  "queryCollectionOptions({",
-  "  queryKey: ['todos'],",
-  '  queryFn: () => fetch(…).json(),',
-  '  getKey: (item) => item.id,',
-  '})',
-];
-
-// The snapshot tray (what the fetch returned).
-const TRAY = { x: 782, y0: 236, w: 168, rowH: 34 } as const;
-// The tray's six rows and what the diff will decide about each.
-type Verdict = 'same' | 'update' | 'insert';
-const TRAY_ROWS: Array<{ label: string; verdict: Verdict }> = [
-  { label: 'todo 1', verdict: 'same' },
-  { label: 'todo 2', verdict: 'same' },
-  { label: 'todo 3 *', verdict: 'update' },
-  { label: 'todo 4', verdict: 'same' },
-  { label: 'todo 5', verdict: 'same' },
-  { label: 'todo 7 +', verdict: 'insert' },
-];
-// The synced store also holds todo 6, which the snapshot no longer contains.
-// Store rows the diff leaves alone (the 'only deltas move' beat dims these).
-const PLANE_UNCHANGED = [0, 1, 3, 4];
-
-const DIFF = { x: 540, y: 330, w: 184, h: 84 } as const;
-
-// The collection plane (single, flat — this chapter is about the base).
-const PLANE = { x: 96, y: 288, w: 306, h: 168 } as const;
-const planeSlot = (i: number) => ({
-  x: PLANE.x + 20 + (i % 3) * 96,
-  y: PLANE.y + 26 + Math.floor(i / 3) * 52,
-});
-// A thin optimistic strip above the plane (the write-path beat).
-const STRIP = { x: PLANE.x, y: 226, w: PLANE.w, h: 40 } as const;
-
-// The refresh gate on the server → tray path.
-const GATE_X = 968;
-
-// The adapter shelf.
-const SHELF_Y = 540;
-const ADAPTERS = ['query', 'electric', 'trailbase', 'rxdb', 'powersync', 'local storage', 'local only'];
-
-// Each camera frames its beat's subject inside the safe area above the caption band.
-const CAM_CFG: CameraState = { x: 250, y: 306, k: 1.3 };
-const CAM_DIFF: CameraState = { x: 523, y: 347, k: 1.25 };
-const CAM_WRITE: CameraState = { x: 650, y: 300, k: 1.05 };
-const CAM_SHELF: CameraState = { x: 639, y: 520, k: 1.15 };
-
-// Screen-space safe area (stage px) and the feather width for leaving it.
-const SAFE = { l: 24, t: 24, r: 1256, b: 616 } as const;
-const FEATHER = 40;
-
-// How much of a world-space box is inside the safe area under this camera:
-// 1 when comfortably framed, sliding to 0 as it reaches the edge.
-function inFrame(cam: CameraState, x: number, y: number, w: number, h: number): number {
-  const sx = (x - cam.x) * cam.k + STAGE_W / 2;
-  const sy = (y - cam.y) * cam.k + STAGE_H / 2;
-  const margin = Math.min(sx - SAFE.l, SAFE.r - (sx + w * cam.k), sy - SAFE.t, SAFE.b - (sy + h * cam.k));
-  return clamp01(margin / FEATHER);
-}
-
-// ---------------------------------------------------------------------------
-// Timeline
-// ---------------------------------------------------------------------------
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  srvU: ChannelRef<number>;
-  planeU: ChannelRef<number>;
-  cfgU: ChannelRef<number>;
-  fetchU: ChannelRef<number>;
-  trayU: ChannelRef<number>;
-  diffU: ChannelRef<number>;
-  scanU: ChannelRef<number>;
-  dUpd: ChannelRef<number>;
-  dIns: ChannelRef<number>;
-  dDel: ChannelRef<number>;
-  wInsU: ChannelRef<number>;
-  wReqU: ChannelRef<number>;
-  gateU: ChannelRef<number>;
-  gateOpenU: ChannelRef<number>;
-  refetchU: ChannelRef<number>;
-  confirmU: ChannelRef<number>;
-  shelfU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
+  const D = voice.duration;
+  const ch = (name: string, v = 0) => tl.channel<number>(name, v);
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const srvU = tl.channel('srvU', 0);
-  const planeU = tl.channel('planeU', 0); // the collection + its six rows
-  const cfgU = tl.channel('cfgU', 0); // config code lines
-  const fetchU = tl.channel('fetchU', 0); // queryFn round trip
-  const trayU = tl.channel('trayU', 0); // snapshot rows stagger in
-  const diffU = tl.channel('diffU', 0); // the differ box
-  const scanU = tl.channel('scanU', 0); // 0..6 sweep over the tray
-  const dUpd = tl.channel('dUpd', 0); // update delta flight
-  const dIns = tl.channel('dIns', 0); // insert delta flight
-  const dDel = tl.channel('dDel', 0); // delete marker on todo 6
-  const wInsU = tl.channel('wInsU', 0); // write: chip lands on the strip
-  const wReqU = tl.channel('wReqU', 0); // write: post to backend
-  const gateU = tl.channel('gateU', 0); // the deferDataRefresh gate + held chip
-  const gateOpenU = tl.channel('gateOpenU', 0); // gate opens, held chip proceeds
-  const refetchU = tl.channel('refetchU', 0); // confirming refetch
-  const confirmU = tl.channel('confirmU', 0); // optimistic chip retires
-  const shelfU = tl.channel('shelfU', 0); // adapter shelf
-  const closeU = tl.channel('closeU', 0);
+  const clock = ch('clock');
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  const on = voice.on;
+  const after = voice.after;
+  const at = voice.at;
 
-  // — Beat 1 · hook —
-  tl.caption({
-    at: 0.5,
-    dur: 6.0,
-    text: 'Collections do not invent data — they sync it. And the plainest place to sync from is the backend you already have.',
-  });
-  tl.tween(planeU, 1, { at: 0.8, dur: 1.4, ease: ease.draw });
-  tl.tween(srvU, 1, { at: 2.0, dur: 0.8, ease: ease.enter });
-  tl.hold(6.5, 0.5);
+  // line 0: the collection syncs from your backend
+  const led = ch('led');
+  tl.tween(led, 1, { at: 0, dur: 0.6, ease: ease.enter });
+  const srv = ch('srv');
+  tl.tween(srv, 1, { at: on(0, 'sync') - 0.3, dur: 0.5, ease: ease.enter });
+  const syncArrow = ch('syncArrow');
+  tl.tween(syncArrow, 1, { at: on(0, 'sync'), dur: 0.8, ease: ease.draw });
+  const fill0 = ch('fill0');
+  tl.tween(fill0, 1, { at: on(0, 'sync') + 0.2, dur: 1.6, ease: ease.linear });
+  const have = ch('have');
+  tl.tween(have, 1, { at: on(0, 'backend'), dur: 1.0, ease: ease.linear });
 
-  // — Beat 2 · the config —
-  tl.caption({
-    at: 7.0,
-    dur: 7.0,
-    text: 'You describe the source once: a query key, a fetch function, and how to pull a key out of each row. Tan Stack Query does the fetching; the collection does the rest.',
-  });
-  tl.tween(cam, CAM_CFG, { at: 7.2, dur: 1.4, ease: ease.move });
-  tl.tween(cfgU, CFG_LINES.length, { at: 7.8, dur: 1.8, ease: ease.enter });
-  tl.hold(14.0, 0.5);
+  // line 1: the source, described once
+  const tags = ch('tags');
+  tl.tween(tags, 1, { at: on(1, 'query key'), dur: 0.5, ease: ease.pop });
+  tl.tween(tags, 2, { at: on(1, 'fetch function'), dur: 0.5, ease: ease.pop });
+  tl.tween(tags, 3, { at: on(1, 'how to pull'), dur: 0.5, ease: ease.pop });
+  const tsq = ch('tsq');
+  tl.tween(tsq, 1, { at: on(1, 'Tan Stack Query'), dur: 0.5, ease: ease.pop });
+  const rest = ch('rest');
+  tl.tween(rest, 1, { at: on(1, 'the collection does'), dur: 1.2, ease: ease.linear });
+  const l1Out = ch('l1Out');
+  tl.tween(l1Out, 1, { at: at(2), dur: 0.5, ease: ease.move });
 
-  // — Beat 3 · the snapshot —
-  tl.caption({
-    at: 14.5,
-    dur: 5.5,
-    text: 'When the fetch lands you get a plain array back — a snapshot of the truth as the server sees it.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 14.7, dur: 1.3, ease: ease.move });
-  tl.tween(fetchU, 1, { at: 15.2, dur: 1.8, ease: ease.linear });
-  tl.tween(trayU, TRAY_ROWS.length, { at: 16.8, dur: 1.6, ease: ease.enter });
-  tl.hold(20.0, 0.5);
+  // line 2: a snapshot lands
+  const s1 = ch('s1');
+  tl.tween(s1, 1, { at: on(2, 'fetch lands'), dur: 1.2, ease: ease.move });
+  const trayName = ch('trayName');
+  tl.tween(trayName, 1, { at: on(2, 'plain array'), dur: 0.5, ease: ease.enter });
+  const snapName = ch('snapName');
+  tl.tween(snapName, 1, { at: on(2, 'snapshot'), dur: 0.5, ease: ease.enter });
 
-  // — Beat 4 · don't replace, diff —
-  tl.caption({
-    at: 20.5,
-    dur: 6.0,
-    text: 'Here is the clever part: the collection does not replace its contents. It runs a diff — every incoming row is compared against the synced store.',
-  });
-  tl.tween(cam, CAM_DIFF, { at: 20.7, dur: 1.4, ease: ease.move });
-  tl.tween(diffU, 1, { at: 21.4, dur: 0.8, ease: ease.enter });
-  tl.hold(26.5, 0.5);
+  // line 3: compare, don't replace
+  const replace = ch('replace');
+  tl.tween(replace, 1, { at: on(3, 'replace'), dur: 0.7, ease: ease.draw });
+  const compare = ch('compare');
+  tl.tween(compare, 1, { at: on(3, 'compares'), dur: 1.2, ease: ease.draw });
 
-  // — Beat 5 · the verdicts —
-  tl.caption({
-    at: 27.0,
-    dur: 8.0,
-    text: 'Unchanged rows pass through in silence. A changed row becomes an update. A brand new row becomes an insert. And a row that stopped coming back becomes a delete.',
-  });
-  tl.tween(scanU, TRAY_ROWS.length, { at: 27.4, dur: 4.6, ease: ease.linear });
-  tl.tween(dUpd, 1, { at: 29.6, dur: 1.1, ease: ease.linear });
-  tl.tween(dIns, 1, { at: 31.8, dur: 1.1, ease: ease.linear });
-  tl.tween(dDel, 1, { at: 33.2, dur: 0.9, ease: ease.enter });
-  tl.hold(35.0, 0.5);
+  // line 4: stamps
+  const st1 = ch('st1');
+  tl.tween(st1, 1, { at: on(4, 'Unchanged'), dur: 0.5, ease: ease.pop });
+  const silent = ch('silent');
+  tl.tween(silent, 1, { at: on(4, 'silence') - 0.3, dur: 0.8, ease: ease.move });
+  const st2 = ch('st2');
+  tl.tween(st2, 1, { at: on(4, 'changed'), dur: 0.5, ease: ease.pop });
+  const upd = ch('upd');
+  tl.tween(upd, 1, { at: on(4, 'update'), dur: 0.8, ease: ease.move });
+  const st4 = ch('st4');
+  tl.tween(st4, 1, { at: on(4, 'brand new'), dur: 0.5, ease: ease.pop });
+  const ins = ch('ins');
+  tl.tween(ins, 1, { at: on(4, 'insert'), dur: 0.9, ease: ease.move });
+  const st3 = ch('st3');
+  tl.tween(st3, 1, { at: on(4, 'stopped'), dur: 0.5, ease: ease.pop });
+  const del = ch('del');
+  tl.tween(del, 1, { at: on(4, 'delete') - 0.2, dur: 1.0, ease: ease.move });
+  const l4Out = ch('l4Out');
+  tl.tween(l4Out, 1, { at: at(5), dur: 0.5, ease: ease.move });
+  const compact = ch('compact');
+  tl.tween(compact, 1, { at: at(5) + 0.2, dur: 0.8, ease: ease.move });
 
-  // — Beat 6 · only deltas move —
-  tl.caption({
-    at: 35.5,
-    dur: 6.5,
-    text: 'Only those deltas enter the store, so only those deltas ride the live query pipelines to your screens. A refetch that changes nothing repaints nothing.',
-  });
-  tl.hold(42.0, 0.5);
+  // line 5: only deltas ride on; a refetch with no change repaints nothing
+  const screen = ch('screen');
+  tl.tween(screen, 1, { at: on(5, 'Only'), dur: 0.6, ease: ease.enter });
+  const ride = ch('ride');
+  tl.tween(ride, 1, { at: on(5, 'ride'), dur: 1.6, ease: ease.move });
+  const onlyTag = ch('onlyTag');
+  tl.tween(onlyTag, 1, { at: on(5, 'Only'), dur: 0.5, ease: ease.enter });
+  const s2 = ch('s2');
+  tl.tween(s2, 1, { at: on(5, 'A refetch'), dur: 1.0, ease: ease.move });
+  const same2 = ch('same2');
+  tl.tween(same2, 1, { at: on(5, 'changes nothing'), dur: 0.5, ease: ease.enter });
+  const noRepaint = ch('noRepaint');
+  tl.tween(noRepaint, 1, { at: on(5, 'repaints'), dur: 0.5, ease: ease.enter });
+  const l5Out = ch('l5Out');
+  tl.tween(l5Out, 1, { at: at(6), dur: 0.5, ease: ease.move });
 
-  // — Beat 7 · the write path —
-  tl.caption({
-    at: 42.5,
-    dur: 6.5,
-    text: 'Writes run the same loop in reverse. Your insert lands in the optimistic layer instantly, and the insert handler posts it to the backend.',
-  });
-  tl.tween(cam, CAM_WRITE, { at: 42.7, dur: 1.4, ease: ease.move });
-  tl.tween(wInsU, 1, { at: 43.6, dur: 0.7, ease: ease.pop });
-  tl.tween(wReqU, 1, { at: 44.8, dur: 2.0, ease: ease.linear });
-  tl.hold(49.0, 0.5);
+  // line 6: a write, in reverse
+  const optLayer = ch('optLayer');
+  tl.tween(optLayer, 1, { at: on(6, 'Writes'), dur: 0.8, ease: ease.enter });
+  const newTodo = ch('newTodo');
+  tl.tween(newTodo, 1, { at: on(6, 'lands') - 0.1, dur: 0.6, ease: ease.enter });
+  const post = ch('post');
+  tl.tween(post, 1, { at: on(6, 'insert handler'), dur: 0.9, ease: ease.draw });
+  const postDot = ch('postDot');
+  tl.tween(postDot, 1, { at: on(6, 'posts'), dur: 1.0, ease: ease.move });
 
-  // — Beat 8 · refetch confirms —
-  tl.caption({
-    at: 49.5,
-    dur: 6.5,
-    text: 'Then the handler refetches. The fresh snapshot contains your row, the diff writes it into synced truth, and the optimistic copy retires.',
-  });
-  tl.tween(refetchU, 1, { at: 50.4, dur: 1.8, ease: ease.linear });
-  tl.tween(confirmU, 1, { at: 52.6, dur: 1.0, ease: ease.move });
-  tl.hold(56.0, 0.5);
+  // line 7: the handler refetches; the diff writes the row; the copy retires
+  const refetch = ch('refetch');
+  tl.tween(refetch, 1, { at: on(7, 'refetches'), dur: 0.8, ease: ease.draw });
+  const s3 = ch('s3');
+  tl.tween(s3, 1, { at: on(7, 'fresh snapshot'), dur: 1.0, ease: ease.move });
+  const quiet3 = ch('quiet3');
+  tl.tween(quiet3, 1, { at: on(7, 'contains') + 0.4, dur: 0.8, ease: ease.move });
+  const write5 = ch('write5');
+  tl.tween(write5, 1, { at: on(7, 'diff writes'), dur: 0.9, ease: ease.move });
+  const retire = ch('retire');
+  tl.tween(retire, 1, { at: on(7, 'optimistic copy'), dur: 1.0, ease: ease.move });
+  const youWrite = ch('youWrite');
+  tl.tween(youWrite, 1, { at: on(7, 'refetches'), dur: 0.5, ease: ease.enter });
+  const l7Out = ch('l7Out');
+  tl.tween(l7Out, 1, { at: at(8), dur: 0.5, ease: ease.move });
 
-  // — Beat 9 · the gate —
-  tl.caption({
-    at: 56.5,
-    dur: 7.0,
-    text: 'One guard makes this safe: while a write is still in flight, incoming refreshes wait at a gate. A stale snapshot never gets to wipe out your optimism.',
-  });
-  tl.tween(gateU, 1, { at: 57.4, dur: 0.8, ease: ease.enter });
-  tl.tween(gateOpenU, 1, { at: 61.6, dur: 1.2, ease: ease.move });
-  tl.hold(63.5, 0.5);
+  // line 8: a gate holds stale refreshes while a write persists
+  const w6 = ch('w6');
+  tl.tween(w6, 1, { at: on(8, 'while a write'), dur: 0.6, ease: ease.enter });
+  const gate = ch('gate');
+  tl.tween(gate, 1, { at: on(8, 'incoming'), dur: 0.6, ease: ease.enter });
+  const s4 = ch('s4');
+  tl.tween(s4, 1, { at: on(8, 'incoming'), dur: 1.0, ease: ease.move });
+  const gateName = ch('gateName');
+  tl.tween(gateName, 1, { at: on(8, 'gate'), dur: 0.4, ease: ease.pop });
+  const waits = ch('waits');
+  tl.tween(waits, 1, { at: on(8, 'A stale'), dur: 0.5, ease: ease.enter });
+  const l8Out = ch('l8Out');
+  tl.tween(l8Out, 1, { at: at(9), dur: 0.6, ease: ease.move });
 
-  // — Beat 10 · the adapter shelf —
-  tl.caption({
-    at: 64.0,
-    dur: 7.5,
-    text: 'And this whole loading strategy is a plug. Swap it for a real-time sync engine, a local database, or plain browser storage — the collection interface never changes.',
-  });
-  tl.tween(cam, CAM_SHELF, { at: 64.2, dur: 1.4, ease: ease.move });
-  tl.tween(shelfU, ADAPTERS.length, { at: 65.0, dur: 2.2, ease: ease.enter });
-  tl.hold(71.5, 0.5);
+  // line 9: the loading strategy is a plug
+  const socket = ch('socket');
+  tl.tween(socket, 1, { at: on(9, 'plug'), dur: 0.6, ease: ease.enter });
+  const plug = ch('plug');
+  tl.tween(plug, 1, { at: on(9, 'real-time') - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(plug, 2, { at: on(9, 'local database') - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(plug, 3, { at: on(9, 'browser') - 0.1, dur: 0.6, ease: ease.move });
+  const pop = ch('pop');
+  tl.tween(pop, 1, { at: on(9, 'Swap'), dur: 0.5, ease: ease.move });
+  const steady = ch('steady');
+  tl.tween(steady, 1, { at: on(9, 'collection interface'), dur: 1.2, ease: ease.linear });
 
-  // — Beat 11 · close —
-  tl.caption({
-    at: 72.0,
-    dur: 6.5,
-    text: 'Load from what you have today, and upgrade the plumbing when you need to. Your queries and your writes never have to care.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 72.2, dur: 1.5, ease: ease.move });
-  tl.tween(closeU, 1, { at: 73.0, dur: 1.3, ease: ease.move });
-  tl.hold(78.5, 1.4);
+  // line 10: same query; handlers change
+  tl.tween(plug, 4, { at: on(10, 'Load'), dur: 0.7, ease: ease.move });
+  const chipA = ch('chipA');
+  tl.tween(chipA, 1, { at: on(10, 'today'), dur: 0.5, ease: ease.enter });
+  const upgrade = ch('upgrade');
+  tl.tween(upgrade, 1, { at: on(10, 'upgrade'), dur: 0.7, ease: ease.enter });
+  const query = ch('query');
+  tl.tween(query, 1, { at: on(10, 'queries'), dur: 0.6, ease: ease.pop });
+  const swapIn = ch('swapIn');
+  tl.tween(swapIn, 1, { at: on(10, 'write handlers'), dur: 0.8, ease: ease.move });
+  tl.tween(plug, 5, { at: on(10, 'write handlers'), dur: 0.8, ease: ease.move });
 
   return {
-    tl,
-    cam,
-    srvU,
-    planeU,
-    cfgU,
-    fetchU,
-    trayU,
-    diffU,
-    scanU,
-    dUpd,
-    dIns,
-    dDel,
-    wInsU,
-    wReqU,
-    gateU,
-    gateOpenU,
-    refetchU,
-    confirmU,
-    shelfU,
-    closeU,
+    tl, cam, clock, led, srv, syncArrow, fill0, have, tags, tsq, rest, l1Out, s1, trayName, snapName, replace, compare,
+    st1, silent, st2, upd, st4, ins, st3, del, l4Out, compact, screen, ride, onlyTag, s2, same2, noRepaint, l5Out,
+    optLayer, newTodo, post, postDot, refetch, s3, quiet3, write5, retire, youWrite, l7Out, w6, gate, s4, gateName, waits,
+    l8Out, socket, plug, pop, steady, chipA, upgrade, query, swapIn,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
+// ───────────────────────── pieces ─────────────────────────
+function Stamp({ y, text, color, op }: { y: number; text: string; color: string; op: number }) {
+  if (op <= 0.001) return null;
+  const pop = 1 + 0.25 * (1 - clamp(op * 1.5));
+  return (
+    <g opacity={op} transform={`translate(${STAMP_X},${y}) scale(${pop}) translate(${-STAMP_X},${-y})`}>
+      <Label x={STAMP_X} y={y} text={text} size={23} color={color} anchor="start" weight={800} />
+    </g>
+  );
+}
 
-const VERDICT_COLOR: Record<Verdict, string> = {
-  same: colors.MUTED,
-  update: colors.WARM,
-  insert: colors.POSITIVE,
-};
+const PLUGS: { a: string; b?: string }[] = [
+  { a: 'query fetch' },
+  { a: 'sync engine,', b: 'like ElectricSQL' },
+  { a: 'local database' },
+  { a: 'browser storage' },
+  { a: 'query fetch' },
+  { a: 'sync engine' },
+];
+
+function Plug({ i, val, popOut, y }: { i: number; val: number; popOut: number; y: number }) {
+  const d = val - i;
+  const away = Math.abs(d);
+  const off = Math.max(away < 1 ? away * 380 : 380, popOut * 70);
+  const op = away < 1 ? 1 - away : 0;
+  if (op <= 0.001) return null;
+  const x1 = LED.x - 16 - off; // the plug's nose
+  const x0 = x1 - 250;
+  return (
+    <g opacity={op}>
+      <path d={`M40,${y} C${x0 - 60},${y} ${x0 - 40},${y} ${x0},${y}`} stroke="#5d6a82" strokeWidth={10} fill="none" strokeLinecap="round" />
+      <rect x={x0 + 4} y={y - 40} width={250} height={80} rx={16} fill="#05070c" opacity={0.5} />
+      <rect x={x0} y={y - 44} width={250} height={80} rx={16} fill="#1d2433" stroke="#9aa6b8" strokeWidth={3} />
+      <rect x={x1} y={y - 22} width={18} height={12} rx={3} fill="#c9d1de" />
+      <rect x={x1} y={y + 4} width={18} height={12} rx={3} fill="#c9d1de" />
+      {PLUGS[i].b ? (
+        <g>
+          <Label x={x0 + 125} y={y - 18} text={PLUGS[i].a} size={23} weight={700} halo={false} />
+          <Label x={x0 + 125} y={y + 12} text={PLUGS[i].b ?? ''} size={21} color={DIM} weight={600} halo={false} />
+        </g>
+      ) : (
+        <Label x={x0 + 125} y={y - 4} text={PLUGS[i].a} size={24} weight={700} halo={false} />
+      )}
+    </g>
+  );
+}
+
+type Row = { id: number; title: string };
+function TrayCards({ rows, slots, op, stampSame = 0, fadeIds = {}, moveIds = {} }: { rows: Row[]; slots: number[]; op: number; stampSame?: number; fadeIds?: Record<number, number>; moveIds?: Record<number, { x: number; y: number; u: number }> }) {
+  if (op <= 0.001) return null;
+  return (
+    <g>
+      {rows.map((r, k) => {
+        const y0 = SLOT_Y[slots[k]];
+        const fade = fadeIds[r.id] ?? 0;
+        const mv = moveIds[r.id];
+        const x = mv ? lerp(TRAY_X, mv.x, smooth(mv.u)) : TRAY_X;
+        const y = mv ? lerp(y0, mv.y, smooth(mv.u)) : y0;
+        const cop = op * (1 - fade) * (mv && mv.u >= 1 ? 0 : 1);
+        if (cop <= 0.001) return null;
+        return (
+          <g key={r.id}>
+            <RowCard p={P} x={x} y={y} w={230} h={CARD_H} title={`${r.id}  ${r.title}`} size={22} op={cop} />
+            {stampSame > 0 && <Label x={TRAY.x - 8} y={y} text="same" size={20} color={DIM} anchor="end" op={stampSame * cop} weight={800} />}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const srvU = s.get(scene.srvU);
-  const planeU = s.get(scene.planeU);
-  const cfgU = s.get(scene.cfgU);
-  const fetchU = s.get(scene.fetchU);
-  const trayU = s.get(scene.trayU);
-  const diffU = s.get(scene.diffU);
-  const scanU = s.get(scene.scanU);
-  const dUpd = s.get(scene.dUpd);
-  const dIns = s.get(scene.dIns);
-  const dDel = s.get(scene.dDel);
-  // The config card steps back as the diff comes in (rides the diff window).
-  const ctxU = diffU;
-  // Unchanged rows recede once the delete lands: only deltas remain (rides the delete window).
-  const focusU = dDel;
-  const wInsU = s.get(scene.wInsU);
-  const wReqU = s.get(scene.wReqU);
-  const gateU = s.get(scene.gateU);
-  const gateOpenU = s.get(scene.gateOpenU);
-  const refetchU = s.get(scene.refetchU);
-  const confirmU = s.get(scene.confirmU);
-  const shelfU = s.get(scene.shelfU);
-  const closeU = s.get(scene.closeU);
+  const v = (c: ChannelRef<number>) => s.get(c);
+  const clock = v(scene.clock);
+  const led = v(scene.led);
+  const srvOp = v(scene.srv) * (1 - v(scene.l8Out));
+  const l1Out = v(scene.l1Out);
+  const l4Out = v(scene.l4Out);
+  const l5Out = v(scene.l5Out);
+  const l7Out = v(scene.l7Out);
+  const l8Out = v(scene.l8Out);
+  const compact = smooth(v(scene.compact));
+  const upd = v(scene.upd);
+  const ins = v(scene.ins);
+  const del = v(scene.del);
+  const fill0 = v(scene.fill0);
+  const ride = v(scene.ride);
+  const steady = v(scene.steady);
 
-  const dimAll = 1 - closeU * 0.86;
-  // The shelf beat pushes the earlier machinery back so the adapters read first.
-  const dimCtx = dimAll * (1 - 0.65 * clamp01(shelfU * 2));
-  const diffCx = DIFF.x + DIFF.w / 2;
-  const diffCy = DIFF.y + DIFF.h / 2;
+  // ledger rows
+  const slot4 = lerp(SLOT_Y[3], SLOT_Y[2], compact);
+  const rows: { key: string; y: number; title: string; op: number; opt?: number; struck?: number; hot?: number; hotColor?: string; lift?: number }[] = [];
+  const f = (k: number) => smooth(stag(fill0, k, 3, 0.5));
+  rows.push({ key: '1', y: SLOT_Y[0], title: '1  buy milk', op: f(0) });
+  rows.push({ key: '2', y: SLOT_Y[1], title: upd > 0.5 ? '2  walk the dog' : '2  walk dog', op: f(1), hot: Math.sin(Math.PI * clamp(upd)), hotColor: DELTA });
+  rows.push({ key: '3', y: SLOT_Y[2], title: '3  pay rent', op: f(2) * (1 - smooth(span(del, 0.55, 1))), struck: smooth(span(del, 0, 0.5)), hot: Math.sin(Math.PI * clamp(del)) * 0.8, hotColor: RED });
+  rows.push({ key: '4', y: slot4, title: '4  call Sam', op: ins >= 1 ? 1 : 0 });
+  const write5 = v(scene.write5);
+  const retire = v(scene.retire);
+  const newTodo = v(scene.newTodo);
+  rows.push({ key: '5o', y: SLOT_Y[3] - (1 - smooth(newTodo)) * 120 - retire * 30, title: write5 > 0.3 ? '' : '5  new todo', op: smooth(newTodo) * (1 - retire), opt: 1 });
+  rows.push({ key: '5s', y: SLOT_Y[3], title: '5  new todo', op: smooth(write5), hot: Math.sin(Math.PI * clamp(write5)) * 0.8, hotColor: GREEN });
+  const w6 = v(scene.w6) * (1 - l8Out);
+  rows.push({ key: '6o', y: SLOT_Y[4] - (1 - smooth(v(scene.w6))) * 120, title: '6  water plants', op: w6, opt: 1 });
+  // the write settles and the row stays, now as a synced one
+  rows.push({ key: '6s', y: SLOT_Y[4], title: '6  water plants', op: l8Out });
+
+  const optLayer = v(scene.optLayer) * (1 - l8Out);
+
+  // snapshots
+  const s1 = v(scene.s1) * (1 - l4Out);
+  const s2 = v(scene.s2) * (1 - l5Out);
+  const s3 = v(scene.s3) * (1 - l7Out);
+  const s4 = v(scene.s4) * (1 - l8Out);
+  const trayOp = Math.max(smooth(s1), s2, s3, s4);
+  const fromSrv = (u: number) => ({ x: lerp(SRV.x + SRV.w, TRAY_X, smooth(u)) });
+
+  const compare = v(scene.compare) * (1 - l4Out);
+  const replace = v(scene.replace) * (1 - smooth(span(v(scene.compare), 0, 0.5)));
+
+  const screenOp = v(scene.screen);
+  const screenRows = ride >= 0.95 ? ['buy milk', 'walk the dog', 'call Sam'] : ['buy milk', 'walk dog', 'pay rent'];
+  const screenRows2 = write5 >= 0.5 ? [...screenRows, 'new todo'] : newTodo > 0.5 ? [...screenRows, 'new todo'] : screenRows;
+  const screenList = v(scene.w6) > 0.5 ? [...screenRows2, 'water plants'] : screenRows2;
+
+  const plugVal = v(scene.plug);
+  const socket = v(scene.socket);
+  const pop = v(scene.pop);
+  const swapIn = v(scene.swapIn);
+  const upgrade = v(scene.upgrade);
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* ---- backend ---- */}
-        <g opacity={dimCtx * inFrame(cam, SERVER.x - 79, SERVER.y - 30, 158, 60)}>
-          <ServiceNode x={SERVER.x} y={SERVER.y} kind="server" label="your backend" sublabel="GET /api/todos" w={158} u={srvU} />
-        </g>
+    <Camera {...s.get(scene.cam)}>
+      <CastDefs p={P} />
 
-        {/* ---- config card ---- */}
-        <g opacity={dimCtx * clamp01(cfgU) * (1 - ctxU) * inFrame(cam, CFG.x, CFG.y, CFG.w, CFG.h)}>
-          <rect x={CFG.x} y={CFG.y} width={CFG.w} height={CFG.h} rx={12} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.2} />
-          {CFG_LINES.map((line, i) => (
-            <text key={i} x={CFG.x + 18} y={CFG.y + 30 + i * 20} fill={i === 0 || i === CFG_LINES.length - 1 ? colors.ACCENT : colors.TEXT} fontSize={13} fontFamily="ui-monospace, monospace" opacity={clamp01(cfgU - i)}>
-              {line}
-            </text>
+      {/* the backend */}
+      <Server p={P} x={SRV.x} y={SRV.y} w={SRV.w} h={SRV.h} op={srvOp} clock={clock} slots={5} />
+      {v(scene.have) > 0 && v(scene.have) < 1 && <Glow x={SRV.x + SRV.w / 2} y={SRV.y + SRV.h / 2} r={140} color={SERVER} op={Math.sin(Math.PI * v(scene.have))} />}
+      <Label x={SRV.x + SRV.w / 2} y={SRV.y - 28} text="your backend" size={26} color={SERVER} op={srvOp} />
+
+      {/* line 0–1: sync arrow with the source's three options */}
+      <Arrow a={[SRV.x + SRV.w + 10, 315]} b={[LED.x - 12, 315]} color={MAG} width={5} u={v(scene.syncArrow)} op={1 - l1Out} head={15} />
+      <Label x={TRAY_X + 20} y={345} text="sync" size={26} color="#ffb3dc" op={v(scene.syncArrow) * (1 - l1Out)} weight={700} />
+      {fill0 > 0 && fill0 < 1 &&
+        [0, 1, 2].map((k) => {
+          const u = clamp(fill0 * 1.6 - k * 0.3);
+          if (u <= 0 || u >= 1) return null;
+          return <RowCard key={k} p={P} x={lerp(SRV.x + SRV.w + 40, LED_X, smooth(u))} y={lerp(315, SLOT_Y[k], smooth(u))} w={120} h={30} lines op={Math.min(1, (1 - u) * 6)} />;
+        })}
+      {['queryKey', 'queryFn', 'getKey: row id'].map((t, i) => {
+        const u = clamp(v(scene.tags) - i);
+        if (u <= 0) return null;
+        const y = 180 + i * 46;
+        return (
+          <g key={t} opacity={u * (1 - l1Out)}>
+            <rect x={TRAY_X - 110} y={y - 20} width={240} height={40} rx={10} fill="#1a1f2c" stroke={i === 1 && v(scene.tsq) > 0 ? DELTA : '#ffb3dc'} strokeWidth={2.5} />
+            <Label x={TRAY_X + 10} y={y + 1} text={t} size={22} font={MONO} weight={700} halo={false} />
+            <line x1={TRAY_X + 10} y1={y + 20} x2={TRAY_X + 10} y2={i === 2 ? 306 : y + 26} stroke="#ffb3dc" strokeOpacity={0.5} strokeWidth={2} />
+          </g>
+        );
+      })}
+      {v(scene.tsq) * (1 - l1Out) > 0.001 && (
+        <g opacity={v(scene.tsq) * (1 - l1Out)}>
+          <Label x={TRAY_X + 10} y={122} text="TanStack Query fetches" size={24} color={DELTA} weight={800} />
+          <line x1={TRAY_X + 10} y1={138} x2={TRAY_X + 10} y2={204} stroke={DELTA} strokeWidth={2.5} strokeDasharray="3 4" />
+        </g>
+      )}
+
+      {/* the ledger: the collection's synced rows */}
+      <StoreBox p={P} x={LED.x} y={LED.y} w={LED.w} h={LED.h} op={led} glow={0.35 + 0.15 * Math.sin(clock * 1.3) + Math.sin(Math.PI * clamp(v(scene.rest))) * 0.5 + (steady > 0 && steady < 1 ? Math.sin(Math.PI * steady) * 0.5 : 0)} glint={clock * 0.1} />
+      {led > 0.001 && (
+        <g opacity={led}>
+          <rect x={LED_X - 82} y={LED.y - 19} width={164} height={38} rx={19} fill={MAG} />
+          <text x={LED_X} y={LED.y + 1} fontSize={24} fontFamily={FONT} fontWeight={800} fill="#ffffff" textAnchor="middle" dominantBaseline="middle">
+            collection
+          </text>
+        </g>
+      )}
+      {/* the optimistic layer laid over the ledger */}
+      {optLayer > 0.001 && (
+        <g opacity={optLayer}>
+          <rect x={LED.x - 14} y={LED.y + 28} width={LED.w + 28} height={LED.h - 14} rx={26} fill="#f9a8d4" fillOpacity={0.07} stroke="#f472b6" strokeWidth={3} strokeDasharray="12 8" />
+          <Label x={LED.x + LED.w + 4} y={LED.y + 52} text="optimistic" size={22} color={PINK} anchor="start" weight={800} />
+        </g>
+      )}
+      {rows.map((r) =>
+        r.op > 0.001 ? (
+          <RowCard key={r.key} p={P} x={LED_X} y={r.y} w={CARD_W} h={CARD_H} title={r.title} size={22} op={r.op * led} optimistic={r.opt ?? 0} struck={r.struck ?? 0} hot={r.hot ?? 0} hotColor={r.hotColor} />
+        ) : null,
+      )}
+      <Note x={LED_X} y={108} text="made-up rows" op={smooth(span(fill0, 0.2, 0.5))} size={21} />
+
+      {/* the snapshot tray */}
+      {trayOp > 0.001 && (
+        <g opacity={trayOp}>
+          <rect x={TRAY.x} y={TRAY.y} width={TRAY.w} height={TRAY.h} rx={20} fill="#ffffff" fillOpacity={0.03} stroke="#9aa6b8" strokeWidth={2.5} strokeDasharray="2 7" strokeLinecap="round" />
+        </g>
+      )}
+      <Label x={TRAY_X} y={136} text="plain array" size={24} op={v(scene.trayName) * (1 - v(scene.snapName)) * (1 - l4Out)} weight={700} />
+      <Label x={TRAY_X} y={136} text="plain array = a snapshot" size={24} op={v(scene.snapName) * (1 - l4Out)} weight={700} />
+      <Label x={TRAY_X} y={136} text="snapshot" size={24} op={Math.max(s2, s3, s4)} weight={700} />
+      {/* snapshot 1: rows 1, 2 (changed), 4 (new); row 3 is missing */}
+      {v(scene.s1) > 0 && v(scene.s1) < 1 && (
+        <RowCard p={P} x={fromSrv(v(scene.s1)).x} y={SLOT_Y[1]} w={140} h={40} lines op={1 - v(scene.s1)} />
+      )}
+      <TrayCards
+        rows={[
+          { id: 1, title: 'buy milk' },
+          { id: 2, title: 'walk the dog' },
+          { id: 4, title: 'call Sam' },
+        ]}
+        slots={[0, 1, 3]}
+        op={smooth(span(v(scene.s1), 0.5, 1)) * (1 - l4Out)}
+        fadeIds={{ 1: v(scene.silent) }}
+        moveIds={{ 2: { x: LED_X, y: SLOT_Y[1], u: upd }, 4: { x: LED_X, y: SLOT_Y[3], u: ins } }}
+      />
+      {/* compare lines: each incoming row to the stored row with the same id */}
+      {compare > 0.001 &&
+        [
+          { y: SLOT_Y[0], dash: false, op: 1 - v(scene.silent) },
+          { y: SLOT_Y[1], dash: false, op: 1 - smooth(upd) },
+          { y: SLOT_Y[2], dash: true, op: 1 - smooth(span(del, 0.5, 1)) },
+          { y: SLOT_Y[3], dash: true, op: 1 - smooth(ins) },
+        ].map((c, i) => (
+          <line key={i} x1={TRAY_X + 118} y1={c.y} x2={lerp(TRAY_X + 118, LED_X - CARD_W / 2 - 6, clamp(v(scene.compare) * 1.6 - i * 0.2))} y2={c.y} stroke={INK} strokeOpacity={0.7} strokeWidth={2.5} strokeDasharray={c.dash ? '5 6' : undefined} opacity={compare * c.op} />
+        ))}
+      {/* compare, don't replace */}
+      {replace > 0.001 && (
+        <g opacity={replace}>
+          <Arrow a={[TRAY_X, 118]} b={[LED_X, 118]} color={DIM} width={8} head={20} bow={30} u={v(scene.replace)} />
+          <Label x={(TRAY_X + LED_X) / 2} y={66} text="replace" size={28} color={DIM} weight={800} />
+          <path d={`M${(TRAY_X + LED_X) / 2 - 30},${74} L${(TRAY_X + LED_X) / 2 + 30},${124} M${(TRAY_X + LED_X) / 2 + 30},${74} L${(TRAY_X + LED_X) / 2 - 30},${124}`} stroke={RED} strokeWidth={7} strokeLinecap="round" opacity={span(v(scene.replace), 0.6, 1)} />
+        </g>
+      )}
+      <Label x={(TRAY_X + LED_X) / 2} y={80} text="compare, don't replace" size={30} weight={800} op={smooth(span(v(scene.compare), 0.2, 0.6)) * (1 - l4Out)} />
+
+      {/* stamps */}
+      <Stamp y={SLOT_Y[0]} text="same: nothing" color={DIM} op={v(scene.st1) * (1 - l4Out)} />
+      <Stamp y={SLOT_Y[1]} text="changed: update" color={DELTA} op={v(scene.st2) * (1 - l4Out)} />
+      <Stamp y={SLOT_Y[3]} text="new: insert" color={GREEN} op={v(scene.st4) * (1 - l4Out)} />
+      <Stamp y={SLOT_Y[2]} text="gone: delete" color={RED} op={v(scene.st3) * (1 - l4Out)} />
+
+      {/* line 5: only the three deltas ride the live query to the screen */}
+      {screenOp > 0.001 && (
+        <g opacity={screenOp}>
+          <rect x={LED.x + LED.w} y={300} width={SCREEN.x - LED.x - LED.w} height={22} fill="#1a1f2c" stroke="#7d879c" strokeWidth={2} />
+          {[0, 1].map((k) => (
+            <rect key={k} x={LED.x + LED.w + 34 + k * 40} y={294} width={10} height={34} rx={3} fill="#7d879c" />
+          ))}
+          <Label x={(LED.x + LED.w + SCREEN.x) / 2} y={278} text="live query" size={20} color={DIM} weight={700} />
+          <rect x={SCREEN.x + 5} y={SCREEN.y + 10} width={SCREEN.w} height={SCREEN.h + 40} rx={18} fill="#05070c" opacity={0.5} />
+          <rect x={SCREEN.x} y={SCREEN.y} width={SCREEN.w} height={SCREEN.h + 40} rx={18} fill="#121722" stroke="#6b7893" strokeWidth={3} />
+          <Label x={SCREEN.x + 14} y={SCREEN.y + 22} text="screen" size={22} anchor="start" weight={700} halo={false} />
+          {screenList.slice(0, 5).map((t, k) => (
+            <g key={t}>
+              <rect x={SCREEN.x + 10} y={SCREEN.y + 44 + k * 34} width={SCREEN.w - 20} height={26} rx={6} fill={CARD} />
+              <rect x={SCREEN.x + 20} y={SCREEN.y + 54 + k * 34} width={(SCREEN.w - 50) * (0.4 + 0.08 * t.length / 4)} height={6} rx={3} fill="#9aa3b3" />
+            </g>
+          ))}
+          {ride > 0.9 && ride < 1 && <Glow x={SCREEN.x + SCREEN.w / 2} y={SCREEN.y + 110} r={120} color={DELTA} op={1} />}
+        </g>
+      )}
+      {ride > 0 && ride < 1 &&
+        ['update', 'insert', 'delete'].map((t, k) => {
+          const u = clamp(ride * 1.4 - k * 0.2);
+          if (u <= 0 || u >= 1) return null;
+          const y0 = [SLOT_Y[1], SLOT_Y[2], SLOT_Y[2]][k];
+          const x = lerp(LED_X + 60, SCREEN.x + SCREEN.w / 2, smooth(u));
+          const y = lerp(y0, 311, smooth(clamp(u * 2))) + (u > 0.5 ? 0 : 0);
+          return <DeltaChip key={t} p={P} x={x} y={y} text={t} size={20} op={Math.min(1, (1 - u) * 6, u * 8)} />;
+        })}
+      <Label x={(LED.x + LED.w + SCREEN.x + SCREEN.w) / 2 + 10} y={122} text="only changes go on" size={26} color={DELTA} op={v(scene.onlyTag) * (1 - l5Out)} weight={800} />
+      <TrayCards
+        rows={[
+          { id: 1, title: 'buy milk' },
+          { id: 2, title: 'walk the dog' },
+          { id: 4, title: 'call Sam' },
+        ]}
+        slots={[0, 1, 2]}
+        op={smooth(s2)}
+        stampSame={v(scene.same2)}
+      />
+      <Label x={SCREEN.x + SCREEN.w / 2} y={SCREEN.y + SCREEN.h + 70} text="refetch, no change:" size={21} op={v(scene.noRepaint) * (1 - l5Out)} weight={700} />
+      <Label x={SCREEN.x + SCREEN.w / 2} y={SCREEN.y + SCREEN.h + 96} text="no repaint" size={21} op={v(scene.noRepaint) * (1 - l5Out)} weight={700} />
+
+      {/* line 6–7: POST, then the refetch */}
+      <Arrow a={[LED.x - 20, SLOT_Y[3]]} b={[SRV.x + SRV.w + 10, SLOT_Y[3]]} color={BLUE} width={4} u={v(scene.post)} op={1 - l7Out} head={13} />
+      <Label x={TRAY_X + 10} y={SLOT_Y[3] - 26} text="onInsert: POST" size={22} font={MONO} weight={700} color="#9cc3ff" op={smooth(span(v(scene.post), 0.3, 0.8)) * (1 - l7Out) * (1 - smooth(v(scene.s3)))} />
+      {v(scene.postDot) > 0 && v(scene.postDot) < 1 && <ReqDot p={P} x={lerp(LED.x - 20, SRV.x + SRV.w + 10, smooth(v(scene.postDot)))} y={SLOT_Y[3]} r={8} />}
+      <Arrow a={[LED.x - 20, SLOT_Y[4] + 2]} b={[SRV.x + SRV.w + 10, SLOT_Y[4] + 2]} color={BLUE} width={4} u={v(scene.refetch)} op={(1 - l7Out) * (1 - smooth(v(scene.s3)) * 0.5)} head={13} dash="10 8" />
+      <Label x={TRAY_X + 10} y={SLOT_Y[4] + 30} text="refetch" size={22} font={MONO} weight={700} color="#9cc3ff" op={smooth(span(v(scene.refetch), 0.3, 0.8)) * (1 - l7Out)} />
+      <Label x={TRAY_X + 10} y={66} text="you write the refetch" size={28} weight={800} color="#9cc3ff" op={v(scene.youWrite) * (1 - l7Out)} />
+      <Note x={TRAY_X + 10} y={100} text="handlers don't refetch on their own" op={v(scene.youWrite) * (1 - l7Out)} size={20} />
+      <TrayCards
+        rows={[
+          { id: 1, title: 'buy milk' },
+          { id: 2, title: 'walk the dog' },
+          { id: 4, title: 'call Sam' },
+          { id: 5, title: 'new todo' },
+        ]}
+        slots={[0, 1, 2, 3]}
+        op={smooth(s3)}
+        fadeIds={{ 1: v(scene.quiet3), 2: v(scene.quiet3), 4: v(scene.quiet3) }}
+      />
+      {v(scene.write5) > 0 && l7Out < 1 && <line x1={TRAY_X + 118} y1={SLOT_Y[3]} x2={lerp(TRAY_X + 118, LED_X - CARD_W / 2 - 6, clamp(write5 * 2))} y2={SLOT_Y[3]} stroke={GREEN} strokeWidth={3} opacity={1 - l7Out} />}
+
+      {/* line 8: the gate */}
+      <TrayCards
+        rows={[
+          { id: 1, title: 'buy milk' },
+          { id: 2, title: 'walk the dog' },
+          { id: 4, title: 'call Sam' },
+        ]}
+        slots={[0, 1, 2]}
+        op={smooth(s4)}
+      />
+      {v(scene.gate) * (1 - l8Out) > 0.001 && (
+        <g opacity={v(scene.gate) * (1 - l8Out)}>
+          <rect x={(TRAY.x + TRAY.w + LED.x - 14) / 2 - 9} y={TRAY.y - 6} width={18} height={TRAY.h + 12} rx={9} fill={RED} opacity={0.95} />
+          {[0, 1, 2, 3, 4].map((k) => (
+            <rect key={k} x={(TRAY.x + TRAY.w + LED.x - 14) / 2 - 9} y={TRAY.y + 20 + k * 62} width={18} height={22} fill="#ffffff" opacity={0.85} />
           ))}
         </g>
+      )}
+      <Label x={(TRAY.x + TRAY.w + LED.x - 14) / 2} y={TRAY.y - 30} text="gate" size={26} color={RED} op={v(scene.gateName) * (1 - l8Out)} weight={800} />
+      <TxPill x={LED_X + 70} y={SLOT_Y[4] + 46} state="persisting" size={21} w={170} op={w6} />
+      <Label x={TRAY_X + 30} y={74} text="sync waits while a write is persisting" size={24} op={v(scene.waits) * (1 - l8Out)} weight={700} />
 
-        {/* ---- the collection plane ---- */}
-        <g opacity={dimCtx * planeU}>
-          <rect x={PLANE.x} y={PLANE.y} width={PLANE.w} height={PLANE.h} rx={12} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.4} />
-          <text x={PLANE.x + 6} y={PLANE.y + PLANE.h + 22} fill={colors.ACCENT} fontSize={13} fontFamily="ui-monospace, monospace">
-            syncedData — the synced store
-          </text>
-          {[0, 1, 2, 3, 4, 5].map((i) => {
-            const p = planeSlot(i);
-            // todo 6 (index 5) gets tombstoned by the delete delta
-            const gone = i === 5 ? dDel : 0;
-            // todo 3 (index 2) re-colors when the update lands
-            const updated = i === 2 && dUpd >= 1;
-            const quiet = PLANE_UNCHANGED.includes(i) ? 1 - 0.4 * focusU : 1;
-            return (
-              <g key={i} opacity={clamp01(planeU * 6 - i) * (1 - gone * 0.75) * quiet}>
-                <rect x={p.x} y={p.y} width={84} height={30} rx={7} fill={colors.BG} stroke={updated ? colors.WARM : gone > 0.3 ? colors.NEGATIVE : colors.GRID} strokeWidth={updated || gone > 0.3 ? 1.6 : 1.1} strokeDasharray={gone > 0.3 ? '4 3' : undefined} />
-                <text x={p.x + 42} y={p.y + 19} textAnchor="middle" fill={gone > 0.3 ? colors.NEGATIVE : colors.TEXT} fontSize={12.5} fontFamily="ui-monospace, monospace">
-                  {i === 2 && updated ? 'todo 3 *' : `todo ${i + 1}`}
-                </text>
-              </g>
-            );
-          })}
-          {/* the freshly inserted row from the diff */}
-          {dIns >= 1 && (
-            <g>
-              <rect x={PLANE.x + 20} y={PLANE.y + 130} width={84} height={30} rx={7} fill={colors.BG} stroke={colors.POSITIVE} strokeWidth={1.5} />
-              <text x={PLANE.x + 62} y={PLANE.y + 149} textAnchor="middle" fill={colors.POSITIVE} fontSize={12.5} fontFamily="ui-monospace, monospace">
-                todo 7 +
-              </text>
-            </g>
-          )}
-          {/* the write-path row arriving as synced truth */}
-          {refetchU >= 1 && (
-            <g opacity={confirmU}>
-              <rect x={PLANE.x + 20 + 96} y={PLANE.y + 26 + 104} width={84} height={30} rx={7} fill={colors.BG} stroke={colors.POSITIVE} strokeWidth={1.5} />
-              <text x={PLANE.x + 62 + 96} y={PLANE.y + 45 + 104} textAnchor="middle" fill={colors.POSITIVE} fontSize={12.5} fontFamily="ui-monospace, monospace">
-                todo 8 ✓
-              </text>
-            </g>
-          )}
+      {/* line 9–10: the plug */}
+      {socket > 0.001 && (
+        <g opacity={socket}>
+          <rect x={LED.x - 22} y={315 - 52} width={26} height={104} rx={8} fill="#0b0e15" stroke={MAG} strokeWidth={3} />
+          {PLUGS.map((_, i) => (
+            <Plug key={i} i={i} val={plugVal} popOut={i === 0 ? pop : 0} y={315} />
+          ))}
         </g>
-
-        {/* ---- the optimistic strip (write path) ---- */}
-        <g opacity={dimCtx * clamp01(wInsU * 1.6) * inFrame(cam, STRIP.x, STRIP.y - 16, STRIP.w, STRIP.h + 16)}>
-          <rect x={STRIP.x} y={STRIP.y} width={STRIP.w} height={STRIP.h} rx={9} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.2} opacity={0.75} />
-          <text x={STRIP.x + 6} y={STRIP.y - 8} fill={colors.WARM} fontSize={13} fontFamily="ui-monospace, monospace">
-            optimistic layer
-          </text>
-          <g opacity={wInsU * (1 - confirmU)}>
-            <rect x={STRIP.x + 110} y={STRIP.y + 6} width={84} height={28} rx={7} fill={colors.BG} stroke={colors.WARM} strokeWidth={1.5} />
-            <text x={STRIP.x + 152} y={STRIP.y + 24} textAnchor="middle" fill={colors.WARM} fontSize={12.5} fontFamily="ui-monospace, monospace">
-              todo 8
-            </text>
+      )}
+      {/* line 10: same query on the screen side; handler chips beside the plug */}
+      {v(scene.query) > 0.001 && (
+        <g opacity={v(scene.query)}>
+          <rect x={SCREEN.x - 30} y={76} width={SCREEN.w + 40} height={96} rx={16} fill="#151a26" stroke="#4b5670" strokeWidth={2.5} />
+          <Label x={SCREEN.x + SCREEN.w / 2 - 10} y={106} text="from todos" size={21} font={MONO} weight={700} halo={false} />
+          <Label x={SCREEN.x + SCREEN.w / 2 - 10} y={140} text="where not done" size={21} font={MONO} weight={700} halo={false} />
+          <Label x={SCREEN.x + SCREEN.w / 2 - 10} y={52} text="same query ✓" size={24} color={GREEN} weight={800} />
+        </g>
+      )}
+      {v(scene.chipA) > 0.001 && (
+        <g>
+          <g opacity={v(scene.chipA)}>
+            <rect x={70} y={398} width={470} height={44} rx={12} fill="#161b27" stroke={swapIn > 0.5 ? '#5d6a82' : BLUE} strokeWidth={2.5} />
+            <Label x={90} y={421} text="query fetch:" size={20} color={DIM} anchor="start" weight={600} halo={false} />
+            <Label x={218} y={421} text="handler: await refetch" size={20} font={MONO} anchor="start" weight={700} color={swapIn > 0.5 ? DIM : INK} halo={false} />
+          </g>
+          <g opacity={smooth(swapIn)}>
+            <rect x={70} y={452} width={510} height={44} rx={12} fill="#161b27" stroke={BLUE} strokeWidth={2.5} />
+            <Label x={90} y={475} text="sync engine:" size={20} color={DIM} anchor="start" weight={600} halo={false} />
+            <Label x={218} y={475} text="handler: await awaitTxId(txid)" size={20} font={MONO} anchor="start" weight={700} halo={false} />
           </g>
         </g>
-
-        {/* ---- fetch round trips ---- */}
-        {fetchU > 0 && fetchU < 1 && (
-          <RequestFlow
-            path={[
-              { x: DIFF.x + DIFF.w, y: DIFF.y - 40 },
-              { x: SERVER.x - 79, y: SERVER.y },
-            ]}
-            u={fetchU}
-            roundTrip
-            color={colors.ACCENT}
-            responseColor={colors.POSITIVE}
-            r={6}
-            label="queryFn"
-            responseLabel="the snapshot"
-          />
-        )}
-        {wReqU > 0 && wReqU < 1 && (
-          <RequestFlow
-            path={[
-              { x: STRIP.x + STRIP.w, y: STRIP.y + 20 },
-              { x: SERVER.x - 79 - 100, y: SERVER.y + 16 },
-            ]}
-            u={wReqU}
-            roundTrip
-            color={colors.WARM}
-            responseColor={colors.POSITIVE}
-            r={6}
-            label="onInsert → post"
-          />
-        )}
-        {refetchU > 0 && refetchU < 1 && (
-          <RequestFlow
-            path={[
-              { x: DIFF.x + DIFF.w, y: DIFF.y - 40 },
-              { x: SERVER.x - 79, y: SERVER.y },
-            ]}
-            u={refetchU}
-            roundTrip
-            color={colors.POSITIVE}
-            r={5}
-            label="refetch"
-          />
-        )}
-
-        {/* ---- snapshot tray ---- */}
-        <g opacity={dimCtx}>
-          {trayU > 0.02 && (
-            <text x={TRAY.x + TRAY.w / 2} y={TRAY.y0 - 14} textAnchor="middle" fill={colors.MUTED} fontSize={13} opacity={clamp01(trayU)}>
-              the snapshot — a plain array
-            </text>
-          )}
-          {TRAY_ROWS.map((r, i) => {
-            const u = clamp01(trayU - i);
-            const scanned = scanU > i + 0.9;
-            const active = scanU > i && scanU <= i + 0.9;
-            const c = scanned ? VERDICT_COLOR[r.verdict] : colors.GRID;
-            const faded = scanned && r.verdict === 'same' ? 0.55 : 1;
-            return (
-              <g key={i} opacity={u * faded}>
-                <rect x={TRAY.x} y={TRAY.y0 + i * TRAY.rowH} width={TRAY.w} height={TRAY.rowH - 7} rx={7} fill={colors.PANEL} stroke={active ? colors.ACCENT : c} strokeWidth={active ? 1.8 : 1.2} />
-                <text x={TRAY.x + 14} y={TRAY.y0 + i * TRAY.rowH + 18} fill={colors.TEXT} fontSize={13} fontFamily="ui-monospace, monospace">
-                  {r.label}
-                </text>
-                {scanned && r.verdict !== 'same' && (
-                  <text x={TRAY.x + TRAY.w - 12} y={TRAY.y0 + i * TRAY.rowH + 18} textAnchor="end" fill={c} fontSize={12} fontFamily="ui-monospace, monospace">
-                    {r.verdict}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-          {scanU >= TRAY_ROWS.length && dDel > 0.02 && (
-            <text x={TRAY.x + TRAY.w / 2} y={TRAY.y0 + TRAY_ROWS.length * TRAY.rowH + 12} textAnchor="middle" fill={colors.NEGATIVE} fontSize={13} fontFamily="ui-monospace, monospace" opacity={dDel}>
-              todo 6 missing → delete
-            </text>
-          )}
+      )}
+      {/* upgrade: the sync engine plug waits beside the socket, then clicks in with the new handler */}
+      {upgrade > 0.001 && swapIn < 1 && (
+        <g opacity={upgrade * (1 - swapIn)}>
+          <rect x={90} y={150} width={250} height={70} rx={16} fill="#1d2433" stroke="#9aa6b8" strokeWidth={2.5} strokeDasharray="6 6" />
+          <Label x={215} y={185} text="sync engine" size={23} weight={700} halo={false} />
         </g>
-
-        {/* ---- the differ ---- */}
-        <g opacity={diffU * dimCtx}>
-          <rect x={DIFF.x} y={DIFF.y} width={DIFF.w} height={DIFF.h} rx={12} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.5} />
-          <text x={diffCx} y={diffCy - 8} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-            the diff
-          </text>
-          <text x={diffCx} y={diffCy + 12} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily="ui-monospace, monospace">
-            snapshot vs synced store
-          </text>
-          <line x1={TRAY.x - 6} y1={TRAY.y0 + 90} x2={DIFF.x + DIFF.w + 4} y2={diffCy} stroke={colors.GRID} strokeWidth={1.2} opacity={0.9} />
-          <line x1={DIFF.x - 4} y1={diffCy} x2={PLANE.x + PLANE.w + 6} y2={PLANE.y + 80} stroke={colors.GRID} strokeWidth={1.2} opacity={0.9} />
-          <text x={diffCx} y={DIFF.y + DIFF.h + 20} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily="ui-monospace, monospace">
-            begin · write · commit
-          </text>
-        </g>
-
-        {/* ---- delta flights differ → plane ---- */}
-        <Packet from={{ x: diffCx - DIFF.w / 2, y: diffCy }} to={{ x: planeSlot(2).x + 42, y: planeSlot(2).y + 15 }} u={dUpd} r={7} color={colors.WARM} label="update" />
-        <Packet from={{ x: diffCx - DIFF.w / 2, y: diffCy }} to={{ x: PLANE.x + 62, y: PLANE.y + 145 }} u={dIns} r={7} color={colors.POSITIVE} label="insert" />
-
-        {/* ---- the deferDataRefresh gate ---- */}
-        <g opacity={gateU * dimCtx * inFrame(cam, GATE_X - 150, SERVER.y + 40, 276, 110)}>
-          <line x1={GATE_X} y1={SERVER.y + 44} x2={GATE_X} y2={SERVER.y + 124} stroke={colors.NEGATIVE} strokeWidth={2.4} strokeDasharray={gateOpenU > 0.3 ? '2 10' : undefined} opacity={1 - gateOpenU * 0.7} />
-          <text x={GATE_X + 8} y={SERVER.y + 144} fill={gateOpenU > 0.5 ? colors.POSITIVE : colors.NEGATIVE} fontSize={13} fontFamily="ui-monospace, monospace">
-            deferDataRefresh
-          </text>
-          {/* the held snapshot chip */}
-          <g opacity={1 - gateOpenU}>
-            <rect x={GATE_X + 14} y={SERVER.y + 56} width={112} height={26} rx={7} fill={colors.PANEL} stroke={colors.MUTED} strokeWidth={1.2} />
-            <text x={GATE_X + 70} y={SERVER.y + 73} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily="ui-monospace, monospace">
-              stale refresh
-            </text>
-          </g>
-          <g opacity={gateOpenU > 0.02 ? gateOpenU : 0}>
-            <rect x={lerp(GATE_X + 14, GATE_X - 150, gateOpenU)} y={SERVER.y + 56} width={112} height={26} rx={7} fill={colors.PANEL} stroke={colors.POSITIVE} strokeWidth={1.2} />
-            <text x={lerp(GATE_X + 70, GATE_X - 94, gateOpenU)} y={SERVER.y + 73} textAnchor="middle" fill={colors.POSITIVE} fontSize={12} fontFamily="ui-monospace, monospace">
-              fresh again
-            </text>
-          </g>
-        </g>
-
-        {/* ---- adapter shelf ---- */}
-        <g opacity={dimAll}>
-          {shelfU > 0.02 && (
-            <text x={640} y={SHELF_Y - 16} textAnchor="middle" fill={colors.TEXT} fontSize={14} opacity={clamp01(shelfU)}>
-              same collection, different sync engine
-            </text>
-          )}
-          {ADAPTERS.map((a, i) => {
-            const u = clamp01(shelfU - i);
-            const x = 106 + i * 154;
-            return (
-              <g key={a} opacity={u}>
-                <rect x={x} y={SHELF_Y} width={142} height={46} rx={9} fill={colors.PANEL} stroke={i === 0 ? colors.ACCENT : i === 1 ? colors.POSITIVE : colors.GRID} strokeWidth={i <= 1 ? 1.5 : 1.1} />
-                <text x={x + 71} y={SHELF_Y + 28} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-                  {a}
-                </text>
-              </g>
-            );
-          })}
-        </g>
-
-        {/* ---- quiet closing panel ---- */}
-        <g opacity={closeU}>
-          <rect x={310} y={215} width={660} height={225} rx={16} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-          <text x={640} y={262} textAnchor="middle" fill={colors.TEXT} fontSize={19}>
-            sync is a diff, not a download
-          </text>
-          <text x={640} y={306} textAnchor="middle" fill={colors.MUTED} fontSize={13.5}>
-            fetch a snapshot · diff it against synced truth · apply only deltas
-          </text>
-          <text x={640} y={332} textAnchor="middle" fill={colors.MUTED} fontSize={13.5}>
-            writes post to your backend, then a refetch confirms them
-          </text>
-          <text x={640} y={358} textAnchor="middle" fill={colors.MUTED} fontSize={13.5}>
-            the loader is a plug — swap it without touching queries
-          </text>
-          <text x={640} y={404} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily="ui-monospace, monospace">
-            @tanstack/query-db-collection · begin/write/commit · markReady
-          </text>
-        </g>
-      </Camera>
-    </>
+      )}
+    </Camera>
   );
 }
 

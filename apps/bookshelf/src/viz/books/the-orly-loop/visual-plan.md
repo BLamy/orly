@@ -114,8 +114,8 @@ One huge pull request card sits in the middle: a preview link, a comment thread 
 
 0. “One station is left, and it makes the whole machine safe to run: the pull request. The run commits everything it made — even if it died halfway, the partial work is saved.”
    The pull request card rises in the middle, empty at first on [the pull request]. The work files of the run fall into it on [commits everything it made], including a half-finished stack of scenes with a broken edge on [even if it died halfway], and the card keeps them with a green "saved" tag on [the partial work is saved].
-1. “And the pull request stays open on purpose. Publishing is a human decision — merging is the approval, and nothing ships without it.”
-   A big merge button on the card has a padlock and the amber Human badge hovering over it on [stays open on purpose]. Beside it a production shelf waits dark. A tag between them reads "merge = approval" on [merging is the approval]. Nothing moves to the shelf on [nothing ships without it].
+1. “And the pull request stays open on purpose. Publishing is a human decision: merging is the approval that sends a book to production.”
+   A big merge button on the card has a padlock and the amber Human badge hovering over it on [stays open on purpose]. Beside it a production shelf waits dark. A tag between them reads "merge = approval" on [merging is the approval]. The shelf waits, dark, on [sends a book to production].
 2. “Meanwhile a preview deploys to its own live address, and the link lands right on the pull request. Every push updates the same link.”
    A second panel opens on the card, a preview site in a small browser with its own address bar on [its own live address]. A link lands as a comment on the card thread on [the link lands right on the pull request]. A new push arrow arrives and the same link refreshes in place, with the address unchanged, on [Every push updates the same link].
 3. “So you watch the finished book in a real browser, at a real address, before deciding anything at all.”

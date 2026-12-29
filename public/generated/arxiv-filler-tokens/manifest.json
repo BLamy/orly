@@ -5,6 +5,44 @@
   "subtitle": "Decoding hidden computation across filler tokens",
   "animal": "animal.webp",
   "accent": "#6a3f9e",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,14 +52,14 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        10.356,
-        19.319,
-        31.729,
-        43.072,
-        53.823,
-        64.945
+        12.779,
+        22.754,
+        36.1,
+        48.807,
+        60.903,
+        73.517
       ],
-      "duration": 73.374
+      "duration": 84.149
     },
     {
       "number": 2,
@@ -31,14 +69,14 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        8.824,
-        20.829,
-        32.984,
-        45.325,
-        54.079,
-        68.278
+        10.988,
+        21.8,
+        35.604,
+        49.467,
+        60.477,
+        76.92
       ],
-      "duration": 79.645
+      "duration": 92.323
     },
     {
       "number": 3,
@@ -48,15 +86,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        11.494,
-        25.124,
-        41.669,
-        54.951,
-        65.284,
-        77.3,
-        93.171
+        12.885,
+        27.535,
+        41.687,
+        56.376,
+        68.407,
+        82.136,
+        99.528
       ],
-      "duration": 104.491
+      "duration": 113.329
     },
     {
       "number": 4,
@@ -66,15 +104,15 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        14.489,
-        22.547,
-        36.153,
-        47.287,
-        60.024,
-        72.133,
-        83.117
+        16.35,
+        26.129,
+        43.154,
+        55.526,
+        69.819,
+        82.455,
+        95.141
       ],
-      "duration": 92.927
+      "duration": 112.396
     },
     {
       "number": 5,
@@ -84,14 +122,14 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        12.074,
-        22.918,
-        38.638,
-        50.004,
-        60.871,
-        73.096
+        13.523,
+        25.261,
+        42.824,
+        54.712,
+        68.763,
+        78.342
       ],
-      "duration": 84.659
+      "duration": 93.772
     }
   ]
 }

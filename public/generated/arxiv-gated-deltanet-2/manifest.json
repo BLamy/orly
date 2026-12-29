@@ -5,6 +5,44 @@
   "subtitle": "Decoupling erase and write in linear attention",
   "animal": "animal.webp",
   "accent": "#1f6fb2",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,15 +52,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        7.628,
-        16.01,
-        25.159,
-        35.085,
-        43.119,
-        53.974,
-        64.772
+        9.919,
+        19.818,
+        30.263,
+        41.254,
+        51.479,
+        63.939,
+        76.206
       ],
-      "duration": 70.821
+      "duration": 85.924
     },
     {
       "number": 2,
@@ -32,16 +70,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        7.744,
-        15.418,
-        22.535,
-        31.637,
-        40.286,
-        48.993,
-        57.468,
-        67.453
+        8.509,
+        17.627,
+        29.425,
+        39.722,
+        49.93,
+        58.751,
+        71.681,
+        83.343
       ],
-      "duration": 71.842
+      "duration": 89.914
     },
     {
       "number": 3,
@@ -51,16 +89,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        7.512,
-        17.055,
-        28.747,
-        34.865,
-        46.429,
-        56.669,
-        67.396,
-        78.263
+        9.579,
+        21.261,
+        34.48,
+        42.611,
+        56.099,
+        68.521,
+        81.64,
+        95.379
       ],
-      "duration": 86.889
+      "duration": 106.244
     },
     {
       "number": 4,
@@ -70,15 +108,15 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        9.892,
-        21.374,
-        32.914,
-        43.885,
-        49.783,
-        60.998,
-        70.67
+        10.59,
+        20.159,
+        33.27,
+        44.928,
+        53.024,
+        66.999,
+        77.954
       ],
-      "duration": 81.362
+      "duration": 91.394
     },
     {
       "number": 5,
@@ -88,15 +126,15 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        8.115,
-        19.388,
-        28.537,
-        40.96,
-        53.929,
-        66.003,
-        77.601
+        10.925,
+        23.614,
+        32.519,
+        46.384,
+        62.837,
+        77.598,
+        90.694
       ],
-      "duration": 88.747
+      "duration": 105.465
     }
   ]
 }

@@ -1,0 +1,741 @@
+{
+ "version": 1,
+ "slug": "arxiv-gated-deltanet-2",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The fixed-state problem",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Softmax attention keeps every key and value it has seen, and each position attends to all earlier positions.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Linear attention replaces the unbounded cache of softmax attention with a fixed-size recurrent state"
+      },
+      {
+       "label": "Section 3.2.3, decoder self-attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "self-attention layers in the decoder allow each position in the decoder to attend to all positions in the decoder up to and including that position"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The cache keeps one key and one value per token, so it grows in step with the context: doubling the context doubles it.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction, on memory",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "The attention key and value tensors of each layer"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "replaces the unbounded cache of softmax attention"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A linear-attention layer stores one matrix state whose size does not depend on sequence length.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "A recurrent linear attention layer stores a matrix state"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The state has fixed size in"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Each token adds its key and value to the state as an outer product.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Every outer product is added to the state and none is removed"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Old associations survive only as a superposition, so later writes pile onto them and make exact retrieval harder.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "so old associations remain until they are overwritten indirectly by later superposition"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "long contexts force many associations to share the same finite space, making exact retrieval difficult"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Here is that blur in a toy, computed. We store the very first pair, then keep writing. Recall of that first value really does decay — from perfect down to about a third.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Every outer product is added to the state and none is removed"
+      },
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Queries and keys are L2-normalized per head before the recurrent update"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "arXiv number 2605.22791 marks a May 2026 submission, and the paper calls the scalar tie between erasing and writing a modeling restriction.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "arXiv identifier in the header",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "https://arxiv.org/abs/2605.22791"
+      },
+      {
+       "label": "README, BibTeX entry for this paper",
+       "repo": "NVlabs/GatedDeltaNet-2@de8476de0fecae08fc16f0bf3154900244c61c73",
+       "path": "README.md",
+       "lines": "3-174",
+       "quote": "Decoupling Erase and Write in Linear Attention ... year={2026}"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The scalar tie is a modeling restriction because erasing and writing act on different axes of the state"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The paper treats erasing (on the key side) and writing (on the value side) as two decisions that one scalar currently ties together.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "still carries two decisions that need not agree"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "One decision lives on the key side and determines which coordinates of the current read should be erased"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The delta rule: write only the error",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "A naive additive write adds every pair on top of the state, so pairs with overlapping keys mix their values together.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Every outer product is added to the state and none is removed"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "In this six pair toy, even after eight full passes the recall error is high, and it keeps rising with every pass. Repetition makes interference worse, not better.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Every outer product is added to the state and none is removed, so old associations remain until they are overwritten indirectly by later superposition"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The delta rule writes the target value minus the value the state currently returns for that key.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "write a delta residual, the target value minus the value currently read from memory"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The delta update is one online gradient step on the local regression loss, applied one token at a time.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Eq. 5 is one online gradient step on the local regression loss"
+      },
+      {
+       "label": "Section 2, DeltaNet",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "optimizing an online regression loss using a single step of SGD"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Here are the two runs of this toy, computed. Same six pairs, same order, same state size — only the write rule differs.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "write a delta residual, the target value minus the value currently read from memory"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Every outer product is added to the state and none is removed"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The naive write climbs past an error of one, worse than an empty memory, and keeps rising. The delta rule grinds the same error down toward zero, pass after pass.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Every outer product is added to the state and none is removed"
+      },
+      {
+       "label": "Section 2, DeltaNet",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "the old value is completely removed"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Under the scalar delta rule, one coefficient scales both the erasure of the old read and the write of the new value.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "It controls both how much old content is erased from the read direction and how much new value is written"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Treating the erase and write decisions as one scalar is a restriction of the update, not something the delta rule requires.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Treating both decisions as one scalar is a restriction of the update, not a requirement of the delta rule"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Erase, then write",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A unit-norm key read from a state that holds only its own outer product returns that value exactly, so recall is perfect.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Queries and keys are L2-normalized per head before the recurrent update"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Every outer product is added to the state and none is removed"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "With one scalar, a write along an overlapping key erases the old read and writes the new value by the same amount, so both happen at once.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "It controls both how much old content is erased from the read direction and how much new value is written"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Writing memory B with the scalar at one erases along B's key, which overlaps A's on three channels, so A's recall falls from 1.00 to about 0.50 while B's is exact.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The erase gate weights the key coordinates used to read old content, while the write gate weights the value coordinates being inserted"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "It controls both how much old content is erased from the read direction and how much new value is written"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "In this toy, protect the old memory and the new one barely lands. Commit the new one and the old falls to about half. The best compromise caps both near zero point eight six.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "It controls both how much old content is erased from the read direction and how much new value is written"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The paper gives erase a channel-wise gate on the key axis and write a channel-wise gate on the value axis, in place of the tied scalar.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "replaces the tied scalar delta gate with a channel-wise erase gate on the key axis and a channel-wise write gate on the value axis"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The erase gate is hard on channels 0 to 3, where the old key lives, and light on channel 4, the new key's own. These gates are set by hand; the model learns them.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The erase gate weights the key coordinates used to read old content, while the write gate weights the value coordinates being inserted"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The layer produces the two gates with independent projections of the token representation"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The decoupled point lands off the frontier entirely: the new memory at one point zero, the old one at zero point nine five. Same state size. In this toy, no scalar reaches it.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "It controls both how much old content is erased from the read direction and how much new value is written"
+      },
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Since recurrent state size is matched, the gain points to a stronger update rule rather than a larger memory"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "That is the idea in one picture: erase on the key's terms, write on the value's terms. Two decisions, finally allowed to disagree.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The scalar tie is a modeling restriction because erasing and writing act on different axes of the state"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Gates and decay",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The erase and write gates are the same little machine: a sigmoid of a projection of the current token, one number between zero and one per channel.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "gdn2.py, gate computation",
+       "repo": "NVlabs/GatedDeltaNet-2@de8476de0fecae08fc16f0bf3154900244c61c73",
+       "path": "lit_gpt/gdn2.py",
+       "lines": "316",
+       "quote": "GDN-2 gates, both squashed to [0, 1] by a sigmoid"
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "each use linear projection followed by sigmoid"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Decay is built so each step multiplies the state by something strictly below one, so the decay alone only ever shrinks memory.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "gdn2.py, log-decay",
+       "repo": "NVlabs/GatedDeltaNet-2@de8476de0fecae08fc16f0bf3154900244c61c73",
+       "path": "lit_gpt/gdn2.py",
+       "lines": "308",
+       "quote": "Channel-wise log-decay, computed in fp32 for numerical stability of"
+      },
+      {
+       "label": "gdn2.py, log-decay",
+       "repo": "NVlabs/GatedDeltaNet-2@de8476de0fecae08fc16f0bf3154900244c61c73",
+       "path": "lit_gpt/gdn2.py",
+       "lines": "313",
+       "quote": "F.softplus(self.f_proj(hidden_states).float() + self.dt_bias)"
+      },
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "In Gated DeltaNet-2, the erase factor is asymmetric, but normalization still stabilizes the scale of both"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A Gated DeltaNet head uses one scalar decay for every channel, while Gated DeltaNet-2 gives each channel its own decay rate.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Kimi Delta Attention, Section 3",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "Standard GDN, however, employs a per-head scalar decay and lacks this per-dimensional diversity"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "but both gates are scalar per head"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Sixty steps later the scalar head has forgotten everything equally, the bright rows it needed are as faded as the noise. The channel-wise head kept its slow channels alive.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2412.06464",
+       "quote": "Define the cumulative decay product"
+      },
+      {
+       "label": "Kimi Delta Attention, Section 3",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "Standard GDN, however, employs a per-head scalar decay"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The fastest channel here halves in about four steps, scratch space. The slowest holds half its content for about three hundred and fifty. One head now spans both regimes at once.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2412.06464",
+       "quote": "Define the cumulative decay product"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The log-decay follows the Gated DeltaNet parameterization"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A head-wise scalar decay gives every channel one rate, so it cannot suit both slow and fast channels.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Kimi Delta Attention, Section 3",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "Standard GDN, however, employs a per-head scalar decay and lacks this per-dimensional diversity"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "but both gates are scalar per head"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The paper makes erase and write channel-wise gates and keeps KDA's channel-wise decay, so all three controls are per channel within one head.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Gated DeltaNet-2 preserves KDA's channel-wise decay, but replaces the tied scalar delta gate with a channel-wise erase gate on the key axis and a channel-wise write gate on the value axis"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Where this line is going",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Gated DeltaNet-2 generalizes Gated DeltaNet, which added a learned decay to the delta rule, and KDA, which made that decay channel-wise.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "generalizes both Gated DeltaNet and KDA"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "The delta rule came first, Gated DeltaNet added a learned decay gate, and KDA made that decay channel-wise.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, DeltaNet",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "DeltaNet, on the other hand, uses the delta update rule or the Widrow-Hoff learning rule"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Gated DeltaNet combines the delta rule with a learned decay gate"
+      },
+      {
+       "label": "Kimi Delta Attention, Section 3",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "Standard GDN, however, employs a per-head scalar decay and lacks this per-dimensional diversity, which motivates us to propose KDA with a learnable channel-wise gate"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The three gates, decay, erase and write, are now set separately. Erase and write still address the same key, though.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The left factor of the erase matrix remains"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "which preserves the write direction of the delta rule"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The reported numbers are for models of 1.3 billion parameters trained on 100 billion tokens of FineWeb-Edu.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, Setup",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Unless stated otherwise, each model has 1.3B parameters and is trained on 100B tokens from FineWeb-Edu"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Tables 2 and 3, recurrent models, Gated DeltaNet against Gated DeltaNet-2: WikiText perplexity 16.40 and 15.90; S-NIAH-2 at 4K 87.2 and 93.0; MK-NIAH-1 at 1K, 2K and 4K 58.0, 37.0, 27.8 and 72.6, 51.4, 37.8; S-NIAH-3 at 4K 60.6 and 31.8.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2, Gated DeltaNet",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Gated DeltaNet | 16.40 | 11.89"
+      },
+      {
+       "label": "Table 2, Gated DeltaNet-2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Gated DeltaNet-2 | 15.90 | 11.41"
+      },
+      {
+       "label": "Table 3, columns",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "S-NIAH-1 (x4) | S-NIAH-2 (x4) | S-NIAH-3 (x3) | MK-NIAH-1 (x3) | | | 1K | 2K | 4K | 8K | 1K | 2K | 4K | 8K | 1K | 2K | 4K | 1K | 2K | 4K"
+      },
+      {
+       "label": "Table 3, Gated DeltaNet",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Gated DeltaNet | 99.8 | 100.0 | 100.0 | 97.6 | 100.0 | 100.0 | 87.2 | 32.0 | 89.8 | 54.2 | 60.6 | 58.0 | 37.0 | 27.8"
+      },
+      {
+       "label": "Table 3, Gated DeltaNet-2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Gated DeltaNet-2 | 100.0 | 100.0 | 100.0 | 97.8 | 100.0 | 100.0 | 93.0 | 39.2 | 92.0 | 89.8 | 31.8 | 72.6 | 51.4 | 37.8"
+      },
+      {
+       "label": "Gated DeltaNet-2",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "the number of competing associations that must share a fixed-size state"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Keep the caveats: the authors tested their own model, mostly at 1.3 billion parameters, and these retrieval numbers come from synthetic tests. Gains tracking interference is their expectation, not a result.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, Scaling",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "with 31.6B total and 3.2B active parameters on 300B tokens"
+      },
+      {
+       "label": "Section 4, Scaling",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The latter remains a mechanistic expectation rather than a claim established by these experiments"
+      },
+      {
+       "label": "Section 1, RULER",
+       "url": "https://arxiv.org/abs/2404.06654",
+       "quote": "Ruler consists solely of synthetic tasks"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "On permutation tasks the standard erase range stays near chance. Widening the erase gate to two fixes much of it, but on S5, the shuffles of five items and the hardest of the four sets, it still reaches only 2.8 percent.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix I",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "The standard-range variant remains near chance"
+      },
+      {
+       "label": "Appendix I, Table S.4, Gated DeltaNet-2 with b in [0,2] (S3, S4, A5, S5)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "74.2\\pm 1.8 | 28.6\\pm 1.3 | 9.7\\pm 0.6 | 2.8\\pm 0.2"
+      },
+      {
+       "label": "Appendix I",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "identifies higher-order permutation composition as a remaining limitation of all evaluated models"
+      },
+      {
+       "label": "Appendix I, Table S.4, chance row (S3, S4, A5, S5)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Chance | 16.7 | 4.2 | 1.7 | 0.8"
+      },
+      {
+       "label": "Appendix I, Table S.4, Gated DeltaNet-2 with b in [0,1] (S3, S4, A5, S5)",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "1.8\\pm 0.1$ | $0.9\\pm 0.1"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "In the paper's tests the model with separate erase and write gates did best, at a modeled 4.3 to 6.5 percent more decoding latency than KDA; training throughput drops from 38.0 to 36.1 thousand tokens a second on one H100.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix J",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Gated DeltaNet-2 incurs only a 4.3 to 6.5% modeled decoding-latency overhead"
+      },
+      {
+       "label": "Section 4, Throughput comparison",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "dropping only mildly from 38.0 to 36.1 Kt/s"
+      },
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2605.22791",
+       "quote": "Gated DeltaNet-2 improves the recurrent and hybrid frontier across language modeling, commonsense reasoning, synthetic retrieval, and real-world recall"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

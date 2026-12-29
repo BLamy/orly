@@ -895,7 +895,7 @@
      "id": "c5-1",
      "claim": "And the pull request stays open on purpose. Publishing is a human decision: merging is the approval that sends a book to production.",
      "caption": 1,
-     "status": "paraphrase",
+     "status": "verified",
      "sources": [
       {
        "label": "runs on every push to main",

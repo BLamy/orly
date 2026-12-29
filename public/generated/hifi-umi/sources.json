@@ -49,7 +49,7 @@
     },
     {
      "id": "c1-2",
-     "claim": "The device has a stereo head camera pair and two non-parallel fisheye cameras per hand, six cameras in all.",
+     "claim": "HiFi-UMI uses two head views and two nonparallel fisheye views on each hand, for six views around the same motion.",
      "caption": 2,
      "status": "verified",
      "sources": [
@@ -217,7 +217,7 @@
     },
     {
      "id": "c2-2",
-     "claim": "Offline stereo-inertial SLAM estimates the head trajectory using future observations as well as past ones.",
+     "claim": "HiFi-UMI estimates a steadier head trajectory with offline stereo inertial mapping, using future observations as well as past ones.",
      "caption": 2,
      "status": "verified",
      "sources": [
@@ -437,6 +437,11 @@
        "label": "Section 3.3.3",
        "url": "https://arxiv.org/abs/2607.25895",
        "quote": "of raw captures, the figure reported in"
+      },
+      {
+       "label": "HiFi-UMI",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "of reconstructed trajectories. Because reconstruction and replay validation are applied in series, the cumulative basic-validity yield is"
       }
      ]
     },
@@ -520,9 +525,9 @@
     },
     {
      "id": "c4-1",
-     "claim": "The paper asks whether raising the fidelity of robot-free UMI data, rather than shrinking the real-robot fraction, can remove the teleoperation anchor.",
+     "claim": "The HiFi-UMI experiment removes target-task teleoperation from post-training and asks whether fidelity can replace that anchor.",
      "caption": 1,
-     "status": "paraphrase",
+     "status": "verified",
      "sources": [
       {
        "label": "Abstract",
@@ -551,7 +556,7 @@
     },
     {
      "id": "c4-3",
-     "claim": "On StarVLA-QwenPI, UMI post-training scores 82 of 160 (51.3%) against 86 of 160 (53.8%) for teleoperation, so UMI is 2.5 points lower.",
+     "claim": "On StarVLA-QwenPI, UMI post-training is two point five percentage points lower in aggregate success.",
      "caption": 3,
      "status": "verified",
      "sources": [
@@ -569,7 +574,7 @@
     },
     {
      "id": "c4-4",
-     "claim": "On OpenPI-pi0.5, UMI post-training scores 124 of 160 (77.5%) against 119 of 160 (74.4%) for teleoperation, so UMI is 3.1 points higher.",
+     "claim": "On OpenPI, UMI is three point one points higher.",
      "caption": 4,
      "status": "verified",
      "sources": [
@@ -587,7 +592,7 @@
     },
     {
      "id": "c4-5",
-     "claim": "On LingBot-VA, UMI post-training scores 91 of 160 (56.9%) against 92 of 160 (57.5%) for teleoperation, so UMI is 0.6 points lower.",
+     "claim": "On LingBot-VA, UMI is zero point six points lower.",
      "caption": 5,
      "status": "verified",
      "sources": [
@@ -654,6 +659,11 @@
        "label": "Section 6.3",
        "url": "https://arxiv.org/abs/2607.25895",
        "quote": "UMI pre-training raises aggregate StarVLA-QwenPI success by 18.1"
+      },
+      {
+       "label": "HiFi-UMI",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "the dashed line marks the Qwen-VL-initialized scratch action policy trained on 3,200 episodes"
       }
      ]
     },

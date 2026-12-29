@@ -1,0 +1,520 @@
+{
+ "version": 1,
+ "slug": "one-read-many-decisions",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Why writing an answer takes steps",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "The model reads the prompt first and then generates output one token at a time; tokens are subword pieces, so a rare word can take several tokens.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "PagedAttention, background",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "This model generates words (tokens), one at a time"
+      },
+      {
+       "label": "Tokenization algorithms",
+       "url": "https://huggingface.co/docs/transformers/en/tokenizer_summary",
+       "quote": "rare or unknown words decompose into subwords"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Each generated token is fed back as part of the input for the next step, so generation is a chain of steps.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "PagedAttention, background",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the previous sequence of the output’s tokens it has generated so far"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Fixed structure such as field names, quotes and punctuation is generated as ordinary tokens, and a constant run of it can span several tokens.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "SGLang, compressed finite state machine",
+       "url": "https://arxiv.org/abs/2312.07104",
+       "quote": "the constant sequence {\"summary\": \" in Fig. 2 spans multiple tokens in the normal decoding process"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A KV cache keeps the computed keys and values so the decoder reuses them instead of recomputing the whole context at each step.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cache strategies",
+       "url": "https://huggingface.co/docs/transformers/en/kv_cache",
+       "quote": "A KV cache stores these calculations so they can be reused without recomputing them."
+      },
+      {
+       "label": "Cache strategies",
+       "url": "https://huggingface.co/docs/transformers/en/kv_cache",
+       "quote": "without recomputing the entire context at each step"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Each new token depends on all earlier tokens, so the generation phase runs one step after another and cannot be parallelized across tokens.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "PagedAttention, background",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the generation process of each new token depends on all the previous tokens in that sequence"
+      },
+      {
+       "label": "PagedAttention, background",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "The autoregressive generation phase generates the remaining new tokens sequentially."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A grammar sets the probability of invalid tokens to zero at each decoding step, and decoding stays token by token, so a grammar alone does not make the choices parallel.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "SGLang, compressed finite state machine",
+       "url": "https://arxiv.org/abs/2312.07104",
+       "quote": "set the probability of invalid tokens to zero, decoding token by token"
+      },
+      {
+       "label": "Daveis/Qwen-2.5-1B-RLCD model card",
+       "url": "https://huggingface.co/Daveis/Qwen-2.5-1B-RLCD",
+       "quote": "relies on token-by-token autoregressive decoding"
+      },
+      {
+       "label": "SGLang, compressed finite state machine",
+       "url": "https://arxiv.org/abs/2312.07104",
+       "quote": "Therefore, the whole sequence can be decoded in a single step (i.e., forward pass)"
+      },
+      {
+       "label": "SGLang, compressed finite state machine",
+       "url": "https://arxiv.org/abs/2312.07104",
+       "quote": "even though there is only one valid next token when decoding it"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Read the shared context once",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The first stage, called prefill, processes the shared prompt in one pass and produces state that later steps reuse.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cache strategies, prefill a cache",
+       "url": "https://huggingface.co/docs/transformers/en/kv_cache",
+       "quote": "Prefill a cache (prefix caching)"
+      },
+      {
+       "label": "PagedAttention, background",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "The prompt phase takes the whole user prompt"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "In a transformer, the state kept for reuse is the key and value tensors of each earlier position.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "PagedAttention, background",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "these states consist of the key and value tensors associated with the attention mechanism, commonly referred to as KV cache"
+      },
+      {
+       "label": "Cache strategies",
+       "url": "https://huggingface.co/docs/transformers/en/kv_cache",
+       "quote": "A KV cache stores these calculations so they can be reused without recomputing them."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The context document and the schema descriptions are prefilled once into one shared cache, so each field does not need its own full read.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Daveis/Qwen-2.5-1B-RLCD model card, single broadcast prefill",
+       "url": "https://huggingface.co/Daveis/Qwen-2.5-1B-RLCD",
+       "quote": "The context document and semantic schema descriptions are prefilled once into an MLX Key-Value (KV) cache"
+      },
+      {
+       "label": "Cache strategies, prefill a cache",
+       "url": "https://huggingface.co/docs/transformers/en/kv_cache",
+       "quote": "fill a Cache with kv pairs for a certain prefix prompt and reuse it to generate different sequences"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The engine runs one prefill over the shared prompt, then one batched pass over a short suffix for each field.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "engine_mlx.py, run_parallel_generation",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "model(base_arr, cache=cache)"
+      },
+      {
+       "label": "engine_mlx.py, run_parallel_generation",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "SINGLE BATCHED FORWARD PASS for all M suffixes"
+      },
+      {
+       "label": "schema.py, compile_parallel_metadata",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/schema.py",
+       "quote": "Pre-indexes and caches compact suffixes, token candidate IDs, and common prefixes"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Each field has its own suffix row and, where its candidates collide, its own slice of the cache, so the branches do not share one continuation.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "engine_mlx.py, run_parallel_generation",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "f_cache = [copy.copy(c) for c in b_cache]"
+      },
+      {
+       "label": "engine_mlx.py, run_parallel_generation",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "f_cache[ci].keys = c.keys[i:i+1"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The prompt-processing pass is compute-intensive, and the stored keys and values take a large share of memory.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Splitwise, section II-B",
+       "url": "https://arxiv.org/abs/2311.18677",
+       "quote": "This phase tends to be computationally intensive"
+      },
+      {
+       "label": "PagedAttention, figure 1",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "Close to 30% of the memory is used to store the dynamic states of the requests."
+      },
+      {
+       "label": "PagedAttention, figure 1",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "Approximately 65% of the memory is allocated for the model weights, which remain static during serving."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The public engine copies the prefix cache for each field with mx.repeat, so the shared state is not kept in memory without copies.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "engine_mlx.py, broadcast cache",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "nc.keys = mx.repeat(c.keys, M, axis=0)"
+      },
+      {
+       "label": "Cache strategies, prefill a cache",
+       "url": "https://huggingface.co/docs/transformers/en/kv_cache",
+       "quote": "cache = copy.deepcopy(prompt_cache)"
+      },
+      {
+       "label": "PagedAttention, parallel sampling",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "vLLM implements a copy-on-write mechanism at the block granularity"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Ask together, assemble in code",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Several field suffixes run through the model in one batched forward pass instead of as separate requests.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "engine_mlx.py, run_parallel_generation",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "SINGLE BATCHED FORWARD PASS for all M suffixes"
+      },
+      {
+       "label": "PagedAttention, background",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "Improving the throughput is possible by batching multiple requests together."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Rows may differ in length, so short ones get filler called padding. An attention mask tells the model to ignore it. Positions must stay right, and the mask must keep each branch to what it may see.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "schema.py, compile_parallel_metadata",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/schema.py",
+       "quote": "padded = [s + [pad_id] * (max_s_len - len(s)) for s in suffix_tok_lists]"
+      },
+      {
+       "label": "Glossary, attention mask",
+       "url": "https://huggingface.co/docs/transformers/en/glossary",
+       "quote": "The attention mask is an optional argument used when batching sequences together."
+      },
+      {
+       "label": "Glossary, attention mask",
+       "url": "https://huggingface.co/docs/transformers/en/glossary",
+       "quote": "while 0 indicates a padded value"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "At a decision position the engine reads the scores of the candidate tokens and turns them into probabilities with a softmax.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "engine_mlx.py, run_parallel_generation",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "scores = [float(field_logits[tid]) for tid in cand_tokens]"
+      },
+      {
+       "label": "engine_mlx.py, run_parallel_generation",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "probs = mx.softmax(scores_arr)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "In the public code, yes: the branch keeps its padded positions and the continuation runs with no attention mask, though the mask is what should keep padding out.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "schema.py, compile_parallel_metadata",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/schema.py",
+       "quote": "padded = [s + [pad_id] * (max_s_len - len(s)) for s in suffix_tok_lists]"
+      },
+      {
+       "label": "engine_mlx.py, branch cache slice",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "f_cache[ci].keys = c.keys[i:i+1"
+      },
+      {
+       "label": "engine_mlx.py, continuation call",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "out_step = model(mx.array([[nxt]]), cache=f_cache)"
+      },
+      {
+       "label": "Glossary, attention mask",
+       "url": "https://huggingface.co/docs/transformers/en/glossary",
+       "quote": "while 0 indicates a padded value"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The engine writes the field names, punctuation and labels itself, and stores a boolean as a real Python True or False.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "engine_mlx.py, run_parallel_generation",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "val = (raw_choice.lower() == \"true\") if fdef.field_type == \"boolean\" else raw_choice"
+      },
+      {
+       "label": "engine_mlx.py, run_parallel_generation",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "5. Programmatic Assembly: 100% typed, validated JSON"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Model computation selects the values, and the program constructs the output structure around them.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Daveis/Qwen-2.5-1B-RLCD model card, programmatic assembly",
+       "url": "https://huggingface.co/Daveis/Qwen-2.5-1B-RLCD",
+       "quote": "Output JSON is constructed directly from verified values"
+      },
+      {
+       "label": "engine_mlx.py, run_parallel_generation",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "5. Programmatic Assembly: 100% typed, validated JSON"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Two fields can share one pass only if neither needs the other's new answer, because a dependent answer does not exist until the first one is chosen.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "PagedAttention, background",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "cannot be parallelized due to the data dependency"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The difficult cases reveal the contract",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Two choices whose first candidate tokens are the same get the same first-token score, so that score alone cannot pick between them.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "schema.py, compile_parallel_metadata",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/schema.py",
+       "quote": "has_collisions.append(len(set(cands)) < len(cands))"
+      },
+      {
+       "label": "Daveis/Qwen-2.5-1B-RLCD model card, token tree disambiguation",
+       "url": "https://huggingface.co/Daveis/Qwen-2.5-1B-RLCD",
+       "quote": "When candidate choices share multi-token prefix roots, the engine executes continuation steps"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A continuation has to stay inside the allowed answers until the choice is settled, and an answer that ends early needs an explicit end token.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "arXiv 2603.01243, introduction",
+       "url": "https://arxiv.org/abs/2603.01243",
+       "quote": "so that each generation step is guaranteed to lead to a sequence"
+      },
+      {
+       "label": "arXiv 2603.01243, background",
+       "url": "https://arxiv.org/abs/2603.01243",
+       "quote": "sequence generation can be terminated in a principled manner"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Greedy means taking the best next token at each step. That only approximates comparing the whole score of every complete answer.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Generation strategies, greedy search",
+       "url": "https://huggingface.co/docs/transformers/en/generation_strategies",
+       "quote": "It selects the next most likely token at each step."
+      },
+      {
+       "label": "arXiv 2603.01243, background",
+       "url": "https://arxiv.org/abs/2603.01243",
+       "quote": "various approximation methods have been proposed, including greedy search and beam search"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Every extra continuation is real model work. The public code does not count it: it reports one pass, and when no continuation matches, it quietly takes the first choice.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "engine_mlx.py, run_parallel_generation, result",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "\"sequential_forward_passes\": 1,"
+      },
+      {
+       "label": "engine_mlx.py, run_parallel_generation, continuation",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "out_step = model(mx.array([[nxt]]), cache=f_cache)"
+      },
+      {
+       "label": "engine_mlx.py, run_parallel_generation, fallback",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "matched = fdef.choices[0]"
+      },
+      {
+       "label": "engine_mlx.py, run_parallel_generation, continuation loop",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "for _ in range(4):"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The public code writes the first choice, with a confidence of at least 0.75 whatever the scores say. Constrained continuation, the fix in the literature, keeps each step inside the answers.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "engine_mlx.py, fallback and confidence floor",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "w_prob = round(max(min(probs_prod, 0.9999), 0.75), 4)"
+      },
+      {
+       "label": "engine_mlx.py, fallback",
+       "url": "https://huggingface.co/spaces/drinkmoonshine/parallel-constrained-decoding/raw/main/core/engine_mlx.py",
+       "quote": "matched = fdef.choices[0]"
+      },
+      {
+       "label": "arXiv 2603.01243, background",
+       "url": "https://arxiv.org/abs/2603.01243",
+       "quote": "so that each generation step is guaranteed to lead to a sequence"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

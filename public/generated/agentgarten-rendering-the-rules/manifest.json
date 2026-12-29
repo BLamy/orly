@@ -2,68 +2,9 @@
   "format": 3,
   "slug": "agentgarten-rendering-the-rules",
   "title": "Rendering the Rules",
-  "subtitle": "Inside AgentGarten\u2019s released neural renderer",
+  "subtitle": "Inside AgentGarten’s released neural renderer",
   "animal": "animal.webp",
   "accent": "#198a8a",
-  "chapters": [
-    {
-      "number": 1,
-      "title": "Geometry becomes tokens",
-      "blurb": "How geometry and appearance become shared video tokens.",
-      "scene": "books/agentgarten-rendering-the-rules/chapter-1",
-      "audio": "audio/chapter-1.mp3",
-      "cues": [
-        0,
-        7.198,
-        14.304,
-        22.628,
-        29.304,
-        36.293,
-        44.907,
-        52.187,
-        59.826
-      ],
-      "duration": 67.384
-    },
-    {
-      "number": 2,
-      "title": "Replay restores the history gradient",
-      "blurb": "Why replay lets later losses train the history encoder.",
-      "scene": "books/agentgarten-rendering-the-rules/chapter-2",
-      "audio": "audio/chapter-2.mp3",
-      "cues": [
-        0,
-        7.523,
-        15.917,
-        24.323,
-        32.612,
-        39.636,
-        48.227,
-        56.389,
-        64.783
-      ],
-      "duration": 73.189
-    },
-    {
-      "number": 3,
-      "title": "A bounded memory for a long stream",
-      "blurb": "How streaming keeps a bounded cache without rewinding the world.",
-      "scene": "books/agentgarten-rendering-the-rules/chapter-3",
-      "audio": "audio/chapter-3.mp3",
-      "cues": [
-        0,
-        7.117,
-        13.886,
-        20.573,
-        26.89,
-        33.856,
-        41.263,
-        48.299,
-        56.681
-      ],
-      "duration": 65.203
-    }
-  ],
   "paper": {
     "title": "AgentGarten: Code Worlds for Evolving Agents",
     "id": "2610.12374",
@@ -100,5 +41,102 @@
     "planningModel": "gpt-6-astra",
     "sceneModel": "claude-fable-5-1",
     "cover": "Codex built-in ImageGen; transparent animal flattened to pure white"
-  }
+  },
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Geometry becomes tokens",
+      "blurb": "How geometry and appearance become shared video tokens.",
+      "scene": "books/agentgarten-rendering-the-rules/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        8.586,
+        16.728,
+        26.252,
+        38.075,
+        46.274,
+        56.665,
+        64.714,
+        74.912
+      ],
+      "duration": 84.909
+    },
+    {
+      "number": 2,
+      "title": "Replay restores the history gradient",
+      "blurb": "Why replay lets later losses train the history encoder.",
+      "scene": "books/agentgarten-rendering-the-rules/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        8.755,
+        18.379,
+        28.416,
+        37.925,
+        46.444,
+        56.285,
+        65.704,
+        75.935
+      ],
+      "duration": 86.768
+    },
+    {
+      "number": 3,
+      "title": "A bounded memory for a long stream",
+      "blurb": "How streaming keeps a bounded cache without rewinding the world.",
+      "scene": "books/agentgarten-rendering-the-rules/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        9.73,
+        17.512,
+        25.673,
+        33.806,
+        44.422,
+        52.81,
+        62.324,
+        73.802
+      ],
+      "duration": 86.606
+    }
+  ],
+  "sources": "sources.json"
 }

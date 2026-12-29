@@ -52,7 +52,7 @@
     },
     {
      "id": "c1-2",
-     "claim": "A web server running as a reverse proxy forwards each client query to the Query API server.",
+     "claim": "Follow one query in. It lands on a web server acting as a reverse proxy, which hands it to the query API service.",
      "caption": 2,
      "status": "verified",
      "sources": [
@@ -463,8 +463,26 @@
      ]
     },
     {
+     "id": "c2-9",
+     "claim": "Notice why it takes both structures. The hash table makes every lookup constant time, on average. The linked list makes every promotion and eviction constant time. Neither could run this cache alone.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Hash table, Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Hash_table",
+       "quote": "In a well-dimensioned hash table, the average time complexity for each lookup is independent of the number of elements stored in the table."
+      },
+      {
+       "label": "Removing a node, Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Doubly_linked_list",
+       "quote": "function remove( List list, Node node)"
+      }
+     ]
+    },
+    {
      "id": "c2-10",
-     "claim": "That is least recently used caching. It keeps whatever you touched last, not whatever is most popular, and quietly forgets what you stop touching.",
+     "claim": "That is least recently used caching. It keeps whatever you touched last, not whatever is most popular, and when it needs room, it quietly forgets what you stopped touching.",
      "caption": 10,
      "status": "verified",
      "sources": [

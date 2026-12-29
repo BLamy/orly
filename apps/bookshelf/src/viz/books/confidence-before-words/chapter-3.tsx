@@ -1,465 +1,595 @@
-// What the evidence supports
-//
-// Backing (Nandakishor M, arXiv:2510.01237v1, user-supplied four-page PDF; no repository):
-//   p.3 Table I  — F1: baseline 0.61, SelfCheckGPT 0.76, RAG Always 0.80, proposed 0.82;
-//                  relative cost 1.0 / 4.2 / 2.8 / 1.6; proposed false-positive rate 0.09.
-//   p.3 Table II — ablation F1: semantic 0.76, convergence 0.69, learned 0.72, combined 0.82.
-//   p.2–3        — SmolLM2-360M-Instruct; 72 confidence-training examples
-//                  (33 high, 27 low, 12 medium); 30 epochs.
-//   p.3–4        — benchmarks named: Natural Questions, TriviaQA, HotpotQA. Evaluation
-//                  sizes, per-benchmark results and uncertainty intervals are NOT given;
-//                  limitations: reference-model bias, fixed thresholds, larger-model transfer.
-//
-// Every bar is an author-reported number (tagged 'Paper-reported'); nothing here was
-// reproduced, so there are no error bars and no synthetic confusion matrix. Costs are the
-// paper's RELATIVE units (baseline = 1×), not dollars; the two percentages in beat 5 are
-// computed from those units at module scope. The 72 dots are the confidence-TRAINING set,
-// never the evaluation sample. The recap bead scores (beat 9) are illustrative.
-//
-// Machine: one persistent four-bar chart — F1 → ablation → relative cost — whose bars then
-// fold into the 72-example grid.
+// Confidence Before Words, chapter 3: one scoreboard that keeps changing what it measures (F1, single clues, 100-dot
+// grids of catches and false alarms, cost), then the 72 training examples and the 360M model, the benchmarks' blanks,
+// the limits pinned to the routing rail, and what is still to be shown.
+import type { ReactNode } from 'react';
+import { Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
 import {
-  Camera,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
-import {
-  ActivationRibbon,
-  InstrumentGlyphs,
-  LAYERS,
-  Label,
-  Note,
-  ROUTES,
-  RouteRail,
-  Tag,
-  clamp01,
-  lerp,
-  railGeom,
-  routeIndex,
-  seg,
-} from './shared/machines';
+  AMBER, Backdrop, CHIP_Y, CastDefs, DIM, EmptySlot, GOLD, GREEN, INK, Label, MINT, Marker, Padlock, PINK,
+  QUESTION, QuestionPill, RAIL, RED, ROUTES, RouteChip, SILVER, SKY, SLATE, THRESHOLDS, Tick, Track, VIOLET, clamp01,
+  lerp, life, pr, stag, trackPt,
+} from './cast';
+import type { Band, TrackGeom } from './cast';
+import recording from './chapter-3.voice.json';
 
-const { ACCENT, SECONDARY, WARM, NEGATIVE, TEAL, MUTED, TEXT, PANEL, font, ink } = colors;
+const voice = voiceTrack(recording);
+const ID = 'confidence-before-words-3';
+const on = voice.on;
 
-export const CAPTIONS = [
-  'The paper reports an improvement in the F one score, from zero point six one for its baseline to zero point eight two for the combined method.',
-  'Using all three clues also outperforms each clue alone in its ablation table. Semantic alignment is the strongest individual signal there.',
-  'Those are reported results, not a guarantee. The proposed method still has a nonzero false-positive rate of zero point zero nine.',
-  'The cost comparison needs a named baseline. The reported relative costs are one point six for this method and two point eight for always using retrieval.',
-  'That is about forty-three percent lower than always using retrieval, but sixty percent higher than the basic baseline.',
-  'The experiment uses a three-hundred-sixty-million-parameter model. Its confidence-training set contains just seventy-two examples.',
-  'The paper names three question-answering benchmarks, but does not give their evaluation sizes, per-benchmark breakdowns, or uncertainty intervals.',
-  'Reference-model bias, fixed thresholds, and transfer to larger models remain limitations. Confidence needs testing where the system will actually run.',
-  "The useful idea is concrete: inspect the question's internal signals, and spend more help where confidence is low. The evidence for reliability still has to follow.",
-] as const;
+const T = {
+  F: on(0, 'F'),
+  from: on(0, 'from'),
+  six: on(0, 'six'),
+  eight: on(0, 'eight'),
+  combined: on(0, 'combined'),
+  l1: voice.at(1),
+  all: on(1, 'all'),
+  each: on(1, 'each'),
+  semantic: on(1, 'Semantic'),
+  strongest: on(1, 'strongest'),
+  l2: voice.at(2),
+  caught: on(2, 'caught'),
+  n74: on(2, '74'),
+  every: on(2, 'every'),
+  so: on(2, 'so'),
+  oneIn: on(2, 'one'),
+  it: on(2, 'It'),
+  wrongly: on(2, 'wrongly'),
+  n9: on(2, '9'),
+  correct: on(2, 'correct'),
+  l3: voice.at(3),
+  cost: on(3, 'cost'),
+  named: on(3, 'named'),
+  onePt: on(3, 'one'),
+  two: on(3, 'two'),
+  always: on(3, 'always'),
+  l4: voice.at(4),
+  fortyThree: on(4, 'forty-three'),
+  sixty: on(4, 'sixty'),
+  l5: voice.at(5),
+  model360: on(5, 'three-hundred-sixty-million-parameter'),
+  training: on(5, 'confidence-training'),
+  seventyTwo: on(5, 'seventy-two'),
+  l6: voice.at(6),
+  names: on(6, 'names'),
+  not: on(6, 'not'),
+  qa: on(6, 'question-answering'),
+  sizes: on(6, 'sizes'),
+  perBench: on(6, 'per-benchmark'),
+  uncertainty: on(6, 'uncertainty'),
+  l7: voice.at(7),
+  bias: on(7, 'Reference-model'),
+  fixed: on(7, 'fixed'),
+  transfer: on(7, 'transfer'),
+  confidence: on(7, 'Confidence'),
+  where: on(7, 'where'),
+  l8: voice.at(8),
+  useful: on(8, 'useful'),
+  inspect: on(8, 'inspect'),
+  spend: on(8, 'spend'),
+  evidence: on(8, 'evidence'),
+  reliability: on(8, 'reliability'),
+};
+const END2 = voice.end(2) + 1.0;
+const END4 = voice.end(4) + 0.5;
+const END5 = voice.end(5) + 0.4;
+const END6 = voice.end(6) + 0.4;
+const END7 = voice.end(7) + 0.4;
 
-// ---------------------------------------------------------------------------
-// Paper-reported numbers (module scope; nothing else is plotted)
-// ---------------------------------------------------------------------------
-
-export const F1 = [0.61, 0.76, 0.8, 0.82];
-export const ABLATION_F1 = [0.76, 0.69, 0.72, 0.82];
-export const REL_COST = [1.0, 4.2, 2.8, 1.6];
-export const FALSE_POSITIVE = 0.09;
-const METHODS = ['Baseline', 'SelfCheckGPT', 'Always RAG', 'Proposed'];
-const SIGNALS = ['Semantic', 'Convergence', 'Learned', 'Combined'];
-
-// beat 5 — percentages computed from the relative costs, not asserted
-export const PCT_BELOW_RAG = Math.round(((REL_COST[2] - REL_COST[3]) / REL_COST[2]) * 100); // 43
-export const PCT_ABOVE_BASE = Math.round(((REL_COST[3] - REL_COST[0]) / REL_COST[0]) * 100); // 60
-
-const GROUPS = [
-  { n: 33, name: 'high confidence', color: TEAL },
-  { n: 27, name: 'low confidence', color: NEGATIVE },
-  { n: 12, name: 'medium confidence', color: WARM },
+// ── the scoreboard ───────────────────────────────────────────────────────
+const BASE_Y = 450;
+const F1_UNIT = 330;
+const BAR_W = 140;
+const GREY = '#94a3b8';
+const fy = (v: number) => BASE_Y - v * F1_UNIT;
+// F1 bars: where each stands in line 0 and line 1
+const F1 = {
+  base: { v: 0.61, x: 420 },
+  ours: { v: 0.82, x0: 860, x1: 970 },
+  clues: [
+    { v: 0.76, x: 250, name: 'alignment only', color: SKY },
+    { v: 0.69, x: 490, name: 'convergence only', color: PINK },
+    { v: 0.72, x: 730, name: 'learned only', color: MINT },
+  ],
+};
+// cost bars (line 3)
+const COST_UNIT = 70;
+const cy = (v: number) => BASE_Y - v * COST_UNIT;
+const COST = [
+  { name: 'Baseline', v: 1.0, x: 260, color: GREY, at: 0 },
+  { name: 'Our method', v: 1.6, x: 520, color: GOLD, at: 0 },
+  { name: 'RAG (always)', v: 2.8, x: 780, color: AMBER, at: 0 },
+  { name: 'SelfCheckGPT', v: 4.2, x: 1040, color: SLATE, at: 0 },
 ];
-export const N_TRAIN = GROUPS.reduce((a, b) => a + b.n, 0); // 72
+// two 10 by 10 grids (line 2)
+const CELL = 25;
+const GRID = [
+  { x0: 400 - 4.5 * CELL, y0: 150 },
+  { x0: 880 - 4.5 * CELL, y0: 150 },
+];
+const cell = (k: number): [number, number] => {
+  const g = GRID[k < 100 ? 0 : 1];
+  const i = k % 100;
+  return [g.x0 + (i % 10) * CELL, g.y0 + Math.floor(i / 10) * CELL];
+};
+// where each dot starts: inside one of line 1's four bars
+const rand = mulberry32(31);
+const DOT_START: [number, number][] = Array.from({ length: 200 }, (_, k) => {
+  // the first hundred come out of the bars; the second hundred drop in from above
+  if (k >= 100) return [880 + (rand() - 0.5) * 360, -20 + rand() * 60];
+  const b = k % 4;
+  const x = b < 3 ? F1.clues[b].x : F1.ours.x1;
+  const v = b < 3 ? F1.clues[b].v : F1.ours.v;
+  return [x + (rand() - 0.5) * (BAR_W - 20), BASE_Y - rand() * v * F1_UNIT];
+});
+const DOT_DELAY: number[] = Array.from({ length: 200 }, () => rand());
+// 72 training examples (line 5): 33 high, 27 low, 12 medium
+const GROUPS = [
+  { n: 33, name: '33 high', color: GREEN, x: 170 },
+  { n: 27, name: '27 low', color: RED, x: 360 },
+  { n: 12, name: '12 medium', color: AMBER, x: 540 },
+];
+const EX: { g: number; i: number; sx: number; sy: number }[] = [];
+GROUPS.forEach((g, gi) => {
+  for (let i = 0; i < g.n; i++) EX.push({ g: gi, i, sx: 360 + (rand() - 0.5) * 420, sy: 300 + (rand() - 0.5) * 200 });
+});
+const exTarget = (g: number, i: number): [number, number] => {
+  const cols = g === 2 ? 3 : 5;
+  return [GROUPS[g].x + ((i % cols) - (cols - 1) / 2) * 24, 236 + Math.floor(i / cols) * 24];
+};
+// model sizes as squares whose areas are the parameter counts
+const SIZES = [
+  { name: '135M', p: 135 },
+  { name: '360M', p: 360 },
+  { name: '1.7B', p: 1700 },
+];
+const side = (p: number) => 190 * Math.sqrt(p / 1700);
 
-const BENCHMARKS = ['Natural Questions', 'TriviaQA', 'HotpotQA'];
-const MISSING = ['evaluation size', 'per-benchmark result', 'uncertainty interval'];
-const LIMITS = ['reference-model bias', 'fixed thresholds', 'transfer to larger models'];
+const RAIL_G: TrackGeom = { m: 1, dcx: 0, dcy: 0, r: 0, ...RAIL };
 
-// ---------------------------------------------------------------------------
-// Layout. Captions own y ≥ 633.
-// ---------------------------------------------------------------------------
-
-const CH = { x0: 200, x1: 900, base: 480, top: 130, barW: 96 };
-const BAR_CX = [290, 470, 650, 830];
-const H = CH.base - CH.top;
-const UNIT_TICKS = [0, 0.25, 0.5, 0.75, 1];
-const COST_TICKS = [0, 1, 2, 3, 4];
-const SIDE_X = 960;
-
-// 72 dots: start stacked inside the four bars, end in three labeled blocks
-const PITCH = 24;
-const BLOCK_X = [250, 480, 710];
-const BLOCK_Y = 236;
-const DOTS = (() => {
-  const out: { from: { x: number; y: number }; to: { x: number; y: number }; color: string; i: number }[] = [];
-  let i = 0;
-  GROUPS.forEach((grp, b) => {
-    for (let k = 0; k < grp.n; k++, i++) {
-      const bar = i % 4;
-      const level = Math.floor(i / 4);
-      out.push({
-        i,
-        color: grp.color,
-        from: { x: BAR_CX[bar] - 12 + (level % 2) * 24, y: CH.base - 16 - Math.floor(level / 2) * 22 },
-        to: { x: BLOCK_X[b] + (k % 6) * PITCH + PITCH / 2, y: BLOCK_Y + Math.floor(k / 6) * PITCH + PITCH / 2 },
-      });
-    }
-  });
-  return out;
-})();
-const SCOPE = { x: 222, y: 168, w: 670, h: 268 };
-const TABLE = { x: 250, y: 458, cols: [580, 750, 920], rowH: 38 };
-
-// recap
-const RIB = { x: 110, y: 300, w: 300, h: 70 };
-const GLYPH = { x: 500, y: 217 };
-const RAIL = railGeom(770, 290, 420, 130);
-const RECAP_FROM = 0.85;
-const RECAP_TO = 0.45;
-
-// ---------------------------------------------------------------------------
-// Timeline — nine fixed captions, ≈ 87 authored seconds.
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', { x: 550, y: 315, k: 1.2 }, cameraInterp);
-  const n = (k: string, v = 0) => tl.channel(k, v);
-  const to = (ch: ChannelRef<number>, v: number, at: number, dur = 0.7, e = ease.enter) =>
-    tl.tween(ch, v, { at, dur, ease: e });
-  const look = (c: CameraState, at: number, dur = 1.5) => tl.tween(cam, c, { at, dur, ease: ease.move });
-  const B = (i: number) => 0.5 + 9.6 * (i - 1);
-  const DUR = 8.4;
-
-  const axesU = n('axesU');
-  const chartO = n('chartO', 1);
-  const vals = tl.channel<number[]>('vals', [0, 0, 0, 0]);
-  const emph = tl.channel<number[]>('emph', [1, 1, 1, 1]);
-  const axisMax = n('axisMax', 1);
-  const costU = n('costU');
-  const ablU = n('ablU');
-  const fpO = n('fpO');
-  const fpU = n('fpU');
-  const cmpA = n('cmpA');
-  const cmpB = n('cmpB');
-  const foldU = n('foldU');
-  const dotsO = n('dotsO');
-  const gridLbl = n('gridLbl');
-  const tableU = n('tableU');
-  const tableO = n('tableO', 1);
-  const scopeU = n('scopeU');
-  const limitsU = n('limitsU');
-  const recapO = n('recapO');
-  const recapLit = n('recapLit');
-  const glyphU = n('glyphU');
-  const railU = n('railU');
-  const beadO = n('beadO');
-  const score = n('score', RECAP_FROM);
-  const pktU = n('pktU', -1);
-
-  CAPTIONS.forEach((text, i) => tl.caption({ at: B(i + 1), dur: DUR, text }));
-
-  // 1 — four paper-reported F1 bars rise on a fixed 0…1 axis
-  to(axesU, 1, 0.6, 1.4, ease.draw);
-  tl.tween(vals, F1, { at: 1.8, dur: 1.6, ease: ease.move });
-  tl.tween(emph, [1, 0.5, 0.5, 1], { at: 5.0, dur: 0.8, ease: ease.enter });
-  tl.hold(B(1) + DUR, 1.2);
-
-  // 2 — the SAME bars morph into the ablation table; the combined bar does not move
-  tl.tween(emph, [1, 1, 1, 1], { at: B(2), dur: 0.6, ease: ease.enter });
-  to(ablU, 1, B(2) + 0.4, 1.0);
-  tl.tween(vals, ABLATION_F1, { at: B(2) + 0.6, dur: 1.5, ease: ease.move });
-  tl.tween(emph, [0.5, 0.5, 0.5, 1], { at: B(2) + 5.0, dur: 0.8, ease: ease.enter });
-  tl.hold(B(2) + DUR, 1.2);
-
-  // 3 — keep the combined bar; a separate small metric: false-positive rate 0.09
-  tl.tween(emph, [0.5, 0.5, 0.5, 1], { at: B(3), dur: 0.8, ease: ease.enter });
-  look({ x: 700, y: 315, k: 1.15 }, B(3));
-  to(fpO, 1, B(3) + 1.6);
-  to(fpU, 1, B(3) + 2.2, 1.2, ease.move);
-  tl.hold(B(3) + DUR, 1.2);
-
-  // 4 — morph to relative cost: the axis rescales to 0…4.5, method labels return
-  to(fpO, 0, B(4), 0.5);
-  look({ x: 560, y: 315, k: 1.2 }, B(4));
-  tl.tween(emph, [1, 1, 1, 1], { at: B(4), dur: 0.6, ease: ease.enter });
-  to(ablU, 0, B(4) + 0.4, 1.0);
-  to(costU, 1, B(4) + 0.6, 1.5, ease.move);
-  to(axisMax, 4.5, B(4) + 0.6, 1.5, ease.move);
-  tl.tween(vals, REL_COST, { at: B(4) + 0.6, dur: 1.5, ease: ease.move });
-  tl.tween(emph, [0.5, 0.5, 1, 1], { at: B(4) + 4.6, dur: 0.8, ease: ease.enter });
-  tl.hold(B(4) + DUR, 1.2);
-
-  // 5 — two comparisons, one at a time: vs always-RAG, then vs the baseline
-  look({ x: 680, y: 315, k: 1.15 }, B(5));
-  tl.tween(emph, [0.5, 0.5, 1, 1], { at: B(5), dur: 0.6, ease: ease.enter });
-  to(cmpA, 1, B(5) + 0.8, 1.0, ease.draw);
-  to(cmpA, 0.15, B(5) + 4.4, 0.6);
-  tl.tween(emph, [1, 0.5, 0.5, 1], { at: B(5) + 4.4, dur: 0.8, ease: ease.enter });
-  to(cmpB, 1, B(5) + 5.0, 1.0, ease.draw);
-  tl.hold(B(5) + DUR, 1.2);
-
-  // 6 — the bars fold into the 72-example training grid (33 / 27 / 12)
-  to(cmpA, 0, B(6), 0.5);
-  to(cmpB, 0, B(6), 0.5);
-  look({ x: 570, y: 320, k: 1.3 }, B(6));
-  to(dotsO, 1, B(6) + 0.4);
-  to(chartO, 0, B(6) + 0.8, 1.0);
-  to(foldU, 1, B(6) + 1.2, 2.6, ease.move);
-  to(gridLbl, 1, B(6) + 3.8);
-  tl.hold(B(6) + DUR, 1.2);
-
-  // 7 — three named benchmarks, nine blank fields
-  to(dotsO, 0.3, B(7));
-  to(gridLbl, 0.3, B(7));
-  look({ x: 600, y: 390, k: 1.05 }, B(7));
-  to(tableU, 1, B(7) + 1.2, 3.0, ease.linear);
-  tl.hold(B(7) + DUR, 1.2);
-
-  // 8 — the grid stays faint inside a scope boundary; three limitations sit outside it
-  to(tableO, 0, B(8), 0.6);
-  to(dotsO, 0.15, B(8));
-  to(gridLbl, 0, B(8));
-  look({ x: 660, y: 300, k: 1.2 }, B(8));
-  to(scopeU, 1, B(8) + 1.0, 1.4, ease.draw);
-  to(limitsU, 1, B(8) + 2.6, 2.4, ease.linear);
-  tl.hold(B(8) + DUR, 1.2);
-
-  // 9 — the chart is gone entirely: ribbon → three instruments → four-route rail
-  to(dotsO, 0, B(9), 0.6);
-  to(scopeU, 0, B(9), 0.6);
-  to(limitsU, 0, B(9), 0.6);
-  look({ x: 650, y: 335, k: 1.12 }, B(9));
-  to(recapO, 1, B(9) + 0.8);
-  to(recapLit, LAYERS, B(9) + 1.0, 1.6, ease.linear);
-  to(glyphU, 1, B(9) + 2.4, 1.8, ease.linear);
-  to(railU, 1, B(9) + 3.6, 1.2, ease.draw);
-  to(beadO, 1, B(9) + 4.6);
-  to(score, RECAP_TO, B(9) + 5.2, 1.4, ease.move);
-  tl.set(pktU, 0, B(9) + 6.8);
-  to(pktU, 1, B(9) + 6.8, 1.4, ease.linear);
-  tl.hold(B(9) + DUR, 1.6);
-
-  return {
-    tl, cam, axesU, chartO, vals, emph, axisMax, costU, ablU, fpO, fpU, cmpA, cmpB, foldU, dotsO,
-    gridLbl, tableU, tableO, scopeU, limitsU, recapO, recapLit, glyphU, railU, beadO, score, pktU,
-  };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  return { tl, clock };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state
-// ---------------------------------------------------------------------------
-
-// Plain SVG text instead of KaTeX: the MathLabel markup doubled up on screen.
-function CostCompare({ a, b, o, x, expr, result, note }: { a: number; b: number; o: number; x: number; expr: string; result: string; note: string }) {
-  if (o <= 0) return null;
-  const ya = CH.base - (REL_COST[a] / 4.5) * H;
-  const yb = CH.base - (REL_COST[b] / 4.5) * H;
-  const ty = ya < yb ? 250 : 380;
+function Bar({ x, top, color, o = 1, outline = false, w = BAR_W, glow = 0 }: { x: number; top: number; color: string; o?: number; outline?: boolean; w?: number; glow?: number }) {
+  if (o <= 0.01 || BASE_Y - top < 0.5) return null;
+  const h = BASE_Y - top;
   return (
     <g opacity={o}>
-      <line x1={BAR_CX[a]} y1={ya} x2={x + 14} y2={ya} stroke={TEXT} strokeWidth={1} strokeDasharray="4 4" />
-      <line x1={x - 14} y1={yb} x2={BAR_CX[b]} y2={yb} stroke={TEXT} strokeWidth={1} strokeDasharray="4 4" />
-      <line x1={x} y1={ya} x2={x} y2={yb} stroke={WARM} strokeWidth={2} />
-      <path d={`M${x - 5},${yb + (ya < yb ? -7 : 7)} L${x},${yb} L${x + 5},${yb + (ya < yb ? -7 : 7)}`} fill="none" stroke={WARM} strokeWidth={2} />
-      <text x={SIDE_X} y={ty} fill={TEXT} fontFamily={font.mono} fontSize={16}>{expr}</text>
-      <text x={SIDE_X} y={ty + 30} fill={TEXT} fontFamily={font.mono} fontSize={22}>{result}</text>
-      <Label x={SIDE_X} y={ty + 60} text={note} size={12} color={WARM} />
+      {glow > 0.01 && <rect x={x - w / 2 - 12} y={top - 12} width={w + 24} height={h + 12} rx={16} fill={color} opacity={0.2 * glow} />}
+      <rect x={x - w / 2} y={top} width={w} height={h} rx={10} fill={outline ? 'none' : color} fillOpacity={outline ? 0 : 0.88}
+        stroke={color} strokeWidth={outline ? 2.5 : 0} strokeDasharray={outline ? '8 6' : undefined} />
+      {!outline && <rect x={x - w / 2} y={top} width={w * 0.28} height={h} rx={10} fill="#ffffff" opacity={0.12} />}
+      {!outline && <rect x={x - w / 2 + 6} y={top + 3} width={w - 12} height={3} rx={1.5} fill="#ffffff" opacity={0.45} />}
+    </g>
+  );
+}
+
+function Crown({ x, y, s = 1, o = 1 }: { x: number; y: number; s?: number; o?: number }) {
+  if (o <= 0.01) return null;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} opacity={o}>
+      <path d="M-22,10 L-26,-12 L-11,0 L0,-18 L11,0 L26,-12 L22,10 Z" fill={GOLD} stroke="#fffbeb" strokeWidth={1.5} strokeLinejoin="round" />
+      <rect x={-22} y={10} width={44} height={6} rx={2} fill={GOLD} />
     </g>
   );
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const g = <T,>(ch: ChannelRef<T>) => s.get(ch);
-  const vals = g(scene.vals);
-  const emph = g(scene.emph);
-  const axisMax = g(scene.axisMax);
-  const costU = g(scene.costU);
-  const ablU = g(scene.ablU);
-  const axesU = g(scene.axesU);
-  const chartO = g(scene.chartO);
-  const foldU = g(scene.foldU);
-  const dotsO = g(scene.dotsO);
-  const gridLbl = g(scene.gridLbl);
-  const tableU = g(scene.tableU);
-  const scopeU = g(scene.scopeU);
-  const limitsU = g(scene.limitsU);
-  const recapO = g(scene.recapO);
-  const score = g(scene.score);
-  const pktU = g(scene.pktU);
-  const yOf = (v: number) => CH.base - (v / axisMax) * H;
-  const isCost = costU > 0.5;
+  const t = s.get(scene.clock);
+  const out: ReactNode[] = [];
+
+  // ── line 0: F1 ───────────────────────────────────────────────────────
+  const f1Big = life(t, 0, T.from, 0.4, 0.6);
+  out.push(<Label key="F1big" x={640} y={250} size={130} color={INK} weight={800} opacity={f1Big}>F1</Label>);
+  out.push(<Label key="F1sub" x={640} y={340} size={30} color={DIM} weight={600} opacity={life(t, T.F, T.from, 0.5, 0.6)}>one score: how many caught, how many flags were right</Label>);
+  // the scale an F1 score lives on, 0 to 1
+  {
+    const o = life(t, 0.1, T.from, 0.5, 0.6);
+    if (o > 0.01) {
+      const d = pr(t, 0.1, 1.4, ease.draw);
+      const x0 = 300;
+      const x1 = 980;
+      const gx = lerp(x0, x1, 0.5 + 0.5 * Math.sin(t * 1.3 - 1.2));
+      out.push(
+        <g key="f1scale" opacity={o}>
+          <line x1={x0} y1={420} x2={lerp(x0, x1, d)} y2={420} stroke={GOLD} strokeWidth={8} strokeLinecap="round" opacity={0.85} />
+          <circle cx={gx} cy={420} r={30} fill={`url(#${ID}-goldglow)`} opacity={d} />
+          <Label x={x0 - 34} y={420} size={30} color={DIM} weight={700}>0</Label>
+          <Label x={x1 + 34} y={420} size={30} color={DIM} weight={700} opacity={d}>1</Label>
+        </g>,
+      );
+    }
+  }
+  const chartF1 = life(t, T.from, Infinity, 0.6) * (1 - pr(t, T.l2 + 0.2, 0.6));
+  out.push(<Label key="F1t" x={640} y={60} size={28} color={INK} weight={700} opacity={life(t, T.from, T.l2 + 0.4, 0.6, 0.5)}>F1 = recall and precision in one score</Label>);
+  out.push(<Label key="pr" x={640} y={96} size={20} color={DIM} weight={600} opacity={life(t, T.from, END4, 0.6, 0.5)}>paper-reported, not reproduced</Label>);
+  // the baseline axis arrives with the first bar
+  const axisO = Math.max(life(t, T.six - 0.3, T.l2 + 1.2, 0.5, 0.5), life(t, T.l3 + 0.6, END4, 0.5, 0.5));
+  if (axisO > 0.01) out.push(<line key="axis" x1={140} y1={BASE_Y} x2={1140} y2={BASE_Y} stroke={INK} strokeWidth={3} strokeLinecap="round" opacity={0.7 * axisO} />);
+
+  // melt: line 1's bars give way to dots
+  const melt = pr(t, T.l2 + 0.1, 0.5);
+  const barO = chartF1 * (1 - melt);
+  // baseline bar
+  {
+    const grow = pr(t, T.six, 0.9, ease.move);
+    const drop = pr(t, T.l1, 0.7);
+    const v = F1.base.v * grow * (1 - drop);
+    const o = barO * (1 - drop);
+    out.push(<Bar key="bBase" x={F1.base.x} top={fy(v)} color={GREY} o={o} />);
+    out.push(<Label key="vBase" x={F1.base.x} y={fy(v) - 36} size={56} color={INK} weight={800} opacity={o * pr(t, T.six, 0.4)}>0.61</Label>);
+    out.push(<Label key="nBase" x={F1.base.x} y={BASE_Y + 30} size={26} color={INK} weight={700} opacity={o * pr(t, T.six, 0.4)}>Baseline</Label>);
+  }
+  // our method / all three together
+  {
+    const grow = pr(t, T.eight, 0.9, ease.move);
+    const slide = pr(t, T.l1, 0.9);
+    const x = lerp(F1.ours.x0, F1.ours.x1, slide);
+    const v = F1.ours.v * grow;
+    const o = barO;
+    out.push(<Bar key="bOurs" x={x} top={fy(v)} color={GOLD} o={o} />);
+    out.push(<Label key="vOurs" x={x} y={fy(v) - 40} size={64} color={GOLD} weight={800} opacity={o * pr(t, T.eight, 0.4)}>0.82</Label>);
+    const rename = clamp01(Math.abs(t - (T.all + 0.3)) / 0.25);
+    out.push(<Label key="nOurs" x={x} y={BASE_Y + 30} size={26} color={INK} weight={700} opacity={o * pr(t, T.eight, 0.4) * rename}>{t < T.all + 0.3 ? 'Our method' : 'all three together'}</Label>);
+    // the gap between the two, line 0
+    const gapO = life(t, T.combined - 0.3, T.l1, 0.5, 0.4);
+    if (gapO > 0.01) {
+      const yb = fy(F1.base.v);
+      const yo = fy(F1.ours.v);
+      const xs = F1.base.x + BAR_W / 2;
+      const xb = x + BAR_W / 2 + 22;
+      out.push(
+        <g key="gap" opacity={gapO}>
+          <line x1={xs} y1={yb} x2={xb} y2={yb} stroke={INK} strokeWidth={2} strokeDasharray="6 6" opacity={0.6} />
+          <path d={`M${xb - 10},${yb} H${xb} V${yo} H${xb - 10}`} fill="none" stroke={GOLD} strokeWidth={4} />
+        </g>,
+      );
+    }
+  }
+  // line 1: each clue alone
+  F1.clues.forEach((c, i) => {
+    const grow = pr(t, T.all + i * 0.35, 0.9, ease.move);
+    const v = c.v * grow;
+    const crowned = i === 0 ? pr(t, T.strongest, 0.5, ease.pop) : 0;
+    out.push(<Bar key={`bc${i}`} x={c.x} top={fy(v)} color={c.color} o={barO} glow={i === 0 ? pr(t, T.semantic, 0.5) : 0} />);
+    const lo = barO * pr(t, T.all + i * 0.35 + 0.4, 0.4);
+    out.push(<Label key={`vc${i}`} x={c.x} y={fy(v) - 34} size={48} color={c.color} weight={800} opacity={lo}>{c.v.toFixed(2)}</Label>);
+    out.push(<Label key={`nc${i}`} x={c.x} y={BASE_Y + 30} size={24} color={INK} weight={700} opacity={lo}>{c.name}</Label>);
+    if (i === 0) out.push(<Crown key="crown" x={c.x} y={fy(c.v) - 92} s={lerp(1.6, 1.1, crowned)} o={barO * clamp01(crowned * 3)} />);
+  });
+  out.push(<Label key="strong" x={F1.clues[0].x} y={fy(F1.clues[0].v) - 128} size={24} color={GOLD} weight={700} opacity={barO * life(t, T.strongest + 0.3, Infinity)}>strongest alone</Label>);
+
+  // ── line 2: two hundred dots ─────────────────────────────────────────
+  const dotsO = pr(t, T.l2 + 0.1, 0.3) * (1 - pr(t, END2, 0.8));
+  if (dotsO > 0.01) {
+    const gather = pr(t, T.l2 + 0.2, 1.3, ease.linear);
+    const caught = clamp01((t - T.n74 + 0.5) / 0.9);
+    const gatherB = pr(t, T.it - 0.3, 1.2, ease.linear);
+    const nCaught = Math.round(74 * caught);
+    const slip = pr(t, T.so, 1.2);
+    const nFlag = Math.round(9 * clamp01((t - T.n9) / 0.6));
+    const leave = pr(t, END2, 0.8);
+    const dots: ReactNode[] = [];
+    for (let k = 0; k < 200; k++) {
+      const [tx, ty] = cell(k);
+      const u = ease.move(clamp01((k < 100 ? gather : gatherB) * 1.6 - DOT_DELAY[k] * 0.6));
+      if (k >= 100 && u <= 0) continue;
+      let x = lerp(DOT_START[k][0], tx, u);
+      let y = lerp(DOT_START[k][1], ty, u);
+      const i = k % 100;
+      let fill = '#475569';
+      let r = 8;
+      if (k < 100) {
+        if (i < nCaught) fill = GREEN;
+        if (i >= 74) {
+          y += slip * 34;
+          x += slip * ((i % 10) - 4.5) * 2;
+          fill = slip > 0.05 ? '#334155' : fill;
+        }
+      } else {
+        fill = '#64748b';
+        if (i < nFlag) {
+          fill = RED;
+          r = 9;
+        }
+      }
+      y += leave * 60;
+      dots.push(<circle key={k} cx={x} cy={y} r={r} fill={fill} stroke={k >= 100 && i >= nFlag ? '#94a3b8' : 'none'} strokeWidth={1} />);
+    }
+    out.push(<g key="dots" opacity={dotsO}>{dots}</g>);
+    out.push(<Label key="g1t" x={400} y={124} size={28} color={INK} weight={700} opacity={life(t, T.caught - 0.2, END2, 0.5, 0.6)}>100 hallucinations</Label>);
+    out.push(<Label key="g2t" x={880} y={124} size={28} color={INK} weight={700} opacity={life(t, T.it, END2, 0.5, 0.6)}>100 correct answers</Label>);
+    const cO = life(t, T.n74, END2, 0.4, 0.6);
+    out.push(<Label key="n74" x={160} y={240} size={110} color={GREEN} weight={800} opacity={cO}>{String(nCaught)}</Label>);
+    out.push(<Label key="c74" x={160} y={318} size={30} color={GREEN} weight={700} opacity={cO}>caught</Label>);
+    out.push(<Label key="c74b" x={160} y={354} size={22} color={INK} weight={600} opacity={life(t, T.every, END2, 0.4, 0.6)}>0.74 = 74 of 100</Label>);
+    out.push(<Label key="g26" x={400} y={450} size={28} color={INK} weight={700} opacity={life(t, T.oneIn, END2, 0.5, 0.6)}>26 got through (100 − 74)</Label>);
+    out.push(<Label key="g26b" x={400} y={484} size={20} color={DIM} weight={600} opacity={life(t, T.oneIn + 0.8, END2, 0.5, 0.6)}>which ones: not reported</Label>);
+    const fO = life(t, T.wrongly, END2, 0.4, 0.6);
+    out.push(<Label key="n9" x={1125} y={240} size={110} color={RED} weight={800} opacity={life(t, T.n9, END2, 0.3, 0.6)}>{String(nFlag)}</Label>);
+    out.push(<Label key="f9" x={1125} y={318} size={26} color={RED} weight={700} opacity={fO}>wrongly flagged</Label>);
+    out.push(<Label key="f9b" x={1125} y={354} size={22} color={INK} weight={600} opacity={life(t, T.n9, END2, 0.4, 0.6)}>0.09 = 9 of 100</Label>);
+  }
+
+  // ── lines 3 and 4: cost ──────────────────────────────────────────────
+  const costO = life(t, T.cost, END4, 0.5, 0.6);
+  if (costO > 0.01) {
+    out.push(<Label key="ct" x={640} y={60} size={28} color={INK} weight={700} opacity={costO}>cost relative to the basic baseline</Label>);
+    const when = [T.named, T.onePt, T.two, T.always + 0.3];
+    const els: ReactNode[] = [];
+    // the 1.0x line
+    const lineO = pr(t, T.named + 0.6, 0.6, ease.enter);
+    els.push(<line key="one" x1={160} y1={cy(1)} x2={1130} y2={cy(1)} stroke={INK} strokeWidth={2} strokeDasharray="2 7" strokeLinecap="round" opacity={0.7 * lineO} />);
+    COST.forEach((c, i) => {
+      const grow = pr(t, when[i], 0.9, ease.move);
+      const v = c.v * grow;
+      const outline = i === 3;
+      const lo = pr(t, when[i] + 0.3, 0.4);
+      els.push(<Bar key={`cb${i}`} x={c.x} top={cy(v)} color={c.color} o={grow > 0 ? (outline ? 0.8 : 1) : 0} outline={outline} />);
+      const inside = BASE_Y - cy(v) > 56;
+      els.push(<Label key={`cv${i}`} x={c.x} y={inside ? cy(v) + 30 : cy(v) - 24} size={34} color={outline ? DIM : inside ? '#0f172a' : INK} weight={800} opacity={lo}>{`${c.v.toFixed(1)}x`}</Label>);
+      els.push(<Label key={`cn${i}`} x={c.x} y={BASE_Y + 30} size={26} color={outline ? DIM : INK} weight={700} opacity={lo}>{c.name}</Label>);
+    });
+    // line 4: the two comparisons, each drawn as the gap it measures
+    const ghost = (x: number, from: number, to: number, o: number, color: string, key: string) =>
+      o > 0.01 ? (
+        <g key={key} opacity={o}>
+          <rect x={x - BAR_W / 2} y={cy(Math.max(from, to))} width={BAR_W} height={Math.abs(cy(from) - cy(to))} rx={8} fill={color} fillOpacity={0.12} stroke={color} strokeWidth={2.5} strokeDasharray="7 6" />
+        </g>
+      ) : null;
+    const g1 = pr(t, T.fortyThree, 0.8);
+    const g1O = life(t, T.fortyThree - 0.1, Infinity, 0.4);
+    if (g1O > 0.01) {
+      const top = lerp(1.6, 2.8, 1);
+      const bot = lerp(2.8, 1.6, g1);
+      els.push(<line key="g1l" x1={COST[2].x - BAR_W / 2} y1={cy(2.8)} x2={COST[1].x + BAR_W / 2} y2={cy(2.8)} stroke={AMBER} strokeWidth={2} strokeDasharray="5 6" opacity={g1O} />);
+      els.push(ghost(COST[1].x, top, bot, g1O, AMBER, 'g1'));
+      els.push(<Label key="g1a" x={COST[1].x} y={cy(2.8) - 66} size={40} color={INK} weight={800} opacity={life(t, T.fortyThree + 0.2, Infinity)}>43% lower</Label>);
+      els.push(<Label key="g1b" x={COST[1].x} y={cy(2.8) - 28} size={22} color={DIM} weight={600} opacity={life(t, T.fortyThree + 0.6, Infinity)}>(2.8 − 1.6) ÷ 2.8</Label>);
+    }
+    const g2 = pr(t, T.sixty, 0.8);
+    const g2O = life(t, T.sixty - 0.1, Infinity, 0.4);
+    if (g2O > 0.01) {
+      els.push(<line key="g2l" x1={COST[0].x - BAR_W / 2} y1={cy(1.6)} x2={COST[1].x - BAR_W / 2} y2={cy(1.6)} stroke={GOLD} strokeWidth={2} strokeDasharray="5 6" opacity={g2O} />);
+      els.push(ghost(COST[0].x, 1.0, lerp(1.0, 1.6, g2), g2O, GOLD, 'g2'));
+      els.push(<Label key="g2a" x={COST[0].x} y={cy(1.6) - 66} size={40} color={INK} weight={800} opacity={life(t, T.sixty + 0.2, Infinity)}>60% higher</Label>);
+      els.push(<Label key="g2b" x={COST[0].x} y={cy(1.6) - 28} size={22} color={DIM} weight={600} opacity={life(t, T.sixty + 0.6, Infinity)}>(1.6 − 1.0) ÷ 1.0</Label>);
+    }
+    out.push(<g key="cost" opacity={costO}>{els}</g>);
+  }
+
+  // ── line 5: the model and its 72 training examples ──────────────────
+  const l5O = life(t, T.model360, END5, 0.5, 0.6);
+  if (l5O > 0.01) {
+    const slide = pr(t, T.training, 1.0);
+    const baseX = lerp(560, 860, slide);
+    const els: ReactNode[] = [];
+    let x = baseX - 160;
+    SIZES.forEach((m, i) => {
+      const sd = side(m.p);
+      const used = i === 1;
+      const o = pr(t, T.model360 + (used ? 0 : 0.5), 0.6, ease.enter);
+      els.push(
+        <g key={`sq${i}`} opacity={o}>
+          {used && <rect x={x - 10} y={400 - sd - 10} width={sd + 20} height={sd + 20} rx={10} fill={SKY} opacity={0.15 + 0.05 * Math.sin(t * 3)} />}
+          <rect x={x} y={400 - sd} width={sd} height={sd} rx={6} fill={used ? SKY : '#334155'} fillOpacity={used ? 0.85 : 0.6} stroke={used ? SKY : SLATE} strokeWidth={2} />
+          <Label x={x + sd / 2} y={430} size={26} color={used ? SKY : INK} weight={800}>{m.name}</Label>
+        </g>,
+      );
+      if (used) {
+        els.push(<Label key="used" x={x + sd} anchor="end" y={400 - sd - 34} size={24} color={SKY} weight={700} opacity={pr(t, T.model360 + 0.4, 0.5)}>the model used</Label>);
+      }
+      x += sd + 46;
+    });
+    els.push(<Label key="p360" x={baseX + 40} y={140} size={40} color={INK} weight={800} opacity={pr(t, T.model360, 0.5)}>360M parameters</Label>);
+    els.push(<Label key="p360b" x={baseX + 40} y={182} size={22} color={DIM} weight={600} opacity={pr(t, T.model360 + 0.4, 0.5)}>its adjustable numbers · square area = size</Label>);
+    els.push(<Label key="fam" x={baseX + 40} y={472} size={22} color={DIM} weight={600} opacity={pr(t, T.model360 + 0.8, 0.5)}>one family: 135M · 360M · 1.7B</Label>);
+    out.push(<g key="models" opacity={l5O}>{els}</g>);
+    // the training examples
+    const spread = pr(t, T.training, 1.0, ease.enter);
+    const sort = pr(t, T.seventyTwo, 1.2);
+    if (spread > 0.01) {
+      const ex: ReactNode[] = [];
+      EX.forEach((e, k) => {
+        const [tx, ty] = exTarget(e.g, e.i);
+        const sx = lerp(330, e.sx, spread);
+        const sy = lerp(300, e.sy, spread);
+        const u = clamp01(sort * 1.5 - (k / 72) * 0.5);
+        const fill = u > 0.5 ? GROUPS[e.g].color : SILVER;
+        ex.push(<circle key={k} cx={lerp(sx, tx, ease.move(u))} cy={lerp(sy, ty, ease.move(u))} r={8} fill={fill} opacity={0.9} />);
+      });
+      out.push(<g key="ex" opacity={l5O}>{ex}</g>);
+      const gO = l5O * pr(t, T.seventyTwo + 0.8, 0.5);
+      GROUPS.forEach((g, gi) => out.push(<Label key={`gn${gi}`} x={g.x} y={410} size={24} color={g.color} weight={800} opacity={gO}>{g.name}</Label>));
+      out.push(<Label key="sum" x={355} y={452} size={28} color={INK} weight={700} opacity={gO}>33 + 27 + 12 = 72</Label>);
+      out.push(<Label key="n72" x={250} y={140} size={96} color={INK} weight={800} opacity={l5O * pr(t, T.seventyTwo, 0.4)}>72</Label>);
+      out.push(<Label key="n72b" x={330} y={130} size={24} color={INK} weight={700} anchor="start" opacity={l5O * pr(t, T.seventyTwo, 0.4)}>training examples,</Label>);
+      out.push(<Label key="n72c" x={330} y={162} size={24} color={DIM} weight={700} anchor="start" opacity={l5O * pr(t, T.seventyTwo + 0.3, 0.4)}>not test questions</Label>);
+    }
+  }
+
+  // ── line 6: three benchmarks, nine blanks ───────────────────────────
+  const l6O = life(t, T.names, END6, 0.5, 0.6);
+  if (l6O > 0.01) {
+    const leave = pr(t, END6 - 0.2, 0.8);
+    const cols = [{ name: 'Natural Questions', x: 390 }, { name: 'TriviaQA', x: 705 }, { name: 'HotpotQA', x: 1020 }];
+    const rows = [{ name: 'eval size', at: T.not }, { name: 'per-benchmark', at: T.perBench }, { name: '± range', at: T.uncertainty }];
+    const els: ReactNode[] = [];
+    cols.forEach((c, i) => {
+      const k = pr(t, T.names + i * 0.35, 0.6, ease.enter);
+      const x = lerp(c.x + 80, c.x, k) - leave * 300;
+      const w = 290;
+      els.push(
+        <g key={`bm${i}`} opacity={k}>
+          <rect x={x - w / 2} y={126} width={w} height={364} rx={20} fill="#111827" stroke={SILVER} strokeOpacity={0.55} strokeWidth={2} />
+          <rect x={x - w / 2} y={126} width={w} height={70} rx={20} fill={SILVER} opacity={0.1} />
+          <Label x={x} y={162} size={c.name.length > 12 ? 27 : 30} color={INK} weight={800}>{c.name}</Label>
+        </g>,
+      );
+    });
+    rows.forEach((r, j) => {
+      const ro = pr(t, r.at, 0.5, ease.enter);
+      els.push(<Label key={`rl${j}`} x={46 - leave * 300} y={260 + j * 84} size={24} color={INK} weight={700} anchor="start" opacity={ro}>{r.name}</Label>);
+      cols.forEach((c, i) => {
+        const fo = pr(t, r.at + i * 0.1, 0.4, ease.enter);
+        const so = pr(t, r.at + i * 0.15, 0.4, ease.pop);
+        const col = j === 2 ? RED : DIM;
+        els.push(<EmptySlot key={`sl${j}${i}`} x={c.x - leave * 300} y={260 + j * 84} w={230} h={60} color={col} opacity={fo} q={false} />);
+        els.push(<Label key={`sq${j}${i}`} x={c.x - leave * 300} y={262 + j * 84} size={lerp(60, 36, so)} color={col} weight={800} opacity={clamp01(so * 2)}>?</Label>);
+      });
+    });
+    els.push(<Label key="nr" x={700} y={96} size={22} color={DIM} weight={600} opacity={pr(t, T.qa + 0.6, 0.5)}>also used: test sets with planted errors</Label>);
+    out.push(<g key="bench" opacity={l6O * (1 - leave)}>{els}</g>);
+  }
+
+  // ── lines 7 and 8: the routing rail returns ─────────────────────────
+  const railO = pr(t, T.l7 - 0.3, 0.8, ease.enter);
+  if (railO > 0.01) {
+    const pick = pr(t, T.spend, 0.6, ease.enter);
+    const bands: Band[] = [
+      { lo: 0, hi: 0.35, color: RED, o: 0.42 },
+      { lo: 0.35, hi: 0.55, color: VIOLET, o: 0.42 },
+      { lo: 0.55, hi: 0.75, color: AMBER, o: lerp(0.42, 1, pick) },
+      { lo: 0.75, hi: 1, color: GREEN, o: 0.42 },
+    ];
+    const draw = pr(t, T.l7 - 0.3, 1.2, ease.draw);
+    out.push(
+      <g key="rail" opacity={railO}>
+        <clipPath id={`${ID}-rail`}>
+          <rect x={0} y={0} width={lerp(100, 1280, draw)} height={720} />
+        </clipPath>
+        <g clipPath={`url(#${ID}-rail)`}>
+          <Track g={RAIL_G} bands={bands} width={26} glow={0.25 + 0.15 * Math.sin(t * 1.6)} />
+        </g>
+      </g>,
+    );
+    THRESHOLDS.forEach((v, i) => out.push(<Tick key={`tk${i}`} g={RAIL_G} u={v} label={v.toFixed(2)} opacity={pr(t, T.l7 + 0.3 + i * 0.2, 0.5, ease.enter)} labelSide={-1} size={28} len={24} />));
+    const [mx, my] = trackPt(RAIL_G, 0.579);
+    out.push(<Marker key="mk" id={ID} x={mx} y={my} r={16} opacity={pr(t, T.l7 + 0.8, 0.5, ease.enter)} pulse={0.5 + 0.5 * Math.sin(t * 3) + (t > T.reliability ? Math.sin(clamp01((t - T.reliability) / 0.8) * Math.PI) * 2 : 0)} />);
+  }
+
+  // line 7: the limits, pinned to the rail
+  const l7O = 1 - pr(t, END7, 0.6);
+  if (t > T.bias && l7O > 0.01) {
+    const els: ReactNode[] = [];
+    const box = (x: number, text: string, at: number, ax: number[], key: string, w: number) => {
+      const o = pr(t, at, 0.5, ease.enter);
+      if (o <= 0.01) return null;
+      return (
+        <g key={key} opacity={o}>
+          {ax.map((a, i) => (
+            <line key={i} x1={a} y1={RAIL.ry + 52} x2={x} y2={392} stroke={SLATE} strokeWidth={2} strokeDasharray="4 6" />
+          ))}
+          <rect x={x - w / 2} y={392} width={w} height={60} rx={14} fill="#141a26" stroke={INK} strokeWidth={2} />
+          <Label x={x} y={423} size={26} color={INK} weight={700}>{text}</Label>
+        </g>
+      );
+    };
+    els.push(box(250, 'reference-model bias', T.bias, [200], 'b1', 310));
+    els.push(box(640, 'fixed thresholds', T.fixed, THRESHOLDS.map((v) => trackPt(RAIL_G, v)[0]), 'b2', 250));
+    THRESHOLDS.forEach((v, i) => {
+      const snap = pr(t, T.fixed + i * 0.2, 0.35, ease.pop);
+      const [x] = trackPt(RAIL_G, v);
+      els.push(<Padlock key={`lk${i}`} x={x} y={250 - (1 - snap) * 16} s={1.15} color={INK} open={1 - snap} opacity={clamp01(snap * 3)} />);
+    });
+    // larger models: a much bigger, unknown box around the 360M one
+    const lm = pr(t, T.transfer, 0.7, ease.enter);
+    if (lm > 0.01) {
+      const bx = 1050;
+      const by = 420;
+      const big = 150 * lerp(0.4, 1, lm);
+      const small = side(360) * 0.62;
+      els.push(
+        <g key="lm" opacity={lm}>
+          <line x1={RAIL.x1 - 20} y1={RAIL.ry + 52} x2={bx} y2={by - big / 2} stroke={SLATE} strokeWidth={2} strokeDasharray="4 6" />
+          <rect x={bx - big / 2} y={by - big / 2} width={big} height={big} rx={10} fill="none" stroke={VIOLET} strokeWidth={2.5} strokeDasharray="9 7" />
+          <Label x={bx + 18} y={by - 10} size={56} color={VIOLET} weight={800}>?</Label>
+          <rect x={bx - big / 2 + 8} y={by + big / 2 - small - 8} width={small} height={small} rx={4} fill={SKY} fillOpacity={0.85} />
+          <Label x={bx - big / 2 + small + 16} y={by + big / 2 - 8 - small / 2} size={20} color={SKY} weight={800} anchor="start">360M</Label>
+          <Label x={bx - big / 2 - 18} y={by - 16} size={26} color={INK} weight={700} anchor="end">larger models:</Label>
+          <Label x={bx - big / 2 - 18} y={by + 18} size={26} color={RED} weight={700} anchor="end">not tested</Label>
+        </g>,
+      );
+    }
+    // where it will run
+    const pinO = pr(t, T.confidence, 0.5, ease.enter);
+    if (pinO > 0.01) {
+      const px = RAIL.x1;
+      const flash = 0.5 + 0.5 * Math.sin((t - T.confidence) * 6);
+      els.push(
+        <g key="pin" opacity={pinO}>
+          <circle cx={px} cy={RAIL.ry} r={26 + flash * 10} fill={GOLD} opacity={0.12 + 0.18 * flash} />
+          <path d={`M${px},${RAIL.ry - 14} C${px - 22},${RAIL.ry - 40} ${px - 18},${RAIL.ry - 72} ${px},${RAIL.ry - 72} C${px + 18},${RAIL.ry - 72} ${px + 22},${RAIL.ry - 40} ${px},${RAIL.ry - 14} Z`} fill={GOLD} />
+          <circle cx={px} cy={RAIL.ry - 52} r={7} fill="#0f172a" />
+          <Label x={px - 40} y={RAIL.ry - 120} size={30} color={GOLD} weight={800} anchor="end">test it where it will run</Label>
+        </g>,
+      );
+    }
+    out.push(<g key="l7" opacity={l7O}>{els}</g>);
+  }
+
+  // line 8: the route chips, the question, what was reported and what is still owed
+  if (t > END7 - 0.2) {
+    const chipsIn = pr(t, END7, 1.0, ease.linear);
+    const pick = pr(t, T.spend, 0.6, ease.enter);
+    const [mx, my] = trackPt(RAIL_G, 0.579);
+    ROUTES.forEach((r, i) => {
+      const appear = stag(chipsIn, i, 4, 1.5);
+      const lit = i === 2 ? pick : 0;
+      if (lit > 0.01) {
+        out.push(
+          <g key={`path${i}`} opacity={lit}>
+            <line x1={mx} y1={my + 18} x2={r.x} y2={CHIP_Y - r.h / 2 - 4} stroke={r.color} strokeWidth={5} strokeLinecap="round" opacity={0.75} />
+            <line x1={mx} y1={my + 18} x2={r.x} y2={CHIP_Y - r.h / 2 - 4} stroke="#ffffff" strokeWidth={2} strokeDasharray="3 12" strokeDashoffset={-t * 36} opacity={0.7} />
+          </g>,
+        );
+      }
+      out.push(<RouteChip key={`chip${i}`} r={r} appear={appear} lit={lit} />);
+    });
+    const pillO = pr(t, T.useful, 0.6, ease.enter);
+    const glow = pr(t, T.inspect, 0.4) * (1 - pr(t, T.spend, 0.6));
+    out.push(<QuestionPill key="pill" x={640} y={62} text={QUESTION} opacity={pillO} glow={glow} />);
+    out.push(<Label key="rd" x={mx} y={RAIL.ry - 92} size={46} color={GOLD} weight={800} opacity={pr(t, T.useful + 0.3, 0.5, ease.enter)}>0.579</Label>);
+    out.push(<Label key="insp" x={640} y={112} size={24} color={SKY} weight={700} opacity={life(t, T.inspect, T.evidence, 0.5, 0.5)}>inspect the question's insides</Label>);
+    // more help where confidence is low
+    const effort = pr(t, T.spend, 1.2, ease.draw);
+    const effO = pr(t, T.spend, 0.4, ease.enter);
+    if (effO > 0.01) {
+      const y = 522;
+      const xa = ROUTES[3].x + 80;
+      const xb = ROUTES[0].x - 80;
+      const xe = lerp(xa, xb, effort);
+      out.push(
+        <g key="eff" opacity={effO}>
+          <line x1={xa} y1={y} x2={xe + 10} y2={y} stroke={GOLD} strokeWidth={5} strokeLinecap="round" />
+          <polygon points={`${xe - 6},${y} ${xe + 16},${y - 12} ${xe + 16},${y + 12}`} fill={GOLD} />
+          <rect x={640 - 250} y={y - 19} width={500} height={38} rx={19} fill="#0f172a" stroke={GOLD} strokeWidth={2} opacity={effort > 0.4 ? 1 : 0} />
+          <Label x={640} y={y + 1} size={24} color={GOLD} weight={800} opacity={effort > 0.4 ? 1 : 0}>more help where confidence is low</Label>
+        </g>,
+      );
+    }
+    // reported, and still to show
+    const repO = pr(t, T.spend + 1.2, 0.6, ease.enter);
+    out.push(<Label key="rep" x={110} y={128} size={22} color={DIM} weight={700} anchor="start" opacity={repO}>reported</Label>);
+    out.push(<Label key="rep1" x={110} y={166} size={28} color={INK} weight={700} anchor="start" opacity={pr(t, T.spend + 1.4, 0.5)}>✓ F1 0.82 vs 0.61</Label>);
+    out.push(<Label key="rep2" x={110} y={204} size={28} color={INK} weight={700} anchor="start" opacity={pr(t, T.spend + 1.7, 0.5)}>✓ cost 1.6x</Label>);
+    const boxO = pr(t, T.evidence, 0.6, ease.enter);
+    out.push(<Label key="still" x={1010} y={126} size={24} color={INK} weight={700} opacity={pr(t, T.reliability, 0.5)}>still to show: reliability</Label>);
+    out.push(<EmptySlot key="relbox" x={1010} y={186} w={300} h={70} color={RED} q={false} opacity={boxO} />);
+  }
 
   return (
     <g>
-      <Camera {...g(scene.cam)}>
-        {/* the persistent chart */}
-        {chartO > 0 ? (
-          <g opacity={chartO}>
-            <line x1={CH.x0} y1={CH.base} x2={lerp(CH.x0, CH.x1, axesU)} y2={CH.base} stroke={ink.axis} strokeWidth={1.4} />
-            <line x1={CH.x0} y1={CH.base} x2={CH.x0} y2={lerp(CH.base, CH.top - 10, axesU)} stroke={ink.axis} strokeWidth={1.4} />
-            {[{ ticks: UNIT_TICKS, o: 1 - costU }, { ticks: COST_TICKS, o: costU }].map((set, k) =>
-              set.ticks.map((v) => {
-                const y = yOf(v);
-                if (y < CH.top - 12 || set.o <= 0) return null;
-                return (
-                  <g key={`${k}-${v}`} opacity={set.o * axesU}>
-                    <line x1={CH.x0} y1={y} x2={CH.x1} y2={y} stroke={ink.grid} strokeWidth={1} />
-                    <Label x={CH.x0 - 10} y={y + 4} text={k === 1 ? `${v}×` : v.toFixed(2)} anchor="end" size={12} />
-                  </g>
-                );
-              }),
-            )}
-            {/* metric title crossfade: F1 → ablation F1 → relative cost */}
-            <Note x={CH.x0} y={CH.top - 38} text="F1 score" size={18} weight={600} o={axesU * (1 - ablU) * (1 - costU)} />
-            <Note x={CH.x0} y={CH.top - 38} text="F1 score · ablation, one signal at a time" size={18} weight={600} o={ablU * (1 - costU)} />
-            <Note x={CH.x0} y={CH.top - 38} text="Relative cost · baseline = 1×" size={18} weight={600} o={costU} />
-            <Tag x={CH.x1} y={CH.top - 38} text="Paper-reported" anchor="end" size={12} o={axesU} />
-            <Label x={CH.x1} y={CH.top - 16} text={isCost ? 'Table I · relative units, not dollars' : ablU > 0.5 ? 'Table II' : 'Table I'}
-              anchor="end" size={12} o={axesU} />
-
-            {BAR_CX.map((cx, i) => {
-              const h = Math.max(0, (vals[i] / axisMax) * H);
-              const hero = i === 3;
-              return (
-                <g key={i} opacity={emph[i]}>
-                  <rect x={cx - CH.barW / 2} y={CH.base - h} width={CH.barW} height={h} rx={4}
-                    fill={hero ? WARM : SECONDARY} fillOpacity={hero ? 0.9 : 0.55} />
-                  <text x={cx} y={CH.base - h - 10} fill={TEXT} fontFamily={font.mono} fontSize={15} textAnchor="middle"
-                    opacity={clamp01(h / 40)}>
-                    {isCost ? `${vals[i].toFixed(1)}×` : vals[i].toFixed(2)}
-                  </text>
-                  <Note x={cx} y={CH.base + 24} text={METHODS[i]} anchor="middle" size={13} color={hero ? TEXT : MUTED} o={axesU * (1 - ablU)} />
-                  <Note x={cx} y={CH.base + 24} text={SIGNALS[i]} anchor="middle" size={13} color={hero ? TEXT : MUTED} o={ablU} />
-                </g>
-              );
-            })}
-
-            {/* beat 3 — one separate reported metric; no synthetic confusion matrix */}
-            <g opacity={g(scene.fpO)}>
-              <Note x={SIDE_X} y={236} text="false-positive rate" size={15} color={MUTED} />
-              <text x={SIDE_X} y={288} fill={NEGATIVE} fontFamily={font.mono} fontSize={44}>{FALSE_POSITIVE.toFixed(2)}</text>
-              <rect x={SIDE_X} y={312} width={260} height={8} rx={4} fill={ink.faint} />
-              <rect x={SIDE_X} y={312} width={260 * FALSE_POSITIVE * g(scene.fpU)} height={8} rx={4} fill={NEGATIVE} />
-              <Label x={SIDE_X} y={338} text="0" size={12} />
-              <Label x={SIDE_X + 260} y={338} text="1" size={12} anchor="end" />
-              <Label x={SIDE_X} y={366} text="proposed method · nonzero" size={14} color={TEXT} />
-              <Tag x={SIDE_X} y={396} text="Paper-reported" size={12} />
-            </g>
-
-            {/* beat 5 — percentages derived from the reported relative costs */}
-            <CostCompare a={2} b={3} o={g(scene.cmpA)} x={740}
-              expr="(2.8 − 1.6) ÷ 2.8" result={`≈ ${PCT_BELOW_RAG}%`} note="lower than always-RAG" />
-            <CostCompare a={0} b={3} o={g(scene.cmpB)} x={560}
-              expr="(1.6 − 1.0) ÷ 1.0" result={`= ${PCT_ABOVE_BASE}%`} note="higher than the baseline" />
-          </g>
-        ) : null}
-
-        {/* beat 6 — 72 training examples, folded out of the bars */}
-        {dotsO > 0 ? (
-          <g opacity={dotsO}>
-            {DOTS.map((d) => {
-              const u = seg(foldU, 0.3 * (d.i / N_TRAIN), 0.7 + 0.3 * (d.i / N_TRAIN));
-              const e = u * u * (3 - 2 * u);
-              return <circle key={d.i} cx={lerp(d.from.x, d.to.x, e)} cy={lerp(d.from.y, d.to.y, e)} r={7.5} fill={d.color} fillOpacity={0.9} />;
-            })}
-          </g>
-        ) : null}
-        <g opacity={gridLbl}>
-          <Note x={BLOCK_X[0]} y={196} text={`${N_TRAIN} confidence-training examples`} size={18} weight={600} />
-          <Tag x={BLOCK_X[2] + 6 * PITCH} y={196} text="Paper-reported" anchor="end" size={12} />
-          {GROUPS.map((grp, b) => (
-            <Label key={grp.name} x={BLOCK_X[b]} y={BLOCK_Y + 6 * PITCH + 20} text={`${grp.n} ${grp.name}`} size={14} color={grp.color} />
-          ))}
-          <Label x={BLOCK_X[0]} y={BLOCK_Y + 6 * PITCH + 44} text="local model: SmolLM2-360M-Instruct · training set, not the evaluation sample"
-            size={14} color={TEXT} />
-        </g>
-
-        {/* beat 7 — named benchmarks, blank fields */}
-        {tableU > 0 ? (
-          <g opacity={g(scene.tableO)}>
-            {MISSING.map((m, c) => (
-              <Label key={m} x={TABLE.cols[c]} y={TABLE.y} text={m} anchor="middle" size={14} o={seg(tableU, 0, 0.15)} />
-            ))}
-            {BENCHMARKS.map((name, r) => {
-              const y = TABLE.y + 34 + r * TABLE.rowH;
-              return (
-                <g key={name} opacity={seg(tableU, r * 0.25, r * 0.25 + 0.2)}>
-                  <Note x={TABLE.x} y={y + 5} text={name} size={15} />
-                  {TABLE.cols.map((cx, c) => (
-                    <g key={c} opacity={seg(tableU, r * 0.25 + 0.1 + c * 0.08, r * 0.25 + 0.3 + c * 0.08)}>
-                      <rect x={cx - 66} y={y - 13} width={132} height={26} rx={5} fill="none" stroke={MUTED} strokeOpacity={0.7} strokeDasharray="4 4" />
-                      <Label x={cx} y={y + 4} text="— not reported" anchor="middle" size={14} />
-                    </g>
-                  ))}
-                </g>
-              );
-            })}
-          </g>
-        ) : null}
-
-        {/* beat 8 — scope boundary with three limitations outside it */}
-        {scopeU > 0 ? (
-          <g>
-            <rect x={SCOPE.x} y={SCOPE.y} width={SCOPE.w} height={SCOPE.h} rx={14} fill="none" stroke={TEXT} strokeWidth={1.6}
-              strokeDasharray="8 6" opacity={0.9 * clamp01(scopeU)} />
-            <Label x={SCOPE.x + 16} y={SCOPE.y + 26} text="what the paper tested: one 360M model · 72 training examples" size={14}
-              color={TEXT} o={seg(scopeU, 0.6, 1)} />
-            {LIMITS.map((lim, i) => {
-              const u = seg(limitsU, i / 3, (i + 0.6) / 3) * clamp01(scopeU);
-              const y = 236 + i * 64;
-              return (
-                <g key={lim} opacity={u}>
-                  <line x1={SCOPE.x + SCOPE.w} y1={y} x2={SCOPE.x + SCOPE.w + 34} y2={y} stroke={MUTED} strokeWidth={1.2} />
-                  <circle cx={SCOPE.x + SCOPE.w + 34} cy={y} r={3} fill={MUTED} />
-                  <Note x={SCOPE.x + SCOPE.w + 46} y={y + 5} text={lim} size={15} />
-                </g>
-              );
-            })}
-          </g>
-        ) : null}
-
-        {/* beat 9 — recap machine; the chart is fully gone */}
-        {recapO > 0 ? (
-          <g opacity={recapO}>
-            <ActivationRibbon {...RIB} lit={g(scene.recapLit)} color={ACCENT} />
-            <Label x={RIB.x} y={RIB.y + RIB.h + 26} text="the question's internal signals" size={14} />
-            {[0, 1, 2].map((i) => {
-              const gy = GLYPH.y + i * 86 + 32;
-              const u = seg(g(scene.glyphU), i / 3, (i + 1) / 3);
-              return (
-                <g key={i} opacity={0.2 + 0.6 * u}>
-                  <path d={`M${RIB.x + RIB.w + 8},${RIB.y + RIB.h / 2} C${460},${RIB.y + RIB.h / 2} ${450},${gy} ${GLYPH.x},${gy}`}
-                    fill="none" stroke={MUTED} strokeWidth={1.3} />
-                  <path d={`M${GLYPH.x + 128},${gy} C${690},${gy} ${680},${RAIL.y} ${RAIL.x - 8},${RAIL.y}`}
-                    fill="none" stroke={MUTED} strokeWidth={1.3} opacity={g(scene.railU)} />
-                </g>
-              );
-            })}
-            <InstrumentGlyphs x={GLYPH.x} y={GLYPH.y} u={g(scene.glyphU)} />
-            <RouteRail geom={RAIL} reveal={g(scene.railU)} trackU={seg(g(scene.railU), 0.4, 1)} score={score} beadO={g(scene.beadO)}
-              whisper={1} size={14} stationLabels beadLabel={`C = ${score.toFixed(2)}`} />
-            <Tag x={RAIL.x + RAIL.w} y={RAIL.y - 52} text="Illustrative score" anchor="end" size={12} o={g(scene.beadO)} />
-            <Label x={RAIL.x + RAIL.w} y={RAIL.y + RAIL.trackH + 50} text="lower confidence → more help" anchor="end" size={14}
-              color={TEXT} o={g(scene.beadO)} />
-            {pktU >= 0 ? (() => {
-              const p = RAIL.tracks[routeIndex(score)].point(clamp01(pktU));
-              return <circle cx={p.x} cy={p.y} r={5} fill={WARM} />;
-            })() : null}
-          </g>
-        ) : null}
-      </Camera>
+      <CastDefs id={ID} />
+      <Backdrop id={ID} />
+      {out}
     </g>
   );
 }
-
 export const vizScene = () => scene;

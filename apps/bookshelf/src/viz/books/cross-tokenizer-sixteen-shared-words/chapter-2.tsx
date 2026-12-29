@@ -1,551 +1,546 @@
-// The Student Chooses Sixteen
-//
-// Source code (official anonymous repository, Cross-Tokenizer-OPD):
-//   kdflow/algorithms/simple_ctkd.py — `training_step`: shared-vocabulary
-//     projection via `student_overlap_token_ids` / `teacher_overlap_token_ids`.
-//   kdflow/algorithms/byte_align_ctkd.py — `ByteAlignCrossTokenizerKD`
-//     (ByteLevel pairs keep the legacy token-string overlap mapping).
-//   kdflow/algorithms/topk_byte_align_ctkd.py — `select_student_topk_logits`:
-//     `torch.topk(student_logits, k)` then `teacher_logits.gather(-1, topk_indices)`;
-//     `TopKByteAlignCrossTokenizerKD` validates and applies `ctkd_topk`.
-//   kdflow/loss/reverse_kl_div.py — `compute_reverse_kl_div`: float32
-//     log_softmax on both reduced logit rows, student-weighted log-ratio sum.
-//   run/topk_byte_align_ctkd/qwen25_7b_to_llama32_3b_topk_byte_align_ctkd.sh —
-//     `--ctkd_topk 16`, `--kd_loss_fn rkl`, `--kd_ratio 1.0` (config default is 128).
-// Paper evidence (arXiv 2610.08448v1):
-//   §3.3–4; Table 5 — at k = 16 the selected entries retain ≥ 93.54 % teacher
-//   and ≥ 94.55 % student probability mass on average (before distillation,
-//   raw full-vocabulary softmax, scorable strict positions, all three pairs);
-//   Table 2 — Qwen→Llama full average: Base 26.96, Strict full 32.86, top-16 32.64.
-//
-// Machine: the strict position from chapter 1 opens into one paired
-// probability comb (student teeth up, teacher teeth down, one column per
-// vocabulary entry). A shared-vocabulary mask drops unpaired teeth, the
-// student's ranking lights sixteen columns, one index rail gathers the same
-// sixteen teacher columns, both rows renormalize on that support, and the
-// reverse-KL contributions pour into a strip beneath. The toy logits are
-// labelled illustrative; measured numbers live in a separately labelled inset.
-import { CAMERA_HOME, Camera, MathLabel, Timeline, cameraInterp, colors, ease } from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
-import type { ReactNode } from 'react';
+// Sixteen Shared Words, chapter 2: the two next-token slots open into one comb of paired bars; unshared entries fall,
+// the student lights its sixteen, the teacher is read in those columns, both rows renormalise, the loss adds up,
+// and then the paper's measured mass, retained gain and the k sweep.
+import type { ReactElement } from 'react';
+import { Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import {
+  Block, C, CastDefs, Dust, Halo, IS_TOP, K, MadeUp, N_SHARED, Numeral, PS, PS_OWN, PT, PT_OWN, QS, QT, RANK_S, RKL,
+  RKL_TERMS, TOP, T_FAV, Txt, clamp01, lerp, life, mono, pr,
+} from './cast';
+import recording from './chapter-2.voice.json';
 
-// ---------------------------------------------------------------------------
-// Small pure helpers (local to this book)
-// ---------------------------------------------------------------------------
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
-const on = (b: number, i: number): number => clamp01(b - (i - 1));
-const win = (b: number, i: number, j: number): number => on(b, i) * (1 - clamp01(b - j));
+const voice = voiceTrack(recording);
+const ID = 'cross-tokenizer-sixteen-shared-words-2';
+const on = voice.on;
 
-const INK = {
-  student: '#38bdf8',
-  teacher: colors.SECONDARY,
-  strict: colors.POSITIVE,
-  mismatch: colors.WARM,
-  bad: colors.NEGATIVE,
-  text: colors.TEXT,
-  muted: colors.MUTED,
-  faint: colors.ink.faint,
-  panel: colors.PANEL,
-  bg: colors.BG,
-} as const;
+const T = {
+  predict: on(0, 'predict'),
+  entries0: on(0, 'entries'),
+  l1: voice.at(1),
+  gathers: on(1, 'gathers'),
+  matching: on(1, 'matching'),
+  eachCol: on(1, 'Each'),
+  candidate: on(1, 'same'),
+  l2: voice.at(2),
+  sixteen: on(2, 'sixteen'),
+  entries2: on(2, 'entries'),
+  evaluated: on(2, 'evaluated'),
+  l3: voice.at(3),
+  notPick: on(3, 'does'),
+  gathered: on(3, 'gathered'),
+  l4: voice.at(4),
+  normalized: on(4, 'normalized'),
+  selected4: on(4, 'selected'),
+  sums: on(4, 'sums'),
+  l5: voice.at(5),
+  divergence: on(5, 'divergence'),
+  weights: on(5, 'weights'),
+  logp: on(5, 'log'),
+  studentP: on(5, "student's"),
+  l6: voice.at(6),
+  training: on(6, 'training'),
+  original: on(6, 'original'),
+  selected6: on(6, 'selected'),
+  l7: voice.at(7),
+  three: on(7, 'three'),
+  atLeast: on(7, 'at'),
+  ninety3: on(7, 'ninety-three'),
+  teacherProb: on(7, 'teacher'),
+  l8: voice.at(8),
+  sixteen8: on(8, 'sixteen'),
+  entries8: on(8, 'entries'),
+  preserves: on(8, 'preserves'),
+  atLeast8: on(8, 'at'),
+  ninety6: on(8, 'ninety-six'),
+  l9: voice.at(9),
+  example: on(9, 'example'),
+  notOpt: on(9, 'not'),
+  compact: on(9, 'compact'),
+};
 
-function Txt({
-  x, y, children, size = 16, fill = INK.text, opacity = 1, anchor = 'start', mono = false, weight = 400,
-}: {
-  x: number; y: number; children: ReactNode; size?: number; fill?: string; opacity?: number;
-  anchor?: 'start' | 'middle' | 'end'; mono?: boolean; weight?: number;
-}) {
-  if (opacity <= 0.003) return null;
-  return (
-    <text x={x} y={y} fontSize={size} fill={fill} opacity={opacity} textAnchor={anchor} fontWeight={weight}
-      fontFamily={mono ? colors.font.mono : colors.font.ui}>
-      {children}
-    </text>
-  );
+// ── the comb ─────────────────────────────────────────────────────────────
+const XL = 190;
+const P = 26; // column pitch with 28 or 30 columns
+const PW = 46; // column pitch with 16
+const CL0 = 290; // centre line
+const SC = 180 / Math.max(...QS, ...QT); // px per unit probability
+const x30 = (p: number) => XL + (p + 0.5) * P;
+const x28 = (i: number) => XL + (i + 0.5) * P;
+const x16 = (k: number) => XL + (k + 0.5) * PW;
+// each side's own vocabulary order: 30 entries, its 2 own among them
+const S_POS = Array.from({ length: N_SHARED }, (_, i) => i + (i >= 9 ? 1 : 0) + (i >= 21 ? 1 : 0));
+const S_OWN_POS = [9, 22];
+const T_PERM = (() => {
+  const rand = mulberry32(11);
+  const a = Array.from({ length: 30 }, (_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  const pos = new Array<number>(30);
+  a.forEach((item, p) => (pos[item] = p));
+  return pos;
+})();
+const T_POS = T_PERM.slice(0, N_SHARED);
+const T_OWN_POS = T_PERM.slice(N_SHARED);
+const TOP_K = Array.from({ length: N_SHARED }, (_, i) => TOP.indexOf(i));
+const WORDS: [number, string][] = [[1, '␣models'], [11, '␣apps'], [17, '␣tools']];
+
+// reverse KL strip
+const TS = 4500; // px per unit of a loss term
+const STRIP_Y = 474;
+const STRIP_X = 190;
+const POS_TERMS = TOP.filter((i) => RKL_TERMS[i] > 0);
+const NEG_TERMS = TOP.filter((i) => RKL_TERMS[i] <= 0);
+const POS_SUM = POS_TERMS.reduce((a, i) => a + RKL_TERMS[i], 0);
+const stripStart = new Map<number, number>();
+{
+  let x = 0;
+  for (const i of POS_TERMS) {
+    stripStart.set(i, x);
+    x += RKL_TERMS[i];
+  }
+  for (const i of NEG_TERMS) {
+    stripStart.set(i, x);
+    x += RKL_TERMS[i];
+  }
 }
 
-const monoW = (text: string, size: number): number => text.length * size * 0.62;
-function Chip({ x, y, text, color, opacity = 1, size = 17, anchor = 'middle' }: {
-  x: number; y: number; text: string; color: string; opacity?: number; size?: number; anchor?: 'start' | 'middle' | 'end';
+// measured
+const MASS = [
+  { name: 'Qwen → Llama', v: 93.92 },
+  { name: 'Granite → Phi', v: 93.54 },
+  { name: 'Granite → Qwen', v: 97.67 },
+];
+const MB_X = 160;
+const MB_W = 700;
+const MB_Y = [196, 300, 404];
+const MB_H = 56;
+const GAINS = [
+  { name: 'Qwen → Llama', full: 5.9, top: 5.68 },
+  { name: 'Granite → Phi', full: 5.94, top: 5.71 },
+  { name: 'Granite → Qwen', full: 17.79, top: 17.5 },
+];
+const G_X = 300;
+const G_SC = 36; // px per point
+const G_Y = [236, 342, 448];
+const KS = [4, 8, 16, 32, 64, 128];
+const KMASS = [89.81, 92.43, 93.92, 94.77, 95.29, 95.63];
+const kx = (i: number) => 260 + i * 150;
+const ky = (v: number) => 420 - (v - 89) * 34;
+
+function buildScene() {
+  const tl = new Timeline();
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  return { tl, clock };
+}
+const scene = buildScene();
+
+function Bar({ x, y, w, h, up, color, op, lit = 0, hatch, ring }: {
+  x: number; y: number; w: number; h: number; up: boolean; color: string; op: number; lit?: number; hatch?: string; ring?: string;
 }) {
-  if (opacity <= 0.003) return null;
-  const w = monoW(text, size) + 20;
-  const h = size + 14;
-  const left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+  if (op <= 0.01 || h <= 0.2) return null;
+  const top = up ? y - h : y;
   return (
-    <g opacity={opacity}>
-      <rect x={left} y={y - h / 2} width={w} height={h} rx={6} fill={INK.panel} fillOpacity={0.92} stroke={color} strokeWidth={1.3} />
-      <text x={left + w / 2} y={y + size * 0.36} fontSize={size} textAnchor="middle" fill={color} fontFamily={colors.font.mono}>{text}</text>
+    <g opacity={op}>
+      {lit > 0.01 && <rect x={x - w / 2 - 5} y={top - 5} width={w + 10} height={h + 10} rx={6} fill={color} opacity={0.22 * lit} />}
+      <rect x={x - w / 2} y={top} width={w} height={h} rx={Math.min(4, w / 4)} fill={hatch ?? color} fillOpacity={hatch ? 1 : 0.55 + 0.45 * lit} />
+      {(lit > 0.01 || ring) && (
+        <rect x={x - w / 2 - 1.5} y={top - 1.5} width={w + 3} height={h + 3} rx={5} fill="none" stroke={ring ?? '#ffffff'} strokeWidth={2.2}
+          opacity={ring ? 1 : lit} />
+      )}
     </g>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Illustrative data — sampled vocabulary display (module scope)
-// ---------------------------------------------------------------------------
-const N_DISPLAY = 32; // display slots v1…v32 (real vocabularies are far larger)
-const K = 16; // --ctkd_topk 16 in the example script
-/** Display slots that exist on only one side (dropped by the overlap projection). */
-const TEACHER_ONLY = new Set([2, 29]);
-const STUDENT_ONLY = new Set([10, 23]);
-const SHARED_SLOTS = Array.from({ length: N_DISPLAY }, (_, j) => j).filter((j) => !TEACHER_ONLY.has(j) && !STUDENT_ONLY.has(j));
-const N_SHARED = SHARED_SLOTS.length; // 28
-/** Student rank (0 = highest logit) of each shared slot, scrambled so the chosen columns scatter. */
-const RANK_S = [5, 0, 19, 12, 2, 24, 8, 15, 1, 27, 21, 3, 10, 17, 6, 25, 13, 4, 20, 9, 26, 14, 7, 22, 11, 16, 23, 18] as const;
-if (RANK_S.length !== N_SHARED || new Set(RANK_S).size !== N_SHARED || Math.max(...RANK_S) !== N_SHARED - 1) {
-  throw new Error('chapter-2: RANK_S must be a permutation of 0..27');
-}
-/** Teacher rank: the student's order with nearby swaps, plus one far swap (student 9 ↔ 16). */
-const RANK_SWAPS: Array<[number, number]> = [[0, 1], [4, 5], [11, 12], [20, 21], [9, 16]];
-const RANK_T = RANK_S.map((r) => {
-  for (const [a, b] of RANK_SWAPS) {
-    if (r === a) return b;
-    if (r === b) return a;
-  }
-  return r;
-});
-const STUDENT_STEP = -0.36;
-const TEACHER_STEP = -0.32;
-
-/** Per display slot: logits on each side (null when that side lacks the entry). */
-const SLOT_LOGITS = Array.from({ length: N_DISPLAY }, (_, j) => {
-  const si = SHARED_SLOTS.indexOf(j);
-  if (si >= 0) return { s: STUDENT_STEP * RANK_S[si], t: TEACHER_STEP * RANK_T[si] };
-  // one-sided entries sit at the bottom of their own side's ranking
-  if (STUDENT_ONLY.has(j)) return { s: STUDENT_STEP * (N_SHARED + (j === 10 ? 0 : 1)), t: null };
-  return { s: null, t: TEACHER_STEP * (N_SHARED + (j === 2 ? 0 : 1)) };
-});
-
-function softmax(logits: number[]): number[] {
-  const m = Math.max(...logits);
-  const ex = logits.map((z) => Math.exp(z - m));
-  const sum = ex.reduce((a, b) => a + b, 0);
-  return ex.map((e) => e / sum);
-}
-/** Full (display) vocabulary softmax per side — the "raw" probabilities. */
-const S_FULL_LOGITS = SLOT_LOGITS.map((l) => l.s).filter((z): z is number => z !== null);
-const T_FULL_LOGITS = SLOT_LOGITS.map((l) => l.t).filter((z): z is number => z !== null);
-const S_FULL_P = softmax(S_FULL_LOGITS);
-const T_FULL_P = softmax(T_FULL_LOGITS);
-const P_FULL = SLOT_LOGITS.map((l) => ({
-  s: l.s === null ? 0 : S_FULL_P[S_FULL_LOGITS.indexOf(l.s)],
-  t: l.t === null ? 0 : T_FULL_P[T_FULL_LOGITS.indexOf(l.t)],
-}));
-
-// select_student_topk_logits: torch.topk on the student's SHARED logits, gather teacher at those indices
-const SHARED_S_LOGITS = SHARED_SLOTS.map((j) => SLOT_LOGITS[j].s as number);
-const SHARED_T_LOGITS = SHARED_SLOTS.map((j) => SLOT_LOGITS[j].t as number);
-const TOPK_INDICES = SHARED_S_LOGITS.map((z, i) => [z, i] as const).sort((a, b) => b[0] - a[0]).slice(0, K).map(([, i]) => i).sort((a, b) => a - b);
-const SELECTED_SLOTS = TOPK_INDICES.map((i) => SHARED_SLOTS[i]); // display order
-const S_TOPK_LOGITS = TOPK_INDICES.map((i) => SHARED_S_LOGITS[i]);
-const T_TOPK_LOGITS = TOPK_INDICES.map((i) => SHARED_T_LOGITS[i]); // gather(-1, topk_indices)
-// compute_reverse_kl_div: log_softmax both rows on the reduced support, student-weighted log ratio
-const S_TOPK_P = softmax(S_TOPK_LOGITS);
-const T_TOPK_P = softmax(T_TOPK_LOGITS);
-const RKL_TERMS = S_TOPK_P.map((ps, i) => ps * (Math.log(ps) - Math.log(T_TOPK_P[i])));
-const RKL = RKL_TERMS.reduce((a, b) => a + b, 0);
-const RKL_MAX_ABS = Math.max(...RKL_TERMS.map((c) => Math.abs(c)));
-/** The teacher's own 10th-highest shared entry (rank 9) is the student's 17th — gathered? no: not chosen. */
-const UNCHOSEN_TEACHER_FAVOURITE = SHARED_SLOTS[RANK_T.indexOf(9)];
-if (SELECTED_SLOTS.includes(UNCHOSEN_TEACHER_FAVOURITE)) throw new Error('chapter-2: the far swap must leave a teacher-preferred column unchosen');
-
-// Measured values (paper)
-const MASS_TEACHER_MIN = 93.54; // Table 5, k = 16, minimum over the three pairs
-const MASS_STUDENT_MIN = 94.55;
-const ACC_BASE = 26.96; // Table 2, Qwen2.5-7B-Instruct → Llama-3.2-3B-Instruct, full average
-const ACC_STRICT_FULL = 32.86;
-const ACC_TOP16 = 32.64;
-const GAIN_RETAINED = ((ACC_TOP16 - ACC_BASE) / (ACC_STRICT_FULL - ACC_BASE)) * 100; // 96.27…
-
-// ---------------------------------------------------------------------------
-// Layout
-// ---------------------------------------------------------------------------
-const COMB = { x0: 120, x1: 1040, yS: 330, yT: 372, hMax: 118, pMax: 0.31 } as const;
-const pitch = (n: number): number => (COMB.x1 - COMB.x0) / n;
-const colX = (n: number, i: number): number => COMB.x0 + pitch(n) / 2 + i * pitch(n);
-const barH = (p: number): number => (COMB.hMax * p) / COMB.pMax;
-const STRIP_Y = 524; // reverse-KL contribution strip centre (strip + notes stay above y 575)
-const STRIP_SCALE = 28 / RKL_MAX_ABS;
-const INSET = { x: 120, y: 112, w: 1040, h: 200 } as const; // below the source line (y 90)
-const SOURCE_Y = 90;
-const AXIS2 = { x0: 400, x1: 1000, lo: 26.5, hi: 33.1 } as const;
-const axis2X = (v: number): number => AXIS2.x0 + ((v - AXIS2.lo) / (AXIS2.hi - AXIS2.lo)) * (AXIS2.x1 - AXIS2.x0);
-const SLOT = { x: 640, yS: 268, yT: 408, w: 300, h: 60 } as const; // chapter-1 endpoint reprise
-
-// ---------------------------------------------------------------------------
-// Narration contract — ten fixed captions, at = 0.6 + 7.7·i, dur 6.8, hold → 78 s
-// ---------------------------------------------------------------------------
-const CAPTIONS = [
-  'At a strict position, both models predict what comes next. Their vocabularies still need a shared set of entries to compare.',
-  'The implementation gathers corresponding vocabulary entries into matching columns. Each column now refers to the same candidate on both sides.',
-  'Then the student picks its sixteen highest scoring shared entries. The teacher is evaluated on those exact same choices.',
-  'The teacher does not pick a second list. Its scores are gathered using the indices chosen by the student.',
-  'Both rows are normalized again over the selected entries. Each row now sums to one inside this smaller comparison.',
-  "Reverse Kullback Leibler divergence weights the log probability differences by the student's probabilities.",
-  'Before training, the paper measures how much original probability sits on these selected entries, before that normalization.',
-  'Across the three studied pairs, sixteen student choices retain at least ninety-three point five four percent of teacher probability, on average.',
-  'Training with those sixteen entries preserves at least ninety-six percent of the improvement achieved by the full shared vocabulary.',
-  "Sixteen is the example script's setting, not a universal optimum. The result is that a compact comparison can preserve most of the measured gain.",
-] as const;
-const CAPTION_AT = (i: number): number => 0.6 + 7.7 * i;
-const CAPTION_DUR = 6.8;
-const CHAPTER_DUR = 78;
-
-const SOURCES = [
-  'simple_ctkd.py `training_step` · paper §2.3',
-  'simple_ctkd.py · byte_align_ctkd.py — student_overlap_token_ids / teacher_overlap_token_ids',
-  'topk_byte_align_ctkd.py `select_student_topk_logits` — torch.topk(student_logits, k)',
-  'topk_byte_align_ctkd.py — teacher_logits.gather(-1, topk_indices)',
-  'reverse_kl_div.py — torch.log_softmax(…, dtype=torch.float32) on the reduced rows',
-  'reverse_kl_div.py `compute_reverse_kl_div` — (student_probs * (student_log_probs − teacher_log_probs)).sum(-1)',
-  'paper §4 · Table 5 — probability-mass probe before distillation',
-  'paper §4 · Table 5 — k = 16, mean over scorable strict positions, three pairs',
-  'paper Table 2 — Qwen2.5-7B-Instruct → Llama-3.2-3B-Instruct, full-average accuracy (%)',
-  'run/topk_byte_align_ctkd/qwen25_7b_to_llama32_3b_topk_byte_align_ctkd.sh · ctkd_topk default 128',
-] as const;
-
-function narrate(tl: Timeline): ChannelRef<number> {
-  const beat = tl.channel('beat', -1);
-  CAPTIONS.forEach((text, i) => {
-    tl.caption({ at: CAPTION_AT(i), dur: CAPTION_DUR, text });
-    tl.tween(beat, i, { at: CAPTION_AT(i), dur: 0.6, ease: ease.enter });
-  });
-  tl.hold(CHAPTER_DUR - 1, 1);
-  return beat;
-}
-
-// ---------------------------------------------------------------------------
-// Scene
-// ---------------------------------------------------------------------------
-export function buildScene() {
-  const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const beat = narrate(tl);
-  const slotU = tl.channel('slotU', 0); // chapter-1 slot pair reprise
-  const combU = tl.channel('combU', 0); // full comb fades up (teeth stagger)
-  const maskU = tl.channel('maskU', 0); // unpaired teeth drop; shared columns re-pack
-  const selectU = tl.channel('selectU', 0); // sixteen student teeth illuminate
-  const railU = tl.channel('railU', 0); // index rail student → teacher
-  const normU = tl.channel('normU', 0); // spread to 16 columns + renormalized heights
-  const rklU = tl.channel('rklU', 0); // contributions pour in, column by column
-  const insetU = tl.channel('insetU', 0); // paper-data inset slides in
-  const massU = tl.channel('massU', 0); // Table 5 bars
-  const tab2U = tl.channel('tab2U', 0); // Table 2 number line
-  const fadeU = tl.channel('fadeU', 0); // inset + strip → whisper
-  const endU = tl.channel('endU', 0); // final script labels
-
-  // BEAT 0 — the strict position opens into a comb
-  let t = CAPTION_AT(0);
-  tl.tween(slotU, 1, { at: t + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(slotU, 0, { at: t + 2.2, dur: 0.9, ease: ease.move });
-  tl.tween(combU, 1, { at: t + 2.4, dur: 2.2, ease: ease.linear });
-
-  // BEAT 1 — shared-vocabulary projection
-  t = CAPTION_AT(1);
-  tl.tween(maskU, 1, { at: t + 0.8, dur: 1.4, ease: ease.move });
-
-  // BEAT 2 — the student picks sixteen
-  // (no camera zoom: the student/teacher row labels at x ≈ 40 must stay visible)
-  t = CAPTION_AT(2);
-  tl.tween(selectU, 1, { at: t + 0.6, dur: 1.8, ease: ease.linear });
-
-  // BEAT 3 — one index rail, no second list
-  t = CAPTION_AT(3);
-  tl.tween(railU, 1, { at: t + 0.5, dur: 1.2, ease: ease.draw });
-
-  // BEAT 4 — renormalize on the chosen support
-  t = CAPTION_AT(4);
-  tl.tween(normU, 1, { at: t + 0.4, dur: 1.4, ease: ease.move });
-
-  // BEAT 5 — reverse KL contributions
-  t = CAPTION_AT(5);
-  tl.tween(rklU, 1, { at: t + 0.8, dur: 2.4, ease: ease.linear });
-
-  // BEAT 6 — the measured inset (raw mass, before renormalization)
-  t = CAPTION_AT(6);
-  tl.tween(cam, CAMERA_HOME, { at: t - 0.2, dur: 1.4, ease: ease.move });
-  tl.tween(insetU, 1, { at: t + 0.7, dur: 1.2, ease: ease.move });
-
-  // BEAT 7 — ≥ 93.54 % teacher mass
-  t = CAPTION_AT(7);
-  tl.tween(massU, 1, { at: t + 0.5, dur: 1.6, ease: ease.draw });
-
-  // BEAT 8 — gain retention (Table 2)
-  t = CAPTION_AT(8);
-  tl.tween(tab2U, 1, { at: t + 0.8, dur: 1.6, ease: ease.draw });
-
-  // BEAT 9 — clean sixteen-tooth comb with the script flags
-  t = CAPTION_AT(9);
-  tl.tween(fadeU, 1, { at: t + 0.1, dur: 0.9, ease: ease.enter });
-  tl.tween(cam, { x: 640, y: 380, k: 1.02 }, { at: t + 0.2, dur: 1.4, ease: ease.move });
-  tl.tween(endU, 1, { at: t + 1.4, dur: 0.6, ease: ease.enter });
-
-  return { tl, cam, beat, slotU, combU, maskU, selectU, railU, normU, rklU, insetU, massU, tab2U, fadeU, endU };
-}
-
-const scene = buildScene();
-
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
 export function Render({ s }: { s: SceneState }) {
-  const b = s.get(scene.beat);
-  const slot = s.get(scene.slotU);
-  const comb = s.get(scene.combU);
-  const mask = s.get(scene.maskU);
-  const sel = s.get(scene.selectU);
-  const rail = s.get(scene.railU);
-  const norm = s.get(scene.normU);
-  const rkl = s.get(scene.rklU);
-  const inset = s.get(scene.insetU);
-  const mass = s.get(scene.massU);
-  const tab2 = s.get(scene.tab2U);
-  const fade = s.get(scene.fadeU);
-  const end = s.get(scene.endU);
+  const t = s.get(scene.clock);
 
-  const barW = lerp(lerp(18, 22, mask), 36, norm);
-  const sumS = S_TOPK_P.reduce((a, c) => a + c, 0);
-  const sumT = T_TOPK_P.reduce((a, c) => a + c, 0);
+  // phases
+  const open = pr(t, T.predict, 0.8);
+  const grow = clamp01((t - T.predict - 0.2) / 1.4);
+  const drop = pr(t, T.gathers, 1.1, ease.linear);
+  const slide = pr(t, T.matching - 0.2, 1.4);
+  const dim = pr(t, T.entries2, 0.5);
+  const fall12 = pr(t, T.normalized, 0.8, ease.linear);
+  const wide = pr(t, T.normalized + 0.6, 1.1);
+  const norm = pr(t, T.selected4, 1.0);
+  const sq = pr(t, T.l5, 0.9) * (1 - pr(t, T.l6 + 0.4, 0.9));
+  const back = pr(t, T.original, 1.2);
+  const hatchP = pr(t, T.selected6, 0.6, ease.enter);
+  const combOp = 1 - pr(t, T.l7, 0.8);
+  const CL = lerp(CL0, 250, sq);
+  const hs = lerp(1, 0.55, sq);
+  const W = lerp(lerp(17, 30, wide), 17, back);
 
-  // each column's geometry is closed-form in (mask, norm, sel)
-  const columns = Array.from({ length: N_DISPLAY }, (_, j) => {
-    const si = SHARED_SLOTS.indexOf(j);
-    const ki = SELECTED_SLOTS.indexOf(j);
-    const xA = colX(N_DISPLAY, j);
-    const xB = si >= 0 ? colX(N_SHARED, si) : xA;
-    const xShared = lerp(xA, xB, mask);
-    const x = ki >= 0 ? lerp(xShared, colX(K, ki), norm) : xShared;
-    const enter = clamp01(comb * (N_DISPLAY + 4) - j - 1);
-    const unpaired = si < 0;
-    let o = enter;
-    if (unpaired) o *= lerp(1, 0.12, mask) * (1 - norm);
-    else if (ki < 0) o *= lerp(1, 0.22, sel) * (1 - norm);
-    const hS = ki >= 0 ? lerp(barH(P_FULL[j].s), barH(S_TOPK_P[ki]), norm) : barH(P_FULL[j].s);
-    const hT = ki >= 0 ? lerp(barH(P_FULL[j].t), barH(T_TOPK_P[ki]), norm) : barH(P_FULL[j].t);
-    return { j, si, ki, x, o, hS, hT, unpaired };
+  const sheen = ((t * 90) % 1500) - 200;
+
+  // slots from chapter 1
+  const SLOT_W = 400;
+  const SLOT_H = 92;
+  const slotOp = 1 - open;
+  const slotSY = lerp(214, CL0 - 6, open);
+  const slotTY = lerp(366, CL0 + 6, open);
+  const slotH = lerp(SLOT_H, 4, open);
+
+  const comb: ReactElement[] = [];
+  const rankMarks: { x: number; y: number; r: number; op: number }[] = [];
+  if (combOp > 0.01) {
+    for (let i = 0; i < N_SHARED; i++) {
+      const top = IS_TOP[i];
+      const k = TOP_K[i];
+      const gx = (pos: number) => {
+        let x = lerp(x30(pos), x28(i), slide);
+        if (top) x = lerp(x, x16(k), wide);
+        return lerp(x, x28(i), back);
+      };
+      const xs = gx(S_POS[i]);
+      const xt = gx(T_POS[i]);
+      const appear = clamp01(grow * 1.6 - (S_POS[i] / 30) * 0.6);
+      const appearT = clamp01(grow * 1.6 - (T_POS[i] / 30) * 0.6);
+      const n = top ? norm * (1 - back) : 0;
+      const hS = SC * hs * lerp(PS[i], QS[i] || PS[i], n) * appear;
+      const hT = SC * hs * lerp(PT[i], QT[i] || PT[i], n) * appearT;
+      const litS = top ? pr(t, T.sixteen + RANK_S[i] * 0.1, 0.25, ease.enter) * (1 - pr(t, T.l4, 0.6)) : 0;
+      const litT = top ? pr(t, T.evaluated + k * 0.04, 0.25, ease.enter) * (1 - pr(t, T.l4, 0.6)) : 0;
+      const away = top ? 0 : fall12 * (1 - back);
+      const offOp = top ? 1 : (1 - 0.6 * dim) * (1 - away);
+      const sheenLit = Math.exp(-(((xs - sheen) / 90) ** 2)) * 0.35;
+      const yOff = away * 260;
+      const fav = i === T_FAV ? life(t, T.notPick, T.l4 - 0.2, 0.4, 0.4) : 0;
+      comb.push(
+        <g key={i} transform={`translate(0 ${yOff})`}>
+          <Bar x={xs} y={CL - 2} w={W} h={hS} up color={C.student} op={offOp} lit={Math.max(litS, sheenLit)} />
+          <Bar x={xt} y={CL + 2} w={W} h={hT} up={false} color={C.teacher} op={offOp} lit={litT}
+            hatch={!top && hatchP > 0.5 && back > 0.5 ? `url(#${ID}-hatchV)` : undefined} ring={fav > 0.3 ? C.teacher : undefined} />
+        </g>,
+      );
+      if (litS > 0.01) rankMarks.push({ x: xs, y: CL - hS - 10, r: RANK_S[i] + 1, op: litS });
+      // the index rail: from the student's column straight down to the teacher's
+      if (top) {
+        const rail = pr(t, T.gathered + k * 0.08, 0.45, ease.draw) * (1 - pr(t, T.l4, 0.5));
+        if (rail > 0.01) {
+          const y0 = CL - hS - 2;
+          const y1 = CL + hT + 2;
+          const yy = lerp(y0, y1, rail);
+          comb.push(
+            <g key={`r${i}`}>
+              <line x1={xs} y1={y0} x2={xs} y2={yy} stroke={C.white} strokeWidth={2.5} opacity={0.9} />
+              <circle cx={xs} cy={yy} r={4.5} fill={C.white} />
+            </g>,
+          );
+        }
+      }
+    }
+  }
+
+  // one-sided entries: fall when the shared columns are gathered
+  const own: ReactElement[] = [];
+  if (drop < 1 && combOp > 0.01) {
+    const fy = drop * drop * 520;
+    const op = 1 - drop;
+    [0, 1].forEach((j) => {
+      const appearS = clamp01(grow * 1.6 - (S_OWN_POS[j] / 30) * 0.6);
+      const appearT = clamp01(grow * 1.6 - (T_OWN_POS[j] / 30) * 0.6);
+      own.push(
+        <g key={`o${j}`} transform={`translate(0 ${fy})`}>
+          <Bar x={x30(S_OWN_POS[j])} y={CL - 2} w={17} h={SC * PS_OWN[j] * appearS} up color={C.student} op={op} ring={drop > 0 ? C.bad : undefined} />
+          <Bar x={x30(T_OWN_POS[j])} y={CL + 2} w={17} h={SC * PT_OWN[j] * appearT} up={false} color={C.teacher} op={op} ring={drop > 0 ? C.bad : undefined} />
+        </g>,
+      );
+    });
+  }
+
+  // word labels on three columns
+  const wordOp = life(t, T.predict + 1.2, T.l2, 0.5, 0.5) * combOp;
+  const wordLabels = WORDS.map(([i, w]) => {
+    const xs = lerp(x30(S_POS[i]), x28(i), slide);
+    const xt = lerp(x30(T_POS[i]), x28(i), slide);
+    return (
+      <g key={w}>
+        <Txt x={xs} y={CL - SC * PS[i] - 12} size={22} anchor="middle" font={mono} fill={C.soft} op={wordOp} weight={600}>{w}</Txt>
+        <Txt x={xt} y={CL + SC * PT[i] + 30} size={22} anchor="middle" font={mono} fill={C.soft} op={wordOp} weight={600}>{w}</Txt>
+      </g>
+    );
   });
 
-  const insetY = lerp(-INSET.h - 40, INSET.y, inset);
-  const insetO = clamp01(inset * 2) * (1 - fade); // fully gone once the final beat arrives
-  const combDim = lerp(1, 0.18, insetO); // the comb yields while the measured tables are foreground
+  // row labels: from the slots to the comb
+  const rowLabelX = lerp(640 - SLOT_W / 2 - 26, XL - 22, open);
+  const sLabelY = lerp(214 + SLOT_H / 2 + 11, CL - 14, open);
+  const tLabelY = lerp(366 + SLOT_H / 2 + 11, CL + 34, open);
+  const rowLabOp = combOp;
+
+  // meters (line 4): each row's sixteen stacked to 1.00
+  const meter = pr(t, T.sums, 1.1, ease.move);
+  const meterOp = life(t, T.sums - 0.1, T.l5 + 0.3, 0.3, 0.6);
+  const M_H = 150;
+  const meterBars = (q: number[], up: boolean, color: string) => {
+    let acc = 0;
+    return TOP.map((i, kk) => {
+      const h = q[i] * M_H;
+      const shown = clamp01(meter * 17 - kk);
+      const y = up ? CL0 - acc - h : CL0 + acc;
+      acc += h;
+      if (shown <= 0) return null;
+      return <rect key={kk} x={960} y={y} width={40} height={h} fill={color} opacity={0.85 * shown} stroke="#0b1220" strokeWidth={1} />;
+    });
+  };
+
+  // the loss terms (line 5)
+  const termGrow = pr(t, T.logp, 1.0);
+  const pour = pr(t, T.studentP, 1.2);
+  const termOp = life(t, T.logp, T.l6 + 0.4, 0.3, 0.6);
+  const terms =
+    termOp > 0.01
+      ? TOP.map((i, kk) => {
+          const v = RKL_TERMS[i];
+          const hgt = Math.abs(v) * TS * termGrow;
+          const col = v > 0 ? C.skip : C.strict;
+          // under its column, standing on the baseline
+          const ax = x16(kk) - 6;
+          const ay = v > 0 ? STRIP_Y - hgt : STRIP_Y;
+          // in the strip: laid end to end, the positive ones forward, the negative ones back
+          const s0 = STRIP_X + (stripStart.get(i) ?? 0) * TS;
+          const len = v * TS;
+          const bx = v > 0 ? s0 : s0 + len;
+          const by = v > 0 ? STRIP_Y - 14 : STRIP_Y + 4;
+          const x = lerp(ax, bx, pour);
+          const y = lerp(ay, by, pour);
+          const w = lerp(12, Math.abs(len), pour);
+          const h = lerp(hgt, 12, pour);
+          return <rect key={i} x={x} y={y} width={w} height={h} rx={2} fill={col} opacity={0.9} />;
+        })
+      : null;
+  const sumOp = life(t, T.studentP + 1.2, T.l6 + 0.4, 0.4, 0.6);
+  const sumX = STRIP_X + RKL * TS;
+
+  // teacher mass meter (line 6)
+  const massOp = life(t, T.selected6, T.l7, 0.5, 0.7);
+  const keptH = 160;
+
+  // measured bars (line 7)
+  const mbOp = life(t, T.three - 0.3, T.l8 + 0.2, 0.5, 0.5);
+  const mbFill = MASS.map((_, j) => pr(t, T.three + j * 0.25, 1.1));
+  const lowRing = pr(t, T.atLeast, 0.5, ease.enter);
+
+  // gains (line 8)
+  const gOp = life(t, T.l8 + 0.45, T.l9 - 0.2, 0.5, 0.5);
+  const gFull = GAINS.map((_, j) => pr(t, T.l8 + 0.45 + j * 0.25, 0.9));
+  const gTop = GAINS.map((_, j) => pr(t, T.preserves + j * 0.12, 0.9));
+  const gRing = pr(t, T.atLeast8, 0.5, ease.enter);
+
+  // k sweep (line 9)
+  const kOp = pr(t, T.l9 + 0.3, 0.6, ease.enter);
+  const dotP = KS.map((_, i) => (i === 2 ? pr(t, T.l9, 0.5, ease.pop) : pr(t, T.notOpt + [0, 0.18, 0, 0.36, 0.54, 0.72][i], 0.45, ease.pop)));
+  const lineP = pr(t, T.notOpt, 1.3, ease.draw);
+  const ring16 = pr(t, T.example, 0.5, ease.enter);
 
   return (
     <g>
-      <Camera {...s.get(scene.cam)}>
-        {/* ------------------------------ beat 0: the chapter-1 endpoint */}
-        {slot > 0.003 && (
-          <g opacity={slot}>
-            <rect x={SLOT.x - SLOT.w / 2} y={SLOT.yS - SLOT.h / 2} width={SLOT.w} height={SLOT.h} rx={8} fill={INK.student} fillOpacity={0.14} stroke={INK.student} strokeWidth={1.8} />
-            <rect x={SLOT.x - SLOT.w / 2} y={SLOT.yT - SLOT.h / 2} width={SLOT.w} height={SLOT.h} rx={8} fill={INK.teacher} fillOpacity={0.14} stroke={INK.teacher} strokeWidth={1.8} />
-            <line x1={SLOT.x} y1={SLOT.yS + SLOT.h / 2} x2={SLOT.x} y2={SLOT.yT - SLOT.h / 2} stroke={INK.strict} strokeWidth={3} />
-            <circle cx={SLOT.x} cy={(SLOT.yS + SLOT.yT) / 2} r={7} fill={INK.strict} />
-            <Txt x={SLOT.x} y={SLOT.yS + 8} size={22} anchor="middle" mono fill={INK.student}>student: next token ?</Txt>
-            <Txt x={SLOT.x} y={SLOT.yT + 8} size={22} anchor="middle" mono fill={INK.teacher}>teacher: next token ?</Txt>
+      <CastDefs id={ID} />
+      <Dust t={t} />
+      <Halo id={ID} x={600} y={300} rx={640} ry={300} />
+
+      {/* slots, opening into the comb */}
+      {slotOp > 0.01 && (
+        <g opacity={slotOp}>
+          <Block id={ID} x={640 - SLOT_W / 2} y={slotSY} w={SLOT_W} h={slotH} tone="student" glow={0.6} r={18} />
+          <Block id={ID} x={640 - SLOT_W / 2} y={slotTY + (SLOT_H - slotH) * 0} w={SLOT_W} h={slotH} tone="teacher" glow={0.6} r={18} />
+          <Txt x={640} y={214 + SLOT_H / 2 + 20} size={56} anchor="middle" weight={700} op={1 - open * 2}>?</Txt>
+          <Txt x={640} y={366 + SLOT_H / 2 + 20} size={56} anchor="middle" weight={700} op={1 - open * 2}>?</Txt>
+          <rect x={635} y={214 + SLOT_H + 2} width={10} height={366 - 214 - SLOT_H - 4} rx={5} fill={C.strict} opacity={1 - open * 2} />
+          <Txt x={640 + SLOT_W / 2 + 30} y={(214 + 366 + SLOT_H) / 2 + 12} size={34} weight={700} op={1 - open * 2}>next token</Txt>
+        </g>
+      )}
+
+      {/* centre line */}
+      {combOp > 0.01 && open > 0.01 && (
+        <line x1={XL - 8} y1={CL} x2={lerp(lerp(XL + 30 * P + 8, XL + 28 * P + 8, slide), XL + 16 * PW + 8, wide * (1 - back)) * 1}
+          y2={CL} stroke={C.grey} strokeWidth={1.5} opacity={open * combOp} />
+      )}
+      {own}
+      {comb}
+      {wordLabels}
+      {rankMarks.length > 0 && (
+        <text fontSize={20} textAnchor="middle" fontFamily={mono} style={{ fontFamily: mono }} fontWeight={700} fill={C.white}>
+          {rankMarks.map((m) => (
+            <tspan key={m.r} x={m.x} y={m.y} fillOpacity={m.op}>{m.r}</tspan>
+          ))}
+        </text>
+      )}
+      <Txt x={rowLabelX} y={sLabelY} size={30} anchor="end" fill={C.student} op={rowLabOp} weight={600}>student</Txt>
+      <Txt x={rowLabelX} y={tLabelY} size={30} anchor="end" fill={C.teacher} op={rowLabOp} weight={600}>teacher</Txt>
+
+      {/* top line */}
+      <Txt x={XL} y={86} size={36} font={mono} fill={C.white} op={life(t, 0, T.l2, 0.4, 0.5)} weight={600}>We build …</Txt>
+      <Txt x={1236} y={86} size={26} anchor="end" fill={C.soft} op={life(t, T.entries0, T.l1 + 1.2, 0.4, 0.5)}>entry = one token the model can pick</Txt>
+      <Txt x={640} y={86} size={28} anchor="middle" fill={C.white} op={life(t, T.eachCol, T.l2, 0.4, 0.5)} weight={600}>same word, same column</Txt>
+      <Numeral x={1236} y={108} anchor="end" op={life(t, T.candidate, T.l2 + 0.6, 0.5, 0.5)} size={72}>109,567</Numeral>
+      <Txt x={1236} y={144} size={24} anchor="end" fill={C.soft} op={life(t, T.candidate, T.l2 + 0.6, 0.5, 0.5)} weight={600}>shared entries · real Qwen–Llama</Txt>
+      <Txt x={950} y={240} size={28} fill={C.white} op={life(t, T.matching + 1.1, T.sixteen, 0.5, 0.5)} weight={600}>28 in this toy</Txt>
+      <MadeUp x={1236} y={CL + 8} op={life(t, T.predict + 0.8, T.l7, 0.5, 0.7)} text="made-up bars" />
+
+      {/* line 2–3 names */}
+      <Txt x={950} y={150} size={28} fill={C.student} op={life(t, T.sixteen + 0.4, T.l4, 0.4, 0.5)} weight={700}>student's top 16</Txt>
+      <Txt x={950} y={440} size={28} fill={C.teacher} op={life(t, T.evaluated, T.l4, 0.4, 0.5)} weight={700}>teacher:</Txt>
+      <Txt x={950} y={476} size={28} fill={C.teacher} op={life(t, T.evaluated, T.l4, 0.4, 0.5)} weight={700}>same 16 columns</Txt>
+      {(() => {
+        const op = life(t, T.notPick, T.l4 - 0.2, 0.4, 0.4) * combOp;
+        if (op <= 0.01) return null;
+        const x = x28(T_FAV);
+        const yb = CL + SC * PT[T_FAV] + 6;
+        return (
+          <g opacity={op}>
+            <line x1={x} y1={yb} x2={x} y2={388} stroke={C.teacher} strokeWidth={2} />
+            <Txt x={x + 12} y={414} size={26} anchor="end" fill={C.teacher} weight={600}>teacher's own favourite:</Txt>
+            <Txt x={x + 12} y={446} size={26} anchor="end" fill={C.soft} weight={600}>not picked</Txt>
           </g>
-        )}
+        );
+      })()}
+      <Txt x={950} y={196} size={26} fill={C.white} op={life(t, T.gathered, T.l4, 0.4, 0.5)} weight={600}>one list, picked</Txt>
+      <Txt x={950} y={228} size={26} fill={C.white} op={life(t, T.gathered, T.l4, 0.4, 0.5)} weight={600}>by the student</Txt>
 
-        {/* ------------------------------ the comb (persistent) */}
-        <g opacity={clamp01(comb * 4) * combDim}>
-          <line x1={COMB.x0} y1={COMB.yS} x2={COMB.x1} y2={COMB.yS} stroke={colors.ink.axis} strokeWidth={1.5} />
-          <line x1={COMB.x0} y1={COMB.yT} x2={COMB.x1} y2={COMB.yT} stroke={colors.ink.axis} strokeWidth={1.5} />
-          <Txt x={COMB.x0 - 10} y={COMB.yS - 40} size={20} anchor="end" fill={INK.student} weight={600}>student</Txt>
-          <Txt x={COMB.x0 - 10} y={COMB.yT + 54} size={20} anchor="end" fill={INK.teacher} weight={600}>teacher</Txt>
+      {/* line 4 meters */}
+      {meterOp > 0.01 && (
+        <g opacity={meterOp}>
+          {meterBars(QS, true, C.student)}
+          {meterBars(QT, false, C.teacher)}
+          <line x1={952} y1={CL0 - M_H} x2={1008} y2={CL0 - M_H} stroke={C.white} strokeWidth={2.5} />
+          <line x1={952} y1={CL0 + M_H} x2={1008} y2={CL0 + M_H} stroke={C.white} strokeWidth={2.5} />
+          <Txt x={1018} y={CL0 - M_H + 10} size={28} fill={C.student} weight={700}>student = 1.00</Txt>
+          <Txt x={1018} y={CL0 + M_H + 10} size={28} fill={C.teacher} weight={700}>teacher = 1.00</Txt>
         </g>
-        {columns.map((c) => {
-          if (c.o <= 0.003) return null;
-          const isSel = c.ki >= 0;
-          const sGlow = isSel ? lerp(0.55, 1, sel) : 0.55;
-          const tGlow = isSel ? lerp(0.55, 1, clamp01(sel * 2 - 0.6)) : 0.55;
-          const hasS = SLOT_LOGITS[c.j].s !== null;
-          const hasT = SLOT_LOGITS[c.j].t !== null;
-          return (
-            <g key={c.j} opacity={c.o * combDim}>
-              {hasS ? (
-                <rect x={c.x - barW / 2} y={COMB.yS - c.hS} width={barW} height={c.hS} rx={3} fill={INK.student} opacity={sGlow} />
-              ) : (
-                <rect x={c.x - barW / 2} y={COMB.yS - 22} width={barW} height={22} rx={3} fill="none" stroke={INK.student} strokeDasharray="3 3" opacity={0.6} />
-              )}
-              {hasT ? (
-                <rect x={c.x - barW / 2} y={COMB.yT} width={barW} height={c.hT} rx={3} fill={INK.teacher} opacity={tGlow} />
-              ) : (
-                <rect x={c.x - barW / 2} y={COMB.yT} width={barW} height={22} rx={3} fill="none" stroke={INK.teacher} strokeDasharray="3 3" opacity={0.6} />
-              )}
-              <Txt x={c.x} y={COMB.yS + 26} size={15} anchor="middle" mono fill={isSel ? INK.text : INK.muted}>{`v${c.j + 1}`}</Txt>
-              {c.unpaired && (
-                <Txt x={c.x} y={hasS ? COMB.yT + 16 : COMB.yS - 6} size={18} anchor="middle" fill={INK.bad} opacity={mask * 2}>×</Txt>
-              )}
-              {/* student rank badge on the chosen sixteen */}
-              {isSel && (
-                <Txt x={c.x} y={COMB.yS - c.hS - 8} size={14} anchor="middle" mono fill={INK.student}
-                  opacity={clamp01(sel * 3 - 1) * win(b, 2, 4)}>
-                  {`#${RANK_S[c.si] + 1}`}
-                </Txt>
-              )}
-              {/* the index rail: student column → same teacher column */}
-              {isSel && rail > 0.003 && (
-                <line x1={c.x} y1={COMB.yS - c.hS} x2={c.x} y2={lerp(COMB.yS - c.hS, COMB.yT + c.hT, rail)}
-                  stroke={INK.strict} strokeWidth={1.4} opacity={0.5 * (1 - fade)} />
-              )}
-              {/* reverse-KL contribution beneath */}
-              {isSel && rkl > 0.003 && (() => {
-                const u = clamp01(rkl * K - c.ki);
-                const v = RKL_TERMS[c.ki] * STRIP_SCALE * u;
-                return (
-                  <g opacity={clamp01(u * 2) * (1 - fade)}>
-                    <rect x={c.x - barW / 2} y={v >= 0 ? STRIP_Y - v : STRIP_Y} width={barW} height={Math.abs(v)} rx={2}
-                      fill={v >= 0 ? INK.strict : INK.bad} opacity={0.85} />
-                    <line x1={c.x} y1={COMB.yT + c.hT} x2={c.x} y2={lerp(COMB.yT + c.hT, STRIP_Y, u)} stroke={INK.student} strokeWidth={1} opacity={0.3} />
-                  </g>
-                );
-              })()}
-            </g>
-          );
-        })}
+      )}
 
-        {/* the teacher's own favourite that the student did not choose */}
-        {(() => {
-          const c = columns[UNCHOSEN_TEACHER_FAVOURITE];
-          const o = win(b, 3, 3) * (1 - norm) * clamp01(rail * 2);
-          if (o <= 0.003) return null;
-          return (
-            <g opacity={o}>
-              <rect x={c.x - barW / 2 - 5} y={COMB.yT - 4} width={barW + 10} height={c.hT + 8} rx={5} fill="none" stroke={INK.teacher} strokeWidth={1.4} strokeDasharray="5 3" />
-              <Txt x={c.x} y={COMB.yT + c.hT + 24} size={16} anchor="middle" fill={INK.teacher}>teacher's 10th-highest</Txt>
-              <Txt x={c.x} y={COMB.yT + c.hT + 44} size={16} anchor="middle" fill={INK.muted}>student rank 17 · not gathered</Txt>
-            </g>
-          );
-        })()}
-
-        {/* beat 0 — names the strict position the caption describes (fades as beat 1 starts) */}
-        <Txt x={640} y={206} size={18} anchor="middle" fill={INK.text} opacity={win(b, 0, 0) * clamp01(comb * 3)}>
-          strict position: both models predict the next token
-        </Txt>
-
-        {/* beat 1–3 code chips */}
-        <Chip x={COMB.x0} y={COMB.yS - COMB.hMax - 42} text="student_overlap_token_ids" color={INK.student} size={16} anchor="start" opacity={win(b, 1, 3) * mask} />
-        <Chip x={COMB.x0} y={COMB.yT + COMB.hMax + 60} text="teacher_overlap_token_ids" color={INK.teacher} size={16} anchor="start" opacity={win(b, 1, 3) * mask} />
-        <Txt x={620} y={160} size={22} anchor="middle" fill={INK.student} weight={600} opacity={win(b, 2, 3) * clamp01(sel * 3)}>
-          {`torch.topk(student shared logits, k = ${K})`}
-        </Txt>
-        <Chip x={620} y={196} text="select_student_topk_logits" color={INK.student} opacity={win(b, 2, 3) * clamp01(sel * 3)} />
-        <Chip x={680} y={COMB.yT + COMB.hMax + 60} text="teacher_logits.gather(-1, topk_indices)" color={INK.strict} opacity={win(b, 3, 3) * clamp01(rail * 3)} />
-
-        {/* beat 4 — renormalization */}
-        <MathLabel tex={'p_S(v)=\\frac{e^{z_S(v)}}{\\sum_{u\\in K}e^{z_S(u)}}\\quad\\text{same for }p_T'} x={480} y={160}
-          fontSize={22} boxWidth={820} opacity={win(b, 4, 4) * clamp01(norm * 3)} />
-        {/* badges sit beneath the fixed header (y 65) and right of the math box (ends x ≈ 810); they leave with the formula */}
-        <Chip x={1180} y={118} text="log_softmax · dtype float32" color={INK.text} size={14} anchor="end" opacity={win(b, 4, 4) * clamp01(norm * 3)} />
-        <Chip x={1180} y={152} text="renormalized: rescaled to sum to 1" color={INK.strict} size={14} anchor="end" opacity={win(b, 4, 4) * clamp01(norm * 3)} />
-        <Txt x={COMB.x0} y={STRIP_Y + 30} size={16} fill={INK.muted} opacity={win(b, 4, 4) * clamp01(norm * 3)}>
-          K = 16 kept entries · each row is rescaled so its kept values add up to one
-        </Txt>
-        <Txt x={COMB.x1 + 14} y={COMB.yS - 10} size={20} mono fill={INK.student} opacity={on(b, 4) * clamp01(norm * 2 - 1) * (1 - fade) * combDim}>
-          {`Σ = ${sumS.toFixed(3)}`}
-        </Txt>
-        <Txt x={COMB.x1 + 14} y={COMB.yT + 24} size={20} mono fill={INK.teacher} opacity={on(b, 4) * clamp01(norm * 2 - 1) * (1 - fade) * combDim}>
-          {`Σ = ${sumT.toFixed(3)}`}
-        </Txt>
-
-        {/* beat 5 — reverse KL */}
-        <MathLabel tex={'D_{KL}(p_S\\Vert p_T)=\\sum_{v\\in K}p_S(v)\\log\\frac{p_S(v)}{p_T(v)}'} x={480} y={160}
-          fontSize={24} boxWidth={860} opacity={win(b, 5, 5)} />
-        <g opacity={clamp01(rkl * 4) * (1 - fade) * combDim}>
-          <line x1={COMB.x0} y1={STRIP_Y} x2={COMB.x1} y2={STRIP_Y} stroke={colors.ink.axis} strokeWidth={1.2} />
-          <Txt x={COMB.x0 - 10} y={STRIP_Y + 5} size={16} anchor="end" fill={INK.muted}>terms</Txt>
-          <Txt x={COMB.x1 + 14} y={STRIP_Y - 6} size={18} mono fill={INK.text} opacity={clamp01(rkl * 2 - 1)}>rkl_div =</Txt>
-          <Txt x={COMB.x1 + 14} y={STRIP_Y + 20} size={24} mono fill={INK.strict} weight={600} opacity={clamp01(rkl * 2 - 1)}>
-            {RKL.toFixed(4)}
+      {/* line 5: the loss */}
+      <Txt x={640} y={62} size={26} anchor="middle" fill={C.soft} op={life(t, T.divergence, T.l6 + 0.4, 0.5, 0.6)}>reverse KL = how far apart two rows are</Txt>
+      <Txt x={640} y={106} size={32} anchor="middle" fill={C.white} op={life(t, T.weights, T.l6 + 0.4, 0.5, 0.6)} weight={600}>
+        <tspan fill={C.student}>student p</tspan> × (log <tspan fill={C.student}>student p</tspan> − log <tspan fill={C.teacher}>teacher p</tspan>)
+      </Txt>
+      {terms}
+      {termOp > 0.01 && (
+        <line x1={STRIP_X - 10} y1={STRIP_Y} x2={STRIP_X + 16 * PW} y2={STRIP_Y} stroke={C.grey} strokeWidth={1.5} opacity={termOp * (1 - pour)} />
+      )}
+      {sumOp > 0.01 && (
+        <g opacity={sumOp}>
+          <line x1={sumX} y1={STRIP_Y - 30} x2={sumX} y2={STRIP_Y + 30} stroke={C.white} strokeWidth={3} />
+          <line x1={STRIP_X} y1={STRIP_Y + 24} x2={sumX} y2={STRIP_Y + 24} stroke={C.white} strokeWidth={3} />
+          <Txt x={STRIP_X + POS_SUM * TS + 24} y={STRIP_Y + 12} size={30} fill={C.soft} weight={700}>
+            = {RKL.toFixed(2)}
           </Txt>
-          <Txt x={COMB.x0} y={STRIP_Y + 44} size={15} fill={INK.muted} opacity={win(b, 5, 5)}>
-            log-ratio sum: each term is p_S · log(p_S / p_T) · green positive, rose negative · the total is never negative
-          </Txt>
+          <Txt x={STRIP_X + POS_SUM * TS + 124} y={STRIP_Y + 12} size={26} fill={C.soft}>add up the sixteen = the loss</Txt>
         </g>
+      )}
 
-        {/* ------------------------------ paper-data inset (beats 6–9) */}
-        {inset > 0.003 && (
-          <g opacity={insetO}>
-            <rect x={INSET.x} y={insetY} width={INSET.w} height={INSET.h} rx={10} fill={INK.panel} fillOpacity={1} stroke={colors.ink.axis} />
-            <Txt x={INSET.x + 18} y={insetY + 24} size={16} mono fill={INK.mismatch} opacity={win(b, 6, 7)}>
-              PAPER DATA · Table 5 · before distillation · raw full-vocabulary mass
-            </Txt>
-            <Txt x={INSET.x + 18} y={insetY + 24} size={16} mono fill={INK.mismatch} opacity={on(b, 8)}>
-              PAPER DATA · Table 2 · Qwen2.5-7B-Instruct → Llama-3.2-3B-Instruct · full-average accuracy (%)
-            </Txt>
-            {/* beat 6 explainer, beat 7 bars */}
-            <g opacity={win(b, 6, 7)}>
-              <Txt x={INSET.x + 18} y={insetY + 60} size={18} fill={INK.muted} opacity={1 - clamp01(mass * 3)}>
-                original softmax probabilities, summed over the sixteen student-selected entries,
-              </Txt>
-              <Txt x={INSET.x + 18} y={insetY + 86} size={18} fill={INK.muted} opacity={1 - clamp01(mass * 3)}>
-                measured on student responses sampled before training — no renormalization yet
-              </Txt>
-              <g opacity={clamp01(mass * 3)}>
-                <Txt x={INSET.x + 18} y={insetY + 66} size={22} fill={INK.teacher} weight={600}>teacher mass retained</Txt>
-                <rect x={AXIS2.x0} y={insetY + 50} width={AXIS2.x1 - AXIS2.x0} height={24} rx={5} fill={INK.bg} stroke={colors.ink.axis} />
-                <rect x={AXIS2.x0} y={insetY + 50} width={(AXIS2.x1 - AXIS2.x0) * (MASS_TEACHER_MIN / 100) * mass} height={24} rx={5} fill={INK.teacher} opacity={0.85} />
-                <Txt x={AXIS2.x1 + 14} y={insetY + 69} size={24} weight={700} fill={INK.teacher} opacity={clamp01(mass * 2 - 1)}>{`≥ ${MASS_TEACHER_MIN.toFixed(2)}%`}</Txt>
-                <Txt x={INSET.x + 18} y={insetY + 106} size={20} fill={INK.student} opacity={0.8}>student mass retained</Txt>
-                <rect x={AXIS2.x0} y={insetY + 90} width={AXIS2.x1 - AXIS2.x0} height={18} rx={4} fill={INK.bg} stroke={colors.ink.axis} />
-                <rect x={AXIS2.x0} y={insetY + 90} width={(AXIS2.x1 - AXIS2.x0) * (MASS_STUDENT_MIN / 100) * mass} height={18} rx={4} fill={INK.student} opacity={0.6} />
-                <Txt x={AXIS2.x1 + 14} y={insetY + 106} size={20} weight={600} fill={INK.student} opacity={0.8 * clamp01(mass * 2 - 1)}>{`≥ ${MASS_STUDENT_MIN.toFixed(2)}%`}</Txt>
-                <Txt x={INSET.x + 18} y={insetY + 136} size={16} mono fill={INK.muted}>
-                  mean over scorable strict positions · min of 3 pairs at k = 16 · not a per-token guarantee
-                </Txt>
+      {/* line 6: kept by the sixteen, before training */}
+      <Txt x={640} y={86} size={28} anchor="middle" fill={C.white} op={life(t, T.training, T.l7, 0.5, 0.6)} weight={600}>before training · original probabilities</Txt>
+      {massOp > 0.01 && (
+        <g opacity={massOp}>
+          <rect x={1000} y={CL0 + 4} width={40} height={keptH * (PT.reduce((a, v, i) => a + (IS_TOP[i] ? v : 0), 0))} fill={C.teacher} opacity={0.9} />
+          {(() => {
+            const kept = PT.reduce((a, v, i) => a + (IS_TOP[i] ? v : 0), 0);
+            return (
+              <>
+                <rect x={1000} y={CL0 + 4 + keptH * kept} width={40} height={keptH * (1 - kept)} fill={`url(#${ID}-hatchV)`} stroke={C.teacher} strokeWidth={1.5} />
+                <Txt x={1056} y={CL0 + 4 + (keptH * kept) / 2 + 9} size={26} fill={C.teacher} weight={700}>kept by the 16</Txt>
+                <Txt x={1056} y={CL0 + 4 + keptH * kept + (keptH * (1 - kept)) / 2 + 9} size={26} fill={C.soft} weight={600}>left out</Txt>
+              </>
+            );
+          })()}
+        </g>
+      )}
+
+      {/* line 7: measured teacher mass */}
+      {mbOp > 0.01 && (
+        <g opacity={mbOp}>
+          <Txt x={MB_X} y={110} size={30} weight={700}>teacher probability kept by the student's 16</Txt>
+          <Txt x={MB_X} y={146} size={22} fill={C.grey} weight={600}>mean over positions, before training</Txt>
+          {MASS.map((m, j) => {
+            const y = MB_Y[j];
+            const fillW = (MB_W * m.v * mbFill[j]) / 100;
+            const low = j === 1;
+            return (
+              <g key={m.name}>
+                <Txt x={MB_X} y={y - 12} size={26} fill={C.soft} weight={600}>{m.name}</Txt>
+                <rect x={MB_X} y={y} width={MB_W} height={MB_H} rx={10} fill={`url(#${ID}-hatchV)`} stroke={C.faint} strokeWidth={1.5} opacity={mbFill[j]} />
+                <rect x={MB_X} y={y} width={fillW} height={MB_H} rx={10} fill={`url(#${ID}-teacher)`} stroke={C.teacher} strokeWidth={2} />
+                {low && lowRing > 0.01 && (
+                  <rect x={MB_X - 6} y={y - 6} width={MB_W + 12} height={MB_H + 12} rx={14} fill="none" stroke={C.white} strokeWidth={3} opacity={lowRing} />
+                )}
+                {!low && (
+                  <Txt x={MB_X + MB_W + 28} y={y + MB_H / 2 + 14} size={40} weight={700} op={mbFill[j]}>{m.v.toFixed(2)}%</Txt>
+                )}
               </g>
-            </g>
-            {/* beat 8 — Table 2 number line (heading row 24 · markers 64/88 · axis 110 · ticks 132 · formula 164 · summary 188) */}
-            <g opacity={on(b, 8) * clamp01(tab2 * 3)}>
-              <line x1={AXIS2.x0} y1={insetY + 110} x2={lerp(AXIS2.x0, AXIS2.x1, clamp01(tab2 * 1.5))} y2={insetY + 110} stroke={colors.ink.axis} strokeWidth={2} />
-              {[27, 28, 29, 30, 31, 32, 33].map((v) => (
-                <g key={v} opacity={clamp01(tab2 * 1.5 - (v - AXIS2.lo) / (AXIS2.hi - AXIS2.lo))}>
-                  <line x1={axis2X(v)} y1={insetY + 106} x2={axis2X(v)} y2={insetY + 114} stroke={colors.ink.axis} />
-                  <Txt x={axis2X(v)} y={insetY + 132} size={14} anchor="middle" mono fill={INK.muted}>{String(v)}</Txt>
-                </g>
-              ))}
-              {[
-                { v: ACC_BASE, label: 'Base', color: INK.muted, dy: -22 },
-                { v: ACC_TOP16, label: 'top-16', color: INK.student, dy: -22 },
-                { v: ACC_STRICT_FULL, label: 'Strict full', color: INK.strict, dy: -52 },
-              ].map((m) => (
-                <g key={m.label} opacity={clamp01(tab2 * 1.5 - (m.v - AXIS2.lo) / (AXIS2.hi - AXIS2.lo))}>
-                  <circle cx={axis2X(m.v)} cy={insetY + 110} r={7} fill={m.color} />
-                  <Txt x={axis2X(m.v)} y={insetY + 110 + m.dy} size={18} anchor="middle" fill={m.color} weight={600}>
-                    {`${m.label} ${m.v.toFixed(2)}`}
-                  </Txt>
-                </g>
-              ))}
-              <Txt x={INSET.x + 18} y={insetY + 94} size={18} fill={INK.muted}>full-average</Txt>
-              <Txt x={INSET.x + 18} y={insetY + 116} size={18} fill={INK.muted}>accuracy (%)</Txt>
-              <Txt x={INSET.x + 18} y={insetY + 164} size={18} mono fill={INK.text} opacity={clamp01(tab2 * 2 - 1)}>
-                {`(${ACC_TOP16.toFixed(2)} − ${ACC_BASE.toFixed(2)}) / (${ACC_STRICT_FULL.toFixed(2)} − ${ACC_BASE.toFixed(2)}) = ${GAIN_RETAINED.toFixed(2)}% of the gain retained`}
-              </Txt>
-              <Txt x={INSET.x + 18} y={insetY + 188} size={16} fill={INK.strict} opacity={clamp01(tab2 * 2 - 1)}>
-                across the three pairs: at least 96%
-              </Txt>
-            </g>
-          </g>
-        )}
-
-        {/* ------------------------------ beat 9: the script's settings */}
-        <g opacity={end}>
-          <Chip x={480} y={STRIP_Y - 4} text="--ctkd_topk 16" color={INK.student} size={22} />
-          <Chip x={760} y={STRIP_Y - 4} text="--kd_loss_fn rkl" color={INK.strict} size={22} />
-          <Txt x={620} y={STRIP_Y + 40} size={18} anchor="middle" fill={INK.muted}>
-            example script setting · the ctkd_topk default is 128 · a compact comparison that keeps most of the measured gain
-          </Txt>
+            );
+          })}
+          <Txt x={MB_X} y={500} size={24} fill={C.soft} font={mono} op={pr(t, T.teacherProb, 0.5, ease.enter)}>100 − 93.54 = 6.46% left out of the loss</Txt>
         </g>
-      </Camera>
+      )}
+      <Numeral x={MB_X + MB_W + 24} y={MB_Y[1] + MB_H / 2 + 30} op={Math.min(mbOp, pr(t, T.ninety3, 0.5, ease.enter))}>93.54%</Numeral>
+      <Txt x={MB_X + MB_W + 28} y={MB_Y[1] + MB_H / 2 + 66} size={24} fill={C.soft} op={Math.min(mbOp, pr(t, T.ninety3, 0.5, ease.enter))} weight={600}>
+        lowest of the three
+      </Txt>
 
-      {/* ------------------------------ screen-fixed overlays */}
-      <Txt x={90} y={65} size={26} weight={600}>The Student Chooses Sixteen</Txt>
-      <Txt x={1190} y={65} size={16} anchor="end" fill={INK.muted} opacity={clamp01(comb * 3)}>
-        Illustrative logits · sampled vocabulary display (v1…v32), not observed model logits
+      {/* line 8: retained gain */}
+      {gOp > 0.01 && (
+        <g opacity={gOp}>
+          <Txt x={G_X} y={112} size={24} fill={C.soft} font={mono} weight={600}>Qwen → Llama, full vocabulary: 32.86 − 26.96 = 5.90 points</Txt>
+          <Txt x={G_X} y={148} size={24} fill={C.student} font={mono} weight={700} op={gTop[0]}>top-16: 32.64 − 26.96 = 5.68 points (untrained: 26.96)</Txt>
+          {GAINS.map((g, j) => {
+            const y = G_Y[j];
+            const wf = g.full * G_SC * gFull[j];
+            const wt = g.top * G_SC * gTop[j];
+            return (
+              <g key={g.name}>
+                <Txt x={G_X - 22} y={y + 9} size={26} anchor="end" fill={C.soft} weight={600} op={clamp01(gFull[j] * 3)}>{g.name}</Txt>
+                <rect x={G_X - 5} y={y - 26} width={wf + 10 * gFull[j]} height={52} rx={10} fill="none" stroke={C.soft} strokeWidth={2.5} strokeDasharray="7 5" />
+                <rect x={G_X} y={y - 19} width={wt} height={38} rx={6} fill={`url(#${ID}-student)`} stroke={C.student} strokeWidth={2} />
+                {j === 1 && gRing > 0.01 && (
+                  <rect x={G_X - 7} y={y - 33} width={g.full * G_SC + 14} height={66} rx={14} fill="none" stroke={C.white} strokeWidth={3} opacity={gRing} />
+                )}
+              </g>
+            );
+          })}
+          <Txt x={G_X + 5.9 * G_SC + 24} y={G_Y[0] + 10} size={28} font={mono} weight={700} op={gTop[0]}>5.68 ÷ 5.90 = 96.3%</Txt>
+          <Txt x={G_X + 17.79 * G_SC + 20} y={G_Y[2] + 12} size={32} weight={700} op={gTop[2]}>98.4%</Txt>
+        </g>
+      )}
+      <Numeral x={G_X + 5.94 * G_SC + 30} y={G_Y[1] + 30} op={Math.min(gOp, pr(t, T.ninety6, 0.5, ease.enter))}>96.1%</Numeral>
+      <Txt x={G_X + 5.94 * G_SC + 330} y={G_Y[1] + 16} size={24} fill={C.soft} op={Math.min(gOp, pr(t, T.ninety6, 0.5, ease.enter))} weight={600}>
+        lowest of the three pairs
       </Txt>
-      {/* one source note at a time: clean cut at each beat midpoint (no crossfade) */}
-      <Txt x={90} y={SOURCE_Y} size={15} fill={INK.muted} mono opacity={0.9}>
-        {SOURCES[Math.min(SOURCES.length - 1, Math.max(0, Math.round(b)))]}
-      </Txt>
+
+      {/* line 9: the k sweep */}
+      {kOp > 0.01 && (
+        <g opacity={kOp}>
+          <Txt x={200} y={146} size={24} fill={C.grey} weight={600}>teacher mass kept · Qwen → Llama</Txt>
+          <line x1={210} y1={440} x2={1060} y2={440} stroke={C.grey} strokeWidth={1.5} />
+          <polyline
+            points={KS.map((_, i) => `${kx(i)},${ky(KMASS[i])}`).join(' ')}
+            fill="none" stroke={C.teacher} strokeWidth={3} pathLength={1} strokeDasharray={`${lineP} 1`} opacity={0.8} />
+          {KS.map((k, i) => (
+            <g key={k} opacity={dotP[i] > 0 ? 1 : 0}>
+              <circle cx={kx(i)} cy={ky(KMASS[i])} r={11 * dotP[i]} fill={C.teacher} stroke={C.white} strokeWidth={2} />
+              <Txt x={kx(i)} y={476} size={26} anchor="middle" fill={i === 2 ? C.white : C.soft} font={mono} weight={i === 2 ? 700 : 500} op={dotP[i]}>
+                {i === 0 ? `k = ${k}` : String(k)}
+              </Txt>
+            </g>
+          ))}
+          <Txt x={kx(0) + 18} y={ky(KMASS[0]) + 8} size={26} fill={C.white} op={dotP[0]} weight={600}>89.81</Txt>
+          <Txt x={kx(5)} y={ky(KMASS[5]) - 22} size={26} fill={C.white} anchor="middle" op={dotP[5]} weight={600}>95.63</Txt>
+          <Txt x={kx(2) - 18} y={ky(KMASS[2]) - 16} size={26} fill={C.white} anchor="end" op={dotP[2]} weight={600}>93.92</Txt>
+          {ring16 > 0.01 && (
+            <g opacity={ring16}>
+              <circle cx={kx(2)} cy={ky(KMASS[2])} r={24} fill="none" stroke={C.white} strokeWidth={3} />
+              <Txt x={kx(2) + 10} y={ky(KMASS[2]) + 62} size={28} fill={C.white} weight={700}>16 = the example script's setting</Txt>
+            </g>
+          )}
+        </g>
+      )}
+      <Txt x={640} y={92} size={32} anchor="middle" fill={C.white} op={pr(t, T.compact, 0.6, ease.enter)} weight={700}>a small comparison keeps most of the teacher’s probability</Txt>
     </g>
   );
 }

@@ -1,0 +1,502 @@
+{
+ "slug": "explained-hybrid-attention",
+ "title": "Hybrid Attention",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "b47e6ae5b638f185",
+ "watchedAt": "2026-12-29T15:03:52.533Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 7.5,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.38,
+ "pass": false,
+ "notes": {
+  "accuracy": "The arithmetic holds: 24 GiB, 12 and 3 GiB, 4 KB per token per layer, 56 / 3.04 = 18.4 chats, and 9x. Three claims don't match their evidence. The recurrent state is 42 MB on stage (ch3 0:51-1:08), but the cited formula gives 48 MiB. The 'recurrent layer is a natural denoiser' line (ch4 0:23-0:34) is stated as fact, though its own source note calls it an inference. The 'Kimi one in eight significantly worse' claim (ch3 1:35-1:41) is not named in the quoted sentence.",
+  "depth": "Real mechanisms and real models: softmax weights against a running sum, the KV cache against a fixed-size state, the published ratios of four hybrids, the Qwen3-Next layout, and a serving budget a reader can redo. The placement argument in chapter 4, the book's main original claim, rests on one invented toy with chosen numbers. Delta-rule updates and gating, which the cited models use, are absent. Chapter 5's 'nine times the conversations' ignores compute and prefill cost.",
+  "clarity": "Most terms are introduced before use: KV cache in chapter 1, spotlight and floodlight in chapter 2, passkey defined on stage at 1:25 of chapter 2, memory-bandwidth bound at 1:03 of chapter 5. Softmax (ch 2, 0:11) and delta rule (ch 1, 0:24) are used without a definition. Sentences are short and speakable, one idea per beat. The on-stage note that 1 GB = 1,073,741,824 bytes makes the GiB/GB convention explicit.",
+  "story": "The questions chain across chapters: how much of each to buy (ch1 1:36), how few is a few (ch2 1:41), early or late (ch3 1:50), and what does it save when serving (ch4 1:38). Ch5 answers them with the 9x payoff. Price tags and spotlight/floodlight recur, and the closing line 'a placement to test, not to guess' is memorable. Held back by ch5 1:39-1:43, which ends on a pointer to another book.",
+  "visual": "Legible at stage size, the captions are readable, and most frames carry the idea: the flat zero cache line against the rising toy curve (chapter 1 at 0:46 to 1:03) and the floodlight fan (chapter 2 at 0:30 to 0:40). Dented by collisions: 'long conversations, waiting' runs into '80 GB' at chapter 5 at 0:11, a third chat box slides past the right edge of the bar at chapter 5 at 0:29, and the 92/54/31 labels sit on the bars at chapter 2 at 0:57.",
+  "sync": "Live playback stayed within 30 ms of the sound. Most labels appear 0.2-0.6 s after their word, and the big numbers land with the voice. 'fixed size, forever' lags about 1.9 s (ch1 1:13) and 'in this example' about 1.8 s (ch5 1:32). 'cue noise' appears about 5 s before it is said (ch4 0:35). The chart holds still for 4.0 s at 0:47 and 4.5 s at 1:14 while the narration describes it.",
+  "sound": "Whole-chapter pace is 136-149 wpm, inside the band. Loudness is steady at about -17.3 LUFS, there are no slips, and the script is written for the ear. Losses: one line in chapter 3 measures 174 wpm, above the band. Several lines in chapters 2 and 4 were hurried and then slowed in the audio before timing, so a listener may hear stretched speech.",
+  "curiosity": "Each chapter ends on a sharp question that the next one answers. The spotlight-versus-floodlight picture gives a mental model to carry away. The source links let a viewer look up each claim. Held back because the placement answer comes from a toy, so a viewer can't tell how it holds in a real model."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "major",
+   "problem": "The linear layer is described as one running sum where every stored pair leaks into every readout ('a floodlight'). That is plain linear attention. The delta-rule layers named in chapter 1 and the Kimi Linear layers cited at 1:28 overwrite the value stored under a key instead of only adding to it, so the floodlight picture does not describe them. A viewer would learn a false mechanism for the layers the book names.",
+   "fix": "Label the floodlight as plain linear attention (a sum of outer products). Say that delta-rule layers subtract the old value before writing, which reduces the leak, and keep the Kimi Linear claim to what its source supports: a few full-attention layers for long retrieval.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "major",
+   "problem": "The stage shows '42 x 1 MB = 42 MB (assumed)' and the narration says 'about forty megabytes', but the cited formula is 128 x 4096 x 2 bytes x 48 layers, which is 48 MiB. The source and the number disagree.",
+   "fix": "Cite the 42 recurrent layers in the formula so the source gives 42 MiB, or state the range honestly as about 40-50 MB.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:35",
+   "severity": "major",
+   "problem": "'Kimi Linear found one in eight significantly worse than one in four' is marked verified, but the quoted sentence ('led to significantly worse validation performance') does not name the one-in-eight and one-in-four configurations.",
+   "fix": "Quote the ablation table row that names both ratios, or soften the claim to what the paper states. Verify against the paper before publishing.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:38",
+   "severity": "major",
+   "problem": "Jamba's 1-in-8 pick and a red cross for Kimi's finding ('1 in 8 significantly worse') sit on the same point of the chart. A viewer reads one ratio as both chosen and rejected, and the book never says these are separate models and ablations.",
+   "fix": "Label each as a separate model and ablation, or move Kimi's finding into its own annotation away from Jamba's marker.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "'A recurrent layer is a natural denoiser: averaging four noisy mentions cuts the noise in half' is stated as a fact. Its source note says the link to a real stack is an inference. An equal-weight average is also not what a decaying recurrent state does, since it weights recent mentions more.",
+   "fix": "Say it could do this, attribute the claim to the toy, and note that a decaying state weights recent mentions more heavily.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "'A recurrent layer is a natural denoiser: averaging four noisy mentions... cuts the noise in half' is stated as fact. The noise / sqrt(4) = noise / 2 arithmetic holds only for an equal-weight mean, and a decaying recurrent state does not average four mentions equally. The line's own source marks this as an inference. The whole placement argument rests on it.",
+   "fix": "Say 'a toy recurrent layer that averages four mentions equally', keep the 'guess' framing across the sequence, and state the equal-weight assumption on stage at 0:30.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "'A recurrent layer is a natural denoiser' is stated as fact. Its only source is a Wikipedia standard-error page, no source shows a recurrent layer averaging cue mentions, and the noise-halving holds only for independent noise with equal weights.",
+   "fix": "Hedge it as the book's model ('could act as'), state the independence and equal-weight assumptions on screen, and cite a source for recurrent-layer averaging or drop 'natural'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "The bandwidth bar (48 GB vs 27 GB per token) and 'the win carries over, in part' treat one sequence at a time. In serving, the weights are shared across all 18 chats, so their per-token share is amortized and the comparison does not describe the 18-chat case.",
+   "fix": "Label the bars as single-sequence decoding, or show the batch-of-18 case where the weight bytes are shared.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The headline 'nine times' is a rounding artifact. 56/24 = 2.33 rounds down to 2 chats and 56/3.04 = 18.4 rounds down to 18; the unrounded gain is about 7.9x.",
+   "fix": "Headline 'about 8x', or show the unrounded figures on screen next to the whole-chat counts.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The 'fixed size, forever' label appears about 1.9 s after the word it names.",
+   "fix": "Bring the label in on the word 'forever', or move the label's appearance earlier.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The probe readout labels ('error 0', 'error', 'true', 'guess') are very small, and some sit behind the cache bars.",
+   "fix": "Enlarge the readout and move it clear of the cache columns.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'Limit: about one exact pair per key dimension' is marked verified. The quoted passages of the cited paper say only that keys must be orthogonal and that overlapping keys give a retrieval error. The capacity number itself is not in the source.",
+   "fix": "Cite a capacity result for linear associative memory, or mark the number as the toy's own.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The 'fixed size, forever' label appears 1.9 s after its spoken words.",
+   "fix": "Time the label to the word 'forever'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The toy's 100% attention result is sourced to an MQAR quote, and the 92/54/31% linear-memory decline has no supporting quote. The sources are attached to 'verified' lines that the quotes do not support.",
+   "fix": "Mark the toy as the book's own experiment, and do not label the toy numbers verified.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The source list reads 'Yes. Zamba2's passkey test fails...' against a line that mentions only Kimi Linear. The stray 'Yes.' and the Zamba2 reference make the mapping confusing.",
+   "fix": "Rewrite the source note so it matches the line it supports.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The 'linear memory' label is drawn across the bars and the orange curve, which makes the chart harder to read.",
+   "fix": "Move the label to a clear area above the bars with a leader line.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "Chapter 2's first labels ('attention layer', 'linear (recurrent) layer') appear about 10 s before the narrator names them.",
+   "fix": "Fade the labels in with the narration, or keep them as a legend and say so.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The red 'pure linear: long lookup is the bottleneck' label sits over the passkey stripe texture and is hard to read.",
+   "fix": "Place the label on a plain background.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "Seven lines were hurried and time-stretched to 168 wpm (four in ch2, three in ch4), so the voice rushes there.",
+   "fix": "Cut words from those lines so they fit their slots at a natural pace.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "Two bar charts appear from 0:41 to 0:48 without naming a memory. 'Linear memory' is named only at 0:54, so the viewer cannot tell which memory the early bars measure.",
+   "fix": "Name the memory on the first chart frame at 0:42.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "Source line 7 quotes a Zamba2 passkey failure that the narration never mentions, so the sources list shows an unexplained model.",
+   "fix": "Keep only the Kimi Linear quote, or add the Zamba2 point to the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The 92%, 54% and 31% labels and the 'linear memory' label sit on top of the bars and the curve, which hurts legibility.",
+   "fix": "Place each percentage above its bar, clear of the curve.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The 4 KB per token per layer figure assumes 8 KV heads of 128 dimensions at 2 bytes, but that layout is not stated on screen, and the cited pages don't give it. A viewer cannot reproduce the number.",
+   "fix": "Add 'assumes 8 KV heads x 128 dims, fp16' to the on-screen example-model label.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The recurrent state is shown as '42 x 1 MB = 42 MB (assumed)', while the line's source derives about 48 MiB from 128 x 4096 x 2 bytes x 48 layers. The stage counts 42 recurrent layers and the source 48. The narration says 'about forty megabytes', so the viewer hears one figure and the source gives another.",
+   "fix": "Use one derivation everywhere: 42 recurrent layers x 1 MB on stage and in the source, or 48 MiB in both.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'Memory and compute fall in a straight line as you remove attention' is drawn as a measured line, but no number supports a straight line. Only the KV-cache bytes clearly scale with the attention-layer count.",
+   "fix": "Label the line a schematic, or plot the byte and read counts per layer fraction as points.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "The question 'early or late?' is posed, but the 'early' stack is drawn for about one second (1:48) before 'late' replaces it. The alternative placement is barely shown.",
+   "fix": "Show 'early' and 'late' side by side for the length of the question.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The example stack's cache (8 KV heads of 128 dims at 2 bytes) is not stated as an assumption on stage. The sources cite Qwen3-Next for the 48-layer count, so a viewer could take 4 KB per token per layer to be that model's real cache.",
+   "fix": "Say on stage that the 8-head, 128-dim configuration is an assumed example, and that Qwen3-Next is cited only for depth.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The stage shows 42 x 1 MB = 42 MB of recurrent state, correct for a 1-in-8 hybrid with 42 recurrent layers. The visible source line says 'about 48 MiB' from 128 x 4096 x 2 bytes x 48 layers, which counts all 48 layers.",
+   "fix": "Change the source derivation to 42 layers (42 MiB) so the source, stage and narration agree.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The 4 KB per token per layer rests on 8 KV heads of 128 dimensions at 2 bytes, which neither the stage nor the narration shows, so a viewer cannot rebuild the number.",
+   "fix": "Show key = 8 heads x 128 x 2 bytes = 2 KB on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The 'cue noise' axis label is drawn about 5 s before the narrator says 'cue noise'.",
+   "fix": "Delay the axis label until the narration reaches the phrase.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The stack diagram holds still for about 4.5 s while the narration says a recurrent layer 'can have smoothed the cue first'. The smoothing is never drawn as motion, only as the finished 'clean' state.",
+   "fix": "Animate the cue being averaged as the line is spoken, so the change is seen as it is described.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "'DeltaNet' is on screen with no explanation, and 'validation loss' and 'inference overhead' in ch3 are unexplained jargon for a newcomer.",
+   "fix": "Add a one-line gloss before each term, or drop it if it isn't needed.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'Its model card gives no reason' is an absence claim. The source quotes only the layout line, so the book has not shown that the full card is silent.",
+   "fix": "Say the layout line is all the model card gives, or check the full card and cite it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The same smoothed cue is labelled 'smoothed first', 'smoothed cue', 'cue averaged once' and 'averaged' across the chapter.",
+   "fix": "Use one term for it throughout the chapter.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "'Qwen3-Next' is spoken as written, with no pronunciation help.",
+   "fix": "Add a spoken form in the script, or a one-line note on how to say it.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The 'long conversations, waiting' label overlaps the '80 GB' label for about two seconds. The stage measurement reported no overlapping text.",
+   "fix": "Move the chat icons or the '80 GB' label so they don't collide.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The dashed bandwidth arrows and 'cache: 8x smaller' cross the 'hybrid: 24 + 3 = 27 GB per token' text.",
+   "fix": "Route the arrows below the labels or move the labels above the bars.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The third 24 GB chat block slides past the right edge of the 80 GB bar and is cut off by the stage edge for about a second before it settles above the bar.",
+   "fix": "Clip the slide inside the bar, or start the block from above the bar instead of sliding it in from the edge.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The 'specialists, not rivals' spike-and-triangle picture is abstract. It does not show what either memory does, and it doesn't reuse the spotlight/floodlight motif from ch2.",
+   "fix": "Reuse the ch2 spotlight and floodlight picture to close the argument.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The closing line points to another book, which the viewer may not have. It weakens the ending.",
+   "fix": "End on 'a placement to test, not to guess', and move the book pointer to the sources or the article.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The '2 → 18 chats: 9x' banner sits over the decoding-bandwidth panel. The bandwidth gain shown there is 48 to 27 GB per token, about 1.8x, so the banner reads as a speed-up the panel does not show.",
+   "fix": "Move the 9x banner off the bandwidth panel, or put the 1.8x bandwidth figure beside it.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The 'long conversations, waiting' bubbles overlap the '80 GB' label for about a second before the weights bar appears. The measurement reported no overlapping text.",
+   "fix": "Place the bubbles below the bar, or wait until the label has moved.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "Source lines 4 and 7 are marked 'verified', but the quoted sentence (the KV cache managing batch size) supports neither the 18-versus-2 chat count nor the 9x ratio.",
+   "fix": "Mark the arithmetic as computed, and cite the batch-size claim separately as background.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The 'long conversations, waiting' label runs into the '80 GB' label for about a second.",
+   "fix": "Move the queue label above the bar, clear of the capacity label.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The third chat box slides past the right edge of the 80 GB bar, so the frame is clipped before the 'does not fit' box appears.",
+   "fix": "Animate it in from off-stage with a clear slot, or fade it in inside the bar.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The per-token reads of 48 GB and 27 GB imply about a 1.8x decode-bandwidth gain, but the book never states it. 'The win carries over, in part' is left unquantified.",
+   "fix": "State the ratio and note that weights dominate what remains.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:11-0:40, the spotlight and floodlight. A single tall yellow weight lights one key, then the linear layer fans out to every stored pair and the answer blurs. In 30 seconds it shows the mechanism behind the whole chapter, with the labels and the voice landing together.",
+ "confidence": "Medium-high. High confidence on the frames, overlaps, arithmetic and timing: I read all 30 frame pages and all 11 sheets. Medium on source fit: I judged only the quoted sentences and did not open the papers, so the Kimi ratio and MQAR claims are unverified. Sound is judged from the measurements, not by listening. I did not open evidence.json or the grader-*.jsonl files in the folder, since the task was to grade from the evidence given.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 7,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The arithmetic holds: 24 GiB, 12 and 3 GiB, 4 KB per token per layer, 56 / 3.04 = 18.4 chats, and 9x. Three claims don't match their evidence. The recurrent state is 42 MB on stage (ch3 0:51-1:08), but the cited formula gives 48 MiB. The 'recurrent layer is a natural denoiser' line (ch4 0:23-0:34) is stated as fact, though its own source note calls it an inference. The 'Kimi one in eight significantly worse' claim (ch3 1:35-1:41) is not named in the quoted sentence.",
+   "depth": "Good mechanisms: softmax weighting against raw overlap (ch2 0:11-0:40), bytes per token derived from the layout (ch3 0:26-0:56), and noise averaging as noise divided by root four (ch4 0:30-0:34). Held back by ch5 0:47-1:16: the 48 vs 27 GB per token comparison is for one sequence. With 18 chats sharing the weights, the weight term is amortized, which an expert would flag. The placement effect rests on one book toy (ch4 0:34-1:02).",
+   "clarity": "Each beat has one picture and one label, and terms are defined before use: KV cache (ch1 0:10), decaying average (ch2 1:02), passkey (ch2 1:25). The narration runs at 147-149 wpm and is speakable. Held back slightly by undefined terms: DeltaNet (ch4 1:20-1:30), validation loss (ch3 1:13), and inference overhead (ch3 1:13).",
+   "story": "The questions chain across chapters: how much of each to buy (ch1 1:36), how few is a few (ch2 1:41), early or late (ch3 1:50), and what does it save when serving (ch4 1:38). Ch5 answers them with the 9x payoff. Price tags and spotlight/floodlight recur, and the closing line 'a placement to test, not to guess' is memorable. Held back by ch5 1:39-1:43, which ends on a pointer to another book.",
+   "visual": "Blue attention and orange recurrent are used consistently. The spotlight and floodlight pictures (ch2 0:11-0:40) and the stacks in ch3 read at a glance. Held back by overlaps and clipping: 'long conversations, waiting' sits under '80 GB' (ch5 0:11-0:13), and a 24 GB chat block slides past the memory bar (ch5 0:29-0:31). The spike-and-triangle picture for 'specialists, not rivals' (ch5 1:20-1:29) doesn't show what either memory does.",
+   "sync": "Live playback stayed within 30 ms of the sound. Most labels appear 0.2-0.6 s after their word, and the big numbers land with the voice. 'fixed size, forever' lags about 1.9 s (ch1 1:13) and 'in this example' about 1.8 s (ch5 1:32). 'cue noise' appears about 5 s before it is said (ch4 0:35). The chart holds still for 4.0 s at 0:47 and 4.5 s at 1:14 while the narration describes it.",
+   "sound": "The recording is clean: 147-149 wpm per chapter, about -17.3 LUFS, no slips, longest pause 1.4 s. Held back by seven lines (four in ch2, three in ch4) that were hurried and time-stretched to 168 wpm, so the voice rushes there. Some proper nouns such as Qwen3-Next are spoken without any pronunciation help.",
+   "curiosity": "Each chapter ends on a sharp question that the next one answers. The spotlight-versus-floodlight picture gives a mental model to carry away. The source links let a viewer look up each claim. Held back because the placement answer comes from a toy, so a viewer can't tell how it holds in a real model."
+  },
+  {
+   "accuracy": "Chapter 2 at 0:24 describes the linear layer as one running sum where every stored pair leaks into every readout. That is plain linear attention, but the book names delta-rule layers in chapter 1 and cites Kimi Linear at 1:28, and those overwrite rather than add. Chapter 4 at 0:23 states 'a recurrent layer is a natural denoiser' and 'cuts the noise in half' as fact, which only holds for an equal-weight mean. Chapter 3's recurrent state (42 x 1 MB, 0:51) disagrees with its own source (about 48 MiB). The other figures check out: 4 KB per token per layer, 24/12/3 GB at 128K, 56/3.04 = 18 chats, 36% and 85%, and the 1/8-to-1/4 ratios.",
+   "depth": "Real mechanisms and real models: softmax weights against a running sum, the KV cache against a fixed-size state, the published ratios of four hybrids, the Qwen3-Next layout, and a serving budget a reader can redo. The placement argument in chapter 4, the book's main original claim, rests on one invented toy with chosen numbers. Delta-rule updates and gating, which the cited models use, are absent. Chapter 5's 'nine times the conversations' ignores compute and prefill cost.",
+   "clarity": "Most terms are introduced before use: KV cache in chapter 1, spotlight and floodlight in chapter 2, passkey defined on stage at 1:25 of chapter 2, memory-bandwidth bound at 1:03 of chapter 5. Softmax (ch 2, 0:11) and delta rule (ch 1, 0:24) are used without a definition. Sentences are short and speakable, one idea per beat. The on-stage note that 1 GB = 1,073,741,824 bytes makes the GiB/GB convention explicit.",
+   "story": "A strong arc across chapters. Chapter 1 asks how much of each layer type to buy; chapter 3 gives the ratio and asks 'early or late?'; chapter 4 answers with placement and asks what it saves; chapter 5 pays off with 2 to 18 chats. 'How few is a few?' is planted in chapter 2 and answered in chapter 3. The closing line, 'a placement to test, not to guess', is memorable.",
+   "visual": "The visual language is consistent: blue for attention, orange for recurrent, the same stack shapes throughout. Frames are legible and uncluttered, with clean last frames. The charts carry the idea: the spotlight versus the floodlight fan, the 300-trial bars, the 36% versus 85% bars, the 80 GB bar. Lapses: chapter 2 at 0:41-0:47 shows bar charts with no memory named, and chapter 5 at 0:11 has speech bubbles overlapping the '80 GB' label, which the measurement did not catch.",
+   "sync": "Most motion lands on its word: KV slots fill as tokens are named (chapter 1, 0:10-0:24), the spotlight appears on 'spotlight' (chapter 2, 0:23), and Kimi's full-attention layer appears as it is named (chapter 2, 1:28). Drags: chapter 4 holds still for about 4 s from 0:47 and 4.5 s from 1:14. In chapter 3, the 'early' placement is drawn for about one second (1:48) while the question 'early or late?' is asked.",
+   "sound": "Whole-chapter pace is 136-149 wpm, inside the band. Loudness is steady at about -17.3 LUFS, there are no slips, and the script is written for the ear. Losses: one line in chapter 3 measures 174 wpm, above the band. Several lines in chapters 2 and 4 were hurried and then slowed in the audio before timing, so a listener may hear stretched speech.",
+   "curiosity": "Each chapter ends on a question the next one answers: how much of each to buy, attention first or last, how few is a few. The Qwen3-Next detail (first attention layer fourth from the bottom, no reason given) sends a viewer to the model card. The closing 'a placement to test, not to guess' invites the viewer to run the experiment."
+  },
+  {
+   "accuracy": "Most claims trace to a quoted source, and the arithmetic checks out (4 KB x 128K x 6 = 3 GiB; 56 GB / 24 GB). Held back by chapter 4 at 0:23, where 'a recurrent layer is a natural denoiser' is stated as fact on a Wikipedia standard-error source, and by chapter 5 at 0:53, where the headline 9x is a rounding effect (unrounded, 56/3.04 over 56/24 is about 7.9x). The chapter 3 state size on stage (42 MB) also disagrees with the visible source line, which says about 48 MiB.",
+   "depth": "The mechanisms are right, and the sums show their units (chapter 3 at 0:41, '1 GB = 1,073,741,824 bytes'). The toy experiments carry the argument with caveats, but the book stops short of a practitioner's view. Chapter 5 at 1:05 gives 48 vs 27 GB per token, which implies roughly 1.8x decode bandwidth, and the book never states it. The 4 KB per layer at chapter 3 at 0:35 assumes 8 KV heads of 128 dimensions that never appear on the stage, and the real-model evidence is layer ratios and two ablations, with no placement results at all.",
+   "clarity": "Plain language, one idea per beat, and a newcomer can follow the core terms (KV cache, recurrent state, softmax, spotlight and floodlight). Dented by chapter 3 at 1:38, where a red cross for Kimi sits on the same 1/8 point as Jamba's pick with no explanation, and by chapter 4 at 0:47 to 1:10, where one smoothed cue is called four different things. 'Delta rule' and 'validation loss' are never defined.",
+   "story": "A strong arc with planted questions that get paid off. 'How few is a few?' (chapter 2 at 1:41) is answered by the ratio chapter, 'early or late?' (chapter 3 at 1:50) by the placement toy, and 'what does it save when serving?' (chapter 4 at 1:38) by chapter 5. The closing 'two memories, opposite price tags' (chapter 5 at 1:13) calls back to chapter 1 at 0:00. The arc loses a little where the real-model evidence is thinner than the toy answers.",
+   "visual": "Legible at stage size, the captions are readable, and most frames carry the idea: the flat zero cache line against the rising toy curve (chapter 1 at 0:46 to 1:03) and the floodlight fan (chapter 2 at 0:30 to 0:40). Dented by collisions: 'long conversations, waiting' runs into '80 GB' at chapter 5 at 0:11, a third chat box slides past the right edge of the bar at chapter 5 at 0:29, and the 92/54/31 labels sit on the bars at chapter 2 at 0:57.",
+   "sync": "Most labels appear 0.2 to 0.6 s after their word, and the motion lands on the narration (the floodlight fan at chapter 2 at 0:24 to 0:30, 'decoding is memory-bandwidth bound' at chapter 5 at 1:03). The late cases are small: 'fixed size, forever' lands 1.9 s after its word (chapter 1 at 1:13). Nothing moves for about 4 s at chapter 4 at 0:47 and for about 4.5 s at chapter 4 at 1:14, while the narration goes on.",
+   "sound": "Pace is 136 to 149 words a minute per chapter and 124 to 174 per line, inside the 110 to 170 band. Every word was heard as written, there are no slips, and the longest pause is 1.41 s (chapter 4). The script is written for the ear: 'one in eight' and 'key value cache' are spoken, not symbols. The model name Qwen3-Next (chapter 4 at 1:20) gets no help with pronunciation.",
+   "curiosity": "It leaves real questions: why Qwen3-Next's first attention layer sits fourth from the bottom (chapter 4 at 1:20), and whether a recurrent layer really denoises a cue in a deep stack. The spotlight and floodlight picture and the 'price tag' framing are mental models worth carrying out of the room. The closing pointer to the inference book on the shelf sets up what comes next."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.31,
+   "scores": {
+    "accuracy": 5.5,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

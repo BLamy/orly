@@ -1,0 +1,478 @@
+{
+ "slug": "the-oracle-rollout",
+ "title": "The Oracle Rollout",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "f8c5fe895b22d557",
+ "watchedAt": "2026-12-29T13:53:37.406Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 7,
+  "visual": 7,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Every arithmetic step I rechecked holds: the mean 0.30 and mixed mean 0.44 with −0.04 (ch2 0:11–0:43), the 0.025 kept mean, 0.67 and 0.47 RMS, λ = 0.706 and −0.65 (ch3 0:45–0:57), and the 0.4 and 2.9 costs from Table 16 (ch3 1:02–1:13). It is held back by two things. The same 62.4 s step is set against 92.5 s in ch3 (1:03) and 93.9 s in ch4 (0:55) with no explanation. The 22.4% and 1.9% bars ('share of above-average rollouts pushed below zero', ch2 0:48–0:56) rest on table values whose column is not in the quoted evidence, and the source calls the table a flip rate.",
+  "depth": "The mechanisms are real: the advantage-inversion band (ch2 0:18–0:43), sign quotas with borrowing and a zero-row fallback (ch3 0:20–0:35), the RMS shrink factor (ch3 0:46–0:59), and the time-versus-score price of pruning (ch3 1:02–1:13). It is held back because the directional gain (ch2 0:54–1:04) appears only as a dashed 'bounded boost' with no formula, and the 1.2 × A_max cap on the anchor (ch2 1:11) is left out.",
+  "clarity": "Most terms are defined on the stage before use: reward and policy (ch2 0:01), baseline (ch2 0:22), oracle and on-policy (ch1 0:09–0:25), GRPO and chain of thought (ch4 0:55–1:06). Lines are short and each beat carries one idea. Held back by 'root-mean-square', which the narrator says at ch3 0:51 and never explains (the stage only says 'typical size'), and by dense multi-clause lines at ch2 1:11–1:18 and ch3 0:51–0:59.",
+  "story": "The arc works: the setup (ch1), the trap that a better oracle widens (ch2 0:20 to 0:43), the fix, the cost of pruning (ch3 1:02), and a recap (ch4). The closing line 'spend the update only on the rows that teach' lands. It is held at 7 because the noisy-label caveat planted at ch1 1:01 is never revisited, and the book never says whether the method wins.",
+  "visual": "The diagrams carry the mechanics: the seesaw, the red 0.40 rollout (ch2 0:33–0:37), the kept-row bars (ch3 0:53–1:01), and the 9-to-4 actor diagram (ch4 0:46–0:55). It is held back by the number line rescaling during ch2 0:28–0:36, so the 1.0 oracle runs off the right edge just as 'mixed mean 0.44' is named. The seesaw rail also runs through the formula at ch2 0:22, and at ch1 0:24 the funnel covers the 'known-correct' label. Chapter 1 is mostly labelled icons that repeat the narration.",
+  "sync": "Motion lands within about 0.4 s of its word, and the picture is never more than 30 ms from the sound. The ch4 bars appear at 0:56, 0:59 and 1:03 as their numbers are spoken. It is held back by the ch2 0:39 label, which drops out during the 0.8 example and returns 3.9 s after its word, and by the 4 s still hold at ch2 1:20.",
+  "sound": "Pace is 124–135 wpm per chapter and 114–168 wpm line by line, inside the 110–170 band. Every word was heard as written, levels are steady at about −17.4 LUFS, and there are no slips. Numbers are spoken as words ('zero point four four'), and the script never reads out code identifiers. Only long, clause-heavy sentences keep it from a higher mark.",
+  "curiosity": "Advantage inversion is a sharp new model: one unusually good label drags the group baseline up, so a rollout that beats the mean looks like a loser (ch2 0:33–0:43). Keeping both signs gives a second model (ch3 1:13). The sources cite exact files and lines, so a viewer knows where to look. The open noisy-label question would have been the strongest hook, and it is left hanging."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "The 'one catch' (noisy or partial labels, and a failed conversion stops the run) is planted and never returned to in chapters 2 to 4, so the question goes unanswered.",
+   "fix": "Return to it in ch4's closing, for example one line on what happens to a noisy label, or say explicitly that it is out of scope.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "The number line rescales during the mixed-mean step (about 0:28–0:36). The 1.0 oracle and the axis end run off the right edge of the stage while 'mixed mean 0.44' is named, so the viewer loses the thing that moves the mean.",
+   "fix": "Keep the 0–1 scale fixed, or shrink the axis so the 1.0 oracle stays on stage, and keep the oracle dot visible while the mixed mean is drawn.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "The 22.4% and 1.9% bars are labelled 'share of above-average rollouts pushed below zero', but the quoted Table 14 rows carry no column header. The source calls the table a 'rollout-level flip rate', so the stage's definition is not supported by the evidence.",
+   "fix": "Quote the Table 14 column header and definition in the sources, and relabel the bars with the paper's own term, or confirm that the column measures what the stage says.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "The beam and the oracle 1.0 marker run off the right edge of the stage from about 0:27 to 0:35, so the oracle that shifts the baseline is invisible while the narration explains the mixed baseline.",
+   "fix": "Keep the 0–1 axis and the oracle marker inside the stage through this beat, by shortening or rescaling the beam.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "The 'ups, added' and 'downs, added' bars float at about reward 0.8, where no rollout sits, so they read as extra rollouts.",
+   "fix": "Show the re-centring shift as a labelled delta on each existing bar rather than as separate floating bars.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "The same 62.4 s step is presented against 92.5 s here ('cuts a step from 92.5 to 62.4') and against 93.9 s in ch4 0:55 ('versus ninety-three point nine for plain group training'), with no explanation of the difference. Table 16 also lists 8 retained rows at ratio 0, while the stage says 'all 9 rows'.",
+   "fix": "Say that 92.5 s is OraRL with pruning off and 93.9 s is plain GRPO, label both on the stage, and match the row count to the table, or drop one comparison.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "The 'what if only one row were negative?' hypothetical is never finished. A +0.4 is borrowed at 0:31, then the two-negative picture returns at 0:35 with no outcome, and the zero-row last resort the narration names is never drawn being used.",
+   "fix": "Finish the hypothetical on screen with its end state, and show a zero row used as the last resort, or cut the zero-row sentence.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "The chapter compares speed only (62.4 s vs 93.9 s vs 135.6 s) and never states whether OraRL scores better, although the book's own sources include a matched-evaluation claim that OraRL outperforms SFT and GRPO.",
+   "fix": "Add one beat before the timing bars that states the matched-evaluation result, cites its table, and says it aloud.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "major",
+   "problem": "Two step-time baselines are never reconciled: unpruned OraRL is 92.5 s in ch3 at 1:03, and plain GRPO is 93.9 s in ch4 at 0:59. A viewer can read the 62.4 s figure as a 30 s saving over GRPO or simply get confused.",
+   "fix": "Check which setup each figure comes from, then state it on screen, or use one baseline throughout.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The book never says whether OraRL scores higher than plain GRPO, though the cited Section 5 says it outperforms SFT and GRPO. The only comparison shown is step time.",
+   "fix": "Add a score comparison with a source-matched number on screen and state the matched conditions.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The funnel icon covers the 'known-correct' label as the oracle row appears.",
+   "fix": "Place the label above the funnel, or move the funnel down while the label is visible.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The 'one catch' planted at the end of chapter 1 (noisy or partial labels never tested, a failed conversion stops the run) is never returned to in chapters 2–4, which treat the oracle as perfect.",
+   "fix": "Return to the caveat in chapter 2 or 4, for example by pointing at the 0.8 oracle frame (ch2 0:37) and saying what a noisy oracle does, or by adding a closing beat about the untested case.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'never tested' (on screen and in the voice) and the sources line 'Nobody has tested it' go beyond the paper, which says only that behaviour under noisy or partial supervision 'has not been evaluated'. 'A failed conversion stops the run' is inferred from a docstring that says the method 'requires one valid oracle rollout per prompt'.",
+   "fix": "Scope the claim to the paper ('this paper does not evaluate noisy or partial labels'), and either cite the code path that stops the run or say the method 'requires a valid oracle for each prompt'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'Noisy or partial labels were never tested' overstates the source, which says their behaviour 'has not been evaluated' in this formulation.",
+   "fix": "Say that this paper does not test noisy or partial labels.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The red 'failed conversion = run stops' pill sits on the group frame and covers the top row.",
+   "fix": "Move the pill above the group frame, clear of the rows.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The anchor is drawn to sit exactly at the tallest policy bar. The source formula is min(2 w_q, clip(1.2 A_max+, 0.05, 1)), with a 1.2 factor and a second term that are not shown.",
+   "fix": "Show the 1.2 × tallest-bar cap, or say 'about the tallest bar' in the narration as well as on the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Chapter 2 is labelled 'an example: 4 sampled answers', while chapter 3 says 'made-up numbers'. The sources show the chapter 2 values come from a test fixture, so the labelling is inconsistent about what is invented.",
+   "fix": "Label chapter 2 'made-up example' as well, or cite the test fixture on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The directional gain is the core of line 6 but appears only as a dashed 'bounded boost' with no formula or numbers. The source describes it as a clipped ratio of reward spreads.",
+   "fix": "Add one line with the clipped ratio and a value from the example, for instance the 0.4 and 0.6 bars growing by a stated amount.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The dashed policy-mean line runs through the '=' in the label '0.40 − 0.30 = +0.10' in several frames (0:14–0:22), and a faded 'policy mean 0.30' ghost sits beside it during the transition at 0:22–0:26.",
+   "fix": "Move the difference label above the dashed line or give it a background, and fade the old mean label out before the new one fades in.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "A red downward arrow sits on top of the words 'the anchor never moves the policy mean' (frames at about 1:29 and 1:33), so the caption is partly covered.",
+   "fix": "Move the arrows above the caption line or shorten the caption.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The boost bars rise off the reward line with no advantage axis, zero line or label, so a viewer can read their height as a reward.",
+   "fix": "Keep a labelled zero line and an 'advantage' label on screen while the bars are shown.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'ups, added' and 'downs, added' are drawn at about reward 0.8 on the reward axis, where no rollout exists, so they read as extra rollouts.",
+   "fix": "Show the added amounts as a separate ledger beside the axis, and say aloud which side each one adds to.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'gap to oracle sets the boost' is stated on screen, but the quoted source says the discrepancy is estimated from the change in reward dispersion. 'Directional gain' is never defined.",
+   "fix": "Say the boost is estimated from how much the reward spread changes, and define 'directional gain' on first use.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The oracle anchor is drawn capped at exactly the height of the tallest policy bar, but the formula in the sources is 1.2 times the largest positive advantage, capped at 1.",
+   "fix": "Label the cap as 1.2 times the tallest policy bar, or say 'a little above the tallest policy bar'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The 'advantage inversion' label drops out during the 0.8 example at 0:38 and returns at 0:39, 3.9 s after its word.",
+   "fix": "Keep the label on screen through the 0.8 example.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "Nothing moves for 4.0 s while the first sentence of line 9 is spoken, and the caption is dense.",
+   "fix": "Animate the anchor or the arrows during that sentence, or shorten the sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The spread arrow sits on the word 'the' in the caption 'the anchor never moves the policy mean', and the red bar crowds the caption.",
+   "fix": "Move the caption below the bars, or move the arrows clear of the text.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "Line 9 is one 40-word sentence with a conditional clause and two ideas, which is hard to follow by ear.",
+   "fix": "Split it into two or three sentences, for example: 'The oracle never moves the policy baseline. If the oracle would dip below zero after selection, its shortfall is spread over the kept rows. So the two signals share one update.'",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'Gap to oracle sets the boost' is a paraphrase. The cited sentence says the discrepancy is estimated from the change in reward dispersion, and the boost is a clipped ratio.",
+   "fix": "Say that the boost comes from how the reward spread changes, and show or cite the clipping.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The equation '(0.0 + … + 1.0) ÷ 5 = 0.44' is crossed by the tilting beam, which hurts legibility.",
+   "fix": "Place the equation on a fixed line below the beam's lowest point.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The narration says the correction 'only downscales the root-mean-square size', but 'root-mean-square' is never defined; the stage only shows 'typical size'.",
+   "fix": "Say 'typical size' in the narration, or add a one-line definition of RMS before the term is used.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The stated shrink factor is 0.706, but 0.7051 is exact. The oracle therefore shows +0.34 where +0.33 is correct, and the four displayed values (+0.34, +0.55, -0.23, -0.65) sum to +0.01 while the frame says 'mean 0'.",
+   "fix": "Show lambda = 0.705 and the oracle as +0.33, so the four values sum to zero.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The faded -0.2 and -0.3 labels sit under the dashed spare-slot outline, which makes that part of the frame cluttered.",
+   "fix": "Remove the ghost labels or move them clear of the outline.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The 'all 9 rows' bar (92.5 s) is labelled nine rows, but Table 16's zero-pruning row lists 8 retained rollouts. The 45.0 s 'only 2' bar also appears without narration.",
+   "fix": "Check the table's counting convention and label the bar to match it. Name the 45.0 s bar in the voice or drop it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "'root-mean-square size' is spoken and the screen says 'typical size', but the term is never explained.",
+   "fix": "Define it once: 'the typical size of a row, its root-mean-square'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The shrink factor is printed as 0.706. √((1.78/8)/(1.79/4)) is 0.705.",
+   "fix": "Print 0.705, or round the inputs and recheck the result.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The claim that the correction 'prevents a negative oracle' is never tested: the oracle is positive before and after, so the viewer never sees the case the step exists for.",
+   "fix": "Show a case where the oracle would dip below zero, with numbers, before and after the correction.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'Root-mean-square size' is spoken and shown as 'typical size' but never defined. 'Detached' (ch1 0:46) is also never glossed.",
+   "fix": "Add a one-line on-screen gloss for each term where it first appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "Half-faded '−0.2' and '−0.3' labels show through the dashed 'spare' outline, which reads as leftover text.",
+   "fix": "Hide the ghosted rows when the spare box is drawn.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The unpruned step is 92.5 s in chapter 3 and 93.9 s in chapter 4 (plain GRPO), and the book does not say these are different comparisons.",
+   "fix": "Name each bar: 92.5 s is OraRL with all nine rows; 93.9 s is plain GRPO.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The screen says 'plain GRPO' and 'OraRL', but the voice says 'plain group training' and never names OraRL, so the eye and ear disagree.",
+   "fix": "Say GRPO once, with its definition, and name OraRL aloud at least once.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The noisy-label caveat planted in chapter 1 is not revisited, and the closing recap repeats only the four good habits.",
+   "fix": "Add the caveat to the recap as the one thing the method has not been shown to handle.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "During the 9→4 transition the driver box slides past the left edge of the stage.",
+   "fix": "Keep the transition inside the stage, or fade the box out instead of sliding it.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2, 0:33–0:37: the 0.40 rollout turns red as the oracle joins the mean, with '0.40 − 0.44 = −0.04' beside it and 'advantage inversion' underneath. One frame shows why a good oracle can make a rollout that beat average look like a loser, and it is the clearest picture in the book.",
+ "confidence": "Medium-high. High on the arithmetic and the quote matches: I rechecked the ch2 and ch3 formulas and the Table 16 rows against the quoted values. Medium on the visual judgments, because I read the stage from reduced frame pages. I could not judge how the voice sounds, so the sound scores come from the measured numbers. I could not check the Table 14 column header, which is not in the quotes. I did not open evidence.json or the grader-*.jsonl transcripts in the watched folder, so this grade rests on the brief and the 30 frame and per-second sheets alone.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Every arithmetic step I rechecked holds: the mean 0.30 and mixed mean 0.44 with −0.04 (ch2 0:11–0:43), the 0.025 kept mean, 0.67 and 0.47 RMS, λ = 0.706 and −0.65 (ch3 0:45–0:57), and the 0.4 and 2.9 costs from Table 16 (ch3 1:02–1:13). It is held back by two things. The same 62.4 s step is set against 92.5 s in ch3 (1:03) and 93.9 s in ch4 (0:55) with no explanation. The 22.4% and 1.9% bars ('share of above-average rollouts pushed below zero', ch2 0:48–0:56) rest on table values whose column is not in the quoted evidence, and the source calls the table a flip rate.",
+   "depth": "The mechanisms are real: the advantage-inversion band (ch2 0:18–0:43), sign quotas with borrowing and a zero-row fallback (ch3 0:20–0:35), the RMS shrink factor (ch3 0:46–0:59), and the time-versus-score price of pruning (ch3 1:02–1:13). It is held back because the directional gain (ch2 0:54–1:04) appears only as a dashed 'bounded boost' with no formula, and the 1.2 × A_max cap on the anchor (ch2 1:11) is left out.",
+   "clarity": "Most terms are defined on the stage before use: reward and policy (ch2 0:01), baseline (ch2 0:22), oracle and on-policy (ch1 0:09–0:25), GRPO and chain of thought (ch4 0:55–1:06). Lines are short and each beat carries one idea. Held back by 'root-mean-square', which the narrator says at ch3 0:51 and never explains (the stage only says 'typical size'), and by dense multi-clause lines at ch2 1:11–1:18 and ch3 0:51–0:59.",
+   "story": "The arc works: name the oracle (ch1), show that it breaks the baseline (ch2), keep both signs (ch3), then cost and a recap of five steps (ch4 1:06). The planted 'one catch' at ch1 1:03–1:05 (noisy or partial labels never tested, a failed conversion stops the run) is never picked up again, and ch2 0:20 calls the oracle 'perfect'. The 'what if oracle 0.8' frame (ch2 0:37) is the natural place to pay it off.",
+   "visual": "The diagrams carry the mechanics: the seesaw, the red 0.40 rollout (ch2 0:33–0:37), the kept-row bars (ch3 0:53–1:01), and the 9-to-4 actor diagram (ch4 0:46–0:55). It is held back by the number line rescaling during ch2 0:28–0:36, so the 1.0 oracle runs off the right edge just as 'mixed mean 0.44' is named. The seesaw rail also runs through the formula at ch2 0:22, and at ch1 0:24 the funnel covers the 'known-correct' label. Chapter 1 is mostly labelled icons that repeat the narration.",
+   "sync": "Motion lands on the words: the oracle appears at ch2 0:19 as 'oracle' is said, 'advantage inversion' appears at 0:36 when it is named, 'recenters' at ch3 0:53, and '62.4' at ch3 1:05 and ch4 0:56. The live check stayed within 30 ms, and no number appears early. The only long hold is about 4 s at ch2 1:20–1:24, where the lock icon sits while the narrator says the anchor never moves the baseline, which is acceptable.",
+   "sound": "Pace is 124–135 wpm per chapter and 114–168 wpm line by line, inside the 110–170 band. Every word was heard as written, levels are steady at about −17.4 LUFS, and there are no slips. Numbers are spoken as words ('zero point four four'), and the script never reads out code identifiers. Only long, clause-heavy sentences keep it from a higher mark.",
+   "curiosity": "Advantage inversion is a sharp new model: one unusually good label drags the group baseline up, so a rollout that beats the mean looks like a loser (ch2 0:33–0:43). Keeping both signs gives a second model (ch3 1:13). The sources cite exact files and lines, so a viewer knows where to look. The open noisy-label question would have been the strongest hook, and it is left hanging."
+  },
+  {
+   "accuracy": "Nearly every line traces to a quote, and the chapter 2 and 3 arithmetic checks out by hand: the mean 0.30, the mixed mean 0.44, the inversion of -0.04, the 0.14 band, the RMS values 0.67 and 0.47, and the +0.025 mean. It is held back by three things. Ch3 at 0:56 gives the shrink factor as 0.706 where the exact value is 0.705, so the oracle shows +0.34 instead of +0.33 and the four displayed values sum to +0.01 while the frame says 'mean 0'. Ch1 at 1:01 says noisy labels were 'never tested' and 'a failed conversion stops the run', but the paper only says behaviour 'has not been evaluated', and the code quote supports 'requires one valid oracle', not 'stops the run'. Ch2 at 0:55 puts 22.4% and 1.9% under 'share of above-average rollouts pushed below zero', which depends on a Table 14 column header that is not in the evidence.",
+   "depth": "Real mechanisms and numbers: the inversion band (r_gt - mu)/(n+1) is shown at 1.0 and 0.8, and the pruning costs (-0.4 for four rows, -2.9 for two) come from Table 16. It is held at 7.5 because chapter 4 (0:55 to 1:06) sells speed only. It never says whether OraRL scores better, although the book's own sources state a matched-evaluation win, and it never explains what the noisy-label limit would cost.",
+   "clarity": "Most terms are defined on screen: reward, policy, baseline, rollout, oracle, on-policy, advantage, GRPO, chain of thought, old log-probs. Ch2 at 1:18 is one 40-word sentence with a condition. Ch3 at 0:51 uses 'root-mean-square' with no explanation. Ch2 at 0:55 uses 'directional gain' undefined. Ch2 at 1:07 draws the added amounts as bars at a reward position where no rollout sits, so they read as extra rollouts.",
+   "story": "The arc works: the setup (ch1), the trap that a better oracle widens (ch2 0:20 to 0:43), the fix, the cost of pruning (ch3 1:02), and a recap (ch4). The closing line 'spend the update only on the rows that teach' lands. It is held at 7 because the noisy-label caveat planted at ch1 1:01 is never revisited, and the book never says whether the method wins.",
+   "visual": "The colour code is consistent throughout: orange for the oracle, green for positive, red for negative, and a lock for the detached target. Nothing is clipped, captions are legible, and the seesaw at ch2 0:20 carries the idea. It is held back by the ch2 0:55 to 1:04 boost bars, which rise off the reward line with no advantage axis or label, by the ch2 1:07 added bars, and by the ch3 0:28 ghost labels that sit under the spare-slot outline.",
+   "sync": "Motion lands within about 0.4 s of its word, and the picture is never more than 30 ms from the sound. The ch4 bars appear at 0:56, 0:59 and 1:03 as their numbers are spoken. It is held back by the ch2 0:39 label, which drops out during the 0.8 example and returns 3.9 s after its word, and by the 4 s still hold at ch2 1:20.",
+   "sound": "Pace is 117 to 168 words a minute (usually 141 to 155), loudness is steady at about -17.4 LUFS, there are no slips, and pauses stay under 1.07 s. Numbers are spoken as words for the ear. It is held back by the long sentence at ch2 1:18, by ch4 0:55 where the screen says 'plain GRPO' but the voice says 'plain group training', and by OraRL never being spoken aloud.",
+   "curiosity": "The reveal that 'the better the oracle is, the wider that misleading interval becomes' makes a viewer want the code, and the closing 'a failed conversion stops the run' raises a sharp question. It stays at 8 because the question about noisy labels is left open."
+  },
+  {
+   "accuracy": "Almost every line traces to a quote that supports it, and the arithmetic checks out: the 0.44 mixed mean (ch2 0:20–0:26), the +0.025 retained mean and the 0.67 and 0.47 RMS sizes (ch3 0:45–0:57), and 92.5→62.4 s with 63.1→62.7→60.2 (ch3 1:02–1:13). Shortfalls: the shrink factor shows 0.706 where √((1.78/8)/(1.79/4)) is 0.705 (ch3 0:56); ch2 1:01 'gap to oracle sets the boost' paraphrases a dispersion-based estimate; and unpruned OraRL at 92.5 s (ch3 1:03) never reconciles with plain GRPO at 93.9 s (ch4 0:59).",
+   "depth": "Ch2 and ch3 give the mechanism with real numbers: the inversion band width, the one-positive-two-negative quota, the RMS shrink, and the pruning cost. The gaps are that the directional gain and the anchor cap are asserted in words and never built (ch2 0:54–1:03 and 1:13–1:18). Ch4 gives only step time (0:53–1:06), so the book never says whether the method scores higher than plain GRPO, though the cited Section 5 says it does.",
+   "clarity": "Most terms are defined on screen as they arrive (policy, rollout, oracle, advantage, baseline, GRPO, chain of thought). The gaps are 'detached' (ch1 0:46) and 'sign-balanced' and 'root-mean-square' (ch3 0:46–1:00), which are never glossed. Ch3 0:27–0:36 poses 'what if only one row were negative?', borrows a +0.4, then snaps back to the two-negative case without finishing the hypothetical.",
+   "story": "The four chapters form a clean arc: annotation, baseline, selection, cost. Ch4's closing recap ('serialize, protect, keep both signs, reuse, update') lands well. The planted 'one catch' in ch1 (noisy or partial labels, a failed conversion stops the run, 0:55–1:05) is never returned to in chapters 2 to 4.",
+   "visual": "The pictures carry the ideas: bars around a balance beam, the funnel and ninth row, the four-row update, the decode-once contract. The weak frames are ch2 0:27–0:35, where the beam runs off the right edge so the oracle at 1.0 disappears while the mixed mean is discussed; ch2 1:07–1:11, where the 'ups, added' and 'downs, added' bars float at a position no rollout occupies; and ch4 0:52–0:54, where the driver box slides past the left edge.",
+   "sync": "Picture and voice are within 30 ms when played live, and labels land about 0.4 s after their words in ch1 and within 0–0.2 s in ch3 and ch4. The timing is tight through all four chapters. The deductions are small: the advantage-inversion caption drops out during the 0.8 example and returns at 0:39, and the ch2 oracle clipping (above) hides the thing the narration is describing.",
+   "sound": "The recording is clean: 114–168 wpm per line, no slips, −17.4 LUFS with peaks under −1.5 dB, pauses of at most 1.07 s, and no music competing with the voice. It loses a point because the script stacks jargon for the ear ('root-mean-square size', 'detached optimization target') and some sentences run past 30 words (ch2 1:18, ch3 0:51).",
+   "curiosity": "The advantage-inversion picture (ch2 0:33–0:37, where a 0.4 rollout that beats the mean turns red) is a sharp, reusable mental model, and the noisy-label caveat (ch1 1:01) makes a viewer want the answer. The stage never points to the repository; only the sources list in the player does."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 7,
+    "visual": 7,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

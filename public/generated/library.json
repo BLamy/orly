@@ -2346,17 +2346,17 @@
         {
           "number": 1,
           "title": "Geometry becomes tokens",
-          "duration": 67.384
+          "duration": 84.909
         },
         {
           "number": 2,
           "title": "Replay restores the history gradient",
-          "duration": 73.189
+          "duration": 86.768
         },
         {
           "number": 3,
           "title": "A bounded memory for a long stream",
-          "duration": 65.203
+          "duration": 86.606
         }
       ],
       "createdAt": "2026-10-10T13:42:48.403Z"
@@ -2375,17 +2375,17 @@
         {
           "number": 1,
           "title": "One Response, Two Rulers",
-          "duration": 71.146
+          "duration": 88.45
         },
         {
           "number": 2,
           "title": "The Student Chooses Sixteen",
-          "duration": 77.323
+          "duration": 94.575
         },
         {
           "number": 3,
           "title": "More Coverage, Less Learning",
-          "duration": 77.648
+          "duration": 95.664
         }
       ],
       "createdAt": "2026-10-08T11:34:15.051Z"
@@ -2563,17 +2563,17 @@
         {
           "number": 1,
           "title": "Three clues before an answer",
-          "duration": 74.49
+          "duration": 88.582
         },
         {
           "number": 2,
           "title": "One score, four routes",
-          "duration": 66.548
+          "duration": 78.456
         },
         {
           "number": 3,
           "title": "What the evidence supports",
-          "duration": 72.818
+          "duration": 95.594
         }
       ],
       "createdAt": "2026-09-21T17:09:20.557Z"
@@ -2691,22 +2691,22 @@
         {
           "number": 1,
           "title": "Why writing an answer takes steps",
-          "duration": 69.938
+          "duration": 85.91
         },
         {
           "number": 2,
           "title": "Read the shared context once",
-          "duration": 65.435
+          "duration": 82.003
         },
         {
           "number": 3,
           "title": "Ask together, assemble in code",
-          "duration": 67.199
+          "duration": 91.994
         },
         {
           "number": 4,
           "title": "The difficult cases reveal the contract",
-          "duration": 45.9
+          "duration": 59.817
         }
       ],
       "createdAt": "2026-09-18T17:26:07.168Z"
@@ -3100,22 +3100,22 @@
         {
           "number": 1,
           "title": "The Annotation Joins the Group",
-          "duration": 49.551
+          "duration": 65.546
         },
         {
           "number": 2,
           "title": "Move the Baseline, Flip the Sign",
-          "duration": 71.006
+          "duration": 94.066
         },
         {
           "number": 3,
           "title": "Keep Both Signs",
-          "duration": 63.763
+          "duration": 83.182
         },
         {
           "number": 4,
           "title": "Decode Once, Update Four",
-          "duration": 63.577
+          "duration": 77.608
         }
       ],
       "createdAt": "2026-08-27T16:28:08.649Z"
@@ -4672,12 +4672,12 @@
         {
           "number": 2,
           "title": "Keys and Signatures",
-          "duration": 109.223
+          "duration": 109.069
         },
         {
           "number": 3,
           "title": "The Wire Protocol",
-          "duration": 111.846
+          "duration": 112.184
         },
         {
           "number": 4,
@@ -4687,7 +4687,7 @@
         {
           "number": 5,
           "title": "Kind Ranges",
-          "duration": 99.899
+          "duration": 100.619
         }
       ],
       "createdAt": "2026-07-22T16:58:29.051Z"
@@ -5081,27 +5081,27 @@
         {
           "number": 1,
           "title": "Why One Chip Can't",
-          "duration": 116.658
+          "duration": 130.129
         },
         {
           "number": 2,
           "title": "Data Parallelism and the Ring",
-          "duration": 108.112
+          "duration": 113.794
         },
         {
           "number": 3,
           "title": "Cutting the Model",
-          "duration": 110.665
+          "duration": 128.484
         },
         {
           "number": 4,
           "title": "ZeRO — Shard the Redundancy",
-          "duration": 114.984
+          "duration": 125.796
         },
         {
           "number": 5,
           "title": "Expert Parallelism",
-          "duration": 120.512
+          "duration": 116.379
         }
       ],
       "createdAt": "2026-07-17T18:56:40.245Z"
@@ -5280,27 +5280,27 @@
         {
           "number": 1,
           "title": "The Oracle Problem",
-          "duration": 123.622
+          "duration": 139.315
         },
         {
           "number": 2,
           "title": "Properties Over Examples",
-          "duration": 136.857
+          "duration": 152.529
         },
         {
           "number": 3,
           "title": "Metamorphic Relations",
-          "duration": 123.808
+          "duration": 132.085
         },
         {
           "number": 4,
           "title": "Fuzzing the Harness",
-          "duration": 145.729
+          "duration": 155.195
         },
         {
           "number": 5,
           "title": "Properties for AI Systems",
-          "duration": 149.073
+          "duration": 170.5
         }
       ],
       "createdAt": "2026-07-17T17:44:47.655Z"
@@ -5359,27 +5359,27 @@
         {
           "number": 1,
           "title": "The Two Memories",
-          "duration": 90.419
+          "duration": 99.307
         },
         {
           "number": 2,
           "title": "Spotlights and Floodlights",
-          "duration": 96.13
+          "duration": 104.297
         },
         {
           "number": 3,
           "title": "The Ratio Question",
-          "duration": 99.984
+          "duration": 112.869
         },
         {
           "number": 4,
           "title": "Placement",
-          "duration": 86.658
+          "duration": 102.305
         },
         {
           "number": 5,
           "title": "The Serve-Time Payoff",
-          "duration": 84.196
+          "duration": 104.106
         }
       ],
       "createdAt": "2026-07-17T17:23:12.336Z"
@@ -5758,27 +5758,27 @@
         {
           "number": 1,
           "title": "Two Kinds of Doubt",
-          "duration": 85.542
+          "duration": 102.027
         },
         {
           "number": 2,
           "title": "A Distribution Over Curves",
-          "duration": 91.487
+          "duration": 106.681
         },
         {
           "number": 3,
           "title": "The Wandering Chain",
-          "duration": 94.551
+          "duration": 114.402
         },
         {
           "number": 4,
           "title": "Fit a Shape You Can Handle",
-          "duration": 98.5
+          "duration": 111.635
         },
         {
           "number": 5,
           "title": "The Cheap Tricks, Audited",
-          "duration": 85.31
+          "duration": 98.918
         }
       ],
       "createdAt": "2026-07-17T02:55:19.542Z"
@@ -5878,27 +5878,27 @@
         {
           "number": 1,
           "title": "A Bank of Detectors",
-          "duration": 86.147
+          "duration": 110.206
         },
         {
           "number": 2,
           "title": "Keep What Fires",
-          "duration": 87.91
+          "duration": 100.364
         },
         {
           "number": 3,
           "title": "Edges Become Shapes",
-          "duration": 92.461
+          "duration": 110.552
         },
         {
           "number": 4,
           "title": "The Image Becomes a Sentence",
-          "duration": 90.093
+          "duration": 106.051
         },
         {
           "number": 5,
           "title": "Where the Network Looks",
-          "duration": 93.204
+          "duration": 107.792
         }
       ],
       "createdAt": "2026-07-17T01:18:53.086Z"
@@ -6028,27 +6028,27 @@
         {
           "number": 1,
           "title": "The Vase Problem",
-          "duration": 101.749
+          "duration": 116.986
         },
         {
           "number": 2,
           "title": "RLHF and Its Limits",
-          "duration": 132.493
+          "duration": 151.351
         },
         {
           "number": 3,
           "title": "Rules vs Preferences",
-          "duration": 111.875
+          "duration": 125.681
         },
         {
           "number": 4,
           "title": "Sycophancy",
-          "duration": 118.561
+          "duration": 126.631
         },
         {
           "number": 5,
           "title": "Honest Oversight",
-          "duration": 115.588
+          "duration": 128.401
         }
       ],
       "createdAt": "2026-07-17T00:51:18.499Z"
@@ -6141,27 +6141,27 @@
         {
           "number": 1,
           "title": "The question: do the dots do work?",
-          "duration": 73.374
+          "duration": 84.149
         },
         {
           "number": 2,
           "title": "Build the machine, then probe it",
-          "duration": 79.645
+          "duration": 92.323
         },
         {
           "number": 3,
           "title": "Relay or scenery?",
-          "duration": 104.491
+          "duration": 113.329
         },
         {
           "number": 4,
           "title": "The findings, at their honest size",
-          "duration": 92.927
+          "duration": 112.396
         },
         {
           "number": 5,
           "title": "You can't verify what you can't see",
-          "duration": 84.659
+          "duration": 93.772
         }
       ],
       "createdAt": "2026-07-16T23:58:21.798Z"
@@ -6180,27 +6180,27 @@
         {
           "number": 1,
           "title": "The fixed-state problem",
-          "duration": 70.821
+          "duration": 85.924
         },
         {
           "number": 2,
           "title": "The delta rule: write only the error",
-          "duration": 71.842
+          "duration": 89.914
         },
         {
           "number": 3,
           "title": "Erase, then write",
-          "duration": 86.889
+          "duration": 106.244
         },
         {
           "number": 4,
           "title": "Gates and decay",
-          "duration": 81.362
+          "duration": 91.394
         },
         {
           "number": 5,
           "title": "Where this line is going",
-          "duration": 88.747
+          "duration": 105.465
         }
       ],
       "createdAt": "2026-07-16T23:43:59.391Z"
@@ -6453,7 +6453,7 @@
         {
           "number": 2,
           "title": "The Autoencoder: Compress, Then Reconstruct",
-          "duration": 144.699
+          "duration": 141.62
         },
         {
           "number": 3,
@@ -6528,27 +6528,27 @@
         {
           "number": 1,
           "title": "The Bandit: Explore or Exploit",
-          "duration": 148.701
+          "duration": 170.151
         },
         {
           "number": 2,
           "title": "The Value of a State",
-          "duration": 123.714
+          "duration": 144.155
         },
         {
           "number": 3,
           "title": "Q-Learning: Learning from the Next Step",
-          "duration": 133.142
+          "duration": 154.976
         },
         {
           "number": 4,
           "title": "Policy Gradients: Nudging What Worked",
-          "duration": 128.546
+          "duration": 145.671
         },
         {
           "number": 5,
           "title": "Reward Hacking: the Letter, Not the Spirit",
-          "duration": 124.551
+          "duration": 143.18
         }
       ],
       "createdAt": "2026-07-16T22:01:10.898Z"
@@ -6668,27 +6668,27 @@
         {
           "number": 1,
           "title": "Embeddings",
-          "duration": 89.211
+          "duration": 111.049
         },
         {
           "number": 2,
           "title": "Positional Encoding",
-          "duration": 82.848
+          "duration": 104.427
         },
         {
           "number": 3,
           "title": "Multi-Head Attention",
-          "duration": 112.663
+          "duration": 140.456
         },
         {
           "number": 4,
           "title": "The Residual Stream",
-          "duration": 114.335
+          "duration": 131.087
         },
         {
           "number": 5,
           "title": "Sampling",
-          "duration": 117.261
+          "duration": 136.648
         }
       ],
       "createdAt": "2026-07-16T21:19:20.163Z"
@@ -6853,7 +6853,7 @@
         {
           "number": 2,
           "title": "The Least Recently Used Machine",
-          "duration": 128.034
+          "duration": 131.484
         },
         {
           "number": 3,
@@ -7008,7 +7008,7 @@
         {
           "number": 5,
           "title": "The Loop Closes",
-          "duration": 114.331
+          "duration": 114.652
         }
       ],
       "createdAt": "2026-07-16T06:25:08.869Z",
@@ -7378,27 +7378,27 @@
         {
           "number": 1,
           "title": "The Waterfall Problem",
-          "duration": 85.682
+          "duration": 112.403
         },
         {
           "number": 2,
           "title": "Live Queries",
-          "duration": 102.631
+          "duration": 122.045
         },
         {
           "number": 3,
           "title": "Optimistic Writes",
-          "duration": 106.253
+          "duration": 125.053
         },
         {
           "number": 4,
           "title": "Loading from Your API",
-          "duration": 100.821
+          "duration": 114.361
         },
         {
           "number": 5,
           "title": "Sync in Production",
-          "duration": 109.32
+          "duration": 130.366
         }
       ],
       "createdAt": "2026-07-16T04:47:09.457Z",
@@ -7800,32 +7800,32 @@
         {
           "number": 1,
           "title": "Consistent Hashing: the ring that keeps its keys",
-          "duration": 81.827
+          "duration": 95.839
         },
         {
           "number": 2,
           "title": "Bloom Filters: definitely not, probably yes",
-          "duration": 66.78
+          "duration": 82.768
         },
         {
           "number": 3,
           "title": "Conflict-free Counting: merging without a referee",
-          "duration": 82.524
+          "duration": 101.177
         },
         {
           "number": 4,
           "title": "Raft: five servers elect a leader",
-          "duration": 106.114
+          "duration": 131.932
         },
         {
           "number": 5,
           "title": "PageRank: the random surfer settles down",
-          "duration": 58.701
+          "duration": 70.115
         },
         {
           "number": 6,
           "title": "Differential Dataflow: ship the change, not the world",
-          "duration": 97.246
+          "duration": 121.063
         }
       ],
       "createdAt": "2026-07-15T21:56:38.444Z",

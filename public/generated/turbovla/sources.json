@@ -52,7 +52,7 @@
     },
     {
      "id": "c1-3",
-     "claim": "TurboVLA drops the LLM from the path: it encodes vision and text separately, exchanges information bidirectionally, and predicts action chunks with a compact decoder.",
+     "claim": "TurboVLA removes that central detour. Vision and instruction features meet directly, then flow into a compact action decoder.",
      "caption": 3,
      "status": "verified",
      "sources": [
@@ -490,7 +490,7 @@
     },
     {
      "id": "c4-1",
-     "claim": "On latency versus average Libero success, Turbo V L A lands at thirty one point two milliseconds and ninety seven point six percent.",
+     "claim": "On latency versus average LIBERO success, TurboVLA lands at thirty one point two milliseconds and ninety seven point six percent.",
      "caption": 1,
      "status": "verified",
      "sources": [

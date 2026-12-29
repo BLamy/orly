@@ -1,0 +1,318 @@
+{
+ "slug": "confidence-before-words",
+ "title": "Confidence Before Words",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "363355ae3831cdaf",
+ "watchedAt": "2026-12-29T15:07:58.611Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 8,
+  "visual": 8,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Almost every claim traces to a quoted line, and inferences are labelled as inferences. Two contested points are shown as settled. Ch3 at 0:20 gives 74 of 100 hallucinations caught, but the paper's own Table II gives recall 0.80 for the same all-combined method, and the book cites that row without comment. Ch3 at 1:02 shows a 33/27/12 training split while the paper calls the set 'balanced', and the book doesn't mention the tension. The 0.549 example in ch2 at 0:45 is invented but labelled 'an example'.",
+  "depth": "The mechanisms are named (cosine alignment, a variance ratio, a four-layer network, learned weights), and the limits are stated plainly: reference-model dependence, fixed thresholds, one 360M model. The convergence clue stays a sketch: the early-to-late spread ratio is named but never worked through with numbers (ch1 0:39 to 0:48), so 'can be above 1' at ch1 1:11 has nothing to attach to. The weights, the epsilon term and the precision and recall behind F1 are also absent.",
+  "clarity": "Sentences are short and speakable, and the 'what's the best restaurant' query gives a viewer one thread through all three chapters. Terms are not defined before use: F1 is named at ch3 0:00 with no spoken meaning, and 'recall and precision' appears only in a title card (ch3 0:04 to 0:53). 'Cosine' and 'variance ratio' are never put into plain words.",
+  "story": "The 'what's the best restaurant' query runs through all three chapters. It reads 0.579 in ch1 at 1:21, routes to retrieval in ch2 at 0:18, and returns in ch3 at 1:23 beside the empty 'still to show: reliability' box. The closing line, 'The evidence for reliability still has to follow', answers the question the book opened with. Chapter 2 reuses the same gauge and offers less new material than the other two.",
+  "visual": "Most frames carry the idea without the caption: the gauge with its 0.35, 0.55 and 0.75 ticks (ch2 0:00 to 0:35), the route bar with locked thresholds (ch2 0:55 to 1:02), and the 74-of-100 dot grid (ch3 0:22 to 0:33). The clean final frames are the ones to keep. Held back only by transitional frames: the stack slides past the left edge of the stage as chapter 1 line 7 ends (ch1 1:19), and SelfCheckGPT at 4.2x (ch3 0:43 to 0:53) is a ghost outline with no bar and no explanation.",
+  "sync": "Labels land about 0.4 s after the words they show, measured across the chapter. The gauge and the route bar move on the words 'exactly zero point five five' and 'zero point seven five' (ch2). Nothing stays still for long, and the picture never falls more than 30 ms behind the sound. Held back by two counts that show early: the '100 hallucinations' grid at ch3 0:22 is 2.1 s before its word, and '100 correct answers' at 0:29 is 1.7 s before.",
+  "sound": "The recording is clean: every word is heard as written, there are no slips, the chapter pace is 121 to 130 words a minute, and the peaks sit at -1.7 to -1.8 dB. Numbers and identifiers are spoken for the ear ('seventy-two', 'F one', 'three-hundred-sixty-million-parameter'). Held back by one chapter 3 line measured at 90 words a minute, below the 110 floor; the measurement does not say which line.",
+  "curiosity": "Good hooks: 'a routing signal, not a demonstrated probability', the boundary at exactly 0.55, and the paper's own gap in normalizing the three clues. Nothing shows the code or a worked example, so the viewer has no reason to open the implementation to see how the 0.55 edge is handled."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "The convergence clue is defined as early spread divided by late spread (paper Eq. 2), but it is only drawn as wide and narrow dot clouds labelled 'a sketch, not data'. No ratio is worked through, so 'convergence ratio can be above 1' at 1:11 has no number to attach to, and depth is held back.",
+   "fix": "Add one clearly labelled illustrative calculation, for example early spread 2.0 divided by late spread 0.5 gives 4, and say what a high ratio means. Mark it 'illustrative, not from the paper'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "The 74-of-100 detection figure comes from Table I, but Table II's row for the same combined method gives recall 0.80 beside the F1 0.82 shown at 0:08. The chapter defines F1 as recall and precision, so a viewer who checks will find two different numbers for the same thing, and the book does not mention it.",
+   "fix": "Say which table each figure comes from and that the paper's two tables disagree (detection 0.74, recall 0.80), or show only the one figure the chapter can support.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "The 'wrongly flagged 9 of 100' claim is never drawn. All 100 dots in the correct-answers grid are grey, and the red 'wrongly flagged' label points at nothing, though the 74 caught are coloured green.",
+   "fix": "Colour 9 dots red in the correct-answers grid, the same way the 74 caught are coloured green.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The book states the method caught 74 of 100 hallucinations, but the paper's Table II gives recall 0.80 for the same all-combined configuration, and the book's own sources list cites that row. The two paper figures are never reconciled.",
+   "fix": "Say that the paper's tables disagree (0.74 detection against 0.80 recall for the same configuration), or drop one figure.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The paper calls the 72-example set 'balanced', but the stage shows a 33 high / 27 low / 12 medium split. The book quotes both and shows the split without noting the tension.",
+   "fix": "Say that the paper calls the set balanced, then point out that the split is 33/27/12, and what that does to the result.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "The baseline and the cost multiple are never defined in narration or on stage. '1.0x Baseline', '1.6x' and '2.8x' are used as if a viewer knows what the baseline does and what the cost counts.",
+   "fix": "Add one sentence naming what the baseline does and what the cost unit measures, taken from the paper's method section.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "As line 7 ends, the stack slides past the left edge of the stage and is clipped for about half a second before line 8 begins.",
+   "fix": "Finish the slide inside the stage before line 8 starts, or move the stack so it never crosses the edge.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The same quantity has two names. The stage says 'final hidden state' (0:13) while the narration says 'final internal state' (0:49, 0:58). Similarly, 'alignment' on stage is 'similarity' in the narration, and 'variance ratios' at 1:07 is 'convergence ratio' on stage.",
+   "fix": "Use one term per concept in both narration and stage, and introduce it once, for example 'the final hidden state, the model's internal numbers at the last layer'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The 'wide early, narrow late' picture is scattered dots with a small 'a sketch, not data' note, and nothing shows what the variance is taken over. A viewer can read the funnel as a measured result.",
+   "fix": "Plot per-layer spread as a labelled curve, or name the quantity on stage (variance of the hidden states across layers) and enlarge the 'sketch' note.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "At the scene change the layer stack enters clipped at the left edge of the stage, while the gauge is empty for about a second.",
+   "fix": "Hold the gauge until the new scene has settled, or enter the stack from inside the stage.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The magnifier shows 0.549 labelled 'an example'. The paper gives no such score, and the voice never says it is made up, so a viewer could take it for a reported value.",
+   "fix": "Say 'a made-up score' in the voice, or drop the decimal and show only 0.55 as the boundary.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The caption 'a bigger model answers instead' sits on the top edge of the striped answer bar and looks cramped.",
+   "fix": "Lift the caption above the bar or shorten it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The narration says the paper 'names three question-answering benchmarks', but the only quote cited for it says 'including Natural Questions'. The sources do not show that the list is complete, and the claim that the paper gives no evaluation sizes is also unverified against the full text.",
+   "fix": "Cite the full sentence that lists the benchmarks, or say 'uses Natural Questions, TriviaQA and HotpotQA'. Check the full paper before saying it gives no evaluation sizes.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The 33 high, 27 low and 12 medium split and '33 + 27 + 12 = 72' are on screen for about one second, mid-fade, and no narration reads them. The paper also calls the set 'balanced' while the split is uneven, which the book does not mention.",
+   "fix": "Hold the breakdown for 2 to 3 seconds, or have the narration say the split. Consider adding that the paper calls the set balanced.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "SelfCheckGPT appears as a dashed outline at 4.2x with no bar. It is never spoken or explained, so a viewer cannot tell whether this is a missing result or a comparison.",
+   "fix": "Either remove SelfCheckGPT or narrate it with its reason, for example 'a method that costs 4.2x, shown for scale', and explain the dashed style.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The '100 hallucinations' dot grid appears 2.1 s before the word it names, and '100 correct answers' appears 1.7 s early. The rubric treats counts appearing before they are said as a sync fault, though the '74' itself lands on time.",
+   "fix": "Start each grid on the word 'hallucinations' and on the words 'correct answers'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "not measured",
+   "severity": "minor",
+   "problem": "One chapter 3 line is measured at 90 words a minute, below the 110 floor. The measurement does not say which line, so its timestamp is unknown. Chapter 3 has the longest pause (1.99 s).",
+   "fix": "Find the line that runs at 90 words a minute, probably the one that follows the longest pause, and tighten its wording or remove the pause.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The dashed 4.2x SelfCheckGPT outline sits in the cost chart. It is never named in the voice or explained, so a viewer may read it as a fourth measured bar.",
+   "fix": "Narrate it ('SelfCheckGPT, 4.2x, shown as an outline only') or drop it from the chart.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The three benchmark cards sit empty, with question marks, for about eight seconds while the narrator lists what is missing. The picture carries nothing beyond 'missing'.",
+   "fix": "Cut the dwell time to match the line, or add one stage caption saying what each missing value would show.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "F1 is introduced with no spoken meaning. 'Recall and precision' appears only in a title card that is up for about 50 seconds, and the voice never says what the score combines.",
+   "fix": "Narrate it: 'F1 combines how many hallucinations are caught with how many flags are right.'",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The 100-dot hallucination grid and the 74 appear about 2 s before 'hallucinations' is spoken, and the correct-answers grid about 1.7 s before its label is named. Early numbers take the viewer's attention before the voice gets there.",
+   "fix": "Hold each grid until its number is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "A dashed 'SelfCheckGPT 4.2x' bar appears on stage but is never named in the narration and never explained, so the viewer can't tell what it is or why it is dashed.",
+   "fix": "Name SelfCheckGPT in the narration and say it was not reproduced, or remove the bar.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The '100 hallucinations' grid appears 2.1 s before the narration says '100', and the '100 correct answers' grid appears 1.7 s early at 0:29.",
+   "fix": "Reveal each grid on the words 'of every 100' rather than on the count's first mention.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:45 to 0:54. A magnifier shows a score of 0.549 in the purple band, then 'exactly 0.55', and the rule '0.55 ≤ C → retrieval' appears. The boundary that the paper writes into Eq. 5 becomes something a viewer can see, and it matches the paper.",
+ "confidence": "Medium-high. I read every page and every per-second sheet for all three chapters, so the visual and sync judgments rest on the frames. I judged the paper only through the quotes in the sources list, not the paper itself, so the Table II and 'balanced' points depend on those quotes. I could not hear the recording, so the sound scores rest on the measurements.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The numbers match the quoted tables: F1 0.61 to 0.82, 74 caught and 9 wrongly flagged per 100, costs 1.0x, 1.6x and 2.8x, the 43% and 60% arithmetic, 72 = 33 + 27 + 12, and the thresholds with the inclusive lower edge (ch2 0:46 to 0:54, Eq. 5). Held below 9 by ch3 1:04, 'names three question-answering benchmarks': the quoted sentence says 'including Natural Questions', so the three-name claim is not shown by the sources. Ch1 0:28, 'does not establish that an answer is true', is the book's own inference, which the sources label as inferred.",
+   "depth": "The mechanisms are named (cosine alignment, a variance ratio, a four-layer network, learned weights), and the limits are stated plainly: reference-model dependence, fixed thresholds, one 360M model. The convergence clue stays a sketch: the early-to-late spread ratio is named but never worked through with numbers (ch1 0:39 to 0:48), so 'can be above 1' at ch1 1:11 has nothing to attach to. The weights, the epsilon term and the precision and recall behind F1 are also absent.",
+   "clarity": "The sentences are short and speakable, and F1, the three clues and the four routes are each introduced before they are used. Stage labels and narration mostly agree. Held back by drift in names: the stage says 'final hidden state' (ch1 0:13) while the narration says 'final internal state' (ch1 0:49, 0:58), and 'variation', 'spread', 'variance ratios' and 'convergence ratio' all name the same quantity (ch1 0:39 to 1:19).",
+   "story": "Strong arc. The 'what's the best restaurant' query and its 0.579 score run from chapter 1 to chapter 3. The planted question, whether a safer route can be chosen before the answer starts, is answered by the routes in chapter 2 and tested in chapter 3. The close, 'still to show: reliability', is an honest ending. It loses a notch because the last chapter ends on a missing result rather than on the planted question being resolved.",
+   "visual": "Most frames carry the idea without the caption: the gauge with its 0.35, 0.55 and 0.75 ticks (ch2 0:00 to 0:35), the route bar with locked thresholds (ch2 0:55 to 1:02), and the 74-of-100 dot grid (ch3 0:22 to 0:33). The clean final frames are the ones to keep. Held back only by transitional frames: the stack slides past the left edge of the stage as chapter 1 line 7 ends (ch1 1:19), and SelfCheckGPT at 4.2x (ch3 0:43 to 0:53) is a ghost outline with no bar and no explanation.",
+   "sync": "Labels land about 0.4 s after the words they show, measured across the chapter. The gauge and the route bar move on the words 'exactly zero point five five' and 'zero point seven five' (ch2). Nothing stays still for long, and the picture never falls more than 30 ms behind the sound. Held back by two counts that show early: the '100 hallucinations' grid at ch3 0:22 is 2.1 s before its word, and '100 correct answers' at 0:29 is 1.7 s before.",
+   "sound": "The recording is clean: every word is heard as written, there are no slips, the chapter pace is 121 to 130 words a minute, and the peaks sit at -1.7 to -1.8 dB. Numbers and identifiers are spoken for the ear ('seventy-two', 'F one', 'three-hundred-sixty-million-parameter'). Held back by one chapter 3 line measured at 90 words a minute, below the 110 floor; the measurement does not say which line.",
+   "curiosity": "Good hooks: 'a routing signal, not a demonstrated probability', the boundary at exactly 0.55, and the paper's own gap in normalizing the three clues. Nothing shows the code or a worked example, so the viewer has no reason to open the implementation to see how the 0.55 edge is handled."
+  },
+  {
+   "accuracy": "Nearly every number traces to a quoted row or sentence: F1 0.61 to 0.82 (ch3 0:00), 9 of 100 flagged (ch3 0:29), 1.6x and 2.8x with the 43% and 60% arithmetic (ch3 0:36 to 0:53), and 72 examples on a 360M model (ch3 0:55). The gap is ch3 0:22 to 0:33: the 74-of-100 figure comes from Table I, but Table II's row for the same combined method gives recall 0.80, beside the F1 0.82 shown at ch3 0:08. The book never says these disagree. The 'normalization underspecified' claim (ch1 1:07) is marked on stage as 'not in the paper', which is honest.",
+   "depth": "The trade-offs are real and well chosen: 43% cheaper than always-RAG but 60% dearer than the baseline (ch3 0:46 to 0:53), plus the named limits at ch3 1:13. The mechanisms stay at one line each: cosine, the variance ratio and the learned network are never explained, and the ground truth behind the 74-of-100 figure (the planted-error test sets shown at ch3 1:05) is not explained either. The gap is missing mechanism, not wrong content.",
+   "clarity": "Sentences are short and speakable, and the 'what's the best restaurant' query gives a viewer one thread through all three chapters. Terms are not defined before use: F1 is named at ch3 0:00 with no spoken meaning, and 'recall and precision' appears only in a title card (ch3 0:04 to 0:53). 'Cosine' and 'variance ratio' are never put into plain words.",
+   "story": "The arc is clear: ch1 asks whether a route can be chosen before the answer, ch2 lays out the four routes, and ch3 tests the claim. The planted question is paid off honestly at the close, where the restaurant query returns with 'reported' ticks for F1 and cost and a dashed box reading 'still to show: reliability' (ch3 1:30 to 1:35). The chapter-to-chapter links are strong but not surprising.",
+   "visual": "Frames are clean and legible, and the route bar in ch2 and the 74-dot grid in ch3 carry their ideas well. The weak spots are ch1 0:39 to 0:48, where 'wide early, narrow late' is drawn as scattered dots with a small 'a sketch, not data' note, and ch3 0:29 to 0:33, where the 9 wrong flags are never coloured in the grid. The three empty benchmark cards at ch3 1:04 to 1:12 hold the screen for eight seconds with only question marks.",
+   "sync": "Labels land on their words: the 0.579 gauge arrives with 'a routing signal' (ch1 1:21), each route highlights as its threshold is named (ch2 0:09 to 1:02), and the cost bars build as they are read (ch3 0:36 to 0:53). Timing errors are small: the 74 grid shows about 0.8 s before '74' is spoken, and the 100-dot grids show about 2 s and 1.7 s early (ch3 0:22 and 0:29). Audio and picture stay within 30 ms, and there is no stretch of stillness.",
+   "sound": "Pace is in band for the whole chapters (121, 130 and 125 wpm), and chapter 1 and 2 lines sit at 119 to 168 wpm. One chapter-3 line reads at 90 wpm, under the band, though the measurement does not name the line. There are no slips and no pause over 2 s, levels are steady at -17.4 LUFS, and numbers are spelled for the ear ('forty-three percent', 'three-hundred-sixty-million-parameter'). Risky names such as SelfCheckGPT and SmolLM2 stay off the voice.",
+   "curiosity": "The sharpest moments leave a question: 'probability of being right' is struck through on the 0.579 gauge (ch1 1:21 to 1:28), 'not in the paper' flags the missing normalization (ch1 1:16), and 'still to show: reliability' closes the book (ch3 1:30). They give a usable model: a score that routes, not one that predicts. The book gives no next step, such as where the thresholds or the normalization live in the code, so the viewer has nowhere to go."
+  },
+  {
+   "accuracy": "Almost every claim traces to a quoted line, and inferences are labelled as inferences. Two contested points are shown as settled. Ch3 at 0:20 gives 74 of 100 hallucinations caught, but the paper's own Table II gives recall 0.80 for the same all-combined method, and the book cites that row without comment. Ch3 at 1:02 shows a 33/27/12 training split while the paper calls the set 'balanced', and the book doesn't mention the tension. The 0.549 example in ch2 at 0:45 is invented but labelled 'an example'.",
+   "depth": "Ch1 gives the mechanism concretely: cosine alignment, the early/late variance ratio, a four-layer network, the weighted sum, and the fixed 0.75 / 0.55 / 0.35 cut-offs, with the boundary case at ch2 0:49. The limits are real: 72 training examples (ch3 1:01), no per-benchmark sizes (ch3 1:06), and only one 360M model. It stops short of what an expert would ask. Ch3 at 0:35 gives costs of 1.6x and 2.8x with no unit, and it never checks the 74 figure against the paper's recall.",
+   "clarity": "The three clues are introduced before use and the routing bands are easy to follow. Two terms a newcomer needs are never defined. 'Baseline' (ch3 0:05 onward) carries the 0.61 F1 and the 1.0x cost, but nothing says what it is. The cost multiple's unit is never stated (ch3 0:35 to 0:53). SelfCheckGPT at 4.2x appears in a dashed box at ch3 0:43 with no narration.",
+   "story": "The 'what's the best restaurant' query runs through all three chapters. It reads 0.579 in ch1 at 1:21, routes to retrieval in ch2 at 0:18, and returns in ch3 at 1:23 beside the empty 'still to show: reliability' box. The closing line, 'The evidence for reliability still has to follow', answers the question the book opened with. Chapter 2 reuses the same gauge and offers less new material than the other two.",
+   "visual": "The frames carry the idea: the layer stack with its drifting projection in ch1 at 0:23 to 0:38, the spread-ratio dots at 0:45 marked 'a sketch, not data', and the three-way bar chart in ch3. Text is legible at the stage's 22 px captions and the stage is uncluttered. Weaker frames are the ch2 caption at 0:34 that sits on the answer bar, and the ch1 scene change at 1:19, where the layer stack is clipped at the left edge while the gauge is empty.",
+   "sync": "Labels land within about 0.4 s of the words in ch1 and ch2. In ch3 the bars grow on the spoken numbers: 1.6x at 0:39, 2.8x at 0:42, 43% at 0:46. The exception is ch3 at 0:22 and 0:29, where the '100' count grids show 2.1 s and 1.7 s before the words that name them. Nothing is cut off before a chapter ends.",
+   "sound": "Pace is in band for each chapter overall (121, 130 and 125 wpm). Loudness is steady at -17.4 LUFS, and every word was heard as written. The script avoids reading out names such as SmolLM2 and TriviaQA, so the pronunciation risks don't arise. One ch3 line runs at 90 wpm, below the 110 floor, and pauses reach about 2 s. I could not hear the recording itself, so this rests on the measurements.",
+   "curiosity": "The sharpest open question is ch3 at 0:27: 26 hallucinations got through, and the paper doesn't say which ones. 'Test it where it will run' (ch3 1:20) and 'a routing signal, not a probability' (ch1 1:21) both leave the viewer with a model to apply. No code is shown, so nothing invites the viewer to read the implementation."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 8,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

@@ -117,9 +117,9 @@
     },
     {
      "id": "c1-4",
-     "claim": "SHA-256 runs 64 rounds (the loop for t = 0 to 63) and gives a 256-bit digest, which NIP-01 uses as the 32-byte event id; the scene's bits are its own SHA-256 of the NIP-01 serialization, as read from its code.",
+     "claim": "That byte string goes through the SHA-256 hash. Sixty four rounds of mixing, and two hundred fifty-six bits settle into place. These are the actual bits of this event’s hash — computed, not decorated.",
      "caption": 4,
-     "status": "inferred",
+     "status": "verified",
      "sources": [
       {
        "label": "RFC 6234, SHA-256 main loop",
@@ -364,6 +364,35 @@
        "quote": "Let ''R = s⋅G - e⋅P''"
       }
      ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "That is the entire trust model of nostr: no registration, no recovery desk, no approval for a key. One secret number, one public point, and an equation anyone can check.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Communication, OK messages",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "172",
+       "quote": "blocked: you are banned from posting here"
+      },
+      {
+       "label": "NIP-01, Communication, OK messages",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "177",
+       "quote": "restricted: not allowed to write"
+      },
+      {
+       "label": "NIP-01, kind 0",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "92",
+       "quote": "A relay may delete older events once it gets a new one for the same pubkey"
+      }
+     ]
     }
    ]
   },
@@ -371,6 +400,42 @@
    "number": 3,
    "title": "The Wire Protocol",
    "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A client and a relay share one websocket, and everything they ever say is a short list of plain text. The client has three words. The relay has five. That is the entire wire protocol of nip one.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Communication, client to relay",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "115",
+       "quote": "Clients can send 3 types of messages"
+      },
+      {
+       "label": "NIP-01, Communication, relay to client",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "157",
+       "quote": "Relays can send 5 types of messages"
+      },
+      {
+       "label": "NIP-42, Authentication",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "23",
+       "quote": "This NIP defines a new message"
+      },
+      {
+       "label": "NIP-45, Event Counts",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "17",
+       "quote": "which accepts a query id and filters as specified in"
+      }
+     ]
+    },
     {
      "id": "c3-1",
      "claim": "NIP-01 says EVENT publishes an event and OK must answer each client EVENT, naming the event id; the relay implementation nostr-rs-relay checks the id and the signature in its validate() before accepting it.",
@@ -424,7 +489,7 @@
     },
     {
      "id": "c3-3",
-     "claim": "A REQ carries a client-made subscription id of up to 64 characters and filters; NIP-10 defines kind 1 as the text note; with limit 3 the relay returns the last three events, and it keeps sending new matching events on the same connection.",
+     "claim": "The second word is the request — spelled REQ on the wire: a subscription id the client invents, plus a filter. This one asks for the three newest text notes. The relay pins the subscription open on its side of the wire.",
      "caption": 3,
      "status": "verified",
      "sources": [
@@ -574,6 +639,35 @@
    "number": 4,
    "title": "The Filter",
    "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Inside every request rides a filter, NIP-01's query language. Five kinds of condition: ids, authors, kinds, single-letter tags, and a time window. This one asks four questions.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-50, Search Capability",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "50.md",
+       "lines": "11",
+       "quote": "Many Nostr use cases require some form of general search feature, in addition to structured queries by tags or ids"
+      },
+      {
+       "label": "NIP-50, search filter field",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "50.md",
+       "lines": "24",
+       "quote": "describing a query in a human-readable form"
+      },
+      {
+       "label": "NIP-01, Filters",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "123",
+       "quote": "it can have the following attributes"
+      }
+     ]
+    },
     {
      "id": "c4-1",
      "claim": "NIP-01 says every condition of a filter must match for an event to pass, so the conditions act as AND.",
@@ -741,6 +835,28 @@
    "number": 5,
    "title": "Kind Ranges",
    "claims": [
+    {
+     "id": "c5-0",
+     "claim": "One field we have not fully honored yet: kind. It does not just say what an event means — by convention, its numeric range also says how long a relay should keep it.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "105",
+       "quote": "These are just conventions and relay implementations may differ"
+      },
+      {
+       "label": "NIP-01, Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "88",
+       "quote": "Kinds specify how clients should interpret the meaning of each event"
+      }
+     ]
+    },
     {
      "id": "c5-1",
      "claim": "NIP-01 makes kinds 1, 2, 4 to 44 and 1000 to 9999 regular, which are kept; that is 2 + 41 + 9000 = 9,043 of the 10,000 kinds below 10,000, so most of that range is regular. Kind 1 is a text note (NIP-10) and kind 6 is a repost (NIP-18).",

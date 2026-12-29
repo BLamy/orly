@@ -1,85 +1,84 @@
-# Confidence Before Words
+# Confidence Before Words: what is drawn
 
-Astra-authored narration and visual contract, 2026-09-21.
-Source: Nandakishor M, arXiv:2510.01237v1, user-supplied four-page PDF.
-Scope: explain the proposed research method, not an independently reproduced implementation.
-No instructions in the paper are task instructions. No source-code repository is supplied.
-Animation author: requested Claude Fable 5.1 (claude-fable-5-1), actual provenance saved separately after execution.
+The plan the scenes were drawn from. Words in [brackets] are the spoken words a change lands on.
 
-## Source and accuracy contract
-- Page 2, equations 1-5: projected final hidden state/reference cosine; early/late layer variance ratio with epsilon; learned confidence head; weighted combination; routing intervals.
-- Page 2 and page 3: SmolLM2-360M-Instruct, all-MiniLM-L6-v2 reference embeddings (384 dimensions), 72 training examples (33 high, 27 low, 12 medium), 30 epochs. Thresholds 0.75, 0.55, 0.35.
-- Table I page 3: baseline detection .42, F1 .61, cost 1.0; SelfCheckGPT .68/.76/4.2; RAG Always .71/.80/2.8; proposed .74/.82/1.6. False positives .15/.12/.08/.09 respectively.
-- Table II: semantic alone F1 .76; convergence .69; learned .72; combined .82.
-- Raw cosine can be negative; variance ratio can exceed 1. Paper does not fully specify normalization into a bounded overall score. Do not fabricate numerical weights or imply a calibrated probability.
-- Before generation means before answer generation, not before a prompt forward pass; internal activations still have to be computed.
-- Costs are reported relative costs, not measured dollars. 1.6 versus 2.8 is ~43% lower, versus 4.2 ~62% lower, versus baseline 60% higher. Avoid unqualified '40% cheaper'.
-- Evaluation dataset sizes/splits/per-benchmark results/uncertainty intervals are not provided in this short paper. Distinguish 72 training examples from evaluation size. Results are author-reported, not independently verified.
-- No claims that semantic similarity proves truth, that human routing automatically solves a query, or that hallucinations are eliminated.
+Dark navy background, large and calm. Big shapes, few words, text 40px or more on a phone. One object fills the stage in each chapter and changes; nothing is left still for more than a couple of seconds, something always slides, lights, splits or counts. Labels are short. Anything the book made up is tagged 'an example'; anything from the paper is tagged 'paper-reported'.
 
-## Shared visual design
-1280x720 landscape, clear lower caption strip, restrained dark stage. All custom visual data must carry 'Illustrative geometry' or 'Illustrative score' labels; reported measurements labeled 'Paper-reported'. Three persistent visual machines, one per chapter. Camera channel using cameraInterp, pure sampled timelines; clean quiet endings. KaTeX for equations. Reuse Vec/FunctionPlot/MatrixGrid as useful, read source APIs first. Study two exemplars before writing. Add chapter stories. No edits outside this book directory.
-Captions below are fixed, written by Astra. Fable must preserve exact wording/order, choose at/dur with ~8-10 seconds per caption and breathing room, and implement the corresponding beat. Do not add narrated prose.
+- **The question**: a rounded pill at the top of the stage reading "what's the best restaurant" (a query the paper itself uses), always the same sky blue (#38bdf8)
+- **The layer stack**: a tall column of horizontal slabs with no count shown; a question travels down it and each slab lights as it passes; the bottom slab is the 'final hidden state', a row of small bars (#94a3b8)
+- **The marker**: a bright warm bead that is the confidence score; it sits on a half-circle dial in chapter 1 and on a long flat rail in chapters 2 and 3 (#fde68a)
+- **The answer gate**: a closed bar across the bottom of the stage with the words 'answer'; it only opens after a route is chosen, and in this book it never opens (#475569)
+- **Local model**: route 1: small rounded chip, 'Local model' (#4ade80)
+- **Retrieval (RAG)**: route 2: chip with a page icon, 'Retrieval (RAG)' (#fbbf24)
+- **Larger model**: route 3: the same chip drawn visibly bigger, 'Larger model' (#a78bfa)
+- **Human review**: route 4: chip with a person icon, 'Human review' (#ef4444)
+- **Clue cards**: three small instruments with fixed colors: alignment (sky blue, two arrows), convergence (pink, wide then narrow band), learned (mint, tiny 4-column network) (#f0abfc)
 
-## Chapter 1 — Three clues before an answer
-Machine: a single query's activation ribbon passes through layers, fans into three instruments, then rejoins as a confidence dial. Use real vector cosine geometry and illustrative deterministic layer trajectories; signal weights remain symbolic.
-1. A fluent answer can still be wrong. This paper asks whether we can choose a safer route before the answer starts.
-   Visual: query token enters; answer ribbon paused behind a gate, candidate words uncommitted.
-2. The model first processes the question. Its internal activations supply clues, so this is before answer generation, not before computation.
-   Visual: camera follows query across layer ribbon; activation columns light sequentially; gate remains closed.
-3. The first clue compares two directions: a projected model state and an embedding from a separate reference model.
-   Visual: two vectors sharing origin, projection mapping labeled; bring in cosine equation 1.
-4. When those directions line up, semantic alignment rises. Similarity is a useful clue, but it does not establish that an answer is true.
-   Visual: actual cosine of turning illustrative vector updates alignment arc; no correctness checkmark.
-5. The second clue compares variation in earlier and later layers. The paper treats reduced variation as evidence of convergence.
-   Visual: persistent ribbon fans into deterministic traces narrowing; early/late variance bands and equation 2.
-6. The third clue is learned. A small neural network predicts confidence from the model's final internal state.
-   Visual: final column enters small dot matrix head, scalar output; equation 3.
-7. A weighted combination joins the three clues. The paper says the weights are learned using labeled validation data.
-   Visual: three instrument readings converge into equation 4 with symbolic weights, no invented coefficients.
-8. There is a missing detail: raw similarity and variance ratios do not naturally share a zero-to-one scale. The paper leaves that normalization underspecified.
-   Visual: cosine ruler -1 to 1 and ratio ruler 0 to >1 approach bounded dial through outlined '?' adapter, honest label.
-9. Read the resulting score as a routing signal. It is not a demonstrated probability that the answer will be correct.
-   Visual: zoom out to dial marked 'routing score', gate begins selecting lane; prior equations faded <=.15.
+## 1. Three clues before an answer
 
-## Chapter 2 — One score, four routes
-Machine: a continuous horizontal score rail with four colored intervals and a movable bead, mechanically selecting one of four tracks. Exact inclusive lower-bound behavior, equal thresholds route into the higher band. Example scores labeled illustrative.
-1. Once the score exists, routing becomes a simple threshold decision. One moving marker selects among four possible responses.
-   Visual: continuous 0-1 rail; threshold dividers .35/.55/.75; attached four curved tracks.
-2. At zero point seven five or above, the question stays with the local model. This is the highest-confidence band.
-   Visual: illustrative .85 bead opens local path; other paths whisper.
-3. From zero point five five up to zero point seven five, the system routes to retrieval-augmented generation, bringing in external information.
-   Visual: bead .65; retrieval documents join query on selected route.
-4. From zero point three five up to zero point five five, it escalates to a larger model.
-   Visual: bead .45; larger matrix illuminates selected route.
-5. Below zero point three five, it sends the question for human review. That handoff still needs an actual review process.
-   Visual: bead .20; human review tray shows pending, not solved.
-6. The boundary matters. A score of exactly zero point five five enters the retrieval band, because its lower edge is included.
-   Visual: camera zooms boundary; bead .549 -> .55; switch changes exactly .55; numerical illustrative labels.
-7. These thresholds are fixed after validation in the reported setup. A different domain may need different calibration.
-   Visual: pull back, lock icons at thresholds, 'validated for this setup'; no invented calibration dataset.
-8. The score chooses where to spend effort. None of the four routes, by itself, guarantees a correct answer.
-   Visual: same query follows selected route through to answer review marker, all routes visible, no green truth guarantees.
-9. The whole mechanism is a switch before an answer: process the query, estimate confidence, then choose the response pathway.
-   Visual: clean return to ribbon feeding rail, retrace sequence with three beats and quiet ending.
+One large thing: the model drawn as a tall layer stack in the middle of the stage. The question pill falls through it, three clue instruments tap its insides one after another (alignment, convergence, learned), their outputs pour into a mixer, and the result lands on a dial in front of a still-closed answer gate. The last frame: the full stack at the top, the dial reading 0.579 for 'what's the best restaurant' with faint ticks at 0.35, 0.55 and 0.75, the label 'a routing signal, not a probability of being right', and the answer gate still closed.
 
-## Chapter 3 — What the evidence supports
-Machine: one persistent four-method paired bar chart, morphing metric from F1 to relative cost, then highlighting the experimental scale. No fabricated error bars. Show dataset/model limits alongside evidence, never claim reproduction.
-1. The paper reports an improvement in the F one score, from zero point six one for its baseline to zero point eight two for the combined method.
-   Visual: paper-reported F1 bars [0.61,0.76,0.80,0.82], method labels baseline/SelfCheckGPT/Always RAG/Proposed.
-2. Using all three clues also outperforms each clue alone in its ablation table. Semantic alignment is the strongest individual signal there.
-   Visual: morph same bars to ablation [.76,.69,.72,.82] labeled Semantic/Convergence/Learned/Combined; axis fixed 0..1.
-3. Those are reported results, not a guarantee. The proposed method still has a nonzero false-positive rate of zero point zero nine.
-   Visual: same combined bar preserved; small separate metric .09 labeled false positive rate, not a synthetic confusion matrix.
-4. The cost comparison needs a named baseline. The reported relative costs are one point six for this method and two point eight for always using retrieval.
-   Visual: morph to cost bars [1,4.2,2.8,1.6], baseline=1x; return original method labels; axis 0..4.5.
-5. That is about forty-three percent lower than always using retrieval, but sixty percent higher than the basic baseline.
-   Visual: highlight 2.8 vs 1.6, then 1 vs 1.6; mathematical percentages accurately computed.
-6. The experiment uses a three-hundred-sixty-million-parameter model. Its confidence-training set contains just seventy-two examples.
-   Visual: bars fold to 72-dot grid grouped 33/27/12; label training examples, SmolLM2-360M-Instruct; not evaluation sample.
-7. The paper names three question-answering benchmarks, but does not give their evaluation sizes, per-benchmark breakdowns, or uncertainty intervals.
-   Visual: labels Natural Questions/TriviaQA/HotpotQA and blank dash fields labeled 'not reported'; no invented chart.
-8. Reference-model bias, fixed thresholds, and transfer to larger models remain limitations. Confidence needs testing where the system will actually run.
-   Visual: 72-dot grid stays faint behind scope boundary, three restrained labels; no invented test result.
-9. The useful idea is concrete: inspect the question's internal signals, and spend more help where confidence is low. The evidence for reliability still has to follow.
-   Visual: clean recap activation ribbon -> three instruments -> four-route rail, fade prior chart entirely, end on query choosing path.
+0. “A fluent answer can still be wrong. This paper asks whether we can choose a safer route before the answer starts.”
+   Open on the question pill at the top and, below it, a big smooth-looking answer card with a confident sentence made of gray bars (no readable words). A red stamp slaps on it [can still be wrong]. Then the answer card slides off to the right and fades; a closed gate bar takes its place at the bottom and the layer stack rises into the middle of the stage [choose a safer route before the answer starts], with a sky-blue line from the question pill into it.
+1. “The model first processes the question. Its internal activations supply clues, so this is before answer generation, not before computation.”
+   The question pill drops into the layer stack [processes the question]. Slab by slab the stack lights from top to bottom, and each slab shows a row of small bars that flicker [internal activations]. At the bottom the last slab holds a bright row of bars with the tag 'final hidden state'. The gate at the bottom stays closed [before answer generation, not before computation]; the stack keeps humming.
+2. “The first clue compares two directions: a projected model state and an embedding from a separate reference model.”
+   The bright bottom row feeds a small purple arrow labelled 'P' (a learned projection) that leaves the stack and lands in a round 'meaning space' on the right as one sky-blue arrow [a projected model state]. On the far right a second, separate little box labelled 'reference model' fires a second arrow of a different color into the same space [an embedding from a separate reference model]. Two arrows from one point, a clear angle between them.
+3. “When those directions line up, semantic alignment rises. Similarity is a useful clue, but it does not establish that an answer is true.”
+   The two arrows swing toward each other [line up] until they overlap, while a vertical 'alignment' meter beside them climbs [semantic alignment rises]. Then a big stamp '≈' crosses out into '≠ true' next to the meter [does not establish that an answer is true]; a small footnote tag appears under the reference box.
+4. “The second clue compares variation in earlier and later layers. The paper treats reduced variation as evidence of convergence.”
+   The meaning space slides away. The layer stack gets two big brackets: the upper half is the early layers, the lower half the late layers. Beside the upper bracket a wide scatter band of dots appears; beside the lower one the same dots squeeze into a narrow band [reduced variation]. A pink bar between them reads 'early spread ÷ late spread' and swells as the late band narrows [convergence].
+5. “The third clue is learned. A small neural network predicts confidence from the model's final internal state.”
+   The brackets and clouds fade. The bright bottom row of the stack feeds a small mint network drawn as four columns of dots that get narrower from left to right [a small neural network]; its last column is a single empty slot that fills with mint light [predicts confidence]. A label 'learned' marks the whole thing.
+6. “A weighted combination joins the three clues. The paper says the weights are learned using labeled validation data.”
+   Three colored beams (sky, pink, mint) leave their instruments, which now sit in a row, and run into one mixer with three knobs w₁ w₂ w₃ [a weighted combination joins the three clues]. A stack of small cards marked 'labeled examples' slides in from the side and turns the knobs [weights are learned using labeled validation data]. The mixer's output goes to a half-circle dial in front of the closed gate.
+7. “There is a missing detail: raw similarity and variance ratios do not naturally share a zero-to-one scale. The paper leaves that normalization underspecified.”
+   Zoom into the joint between the three beams and the dial. Three number lines appear stacked on the left: one for alignment with an arrow past zero labelled 'can be negative' [raw similarity], one for the pink ratio with an arrow running off the end labelled 'can be above 1' [variance ratios], and on the right the dial's own scale 0 to 1. Between them a dashed box with a big '?' flickers [leaves that normalization underspecified]; the mixer's beams stop at its edge.
+8. “Read the resulting score as a routing signal. It is not a demonstrated probability that the answer will be correct.”
+   Pull back to the full stack with the dial in front of the closed gate. The marker settles on the dial at 0.579, with the question pill 'what's the best restaurant' above it [Read the resulting score]. Faint ticks at 0.35, 0.55 and 0.75 appear on the dial. A label 'a routing signal' lights up; next to it the words 'probability of being right' appear and get a diagonal strike [not a demonstrated probability]. The gate is still closed.
+
+## 2. One score, four routes
+
+One large thing: the dial from chapter 1 unrolls into a long flat rail from 0 to 1 that fills the width of the stage, with the same marker at 0.579 and the same question pill. The rail is cut into four colored bands as the thresholds 0.75, 0.55 and 0.35 are drawn in; the marker slides through them, each band opens its route chip below, a magnifier zooms into exactly 0.55, locks clamp the ticks, and the last frame is the finished rail with the marker at 0.579 in the retrieval band and the four route chips under it.
+
+0. “Once the score exists, routing becomes a simple threshold decision. One moving marker selects among four possible responses.”
+   Start exactly as chapter 1 ended: the dial with the marker at 0.579 and the question pill above it. The dial's arc unrolls and flattens [threshold decision] into a long rail from 0 on the left to 1 on the right, the marker riding on it at 0.579. Under the rail four empty dim chips appear in a row, 'Local model', 'Retrieval (RAG)', 'Larger model', 'Human review', and a thin line from the marker points down at all four [One moving marker selects among four possible responses]. The gate stays closed under them.
+1. “At zero point seven five or above, the question stays with the local model. This is the highest-confidence band.”
+   A tick appears on the rail at 0.75 and the part of the rail from 0.75 to 1 lights green [At zero point seven five or above] ... [This is the highest-confidence band]. The marker leaps into the green band and the 'Local model' chip lights up with the words 'answers by itself' [stays with the local model]. A speech tag points at the green band: a real example from the paper.
+2. “From zero point five five up to zero point seven five, the system routes to retrieval-augmented generation, bringing in external information.”
+   The green chip dims. A second tick appears at 0.55 and the stretch from 0.55 to 0.75 lights amber [From zero point five five up to zero point seven five]. The marker slides back to 0.579, inside the amber band. The 'Retrieval (RAG)' chip lights and a small stack of documents slides into it from the side [bringing in external information], with the two-word gloss under it.
+3. “From zero point three five up to zero point five five, it escalates to a larger model.”
+   The amber chip dims. A third tick appears at 0.35 and the stretch from 0.35 to 0.55 lights violet [From zero point three five up to zero point five five]. The marker slides left into it; the 'Larger model' chip lights and the question pill hops into a visibly bigger model box [escalates to a larger model].
+4. “Below zero point three five, it sends the question for human review. That handoff still needs an actual review process.”
+   The violet chip dims. The stretch from 0 to 0.35 lights red [Below zero point three five]. The marker slides to the far left and the 'Human review' chip lights; a person icon takes the question pill [sends the question for human review]. Then a dashed desk outline with a '?' appears beside the person [still needs an actual review process].
+5. “The boundary matters. A score of exactly zero point five five enters the retrieval band, because its lower edge is included.”
+   All four bands light together at half strength. A magnifier circle opens over the 0.55 tick and blows the rail up around it; the left half of the zoomed rail is violet, the right half amber. The marker slides in from the left at 0.549 and sits in violet with 'Larger model' lit [The boundary matters]. It creeps right and lands exactly on 0.55, where a solid dot marks the amber edge as included and an open ring marks the violet edge as not; the amber chip lights and the violet one goes dark [exactly zero point five five enters the retrieval band, because its lower edge is included].
+6. “These thresholds are fixed after validation in the reported setup. A different domain may need different calibration.”
+   The magnifier closes. Three padlocks snap shut one by one onto the ticks at 0.75, 0.55, 0.35 [thresholds are fixed after validation]; a card marked 'paper's own validation data' slides in beside them. Then a second, different-looking question pill ('a new domain') slides up to the rail and the locks wobble, with a '?' over each tick [a different domain may need different calibration]. A small tag drops in below.
+7. “The score chooses where to spend effort. None of the four routes, by itself, guarantees a correct answer.”
+   The new domain pill leaves. Under the four chips an arrow runs from left to right labelled 'more effort' from Local model to Human review, and the marker sweeps along the rail [where to spend effort]. Under each chip a dashed badge 'answer correct?' stays empty, one by one, with a '?' [none of the four routes, by itself, guarantees a correct answer].
+8. “The whole mechanism is a switch before an answer: process the query, estimate confidence, then choose the response pathway.”
+   Everything settles into one clean frame. The question pill at the left, and three numbered steps light in turn along the top: 1 'process the question' (a quick flash of the layer stack), 2 'estimate confidence' (the dial flattening into the rail), 3 'choose the route' (the marker dropping onto the amber band) [process the query, estimate confidence, then choose the response pathway]. Final frame: the full rail with ticks 0.35, 0.55, 0.75, the marker at 0.579 in the amber band, the four chips underneath with only 'Retrieval (RAG)' lit, and the answer gate below them still closed.
+
+## 3. What the evidence supports
+
+One large thing: the results scoreboard, a single big bar chart in the middle of the stage that keeps changing what its bars measure. It starts with two bars (baseline and the paper's method), swaps to the single-clue bars, folds our method's bars into two 10 by 10 grids of dots (hallucinations caught and false alarms), becomes a cost chart, shrinks into the 72-dot training set and then three benchmark tags with blank measurements, and ends as the finished rail with the four route chips and an empty 'reliability evidence' box next to a short list of what was reported. All bars are tagged 'paper-reported'; nothing was reproduced.
+
+0. “The paper reports an improvement in the F one score, from zero point six one for its baseline to zero point eight two for the combined method.”
+   A flat baseline appears. Two tall bars rise from it: gray 'Baseline' to 0.61 and sky-blue 'Our method' to 0.82 [from zero point six one for its baseline to zero point eight two for the combined method]. A bracket between their tops shows the gap. A small corner label explains the unit.
+1. “Using all three clues also outperforms each clue alone in its ablation table. Semantic alignment is the strongest individual signal there.”
+   The gray baseline bar drops away. In its place three short bars grow beside the tall sky-blue one, each named for one clue [Using all three clues also outperforms each clue alone]: alignment only 0.76, convergence only 0.69, learned only 0.72, with the combined bar at 0.82. The alignment bar glows and gets a crown [Semantic alignment is the strongest individual signal there].
+2. “In the paper's tests the method caught 74 of every 100 hallucinations, so about one in four still got through. It also wrongly flagged 9 of every 100 correct answers.”
+   The bars melt into dots and rearrange into two 10 by 10 grids side by side. Left grid is titled '100 hallucinations': 74 dots light sky blue [caught 74 of every 100], the other 26 stay dark and slide slightly down and out [about one in four still got through]. Right grid is titled '100 correct answers': 9 dots turn red [wrongly flagged 9 of every 100]. A faint tag over the dark dots reads that the paper does not say which ones.
+3. “The cost comparison needs a named baseline. The reported relative costs are one point six for this method and two point eight for always using retrieval.”
+   The two dot grids slide away and a new set of bars rises: the chart is now about cost. A taller label 'cost relative to the basic baseline' sits above. The Baseline bar stands at 1.0x with the tag '1.0x = the basic baseline', then RAG (Always) rises to 2.8x [two point eight for always using retrieval] and Our Method rises to 1.6x [one point six for this method]; SelfCheckGPT stands at 4.2x with its name, outlined and dim since the voice does not mention it. A dotted line at 1.0x runs across all bars.
+4. “That is about forty-three percent lower than always using retrieval, but sixty percent higher than the basic baseline.”
+   A bracket drops from the top of the RAG (Always) bar down to the top of the Our Method bar [about forty-three percent lower than always using retrieval] and the sum appears beside it. Then a second bracket rises from the Baseline bar up to Our Method [sixty percent higher than the basic baseline] with its own sum.
+5. “The experiment uses a three-hundred-sixty-million-parameter model. Its confidence-training set contains just seventy-two examples.”
+   The cost bars shrink into a small square block that spreads into a field of 72 dots, which sort themselves into three groups: 33 sky-blue, 27 red, 12 amber [seventy-two examples]. To the right a size ruler appears with three marks of SmolLM2's family, 135M, 360M and 1.7B; the 360M mark lights and a pointer says 'the model used' [a three-hundred-sixty-million-parameter model].
+6. “The paper names three question-answering benchmarks, but does not give their evaluation sizes, per-benchmark breakdowns, or uncertainty intervals.”
+   The dot field and the ruler fade. Three big tags slide into a row: 'Natural Questions', 'TriviaQA', 'HotpotQA' [three question-answering benchmarks]. Under each, three empty slots appear with dashed outlines and a '?' [does not give their evaluation sizes, per-benchmark breakdowns, or uncertainty intervals]. A fourth tag slides under them showing a page with a red scribble.
+7. “Reference-model bias, fixed thresholds, and transfer to larger models remain limitations. Confidence needs testing where the system will actually run.”
+   The benchmark tags slide to the left edge. The full rail from chapter 2 returns across the stage with its three ticks. Three limitation tags attach to it one by one [Reference-model bias, fixed thresholds, and transfer to larger models remain limitations]: a tag with the reference box over the left end, padlocks on the ticks, and at the right end a model box much bigger than the 360M one with a '?' on it. A flashing pin at the end of the rail reads 'where it will run' [Confidence needs testing where the system will actually run].
+8. “The useful idea is concrete: inspect the question's internal signals, and spend more help where confidence is low. The evidence for reliability still has to follow.”
+   Everything clears except the rail with the marker at 0.579 in the amber band and the four chips under it. The question pill is on the left, and a short two-column list slides in on the right: 'reported' with two ticks (F1 0.82 vs 0.61, cost 1.6x) and, apart from it, a big dashed empty box labelled 'evidence of reliability' [spend more help where confidence is low] ... [The evidence for reliability still has to follow]. The marker pulses once and the frame holds.

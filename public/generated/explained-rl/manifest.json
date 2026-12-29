@@ -4,6 +4,43 @@
   "title": "Reinforcement Learning",
   "animal": "animal.webp",
   "accent": "#a01f3c",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -13,22 +50,22 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        8.185,
-        19.992,
-        29.617,
-        40.983,
-        52.129,
-        60.941,
-        72.016,
-        82.326,
-        89.942,
-        99.509,
-        110.701,
-        121.069,
-        130.287,
-        141.665
+        10.699,
+        24.134,
+        35.381,
+        48.124,
+        60.229,
+        70.301,
+        82.594,
+        94.628,
+        103.327,
+        114.216,
+        126.876,
+        137.335,
+        147.488,
+        160.951
       ],
-      "duration": 148.701
+      "duration": 170.151
     },
     {
       "number": 2,
@@ -38,20 +75,20 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        10.739,
-        20.805,
-        29.802,
-        40.263,
-        50.387,
-        60.279,
-        66.327,
-        75.708,
-        85.692,
-        96.965,
-        105.185,
-        115.041
+        12.032,
+        23.739,
+        35.086,
+        47.917,
+        58.913,
+        70.398,
+        78.583,
+        90.272,
+        101.581,
+        110.78,
+        121.039,
+        132.102
       ],
-      "duration": 123.714
+      "duration": 144.155
     },
     {
       "number": 3,
@@ -61,21 +98,21 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        11.981,
-        20.526,
-        32.345,
-        41.749,
-        52.245,
-        62.287,
-        70.24,
-        79.841,
-        87.666,
-        97.628,
-        105.952,
-        115.158,
-        125.944
+        13.582,
+        23.903,
+        37.424,
+        48.363,
+        60.297,
+        71.732,
+        80.897,
+        92.591,
+        101.748,
+        113.095,
+        122.643,
+        133.159,
+        145.423
       ],
-      "duration": 133.142
+      "duration": 154.976
     },
     {
       "number": 4,
@@ -85,19 +122,19 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        10.066,
-        21.362,
-        33.994,
-        40.658,
-        53.035,
-        63.809,
-        74.455,
-        84.916,
-        95.492,
-        108.333,
-        119.211
+        11.431,
+        24.214,
+        38.183,
+        47.219,
+        60.711,
+        72.69,
+        84.784,
+        96.939,
+        108.241,
+        121.702,
+        133.966
       ],
-      "duration": 128.546
+      "duration": 145.671
     },
     {
       "number": 5,
@@ -107,19 +144,20 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        11.691,
-        22.407,
-        29.768,
-        39.381,
-        47.589,
-        58.364,
-        70.45,
-        82.466,
-        92.032,
-        103.317,
-        114.845
+        12.727,
+        24.899,
+        35.048,
+        46.74,
+        56.445,
+        68.576,
+        80.858,
+        94.052,
+        104.797,
+        117.935,
+        132.507
       ],
-      "duration": 124.551
+      "duration": 143.18
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

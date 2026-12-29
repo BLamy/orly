@@ -469,6 +469,12 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={1060} y={360} size={36} color={INK}>
             views
           </Label>
+          <Label x={1240} y={84} size={22} anchor="end" color={SOFT}>
+            UMI = universal manipulation interface,
+          </Label>
+          <Label x={1240} y={112} size={22} anchor="end" color={SOFT}>
+            a handheld gripper with sensors
+          </Label>
           <Label x={1060} y={420} size={28} color={SOFT} opacity={clamp01(3 - count)}>
             2 head views
           </Label>

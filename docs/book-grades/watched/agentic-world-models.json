@@ -2,518 +2,541 @@
  "slug": "agentic-world-models",
  "title": "Agentic World Models",
  "gradedAt": "2026-12-29",
- "fingerprint": "c5ea63bce12a119d",
- "watchedAt": "2026-12-29T08:00:33.631Z",
+ "fingerprint": "56e9c7077b6b4502",
+ "watchedAt": "2026-12-29T14:11:39.581Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
- "gradedAgain": {
-  "previousMean": 7.5,
-  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
- },
+ "round": 2,
  "scores": {
-  "accuracy": 6.5,
+  "accuracy": 6,
   "depth": 7,
-  "clarity": 7,
+  "clarity": 7.5,
   "story": 8,
   "visual": 7.5,
   "sync": 8,
   "sound": 7.5,
-  "curiosity": 7.5
+  "curiosity": 8
  },
- "mean": 7.38,
+ "mean": 7.44,
  "pass": false,
  "notes": {
-  "accuracy": "Most numbers trace to quotes and are right: the 2.70→5.17 and 5.17→10.79 pass-rate bars (ch3 0:21), the 19.8%→9.0% timeouts (ch3 0:46), 7,094 trajectories and 2,170 samples (ch5 0:50, 1:38), the 9:1 blend (ch5 1:08), and the +1.73/−0.58 GRPO advantages (ch2 1:01), which check out for one winner in four. It is held back by on-screen claims the quotes do not carry: the λ formula (ch4 1:31), GiGPO gains (ch4 1:54), the sparse-reward payoff (ch4 2:00), '500 steps ≈ 10 epochs' (ch3 1:52), and 'plain RL barely changes it' (ch3 0:53).",
-  "depth": "The mechanisms are real: the masked joint loss (ch2 1:21), the clip at p = 0.2 with its 1−p form (ch4 0:59–1:08), the entropy filter keeping 9 of 12 transitions (ch4 0:22), and the one-epoch versus several-epoch overfitting split (ch3 1:41–2:08). An expert would want more: the λ rule is unexplained and unsourced (ch4 1:31), the Sim RL metric is unnamed (ch5 2:02), and there is no account of what goes wrong when the twin is wrong.",
-  "clarity": "Chapter 1 is a model for a newcomer: 'rollout = the whole tape, one run' (ch1 0:57) is defined on screen, and the card-by-card relight carries the argument. It slips in ch2 at 1:21, where a formula is spoken as one dense sentence with 'multiplexer' undefined. Ch4 never names 'entropy' (it says 'how unsure', ch4 0:17), ch5 renames the dials 'entropy, clip, balance' (ch5 2:28) without a bridge, and 'WebShop' (ch4 1:56) is never explained.",
-  "story": "The arc is clear: a sparse reward (Ch 1), the mask that fixes it (Ch 2), proof with an overfitting caveat (Ch 3), three dials (Ch 4), and a separate simulator (Ch 5). The callbacks are deliberate ('where this book started', Ch 4 at 1:57; 'the stakes of this whole story', Ch 1 at 1:43). The Ch 3 question, overfitting or a random crash, is left open, which matches the sources.",
-  "visual": "Chapters 1 and 2 are excellent: the tape and the masked lanes carry the idea with the caption hidden (ch1 1:13, a lonely spike becoming a rhythm of bumps; ch2 1:19, 'flat, always positive'). Ch3's bar charts are clean, labelled as measured, and to scale. Ch5 leans on blank beige cards (ch5 1:19–1:33) and identical purple rings that do not show what 'predict' means, and the ch4 clip plot omits the plain curve it names.",
-  "sync": "Measured sync is tight: the picture was never more than 34 ms from the sound, and most labels appear within 0.1–0.4 s of their word (ch1 1:13, ch3 0:21, ch5 2:02). The lapses are the λ dial, which still reads 0.1 for about 3 s after the 'average reward 0' state appears (ch4 1:38), and a 'forth lang' label the measurement reports as 6 s late (ch3 2:18); in the frames I could not confirm that lag.",
-  "sound": "Loudness is steady (−17.3 to −17.4 LUFS), the average pace is 131–141 wpm, and every word was heard as written. It is held back by three hurried lines each in ch4 and ch5, sped up to 168 wpm to fit (ch5 line range 93–181 wpm), and by dense sentences that are hard to follow by ear (ch2 1:21, ch4 1:25).",
-  "curiosity": "The book leaves sharp questions open and says so: whether the forth-lang collapse was overfitting or a random crash (ch3 1:47), why memorizable outputs help for one epoch and hurt after (ch3 1:58), and whether a twin can stand in for the environment (ch5 1:42). The sources list points to the papers, but the chapters do not say which figures to check there."
+  "accuracy": "Chapters 1 and 2 check out. The GRPO example's +1.73 and -0.58 are the group-normalised advantages for one success in four (ch2 1:01), and the clipped-loss curve matches the 1 - p rule (ch4 0:59). But ch4 1:07 credits the 0.2 threshold for the noisy-token gradient fix that the cited text ties to the MAE swap. Ch4 1:46 (GiGPO), ch4 1:57 ('largest where reward is sparse'), ch3 1:52 ('500 steps ≈ 10 epochs') and ch3 0:57 ('plain RL barely changes it') each state a result the quoted evidence does not carry.",
+  "depth": "The real mechanism is on screen: the advantage arithmetic (ch2 1:01), the 0.2 clip (ch4 0:59), the per-group weight λ (ch4 1:31), and the token and timeout numbers (ch3 0:41 and 2:08). But the book never names a cost or failure of its own methods. There is no trade-off for the MAE swap, nothing on what the 75% filter drops, and ch5 ends on one search comparison (2:02). Depth stops at the mechanism and does not reach the trade-offs.",
+  "clarity": "Terms are defined on the stage when they appear (ch2 1:49 'log prob', ch3 1:41 'eval = score on separate test tasks', ch4 0:54 'p = confidence in the true token'), and each chapter carries one idea. It is held back by ch4 1:46, where 'its group and individual variant' is said and GiGPO is never explained, and by ch4 1:31, where the λ formula arrives with no reason given for the 1-minus-ratio form.",
+  "story": "Sparse reward is planted in ch1 (1:43, 'That is the stakes of this whole story') and paid off in ch5 (2:18, 'Zoom all the way out') with the same tape picture. Ch3 ends on 'benefits do not transfer uniformly' (2:16), which sets up ch4's sparse-reward payoff (1:57). The closing 'a whole second brain' (2:39) returns to the opening question.",
+  "visual": "Ch1 and ch2 carry the idea in the picture. The tape relights card by card (ch1 1:04), and the before/now split (ch1 1:48-1:55) needs no caption. Frames are clean and sketches are labelled as sketches. It is held back by label collisions: 'keep the top 75%: 9 of 12' runs over the bars (ch4 0:22), and 'several epochs: overfits' runs across the deepdive curve (ch3 2:05). Ch5's dot clouds show a count of domains but no structure.",
+  "sync": "Labels land on their words: the Echo bars at 0:21, the training-curve sketch at 0:29, the glow at 1:04 and the 'forth lang' caption all arrive with the spoken word, and nothing is cut off at the chapter ends. Held back by the 'sparse reward: biggest gain' label, which appears about 3 s after 'sparse-reward' is said (ch4 2:02 vs 2:05). The measured 6 s lag on the forth-lang caption (ch3 2:18) does not match the frames, which show the caption within a second of the word, so I don't count it.",
+  "sound": "Every word was heard as written, levels are consistent at −17.3 to −17.4 LUFS with peaks around −1.5 to −1.8 dB, and the spoken names are written for the ear (GRPO spelled out, 'Terminal Bench two point oh', '1.5–2.3×' read as words). Held back by pace: several ch5 lines run from 93 to 181 wpm, outside the 110–170 band, and in ch4 three rushed lines were time-stretched to 168 wpm rather than rewritten, which risks a processed sound.",
+  "curiosity": "The masked-loss framing ('a supervised loss is secretly a reinforcement loss with a constant positive advantage', ch1 1:23) gives a model to carry away, and the open question in ch3 (1:41-1:51: overfitting or a random crash?) makes you want the logs. The closing hook ('a whole second brain, trained to dream the environment', ch5 2:39) is memorable. Not higher because nothing points to where in the papers the mask or the loss lives."
  },
  "issues": [
   {
    "chapter": 1,
-   "at": "1:09",
+   "at": "1:04",
    "severity": "major",
-   "problem": "The observation cards are labelled 'learns to predict its own words' and the line says 'a supervised loss that predicts its own tokens'. The quoted source says the loss is on the environment's own tokens, and Chapter 2 says the same. A viewer will think the agent predicts its own output.",
-   "fix": "Relabel it 'learns to predict what the environment said' and change the line to 'predicts the environment's own tokens'.",
-   "grader": 2
+   "problem": "The narration says the observation loss 'predicts its own tokens', and the caption at 1:09-1:18 says 'learns to predict its own words'. The loss predicts the environment's output tokens, not the agent's own. A viewer would learn something false.",
+   "fix": "Say 'predicts the environment's own words' in the narration, and caption 'learns to predict what the environment says' in place of 'its own words'.",
+   "grader": 3
   },
   {
    "chapter": 3,
    "at": "1:52",
    "severity": "major",
-   "problem": "'500 steps ≈ 10 epochs' is printed on the forth-lang chart but appears neither in the narration nor in any quoted source. The only epoch figure quoted is deepdive's roughly 560 steps per epoch.",
-   "fix": "Cite the forth-lang epoch count, or remove the label.",
+   "problem": "'500 steps ≈ 10 epochs' is printed on the forth-lang chart. No quoted source gives forth-lang's steps per epoch; the only sourced figure is deepdive's roughly 560 steps per epoch. This is an unsourced number on screen.",
+   "fix": "Source it or remove it. If deepdive's figure is meant, label the axis per environment.",
    "grader": 1
   },
   {
    "chapter": 3,
-   "at": "0:53",
+   "at": "0:57",
    "severity": "major",
-   "problem": "The labels 'another, stronger agent', 'plain RL barely changes it' and 'prediction error' go beyond the quote. The source gives 0.30→0.23 environment-token cross-entropy for Qwen3-14B on TBLite and says the models 'did not generate these'. It says nothing about 'stronger' or about plain RL, and the metric is cross-entropy, not an error.",
-   "fix": "Label the metric 'environment-token cross-entropy', add plain RL's number if the paper gives one, and drop 'stronger' unless it is quoted.",
+   "problem": "'Plain RL barely changes it' and the 'another, stronger agent' framing. The only quoted result is ECHO's 0.30 to 0.23 environment-token cross-entropy (Qwen3-14B, TBLite). No plain-RL comparison and no 'stronger agent' wording is quoted. The bar is also labelled 'prediction error' where the source metric is cross-entropy.",
+   "fix": "Cite the plain-RL number or cut the sentence. Rename the bar to 'environment-token cross-entropy'.",
    "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:00",
-   "severity": "major",
-   "problem": "The card 'True Agents Model the World' sits over the ECHO / Terminal-Bench frames from 0:00 to 1:09. That string matches the slug of the Prime Intellect blog post the book cites for the forth-lang and deepdive study, not the ECHO arXiv paper (2605.24517). This may misattribute the paper.",
-   "fix": "Check the ECHO paper's title and give each study its own title and link.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:00",
-   "severity": "major",
-   "problem": "The ECHO segment is tagged 'True Agents Model the World' from 0:00 to 1:09. The sources give that title to the Prime Intellect post, which covers forth-lang and deepdive. ECHO is arXiv 2605.24517.",
-   "fix": "Tag the first segment with ECHO's paper title, or remove the tag.",
-   "grader": 2
   },
   {
    "chapter": 3,
    "at": "1:52",
    "severity": "major",
-   "problem": "The forth-lang chart says '500 steps ≈ 10 epochs'. Neither the narration nor any quoted source gives an epoch length for forth-lang. The only figure quoted, roughly 560 steps per epoch, is for deepdive.",
-   "fix": "Remove the equivalence, or quote the source that gives forth-lang's epoch length.",
+   "problem": "The on-screen '500 steps ≈ 10 epochs' for forth-lang has no source. The only epoch size quoted is deepdive's ~560 steps per epoch, and the narration never says the forth-lang figure.",
+   "fix": "Cite the forth-lang epoch length, or remove the label; if kept, mark it as a derived figure.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "1:52",
+   "at": "0:57",
    "severity": "major",
-   "problem": "The forth-lang chart is labelled '500 steps = 10 epochs', a conversion no quoted source gives. Deepdive's roughly 560 steps per epoch does not establish it.",
-   "fix": "Remove the epoch label, or cite forth-lang's dataset size.",
-   "grader": 3
+   "problem": "The caption 'plain RL barely changes it' has no supporting quote; the cited figure covers Echo alone (0.30→0.23). 'Another, stronger agent' is also unsourced, and the model and benchmark (Qwen3-14B, TBLite) are not named on screen.",
+   "fix": "Cite the plain-RL before/after figure or remove the caption; name the model and benchmark.",
+   "grader": 2
   },
   {
    "chapter": 3,
    "at": "0:00",
    "severity": "major",
-   "problem": "The narration says 'Two papers test this masked objective', but the second source is a Prime Intellect blog post, not a paper.",
-   "fix": "Say 'a paper and a Prime Intellect write-up', or name the source type on screen.",
+   "problem": "The tag 'True Agents Model the World' sits over the ECHO results for the whole first study (0:00-1:09). That is the Prime Intellect blog title, which covers the second study. The ECHO paper is mislabelled.",
+   "fix": "Label the first panel with the ECHO paper's own title or 'ECHO (arXiv 2605.24517)', and show the blog title only over the forth-lang and deepdive study.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "2:16",
+   "at": "1:52",
    "severity": "major",
-   "problem": "'Clearly helps where the world is complex but predictable' drops the source's 'in the training domain' qualifier, and sits beside the step-500 collapse shown at 1:43 for the same environment.",
-   "fix": "Add 'in the training domain' and show the held-out drop next to the claim.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:50",
-   "severity": "major",
-   "problem": "'Plain RL barely changes it' and 'a stronger agent' have no quote in the evidence, and the chart has no plain-RL bar to show it.",
-   "fix": "Show plain RL's before/after number, or cut the clause and cite the stronger agent.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:20",
-   "severity": "major",
-   "problem": "'Roughly doubled' rests on pass rates of 2.70% and 5.17% with no task count, seed count or variance on screen.",
-   "fix": "Add the number of tasks and runs, and show a range or error bar.",
+   "problem": "'500 steps = 10 epochs' is written on the forth-lang chart. No quoted source gives forth-lang's epoch length; the only epoch figure quoted is about 560 steps for deepdive.",
+   "fix": "Remove the epoch label from the forth-lang chart, or cite its epoch length.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:31",
+   "at": "1:07",
    "severity": "major",
-   "problem": "The λ formula 'λ = 1 − average reward / best reward' and its examples (0.9 gives 0.1, 0 gives 1) appear on screen, but no cited quote states them. The quoted 3.3 lines say only that low-return groups get stronger world-model supervision.",
-   "fix": "Quote the paper's equation with its citation, or drop the formula and keep the qualitative statement.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "1:54",
-   "severity": "major",
-   "problem": "The narration says PaW 'helps GRPO and the GiGPO variant', and the GiGPO box is shown with no result. The only quoted results are GRPO on Qwen3-1.7B, Llama3.2-3B and Qwen2.5-14B, so the GiGPO claim has no support on screen or in the sources.",
-   "fix": "Show the GiGPO row from the paper's table, or say only that GRPO was tested.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "2:00",
-   "severity": "major",
-   "problem": "'Its payoff is largest exactly where this book started: sparse-reward regimes' sits over a 4.0%→62.2% bar labelled 'sparse reward: biggest gain'. No sparse-reward experiment is quoted, the label assumes the Llama baseline is sparse, and the table has only three GRPO pairs.",
-   "fix": "Say the largest gain here is on the weakest baseline (4.0% to 62.2%), and present 'sparse reward' as the paper's motivation, not a measured result.",
+   "problem": "'That clip tames two failure modes at once' credits the 0.2 threshold for both fixes. The cited text ties the gradient-share fix to replacing cross-entropy with a mean absolute error loss ('we replace the per-token CE loss with a mean MAE loss'), and the threshold only removes tokens already above p = 0.2. The on-stage plain-versus-clipped gradient bars therefore show the MAE effect under the threshold's name, so a viewer learns the wrong mechanism.",
+   "fix": "Say the absolute-error loss tames the noisy-token gradient and the 0.2 threshold stops memorisation. Label the gradient bars 'cross-entropy vs MAE'.",
    "grader": 1
   },
   {
    "chapter": 4,
    "at": "1:46",
    "severity": "major",
-   "problem": "The narration says PaW helps GRPO and its GiGPO variant, and the stage shows a GiGPO box with no numbers. The quotes give only GRPO results (45.4→54.2, 4.0→62.2, 74.7→77.1). The GiGPO quote describes what GiGPO does, not a PaW result.",
-   "fix": "Quote a GiGPO result row from the table, or cut GiGPO from the claim.",
-   "grader": 2
+   "problem": "'It holds up across ... its group and individual variant', with a GiGPO box linked to PaW. The quoted evidence has only the GRPO rows of Table 3 (Qwen3-1.7B, Llama3.2-3B, Qwen2.5-14B). GiGPO appears only as related work, and no PaW-on-GiGPO number is shown or cited.",
+   "fix": "Cite a PaW+GiGPO result or drop GiGPO from the claim. Spell out what 'individual variant' means.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:57",
+   "severity": "major",
+   "problem": "'Its payoff is largest ... where the policy has the least reward signal', with the on-stage label 'sparse reward: biggest gain' over Llama3.2-3B (4.0% without PaW). The table does not label that setting as sparse-reward. The largest gain is one comparison, a low-baseline model against a 14B model, and 'largest' is not in the quoted sparse-reward sentence.",
+   "fix": "Say which runs are sparse and cite the sparse-reward analysis, or soften to 'the gain is biggest for the weakest baseline here'.",
+   "grader": 1
   },
   {
    "chapter": 4,
    "at": "1:31",
    "severity": "major",
-   "problem": "The formula 'lambda = 1 - average reward / best reward' appears on screen, but no quoted line from the cited section contains it.",
-   "fix": "Cite the equation number, or remove the formula.",
+   "problem": "The formula 'λ = 1 − average reward / best reward' and its 0.9→0.1 example appear in no quoted source. The cited line says only 'a reward-adaptive coefficient for each rollout group'.",
+   "fix": "Cite the paper's equation, or label the formula as a simplified illustration rather than PaW's rule.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:51",
+   "severity": "major",
+   "problem": "The claim that PaW helps GiGPO ('its group and individual variant', box 'GiGPO (a GRPO variant)') has no GiGPO numbers on screen or in the quotes; the table rows quoted are GRPO only. The source describes GiGPO as working at 'episode and step levels', not 'individual'.",
+   "fix": "Show GiGPO's results from the paper's table, or drop GiGPO from the claim and describe it as the source does.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:05",
+   "severity": "major",
+   "problem": "'Sparse reward: biggest gain' is placed on the Llama3.2-3B bar (4.0%→62.2%). The book infers a sparse-reward regime from the lowest baseline; no quoted line says that run had sparse reward.",
+   "fix": "Say the weakest baseline gained most, or cite the paper's sparse-reward setting for this run.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "The formula 'lambda = 1 - average reward / best reward' and its examples (0.9 gives 0.1, 0 gives 1) appear on screen with no quoted source. The cited lines say only 'reward-adaptive coefficient'.",
+   "fix": "Quote the paper's equation next to it, or drop the formula and keep the qualitative rule.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:40",
+   "at": "1:36",
    "severity": "major",
-   "problem": "'Repeats and filler: skipped' implies the filter detects repetition, but the selection is by the policy's own entropy.",
-   "fix": "Label the skipped cards with the policy's confidence, and keep 'repeats' for the motivation in the narration.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:56",
-   "severity": "major",
-   "problem": "The narration contrasts plain cross-entropy with the clipped loss, but the plain curve is never drawn. The frames at 0:56 and 0:59 show an empty axis, and then only the clipped curve.",
-   "fix": "Draw the -log p curve in full before the clip replaces it.",
+   "problem": "The narration says the recipe 'holds up across GRPO and its group and individual variant (GiGPO)'. Only GRPO numbers are shown. No GiGPO-with-PaW result is quoted, and the GiGPO box fades before any number appears.",
+   "fix": "Show the GiGPO numbers, or narrow the claim to GRPO across two model families.",
    "grader": 3
   },
   {
    "chapter": 4,
    "at": "1:57",
    "severity": "major",
-   "problem": "'Payoff is largest exactly where the reward is sparse' rests on a 4.0% baseline, and no quoted source labels the Llama WebShop run as sparse-reward. The 'sparse reward: biggest gain' label also lands about three seconds after the spoken words.",
-   "fix": "Say 'the lowest baseline', or cite the sparse-reward analysis, and time the label to the word.",
+   "problem": "The Llama3.2-3B bar is labelled 'sparse reward: biggest gain'. No quoted source says that setting is sparse-reward; the claim rests only on its 4% baseline.",
+   "fix": "Say 'lowest baseline, biggest gain', or quote the paper's sparse-reward analysis for this setting.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "The clip is credited with taming the noisy token, and the picture says 'keep pushing' for p at or below 0.2. But the gradient bar shows the p=0.05 token barely pushed. That comes from the 1-p (MAE) shape, whose gradient scales with p, not from the 0.2 threshold.",
+   "fix": "Show plain cross-entropy and clipped-MAE gradients side by side as the reason for the shrink, and say the threshold only stops learning above p=0.2.",
    "grader": 3
   },
   {
    "chapter": 5,
    "at": "2:18",
    "severity": "major",
-   "problem": "'Sparse reward made looking ahead too costly to learn' is the book's own causal explanation. The cited line says only that a dense training signal lies between expert demonstrations and sparse rewards.",
-   "fix": "Quote the paper's motivation, or rephrase as 'sparse reward leaves a dense training signal unused'.",
-   "grader": 1
+   "problem": "'Sparse reward made looking ahead too costly to learn' is not in the cited source, which says only that a dense training signal is waiting to be used.",
+   "fix": "Rephrase to the quoted claim, or cite the passage that argues lookahead is costly.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:09",
+   "severity": "major",
+   "problem": "'It does not know the environment well enough' (narration, and the caption 'doesn't know the environment') is a causal explanation. The source reports only that Qwen3.6-Plus gives marginal gains.",
+   "fix": "Attribute the reason to the paper, or present it as a guess.",
+   "grader": 2
   },
   {
    "chapter": 5,
    "at": "2:06",
    "severity": "major",
-   "problem": "'it does not know the environment well enough, so there is little gain to learn from' is an explanation the quoted Table 6 does not give. The quote shows only that Qwen3.6-Plus 'yields only marginal gains' (66.7 / 47.8).",
-   "fix": "Report the marginal gain, and quote the paper's reason only if it gives one.",
-   "grader": 1
+   "problem": "'it does not know the environment well enough, so there is little gain' states a cause that no quoted line gives. The quote says only 'only marginal gains', and the stage stamps 'doesn't know the environment' on the ordinary model.",
+   "fix": "Show the actual numbers (+1.3 Claw-Eval, -0.1 QwenClawBench) and call the gain marginal; drop the causal claim or attribute it.",
+   "grader": 3
   },
   {
    "chapter": 5,
-   "at": "2:06",
+   "at": "0:30",
    "severity": "major",
-   "problem": "The explanation 'it does not know the environment well enough' is on screen and in the narration, but the quoted evidence only shows marginal gains.",
-   "fix": "Attribute the explanation to the authors with a quote, or present it as a hypothesis.",
+   "problem": "Stage one's selection is given as 'informative, novel, predictable, and tied to the action that caused them'. The quoted line says only 'turns that carry genuine world knowledge'.",
+   "fix": "Quote the paper's exact selection criteria, or narrow the line to what the source says.",
    "grader": 3
   },
   {
    "chapter": 1,
-   "at": "1:13",
+   "at": "1:23",
    "severity": "minor",
-   "problem": "The signal curve has no legend: the blue bumps (observation supervision) and the amber spike (reward) are not labelled, and 'what the world told the model' does not say which is which.",
-   "fix": "Add a two-item key, such as 'blue: observations' and 'amber: reward'.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:26",
-   "severity": "minor",
-   "problem": "The narration says SFT 'is mathematically the same thing as reinforcement learning with one flat, constant, positive advantage' and drops the qualifier 'up to a constant scaling factor', which is in the quote and appears on screen at 0:30.",
-   "fix": "Say 'the same as ... up to a constant scale' in the narration.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "1:21",
-   "severity": "minor",
-   "problem": "The line 'the loss is just a multiplexer: the action mask times the group relative policy loss, plus the observation mask times that constant supervised weight' packs a formula into one spoken sentence, and 'multiplexer' is undefined.",
-   "fix": "Split it into two sentences and define or drop 'multiplexer'.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:26",
-   "severity": "minor",
-   "problem": "The narration says SFT is 'mathematically the same thing as' RL with a flat advantage. The source says 'up to a constant scaling factor'. The stage shows that qualifier but the voice drops it.",
-   "fix": "Say 'the same thing up to a constant scale'.",
+   "problem": "'Advantage' first appears in 'a constant positive advantage' with no gloss; it is first explained at ch2 0:47.",
+   "fix": "Gloss it on first use, e.g. 'how much better than its group's average an action did'.",
    "grader": 2
   },
   {
-   "chapter": 2,
-   "at": "0:26",
+   "chapter": 1,
+   "at": "1:09",
    "severity": "minor",
-   "problem": "The narration says supervised fine-tuning 'is mathematically the same thing as' RL. The source says equivalence 'up to a constant scaling factor', and the on-screen qualifier is never spoken.",
-   "fix": "Speak 'up to a constant scale'.",
+   "problem": "A phone card shows a bare '3' and then '12' with no label while the loss runs. It reads as the earlier '3 failed, 12 passed' test card, not as a training signal.",
+   "fix": "Label the card (for example 'loss') or remove the numbers.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "1:06",
+   "at": "0:26",
    "severity": "minor",
-   "problem": "The ', group average' label is partly hidden behind the +1.73 bar.",
-   "fix": "Move the label above the group rows.",
+   "problem": "The narration says supervised fine-tuning is 'mathematically the same thing as' RL with a flat advantage. The source says 'equivalent ... up to a constant scaling factor'. The qualifier appears on screen at 0:30 but is not spoken.",
+   "fix": "Speak 'the same thing, up to a constant scale'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The narration says SFT is 'mathematically the same thing' as RL with a flat advantage. The source says 'up to a constant scaling factor', which the screen shows at 0:30 but the voice drops.",
+   "fix": "Add 'up to a constant scale' to the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The row of unlabeled blue squares under 'RL with a flat positive weight' has no legend and reads as decoration.",
+   "fix": "Label the squares as the constant weight, or remove them.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'teal: learn from every token' suggests only observation tokens are trained. The amber action tokens are trained too, through the GRPO term.",
+   "fix": "Use 'teal: dense supervision on observations' instead.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The narration says SFT is 'mathematically the same thing' as RL. The source says 'equivalent ... up to a constant scaling factor'. The on-screen 'up to a constant scale' is never spoken.",
+   "fix": "Say 'up to a constant scale' aloud.",
    "grader": 3
   },
   {
    "chapter": 3,
    "at": "0:59",
    "severity": "minor",
-   "problem": "'A second paper' is cited to a Prime Intellect blog post, not a paper; the opening line also says 'Two papers'.",
-   "fix": "Say 'a second study' or 'a blog post' for that source.",
+   "problem": "Calls the second source 'a second paper'. It is a Prime Intellect blog post. A 'True Agents Model the World' chip sits over the whole chapter, including the Echo section, so the blog title reads as the first paper's name.",
+   "fix": "Call the second source a blog post and show the chip only on that section.",
    "grader": 1
   },
   {
    "chapter": 3,
-   "at": "0:38",
+   "at": "1:37",
    "severity": "minor",
-   "problem": "The '1.5–2.3× sooner' annotation is placed on a curve labelled 'sketch, not the real curves', so a drawn shape carries a measured-looking ratio.",
-   "fix": "Remove the ratio from the sketch, or label it 'per paper' next to the number.",
+   "problem": "The stage says 'ahead in one 200-turn run'. The source says 'in the 200-step setting'.",
+   "fix": "Use 'step' to match the source.",
    "grader": 1
   },
   {
    "chapter": 3,
-   "at": "2:01",
+   "at": "2:05",
    "severity": "minor",
-   "problem": "The '1 epoch: helps' and 'several epochs: overfits' labels sit on the curves, and the 'sketch, not measured' label is crossed by the forth-lang curve from about 1:52 to 2:08.",
-   "fix": "Move the labels off the curves, and place the sketch note clear of the line.",
+   "problem": "'1 epoch: helps' and 'several epochs: overfits' sit on the deepdive curve. The 'sketch, not measured' tag crosses the forth-lang curve at 1:45.",
+   "fix": "Move the labels off the curves.",
    "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:53",
-   "severity": "minor",
-   "problem": "'Another, stronger agent' is not supported by any quote. 'Plain RL barely changes it' has no bar, so the 0.30 → 0.23 comparison shows one number only. 'Prediction error' is never defined.",
-   "fix": "Quote the source for 'stronger', draw a plain RL bar, and define prediction error as cross-entropy in the narration.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:38",
-   "severity": "minor",
-   "problem": "The sketch curves are labelled 'sketch, not the real curves', but the '1.5-2.3x sooner' annotation is drawn on them, which reads as a measured crossing point.",
-   "fix": "Move the annotation out of the sketch, or label it as the paper's figure.",
-   "grader": 3
   },
   {
    "chapter": 3,
    "at": "2:08",
    "severity": "minor",
-   "problem": "The tool-output claim is shown only as dashed 'from tools: not measured' boxes, so the 'longer outputs' claim has no picture.",
-   "fix": "Chart the tool-output lengths, or drop the clause.",
+   "problem": "The caption 'forth lang, code-only: longer tool outputs' sits under the Terminal-Bench 8B token chart, so two experiments share one card.",
+   "fix": "Give the forth-lang result its own card.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The 'True Agents Model the World' tag stays over the whole Echo section, while the narration says 'two papers' and never names the second or explains the tag.",
+   "fix": "Name each source where it is introduced.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The bars read 'prediction error' and 'plain RL barely changes it'. The quoted metric is environment-token cross-entropy on Qwen3-14B. The 'barely changes' claim and 'stronger agent' appear in no quoted line.",
+   "fix": "Label the metric as cross-entropy (Qwen3-14B, TBLite), and cut or cite 'barely changes' and 'stronger'.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "1:52",
+   "at": "0:27",
    "severity": "minor",
-   "problem": "The deepdive chart has no y-axis label or measure name, unlike the forth-lang chart beside it.",
-   "fix": "Label the axis as the held-out eval score, as on the other chart.",
+   "problem": "'The timeout rate fell from 19.8% to 9.0%' omits the model. The table row is Qwen3-8B, and the stage does not name the model either.",
+   "fix": "Say 'for the 8B model' in the narration and label the bars with the model.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The 'sketch, not measured' label is overprinted by the curve on the forth-lang and deepdive charts.",
+   "fix": "Move the label clear of the curve start.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:38",
+   "at": "1:31",
    "severity": "minor",
-   "problem": "The gauge still reads 0.1 ('trust the reward') for about 3 s after the screen shows 'average reward: 0 of best 1' and the narration says zero-reward groups turn the world-model weight up. It only reaches 1 around 1:41.",
-   "fix": "Move the needle with the group state, or hold the zero-reward group until the dial settles.",
+   "problem": "The λ = 1 − average reward / best reward formula is on screen, but no quoted source gives it, so it cannot be traced.",
+   "fix": "Cite the equation in the paper, or mark it as the book's own form.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:56",
+   "at": "0:22",
    "severity": "minor",
-   "problem": "The clip plot draws only the clipped curve. The 'plain: −log p' label appears at 0:56–0:58 but the plain curve is never drawn, so the comparison the narration makes is not shown. The noisy-token gradient bars at 1:17 have no axis or values.",
-   "fix": "Draw the −log p curve beside the clipped one, and give the gradient bars a labelled value.",
+   "problem": "'Keep the top 75%: 9 of 12' runs over the bars at the right edge, which hurts legibility.",
+   "fix": "Move the label above the plot.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:20",
+   "at": "2:02",
    "severity": "minor",
-   "problem": "The formula λ = 1 − average reward / best reward and the 0.9 → 0.1 example are not in any quoted source. The quotes give only 'reward-adaptive coefficient' and 'low-return groups receive stronger WM supervision'.",
-   "fix": "Quote the paper's equation next to the dial.",
+   "problem": "'Sparse reward: biggest gain' appears at 2:05, about 3 s after 'sparse-reward' is spoken at 2:02.",
+   "fix": "Bring the label up on the word, or hold it until the word lands.",
    "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:35",
+   "at": "0:59",
    "severity": "minor",
-   "problem": "For a zero-reward group the narration says the weight turns up at about 1:35. The needle still reads 'trust the reward' until about 1:38 and does not reach λ = 1 until about 1:43.",
-   "fix": "Speed up the dial animation, or delay the narration until the needle moves.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:20",
-   "severity": "minor",
-   "problem": "The label 'keep the top 75%: 9 of 12' sits over the bar tops and collides with them in every frame from 0:22 to 0:29.",
-   "fix": "Move the label above the bar chart.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "2:05",
-   "severity": "minor",
-   "problem": "The 'sparse reward: biggest gain' label is an inference from one run (Llama 4.0% → 62.2%). The quotes say PaW mitigates sparse-reward failures, but they do not say the Llama run was a sparse-reward run.",
-   "fix": "Label it as the lowest-baseline model, or quote the sparse-reward condition of that run.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The name is spoken as 'Paw', an ordinary word, and written 'PaW' on screen; Chapter 5 repeats 'paw' at 2:28. 'Sim R L' at 1:44 is spelled with spaces.",
-   "fix": "Say 'P, A, W' in the narration and keep one spelling on screen.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "1:46",
-   "severity": "minor",
-   "problem": "'Its group and individual variant' is hard to parse and does not match the source's episode-level and step-level advantages.",
-   "fix": "Say 'and GiGPO, which assigns advantages at the episode and step levels'.",
+   "problem": "On the clip chart, the 'clipped: 1 - p' heading collides with the loss axis label, and 'keep the top 75%: 9 of 12' runs over the bars.",
+   "fix": "Move the chart heading above the plot and the 9-of-12 label off the bars.",
    "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'From transitions that are informative, novel, predictable, and tied to the action' goes beyond the quoted sentence, which says only 'turns that carry genuine world knowledge'. The three criteria are not in the evidence.",
+   "fix": "Cite the selection criteria or use the quoted wording.",
+   "grader": 1
   },
   {
    "chapter": 5,
    "at": "2:02",
    "severity": "minor",
-   "problem": "The search bars read 50.3% and 45.6% with no metric name. The source metric is 'F1 by item', so a viewer cannot tell what was measured.",
-   "fix": "Label the bars 'F1 by item'.",
+   "problem": "The bars read '50.3%' and '45.6%' under 'search' with no metric. The source metric is F1 by item on WideSearch.",
+   "fix": "Label the metric and the benchmark.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "2:28",
+   "at": "2:33",
    "severity": "minor",
-   "problem": "Ch4 calls the three knobs 'filter, clip, dial'. Ch5 calls them 'entropy, clip, balance' with no bridge, so the same mechanism has two names.",
-   "fix": "Use one set of names across chapters, or add a line that links them.",
+   "problem": "A warning icon appears on the Echo recap box with no label. The narration says 'if you watched for overfitting', but the icon is not tied to overfitting.",
+   "fix": "Label the icon 'overfitting risk'.",
    "grader": 1
   },
   {
    "chapter": 5,
    "at": "2:39",
    "severity": "minor",
-   "problem": "The last line, 'learn from the dream itself', lands on the chapter's final frame with no hold, and the closing visual repeats the opening ring, so the close adds no new picture or result.",
-   "fix": "Hold the final frame for 2–3 s and end on one concrete result, such as QwenClawBench 47.9 to 55.0.",
+   "problem": "The closing says the twin lets you 'learn from the dream itself'. The only real-versus-simulated comparison on screen is one search result (50.3% vs 45.6%), and tool servers need control instructions (1:50).",
+   "fix": "Narrow the closing to 'in search, the twin matches or slightly beats real training'.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "2:07",
+   "at": "0:30",
    "severity": "minor",
-   "problem": "'It does not know the environment well enough, so there is little gain to learn from' is a causal explanation the quotes do not contain. The source gives only the Qwen3.6-Plus numbers (66.7 and 47.8 against 65.4 and 47.9).",
-   "fix": "Attribute the explanation to the paper with a quote, or state only the measured gain.",
+   "problem": "The stage-1 criteria (informative, novel, predictable, tied to the action) are not in the cited quote, which says only 'genuine world knowledge'.",
+   "fix": "Cite the section that lists these criteria.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "'Tool servers it controls like code' is unexplained and not in the source, which lists MCP.",
+   "fix": "Say 'MCP tool servers', as the screen does.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "Line pace runs from 93 to 181 wpm, outside the 110–170 band, and ch4 needed three rushed lines time-stretched to 168 wpm.",
+   "fix": "Rewrite the 181-wpm and 93-wpm lines, and rewrite the rushed ch4 lines rather than stretching them.",
    "grader": 2
   },
   {
    "chapter": 5,
    "at": "2:18",
    "severity": "minor",
-   "problem": "The claim that sparse reward 'made looking ahead too costly to learn' is not in the quoted ECHO passage, which says only that a dense training signal is waiting to be used.",
-   "fix": "Quote the sentence that makes the cost argument, or soften it to 'a dense training signal goes unused'.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "1:43",
-   "severity": "minor",
-   "problem": "The 50.3% and 45.6% bars carry no metric name, and the narration does not say 'F1 by item', so a viewer cannot tell what is measured.",
-   "fix": "Add 'F1 by item' to the chart title and to the narration.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "0:30",
-   "severity": "minor",
-   "problem": "The filter criteria 'informative, novel, predictable, tied to the action' are not in the quoted line, which only says the turns carry world knowledge.",
-   "fix": "Quote the criteria from the paper's section on turn selection in the source list.",
+   "problem": "'Sparse reward made looking ahead too costly to learn' is a causal claim no quoted source makes. The quoted sentence says only that a dense training signal is left unused.",
+   "fix": "Say 'sparse reward leaves a dense training signal unused, and a mask folds it into the policy's loss'.",
    "grader": 3
   },
   {
    "chapter": 5,
-   "at": "2:02",
+   "at": "2:28",
    "severity": "minor",
-   "problem": "The search bars (50.3% vs 45.6%) do not say the metric is F1 by item, which the source names.",
-   "fix": "Add 'F1 by item' under the chart.",
+   "problem": "'paw tuned three dials ... to keep it honest' presents PaW as built to fix ECHO's overfitting. The PaW source is a separate method with three designs, and nothing quoted links it to ECHO's gains.",
+   "fix": "Describe PaW as its own method aimed at memorization and over-weighting, and drop the 'keep it honest' framing.",
    "grader": 3
   },
   {
    "chapter": 5,
-   "at": "0:00",
+   "at": "2:39",
    "severity": "minor",
-   "problem": "Several lines in ch4 and ch5 were hurried and then time-stretched before measurement, and ch5 spans 93 to 181 words a minute line by line.",
-   "fix": "Re-record the fast lines at the target pace instead of stretching the audio.",
+   "problem": "The closing line 'learn from the dream itself' overgeneralizes. The chapter's own line 9 says gains depend on control instructions and a detailed start, and the search result is a single domain.",
+   "fix": "End on a caveated line, such as 'in some domains a good enough twin can stand in for the world'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "The search bars read 50.3% vs 45.6% with no metric. The source metric is F1 by item.",
+   "fix": "Label the bars 'F1 by item'.",
    "grader": 3
   }
  ],
- "bestMoment": "Chapter 1, 1:13 to 1:23: the signal curve turns a lonely spike at the end into a steady rhythm of bumps at every observation. It is labelled 'sketch, not measured', and it is the whole argument in one picture, landing on the same beat as the narration.",
- "confidence": "High on visuals, sync and sound: I read every page and per-second sheet in all five chapters and checked the measured figures. Medium on accuracy: I checked claims against the quoted excerpts, not the papers, so the λ formula, the GiGPO result and the 500-steps-per-epoch equivalence may be right in the papers but are not in the evidence. I did not hear the audio; sound is judged from the measurements.",
+ "bestMoment": "Ch1, 1:48-1:55: the tape goes dim with a single pulse at the end ('before: one pulse at the end'), then every card lights with its own teal signal feeding one loss ('now: every step teaches'). A newcomer gets the whole idea from two frames without reading the caption.",
+ "confidence": "Medium-high. I read all 45 frame pages and all 16 per-second sheets, and checked the claims against the quoted sources, not the papers. I could not judge: the audio itself (I used the measured numbers), the 'forth lang 6 s late' measurement, whether the λ formula appears in the paper, the 'stronger agent' claim, or which ch5 lines hit 93 or 181 wpm. I did not open the grader-*.jsonl files in the folder, so this grade rests on the evidence alone.",
  "each": [
-  {
-   "accuracy": 6.5,
-   "depth": 7,
-   "clarity": 7,
-   "story": 7.5,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 7.5,
-   "curiosity": 7.5
-  },
   {
    "accuracy": 6,
    "depth": 7,
    "clarity": 7.5,
    "story": 8,
    "visual": 7.5,
-   "sync": 8,
+   "sync": 8.5,
    "sound": 8,
-   "curiosity": 7.5
+   "curiosity": 8
   },
   {
    "accuracy": 6.5,
-   "depth": 7,
-   "clarity": 7,
-   "story": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
    "visual": 7.5,
-   "sync": 8.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
    "sound": 7.5,
    "curiosity": 7.5
   }
  ],
  "reasons": [
   {
-   "accuracy": "Most numbers trace to quotes and are right: the 2.70→5.17 and 5.17→10.79 pass-rate bars (ch3 0:21), the 19.8%→9.0% timeouts (ch3 0:46), 7,094 trajectories and 2,170 samples (ch5 0:50, 1:38), the 9:1 blend (ch5 1:08), and the +1.73/−0.58 GRPO advantages (ch2 1:01), which check out for one winner in four. It is held back by on-screen claims the quotes do not carry: the λ formula (ch4 1:31), GiGPO gains (ch4 1:54), the sparse-reward payoff (ch4 2:00), '500 steps ≈ 10 epochs' (ch3 1:52), and 'plain RL barely changes it' (ch3 0:53).",
-   "depth": "The mechanisms are real: the masked joint loss (ch2 1:21), the clip at p = 0.2 with its 1−p form (ch4 0:59–1:08), the entropy filter keeping 9 of 12 transitions (ch4 0:22), and the one-epoch versus several-epoch overfitting split (ch3 1:41–2:08). An expert would want more: the λ rule is unexplained and unsourced (ch4 1:31), the Sim RL metric is unnamed (ch5 2:02), and there is no account of what goes wrong when the twin is wrong.",
-   "clarity": "Chapter 1 is a model for a newcomer: 'rollout = the whole tape, one run' (ch1 0:57) is defined on screen, and the card-by-card relight carries the argument. It slips in ch2 at 1:21, where a formula is spoken as one dense sentence with 'multiplexer' undefined. Ch4 never names 'entropy' (it says 'how unsure', ch4 0:17), ch5 renames the dials 'entropy, clip, balance' (ch5 2:28) without a bridge, and 'WebShop' (ch4 1:56) is never explained.",
-   "story": "The arc is strong: one reward pulse (ch1), one loss with a mask (ch2), Echo's gain and its overfitting limit (ch3), PaW's three knobs (ch4), and a simulator to learn from (ch5). Chapters call back to each other ('Echo showed that gain was real', ch5 2:28; the '3 failed, 12 passed' output recurs from ch1 to ch3). The close is weaker: ch5 restates 'dream' over the same ring visual (ch5 2:39), and the last line is a summary rather than a result.",
-   "visual": "Chapters 1 and 2 are excellent: the tape and the masked lanes carry the idea with the caption hidden (ch1 1:13, a lonely spike becoming a rhythm of bumps; ch2 1:19, 'flat, always positive'). Ch3's bar charts are clean, labelled as measured, and to scale. Ch5 leans on blank beige cards (ch5 1:19–1:33) and identical purple rings that do not show what 'predict' means, and the ch4 clip plot omits the plain curve it names.",
-   "sync": "Measured sync is tight: the picture was never more than 34 ms from the sound, and most labels appear within 0.1–0.4 s of their word (ch1 1:13, ch3 0:21, ch5 2:02). The lapses are the λ dial, which still reads 0.1 for about 3 s after the 'average reward 0' state appears (ch4 1:38), and a 'forth lang' label the measurement reports as 6 s late (ch3 2:18); in the frames I could not confirm that lag.",
-   "sound": "Loudness is steady (−17.3 to −17.4 LUFS), the average pace is 131–141 wpm, and every word was heard as written. It is held back by three hurried lines each in ch4 and ch5, sped up to 168 wpm to fit (ch5 line range 93–181 wpm), and by dense sentences that are hard to follow by ear (ch2 1:21, ch4 1:25).",
-   "curiosity": "The book leaves sharp questions open and says so: whether the forth-lang collapse was overfitting or a random crash (ch3 1:47), why memorizable outputs help for one epoch and hurt after (ch3 1:58), and whether a twin can stand in for the environment (ch5 1:42). The sources list points to the papers, but the chapters do not say which figures to check there."
+   "accuracy": "Chapters 1 and 2 check out. The GRPO example's +1.73 and -0.58 are the group-normalised advantages for one success in four (ch2 1:01), and the clipped-loss curve matches the 1 - p rule (ch4 0:59). But ch4 1:07 credits the 0.2 threshold for the noisy-token gradient fix that the cited text ties to the MAE swap. Ch4 1:46 (GiGPO), ch4 1:57 ('largest where reward is sparse'), ch3 1:52 ('500 steps ≈ 10 epochs') and ch3 0:57 ('plain RL barely changes it') each state a result the quoted evidence does not carry.",
+   "depth": "The real mechanism is on screen: the advantage arithmetic (ch2 1:01), the 0.2 clip (ch4 0:59), the per-group weight λ (ch4 1:31), and the token and timeout numbers (ch3 0:41 and 2:08). But the book never names a cost or failure of its own methods. There is no trade-off for the MAE swap, nothing on what the 75% filter drops, and ch5 ends on one search comparison (2:02). Depth stops at the mechanism and does not reach the trade-offs.",
+   "clarity": "Terms are defined on the stage when they appear (ch2 1:49 'log prob', ch3 1:41 'eval = score on separate test tasks', ch4 0:54 'p = confidence in the true token'), and each chapter carries one idea. It is held back by ch4 1:46, where 'its group and individual variant' is said and GiGPO is never explained, and by ch4 1:31, where the λ formula arrives with no reason given for the 1-minus-ratio form.",
+   "story": "Sparse reward is planted in ch1 (1:43, 'That is the stakes of this whole story') and paid off in ch5 (2:18, 'Zoom all the way out') with the same tape picture. Ch3 ends on 'benefits do not transfer uniformly' (2:16), which sets up ch4's sparse-reward payoff (1:57). The closing 'a whole second brain' (2:39) returns to the opening question.",
+   "visual": "Ch1 and ch2 carry the idea in the picture. The tape relights card by card (ch1 1:04), and the before/now split (ch1 1:48-1:55) needs no caption. Frames are clean and sketches are labelled as sketches. It is held back by label collisions: 'keep the top 75%: 9 of 12' runs over the bars (ch4 0:22), and 'several epochs: overfits' runs across the deepdive curve (ch3 2:05). Ch5's dot clouds show a count of domains but no structure.",
+   "sync": "Measured labels appear 0.1 to 0.4 s after their word, and the motion lands on the word in every frame I checked: ch1 1:06 glow on observation cards, ch3 2:22 arrow on 'complex', ch3 2:25 down arrow on 'success'. Nothing sits still for long. Not higher because a 'forth lang' label is measured 6 s late at 2:18, and I could not find that frame in the sheets.",
+   "sound": "Pace sits in the 110-170 band for most lines (chapter averages 131 to 140 wpm), with no slips, loudness of -17.3 to -17.4 LUFS, no music, and short pauses. The script is written for the ear, with acronyms expanded on first use. It is held back by ch4, where three lines were hurried and then slowed to 168 wpm to be timed, and by ch5, where lines run from 93 to 181 wpm.",
+   "curiosity": "The masked-loss framing ('a supervised loss is secretly a reinforcement loss with a constant positive advantage', ch1 1:23) gives a model to carry away, and the open question in ch3 (1:41-1:51: overfitting or a random crash?) makes you want the logs. The closing hook ('a whole second brain, trained to dream the environment', ch5 2:39) is memorable. Not higher because nothing points to where in the papers the mask or the loss lives."
   },
   {
-   "accuracy": "Ch 1 at 1:09: the observation card reads 'learns to predict its own words' and the line says 'predicts its own tokens', but the quoted source says the loss is on the environment's own tokens. Ch 3 at 0:00 to 1:09 tags the ECHO segment 'True Agents Model the World', a title the sources give to the Prime Intellect post, and Ch 3 at 1:52 adds '500 steps ≈ 10 epochs' with no source. Ch 4 at 1:46 says PaW helps GiGPO, but no GiGPO result appears in the quotes. Most spoken numbers (2.70→5.17→10.79, 19.8→9.0, 0.30→0.23, 45.4→54.2, 50.3 vs 45.6) match their quotes.",
-   "depth": "The mechanisms are real: the masked single loss, the GRPO group advantage, the clip at p = 0.2 and the 75% filter (Ch 2 at 0:47 to 1:08; Ch 4 at 0:20 and 0:59). The trade-offs are the strongest part: memorizable outputs help for one epoch and hurt over several, and benefits do not transfer (Ch 3 at 1:58 and 2:16). No loss is written out, so a practitioner would still need the paper.",
-   "clarity": "The lines are short and speakable, and the on-screen definitions help: 'rollout = the whole tape, one run' (Ch 1 at 0:57) and 'sketch, not measured' (Ch 3). Some terms are never defined: 'entropy' (Ch 4 at 0:17 gives only 'how unsure'), 'cross-entropy' and 'prediction error' (Ch 3 at 0:53), and 'clipped MAE' is never named. 'Paw' and 'Sim R L' are spelling traps for the ear.",
-   "story": "The arc is clear: a sparse reward (Ch 1), the mask that fixes it (Ch 2), proof with an overfitting caveat (Ch 3), three dials (Ch 4), and a separate simulator (Ch 5). The callbacks are deliberate ('where this book started', Ch 4 at 1:57; 'the stakes of this whole story', Ch 1 at 1:43). The Ch 3 question, overfitting or a random crash, is left open, which matches the sources.",
-   "visual": "Chapters 1, 3 and 4 carry the idea in the picture: the tape relighting, the signal curve, the clip graph and the dial. Chapter 2's token strips are clear but the mask is hard to read, and Chapter 5's dot rings (at 1:50 to 2:18) decorate more than they show. In Ch 4 at 0:22 to 0:29 the '75%' label sits on the bar tops. Nothing is clipped off the stage.",
-   "sync": "Motion lands on the words: 'nearly free' appears at 1:24 against a narration beat at 1:23, and the arrows for 'complex but predictable' appear at 2:21 against the word at 2:20. Most labels arrive 0.1 to 0.4 s after their word. The clear lag is the Ch 4 dial, which still reads 'trust the reward' for a zero-reward group a few seconds after the narration says the weight turns up.",
-   "sound": "All five chapters run at 131 to 141 words a minute, at -17.3 to -17.4 LUFS, with no slips and no music to balance. The spread is wider line by line: Ch 5 runs from 93 to 181 words a minute, and in Chapters 4 and 5 some hurried lines had to be slowed to 168 before timing. 'Paw' and 'Sim R L' need careful handling.",
-   "curiosity": "The open question about the step-500 drop (Ch 3 at 1:47 to 1:51) and the 'second brain trained to dream the environment' (Ch 5 at 2:39) pull you forward. The reward-pulse versus dense-observation frame is a mental model you can reuse. The book never shows code or the loss terms, so it does not make you want to read the implementation."
+   "accuracy": "Most numbers trace to their quotes and the ones on screen check out: the GRPO advantages of +1.73 and −0.58 (ch2 1:01) match a population standard deviation, and the Echo and PaW figures (ch3 0:21–0:28, ch4 1:56–2:07) match their tables. Held back by claims the quoted sources don't support: '500 steps ≈ 10 epochs' (ch3 1:52), the λ formula with its 0.9→0.1 example (ch4 1:31), PaW helping GiGPO (ch4 1:51), 'sparse reward made looking ahead too costly' (ch5 2:18), and 'does not know the environment' as the reason for the ordinary-model result (ch5 2:09).",
+   "depth": "Real mechanisms reach the screen: the group-normalised advantage with worked numbers (ch2 1:01), the one-loss mask (ch2 1:21), the clipped loss with its 0.2 threshold (ch4 0:59), and the one-epoch overfitting trade-off (ch3 1:51–2:08). Held back where an expert would look for more: how the observation loss is weighted in a real run (ch2 1:33), and the 10-step deepdive result where world modelling hurts, which is in the sources but not in the narration (ch3 2:16).",
+   "clarity": "Each beat carries one idea, the narration is speakable, and terms such as rollout, world model, held-out eval and epoch are shown on screen when they are said. Held back by 'advantage' used before it is glossed (ch1 1:23, explained only at ch2 0:47), 'multiplexer' (ch2 1:21), 'tokens' never defined, and the 'True Agents Model the World' tag over the Echo section with no explanation while the narration says 'two papers' (ch3 0:00).",
+   "story": "The arc holds across the five chapters: the sparse-reward pulse (ch1) is folded into one mask (ch2), measured with Echo (ch3), given three knobs (ch4), and then 'Zoom all the way out' (ch5 2:18) returns to the ch1 picture. ch4 2:07 calls back to the book's opening, and the closing line, 'learn from the dream itself', is memorable. Held back only by the hype in 'a whole second brain' (ch5 2:39), which the evidence doesn't back.",
+   "visual": "Frames are clean, legible and uncluttered, and the charts carry the argument: the pulse turning into a rhythm of bumps (ch1 1:13–1:23), the mask bar (ch2 1:25), the threshold bars (ch4 0:22–0:29) and the clip curve with its plain-versus-clipped gradient bars (ch4 0:58–1:18). Held back by an unlabeled row of blue squares (ch2 0:34), a red zigzag on the 9:1 bar with no legend (ch5 1:19), empty cards held for several seconds (ch3 2:18–2:21, ch4 0:53), and dot rings in ch5 that are decoration rather than mechanism.",
+   "sync": "Labels land on their words: the Echo bars at 0:21, the training-curve sketch at 0:29, the glow at 1:04 and the 'forth lang' caption all arrive with the spoken word, and nothing is cut off at the chapter ends. Held back by the 'sparse reward: biggest gain' label, which appears about 3 s after 'sparse-reward' is said (ch4 2:02 vs 2:05). The measured 6 s lag on the forth-lang caption (ch3 2:18) does not match the frames, which show the caption within a second of the word, so I don't count it.",
+   "sound": "Every word was heard as written, levels are consistent at −17.3 to −17.4 LUFS with peaks around −1.5 to −1.8 dB, and the spoken names are written for the ear (GRPO spelled out, 'Terminal Bench two point oh', '1.5–2.3×' read as words). Held back by pace: several ch5 lines run from 93 to 181 wpm, outside the 110–170 band, and in ch4 three rushed lines were time-stretched to 168 wpm rather than rewritten, which risks a processed sound.",
+   "curiosity": "The model of one loss with a mask, and 'supervised fine-tuning is RL with a flat positive advantage', is a new mental model a viewer can take to a codebase, and the on-screen names such as action_mask × GRPO loss (ch2 1:25) invite reading the code. The sparse-reward opening (ch1), the 'overfitting or a random crash?' question (ch3 1:47) and the twin simulator (ch5 1:33) all leave a hook. Held back only by the closing hype."
   },
   {
-   "accuracy": "The arithmetic checks out: +1.73 and -0.58 match four rollouts with one success, 9 of 12 is 75%, and the evidence computes 2.70 to 5.17 as 1.9x. Claims that go past the quotes cost points: ch3 0:00 calls the second source a paper (it is a Prime Intellect blog), ch3 1:52 shows '500 steps = 10 epochs' for forth-lang with no source, and ch3 0:50 'plain RL barely changes it' has no quote or bar behind it. ch3 2:16 drops 'in the training domain' and ignores the step-500 drop shown at 1:43; ch4 1:31's lambda formula and ch5 2:06's 'does not know the environment' appear in no quoted line.",
-   "depth": "Each mechanism is explained in its own terms: the per-token multiplexer at ch2 1:21, the 0.2 clip at ch4 0:59, the GRPO group at ch4 1:25, and the failure modes in ch3 (timeouts, the step-500 drop, deepdive memorization). The headline gains come with no sample size, seed count or variance: 'roughly doubled' at ch3 0:20 rests on pass rates of 2.70% and 5.17%, and the WebShop jump from 4.0% to 62.2% at ch4 1:58 is one number from one run. The compute claim at ch2 1:43 is asserted, not quantified, and the cost of training a twin is never raised.",
-   "clarity": "Most terms are defined on screen when first used: 'rollout = the whole tape' appears in ch1 at 0:57, and GRPO is spelled out. 'Advantage' is used in ch1 at 1:23 before ch2 explains it, and the 'world model' label sits beside the PaW ring at ch4 0:08, before the narrator defines it at 0:13. Chapter 3 packs about nine claims and eleven charts into 2:28, which makes it the hardest to follow. The ch4 phrase 'its group and individual variant' at 1:46 is hard to parse.",
-   "story": "The arc works: ch1 sets up one reward pulse against dense observations, ch2 gives the mask, ch3 tests it and shows overfitting, ch4 uses the clip and dial to keep it honest, and ch5 returns to sparse reward at 2:18 to close the loop. The ch3 question 'overfitting? a random crash?' is answered by 'if you watched for overfitting' at ch5 2:28. The last line, 'a whole second brain, trained to dream the environment' at ch5 2:39, is the weakest beat: it summarises rather than leaving a question.",
-   "visual": "Chapter 1 is the clearest: the same card row lights up step by step, and the bumps on the signal curve match the words. Chapter 4's filter bars, clip chart and dial show their numbers on the frame. The weak frames are ch2 1:06, where the ', group average' label is partly hidden behind a bar; ch3 2:08, where the tool-output claim is only dashed 'not measured' boxes; and ch4 0:56 to 1:04, where the 'plain: -log p' label is announced but its curve never appears, so the swap the narrator describes is never shown. Chapter 5 is mostly placeholder rings and bars, and the deepdive chart at ch3 1:52 has no y-axis label.",
-   "sync": "Labels land close to the words: the measured median is 0.1 to 0.4 s, and curves draw as the narrator names them (ch1 0:53, ch3 1:43). The lags I could find are small: the 'sparse reward: biggest gain' label at ch4 2:05 comes about three seconds after 'sparse-reward' is spoken at 1:57, and the lambda dial keeps its old reading for about five seconds after the group's reward drops to zero (ch4 1:37 to 1:43).",
-   "sound": "Pace sits in band across the book (131 to 141 wpm per chapter), there are no slips, and loudness is steady at -17.3 to -17.4 LUFS. The problems are in the per-line numbers: in ch4 and ch5 some lines were hurried and then time-stretched before measurement, and ch5 runs from 93 to 181 wpm line by line. A few sentences are too long for the ear, such as ch5 0:30 ('Stage one is continual pretraining: no reasoning yet, just predict the next observation...') and ch4 1:46 ('its group and individual variant').",
-   "curiosity": "The questions are sharp where they are asked: 'overfitting? a random crash?' on the forth-lang curve (ch3 1:47) and the one-pulse-versus-every-step contrast in ch1 at 1:48 both make a viewer want the paper. The book never shows the loss in code, though the source had an implementation sketch, and the close of ch5 is a summary rather than a next question. A viewer finishes with a mental model, not with a question to chase."
+   "accuracy": "Most numbers match their quoted lines: pass rates 2.70 to 5.17 to 10.79, timeouts 19.8 to 9.0, 7,094 trajectories, 2,170 samples, the 9:1 blend, WebShop 4.0 to 62.2, Sim RL 50.3 vs 45.6. The one critical error is ch1 1:04-1:18: the observation loss is said to predict the model's 'own words', but it predicts the environment's output. Ch4 and ch5 also make claims no quoted line supports: the GiGPO result (ch4 1:36), the lambda formula (ch4 1:22), the 'sparse reward' label on the Llama bar (ch4 1:57), '500 steps = 10 epochs' for forth-lang (ch3 1:52), and the causal 'doesn't know the environment' (ch5 2:06). The ch3 0:00 tag names the ECHO results with the blog's title.",
+   "depth": "Real mechanism is present: group-normalized advantage that makes the action path spiky, one loss routed by masks, the 1-p clipped gradient, and the reward-adaptive weight. It is held back by three things. The masks are never shown concretely (how log-probs are gathered at each position). The clip is credited with taming the noisy token, when the shrinking gradient comes from the 1-p shape (ch4 1:07). The twin in ch5 is treated as a black box, so its training-data choices are only listed.",
+   "clarity": "Most terms are introduced on screen, which works: 'rollout' and 'one move' (ch1), 'policy' and 'world model' (ch4). Never defined: 'advantage' (ch2, spoken as a term), cross-entropy, F1, MCP, and 'pass rate' versus 'pass@1'. Ch3 line 2 and ch5 line 9 each pack several figures into one sentence. Speakable, short sentences elsewhere.",
+   "story": "The arc is clear: sparse-reward problem (ch1), mechanism (ch2), evidence (ch3), the next method (ch4), the separate simulator (ch5). The overfitting question raised in ch3 sets up ch4, and the ch5 'zoom all the way out' line calls back to ch1's tape. It is held back by the forth-lang crash question, which nothing returns to, and by a closer that overstates what the chapter showed.",
+   "visual": "Most lines are carried by cards, bars, and dials, and most are labelled, with 'sketch, not measured' honestly marked. Weak spots: the ch5 twin is a dot cloud that says little; ch2 runs a long stretch of near-identical token strips; ch3 line 14 and ch4 line 0.6 have blank panels for 2-3 seconds; several chart labels collide with curves or axes (ch3 1:41, ch4 0:59).",
+   "sync": "Strong. The reward check lands at 18.6 s on 'end'. The tape relights as 'draws' is said. Forth-lang and deepdive cards appear as they are named. Timed labels landed 0.1-0.4 s after their words, with none early or late by more than that. Nothing is cut off at the chapter end.",
+   "sound": "Measured 131-140 wpm per chapter, loudness steady at about -17.3 to -17.4 LUFS, zero slips, picture within 30 ms of the sound. Held back by pace outliers: ch5 spans 93 to 181 wpm, outside the 110-170 band, and ch4 needed three lines hurried and time-stretched to 168. 'PaW' is written 'paw' in narration while the screen says 'PaW'. Pacing was judged from measured figures, not by ear.",
+   "curiosity": "The 'memorizable outputs help for one epoch, overfit over several' rule and the 'same code, same output' contrast are sharp mental models that invite reading the code. The twin idea leaves a clear question. Held back by the unresolved forth-lang crash question and by sketched curves that a curious viewer cannot check."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 6,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

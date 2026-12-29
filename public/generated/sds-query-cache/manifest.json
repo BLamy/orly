@@ -5,7 +5,7 @@
   "animal": "animal.webp",
   "accent": "#41607f",
   "renewed": {
-    "on": "2026-12-26",
+    "on": "2026-12-29",
     "scenes": {
       "requestedModel": "claude-opus-5-5",
       "usedModels": [
@@ -16,6 +16,7 @@
       "authentication": "claude-plan"
     }
   },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -54,9 +55,9 @@
         78.384,
         91.54,
         104.282,
-        118.362
+        120.026
       ],
-      "duration": 128.034
+      "duration": 131.484
     },
     {
       "number": 3,
@@ -78,6 +79,5 @@
       ],
       "duration": 116.935
     }
-  ],
-  "sources": "sources.json"
+  ]
 }

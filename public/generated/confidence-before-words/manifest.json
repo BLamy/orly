@@ -5,6 +5,44 @@
   "subtitle": "Three signals, four routes, and the limits of confidence",
   "animal": "animal.webp",
   "accent": "#38bdf8",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,16 +52,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        6.873,
-        16.091,
-        24.09,
-        33.483,
-        42.539,
-        50.91,
-        57.528,
-        68.069
+        8.565,
+        19.094,
+        28.285,
+        39.006,
+        49.358,
+        58.957,
+        67.03,
+        79.866
       ],
-      "duration": 74.49
+      "duration": 88.582
     },
     {
       "number": 2,
@@ -33,16 +71,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        7.883,
-        14.931,
-        23.545,
-        29.78,
-        37.93,
-        46.173,
-        53.289,
-        59.35
+        9.063,
+        17.275,
+        27.326,
+        34.846,
+        44.544,
+        54.014,
+        62.599,
+        69.856
       ],
-      "duration": 66.548
+      "duration": 78.456
     },
     {
       "number": 3,
@@ -52,16 +90,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.44,
-        16.405,
-        24.485,
-        32.88,
-        39.265,
-        46.278,
-        55.218,
-        63.786
+        10.652,
+        20.424,
+        34.285,
+        44.598,
+        53.315,
+        63.037,
+        73.138,
+        83.417
       ],
-      "duration": 72.818
+      "duration": 95.594
     }
   ]
 }

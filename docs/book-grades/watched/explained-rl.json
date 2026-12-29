@@ -1,0 +1,363 @@
+{
+ "slug": "explained-rl",
+ "title": "Reinforcement Learning",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "d12836ef65333398",
+ "watchedAt": "2026-12-29T14:01:28.473Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 8,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8.5
+ },
+ "mean": 8,
+ "pass": false,
+ "notes": {
+  "accuracy": "The arithmetic holds where I checked it: the value sweep gives 0.9^9 ≈ 0.39 at the start (ch2 1:37), the first update gives 0 + 0.5 × 1 = 0.5 and the second gives 0.225 (ch3 1:28), and the coin loop is 20 × 0.95³ ≈ 17.1 against the trophy's 10 (ch5 1:53). It is held back by claims that outrun their sources: ch4 at 1:43 says 'no value table anywhere' while a baseline b is in use, and ch5 at 1:57 says 'every measure … can be gamed', where the cited post says proxies are 'frequently' imperfect. ch3 at 0:25 defines Q as a value per move but shows one number per square.",
+  "depth": "Ch5 is the deepest chapter: it works the discount arithmetic on screen and gets to the potential-based point with real numbers. Ch1 never writes down the UCB bonus (1:54–2:06), though the sources give it, ch3 fixes α=0.5 without saying what changes if it moves, and ch4 introduces the baseline without explaining its variance trade-off.",
+  "clarity": "Ch1 is exemplary: 'regret = expected reward given up', 'bar = belief' and the ε dial are defined on screen as they are named. Ch4 asks a newcomer to take 'the gradient of the log probability' and ∇ log π at 1:00–1:12 with only 'what worked becomes more likely' as an anchor, and its policy arrows (1:21 on) are too small to read. Ch2's later sweeps hide most of the numbers (1:23).",
+  "story": "Every chapter hands to the next ('Next, we leave the casino'; 'Next chapter, the agent has to learn these same values'; 'the contract we just signed'). 'Learn or cash in?' is paid off in ch1, 'we needed the rules' in ch2 is paid in ch3, and ch5 pays off ch4's contract with the coin loop. It closes on 'Writing down what you want is the hard part.'",
+  "visual": "Frames are clean and legible: the ch1 regret plot, ch2's heat sweeps and ch5's bars (19 against 7.7, 17.1 against 10) read at a glance. Held back by ch4's policy arrows, which are small four-point sprites whose direction you can't read except on the start square, by the white tangle of sampled walks at 0:34, by ch2 losing interior values from sweep 7 (1:23), and by the ch3 'second win' overlay sitting on a grid it contradicts.",
+  "sync": "Very tight. Stage labels appear within 0.3–0.4 s of their word (median), no number comes early, the live playback check stays within 25–30 ms, and the sweeps, bars and arrows change on the named word. The loosest spots are a 3 s lag from 'sixteen' to the ch4 walks (0:33) and the ch5 'coin loop 19' bar landing a few seconds after 'Nineteen beats that' (1:19).",
+  "sound": "The recording is clean: 136–145 wpm over the whole chapters, about −17 LUFS, no slips, and pauses no longer than 1.9 s. Held back by ch4 lines that run as fast as 179 wpm, above the 170 band, and by lines in ch1 and ch3 that had to be slowed to 168 wpm to fit.",
+  "curiosity": "Ch5 leaves a sharp question: the coin loop beats the trophy, so the agent turns back one step from the goal. The ch4 'the agent will optimize exactly what we reward' line sets it up. Ch1's regret curve also makes you want to see the UCB formula."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "On-stage label '10% of 2,000 = about 200 ... wasted pulls' overcounts. Random pulls pick each of the three machines equally, so only about two-thirds of the roughly 200 random pulls are wasted, about 130.",
+   "fix": "Say 'about 200 random pulls, two in three on a worse machine: about 130 wasted', or drop the number.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "major",
+   "problem": "The annotation 'second win: 0.5 → 0.75' appears over a grid whose goal-adjacent square already reads 1 (and 0.97 by episode 6 at 1:26), so the label describes an update the grid shows happened long before.",
+   "fix": "Move the 0.5 → 0.75 label to episode 2 (about 1:23), where that square is 0.5 and the second update belongs, or drop it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The formula and caption define Q as 'how good one move is from one square', but the grid shows one belief number per square. The chapter then says these are 'the same numbers' as chapter 2's state values, so Q(s,a) and V(s) are blurred.",
+   "fix": "Show the value of each move from a square, or caption the square number as the best move's value and say so when the formula appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The policy arrows are tiny, similar four-point sprites. Direction is unreadable in all but the start square, so 'watch the arrows commit' is not visible at stage size.",
+   "fix": "Draw each square's probabilities as four arrows whose length is proportional to probability, at a size that reads on the stage, or show only the start-square bars during training.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "The narration says 'the arrows show those probabilities', but the policy is drawn as four-petal glyphs that look identical at 25% and only stretch petals later. No direction reads at the start, when the idea is introduced.",
+   "fix": "Draw real arrows whose length or opacity encodes each probability, starting from the uniform 25% state.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:43",
+   "severity": "major",
+   "problem": "'No value table anywhere' is shown while the update uses a baseline b. A baseline is often a learned state-value estimate, so a viewer could come away thinking policy gradients never use value estimates.",
+   "fix": "Say what b is (for example, a constant average reward), or drop 'no value table' and say pure REINFORCE uses none.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:11-0:24 and 1:21-2:01",
+   "severity": "major",
+   "problem": "The policy is drawn as four-petal sparkle glyphs rather than arrows. At stage size the direction of each square's probability is hard to read, so the core idea depends on the side bars.",
+   "fix": "Draw real arrows whose length scales with probability, and label the four directions once in the first frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:57",
+   "severity": "major",
+   "problem": "'Every measure that stands in for a goal can be gamed, and a strong optimizer will find the gap' overgeneralizes the cited post, which says imperfect proxies are 'frequently' used and agents exploit gaps.",
+   "fix": "Soften to 'many measures can be gamed', and keep the boat example as the instance rather than a law.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "'10% of 2,000 = about 200 … wasted pulls' overstates the waste. The run's A and B pulls total 144 (68 + 76), and a third of random pulls land on the best machine anyway.",
+   "fix": "Show the run's actual count of non-best pulls (144), or say about 130 random pulls went to the worse machines.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:54",
+   "severity": "minor",
+   "problem": "UCB is described only in words ('a bonus that grows the longer it goes unpulled'). The formula and the shrinking-with-pulls term are never shown, though the sources give them.",
+   "fix": "Show the bonus term on screen during 1:54–2:06, with a label for its square-root form and for how it shrinks as a machine gets pulled.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "A '1 turns' counter with no '/ 2,000' appears and vanishes for a few seconds at the start.",
+   "fix": "Show the full '1 / 2,000 turns' counter from its first frame, or hide the counter until the first pull.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "By sweep 7 most interior squares show no number, so 'every square now agrees with its best neighbor' cannot be checked on screen. Numbers remain only on the top row and left column.",
+   "fix": "Keep a number on every square through the sweeps, smaller or dimmer if needed, so the agreement can be read off the picture.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "2:14",
+   "severity": "minor",
+   "problem": "The 'we needed the rules' card fades in over the 'sweep again and again' text, so both are briefly readable at once.",
+   "fix": "Finish the old caption before the new card appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:44-1:50",
+   "severity": "minor",
+   "problem": "Narration says the arrows 'thread the wall'. The drawn path goes around the wall's left edge rather than through any gap.",
+   "fix": "Change 'thread the wall' to 'walk around the wall'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:20-0:24",
+   "severity": "minor",
+   "problem": "The +1 square keeps value 1 with no next-state term, which implies the game ends on entry, but the chapter never says so. Chapter 5 does say 'game over'.",
+   "fix": "Add a 'game over' label on the +1 square in chapter 2, as chapter 5 does.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:57",
+   "severity": "minor",
+   "problem": "The ε = 0.2 card on screen does not match the ε = 0.1 in the cited cliff-walking source, and it is not explained.",
+   "fix": "Use ε = 0.1 on screen, or note that 0.2 is this example's choice.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:57",
+   "severity": "minor",
+   "problem": "The chapter-1 question 'learn or cash in?' is planted and never returned to. Chapter 3 shows only a 'dice still roll' card.",
+   "fix": "Add one line in ch3 tying the exploration dice to the ch1 trade-off and to the cost of random pulls.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:22",
+   "severity": "minor",
+   "problem": "The pink path line runs through the top-row value labels (0.66 to 0.9), making them harder to read.",
+   "fix": "Draw the path beneath the labels, or offset it from the label centres.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:15-2:29",
+   "severity": "minor",
+   "problem": "The pink trail runs straight through the top-row value labels (0.66, 0.73, 0.81, 0.9) for several seconds, which makes them harder to read.",
+   "fix": "Draw the trail beneath the labels, or offset the labels from the path.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "The rule 'episodes that earned nothing change nothing' (0:47) stops being true once the baseline (R − b) appears. The '0 reward: no change' caption just disappears, and the narration never says why.",
+   "fix": "Add one line at 1:33: 'With a baseline, even a zero-reward episode moves the policy, away from what it did.'",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:10",
+   "severity": "minor",
+   "problem": "'It is the ancestor of how large language models are tuned with human feedback' is a lineage claim the cited InstructGPT paper does not make. The paper only says PPO, a policy-gradient method, is used in the tuning step.",
+   "fix": "Say that PPO, a policy-gradient method, is the step that tunes InstructGPT-style models against human preferences.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The 16 sampled walks are white lines drawn on top of one another, so the 'drunken walks' cannot be followed.",
+   "fix": "Show the walks one at a time, or in a few colours with the rest faded, before tallying them.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "'It has no idea where the goal is' is overstated. The trained policy encodes a route to the goal, and the chapter's own frames show it.",
+   "fix": "Say the policy never represents the goal, only the action probabilities, and that the route is stored in those numbers.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:01",
+   "severity": "minor",
+   "problem": "'It is the ancestor of how large language models are tuned' goes beyond the cited sources. They support that PPO, a policy-gradient method, is used for the tuning step.",
+   "fix": "Say PPO, a policy-gradient method, is the tuning step in InstructGPT-style RLHF.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:54",
+   "severity": "minor",
+   "problem": "The '?' overlay covers the goal cell, the one cell the viewer needs to see.",
+   "fix": "Move the '?' beside the goal cell, not on top of it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:03-2:14",
+   "severity": "minor",
+   "problem": "On-stage text 'PPO: a policy-gradient method' is not supported by the quoted lines, which mention PPO only as the tuning step. The classification is true but unsourced here.",
+   "fix": "Cite the PPO paper for the policy-gradient classification, or soften the label to 'the tuning step'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:33-1:37",
+   "severity": "minor",
+   "problem": "'Baseline' is introduced with 'a baseline calms that without changing the average push' and never explained. A newcomer cannot tell what it is subtracted from.",
+   "fix": "Add one sentence: subtract the usual reward so only better-than-usual results push the policy.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "not located",
+   "severity": "minor",
+   "problem": "Measured line pace runs 120-179 wpm, and one line is above the 170 band. The measurement does not say which line.",
+   "fix": "Find the line measured at 179 wpm and slow it to 170 or under.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:12",
+   "severity": "minor",
+   "problem": "The boat graphic's '0 points' → '8 points' is an invented figure that reads like a measured result.",
+   "fix": "Label the graphic 'illustrative', or drop the numbers.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "'same sweeps as chapter 2 · sweep 459' is confusing: chapter 2 converged at sweep 11 with γ = 0.9, so 'same sweeps' reads as a contradiction.",
+   "fix": "Write 'same value iteration as chapter 2, γ = 0.95, converged after 459 sweeps'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:08",
+   "severity": "minor",
+   "problem": "The boat stage shows four red targets, but the cited OpenAI description says the boat knocks over three targets.",
+   "fix": "Draw three targets, or label the diagram as illustrative.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:58",
+   "severity": "minor",
+   "problem": "Narration says 'Every measure that stands in for a goal can be gamed, and a strong optimizer will find the gap.' The cited OpenAI and DeepMind quotes say such proxies are frequently imperfect, not that every measure fails.",
+   "fix": "Use 'Measures that stand in for a goal are often gamed, and a strong optimizer will find the gap.'",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:46-0:56",
+   "severity": "minor",
+   "problem": "The heat map is almost uniform pink, so 'look where the heat is ... it pools around the coins' is not visible in the picture; only the numbers show it.",
+   "fix": "Scale the colour to the value so near-zero squares are dark and the coin area is clearly brightest.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch5 at 1:44-1:58, the 'cruelest detail'. One step from the trophy, the agent turns around: the coin loop (0.95^3 x 20 = 17.1) beats the trophy's 10, shown as two bars and a lock. The whole reward-hacking lesson fits in one frame, and every number on it can be checked by hand.",
+ "confidence": "High on timing, sound and sync: I read every big page and every contact sheet, and used the measured figures. High on the arithmetic I could check (ch2 0.39, ch3 0.5 and 0.225, ch5 7.7 and 17.1). Medium on the accuracy of simulated results (ch1 regret 35 and 12, ch3 episode counts, ch4 89%), which I could not verify. I judged source support from the quoted text, not the papers. I could not hear the recording, only its measures. I did not open the grader-*.jsonl files in the evidence folder, so this grade comes from the listed evidence alone.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The core numbers check out: ch2's values are 0.9^k along the 10-move route (0.66, 0.43, 0.39), ch3's first update is 0.5, and ch5's 1/(1−0.95)=20, 10×0.95⁵≈7.7 and 0.95³×20≈17.1 all match the stage. Held back by a mislabelled annotation in ch3 at 1:32 ('second win: 0.5 → 0.75' over a grid that already shows 1 beside the goal), by 'about 200 wasted pulls' in ch1 at 1:22 (the run's A and B pulls total 144), and by ch4 at 2:10 calling policy gradient 'the ancestor' of LLM tuning, which the cited paper does not claim.",
+   "depth": "Ch5 is the deepest chapter: it works the discount arithmetic on screen and gets to the potential-based point with real numbers. Ch1 never writes down the UCB bonus (1:54–2:06), though the sources give it, ch3 fixes α=0.5 without saying what changes if it moves, and ch4 introduces the baseline without explaining its variance trade-off.",
+   "clarity": "Ch1 is exemplary: 'regret = expected reward given up', 'bar = belief' and the ε dial are defined on screen as they are named. Ch4 asks a newcomer to take 'the gradient of the log probability' and ∇ log π at 1:00–1:12 with only 'what worked becomes more likely' as an anchor, and its policy arrows (1:21 on) are too small to read. Ch2's later sweeps hide most of the numbers (1:23).",
+   "story": "Every chapter hands to the next ('Next, we leave the casino'; 'Next chapter, the agent has to learn these same values'; 'the contract we just signed'). 'Learn or cash in?' is paid off in ch1, 'we needed the rules' in ch2 is paid in ch3, and ch5 pays off ch4's contract with the coin loop. It closes on 'Writing down what you want is the hard part.'",
+   "visual": "Frames are clean and legible: the ch1 regret plot, ch2's heat sweeps and ch5's bars (19 against 7.7, 17.1 against 10) read at a glance. Held back by ch4's policy arrows, which are small four-point sprites whose direction you can't read except on the start square, by the white tangle of sampled walks at 0:34, by ch2 losing interior values from sweep 7 (1:23), and by the ch3 'second win' overlay sitting on a grid it contradicts.",
+   "sync": "Very tight. Stage labels appear within 0.3–0.4 s of their word (median), no number comes early, the live playback check stays within 25–30 ms, and the sweeps, bars and arrows change on the named word. The loosest spots are a 3 s lag from 'sixteen' to the ch4 walks (0:33) and the ch5 'coin loop 19' bar landing a few seconds after 'Nineteen beats that' (1:19).",
+   "sound": "The recording is clean: 136–145 wpm over the whole chapters, about −17 LUFS, no slips, and pauses no longer than 1.9 s. Held back by ch4 lines that run as fast as 179 wpm, above the 170 band, and by lines in ch1 and ch3 that had to be slowed to 168 wpm to fit.",
+   "curiosity": "Ch5 leaves a sharp question: the coin loop beats the trophy, so the agent turns back one step from the goal. The ch4 'the agent will optimize exactly what we reward' line sets it up. Ch1's regret curve also makes you want to see the UCB formula."
+  },
+  {
+   "accuracy": "The arithmetic holds where I checked it: the value sweep gives 0.9^9 ≈ 0.39 at the start (ch2 1:37), the first update gives 0 + 0.5 × 1 = 0.5 and the second gives 0.225 (ch3 1:28), and the coin loop is 20 × 0.95³ ≈ 17.1 against the trophy's 10 (ch5 1:53). It is held back by claims that outrun their sources: ch4 at 1:43 says 'no value table anywhere' while a baseline b is in use, and ch5 at 1:57 says 'every measure … can be gamed', where the cited post says proxies are 'frequently' imperfect. ch3 at 0:25 defines Q as a value per move but shows one number per square.",
+   "depth": "The numbers do real work: regret 0.15 × 2,000 = 300 for greedy, and about 35 for ε-greedy, which matches the 10% random-pull tax (ch1 1:22–2:06), and 10 × 0.95⁵ ≈ 7.7 for the trophy (ch5 1:15–1:21). The mechanisms behind the key tools are thin: UCB's bonus is only described in words (ch1 1:54), the baseline is never explained (ch4 1:21–1:37), and the α and γ trade-offs are not discussed.",
+   "clarity": "The narration is written for the ear, and most terms appear on screen before they are used: value, γ, ε, regret, TD error, α. It is held back by Q (ch3 0:25–1:12), which is defined per move but drawn as one number per square, and by baseline (ch4 1:33), which is used without saying what it is.",
+   "story": "There is a clear through-line: the explore/exploit trade-off (ch1), the rules known (ch2), learning without rules (ch3), learning the behavior directly (ch4), and what you reward is what you get (ch5). The hooks pay off: ch2 ends by promising the agent will learn 'these same values' (2:12) and ch3 opens on it, and ch4 ends 'what happens when the reward is not quite what we meant' (2:13) and ch5 answers it. The ch1 question 'learn or cash in?' gets only a passing 'exploration dice' in ch3 (1:57).",
+   "visual": "The pictures carry the idea well where it matters: the sweep heat spreading around the wall (ch2 0:53–1:42), the coin-loop and trophy bars (ch5 1:15–1:21), and the regret chart (ch1 1:22–2:06). The policy is the weak spot: at ch4 0:11 the 'arrows' are four-petal glyphs that stay identical at 25% and only stretch later, so no direction reads. Smaller: at ch3 2:22 the pink path runs through the 0.66–0.9 labels.",
+   "sync": "Words and pictures agree closely: labels appear 0.2–0.4 s after the word, no number arrives early, and the picture stayed within 30 ms of the sound when played live. The lags are small: the ch1 grid at 2:40 appears about two seconds after its line starts, and the ch4 'policy gradient' headline at 2:01 arrives about two seconds late.",
+   "sound": "Pace sits in the band across the book (chapter averages 136–145 wpm), the longest pause is 1.91 s in ch3 and the picture earns it, and every word was heard as written. It is held back by lines that were too fast and had to be time-stretched to 168 wpm (six in ch1, four in ch5), and by one ch4 line measured at 179 wpm, above the band.",
+   "curiosity": "The coin loop is the moment a viewer will remember: at ch5 1:44 the agent one step from the trophy turns away because 17.1 beats 10. The closing line, 'Writing down what you want is the hard part,' leaves a sharp question. The book never points to code or a place to try the idea, which the rubric asks for."
+  },
+  {
+   "accuracy": "The arithmetic I could check holds: ch2 0.9^9 is about 0.39 at the start square, ch3 gives 0.5 and 0.225, and ch5 gives 10 x 0.95^5 = 7.7, 20 at each coin, and 0.95^3 x 20 = 17.1 one step from the trophy. Two claims overreach. Ch1 at 1:22 labels '10% of 2,000 = about 200' as 'wasted pulls', but a random pull lands on the best machine a third of the time, so about 130 are wasted. Ch5 at 1:58 says every measure can be gamed and 'a strong optimizer will find the gap', which goes beyond the cited 'frequently' in the OpenAI and DeepMind quotes.",
+   "depth": "Exact numbers carry the mechanisms: regret 0.15 x 2,000 = 300 in ch1, the value heat and fixed point in ch2, and the coin-loop versus trophy comparison in ch5. Trade-offs appear, such as the exploration budget in ch1 at 2:27. The UCB bonus is never written down, the baseline in ch4 (1:33-1:37) is described rather than explained, and why potential-based shaping keeps the optimal policy (ch5, 2:13) is only gestured at with 'a bonus set by start and end'.",
+   "clarity": "Each chapter opens on one idea and defines terms before they recur: value of a state in ch2 at 0:23, the temporal difference error in ch3 at 0:37, epsilon in ch1 at 0:49. Sentences are short and speakable. The weak spots are 'baseline' and 'potential-based', which a newcomer cannot hold after one line. The +1 square in ch2 is never marked as ending the game, though ch5 does mark its trophy 'game over'.",
+   "story": "The arc is tight: explore or exploit (ch1), then the rules are needed (ch2), then learning without rules (ch3), then learning the policy itself (ch4), then the reward is what gets optimized (ch5). Ch2's 'we needed the rules' is paid off in ch3, and each chapter ends on a line that leads to the next. The closing line 'Writing down what you want is the hard part' lands.",
+   "visual": "The regret chart (ch1, 1:34-2:17), the heat fill and fixed-point sweeps (ch2, 0:47-1:42), the belief and evidence bars (ch3, 0:39), and the one-step-away bars (ch5, 1:48-1:58) carry the idea and are uncluttered. The weakest frames are the policy glyphs in ch4 (0:11-0:24 and 1:21-2:01), which are four-petal sparkles rather than arrows, so direction is hard to read without the bars. In ch3 (2:15-2:29) the trail runs through the top-row value labels. In ch5 (0:46-0:56) the heat is almost uniform pink, so 'the heat pools around the coins' has to be read from the numbers.",
+   "sync": "Labels appear about 0.3 s after the word they show, and no number arrives early. The picture stayed within 30 ms of the sound. Motion lands on the named thing: the UCB bars at 1:56 and the regret line at 1:36. One small lag: ch4 says 'the curve below' at 1:36, about seven seconds after it appeared. Nothing is cut off at a chapter's end.",
+   "sound": "Pace runs 136-145 wpm over whole chapters and mostly 150-168 per line. Every word was heard as written, with no slips, at -17.4 LUFS and no music competing with the voice. The longest pause is 1.9 s in ch3. One ch4 line measured at 179 wpm is above the 170 band, and the measurement does not say which line.",
+   "curiosity": "Chapter 4 ends on 'the agent will optimize exactly what we reward' and chapter 5 shows the coin loop beating the trophy, so both leave a sharp question. The viewer wants to see the reward code and what the agent would do with it."
+  }
+ ]
+}

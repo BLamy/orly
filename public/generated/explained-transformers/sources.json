@@ -1,0 +1,979 @@
+{
+ "version": 1,
+ "slug": "explained-transformers",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Embeddings",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Models take in tokens, and each token is embedded as a vector; a word can be several tokens, each with its own vector.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4 (Embeddings)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "learned embeddings to convert the input tokens and output tokens to vectors of dimension"
+      },
+      {
+       "label": "Section 4 (byte-pair and word-piece representations)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "word-piece [ 38 ] and byte-pair [ 31 ] representations"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Words used in alike ways sit near each other, so the toy's animal, royal and food words form separate groups.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1301.3781",
+       "quote": "similar words tend to be close to each other"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Similarity between two word vectors is measured as the cosine of the angle between them.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Similarity task (cosine distance)",
+       "url": "https://arxiv.org/abs/1301.3781",
+       "quote": "measured by cosine distance"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Toy vectors: cat dot dog = 0.090, norms 0.322 and 0.468, cosine 0.60. Cat dot apple = 0.078, norm 1.005, cosine 0.24.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Similarity task (cosine distance)",
+       "url": "https://arxiv.org/abs/1301.3781",
+       "quote": "measured by cosine distance"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "In the toy, king minus man plus woman is (1.0, 1.0, 0.4, 0.0), and queen's stored vector is (1.0, 1.0, 0.45, 0.0): arithmetic on the four numbers under each word.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction (word offset paragraph)",
+       "url": "https://arxiv.org/abs/1301.3781",
+       "quote": "results in a vector that is closest to the vector representation of the word Queen"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "That result is 0.05 from queen, 0.25 from princess and 0.9 from woman, so queen is nearest. The step woman minus man is the gender feature, (2.0, 0, -0.1, 0).",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction (word offset paragraph)",
+       "url": "https://arxiv.org/abs/1301.3781",
+       "quote": "results in a vector that is closest to the vector representation of the word Queen"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Dog minus puppy is (0, 0, 0.28, 0): only the size feature changes, from young (puppy 0.14) to grown (dog 0.42).",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction (big / bigger, small / smaller)",
+       "url": "https://arxiv.org/abs/1301.3781",
+       "quote": "big is similar to bigger in the same sense that"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "Kitten plus (dog minus puppy) is (0.15, 0, 0.32, 0.05). Cat is the nearest word, 0.04 away in the size feature.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction (word offset paragraph)",
+       "url": "https://arxiv.org/abs/1301.3781",
+       "quote": "results in a vector that is closest to the vector representation of the word Queen"
+      }
+     ]
+    },
+    {
+     "id": "c1-11",
+     "claim": "Not every time. Scored by exact match, the paper's own examples come to about 60 percent, and a question counts as right only if the closest word is the exact answer. The model in that table has 300 dimensions.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Similarity task (exact match)",
+       "url": "https://arxiv.org/abs/1301.3781",
+       "quote": "is exactly the same as the correct word in the question"
+      },
+      {
+       "label": "Table 8 discussion",
+       "url": "https://arxiv.org/abs/1301.3781",
+       "quote": "the results in Table 8 would score only about 60%"
+      },
+      {
+       "label": "Table 8 caption",
+       "url": "https://arxiv.org/abs/1301.3781",
+       "quote": "Skip-gram model trained on 783M words with 300 dimensionality"
+      }
+     ]
+    },
+    {
+     "id": "c1-12",
+     "claim": "The model is given tokens, and each becomes a vector; it never receives plain words.",
+     "caption": 12,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4 (Embeddings)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "learned embeddings to convert the input tokens and output tokens to vectors of dimension"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Positional Encoding",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Attention alone uses no word order, so the model must be given information about token positions.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Each score is a dot product of one token's query with another's key, so permuting the tokens only reorders the same scores.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2.1 (Scaled dot-product attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "We compute the dot products of the query with all keys, divide each by"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A position's fingerprint vector is added to the word's embedding.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "to the input embeddings at the bottoms of the encoder and"
+      },
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "so that the two can be summed"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The encoding is a table with one row per position and one column per dimension, each entry a sine or a cosine.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "each dimension of the positional encoding corresponds to a sinusoid"
+      },
+      {
+       "label": "Section 3.3 (dimensions)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "The dimensionality of input and output is $d_{\\text{model}}=512$"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Each dimension is a sinusoid, and the wavelengths form a geometric progression from 2 pi to 10000 times 2 pi.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "The wavelengths form a geometric progression from $2\\pi$ to $10000\\cdot 2\\pi$"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Dimensions 0, 4 and 10 have periods of about 6.3, 29 and 292 positions, from 2 pi divided by the frequency 1 over 10000 to the power 2i/24.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "The wavelengths form a geometric progression from"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Now read it by rows. Positions eight and twenty differ, so each row is its own fingerprint.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "The wavelengths form a geometric progression from"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The cosine of two rows at offset o is the average of cos(o times the frequency) over the 12 pairs: 1.00 at offset 0, 0.95 at 1, 0.84 at 2, 0.74 at 3.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "each dimension of the positional encoding corresponds to a sinusoid"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Close rows look alike, but past three steps the similarity no longer falls smoothly: it dips, then climbs back. The paper only hypothesized the model would learn to read distance from it.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "We chose this function because we hypothesized it would allow the model to easily learn to attend by relative positions"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "The position fingerprint is summed into the embedding, so position and word meaning share one vector.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "so that the two can be summed"
+      }
+     ]
+    },
+    {
+     "id": "c2-11",
+     "claim": "Positional encoding has no learned parameters and is made of sinusoids.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "We also experimented with using learned positional embeddings"
+      },
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "found that the two versions produced nearly identical results"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Multi-Head Attention",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Each query is compared with every key by dot product, scaled, and a softmax turns the scores into weights.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.1 (Scaled dot-product attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "apply a softmax function to obtain the weights on the values"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "In this hand built example, one head has found a referent: the word it spends seventy percent of its attention on cat.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.1 (Scaled dot-product attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "We compute the dot products of the query with all keys, divide each by"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A single attention head averages its attention, and averaging inhibits attending to different things at different positions.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.2 (Multi-head attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "With a single attention head, averaging inhibits this"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The model runs several heads in parallel (eight in the paper), each with smaller queries and keys (64 dimensions each).",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.2 (Multi-head attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "parallel attention layers, or heads"
+      },
+      {
+       "label": "Section 3.2.2 (Multi-head attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "For each of these we use"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Each head can attend to a different representation subspace, through its own learned projections.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.2 (Multi-head attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "different representation subspaces at different positions"
+      },
+      {
+       "label": "Section 3.2.2 (Multi-head attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "different, learned linear projections"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "In this hand built example, head one tracks position. Every word after the first leans on the word just before it: about ninety percent of its weight lands one step back. Real models have heads like that, too.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Attention to previous and next token",
+       "url": "https://arxiv.org/abs/1906.04341",
+       "quote": "there are heads that specialize to attending heavily on the next or previous token"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "In the scene's head two, 'it' puts 0.70 on cat (20.09 / 28.73). Other rows peak near 0.22, so they stay diffuse.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2.1 (Scaled dot-product attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "We compute the dot products of the query with all keys, divide each by"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "And head three follows description: so points at tired with seventy four percent of its weight, and tired reaches back to cat. Here words look both ways; a model that writes text hides the later ones.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.1 (Scaled dot-product attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "We compute the dot products of the query with all keys, divide each by"
+      },
+      {
+       "label": "Section 3.2.3, the encoder",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "Each position in the encoder can attend to all positions"
+      },
+      {
+       "label": "Section 3.1, the decoder",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "to prevent positions from attending to subsequent positions"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "A head's attention is a matrix of softmax weights, one row per query, so the heat map and the arcs show the same numbers.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2.1 (Scaled dot-product attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "apply a softmax function to obtain the weights on the values"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Every head runs the usual attention formula — softmax of query times key over root d — just with its own tiny learned projections.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.2 (Multi-head attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "different, learned linear projections"
+      },
+      {
+       "label": "Section 3.2.1 (Scaled dot-product attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "We compute the dot products of the query with all keys, divide each by"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "The head outputs are concatenated and then projected once more by a learned matrix.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.2 (Multi-head attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "These are concatenated and once again projected"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "After concatenation, each token's vector holds all the heads' outputs. The labels position, reference and description are the scene's own.",
+     "caption": 11,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2.2 (Multi-head attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "These are concatenated and once again projected"
+      }
+     ]
+    },
+    {
+     "id": "c3-12",
+     "claim": "Each head keeps its own keys and values, and every new word reads them all. Sharing one set across heads saves that memory, but it can lose quality.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.13245",
+       "quote": "memory bandwidth overhead from loading decoder weights and all attention keys and values at every decoding step"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.13245",
+       "quote": "can lead to quality degradation"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Residual Stream",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Large language models are dozens of layers deep.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1 (Encoder and decoder stacks)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "composed of a stack of $N=6$ identical layers"
+      },
+      {
+       "label": "GPTConfig and the gpt2-xl config",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "220",
+       "quote": "dict(n_layer=48, n_head=25, n_embd=1600)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "By the last layer of this toy there's almost nothing left to read. Real plain stacks had trouble too: deeper ones trained worse than shallower ones.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1512.03385",
+       "quote": "adding more layers to a suitably deep model leads to higher training error"
+      },
+      {
+       "label": "Section 4.1 (plain networks)",
+       "url": "https://arxiv.org/abs/1512.03385",
+       "quote": "the 34-layer plain net has higher training error throughout the whole training procedure"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Each layer adds its output to the stream rather than replacing the state, and the shortcut adds no parameters.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Overview (residual stream)",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "by adding a linear projection back in"
+      },
+      {
+       "label": "Section 3.1 (Identity mapping by shortcuts)",
+       "url": "https://arxiv.org/abs/1512.03385",
+       "quote": "introduce neither extra parameter nor computation complexity"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Same squashing layers, but the strength readout no longer falls. The original signal stays in the sum, under the edits.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Overview (residual stream)",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "by adding a linear projection back in"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The running state of a token is the residual stream: one stream per token, passed through every layer.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Overview (residual stream)",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "we think of the residual stream as a communication channel"
+      },
+      {
+       "label": "MLP layers",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "computes its activations a^m from the residual stream x_i"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Each attention or MLP layer reads from the residual stream and writes its output back by adding a projection.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Overview (residual stream)",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "their input from the residual stream"
+      },
+      {
+       "label": "Overview (residual stream)",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "by adding a linear projection back in"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Attention blocks are the editors that look around. They pull information in from earlier tokens' streams before writing their edit.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Attention heads",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "Attention heads move information from the residual stream of one token to another"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The feed-forward layer is applied to each position separately, with no interaction between tokens.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3 (Position-wise feed-forward)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "applied to each position separately and identically"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Each block adds its output to the stream, so the final vector is the input plus every block's output (before any final normalization).",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Overview (attention heads add into the stream)",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "each outputting a result which is added into the residual stream"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "Each token has its own stream, and only attention moves information between tokens; the feed-forward layer acts on each token alone.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Attention heads",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "Attention heads move information from the residual stream of one token to another"
+      },
+      {
+       "label": "Section 3.3 (Position-wise feed-forward)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "applied to each position separately and identically"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "Layers communicate by reading and writing different subspaces of one shared residual stream.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Overview (residual stream)",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "subspaces of the residual stream"
+      }
+     ]
+    },
+    {
+     "id": "c4-12",
+     "claim": "The source thinks of the residual stream as a communication channel that the layers read from and write into.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Residual stream (communication channel)",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "we think of the residual stream as a communication channel"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Sampling",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "The model's output layer produces one score for every word in the vocabulary.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GPT.__init__ (lm_head)",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "133",
+       "quote": "nn.Linear(config.n_embd, config.vocab_size, bias=False)"
+      },
+      {
+       "label": "GPT.forward",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "186",
+       "quote": "logits = self.lm_head(x)"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Softmax turns the scores into probabilities by exponentiating and dividing by the total.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GPT.generate",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "323",
+       "quote": "apply softmax to convert logits to (normalized) probabilities"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Temperature divides every score before the softmax.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Temperature",
+       "url": "https://arxiv.org/abs/1904.09751",
+       "quote": "the softmax is re-estimated as"
+      },
+      {
+       "label": "GPT.generate",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "318",
+       "quote": "logits = logits[:, -1, :] / temperature"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "With the scene's logits at T = 0.2, mat's share is 1 / (1 + 0.0004) = 0.9996, so the tallest bar takes almost everything.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Temperature",
+       "url": "https://arxiv.org/abs/1904.09751",
+       "quote": "skews the distribution towards high probability events, which implicitly lowers the mass in the tail distribution"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "At T = 3 mat has 0.209 and moon 0.032, against 0.002 for moon at T = 1; a uniform spread would be 0.083 each.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Temperature",
+       "url": "https://arxiv.org/abs/1904.09751",
+       "quote": "skews the distribution towards high probability events, which implicitly lowers the mass in the tail distribution"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Always taking the most probable word is maximization-based decoding; the other choice is to sample from the distribution.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1904.09751",
+       "quote": "maximization-based decoding methods such as beam search lead to degeneration"
+      },
+      {
+       "label": "GPT.generate",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "326",
+       "quote": "idx_next = torch.multinomial(probs, num_samples=1)"
+      },
+      {
+       "label": "Sampling temperature used with top-k sampling",
+       "url": "https://arxiv.org/abs/1904.09751",
+       "quote": "temperature of 0.7"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Greedy picks mat, the highest score (6.0). At T = 0.7 sampling gives mat 0.789, so most draws are mat, though not all.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1904.09751",
+       "quote": "maximization-based decoding methods such as beam search lead to degeneration"
+      },
+      {
+       "label": "GPT.generate",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "326",
+       "quote": "idx_next = torch.multinomial(probs, num_samples=1)"
+      },
+      {
+       "label": "Sampling temperature used with top-k sampling",
+       "url": "https://arxiv.org/abs/1904.09751",
+       "quote": "temperature of 0.7"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Greedy takes the top word at every step, so with the same model and prompt it returns the same text each time.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1904.09751",
+       "quote": "maximization-based decoding methods such as beam search lead to degeneration"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "Top-k keeps only the k most likely tokens, sets the rest to zero probability, and renormalizes the survivors.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Settings",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "sample.py",
+       "lines": "18",
+       "quote": "retain only the top_k most likely tokens, clamp others to have 0 probability"
+      },
+      {
+       "label": "GPT.generate",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "322",
+       "quote": "logits[logits < v[:, [-1]]] = -float('Inf')"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "Keeping mat, floor and chair (scores 6.0, 4.4, 4.0) and renormalizing gives mat 1 / (1 + 0.2019 + 0.1353) = 0.748.",
+     "caption": 11,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "GPT.generate",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "323",
+       "quote": "apply softmax to convert logits to (normalized) probabilities"
+      },
+      {
+       "label": "GPT.generate",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "322",
+       "quote": "logits[logits < v[:, [-1]]] = -float('Inf')"
+      }
+     ]
+    },
+    {
+     "id": "c5-12",
+     "claim": "Cold suits facts and code, and warm suits stories and brainstorms.",
+     "caption": 12,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Temperature",
+       "url": "https://arxiv.org/abs/1904.09751",
+       "quote": "while lowering the temperature improves generation quality, it comes at the cost of decreasing diversity"
+      }
+     ]
+    },
+    {
+     "id": "c5-13",
+     "claim": "And that's the whole machine: word vectors give words directions, positions give them order, many heads read the sentence at once, each layer edits one stream — and at the very end, a choice.",
+     "caption": 13,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4 (Embeddings)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "learned embeddings to convert the input tokens and output tokens to vectors of dimension"
+      },
+      {
+       "label": "Section 3.5 (Positional encoding)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "we must inject some information about the relative or absolute position of the tokens"
+      },
+      {
+       "label": "Section 3.2.2 (Multi-head attention)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "parallel attention layers, or heads"
+      },
+      {
+       "label": "Overview (residual stream)",
+       "url": "https://transformer-circuits.pub/2021/framework/index.html",
+       "quote": "subspaces of the residual stream"
+      }
+     ]
+    },
+    {
+     "id": "c5-14",
+     "claim": "The next word is computed from scores, turned into probabilities and drawn at random; it is not looked up.",
+     "caption": 14,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "GPT.generate",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "326",
+       "quote": "idx_next = torch.multinomial(probs, num_samples=1)"
+      },
+      {
+       "label": "GPT.forward",
+       "repo": "karpathy/nanoGPT@3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+       "path": "model.py",
+       "lines": "186",
+       "quote": "logits = self.lm_head(x)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -215,7 +215,7 @@
     },
     {
      "id": "c2-5",
-     "claim": "GRPO is a clipped policy-gradient method with group-normalized advantages and no learned value function.",
+     "claim": "Action tokens get the reinforcement learning treatment: a policy gradient loss weighted by an advantage computed from a group of rollouts, spoken for short as GRPO.",
      "caption": 5,
      "status": "verified",
      "sources": [
@@ -1005,7 +1005,7 @@
     },
     {
      "id": "c5-9",
-     "claim": "Now the payoff, called Sim R L. Once trained, the twin can stand in for the real environment in training, but on tool servers the gains depend on control instructions and the detailed starting state.",
+     "claim": "Now the payoff, called SimRL. Once trained, the twin can stand in for the real environment in training, but on tool servers the gains depend on control instructions and the detailed starting state.",
      "caption": 9,
      "status": "verified",
      "sources": [
@@ -1049,16 +1049,6 @@
        "label": "Simulator comparison (Table 6)",
        "url": "https://arxiv.org/abs/2606.24597",
        "quote": "using Qwen3.6-Plus as the simulator yields only marginal gains"
-      },
-      {
-       "label": "Simulator comparison (Table 6)",
-       "url": "https://arxiv.org/abs/2606.24597",
-       "quote": "Sim RL (w/ Qwen3.6-Plus) | 66.7 | 47.8"
-      },
-      {
-       "label": "Simulator comparison (Table 6)",
-       "url": "https://arxiv.org/abs/2606.24597",
-       "quote": "improves the Claw-Eval score from 65.4 to 69.7"
       },
       {
        "label": "Table 6 (Claw-Eval, QwenClawBench), Sim RL with Qwen-AgentWorld-397B-A17B: 65.4 to 69.7 and 47.9 to 55.0",

@@ -1,397 +1,718 @@
-// Ask together, assemble in code
-//
-// Book 2 "One Read, Many Decisions", chapter 3 — INTENDED RLCD CONTRACT.
-// Sources: native engine run_parallel_generation (field suffixes stacked into
-// one traced "suffix_batch" call); schema StructuredSchema.compile_parallel_metadata
-// (unequal suffixes right-padded into suffixes_batch; per-field candidate
-// tokens); charter — Qwen foundation invariants 2–6. All scores are ILLUSTRATIVE
-// ranking scores, not probabilities; the selected urgency is a selection under
-// a policy, not a verified ground truth. Pieces are schematic.
-//
-// ONE persistent mechanism: a two-row query matrix. It is squared off with a
-// masked PAD cell, travels through the model window as ONE batch, re-emerges
-// as two rows of next-piece scores, is masked down to the permitted choices,
-// and the winning bars themselves fly into a typed object whose structure is
-// written by code. The same two rows finally carry the independence test.
-//
-// BEATS (captions are parent-authored and fixed verbatim)
-//  1 two question rows on one trunk enter the model together — one call
-//  2 unequal lengths: PAD is masked, positions continue from the context
-//  3 one sweep; scores emerge per row; the vocabulary outside the choices dims
-//  4 a named policy selects; harder choices are flagged for the next chapter
-//  5 code writes names, punctuation, exact labels; the values drop in
-//  6 model selects · code constructs — eight structure pieces never generated
-//  7 independence: neither row sees the other's new answer
-//  8 a real dependency must be represented — closing on a cleared panel
-import { range, scaleBand, scaleLinear } from 'd3';
-import { Camera, Timeline, cameraInterp, colors, ease } from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { Cell, Chip, DECISION, FIELDS, Label, MONO, OUT_PIECES, Panel, ROLE, StatusTag, captionPlan, clamp01, hash01, heatColor, lerp } from './shared/rlcd-kit';
+// One Read, Many Decisions, chapter 3: the two field questions travel through the model as one batch, are evened
+// out with padding, scored over the allowed answers, and the winners are dropped into an object that code builds.
+import type { ReactNode } from 'react';
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import {
+  AMBER, AMBER_LIT, Backdrop, CastDefs, Chip, Cross, DIM, GREY, GREY_TEXT, INK, Label, RED, SOFT, SharedBlock, Stack,
+  TAPE_PIECES, TEAL, TEAL_LIT, TOPIC, URGENCY, VIOLET, VIOLET_LIT, blockH, blockW, bump, clamp01, hash, lerp, life, mono,
+  prog, rowLayout,
+} from './cast';
+import recording from './chapter-3.voice.json';
 
-/* ------------------------------------------------------------- narration */
-const CAPTIONS = [
-  'The next stage places the field questions in a real model batch. Several rows travel through the model together, instead of becoming unrelated chat requests.',
-  'Those rows may have different lengths. Padding, attention masks, and token positions must preserve what each branch is actually allowed to see.',
-  'At a decision position, the model produces scores over possible next tokens. The engine examines the permitted choices under an explicit scoring rule.',
-  'For a simple unambiguous choice, that may be enough to select a value. Some choices require more work, which we will examine next.',
-  'Once the decisions are available, ordinary code builds the output object. It supplies the field names, punctuation, exact labels, and actual boolean values.',
-  'That is the central change: model computation selects values, while software constructs the structure around them. The model need not type that structure into existence.',
-  "Parallel fields only make sense when their decisions can use the same context without depending on each other's newly selected answer.",
-  'If choosing one field changes what another field is allowed to mean, we must represent that dependency instead of pretending the questions are independent.',
-] as const;
-const PLAN = captionPlan(CAPTIONS);
-const AT = PLAN.at;
+const voice = voiceTrack(recording);
+const ID = 'one-read-many-decisions-3';
+const on = voice.on;
+const pr = prog;
 
-/* ---------------------------------------------------------------- layout */
+const T = {
+  batch: on(0, 'real'),
+  travel: on(0, 'travel'),
+  together: on(0, 'together'),
+  becoming: on(0, 'becoming'),
+  chat: on(0, 'chat'),
+  rows: on(1, 'Rows'),
+  differ: on(1, 'differ'),
+  filler: on(1, 'filler'),
+  padding: on(1, 'padding'),
+  attention: on(1, 'attention'),
+  ignore: on(1, 'ignore'),
+  positions: on(1, 'Positions'),
+  keep: on(1, 'keep'),
+  l2: voice.at(2),
+  decision: on(2, 'decision'),
+  model: on(2, 'model'),
+  scores: on(2, 'scores'),
+  permitted: on(2, 'permitted'),
+  explicit: on(2, 'explicit'),
+  scoring: on(2, 'scoring'),
+  l3: voice.at(3),
+  share: on(3, 'share'),
+  piece: on(3, 'piece'),
+  shortRow: on(3, 'short'),
+  see: on(3, 'see'),
+  keeps: on(3, 'keeps'),
+  noMask: on(3, 'no'),
+  hide: on(3, 'should'),
+  l4: voice.at(4),
+  ordinary: on(4, 'ordinary'),
+  builds: on(4, 'builds'),
+  fieldNames: on(4, 'field'),
+  punctuation: on(4, 'punctuation'),
+  labels: on(4, 'exact'),
+  boolean: on(4, 'actual'),
+  central: on(5, 'central'),
+  modelComp: on(5, 'model'),
+  selects: on(5, 'selects'),
+  software: on(5, 'software'),
+  structure: on(5, 'structure'),
+  needNot: on(5, 'need'),
+  parallel: on(6, 'Parallel'),
+  sameCtx: on(6, 'same'),
+  without: on(6, 'without'),
+  newly: on(6, 'newly'),
+  choosing: on(7, 'choosing'),
+  changes: on(7, 'changes'),
+  allowed: on(7, 'allowed'),
+  represent: on(7, 'represent'),
+  dependency: on(7, 'dependency'),
+};
+
+// ── the shared state, at the left ────────────────────────────────────────
+const BLOCK = { x: 66, y: 262 };
+const BW = blockW();
+const BH = blockH();
+const BLOCK_MID = BLOCK.y + BH / 2;
+
+// ── the batch: two rows, five columns ────────────────────────────────────
+const FS = 28;
+const CH = 72;
+const ROW_Y = [286, 368];
 const ROWS = [
-  { pieces: ['"', 'topic', '":', '"'], y: 160 },
-  { pieces: ['"', 'urg', 'ency', '":', '"'], y: 236 },
+  ['"', 'topic', '":', '"', 'PAD'],
+  ['"', 'urg', 'ency', '":', '"'],
 ];
-const COLS = 5;
-const MAT = { x: 175, step: 60, w: 56, h: 44 };
-const MAT_RIGHT = MAT.x + COLS * MAT.step - 4;
-const WIN = { x: 520, y: 140, w: 170, h: 180 };
-const VOCAB = 30;
-const VX = scaleBand<number>().domain(range(VOCAB)).range([740, 1190]).paddingInner(0.3);
-const VH = scaleLinear([0, 1], [0, 62]);
-const CHOICE_BARS = [4, 13, 22];
-const BASE = [210, 320];
-const SCORES = [
+const COL_W = [0, 1, 2, 3, 4].map((c) => Math.max(...ROWS.map((r) => rowLayout([r[c]], FS, 0, 0, 20).ws[0])));
+const GAP = 10;
+const COL_X: number[] = [];
+{
+  let x = 0;
+  for (const w of COL_W) {
+    COL_X.push(x);
+    x += w + GAP;
+  }
+}
+const MW = COL_X[4] + COL_W[4];
+const colC = (mx: number, c: number) => mx + COL_X[c] + COL_W[c] / 2;
+const MX0 = 282;
+const MX1 = 772;
+const MX2 = 496;
+const WIN0 = { x: 728, y: 184, w: 484, h: 286 };
+const WIN1 = { x: 300, y: 180, w: 810, h: 320 };
+const WIN2 = { x: 66, y: 168, w: 270, h: 330 };
+const DEC_COL = [3, 4]; // the last real piece of each row
+
+// ── scores ───────────────────────────────────────────────────────────────
+const NB = 30;
+const SX0 = 452;
+const SP = 25;
+const SBW = 15;
+const BASE = [268, 452];
+const PERMIT = [4, 14, 24];
+const RAW: number[][] = [0, 1].map((r) => Array.from({ length: NB }, (_, j) => 14 + 56 * hash(j, r + 11)));
+// made-up scores; softmax over the three allowed answers
+const LOGITS = [
   [0.3, 0.86, 0.22],
   [0.18, 0.52, 0.74],
 ];
-const barScore = (row: number, i: number): number => {
-  const c = CHOICE_BARS.indexOf(i);
-  return c >= 0 ? SCORES[row][c] : 0.12 + 0.8 * hash01(i, row + 5);
-};
+const SHARES = LOGITS.map((l) => {
+  const e = l.map(Math.exp);
+  const sum = e.reduce((a, b) => a + b, 0);
+  return e.map((v) => v / sum);
+});
+LOGITS.forEach((l, r) => PERMIT.forEach((j, k) => (RAW[r][j] = 120 * l[k])));
+const SHARE_H = 200;
+const FIELDS = [TOPIC, URGENCY];
 
-const OBJ = { x: 300, y: 385, w: 600, h: 162, codeX: 352, ch: 10.8 };
-const LINE_Y = [436, 464, 492, 520];
-const SLOTS = [
-  { x: OBJ.codeX + 9 * OBJ.ch, y: LINE_Y[1] },
-  { x: OBJ.codeX + 11 * OBJ.ch, y: LINE_Y[2] },
+// ── the object, built by code: the same ten pieces as chapter 1's tape ──
+const OBJ = rowLayout(TAPE_PIECES, 28, 12, 0, 20);
+const OBJ_X0 = 640 - OBJ.width / 2;
+const OBJ_Y = 300;
+const objX = (k: number) => OBJ_X0 + OBJ.xs[k] + OBJ.ws[k] / 2;
+const VALUE_IDX = [3, 8];
+const NAME_IDX = [1, 5, 6];
+const BRACE_IDX = [0, 9];
+const PUNCT_IDX = [2, 4, 7];
+
+// ── the last picture: two value slots fed by the shared state ───────────
+const SLOT = [
+  { x: 636, y: 218 },
+  { x: 636, y: 414 },
 ];
-const TAPE = { x: 175, y: 338, step: 56, w: 54, h: 32 };
+const SLOT_W = 230;
+const SLOT_H = 104;
+const ANS_X0 = 800;
 
-const CAM_LEFT: CameraState = { x: 420, y: 250, k: 1.25 };
-const CAM_HOME: CameraState = { x: 640, y: 360, k: 1 };
-const CAM_OBJ: CameraState = { x: 640, y: 400, k: 1.1 };
-
-/* -------------------------------------------------------------- timeline */
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_LEFT, cameraInterp);
-  const matU = tl.channel('matU', 0);
-  const winU = tl.channel('winU', 0);
-  const batchU = tl.channel('batchU', 0);
-  const notChatU = tl.channel('notChatU', 0);
-  const padU = tl.channel('padU', 0);
-  const stripU = tl.channel('stripU', 0);
-  const fenceU = tl.channel('fenceU', 0);
-  const posNoteU = tl.channel('posNoteU', 0);
-  const sweepU = tl.channel('sweepU', 0);
-  const barsU = tl.channel('barsU', 0);
-  const maskU = tl.channel('maskU', 0);
-  const policyU = tl.channel('policyU', 0);
-  const pick0 = tl.channel('pick topic', 0);
-  const pick1 = tl.channel('pick urgency', 0);
-  const moreU = tl.channel('moreU', 0);
-  const objU = tl.channel('objU', 0);
-  const codeU = tl.channel('codeU', 0);
-  const drop0 = tl.channel('drop topic', 0);
-  const drop1 = tl.channel('drop urgency', 0);
-  const legendU = tl.channel('legendU', 0);
-  const splitU = tl.channel('splitU', 0);
-  const tapeU = tl.channel('tapeU', 0);
-  const strikeU = tl.channel('strikeU', 0);
-  const indepU = tl.channel('indepU', 0);
-  const depU = tl.channel('depU', 0);
-  const closeU = tl.channel('closeU', 0);
-
-  CAPTIONS.forEach((text, i) => tl.caption({ at: AT[i], dur: PLAN.dur[i], text }));
-
-  /* — beat 1 · a real batch — */
-  let b = AT[0];
-  tl.tween(matU, 1, { at: b + 0.3, dur: 1.8, ease: ease.linear });
-  tl.tween(winU, 1, { at: b + 2.4, dur: 0.7, ease: ease.enter });
-  tl.tween(batchU, 1, { at: b + 4.2, dur: 2.2, ease: ease.move });
-  tl.tween(notChatU, 1, { at: b + 7.6, dur: 0.5, ease: ease.pop });
-
-  /* — beat 2 · padding, masks, positions — */
-  b = AT[1];
-  tl.tween(notChatU, 0, { at: b + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(padU, 1, { at: b + 0.8, dur: 0.7, ease: ease.pop });
-  tl.tween(stripU, 1, { at: b + 2.6, dur: 1.6, ease: ease.linear });
-  tl.tween(fenceU, 1, { at: b + 5.4, dur: 0.8, ease: ease.draw });
-  tl.tween(posNoteU, 1, { at: b + 7.0, dur: 0.6, ease: ease.enter });
-
-  /* — beat 3 · scores; permitted choices under an explicit rule — */
-  b = AT[2];
-  tl.tween(posNoteU, 0, { at: b + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(fenceU, 0, { at: b + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, CAM_HOME, { at: b + 0.1, dur: 1.4, ease: ease.move });
-  tl.tween(sweepU, 1, { at: b + 0.8, dur: 1.6, ease: ease.linear });
-  tl.tween(barsU, 1, { at: b + 2.0, dur: 1.5, ease: ease.enter });
-  tl.tween(maskU, 1, { at: b + 5.0, dur: 1.1, ease: ease.move });
-  tl.tween(policyU, 1, { at: b + 7.4, dur: 0.6, ease: ease.enter });
-
-  /* — beat 4 · select; flag the harder cases — */
-  b = AT[3];
-  tl.tween(pick0, 1, { at: b + 0.7, dur: 0.5, ease: ease.pop });
-  tl.tween(pick1, 1, { at: b + 2.2, dur: 0.5, ease: ease.pop });
-  tl.tween(moreU, 1, { at: b + 5.2, dur: 0.6, ease: ease.enter });
-
-  /* — beat 5 · ordinary code builds the object — */
-  b = AT[4];
-  tl.tween(moreU, 0, { at: b + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, CAM_OBJ, { at: b + 0.2, dur: 1.4, ease: ease.move });
-  tl.tween(objU, 1, { at: b + 0.9, dur: 0.7, ease: ease.enter });
-  tl.tween(codeU, 1, { at: b + 1.6, dur: 2.8, ease: ease.linear });
-  tl.tween(drop0, 1, { at: b + 4.8, dur: 1.2, ease: ease.move });
-  tl.tween(drop1, 1, { at: b + 6.2, dur: 1.2, ease: ease.move });
-  tl.tween(legendU, 1, { at: b + 7.8, dur: 0.7, ease: ease.enter });
-
-  /* — beat 6 · the central change — */
-  b = AT[5];
-  tl.tween(policyU, 0, { at: b + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(splitU, 1, { at: b + 0.6, dur: 0.8, ease: ease.enter });
-  tl.tween(tapeU, 1, { at: b + 5.0, dur: 1.2, ease: ease.linear });
-  tl.tween(strikeU, 1, { at: b + 6.6, dur: 1.2, ease: ease.linear });
-
-  /* — beat 7 · independence — */
-  b = AT[6];
-  tl.tween(tapeU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(splitU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(cam, CAM_HOME, { at: b + 0.2, dur: 1.4, ease: ease.move });
-  tl.tween(indepU, 1, { at: b + 1.6, dur: 1.2, ease: ease.draw });
-
-  /* — beat 8 · a real dependency is represented, not ignored — */
-  b = AT[7];
-  tl.tween(depU, 1, { at: b + 0.8, dur: 1.0, ease: ease.move });
-  tl.tween(objU, 0, { at: b + 5.6, dur: 0.7, ease: ease.enter });
-  tl.tween(legendU, 0, { at: b + 5.6, dur: 0.7, ease: ease.enter });
-  tl.tween(closeU, 1, { at: b + 6.4, dur: 0.9, ease: ease.enter });
-  tl.hold(PLAN.end, 1.0);
-
-  return {
-    tl, cam, matU, winU, batchU, notChatU, padU, stripU, fenceU, posNoteU, sweepU, barsU, maskU, policyU, pick0, pick1, moreU,
-    objU, codeU, drop0, drop1, legendU, splitU, tapeU, strikeU, indepU, depU, closeU,
-  };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  return { tl, clock };
 }
-
 const scene = buildScene();
 
-/* ------------------------------------------------------------ the frame */
-export function Render({ s }: { s: SceneState }) {
-  const matU = s.get(scene.matU);
-  const winU = s.get(scene.winU);
-  const batchU = s.get(scene.batchU);
-  const padU = s.get(scene.padU);
-  const stripU = s.get(scene.stripU);
-  const fenceU = s.get(scene.fenceU);
-  const sweepU = s.get(scene.sweepU);
-  const barsU = s.get(scene.barsU);
-  const maskU = s.get(scene.maskU);
-  const picks = [s.get(scene.pick0), s.get(scene.pick1)];
-  const drops = [s.get(scene.drop0), s.get(scene.drop1)];
-  const objU = s.get(scene.objU);
-  const codeU = s.get(scene.codeU);
-  const legendU = s.get(scene.legendU);
-  const splitU = s.get(scene.splitU);
-  const tapeU = s.get(scene.tapeU);
-  const strikeU = s.get(scene.strikeU);
-  const indepU = s.get(scene.indepU);
-  const depU = s.get(scene.depU);
-  const closeU = s.get(scene.closeU);
+const lerpBox = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }, u: number) => ({
+  x: lerp(a.x, b.x, u),
+  y: lerp(a.y, b.y, u),
+  w: lerp(a.w, b.w, u),
+  h: lerp(a.h, b.h, u),
+});
 
-  const codeO = (k: number) => clamp01(codeU * 5 - k);
-  const linkColor = depU > 0.5 ? ROLE.PENDING : ROLE.INVALID;
+function Bubble({ x, y, w, text, op }: { x: number; y: number; w: number; text: string; op: number }) {
+  if (op <= 0.01) return null;
+  const h = 64;
+  return (
+    <g opacity={op}>
+      <path d={`M ${x + 14} ${y} h ${w - 28} a 14 14 0 0 1 14 14 v ${h - 28} a 14 14 0 0 1 -14 14 h ${-w + 60} l -20 16 l 2 -16 h -10 a 14 14 0 0 1 -14 -14 v ${-h + 28} a 14 14 0 0 1 14 -14 z`} fill="#1c2436" stroke={SOFT} strokeWidth={2} />
+      <text x={x + w / 2} y={y + 41} fontSize={28} fontWeight={600} fill={SOFT} textAnchor="middle">
+        {text}
+      </text>
+    </g>
+  );
+}
+
+export function Render({ s }: { s: SceneState }) {
+  const t = s.get(scene.clock);
+  const out: ReactNode[] = [];
+  out.push(<Backdrop key="bd" id={ID} cx={640} cy={320} />);
+
+  // ── phases ──
+  const travel = pr(t, T.travel, 1.1);
+  const center = pr(t, T.rows, 1.0);
+  const collapse = pr(t, T.model, 0.9);
+  const expand = pr(t, T.l3, 1.0); // back to the topic row in line 3
+  const away = pr(t, T.l4, 0.7); // the model window leaves
+  const mx = lerp(lerp(MX0, MX1, travel), MX2, center);
+
+  // ── the shared state: there for lines 0–1 and again from line 6 ──
+  const blockOp = Math.max(pr(t, 0, 0.4, ease.enter) * (1 - pr(t, T.l2, 0.6)), pr(t, T.sameCtx - 0.4, 0.6, ease.enter));
+  const blockGlow = bump(pr(t, T.sameCtx, 1.2, ease.linear));
+  out.push(<SharedBlock key="block" x={BLOCK.x} y={BLOCK.y} t={t} op={blockOp} glow={blockGlow} />);
+  out.push(
+    <Label key="blockL" x={BLOCK.x + BW / 2} y={BLOCK.y + BH + 40} size={24} fill={TEAL_LIT} op={blockOp}>
+      shared state
+    </Label>,
+  );
+
+  // ── the model window ──
+  let win = lerpBox(WIN0, WIN1, center);
+  win = lerpBox(win, WIN2, collapse * (1 - expand));
+  if (expand > 0) win = lerpBox(lerpBox(WIN1, WIN2, collapse), { x: 300, y: 170, w: 810, h: 300 }, expand);
+  const winOp = pr(t, on(0, 'model') - 0.1, 0.5, ease.enter) * (1 - away);
+  const flash = bump(pr(t, T.travel + 0.5, 1.2, ease.linear));
+  if (winOp > 0.01) {
+    out.push(
+      <g key="win" opacity={winOp}>
+        <rect x={win.x} y={win.y} width={win.w} height={win.h} rx={28} fill="#0f1628" opacity={0.85} />
+        <rect x={win.x} y={win.y} width={win.w} height={win.h} rx={28} fill={`url(#${ID}-sheen)`} opacity={0.5} />
+        {[1, 2, 3, 4, 5].map((k) => (
+          <line key={k} x1={win.x + 20} x2={win.x + win.w - 20} y1={win.y + (win.h * k) / 6} y2={win.y + (win.h * k) / 6} stroke="#94a3b8" strokeOpacity={0.06 + 0.25 * flash} strokeWidth={1} />
+        ))}
+        <rect x={win.x} y={win.y} width={win.w} height={win.h} rx={28} fill="none" stroke="#cbd5e1" strokeOpacity={0.45 + 0.55 * flash} strokeWidth={3 + 3 * flash} />
+        <Label x={win.x + 6} y={win.y - 16} anchor="start" size={28} fill={SOFT}>
+          model
+        </Label>
+      </g>,
+    );
+  }
+
+  // ── the batch matrix ──
+  const padIn = pr(t, T.filler, 0.6, ease.pop);
+  const padVeil = pr(t, T.ignore, 0.5);
+  const decGlow = pr(t, T.decision, 0.6);
+  ROWS.forEach((row, r) => {
+    // in line 3 only the topic row comes back
+    const rowOp = r === 0 ? 1 - collapse * (1 - expand) : (1 - collapse) * (1 - expand);
+    row.forEach((p, c) => {
+      const isPad = p === 'PAD';
+      let x = colC(mx, c);
+      let y = ROW_Y[r];
+      let w = COL_W[c];
+      const cap = { x: 201, y: r === 0 ? 262 : 404 };
+      x = lerp(x, cap.x, collapse * (1 - expand));
+      y = lerp(y, cap.y, collapse * (1 - expand));
+      w = lerp(w, w * 0.4, collapse * (1 - expand));
+      if (r === 0 && expand > 0) {
+        x = lerp(cap.x, colC(MX2, c), expand);
+        y = lerp(cap.y, 262, expand);
+        w = lerp(COL_W[c] * 0.4, COL_W[c], expand);
+      }
+      const yy = lerp(y, y - 40, away);
+      let op = rowOp * pr(t, 0, 0.5, ease.enter) * (1 - away);
+      if (isPad) op *= padIn;
+      if (op <= 0.01) return;
+      const v = DEC_COL[r] === c ? decGlow * (1 - collapse) : 0;
+      out.push(
+        <g key={`m${r}${c}`}>
+          <Chip id={ID} x={x} y={yy} w={w} h={CH} text={isPad ? '' : p} fs={FS} g={isPad ? 1 : 0} v={v} op={op} textOp={1 - clamp01(collapse * (1 - expand) * 3)} dashed={isPad} />
+          {isPad && (
+            <text x={x} y={yy + 9} fontSize={24} fontWeight={800} fill={GREY_TEXT} textAnchor="middle" opacity={op * (1 - 0.5 * padVeil)}>
+              PAD
+            </text>
+          )}
+          {isPad && padVeil > 0.01 && <rect x={x - w / 2} y={yy - CH / 2} width={w} height={CH} rx={16} fill="#05070d" opacity={0.45 * padVeil * op} />}
+        </g>,
+      );
+    });
+  });
+  // the gap before padding fills it
+  const gapOp = life(t, T.differ, T.filler + 0.3, 0.3, 0.3);
+  if (gapOp > 0.01) {
+    const x = colC(mx, 4);
+    out.push(
+      <rect key="gap" x={x - COL_W[4] / 2} y={ROW_Y[0] - CH / 2} width={COL_W[4]} height={CH} rx={16} fill="none" stroke={DIM} strokeWidth={2.5} strokeDasharray="8 7" opacity={gapOp * (0.6 + 0.4 * Math.sin(t * 8))} />,
+    );
+  }
+
+  // ── line 0: one batch, not two chats ──
+  const frameOp = life(t, T.batch, T.rows, 0.5, 0.5);
+  if (frameOp > 0.01) {
+    out.push(
+      <g key="frame" opacity={frameOp}>
+        <rect x={mx - 14} y={ROW_Y[0] - CH / 2 - 14} width={MW + 28} height={ROW_Y[1] - ROW_Y[0] + CH + 28} rx={22} fill="none" stroke={INK} strokeWidth={2.5} strokeDasharray="10 8" />
+        <Label x={mx + MW / 2} y={ROW_Y[0] - CH / 2 - 30} size={28} fill={INK}>
+          one batch: 2 rows, 1 call
+        </Label>
+      </g>,
+    );
+  }
+  const chatOp = life(t, T.becoming, T.rows, 0.4, 0.4);
+  if (chatOp > 0.01) {
+    const cr = pr(t, T.chat, 0.5, ease.draw);
+    out.push(
+      <g key="chats">
+        <Bubble x={300} y={232} w={220} text="topic?" op={chatOp} />
+        <Bubble x={360} y={330} w={250} text="urgency?" op={chatOp} />
+        <Cross x={455} y={318} r={70} draw={cr} op={chatOp} color={INK} width={7} />
+        <Label x={455} y={448} size={28} fill={INK} op={chatOp * cr}>
+          not 2 separate chats
+        </Label>
+      </g>,
+    );
+  }
+
+  // ── line 1: padding, mask, positions ──
+  const l1Out = 1 - pr(t, T.l2, 0.5);
+  const padL = pr(t, T.padding, 0.5, ease.enter) * l1Out;
+  const legend = pr(t, T.ignore, 0.5, ease.enter) * l1Out;
+  if (padL > 0.01) {
+    out.push(
+      <text key="legend" fontSize={24} fontWeight={700} stroke="#0a0e1a" strokeWidth={4} strokeOpacity={0.7} paintOrder="stroke">
+        <tspan x={MX2 + MW + 22} y={ROW_Y[0] + 9} fill={GREY_TEXT} fillOpacity={padL} strokeOpacity={0.7 * padL}>
+          PAD = filler
+        </tspan>
+        <tspan x={MX2 + MW + 22} y={446} fill={INK} fillOpacity={legend} strokeOpacity={0.7 * legend}>
+          1 = look
+        </tspan>
+        <tspan x={MX2 + MW + 22} y={478} fill={GREY_TEXT} fillOpacity={legend} strokeOpacity={0.7 * legend}>
+          0 = ignore
+        </tspan>
+      </text>,
+    );
+  }
+  const maskIn = pr(t, T.attention, 0.9, ease.linear);
+  if (maskIn > 0.01 && l1Out > 0.01) {
+    const masks = [
+      [1, 1, 1, 1, 0],
+      [1, 1, 1, 1, 1],
+    ];
+    out.push(
+      <g key="mask" opacity={l1Out}>
+        <text fontSize={26} fontFamily={mono} style={{ fontFamily: mono }} fontWeight={700} textAnchor="middle">
+          <tspan x={MX2 - 60} y={460} fill={INK} fillOpacity={maskIn} style={{ fontFamily: 'inherit' }}>
+            mask
+          </tspan>
+          {masks.map((m, r) =>
+            m.map((d, c) => (
+              <tspan key={`${r}${c}`} x={colC(MX2, c)} y={444 + r * 34} fill={d ? INK : GREY} fillOpacity={clamp01(maskIn * 6 - c - r * 0.5)}>
+                {d}
+              </tspan>
+            )),
+          )}
+        </text>
+      </g>,
+    );
+  }
+  const posIn = pr(t, T.positions, 0.8, ease.linear);
+  if (posIn > 0.01 && l1Out > 0.01) {
+    out.push(
+      <g key="pos" opacity={l1Out}>
+        <text y={236} fontSize={26} fontFamily={mono} style={{ fontFamily: mono }} fontWeight={700} textAnchor="middle" fill={INK}>
+          <tspan x={MX2 - 74} fill={DIM} fillOpacity={posIn} fontSize={24}>
+            position
+          </tspan>
+          {[18, 19, 20, 21, 22].map((n, c) => (
+            <tspan key={c} x={colC(MX2, c)} fillOpacity={clamp01(posIn * 6 - c)}>
+              {n}
+            </tspan>
+          ))}
+        </text>
+        <Label x={BLOCK.x + BW / 2} y={BLOCK.y - 18} size={24} fill={TEAL_LIT} op={posIn}>
+          0–17
+        </Label>
+      </g>,
+    );
+  }
+  // each branch sees the shared state and its own row
+  const sight = life(t, T.keep, T.l2, 0.6, 0.5);
+  if (sight > 0.01) {
+    out.push(
+      <g key="sight" opacity={sight}>
+        {[0, 1].map((r) => (
+          <path key={r} d={`M ${MX2 - 10} ${ROW_Y[r]} C ${MX2 - 100} ${ROW_Y[r]}, ${BLOCK.x + BW + 90} ${BLOCK_MID}, ${BLOCK.x + BW + 8} ${BLOCK_MID}`} fill="none" stroke={TEAL_LIT} strokeWidth={3} strokeDasharray="8 10" strokeDashoffset={-t * 30} />
+        ))}
+      </g>,
+    );
+  }
+
+  // ── line 2: capsules, scores over the next piece, the allowed three, and their shares ──
+  const capOp = collapse * (1 - expand);
+  FIELDS.forEach((f, r) => {
+    if (capOp <= 0.01) return;
+    const cy = r === 0 ? 262 : 404;
+    out.push(<Chip key={`cap${r}`} id={ID} x={201} y={cy} w={196} h={CH} text={f.name} fs={28} v={0.6} op={clamp01(capOp * 2 - 0.6)} />);
+  });
+  const scoresOp = pr(t, T.scores, 0.3, ease.enter) * (1 - pr(t, T.l3, 0.5));
+  const grow = pr(t, T.scores, 1.0);
+  const permit = pr(t, T.permitted, 0.6);
+  const toShare = pr(t, T.scoring, 1.0);
+  if (scoresOp > 0.01) {
+    [0, 1].forEach((r) => {
+      const base = BASE[r];
+      const bars: ReactNode[] = [];
+      for (let j = 0; j < NB; j++) {
+        const k = PERMIT.indexOf(j);
+        const x = SX0 + j * SP + SBW / 2;
+        const g = clamp01(grow * 1.6 - (j / NB) * 0.6);
+        if (k < 0) {
+          const op = lerp(0.85, 0.12, permit) * (1 - toShare);
+          if (op > 0.01) bars.push(<rect key={j} x={x - SBW / 2} y={base - RAW[r][j] * g} width={SBW} height={RAW[r][j] * g} rx={3} fill={SOFT} opacity={op} />);
+          continue;
+        }
+        const share = SHARES[r][k];
+        const h = lerp(RAW[r][j] * g, share * SHARE_H, toShare);
+        const w = lerp(SBW, 96, toShare);
+        const win = share === Math.max(...SHARES[r]);
+        const fill = permit > 0.5 ? (win && toShare > 0.5 ? VIOLET_LIT : VIOLET) : SOFT;
+        bars.push(<rect key={j} x={x - w / 2} y={base - h} width={w} height={h} rx={4} fill={fill} opacity={0.85 + 0.15 * permit} />);
+        bars.push(
+          <Label key={`a${j}`} x={x} y={base + 30} size={24} fill={win && toShare > 0.5 ? VIOLET_LIT : INK} font={mono} op={permit}>
+            {FIELDS[r].choices[k]}
+          </Label>,
+        );
+        bars.push(
+          <Label key={`s${j}`} x={x} y={base - h - 12} size={30} fill={INK} weight={700} op={pr(t, T.scoring + 0.6, 0.5, ease.enter)}>
+            {share.toFixed(2)}
+          </Label>,
+        );
+      }
+      // from the question to its strip
+      const ay = r === 0 ? 262 : 404;
+      out.push(
+        <g key={`strip${r}`} opacity={scoresOp}>
+          <path d={`M 302 ${ay} C 360 ${ay}, 390 ${base - 30}, ${SX0 - 14} ${base - 30}`} fill="none" stroke={VIOLET} strokeWidth={3} opacity={0.7} />
+          <line x1={SX0 - 8} x2={SX0 + NB * SP} y1={base + 1} y2={base + 1} stroke="#3b4a66" strokeWidth={2} />
+          {bars}
+        </g>,
+      );
+    });
+    out.push(
+      <Label key="rule" x={SX0 + (NB * SP) / 2} y={118} size={28} fill={INK} op={scoresOp * pr(t, T.explicit, 0.5, ease.enter)}>
+        rule: softmax over the allowed answers
+      </Label>,
+    );
+  }
+
+  // ── line 3: the public code lets a continuation see the padding ──
+  const l3Op = expand * (1 - away);
+  if (l3Op > 0.01) {
+    const padX = colC(MX2, 4);
+    const contX = MX2 + MW + GAP + 40;
+    const contIn = pr(t, T.piece, 0.5, ease.pop);
+    const stackIn = pr(t, T.shortRow, 0.8, ease.linear);
+    const eye = pr(t, T.see - 0.3, 0.7, ease.draw);
+    const y = 262 - away * 40;
+    const stTop = y + CH / 2 + 14;
+    out.push(
+      <g key="l3" opacity={l3Op}>
+        {[0, 1, 2, 3, 4].map((c) => (
+          <Stack key={c} x={colC(MX2, c)} top={stTop} w={COL_W[c] * 0.6} n={4} pitch={11} grow={clamp01(stackIn * 6 - c)} lit={c === 4 ? 0.3 + 0.7 * bump(pr(t, T.keeps, 1.2, ease.linear)) : 0} />
+        ))}
+        <Chip id={ID} x={contX} y={y} w={80} h={CH} text="…" fs={30} v={0.8} op={contIn} dashed />
+        <Label x={contX} y={y - CH / 2 - 18} size={24} fill={VIOLET_LIT} op={contIn}>
+          continuation
+        </Label>
+        {eye > 0.01 && (
+          <g>
+            <path d={`M ${contX} ${y + CH / 2 + 6} C ${contX} ${stTop + 60}, ${padX + 40} ${stTop + 50}, ${padX + 24} ${stTop + 26}`} fill="none" stroke={RED} strokeWidth={4} pathLength={1} strokeDasharray={`${eye} 1`} strokeLinecap="round" />
+            {eye > 0.95 && <path d={`M ${padX + 22} ${stTop + 42} L ${padX + 22} ${stTop + 24} L ${padX + 40} ${stTop + 24}`} fill="none" stroke={RED} strokeWidth={4} strokeLinejoin="round" strokeLinecap="round" />}
+            <g transform={`translate(${contX + 34} ${y + CH / 2 + 30})`} opacity={eye}>
+              <path d="M -18 0 Q 0 -14 18 0 Q 0 14 -18 0 Z" fill="#2a0f14" stroke={RED} strokeWidth={2.5} />
+              <circle r={5} fill={RED} />
+            </g>
+          </g>
+        )}
+        <Label x={padX} y={stTop + 82} size={24} fill={GREY_TEXT} op={pr(t, T.keeps, 0.5, ease.enter)}>
+          PAD kept
+        </Label>
+      </g>,
+    );
+    // the mask that should hide it, not passed
+    const mIn = pr(t, T.noMask, 0.5, ease.enter);
+    const strike = pr(t, T.noMask + 0.5, 0.5, ease.draw);
+    if (mIn > 0.01) {
+      out.push(
+        <g key="nomask" opacity={l3Op}>
+          <text y={stTop + 128} fontSize={26} fontFamily={mono} style={{ fontFamily: mono }} fontWeight={700} textAnchor="middle" opacity={mIn}>
+            {[1, 1, 1, 1, 0].map((d, c) => (
+              <tspan key={c} x={colC(MX2, c)} fill={d ? INK : GREY_TEXT}>
+                {d}
+              </tspan>
+            ))}
+          </text>
+          <Label x={MX2 - 18} y={stTop + 128} anchor="end" size={26} fill={INK} op={mIn}>
+            mask
+          </Label>
+          <line x1={MX2 - 10} x2={lerp(MX2 - 10, MX2 + MW + 10, strike)} y1={stTop + 119} y2={stTop + 119} stroke={RED} strokeWidth={5} strokeLinecap="round" />
+          <Label x={MX2 + MW + 26} y={stTop + 128} anchor="start" size={26} fill={RED} op={strike}>
+            no mask passed
+          </Label>
+        </g>,
+      );
+    }
+    const tagOp = pr(t, T.hide, 0.5, ease.enter) * (1 - away);
+    if (tagOp > 0.01) {
+      out.push(
+        <g key="tag" opacity={tagOp}>
+          <rect x={482} y={112} width={420} height={46} rx={23} fill="#2a0f14" stroke={RED} strokeWidth={3} />
+          <text x={692} y={143} fontSize={26} fontWeight={700} fill="#fecaca" textAnchor="middle">
+            public code: PAD is visible
+          </text>
+        </g>,
+      );
+    }
+  }
+
+  // ── lines 4–5: the object, built by code ──
+  const panelIn = pr(t, T.ordinary, 0.6, ease.enter);
+  const big = pr(t, T.central, 1.0);
+  const toSlots = pr(t, T.parallel, 1.2);
+  const S = lerp(1, 1.18, big);
+  const sx = (x: number) => 640 + (x - 640) * S;
+  if (panelIn > 0.01) {
+    const pw = (OBJ.width + 56) * S;
+    const ph = (CH + 56) * S;
+    const panelOp = panelIn * (1 - toSlots);
+    if (panelOp > 0.01)
+      out.push(
+        <g key="panel" opacity={panelOp}>
+          <rect x={640 - pw / 2} y={OBJ_Y - ph / 2} width={pw} height={ph} rx={22} fill="#120d04" stroke={AMBER} strokeOpacity={0.5} strokeWidth={2} />
+          <Label x={640 - pw / 2 + 4} y={OBJ_Y - ph / 2 - 16} anchor="start" size={26} fill={AMBER_LIT} op={1 - big}>
+            written by code
+          </Label>
+        </g>,
+      );
+    TAPE_PIECES.forEach((p, k) => {
+      const isVal = VALUE_IDX.includes(k);
+      const at = BRACE_IDX.includes(k) ? T.builds + (k === 0 ? 0 : 0.3) : NAME_IDX.includes(k) ? T.fieldNames + NAME_IDX.indexOf(k) * 0.15 : PUNCT_IDX.includes(k) ? T.punctuation + PUNCT_IDX.indexOf(k) * 0.15 : T.labels + VALUE_IDX.indexOf(k) * 0.2;
+      const u = pr(t, at, isVal ? 0.8 : 0.35, isVal ? ease.move : ease.enter);
+      if (u <= 0.01) return;
+      const x0 = sx(objX(k));
+      let x = x0;
+      let y = OBJ_Y - (1 - u) * (isVal ? 160 : 0);
+      let w = OBJ.ws[k] * S;
+      let h = CH * S;
+      let fs = 28 * S;
+      if (isVal) {
+        const sl = SLOT[VALUE_IDX.indexOf(k)];
+        x = lerp(x0, sl.x, toSlots);
+        y = lerp(y, sl.y, toSlots);
+        w = lerp(w, SLOT_W, toSlots);
+        h = lerp(h, SLOT_H, toSlots);
+        fs = lerp(fs, 40, toSlots);
+        const breathe = 0.15 + 0.12 * Math.sin(t * 1.7 + k);
+        out.push(<Chip key={`o${k}`} id={ID} x={x} y={y} w={w} h={h} text={p} fs={fs} v={1} op={u} glow={breathe} />);
+      } else {
+        const op = u * (1 - toSlots);
+        if (op > 0.01) out.push(<Chip key={`o${k}`} id={ID} x={x} y={y - toSlots * 30} w={w} h={h} text={p} fs={fs} a={1} op={op} />);
+      }
+    });
+  }
+  // the boolean example
+  const boolOp = life(t, T.boolean, T.central, 0.5, 0.5);
+  if (boolOp > 0.01) {
+    const turn = pr(t, T.boolean + 0.7, 0.8);
+    const y = 440;
+    out.push(
+      <g key="bool" opacity={boolOp}>
+        <text x={388} y={y + 10} fontSize={28} fontFamily={mono} style={{ fontFamily: mono }} fontWeight={700} fill={AMBER_LIT} textAnchor="end">
+          needs_reply:
+        </text>
+        <Chip id={ID} x={460} y={y} w={120} h={56} text={'"true"'} fs={26} v={1} op={1} />
+        <path d={`M 532 ${y} L ${lerp(532, 610, turn)} ${y}`} stroke={INK} strokeWidth={3} />
+        {turn > 0.9 && <path d={`M 600 ${y - 9} L 612 ${y} L 600 ${y + 9}`} fill="none" stroke={INK} strokeWidth={3} />}
+        <Chip id={ID} x={672} y={y} w={96} h={56} text="true" fs={26} a={1} op={turn} />
+        <Label x={740} y={y + 9} anchor="start" size={24} fill={DIM} op={turn}>
+          a real boolean (made-up field)
+        </Label>
+      </g>,
+    );
+  }
+  // line 5: who made what
+  const l5Out = 1 - pr(t, T.parallel, 0.5);
+  const modelL = pr(t, T.modelComp, 0.5, ease.enter) * l5Out;
+  const codeL = pr(t, T.software, 0.5, ease.enter) * l5Out;
+  if (modelL > 0.01) {
+    VALUE_IDX.forEach((k) =>
+      out.push(
+        <Label key={`ml${k}`} x={sx(objX(k))} y={OBJ_Y - (CH * S) / 2 - 20} size={28} fill={VIOLET} op={modelL}>
+          model
+        </Label>,
+      ),
+    );
+  }
+  if (codeL > 0.01) {
+    const runs: [number, number][] = [[0, 2], [4, 7], [9, 9]];
+    runs.forEach(([a, b]) => {
+      const x1 = sx(OBJ_X0 + OBJ.xs[a]) + 4;
+      const x2 = sx(OBJ_X0 + OBJ.xs[b] + OBJ.ws[b]) - 4;
+      const yb = OBJ_Y - (CH * S) / 2 - 12;
+      out.push(<path key={`cr${a}`} d={`M ${x1} ${yb + 8} L ${x1} ${yb} L ${x2} ${yb} L ${x2} ${yb + 8}`} fill="none" stroke={AMBER} strokeWidth={3} opacity={codeL} />);
+    });
+    out.push(
+      <Label key="codeL" x={sx(OBJ_X0 + OBJ.xs[5] + (OBJ.xs[7] + OBJ.ws[7] - OBJ.xs[5]) / 2)} y={OBJ_Y - (CH * S) / 2 - 24} size={28} fill={AMBER_LIT} op={codeL}>
+        code
+      </Label>,
+    );
+  }
+  const tallyV = pr(t, T.selects, 0.5, ease.enter) * l5Out;
+  const tallyA = pr(t, T.structure, 0.5, ease.enter) * l5Out;
+  out.push(
+    <Label key="tv" x={430} y={470} size={88} fill={VIOLET} weight={700} op={tallyV}>
+      2<tspan fontSize={30} dx={12}>values by the model</tspan>
+    </Label>,
+    <Label key="ta" x={900} y={470} size={88} fill={AMBER} weight={700} op={tallyA}>
+      8<tspan fontSize={30} dx={12}>pieces by code</tspan>
+    </Label>,
+  );
+  const typed = pr(t, T.needNot, 0.5, ease.enter) * l5Out;
+  if (typed > 0.01) {
+    const blink = 0.55 + 0.45 * Math.cos(t * 7);
+    out.push(
+      <g key="typed" opacity={typed}>
+        <rect x={436} y={118} width={6} height={54} rx={2} fill={INK} opacity={blink} />
+        <Cross x={439} y={145} r={30} draw={pr(t, T.needNot + 0.4, 0.5, ease.draw)} color={INK} width={5} />
+        <Label x={486} y={156} anchor="start" size={30} fill={INK}>
+          structure never typed
+        </Label>
+      </g>,
+    );
+  }
+
+  // ── lines 6–7: two slots fed by the same context ──
+  const slotsOp = toSlots;
+  if (slotsOp > 0.01) {
+    const feed = pr(t, T.sameCtx, 0.9, ease.draw);
+    FIELDS.forEach((f, r) => {
+      const sl = SLOT[r];
+      // the arrow from the shared state
+      if (feed > 0.01) {
+        const d = `M ${BLOCK.x + BW + 10} ${BLOCK_MID + (r === 0 ? -16 : 16)} C ${BLOCK.x + BW + 140} ${BLOCK_MID + (r === 0 ? -16 : 16)}, ${sl.x - SLOT_W / 2 - 140} ${sl.y}, ${sl.x - SLOT_W / 2 - 14} ${sl.y}`;
+        out.push(
+          <g key={`feed${r}`}>
+            <path d={d} fill="none" stroke={TEAL} strokeWidth={9} strokeLinecap="round" opacity={0.55} pathLength={1} strokeDasharray={`${feed} 1`} />
+            {feed > 0.98 && <path d={d} fill="none" stroke={TEAL_LIT} strokeWidth={2.5} strokeDasharray="8 12" strokeDashoffset={-t * 30} />}
+          </g>,
+        );
+      }
+      // the field's name and its allowed answers
+      const nameOp = pr(t, T.parallel + 0.8 + r * 0.15, 0.5, ease.enter);
+      out.push(
+        <Label key={`fn${r}`} x={ANS_X0} y={sl.y - 26} anchor="start" size={32} fill={INK} font={mono} weight={700} op={nameOp}>
+          {f.name}
+        </Label>,
+      );
+      const row = rowLayout(f.choices, 22, 10, ANS_X0, 18);
+      const morph = r === 1 ? pr(t, T.allowed, 0.8) : 0;
+      f.choices.forEach((c, k) => {
+        const picked = k === f.pick;
+        out.push(
+          <Chip key={`an${r}${k}`} id={ID} x={row.xs[k] + row.ws[k] / 2} y={sl.y + 22 + morph * 4 * Math.sin(t * 3 + k)} w={lerp(row.ws[k], 58, morph)} h={46} text={morph > 0.5 ? '?' : c} fs={22} v={picked ? 0.6 * (1 - morph) : 0} op={nameOp} dashed={morph > 0.5} textOp={morph > 0.5 ? clamp01(morph * 2 - 1) : 1 - morph * 2} />,
+        );
+      });
+    });
+    // line 6: no arrow between the two
+    const noDep = life(t, T.without, T.choosing, 0.5, 0.5);
+    const midX = SLOT[0].x;
+    const y1 = SLOT[0].y + SLOT_H / 2 + 8;
+    const y2 = SLOT[1].y - SLOT_H / 2 - 8;
+    if (noDep > 0.01) {
+      out.push(
+        <g key="nodep" opacity={noDep}>
+          <line x1={midX} y1={y1} x2={midX} y2={y2 - 10} stroke={GREY} strokeWidth={4} strokeDasharray="8 7" />
+          <path d={`M ${midX - 9} ${y2 - 16} L ${midX} ${y2 - 4} L ${midX + 9} ${y2 - 16}`} fill="none" stroke={GREY} strokeWidth={4} />
+          <Cross x={midX} y={(y1 + y2) / 2} r={18} draw={pr(t, T.without + 0.3, 0.5, ease.draw)} color={INK} width={5} />
+          <Label x={midX + 36} y={(y1 + y2) / 2 + 10} anchor="start" size={28} fill={INK} op={pr(t, T.newly, 0.5, ease.enter)}>
+            urgency doesn't wait for topic
+          </Label>
+        </g>,
+      );
+    }
+    // line 7: a made-up dependency, drawn and then ordered
+    const dep = pr(t, T.changes, 0.8, ease.draw);
+    if (dep > 0.01) {
+      const solid = pr(t, T.represent, 0.6);
+      const yEnd = lerp(y1, y2 - 6, dep);
+      out.push(
+        <g key="dep">
+          <line x1={midX} y1={y1} x2={midX} y2={yEnd} stroke={INK} strokeWidth={4 + 2 * solid} strokeDasharray={solid > 0.5 ? undefined : '10 8'} />
+          {dep > 0.95 && <path d={`M ${midX - 11} ${y2 - 18} L ${midX} ${y2 - 4} L ${midX + 11} ${y2 - 18}`} fill="none" stroke={INK} strokeWidth={4 + 2 * solid} strokeLinejoin="round" />}
+          <Label x={midX + 36} y={(y1 + y2) / 2 + 10} anchor="start" size={28} fill={INK} op={pr(t, T.changes + 0.4, 0.5, ease.enter)}>
+            depends on it
+          </Label>
+          <Label x={ANS_X0} y={SLOT[1].y + 86} anchor="start" size={24} fill={DIM} op={pr(t, T.allowed + 0.4, 0.5, ease.enter)}>
+            a made-up dependency
+          </Label>
+        </g>,
+      );
+      const order = pr(t, T.dependency, 0.5, ease.pop);
+      if (order > 0.01) {
+        SLOT.forEach((sl, r) =>
+          out.push(
+            <g key={`ord${r}`} opacity={clamp01(order)} transform={`translate(${sl.x - SLOT_W / 2 - 4} ${sl.y - SLOT_H / 2 - 4}) scale(${0.6 + 0.4 * order})`}>
+              <circle r={24} fill={INK} />
+              <text y={10} fontSize={28} fontWeight={800} fill="#0a0e1a" textAnchor="middle">
+                {r + 1}
+              </text>
+            </g>,
+          ),
+        );
+        out.push(
+          <Label key="first" x={SLOT[0].x} y={110} size={30} fill={INK} op={pr(t, T.dependency + 0.5, 0.5, ease.enter)}>
+            topic first, then urgency
+          </Label>,
+        );
+      }
+    }
+  }
+
+  // the made-up label: example values are always on the stage
+  const scoresShown = life(t, T.scores, T.l3, 0.3, 0.3);
+  out.push(
+    <Label key="ex" x={1210} y={72} anchor="end" size={24} fill={DIM} weight={500} op={pr(t, 0.1, 0.5, ease.enter) * (1 - scoresShown)}>
+      made-up example
+    </Label>,
+    <Label key="exS" x={1210} y={72} anchor="end" size={24} fill={DIM} weight={500} op={scoresShown}>
+      made-up scores
+    </Label>,
+  );
 
   return (
-    <Camera {...s.get(scene.cam)}>
-      {/* the closing frame clears the board: everything before it fades to a ghost */}
-      <g opacity={1 - 0.85 * closeU}>
-      {/* the shared trunk both rows stand on */}
-      <g opacity={clamp01(matU * 3)}>
-        {range(6).map((l) => (
-          <rect key={l} x={90} y={160 + l * 24} width={60} height={20} rx={3} fill={heatColor(0.35 + 0.6 * hash01(l, 2))} />
-        ))}
-        <Label x={120} y={150} anchor="middle" text="shared" size={14} color={ROLE.MODEL} mono />
-        <Label x={120} y={318} anchor="middle" text="state" size={14} color={ROLE.MODEL} mono />
-        {ROWS.map((r) => (
-          <line key={r.y} x1={150} x2={MAT.x - 2} y1={r.y + MAT.h / 2} y2={r.y + MAT.h / 2} stroke={ROLE.MODEL} strokeWidth={2.4} />
-        ))}
-      </g>
-
-      {/* THE QUERY MATRIX — two field questions, one batch */}
-      {ROWS.map((r, k) => (
-        <g key={k}>
-          <Label x={MAT.x} y={k === 0 ? 150 : 322} text={`row ${k} · ${FIELDS[k].name} question · ${r.pieces.length} pieces`} u={clamp01(matU * 3 - k)} size={15} weight={650} />
-          {r.pieces.map((p, i) => (
-            <Cell key={i} x={MAT.x + i * MAT.step} y={r.y} w={MAT.w} h={MAT.h} text={p} size={14} u={clamp01(matU * 6 - k * 2 - i * 0.5)} />
-          ))}
-          {range(COLS).map((i) => {
-            const real = i < r.pieces.length;
-            const u = real ? clamp01(stripU * 6 - i) : padU;
-            return <Label key={i} x={MAT.x + i * MAT.step + MAT.w / 2} y={r.y + MAT.h + 15} anchor="middle" text={real ? `✓ p+${i}` : '∅ mask'} u={u} size={13} color={real ? ROLE.CHECKED : ROLE.INVALID} mono />;
-          })}
-        </g>
-      ))}
-      {/* the PAD cell squares the batch — hatched, masked, never attended */}
-      {padU > 0.002 && (
-        <g opacity={padU} transform={`translate(${MAT.x + 4 * MAT.step} ${ROWS[0].y})`}>
-          <rect width={MAT.w} height={MAT.h} rx={6} fill="#1a0d12" stroke={ROLE.INVALID} strokeWidth={1.5} strokeDasharray="4 3" />
-          <path d="M6 38L38 6M22 38L50 10M6 22L22 6" stroke={ROLE.INVALID} strokeWidth={1} opacity={0.5} />
-          <text x={MAT.w / 2} y={27} textAnchor="middle" fill={ROLE.INVALID} fontSize={13} fontFamily={MONO}>
-            PAD
-          </text>
-        </g>
-      )}
-      {fenceU > 0.002 && (
-        <g opacity={fenceU}>
-          <path d={`M${MAT.x - 4} ${ROWS[0].y - 5}H${MAT.x + 4 * MAT.step - 6}V${ROWS[0].y + MAT.h + 22}H${MAT.x - 4}Z`} fill="none" stroke={ROLE.CHECKED} strokeWidth={2} pathLength={1} strokeDasharray={`${fenceU} 1`} />
-          <Label x={MAT.x} y={134} text="row 0 sees: shared state + own 4 pieces" size={14} color={ROLE.CHECKED} mono />
-        </g>
-      )}
-      <Label x={MAT.x} y={344} text="p = length of the shared context · positions continue from it" u={s.get(scene.posNoteU)} size={14} color={colors.MUTED} />
-      <Chip x={MAT.x} y={370} text="✕ not: two unrelated chat requests" color={ROLE.INVALID} fill="#2a0c14" size={14} u={s.get(scene.notChatU)} />
-
-      {/* the model window — rows enter together, one sweep serves both */}
-      {winU > 0.002 && (
-        <g opacity={winU}>
-          <rect x={WIN.x} y={WIN.y} width={WIN.w} height={WIN.h} rx={12} fill={ROLE.MODEL} fillOpacity={0.07} stroke={ROLE.MODEL} strokeWidth={2.4} />
-          {range(6).map((l) => (
-            <line key={l} x1={WIN.x + 22 + l * 25} x2={WIN.x + 22 + l * 25} y1={WIN.y + 14} y2={WIN.y + WIN.h - 14} stroke={ROLE.MODEL} strokeWidth={1.2} opacity={0.35} />
-          ))}
-          <Label x={WIN.x + WIN.w / 2} y={128} anchor="middle" text="model · one batched call" size={16} color={ROLE.MODEL} weight={650} />
-          {sweepU > 0.002 && sweepU < 0.998 && <rect x={WIN.x + 6 + sweepU * (WIN.w - 22)} y={WIN.y + 8} width={10} height={WIN.h - 16} rx={5} fill={colors.TEXT} opacity={0.8} />}
-        </g>
-      )}
-      {batchU > 0.002 &&
-        ROWS.map((r, k) => (
-          <rect key={k} x={lerp(MAT.x, WIN.x + 14, batchU)} y={r.y + 4} width={lerp(MAT_RIGHT - MAT.x, WIN.w - 28, batchU)} height={MAT.h - 8} rx={8} fill={ROLE.MODEL} opacity={0.2 + 0.35 * batchU * (1 - 0.6 * sweepU)} />
-        ))}
-
-      {/* next-piece scores per row; everything outside the permitted choices dims */}
-      <Label x={740} y={120} text="illustrative ranking scores · not probabilities" u={barsU} size={14} color={ROLE.PENDING} mono />
-      {barsU > 0.002 &&
-        ROWS.map((_, k) => (
-          <g key={k}>
-            <line x1={736} x2={1190} y1={BASE[k]} y2={BASE[k]} stroke={colors.MUTED} strokeWidth={1} opacity={0.6 * barsU} />
-            {range(VOCAB).map((i) => {
-              const c = CHOICE_BARS.indexOf(i);
-              const ok = c >= 0;
-              const h = VH(barScore(k, i)) * clamp01(barsU * 1.6 - (i / VOCAB) * 0.6);
-              const chosen = ok && c === FIELDS[k].pick;
-              const flown = chosen ? drops[k] : 0;
-              return (
-                <g key={i} opacity={ok ? 1 - 0.7 * flown : 1 - 0.8 * maskU}>
-                  <rect x={VX(i)!} y={BASE[k] - h} width={VX.bandwidth()} height={h} rx={2} fill={ok ? ROLE.MODEL : '#4b4580'} stroke={chosen && picks[k] > 0.5 ? ROLE.CHECKED : 'none'} strokeWidth={2.4} />
-                  {ok && <Label x={VX(i)! + VX.bandwidth() / 2} y={BASE[k] + 18} anchor="middle" text={FIELDS[k].choices[c]} u={maskU} size={14} mono color={chosen && picks[k] > 0.5 ? ROLE.CHECKED : colors.TEXT} />}
-                  {chosen && <Label x={VX(i)! + VX.bandwidth() / 2} y={BASE[k] - h - 8} anchor="middle" text="✓" u={picks[k]} size={17} color={ROLE.CHECKED} weight={800} />}
-                </g>
-              );
-            })}
-          </g>
-        ))}
-      <Chip x={740} y={362} text="policy: highest permitted score" color={ROLE.MODEL} size={14} u={s.get(scene.policyU)} />
-      <Chip x={740} y={398} text="? longer or colliding answers → more work" color={ROLE.PENDING} fill="#1a1405" size={14} dashed u={s.get(scene.moreU)} />
-
-      {/* the typed object: structure by code, values by selection */}
-      {objU > 0.002 && (
-        <g opacity={objU}>
-          <rect x={OBJ.x} y={OBJ.y} width={OBJ.w} height={OBJ.h} rx={12} fill="#0d1321" stroke={ROLE.OBSERVE} strokeWidth={1.5 + splitU} />
-          <Label x={OBJ.x + 18} y={OBJ.y + 24} text="output object · assembled by ordinary code" size={14} color={ROLE.OBSERVE} />
-          {[
-            { t: '{', x: OBJ.x + 30, y: LINE_Y[0], k: 0 },
-            { t: '"topic": ', x: OBJ.codeX, y: LINE_Y[1], k: 1 },
-            { t: ',', x: SLOTS[0].x + 8 * OBJ.ch, y: LINE_Y[1], k: 2 },
-            { t: '"urgency": ', x: OBJ.codeX, y: LINE_Y[2], k: 3 },
-            { t: '}', x: OBJ.x + 30, y: LINE_Y[3], k: 4 },
-          ].map((p) => (
-            <text key={p.k} x={p.x} y={p.y} fill={ROLE.OBSERVE} fontSize={18} fontFamily={MONO} opacity={codeO(p.k)}>
-              {p.t}
-            </text>
-          ))}
-          {SLOTS.map((sl, k) => {
-            const label = `"${FIELDS[k].choices[FIELDS[k].pick]}"`;
-            const w = label.length * OBJ.ch;
-            const landed = clamp01(drops[k] * 5 - 4);
-            return (
-              <g key={k}>
-                <rect x={sl.x - 3} y={sl.y - 19} width={w + 6} height={25} rx={4} fill="none" stroke={ROLE.CHECKED} strokeWidth={1.2 + splitU} strokeDasharray={landed > 0.5 ? undefined : '4 3'} opacity={codeO(k * 2 + 1)} />
-                <text x={sl.x} y={sl.y} fill={ROLE.CHECKED} fontSize={18} fontFamily={MONO} fontWeight={700} opacity={landed}>
-                  {label}
-                </text>
-              </g>
-            );
-          })}
-        </g>
-      )}
-      {/* the winning bars fly into their slots */}
-      {drops.map((d, k) => {
-        if (d <= 0.002 || d >= 0.998) return null;
-        const bi = CHOICE_BARS[FIELDS[k].pick];
-        const p0 = { x: VX(bi)! + VX.bandwidth() / 2, y: BASE[k] - 30 };
-        const p2 = { x: SLOTS[k].x + 40, y: SLOTS[k].y - 6 };
-        const p1 = { x: (p0.x + p2.x) / 2, y: p0.y + 30 };
-        const q = (a: number, m: number, z: number) => (1 - d) * (1 - d) * a + 2 * (1 - d) * d * m + d * d * z;
-        return <Chip key={k} x={q(p0.x, p1.x, p2.x)} y={q(p0.y, p1.y, p2.y)} anchor="middle" text={`◆ ${FIELDS[k].choices[FIELDS[k].pick]}`} color={ROLE.CHECKED} fill="#062a1e" size={14} />;
-      })}
-      {legendU > 0.002 && (
-        <g opacity={legendU}>
-          <Label x={930} y={428} text="code writes" size={16} color={ROLE.OBSERVE} weight={700} />
-          <Label x={930} y={450} text="names · punctuation" size={14} />
-          <Label x={930} y={470} text="the exact enum label" size={14} />
-          <Label x={930} y={490} text="booleans: real true / false" size={14} />
-          <Label x={930} y={522} text="◆ model selects" size={16} color={ROLE.CHECKED} weight={700} />
-          <Label x={930} y={543} text="which permitted choice" size={14} />
-        </g>
-      )}
-
-      {/* beat 6 — chapter 1's tape, with the structure pieces never generated */}
-      {tapeU > 0.002 && (
-        <g opacity={tapeU}>
-          {OUT_PIECES.map((p, i) => {
-            const dec = DECISION.has(i);
-            const su = dec ? 0 : clamp01(strikeU * 12 - i);
-            return (
-              <g key={i} opacity={clamp01(tapeU * 12 - i) * (1 - 0.6 * su)}>
-                <Cell x={TAPE.x + i * TAPE.step} y={TAPE.y} w={TAPE.w} h={TAPE.h} text={p} size={14} tone={dec ? ROLE.CHECKED : ROLE.MODEL} dashed={!dec} strong={dec ? 1 : 0} />
-                {su > 0.002 && <line x1={TAPE.x + i * TAPE.step + 4} x2={TAPE.x + i * TAPE.step + 4 + (TAPE.w - 8) * su} y1={TAPE.y + TAPE.h / 2} y2={TAPE.y + TAPE.h / 2} stroke={ROLE.INVALID} strokeWidth={2.4} />}
-              </g>
-            );
-          })}
-          <Label x={TAPE.x + 10 * TAPE.step + 8} y={TAPE.y + 21} text="✕ structure pieces: never generated here" u={clamp01(strikeU * 2 - 1)} size={15} weight={650} />
-        </g>
-      )}
-
-      {/* beats 7–8 — is there a link between the rows' NEW answers? */}
-      {indepU > 0.002 && (
-        <g opacity={1 - closeU}>
-          <path d={`M${MAT_RIGHT + 6} ${ROWS[0].y + 22}C${MAT_RIGHT + 44} ${ROWS[0].y + 30},${MAT_RIGHT + 44} ${ROWS[1].y + 14},${MAT_RIGHT + 8} ${ROWS[1].y + 22}`} fill="none" stroke={linkColor} strokeWidth={2.6} strokeDasharray={depU > 0.5 ? undefined : '6 5'} opacity={clamp01(indepU * 2)} />
-          {depU > 0.5 ? (
-            <path d={`M${MAT_RIGHT + 4} ${ROWS[1].y + 22}l12 -9l2 13Z`} fill={ROLE.PENDING} />
-          ) : (
-            <Label x={MAT_RIGHT + 35} y={ROWS[0].y + 66} anchor="middle" text="✕" size={22} color={ROLE.INVALID} weight={800} />
-          )}
-          <Label x={MAT.x} y={352} text="✓ independent: neither row sees the other's new answer" u={clamp01(indepU * 2 - 1) * (1 - clamp01(depU * 4))} size={15} color={ROLE.CHECKED} weight={650} />
-          <Label x={MAT.x} y={352} text="? if topic changed what urgency may mean: a real dependency" u={depU} size={15} color={ROLE.PENDING} weight={650} />
-          <Label x={MAT.x} y={374} text="→ represent it: ask in order, or choose jointly" u={clamp01(depU * 2 - 1)} size={15} />
-        </g>
-      )}
-      <StatusTag x={740} y={362} kind="INTENDED" text="contract, not yet the browser demo" u={clamp01(indepU * 2 - 1) * (1 - closeU)} />
-
-      </g>
-      <Panel x={250} y={392} w={780} h={150} u={closeU} stroke={ROLE.PENDING}>
-        <text x={640} y={456} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={750}>
-          Batch only what is truly independent.
-        </text>
-        <text x={640} y={494} textAnchor="middle" fill={colors.MUTED} fontSize={17}>
-          A real dependency gets represented — never assumed away.
-        </text>
-      </Panel>
-    </Camera>
+    <g>
+      <CastDefs id={ID} />
+      {out}
+    </g>
   );
 }
 

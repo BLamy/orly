@@ -185,11 +185,11 @@ function buildScene() {
   const rounds = ch('rounds');
   const roundsOp = ch('roundsOp');
   tl.tween(roundsOp, 1, { at: on(4, 'Sixty') - 0.05, dur: 0.4, ease: ease.enter });
-  tl.tween(rounds, 64, { at: on(4, 'Sixty'), dur: on(4, 'two#2') - on(4, 'Sixty'), ease: ease.linear });
+  tl.tween(rounds, 64, { at: on(4, 'Sixty'), dur: on(4, 'two') - on(4, 'Sixty'), ease: ease.linear });
   const settle = ch('settle');
-  tl.tween(settle, 1, { at: on(4, 'two#2'), dur: 2.0, ease: ease.linear });
+  tl.tween(settle, 1, { at: on(4, 'two'), dur: 2.0, ease: ease.linear });
   const bitsOp = ch('bitsOp');
-  tl.tween(bitsOp, 1, { at: on(4, 'two#2'), dur: 0.4, ease: ease.enter });
+  tl.tween(bitsOp, 1, { at: on(4, 'two'), dur: 0.4, ease: ease.enter });
   const sweep = ch('sweep');
   tl.tween(sweep, 1, { at: on(4, 'actual'), dur: 1.5, ease: ease.linear });
   const computed = ch('computed');

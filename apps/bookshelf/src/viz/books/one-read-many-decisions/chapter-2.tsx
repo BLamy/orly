@@ -1,355 +1,585 @@
-// Read the shared context once
-//
-// Book 2 "One Read, Many Decisions", chapter 2 — INTENDED RLCD CONTRACT,
-// grounded in the native reference. Sources: native engine
-// run_parallel_generation (one traced "prefill" call, then the prompt cache is
-// handed to a batch of field suffixes); charter — Qwen foundation invariants
-// 1–3; Reference and architecture decisions. Pieces and layers are SCHEMATIC;
-// the cost bars are unscaled. No zero-copy, speedup or memory figure is claimed.
-//
-// ONE persistent mechanism: the shared-context tape presses down into a layered
-// key/value matrix on the same d3 band scale (the trunk). That trunk is then
-// inspected (one position = keys + values at every layer), defended against
-// per-field re-reads, branched into two short field questions with their own
-// state, stretched into a long page to show its real cost, and finally asked
-// the awkward question: how does each branch actually receive it?
-//
-// BEATS (captions are parent-authored and fixed verbatim)
-//  1 the shared tape drops into the matrix; prefill sweeps layer by layer
-//  2 push in: one position holds keys and values — state, not a summary
-//  3 instructions + note are shared; ghost per-field re-reads fold away
-//  4 one logical prefill; two short field questions of unequal length
-//  5 both branches leave the same trunk, each with its own state
-//  6 a long page: the same matrix, many more positions — compute and memory
-//  7 shared, copied or broadcast? an open slab on every branch: measure it
-//  8 cleared stage: organize around decisions, count what remains
-import { linkHorizontal, range, scaleBand } from 'd3';
-import { Camera, Timeline, cameraInterp, colors, ease } from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { Cell, Chip, Label, NOTE_PIECES, Panel, ROLE, StatusTag, captionPlan, clamp01, hash01, heatColor, lerp } from './shared/rlcd-kit';
+// One Read, Many Decisions, chapter 2: the shared input is read once into one grid of kept state (18 pieces × 6
+// layers); it is opened to show keys and values, defended against per-field rereads, given two short question
+// branches, stretched to show what a long page costs, copied once per field, and counted.
+import type { ReactNode } from 'react';
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import {
+  Backdrop, Bracket, CREAM, CREAM_INK, CastDefs, Chip, Cross, DIM, GREY, INK, INSTR_PIECES, Label, NOTE_PIECES, SOFT, Stack, TEAL,
+  TEAL_DIM, TEAL_LIT, bump, clamp01, hash, lerp, mix, mono, rowLayout,
+} from './cast';
+import recording from './chapter-2.voice.json';
 
-/* ------------------------------------------------------------- narration */
-const CAPTIONS = [
-  'The first stage is called prefill. The model processes the shared input and builds internal state that later computations can reuse.',
-  'In a transformer, part of that state is a cache of keys and values. Think of it as reusable context, rather than a summary written in ordinary language.',
-  'For our support note, the text and the common instructions belong in that shared context. The model should not need a separate full reading for every field.',
-  'The constrained engine performs one logical shared prefill, then prepares a short question for each field we want to classify.',
-  'One branch asks for the topic. Another asks for urgency. Both start from the same common context, but each has its own question and continuation state.',
-  'This reuse does not make the input free. A long page can still be expensive to process, and the stored state can consume substantial memory.',
-  'It also does not guarantee that memory is shared without copies. The implementation must measure how it stores and supplies that state to each branch.',
-  'The gain we are investigating comes from organizing the work around the decisions we need, while accounting honestly for the work that remains.',
-] as const;
-const PLAN = captionPlan(CAPTIONS);
-const AT = PLAN.at;
+const voice = voiceTrack(recording);
+const ID = 'one-read-many-decisions-2';
+const on = voice.on;
 
-/* ---------------------------------------------------------------- layout */
-const INSTR = ['Class', 'ify', 'this', 'note', ':'];
-const PIECES = [...INSTR, ...NOTE_PIECES];
-const NC = PIECES.length; // 18 shared positions
+type E = (u: number) => number;
+const pr = (t: number, at: number, dur: number, e: E = ease.move) => e(clamp01((t - at) / dur));
+const life = (t: number, a: number, b: number, fin = 0.45, fout = 0.45) =>
+  Math.min(pr(t, a, fin, ease.enter), 1 - pr(t, b, fout, ease.move));
+
+// ── key moments ──────────────────────────────────────────────────────────
+const T = {
+  prefill: on(0, 'prefill'),
+  builds: on(0, 'builds'),
+  reuse: on(0, 'reuse'),
+  transformer: on(1, 'transformer'),
+  cache: on(1, 'cache'),
+  keys: on(1, 'keys'),
+  reusable: on(1, 'reusable'),
+  summary: on(1, 'summary'),
+  ordinary: on(1, 'ordinary'),
+  back: on(2, 'For'),
+  text: on(2, 'text'),
+  instructions: on(2, 'common'),
+  shared: on(2, 'shared'),
+  separate: on(2, 'separate'),
+  every: on(2, 'every'),
+  line2end: voice.end(2),
+  engine: on(3, 'engine'),
+  one: on(3, 'one'),
+  question: on(3, 'short'),
+  each: on(3, 'each'),
+  branch: on(4, 'branch'),
+  topic: on(4, 'topic'),
+  another: on(4, 'Another'),
+  urgency: on(4, 'urgency'),
+  same: on(4, 'same'),
+  own: on(4, 'own'),
+  notFree: on(5, 'free'),
+  long: on(5, 'long'),
+  expensive: on(5, 'expensive'),
+  stored: on(5, 'stored'),
+  memory: on(5, 'memory'),
+  guarantee: on(6, 'guarantee'),
+  copies: on(6, 'copies'),
+  measure: on(6, 'measure'),
+  gain: on(7, 'gain'),
+  organizing: on(7, 'organizing'),
+  decisions: on(7, 'decisions'),
+  accounting: on(7, 'accounting'),
+  honestly: on(7, 'honestly'),
+  remains: on(7, 'work#2'),
+};
+
+// ── the grid ─────────────────────────────────────────────────────────────
 const LAYERS = 6;
-const TRUNK = { x0: 100, x1: 874, tapeY: 84, tapeH: 38, y: 190, layerH: 38, rowH: 15 };
-const X = scaleBand<number>().domain(range(NC)).range([TRUNK.x0, TRUNK.x1]).paddingInner(0.08);
-const BW = X.bandwidth();
-const TRUNK_BOTTOM = TRUNK.y + LAYERS * TRUNK.layerH - 8;
-const KV_COL = 6; // the "export" position, inspected in beat 2
+const COL = 6; // the column that is opened: "export"
+const FULL = { x0: 70, pitch: 50, cw: 41 };
+const COMPACT = { x0: 110, pitch: 26, cw: 21 };
+const LONG_PITCH = 14.5;
+const GY0 = 200;
+const LP = 36;
+const CH = 28;
+const GRID_MID_Y = GY0 + (LAYERS * LP - (LP - CH)) / 2;
+// the opened column, pulled out of the grid into a tall tower of key and value tiles
+const TOWER = { x: 996, w: 236, y0: 176, pitch: 50, h: 40 };
 
-// beat 6 — a long page: 54 more positions squeezed into the same width
-const LONG_N = 54;
-const LONG_SX = 0.25;
-const XL = scaleBand<number>().domain(range(LONG_N)).range([TRUNK.x0 + (TRUNK.x1 - TRUNK.x0) * LONG_SX + 4, TRUNK.x1]).paddingInner(0.15);
-
-interface Branch {
-  name: string;
-  pieces: string[];
-  y: number;
+// the shared input as two cards over the grid: instructions over columns 0–4, the note over 5–17
+const CARD_Y = 128;
+const CARD_H = 44;
+const CARD_FS = 20;
+const INSTR_TEXT = 'Classify this note:';
+const NOTE_FULL = 'The export failed twice; I need the report for tomorrow.';
+function cardFor(text: string, pieces: string[], first: number, last: number) {
+  const x1 = FULL.x0 + first * FULL.pitch - 4;
+  const x2 = FULL.x0 + last * FULL.pitch + FULL.cw + 4;
+  const textW = x2 - x1 - 20;
+  const adv = textW / text.length;
+  const left = (x1 + x2) / 2 - textW / 2;
+  const centres: number[] = [];
+  let from = 0;
+  for (const p of pieces) {
+    const at = text.indexOf(p, from);
+    centres.push(left + (at + p.length / 2) * adv);
+    from = at + p.length;
+  }
+  return { text, x1, x2, textW, adv, centres, first };
 }
-const BRANCHES: Branch[] = [
-  { name: 'topic', pieces: ['"', 'topic', '":', '"'], y: 206 },
-  { name: 'urgency', pieces: ['"', 'urg', 'ency', '":', '"'], y: 346 },
+const CARDS = [cardFor(INSTR_TEXT, INSTR_PIECES, 0, 4), cardFor(NOTE_FULL, NOTE_PIECES, 5, 17)];
+
+// the question rows and their decision slots
+const ROW_X0 = 696;
+const QFS = 26;
+const QH = 62;
+const TOPIC_Q = ['"', 'topic', '":', '"'];
+const URG_Q = ['"', 'urg', 'ency', '":', '"'];
+const ROWS = [
+  { y: 232, pieces: TOPIC_Q, layout: rowLayout(TOPIC_Q, QFS, 8, ROW_X0, 18), count: 'topic question · 4 pieces' },
+  { y: 410, pieces: URG_Q, layout: rowLayout(URG_Q, QFS, 8, ROW_X0, 18), count: 'urgency question · 5 pieces' },
 ];
-const SUF = { x: 985, step: 43, w: 39, slabX: 905, slabW: 70 };
-const hlink = linkHorizontal<{ source: [number, number]; target: [number, number] }, [number, number]>();
-const BRANCH_LINKS = BRANCHES.map((b) => hlink({ source: [TRUNK.x1 + 6, 300], target: [SUF.slabX - 5, b.y + 65] }) ?? '');
+const SLOT_X = 1124;
 
-const CAM_HOME: CameraState = { x: 640, y: 360, k: 1 };
-const CAM_TRUNK: CameraState = { x: 480, y: 290, k: 1.12 };
+// decorative numbers for the opened column's keys and values
+const kv = (j: number, which: number) => {
+  const v = (hash(j, which + 7) * 2.4 - 1.2).toFixed(1);
+  return v.startsWith('-') ? `−${v.slice(1)}` : v;
+};
 
-/* -------------------------------------------------------------- timeline */
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_HOME, cameraInterp);
-  const tapeU = tl.channel('tapeU', 0);
-  const dropU = tl.channel('dropU', 0);
-  const prefillU = tl.channel('prefillU', 0);
-  const kvU = tl.channel('kvU', 0);
-  const kvNoteU = tl.channel('kvNoteU', 0);
-  const notSummaryU = tl.channel('notSummaryU', 0);
-  const groupU = tl.channel('groupU', 0);
-  const ghostU = tl.channel('ghostU', 0);
-  const mergeU = tl.channel('mergeU', 0);
-  const intendedU = tl.channel('intendedU', 0);
-  const sufU = tl.channel('sufU', 0);
-  const linkU = tl.channel('linkU', 0);
-  const branchU = tl.channel('branchU', 0);
-  const startU = tl.channel('startU', 0);
-  const longU = tl.channel('longU', 0);
-  const barsU = tl.channel('barsU', 0);
-  const slabU = tl.channel('slabU', 0);
-  const refU = tl.channel('refU', 0);
-  const closeU = tl.channel('closeU', 0);
-
-  CAPTIONS.forEach((text, i) => tl.caption({ at: AT[i], dur: PLAN.dur[i], text }));
-
-  /* — beat 1 · prefill — */
-  let b = AT[0];
-  tl.tween(tapeU, 1, { at: b + 0.3, dur: 1.8, ease: ease.linear });
-  tl.tween(dropU, 1, { at: b + 2.6, dur: 1.0, ease: ease.move });
-  tl.tween(prefillU, 1, { at: b + 3.3, dur: 3.6, ease: ease.linear });
-
-  /* — beat 2 · keys and values, not a summary — */
-  b = AT[1];
-  tl.tween(cam, CAM_TRUNK, { at: b + 0.1, dur: 1.4, ease: ease.move });
-  tl.tween(kvU, 1, { at: b + 1.2, dur: 0.8, ease: ease.enter });
-  tl.tween(kvNoteU, 1, { at: b + 4.2, dur: 0.6, ease: ease.enter });
-  tl.tween(notSummaryU, 1, { at: b + 7.0, dur: 0.5, ease: ease.pop });
-
-  /* — beat 3 · shared context; no separate full read per field — */
-  b = AT[2];
-  tl.tween(kvU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(kvNoteU, 0, { at: b + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(notSummaryU, 0, { at: b + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, CAM_HOME, { at: b + 0.2, dur: 1.4, ease: ease.move });
-  tl.tween(groupU, 1, { at: b + 0.9, dur: 1.2, ease: ease.draw });
-  tl.tween(ghostU, 1, { at: b + 5.2, dur: 0.9, ease: ease.enter });
-  tl.tween(mergeU, 1, { at: b + 8.2, dur: 1.3, ease: ease.move });
-
-  /* — beat 4 · one logical prefill, then a short question per field — */
-  b = AT[3];
-  tl.tween(intendedU, 1, { at: b + 0.6, dur: 0.6, ease: ease.enter });
-  tl.tween(sufU, 1, { at: b + 3.4, dur: 2.0, ease: ease.linear });
-
-  /* — beat 5 · two branches, one trunk — */
-  b = AT[4];
-  tl.tween(linkU, 1, { at: b + 0.4, dur: 1.5, ease: ease.draw });
-  tl.tween(branchU, 1, { at: b + 2.0, dur: 2.4, ease: ease.linear });
-  tl.tween(startU, 1, { at: b + 5.4, dur: 0.6, ease: ease.enter });
-
-  /* — beat 6 · the input is not free — */
-  b = AT[5];
-  tl.tween(startU, 0, { at: b + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(groupU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(longU, 1, { at: b + 0.9, dur: 2.6, ease: ease.move });
-  tl.tween(barsU, 1, { at: b + 1.2, dur: 0.6, ease: ease.enter });
-
-  /* — beat 7 · no promise of copy-free sharing — */
-  b = AT[6];
-  tl.tween(longU, 0, { at: b + 0.2, dur: 1.3, ease: ease.move });
-  tl.tween(barsU, 0, { at: b + 0.2, dur: 0.6, ease: ease.enter });
-  tl.tween(slabU, 1, { at: b + 1.7, dur: 0.8, ease: ease.enter });
-  tl.tween(refU, 1, { at: b + 6.0, dur: 0.6, ease: ease.enter });
-
-  /* — beat 8 · organize around decisions; count what remains — */
-  b = AT[7];
-  tl.tween(intendedU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(refU, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(closeU, 1, { at: b + 1.2, dur: 0.9, ease: ease.enter });
-  tl.hold(PLAN.end, 1.0);
-
-  return {
-    tl, cam, tapeU, dropU, prefillU, kvU, kvNoteU, notSummaryU, groupU, ghostU, mergeU, intendedU, sufU, linkU, branchU,
-    startU, longU, barsU, slabU, refU, closeU,
-  };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  return { tl, clock };
 }
-
 const scene = buildScene();
 
-/* ------------------------------------------------------------ the frame */
-export function Render({ s }: { s: SceneState }) {
-  const tapeU = s.get(scene.tapeU);
-  const dropU = s.get(scene.dropU);
-  const prefillU = s.get(scene.prefillU);
-  const kvU = s.get(scene.kvU);
-  const groupU = s.get(scene.groupU);
-  const ghostU = s.get(scene.ghostU);
-  const mergeU = s.get(scene.mergeU);
-  const sufU = s.get(scene.sufU);
-  const linkU = s.get(scene.linkU);
-  const branchU = s.get(scene.branchU);
-  const longU = s.get(scene.longU);
-  const barsU = s.get(scene.barsU);
-  const slabU = s.get(scene.slabU);
-  const closeU = s.get(scene.closeU);
+interface GridOpts {
+  x0: number;
+  pitch: number;
+  cw: number;
+  n: number;
+  /** 0..1 per cell: has this cell been computed */
+  fill: (i: number, j: number) => number;
+  lit: (i: number, j: number) => number;
+  open: number;
+  t: number;
+}
+function gridCells(o: GridOpts): ReactNode[] {
+  const out: ReactNode[] = [];
+  const faces = o.pitch >= 18;
+  for (let i = 0; i < o.n; i++) {
+    const left = o.x0 + i * o.pitch;
+    const w = o.cw;
+    for (let j = 0; j < LAYERS; j++) {
+      const f = o.fill(i, j);
+      if (f <= 0.01) continue;
+      const y = GY0 + j * LP + (1 - f) * -8;
+      const lit = o.lit(i, j);
+      const base = mix(TEAL_DIM, TEAL, 0.25 + 0.45 * hash(i, j) + 0.3 * lit);
+      const top = mix(base, '#ffffff', 0.3 + 0.2 * lit);
+      if (i === COL && o.open > 0.02) {
+        out.push(<rect key={`${i}-${j}`} x={left} y={y} width={w} height={CH} fill="none" stroke={TEAL_DIM} strokeWidth={1.5} strokeDasharray="4 4" opacity={o.open} />);
+        continue;
+      }
+      out.push(
+        <g key={`${i}-${j}`} opacity={f}>
+          {faces && <polygon points={`${left},${y} ${left + w},${y} ${left + w + 5},${y - 4} ${left + 5},${y - 4}`} fill={top} />}
+          <rect x={left} y={y} width={w} height={CH} fill={base} />
+          {lit > 0.4 && <rect x={left} y={y} width={w} height={CH} fill="#ffffff" opacity={0.18 * lit} />}
+        </g>,
+      );
+    }
+  }
+  return out;
+}
 
-  const sx = lerp(1, LONG_SX, longU);
-  const layerY = (l: number) => TRUNK.y + l * TRUNK.layerH;
-  const scanY = TRUNK.y + prefillU * LAYERS * TRUNK.layerH;
-  const ghostShow = ghostU * (1 - mergeU);
-  const groups = [
-    { a: 0, b: INSTR.length - 1, text: 'common instructions' },
-    { a: INSTR.length, b: NC - 1, text: 'the support note' },
+export function Render({ s }: { s: SceneState }) {
+  const t = s.get(scene.clock);
+  const stage: ReactNode[] = [];
+  const fixed: ReactNode[] = [];
+
+  // ── grid geometry, from the phases ──
+  const compact = pr(t, T.engine, 1.1);
+  const stretch = pr(t, T.long, 1.2) * (1 - pr(t, T.guarantee, 1.0));
+  const nCols = 18 + Math.round(54 * stretch);
+  const pitch0 = lerp(FULL.pitch, COMPACT.pitch, compact);
+  const pitch = lerp(pitch0, LONG_PITCH, stretch);
+  const x0 = lerp(FULL.x0, COMPACT.x0, compact);
+  const cw = lerp(lerp(FULL.cw, COMPACT.cw, compact), LONG_PITCH - 3, stretch);
+  const open = pr(t, T.transformer, 1.2) * (1 - pr(t, T.back, 1.0));
+  const kvOpen = pr(t, T.keys, 0.7) * (1 - pr(t, T.back, 0.5));
+  const gridRight = x0 + 18 * pitch - (pitch - cw);
+  const gridCx = (x0 + gridRight) / 2;
+
+  // prefill: a sweep down the layers, every column at once
+  const sweep = pr(t, T.prefill, 2.4, ease.linear);
+  // the long page: the new columns are read too, and it takes longer
+  const pageSweep = pr(t, T.long + 0.4, 3.0, ease.linear);
+  const fill = (i: number, j: number) => {
+    if (i < 18) return clamp01((sweep * LAYERS - j) * 2.5);
+    const u = clamp01(pageSweep * (54 + 6) - (i - 18));
+    return u;
+  };
+  const shimmer = (i: number, j: number) => {
+    // the state glows as it is built, and when it is named shared
+    const b = bump(pr(t, T.builds - 0.2 + i * 0.03, 1.4, ease.linear)) * 0.8;
+    const stamp = bump(pr(t, T.one + (i / 18) * 0.6, 0.9, ease.linear));
+    const sh = life(t, T.shared, T.separate - 0.3, 0.4, 0.6) * 0.6;
+    const pulse = bump(pr(t, T.reuse, 1.0, ease.linear)) * 0.6;
+    const keep = 0.12 + 0.1 * Math.sin(t * 1.5 - i * 0.35 + j * 0.6);
+    return Math.max(b, stamp, sh, pulse, keep);
+  };
+
+  // copies: two kinds — the three-way split in line 2, and the public code's copy per field in line 6
+  const split = pr(t, T.separate, 0.9) * (1 - pr(t, T.line2end + 0.1, 0.9));
+  const copy = pr(t, T.copies, 0.9) * (1 - pr(t, T.gain, 1.0));
+
+  const cells = gridCells({ x0, pitch, cw, n: nCols, fill, lit: shimmer, open, t });
+  const gH = LAYERS * LP - (LP - CH);
+  const sweepLine = (p: number, key: string, x1: number, x2: number) => {
+    if (p <= 0 || p >= 1) return null;
+    const y = GY0 - 6 + p * (gH + 12);
+    return (
+      <g key={key} opacity={bump(p)}>
+        <rect x={x1 - 10} y={y - 14} width={x2 - x1 + 20} height={28} fill={`url(#${ID}-tglow)`} />
+        <line x1={x1 - 14} y1={y} x2={x2 + 14} y2={y} stroke={TEAL_LIT} strokeWidth={3} />
+      </g>
+    );
+  };
+
+  // ── the grid itself (once, twice for the split, twice for the copy) ──
+  const gridGroup = (key: string, cx: number, cy: number, sc: number, extra?: ReactNode) => (
+    <g key={key} transform={`translate(${cx} ${cy}) scale(${sc}) translate(${-gridCx} ${-GRID_MID_Y})`}>
+      {cells}
+      {extra}
+    </g>
+  );
+  stage.push(<Backdrop key="bd" id={ID} cx={560} cy={320} />);
+  if (split > 0.001) {
+    const sc = lerp(1, 0.5, split);
+    const cx = lerp(gridCx, 430, split);
+    const sA = pr(t, T.separate + 0.6, 1.0, ease.linear);
+    const sB = pr(t, T.separate + 0.9, 1.0, ease.linear);
+    stage.push(
+      gridGroup('gA', cx, lerp(GRID_MID_Y, 178, split), sc, sweepLine(sA, 'swA', x0, gridRight)),
+      gridGroup('gB', cx, lerp(GRID_MID_Y, 418, split), sc, sweepLine(sB, 'swB', x0, gridRight)),
+    );
+    const lab = split * (1 - pr(t, T.line2end + 0.1, 0.4));
+    const cr = pr(t, T.every, 0.5, ease.draw);
+    stage.push(
+      <g key="splitL" opacity={lab}>
+        <Label x={680} y={190} anchor="start" size={30} fill={INK}>
+          topic reads all 18
+        </Label>
+        <Label x={680} y={430} anchor="start" size={30} fill={INK}>
+          urgency reads all 18
+        </Label>
+        <Cross x={430} y={178} r={46} draw={cr} color={INK} width={7} />
+        <Cross x={430} y={418} r={46} draw={cr} color={INK} width={7} />
+      </g>,
+    );
+  } else if (copy > 0.001) {
+    const sc = lerp(1, 0.64, copy);
+    stage.push(
+      gridGroup('cA', gridCx, lerp(GRID_MID_Y, ROWS[0].y, copy), sc),
+      gridGroup('cB', gridCx, lerp(GRID_MID_Y, ROWS[1].y, copy), sc),
+    );
+  } else {
+    stage.push(
+      gridGroup('g', gridCx, GRID_MID_Y, 1, (
+        <>
+          {sweepLine(sweep, 'sw', x0, gridRight)}
+          {pageSweep > 0 && pageSweep < 1 && stretch > 0.5 && (
+            <line x1={x0 + (18 + pageSweep * 54) * pitch} y1={GY0 - 14} x2={x0 + (18 + pageSweep * 54) * pitch} y2={GY0 + gH + 14} stroke={TEAL_LIT} strokeWidth={3} opacity={0.9} />
+          )}
+        </>
+      )),
+    );
+  }
+
+  // ── the shared input as two cards over the grid, a thread from each piece to its column ──
+  const namesOp = pr(t, 0, 0.5, ease.enter) * (1 - pr(t, T.separate - 0.4, 0.4));
+  if (namesOp > 0.01) {
+    const hiI = life(t, T.instructions, T.separate - 0.3, 0.4, 0.5);
+    const hiN = life(t, T.text, T.separate - 0.3, 0.4, 0.5);
+    const pulled = open;
+    CARDS.forEach((c, ci) => {
+      const hi = ci === 0 ? hiI : hiN;
+      const threads = c.centres.map((x, k) => {
+        const col = c.first + k;
+        const colX = FULL.x0 + col * FULL.pitch + FULL.cw / 2;
+        const isPulled = col === COL;
+        return (
+          <path
+            key={k}
+            d={`M ${x} ${CARD_Y + CARD_H / 2 + 2} C ${x} ${CARD_Y + CARD_H / 2 + 20}, ${colX} ${GY0 - 26}, ${colX} ${GY0 - 8}`}
+            fill="none"
+            stroke={isPulled && pulled > 0.1 ? TEAL_LIT : ci === 0 ? '#94a3b8' : '#cbbf9f'}
+            strokeWidth={isPulled && pulled > 0.1 ? 3 : 1.6}
+            opacity={0.75}
+          />
+        );
+      });
+      stage.push(
+        <g key={`card${ci}`} opacity={namesOp}>
+          {threads}
+          <rect x={c.x1} y={CARD_Y - CARD_H / 2} width={c.x2 - c.x1} height={CARD_H} rx={10} fill={ci === 0 ? mix('#2b3650', '#3b4a6a', hi) : mix('#e9dfc8', '#fffaf0', hi)} />
+          <text x={(c.x1 + c.x2) / 2} y={CARD_Y + 8} fontSize={CARD_FS} fontFamily={mono} style={{ fontFamily: mono }} fontWeight={700} fill={ci === 0 ? '#e2e8f0' : CREAM_INK} textAnchor="middle" textLength={c.textW} lengthAdjust="spacingAndGlyphs">
+            {c.text}
+          </text>
+          {ci === 1 && pulled > 0.05 && (
+            <rect x={c.centres[1] - c.adv * 3.2} y={CARD_Y + CARD_H / 2 - 5} width={c.adv * 6.4} height={4} rx={2} fill={TEAL} opacity={pulled} />
+          )}
+        </g>,
+      );
+    });
+  }
+
+  // ── line 0 labels ──
+  const l0 = 1 - pr(t, voice.at(1), 0.5);
+  stage.push(
+    <Label key="pf" x={1000} y={286} anchor="start" size={44} fill={TEAL_LIT} weight={700} op={pr(t, T.prefill, 0.5, ease.enter) * l0}>
+      prefill
+    </Label>,
+    <Label key="pf1" x={1000} y={330} anchor="start" size={30} fill={INK} op={pr(t, T.prefill + 2.3, 0.5, ease.enter) * l0}>
+      1 pass
+    </Label>,
+    <Label key="pf6" x={1000} y={380} anchor="start" size={24} fill={DIM} op={pr(t, T.prefill + 2.3, 0.5, ease.enter) * l0}>
+      6 layers (a sketch)
+    </Label>,
+  );
+
+  // ── line 1: one column pulled out into a tower of keys and values ──
+  if (open > 0.01) {
+    const colLeft = FULL.x0 + COL * FULL.pitch;
+    const tiles: ReactNode[] = [];
+    for (let j = 0; j < LAYERS; j++) {
+      const u = clamp01(open * 1.4 - j * 0.07);
+      const x = lerp(colLeft, TOWER.x, u);
+      const y = lerp(GY0 + j * LP, TOWER.y0 + j * TOWER.pitch, u);
+      const w = lerp(FULL.cw, TOWER.w, u);
+      const h = lerp(CH, TOWER.h, u);
+      const gap = 10 * kvOpen;
+      const half = (w - gap) / 2;
+      [0, 1].forEach((which) => {
+        const tx = x + which * (half + gap);
+        const fillC = which === 0 ? mix(TEAL_DIM, TEAL, 0.55 + 0.25 * hash(j, 2)) : mix(TEAL_DIM, '#5eead4', 0.4 + 0.25 * hash(j, 5));
+        tiles.push(
+          <g key={`${j}-${which}`}>
+            <rect x={tx} y={y} width={half} height={h} rx={5} fill={fillC} />
+            <rect x={tx} y={y} width={half} height={h} rx={5} fill={`url(#${ID}-sheen)`} />
+          </g>,
+        );
+      });
+      // one line of numbers per layer: its key and its value
+      if (kvOpen > 0.3) {
+        tiles.push(
+          <text key={`n${j}`} y={y + h * 0.7} fontSize={22} fontFamily={mono} style={{ fontFamily: mono }} fontWeight={700} fill="#042f2e" textAnchor="middle" opacity={kvOpen}>
+            <tspan x={x + half / 2}>{kv(j, 0)}</tspan>
+            <tspan x={x + half + gap + half / 2}>{kv(j, 1)}</tspan>
+          </text>,
+        );
+      }
+    }
+    stage.push(<g key="tower">{tiles}</g>);
+    stage.push(
+      <Label key="twK" x={TOWER.x + TOWER.w / 4} y={TOWER.y0 - 16} size={26} fill={TEAL_LIT} op={kvOpen}>
+        K = key
+      </Label>,
+      <Label key="twV" x={TOWER.x + (3 * TOWER.w) / 4} y={TOWER.y0 - 16} size={26} fill={TEAL_LIT} op={kvOpen}>
+        V = value
+      </Label>,
+    );
+  }
+  const bub = life(t, T.summary, T.back, 0.4, 0.4);
+  if (bub > 0.01) {
+    const bx = 96;
+    const by = 436;
+    stage.push(
+      <g key="bubble" opacity={bub}>
+        <path d={`M ${bx} ${by} h 300 a 14 14 0 0 1 14 14 v 36 a 14 14 0 0 1 -14 14 h -260 l -18 16 l 2 -16 h -24 a 14 14 0 0 1 -14 -14 v -36 a 14 14 0 0 1 14 -14 z`} fill="#1c2436" stroke={SOFT} strokeWidth={2} />
+        <text x={bx + 150} y={by + 41} fontSize={26} fontWeight={600} fill={SOFT} textAnchor="middle">
+          “export failed…”
+        </text>
+        <Cross x={bx + 150} y={by + 32} r={30} draw={pr(t, T.ordinary - 0.3, 0.5, ease.draw)} color={INK} width={5} />
+      </g>,
+      <Label key="nnw" x={bx + 340} y={by + 42} anchor="start" size={30} fill={INK} op={bub * pr(t, T.ordinary, 0.4, ease.enter)}>
+        numbers, not words
+      </Label>,
+    );
+  }
+
+  // ── line 2: what is shared ──
+  const brY = GY0 + gH + 22;
+  const noteBr = life(t, T.text, T.separate - 0.4, 0.4, 0.4);
+  const instrBr = life(t, T.instructions, T.separate - 0.4, 0.4, 0.4);
+  const sharedBr = life(t, T.shared, T.separate - 0.4, 0.4, 0.4);
+  const colEdge = (i: number) => FULL.x0 + i * FULL.pitch;
+  stage.push(
+    <Bracket key="brI" x1={colEdge(0)} x2={colEdge(5) - 8} y={brY} up={false} color={SOFT} op={instrBr * (1 - sharedBr)} width={3} />,
+    <Bracket key="brN" x1={colEdge(5)} x2={colEdge(18) - 8} y={brY} up={false} color={CREAM} op={noteBr * (1 - sharedBr)} width={3} />,
+    <Label key="brIL" x={(colEdge(0) + colEdge(5) - 8) / 2} y={brY + 38} size={26} fill={SOFT} op={instrBr * (1 - sharedBr)}>
+      instructions 5
+    </Label>,
+    <Label key="brNL" x={(colEdge(5) + colEdge(18)) / 2} y={brY + 38} size={26} fill={CREAM} op={noteBr * (1 - sharedBr)}>
+      note 13
+    </Label>,
+    <Bracket key="brS" x1={colEdge(0)} x2={colEdge(18) - 8} y={brY} up={false} color={TEAL_LIT} op={sharedBr} width={3} />,
+    <Label key="brSL" x={(colEdge(0) + colEdge(18)) / 2} y={brY + 40} size={30} fill={TEAL_LIT} op={sharedBr}>
+      shared: 5 + 13 = 18 pieces
+    </Label>,
+  );
+  stage.push(
+    <Label key="oneRead" x={1000} y={300} anchor="start" size={32} fill={INK} op={life(t, T.line2end + 0.6, T.engine + 1.4, 0.5, 0.5)}>
+      one read
+    </Label>,
+    <Label key="oneRead2" x={1000} y={340} anchor="start" size={26} fill={DIM} op={life(t, T.line2end + 0.6, T.engine + 1.4, 0.5, 0.5)}>
+      not one per field
+    </Label>,
+  );
+
+  // ── line 3: one prefill stamp ──
+  const blockRight = COMPACT.x0 + 18 * COMPACT.pitch - (COMPACT.pitch - COMPACT.cw);
+  const blockCx = (COMPACT.x0 + blockRight) / 2;
+  stage.push(
+    <Label key="stamp" x={blockCx} y={GY0 - 40} size={40} fill={TEAL_LIT} weight={700} op={life(t, T.one, T.long - 0.2, 0.4, 0.5) * (1 - copy)}>
+      1 prefill
+    </Label>,
+  );
+
+  // ── question rows, branches and decision slots ──
+  const rowsAway = pr(t, T.long - 0.3, 0.5) * (1 - pr(t, T.copies + 0.3, 0.6));
+  ROWS.forEach((r, ri) => {
+    const inAt = ri === 0 ? T.question : T.each;
+    const rowIn = pr(t, inAt, 0.5, ease.enter);
+    const op = rowIn * (1 - rowsAway);
+    if (op <= 0.01) return;
+    // the branch from the shared state
+    const brIn = pr(t, ri === 0 ? T.branch : T.another, 0.8, ease.draw);
+    const sameP = life(t, T.same, T.notFree, 0.5, 0.8);
+    const startY = lerp(GRID_MID_Y + (r.y - GRID_MID_Y) * 0.2, r.y, copy);
+    const startX = blockRight + 8 - copy * (blockRight - blockCx) * 0.36;
+    const endX = ROW_X0 - 12;
+    if (brIn > 0.01) {
+      const d = `M ${startX} ${startY} C ${startX + 60} ${startY}, ${endX - 60} ${r.y}, ${endX} ${r.y}`;
+      stage.push(
+        <g key={`br${ri}`} opacity={op}>
+          <path d={d} fill="none" stroke={TEAL} strokeWidth={8 + 4 * sameP} strokeLinecap="round" opacity={0.55} pathLength={1} strokeDasharray={`${brIn} 1`} />
+          {brIn > 0.99 && <path d={d} fill="none" stroke={TEAL_LIT} strokeWidth={2.5} strokeDasharray="8 12" strokeDashoffset={-t * 30} opacity={0.4 + 0.6 * sameP} />}
+        </g>,
+      );
+    }
+    // the pieces of the question
+    r.pieces.forEach((p, k) => {
+      const u = clamp01(rowIn * 2.2 - k * 0.25);
+      if (u <= 0.01) return;
+      const cx = r.layout.xs[k] + r.layout.ws[k] / 2;
+      stage.push(<Chip key={`q${ri}${k}`} id={ID} x={cx} y={r.y - (1 - u) * 30} w={r.layout.ws[k]} h={QH} text={p} fs={QFS} op={op * u} />);
+      // own continuation state
+      const own = pr(t, T.own + ri * 0.2 + k * 0.08, 0.5, ease.enter);
+      if (own > 0.01)
+        stage.push(
+          <Stack key={`qs${ri}${k}`} x={cx} top={r.y + QH / 2 + 12} w={r.layout.ws[k] * 0.6} n={3} pitch={10} grow={own} lit={1 - pr(t, T.own + 1.2, 2.5, ease.linear)} op={op} />,
+        );
+    });
+    stage.push(
+      <Label key={`qc${ri}`} x={ROW_X0} y={r.y - QH / 2 - 16} anchor="start" size={24} fill={DIM} op={op * life(t, inAt + 0.2, T.same, 0.5, 0.5)}>
+        {r.count}
+      </Label>,
+    );
+    // the decision slot at the end of the row
+    const slotIn = pr(t, ri === 0 ? T.topic : T.urgency, 0.5, ease.pop);
+    if (slotIn > 0.01) {
+      const pulse = bump(pr(t, T.organizing + ri * 0.15, 1.0, ease.linear)) + bump(pr(t, T.decisions + ri * 0.15, 1.0, ease.linear));
+      const breathe = 0.2 + 0.15 * Math.sin(t * 1.7 + ri * 2);
+      stage.push(
+        <Chip key={`slot${ri}`} id={ID} x={SLOT_X} y={r.y} w={84 * (0.6 + 0.4 * slotIn)} h={QH * (0.6 + 0.4 * slotIn)} text="?" fs={34} v={1} op={op * clamp01(slotIn)} glow={Math.max(breathe, pulse)} />,
+      );
+    }
+    const ownL = life(t, T.own + 0.5, T.notFree + 0.5, 0.5, 0.5);
+    stage.push(
+      <Label key={`own${ri}`} x={SLOT_X - 40} y={r.y + QH / 2 + 40} anchor="start" size={24} fill={TEAL_LIT} op={op * ownL}>
+        own state
+      </Label>,
+    );
+  });
+
+  // ── line 5: a long page, and memory ──
+  const longL = life(t, T.long, T.guarantee, 0.5, 0.5);
+  stage.push(
+    <Label key="long" x={COMPACT.x0} y={GY0 - 30} anchor="start" size={30} fill={INK} op={longL}>
+      a long page: 18 + 54 = 72 pieces
+    </Label>,
+    <Label key="longM" x={COMPACT.x0 + 18 * LONG_PITCH * 4 - 3} y={GY0 - 30} anchor="end" size={24} fill={DIM} op={longL}>
+      made-up page
+    </Label>,
+    <Label key="heavy" x={COMPACT.x0} y={GY0 + gH + 48} anchor="start" size={28} fill={INK} op={life(t, T.expensive, T.guarantee, 0.5, 0.5)}>
+      reading it is heavy work
+    </Label>,
+  );
+  const memIn = pr(t, T.stored, 1.0);
+  const memOp = Math.min(pr(t, T.stored, 0.4, ease.enter), 1 - pr(t, T.guarantee, 0.5));
+  if (memOp > 0.01) {
+    const mx0 = 140;
+    const mw = 1000;
+    const my = 84;
+    const mh = 44;
+    const wW = mw * 0.65 * clamp01(memIn * 1.6);
+    const sW = mw * 0.3 * clamp01(memIn * 1.6 - 0.6);
+    stage.push(
+      <g key="mem" opacity={memOp}>
+        <rect x={mx0} y={my} width={mw} height={mh} rx={10} fill="#111827" stroke="#3b4a66" strokeWidth={2} />
+        <rect x={mx0} y={my} width={wW} height={mh} rx={10} fill={GREY} />
+        <rect x={mx0 + mw * 0.65} y={my} width={sW} height={mh} fill={TEAL} />
+        <rect x={mx0} y={my} width={mw} height={mh} rx={10} fill={`url(#${ID}-sheen)`} />
+        <Label x={mx0 + 16} y={my + 32} anchor="start" size={24} fill={INK} op={clamp01(memIn * 2 - 0.4)}>
+          model weights ~65%
+        </Label>
+        <Label x={mx0 + mw * 0.65 + 14} y={my + 32} anchor="start" size={24} fill="#042f2e" op={clamp01(memIn * 2 - 1)}>
+          request state ~30%
+        </Label>
+        <Label x={mx0 + mw} y={my - 14} anchor="end" size={22} fill={DIM} op={pr(t, T.memory, 0.5, ease.enter)}>
+          one 13B model, 40 GB GPU (vLLM paper)
+        </Label>
+        <Label x={mx0} y={my - 14} anchor="start" size={24} fill={INK} op={pr(t, T.stored + 0.3, 0.5, ease.enter)}>
+          GPU memory
+        </Label>
+      </g>,
+    );
+  }
+
+  // ── line 6: a copy per field, and measure ──
+  stage.push(
+    <Label key="copyL" x={blockCx} y={104} size={28} fill={INK} op={life(t, T.copies + 0.3, T.gain, 0.5, 0.6)}>
+      public code: a copy per field
+    </Label>,
+  );
+  const ruler = life(t, T.measure, T.gain, 0.5, 0.6);
+  if (ruler > 0.01) {
+    const rx = 72;
+    const y1 = 168;
+    const y2 = 476;
+    const grow = pr(t, T.measure, 0.8, ease.draw);
+    const ticks: ReactNode[] = [];
+    for (let y = y1; y <= lerp(y1, y2, grow); y += 14) {
+      const big = Math.round((y - y1) / 14) % 5 === 0;
+      ticks.push(<line key={y} x1={rx} y1={y} x2={rx + (big ? 18 : 10)} y2={y} stroke="#e2e8f0" strokeWidth={2} />);
+    }
+    stage.push(
+      <g key="ruler" opacity={ruler}>
+        <line x1={rx} y1={y1} x2={rx} y2={lerp(y1, y2, grow)} stroke="#e2e8f0" strokeWidth={3} />
+        {ticks}
+      </g>,
+      <Label key="measL" x={blockCx} y={144} size={28} fill={INK} op={ruler}>
+        measure, don't assume
+      </Label>,
+    );
+  }
+
+  // ── line 7: the honest ledger ──
+  const ledger = [
+    { text: '1 prefill', at: T.accounting, x: 340 },
+    { text: '2 questions', at: T.honestly, x: 640 },
+    { text: '2 copies', at: T.remains, x: 940 },
   ];
+  ledger.forEach((l, i) => {
+    const u = pr(t, l.at, 0.5, ease.enter);
+    if (u <= 0.01) return;
+    stage.push(
+      <g key={`led${i}`} opacity={u}>
+        <Label x={l.x} y={126 - (1 - u) * 12} size={36} fill={i === 0 ? TEAL_LIT : i === 1 ? INK : SOFT} weight={700}>
+          {l.text}
+        </Label>
+        {i > 0 && <circle cx={(l.x + ledger[i - 1].x) / 2} cy={114} r={5} fill={DIM} />}
+      </g>,
+    );
+  });
+
+  fixed.push(
+    <Label key="ex" x={1210} y={72} anchor="end" size={24} fill={DIM} weight={500} op={pr(t, 0.1, 0.5, ease.enter) * (1 - life(t, T.stored, T.guarantee, 0.3, 0.5))}>
+      made-up example
+    </Label>,
+  );
 
   return (
-    <Camera {...s.get(scene.cam)}>
-      {/* beat 8 — the working content fades back so the closing panel reads alone */}
-      <g opacity={1 - 0.85 * closeU}>
-      <Label x={TRUNK.x0} y={62} text="shared context"u={clamp01(tapeU * 4) * (1 - longU)} size={18} weight={700} />
-      <Label x={TRUNK.x0 + 140} y={62} text="schematic pieces · not real tokenization" u={clamp01(tapeU * 4) * (1 - longU)} size={14} color={ROLE.PENDING} mono />
-      <Label x={TRUNK.x0} y={62} text="a long page: the same read, many more positions" u={longU} size={18} weight={700} />
-
-      {/* the shared tape — and its ghost pressing down into the matrix */}
-      <g opacity={1 - 0.85 * longU}>
-        {PIECES.map((p, i) => (
-          <Cell key={i} x={X(i)!} y={TRUNK.tapeY} w={BW} h={TRUNK.tapeH} text={p} size={12} u={clamp01(tapeU * (NC + 2) - i)} tone={ROLE.OBSERVE} fill="#0b1a2b" />
-        ))}
-      </g>
-      {dropU > 0.002 && dropU < 0.998 &&
-        PIECES.map((_, i) => (
-          <rect key={i} x={X(i)!} y={lerp(TRUNK.tapeY, TRUNK.y, dropU)} width={BW} height={lerp(TRUNK.tapeH, TRUNK.rowH, dropU)} rx={5} fill={ROLE.OBSERVE} opacity={0.35 * (1 - dropU)} />
-        ))}
-
-      {/* beat 3 — what belongs in the shared context */}
-      {groups.map((g) => {
-        const xa = X(g.a)!;
-        const xb = X(g.b)! + BW;
-        return (
-          <g key={g.text} opacity={groupU}>
-            <path d={`M${xa} 130v8H${xb}v-8`} fill="none" stroke={ROLE.OBSERVE} strokeWidth={1.8} pathLength={1} strokeDasharray={`${groupU} 1`} />
-            <Label x={(xa + xb) / 2} y={160} anchor="middle" text={g.text} size={15} color={ROLE.OBSERVE} />
-          </g>
-        );
-      })}
-
-      {/* beat 3 — ghost re-reads that the shared trunk makes unnecessary */}
-      {ghostShow > 0.002 &&
-        [2, 1].map((n) => {
-          const off = n * 16 * (1 - mergeU);
-          return <rect key={n} x={TRUNK.x0 - 4 + off} y={TRUNK.y - 4 + off} width={TRUNK.x1 - TRUNK.x0 + 8} height={TRUNK_BOTTOM - TRUNK.y + 8} rx={8} fill="#0a0e1a" fillOpacity={0.7} stroke={ROLE.INVALID} strokeWidth={1.6} strokeDasharray="7 5" opacity={ghostShow} />;
-        })}
-      <Chip x={TRUNK.x1} y={470} anchor="end" text="✕ not needed: a separate full read per field" color={ROLE.INVALID} fill="#2a0c14" size={14} u={ghostShow} />
-      <Chip x={TRUNK.x1} y={470} anchor="end" text="✓ one trunk, read once" color={ROLE.CHECKED} fill="#062a1e" size={14} u={clamp01(mergeU * 2 - 1) * (1 - clamp01(sufU * 4))} />
-
-      {/* THE TRUNK: keys and values for every position at every layer */}
-      <g transform={`translate(${TRUNK.x0} 0) scale(${sx} 1) translate(${-TRUNK.x0} 0)`}>
-        {range(NC).map((c) => (
-          <g key={c} opacity={c === KV_COL ? 1 : 1 - 0.7 * kvU}>
-            {range(LAYERS).map((l) => {
-              const uk = clamp01(prefillU * LAYERS - l);
-              const uv = clamp01(prefillU * LAYERS - l - 0.4);
-              if (uk <= 0.002) return null;
-              return (
-                <g key={l}>
-                  <rect x={X(c)!} y={layerY(l)} width={BW} height={TRUNK.rowH} rx={3} fill={heatColor(0.3 + 0.7 * hash01(c, l))} opacity={uk} />
-                  <rect x={X(c)!} y={layerY(l) + TRUNK.rowH + 2} width={BW} height={TRUNK.rowH} rx={3} fill={heatColor(0.2 + 0.6 * hash01(c + 31, l))} stroke={ROLE.MODEL} strokeWidth={0.8} opacity={uv * 0.85} />
-                </g>
-              );
-            })}
-          </g>
-        ))}
-      </g>
-      {/* long-page positions fill the freed width */}
-      {longU > 0.002 &&
-        range(LONG_N).map((c) => {
-          const u = clamp01(longU * 1.25 * LONG_N - c) * longU;
-          if (u <= 0.002) return null;
-          return (
-            <g key={c} opacity={u}>
-              {range(LAYERS).map((l) => (
-                <rect key={l} x={XL(c)!} y={layerY(l)} width={XL.bandwidth()} height={TRUNK.rowH * 2 + 2} rx={2} fill={heatColor(0.25 + 0.7 * hash01(c + 70, l))} />
-              ))}
-            </g>
-          );
-        })}
-      {range(LAYERS).map((l) => (
-        <g key={l} opacity={clamp01(prefillU * LAYERS - l)}>
-          <Label x={70} y={layerY(l) + 22} anchor="end" text={`L${l + 1}`} size={14} color={colors.MUTED} mono />
-          <Label x={93} y={layerY(l) + 12} anchor="end" text="K" size={12} color={ROLE.MODEL} mono />
-          <Label x={93} y={layerY(l) + 29} anchor="end" text="V" size={12} color={ROLE.MODEL} mono />
-        </g>
-      ))}
-      {prefillU > 0.002 && prefillU < 0.998 && (
-        <g>
-          <line x1={TRUNK.x0 - 6} x2={TRUNK.x1 + 6} y1={scanY} y2={scanY} stroke={colors.TEXT} strokeWidth={2} opacity={0.85} />
-          <Label x={TRUNK.x1 + 14} y={scanY + 5} text="PREFILL · every position, layer by layer" size={15} color={ROLE.MODEL} weight={650} />
-        </g>
-      )}
-      <Label x={TRUNK.x0} y={TRUNK_BOTTOM + 28} text="prefill × 1 → reusable state (schematic layers)" u={clamp01(prefillU * 8 - 7) * (1 - s.get(scene.kvNoteU)) * (1 - ghostU) * (1 - barsU)} size={15} color={ROLE.MODEL} />
-
-      {/* beat 2 — one position, inspected */}
-      {kvU > 0.002 && (
-        <g opacity={kvU}>
-          <rect x={X(KV_COL)! - 4} y={TRUNK.y - 5} width={BW + 8} height={TRUNK_BOTTOM - TRUNK.y + 10} rx={7} fill="none" stroke={colors.TEXT} strokeWidth={2} />
-          <path d={`M${X(KV_COL)! + BW + 4} ${TRUNK.y + 7}H${TRUNK.x1 + 22}M${X(KV_COL)! + BW + 4} ${TRUNK.y + 24}H${TRUNK.x1 + 22}`} stroke={colors.TEXT} strokeWidth={1.4} />
-          <Label x={TRUNK.x1 + 30} y={TRUNK.y + 12} text="K · keys" size={17} weight={650} />
-          <Label x={TRUNK.x1 + 30} y={TRUNK.y + 34} text="V · values" size={17} weight={650} />
-          <Label x={TRUNK.x1 + 30} y={TRUNK.y + 62} text="one position," size={14} color={colors.MUTED} />
-          <Label x={TRUNK.x1 + 30} y={TRUNK.y + 80} text="every layer" size={14} color={colors.MUTED} />
-        </g>
-      )}
-      <Label x={TRUNK.x0} y={TRUNK_BOTTOM + 28} text="reusable context: numbers the model can attend to again" u={s.get(scene.kvNoteU)} size={16} weight={650} />
-      <Chip x={TRUNK.x1 + 150} y={TRUNK_BOTTOM + 50} anchor="end" text="✕ not a summary written in ordinary language" color={ROLE.INVALID} fill="#2a0c14" size={14} u={s.get(scene.notSummaryU)} />
-
-      {/* beats 4–5 — two short field questions, each with its own state */}
-      {linkU > 0.002 &&
-        BRANCH_LINKS.map((d, k) => <path key={k} d={d} fill="none" stroke={ROLE.MODEL} strokeWidth={2.4} pathLength={1} strokeDasharray={`${clamp01(linkU * 1.3 - k * 0.3)} 1`} />)}
-      {BRANCHES.map((br, k) => {
-        const u = clamp01(sufU * 2 - k * 0.8);
-        if (u <= 0.002) return null;
-        return (
-          <g key={br.name}>
-            <Label x={SUF.slabX} y={br.y - 12} text={`${br.name} question · ${br.pieces.length} pieces`} u={u} size={15} weight={650} />
-            {br.pieces.map((p, i) => (
-              <Cell key={i} x={SUF.x + i * SUF.step} y={br.y} w={SUF.w} h={38} text={p} size={12} u={clamp01(u * 3 - i * 0.4)} />
-            ))}
-            {/* the branch's own continuation state */}
-            {br.pieces.map((_, i) =>
-              range(LAYERS).map((l) => {
-                const bu = clamp01(branchU * 2.4 - i * 0.2 - l * 0.08);
-                if (bu <= 0.002) return null;
-                return <rect key={`${i}-${l}`} x={SUF.x + i * SUF.step} y={br.y + 44 + l * 7} width={SUF.w} height={5} rx={1.5} fill={heatColor(0.3 + 0.7 * hash01(i + 9 * k, l + 3))} opacity={bu} />;
-              }),
-            )}
-            <Label x={SUF.x + br.pieces.length * SUF.step + 4} y={br.y + 70} text="◆ own" u={clamp01(branchU * 2 - 1)} size={14} color={ROLE.MODEL} mono />
-            {/* how the trunk reaches this branch is an open, measurable question */}
-            <g opacity={slabU}>
-              <rect x={SUF.slabX} y={br.y + 44} width={SUF.slabW} height={40} rx={5} fill="#1a1405" stroke={ROLE.PENDING} strokeWidth={1.5} strokeDasharray="5 4" />
-              <Label x={SUF.slabX + SUF.slabW / 2} y={br.y + 69} anchor="middle" text="trunk ?" size={13} color={ROLE.PENDING} mono />
-            </g>
-          </g>
-        );
-      })}
-      <Label x={TRUNK.x1} y={TRUNK_BOTTOM + 28} anchor="end" text="both branches start from this state ▸" u={s.get(scene.startU)} size={15} color={ROLE.MODEL} weight={650} />
-      <Label x={SUF.slabX} y={462} text="shared, copied, or broadcast? measure it" u={slabU * (1 - closeU)} size={15} color={ROLE.PENDING} weight={650} />
-
-      {/* beat 6 — the costs that remain (unscaled) */}
-      {barsU > 0.002 && (
-        <g opacity={barsU}>
-          <Label x={TRUNK.x0} y={450} text="prefill compute grows with the input · 18 positions → 72 (schematic)" size={14} />
-          <rect x={TRUNK.x0} y={456} width={lerp(190, 770, longU)} height={13} rx={4} fill={ROLE.MODEL} />
-          <Label x={TRUNK.x0} y={494} text="stored keys + values: every position × every layer" size={14} />
-          <rect x={TRUNK.x0} y={500} width={lerp(190, 770, longU)} height={13} rx={4} fill="none" stroke={ROLE.PENDING} strokeWidth={1.6} />
-          <rect x={TRUNK.x0} y={500} width={lerp(190, 770, longU)} height={13} rx={4} fill={ROLE.PENDING} opacity={0.45} />
-          <Label x={TRUNK.x0} y={536} text="unscaled · illustrative, not measured" size={13} color={ROLE.PENDING} mono />
-          <Label x={TRUNK.x0} y={566} text="saved: the 18-position trunk is read once" size={14} color={ROLE.CHECKED} weight={650} />
-          <Label x={TRUNK.x0} y={588} text="still runs: each field's own 4–5 question pieces, and its state" size={14} color={colors.TEXT} weight={650} />
-        </g>
-      )}
-
-      <StatusTag x={TRUNK.x0} y={540} kind="INTENDED" text="design calls for one shared prefill, then field questions" u={s.get(scene.intendedU) * (1 - barsU)} />
-      <StatusTag x={700} y={540} kind="REFERENCE" text="native engine broadcasts cache rows" u={s.get(scene.refU)} />
-
-      </g>
-
-      {/* beat 8 — closing on an opaque panel */}
-      <Panel x={230} y={446} w={820} h={110} u={closeU} stroke={ROLE.MODEL}>
-        <text x={640} y={492} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={750}>
-          Organize the work around the decisions.
-        </text>
-        <text x={640} y={528} textAnchor="middle" fill={colors.MUTED} fontSize={17}>
-          Still counted: the prefill · the stored state · every branch
-        </text>
-      </Panel>
-    </Camera>
+    <g>
+      <CastDefs id={ID} />
+      {stage}
+      {fixed}
+    </g>
   );
 }
 

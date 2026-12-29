@@ -1,0 +1,631 @@
+{
+ "version": 1,
+ "slug": "explained-property-testing",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Oracle Problem",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Each example test's expected value is an oracle that a human worked out and supplied.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Barr et al., The Oracle Problem in Software Testing: A Survey (section 2)",
+       "url": "https://web.eecs.umich.edu/~weimerw/2018-481/readings/testoracles.pdf#page=4",
+       "quote": "A test oracle is a predicate that determines"
+      },
+      {
+       "label": "Barr et al., The Oracle Problem in Software Testing: A Survey (introduction)",
+       "url": "https://web.eecs.umich.edu/~weimerw/2018-481/readings/testoracles.pdf#page=1",
+       "quote": "the final source of test oracle information remains the human"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Run them. Eight out of eight, green. The function ships. And it is wrong on about a quarter of random lists of numbers up to ninety nine.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ECMAScript 23.1.3.30.2 CompareArrayElements",
+       "url": "https://tc39.es/ecma262/multipage/indexed-collections.html",
+       "quote": "Let xString be ? ToString ( x )."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The default sort compares elements as strings; for single-digit non-negative integers string order equals numeric order, so all eight examples agree with the true median.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ECMAScript 23.1.3.30.2 CompareArrayElements",
+       "url": "https://tc39.es/ecma262/multipage/indexed-collections.html",
+       "quote": "Let xString be ? ToString ( x )."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Compared as strings, '10' < '11' < '9', so the default sort gives 10, 11, 9 and index 1 returns 11; by number the middle of 9, 10, 11 is 10.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ECMAScript 23.1.3.30.2 CompareArrayElements",
+       "url": "https://tc39.es/ecma262/multipage/indexed-collections.html",
+       "quote": "Let xSmaller be ! IsLessThan ( xString , yString , true )."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "473 of 2,000 is 23.7%, which is nearly a quarter; the count is the scene's seeded run and was not re-run here, and the mechanism is the string sort.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ECMAScript 23.1.3.30.2 CompareArrayElements",
+       "url": "https://tc39.es/ecma262/multipage/indexed-collections.html",
+       "quote": "Let xString be ? ToString ( x )."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A test's expected value is a test oracle, and when automated oracles fall short a human supplies it.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Barr et al., The Oracle Problem in Software Testing: A Survey (section 2)",
+       "url": "https://web.eecs.umich.edu/~weimerw/2018-481/readings/testoracles.pdf#page=4",
+       "quote": "A test oracle is a predicate that determines"
+      },
+      {
+       "label": "Barr et al., The Oracle Problem in Software Testing: A Survey (introduction)",
+       "url": "https://web.eecs.umich.edu/~weimerw/2018-481/readings/testoracles.pdf#page=1",
+       "quote": "the final source of test oracle information remains the human"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Now swap in a model. What is the expected output of a summarizer, or a chat reply? The oracle is expensive: a person has to judge each output.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Barr et al., The Oracle Problem in Software Testing: A Survey (introduction)",
+       "url": "https://web.eecs.umich.edu/~weimerw/2018-481/readings/testoracles.pdf#page=1",
+       "quote": "the final source of test oracle information remains the human"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Properties Over Examples",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Don't write what the median should be. Write what must be true of it: this function picks a value in the list, with at most half the values below it and at most half above.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Median, Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Median",
+       "quote": "the median is usually defined to be the arithmetic mean of the two middle values"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A property is a function that QuickCheck applies to many randomly generated arguments, so a machine can search for inputs that break it.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Claessen and Hughes, QuickCheck (abstract)",
+       "url": "https://www.cs.tufts.edu/comp/150FP/archive/john-hughes/quick.pdf#page=1",
+       "quote": "Prop ertiesare describ ed as Haskell functions, and can b e automati-cally tested on random input"
+      },
+      {
+       "label": "Claessen and Hughes, QuickCheck (section 2.1)",
+       "url": "https://www.cs.tufts.edu/comp/150FP/archive/john-hughes/quick.pdf#page=2",
+       "quote": "takes a law as a parameter and ap-plies it to a large numb er of randomly generated arguments"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The list 18, 529, 82, 190, 414, 118 sorts as text to 118, 18, 190, 414, 529, 82; index 3 gives 414, with four of six values below it, which breaks the property.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ECMAScript 23.1.3.30.2 CompareArrayElements",
+       "url": "https://tc39.es/ecma262/multipage/indexed-collections.html",
+       "quote": "Let xString be ? ToString ( x )."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Shrinking repeatedly keeps a smaller input that still fails, until no smaller input fails.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Hypothesis, internals: shrinking",
+       "repo": "HypothesisWorks/hypothesis@9e779bb67ffb27380b603308a40ef623015f1956",
+       "path": "guides/internals.rst",
+       "lines": "43",
+       "quote": "we can shrink arbitrary test cases based on it"
+      },
+      {
+       "label": "Hypothesis glossary: minimal failing test case",
+       "repo": "HypothesisWorks/hypothesis@9e779bb67ffb27380b603308a40ef623015f1956",
+       "path": "hypothesis/docs/glossary.rst",
+       "lines": "28",
+       "quote": "Hypothesis reports only the minimal failing test case to the user at the end of the test"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The list [2, 0, 100] fails the property: as text it sorts to 0, 100, 2, so the median is 100 with two of three values below it, more than the allowed one.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ECMAScript 23.1.3.30.2 CompareArrayElements",
+       "url": "https://tc39.es/ecma262/multipage/indexed-collections.html",
+       "quote": "Let xSmaller be ! IsLessThan ( xString , yString , true )."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "As text, '100' sorts before '2', so the default sort puts 100 before 2; the minimal failing case shows the bug.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ECMAScript 23.1.3.30.2 CompareArrayElements",
+       "url": "https://tc39.es/ecma262/multipage/indexed-collections.html",
+       "quote": "Let xSmaller be ! IsLessThan ( xString , yString , true )."
+      },
+      {
+       "label": "Hypothesis guide: strategies that shrink",
+       "repo": "HypothesisWorks/hypothesis@9e779bb67ffb27380b603308a40ef623015f1956",
+       "path": "guides/strategies-that-shrink.rst",
+       "lines": "5",
+       "quote": "Reducing test cases to a minimal example is a great feature of Hypothesis"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The programmer supplies a checkable criterion for the property, and the tool generates the test inputs automatically.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Claessen and Hughes, QuickCheck (section 1)",
+       "url": "https://www.cs.tufts.edu/comp/150FP/archive/john-hughes/quick.pdf#page=1",
+       "quote": "the human tester must supply an auto-matically checkable criterion of doing so"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Property testing searches for an input that falsifies a property, and QuickCheck reports the counterexample when a law fails.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Claessen and Hughes, QuickCheck (section 2.1)",
+       "url": "https://www.cs.tufts.edu/comp/150FP/archive/john-hughes/quick.pdf#page=2",
+       "quote": "If the law fails, then quickCheck rep orts the counter-example"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Metamorphic Relations",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A metamorphic relation is a relation between the outputs of different executions, used to test without an oracle.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Segura et al., A Survey on Metamorphic Testing (section 1)",
+       "url": "https://eprints.whiterose.ac.uk/110335/1/segura16-tse.pdf#page=2",
+       "quote": "Metamorphic testing [5] is a technique conceived to alleviate the oracle problem"
+      },
+      {
+       "label": "Segura et al., A Survey on Metamorphic Testing (section 2)",
+       "url": "https://eprints.whiterose.ac.uk/110335/1/segura16-tse.pdf#page=3",
+       "quote": "a metamorphic relation is a relation between different executions"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A metamorphic relation is a promise between outputs of the same system, so it needs no oracle.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Segura et al., A Survey on Metamorphic Testing (section 2)",
+       "url": "https://eprints.whiterose.ac.uk/110335/1/segura16-tse.pdf#page=3",
+       "quote": "a metamorphic relation is a relation between different executions"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Shuffling word order should not change the label of a bag-of-words model; real sentiment depends on order when negation is involved.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wiegand et al., A Survey on the Role of Negation in Sentiment Analysis (section 3.1)",
+       "url": "https://www.lsv.uni-saarland.de/wp-content/publications/2010/negSpec.pdf#page=2",
+       "quote": "if a word x is preceded by a negation word"
+      },
+      {
+       "label": "Wiegand et al., A Survey on the Role of Negation in Sentiment Analysis (section 3.1)",
+       "url": "https://www.lsv.uni-saarland.de/wp-content/publications/2010/negSpec.pdf#page=2",
+       "quote": "The scope of negation cannot be properly modeled"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "110 of 1,000 is 11%, 31 of 842 is 3.7%, and 23 of 1,000 is 2.3%; the counts are the scene's seeded run, not re-run here.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Ribeiro et al., CheckList (section 3, invariance test)",
+       "url": "https://arxiv.org/abs/2005.04118",
+       "quote": "we apply label-preserving perturbations to inputs and expect the model prediction to remain the same"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Here is one violated pair, verbatim. Same words, different order, and the model changes its mind. You did not need to know which label is correct to see that the model disagrees with itself.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Ribeiro et al., CheckList (section 3, invariance test)",
+       "url": "https://arxiv.org/abs/2005.04118",
+       "quote": "we apply label-preserving perturbations to inputs and expect the model prediction to remain the same"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Swap the toy for a real model and the relations survive: paraphrase invariance for classifiers, order invariance for judges, formatting invariance for language models. The evaluation books measured these wobbles.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Ribeiro et al., CheckList (section 3, invariance test)",
+       "url": "https://arxiv.org/abs/2005.04118",
+       "quote": "we apply label-preserving perturbations to inputs and expect the model prediction to remain the same"
+      },
+      {
+       "label": "Sclar et al., Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design (abstract)",
+       "url": "https://arxiv.org/abs/2310.11324",
+       "quote": "formatting choices actually having a significant influence on model behavior"
+      },
+      {
+       "label": "Zheng et al., Judging LLM-as-a-Judge with MT-Bench (section 3, position bias)",
+       "url": "https://arxiv.org/abs/2306.05685",
+       "quote": "Position bias is when an LLM exhibits a propensity to favor certain positions over others"
+      },
+      {
+       "label": "Sclar et al., Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design (abstract)",
+       "url": "https://arxiv.org/abs/2310.11324",
+       "quote": "performance differences of up to 76 accuracy points when evaluated using LLaMA-2-13B"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Only if the rewrite keeps the meaning: shuffling words can change a sentence's sentiment, so a relation has to be checked, not assumed.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wiegand et al., A Survey on the Role of Negation in Sentiment Analysis (section 3.1)",
+       "url": "https://www.lsv.uni-saarland.de/wp-content/publications/2010/negSpec.pdf#page=2",
+       "quote": "if a word x is preceded by a negation word"
+      },
+      {
+       "label": "Ribeiro et al., CheckList (section 3, invariance test)",
+       "url": "https://arxiv.org/abs/2005.04118",
+       "quote": "we apply label-preserving perturbations to inputs and expect the model prediction to remain the same"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Fuzzing the Harness",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "Only one string in 26^6 (about 309 million) reaches the end of six exact-match guards; some real bugs sit behind checks like these.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Aschermann et al., REDQUEEN (section 2)",
+       "url": "https://www.ndss-symposium.org/wp-content/uploads/2019/02/ndss2019_04A-2_Aschermann_paper.pdf#page=1",
+       "quote": "two common problems in fuzzing are magic numbers and checksum tests"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A uniform random letter passes each guard with chance 1/26, so about 200,000/26 (roughly 7,700) inputs pass one guard, about 296 pass two and about 11 pass three; the exact counts vary with the seed.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Aschermann et al., REDQUEEN (section 2)",
+       "url": "https://www.ndss-symposium.org/wp-content/uploads/2019/02/ndss2019_04A-2_Aschermann_paper.pdf#page=1",
+       "quote": "randomly creating an input that satisfies these conditions is"
+      },
+      {
+       "label": "Aschermann et al., REDQUEEN (section 2)",
+       "url": "https://www.ndss-symposium.org/wp-content/uploads/2019/02/ndss2019_04A-2_Aschermann_paper.pdf#page=1",
+       "quote": "negligible. Therefore, feedback-driven fuzzers do not produce"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Passing each guard multiplies the chance by 26, so random search pays 26 times itself six times; random search gets no feedback on depth, so it cannot tell a deeper input from a shallower one.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "libFuzzer documentation (overview)",
+       "url": "https://llvm.org/docs/LibFuzzer.html",
+       "quote": "the fuzzer then tracks which areas of the code are reached"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Reporting how far an input got through the code is coverage feedback, which guided fuzzers use to decide which inputs to keep.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "libFuzzer documentation (overview)",
+       "url": "https://llvm.org/docs/LibFuzzer.html",
+       "quote": "the fuzzer then tracks which areas of the code are reached"
+      },
+      {
+       "label": "libFuzzer documentation (overview)",
+       "url": "https://llvm.org/docs/LibFuzzer.html",
+       "quote": "information for libFuzzer is provided by LLVM’s SanitizerCoverage"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A coverage-guided fuzzer keeps inputs that reach new code and mutates them to find more.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "libFuzzer documentation (overview)",
+       "url": "https://llvm.org/docs/LibFuzzer.html",
+       "quote": "generates mutations on the corpus of input data in order to maximize the code coverage"
+      },
+      {
+       "label": "libFuzzer documentation (corpus)",
+       "url": "https://llvm.org/docs/LibFuzzer.html",
+       "quote": "Coverage-guided fuzzers like libFuzzer rely on a corpus of sample inputs"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Fifty seeded campaigns, all fifty reach the crash: median three thousand one hundred fifty six executions, worst case just over six thousand. Random, in one run of two hundred thousand, got only three letters deep.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Aschermann et al., REDQUEEN (section 2)",
+       "url": "https://www.ndss-symposium.org/wp-content/uploads/2019/02/ndss2019_04A-2_Aschermann_paper.pdf#page=1",
+       "quote": "negligible. Therefore, feedback-driven fuzzers do not produce"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Once earlier letters are banked in the corpus, each letter takes a few hundred tries, so the total grows with the secret's length rather than with 26 raised to its power.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "libFuzzer documentation (corpus)",
+       "url": "https://llvm.org/docs/LibFuzzer.html",
+       "quote": "Coverage-guided fuzzers like libFuzzer rely on a corpus of sample inputs"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Point this at the harness: the tool call parser, the retry logic, the sandbox. The model has no code to cover. Neuron coverage was proposed; one study casts doubt on it.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pei et al., DeepXplore (introduction)",
+       "url": "https://arxiv.org/abs/1705.06640",
+       "quote": "We introduce neuron coverage as the first whitebox testing metric for DL systems"
+      },
+      {
+       "label": "Harel-Canada et al., Is Neuron Coverage a Meaningful Measure (abstract)",
+       "url": "https://people.cs.vt.edu/~gulzar/assets/pdf/Neuron-Coverage-FSE20.pdf#page=1",
+       "quote": "Our results invoke skepticism that increasing neuron coverage may not be a meaningful"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The fuzzer stalls on magic numbers and checksums; REDQUEEN solves such comparisons automatically, so it does not have to guess them.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Aschermann et al., REDQUEEN (section 2)",
+       "url": "https://www.ndss-symposium.org/wp-content/uploads/2019/02/ndss2019_04A-2_Aschermann_paper.pdf#page=1",
+       "quote": "negligible. Therefore, feedback-driven fuzzers do not produce"
+      },
+      {
+       "label": "Aschermann et al., REDQUEEN (abstract)",
+       "url": "https://www.ndss-symposium.org/wp-content/uploads/2019/02/ndss2019_04A-2_Aschermann_paper.pdf#page=1",
+       "quote": "solve magic bytes and (nested) checksum tests automatically"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Properties for AI Systems",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Outputs of a model cannot all be labelled by hand; humans are the last source of oracle information when automation falls short.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Barr et al., The Oracle Problem in Software Testing: A Survey (introduction)",
+       "url": "https://web.eecs.umich.edu/~weimerw/2018-481/readings/testoracles.pdf#page=1",
+       "quote": "Without test oracle automation, the human has to"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "A call that fails the schema's required and type constraints is not valid against it, so a validator that checks them rejects every such call; the 34 of 500 is the scene's simulated count.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "JSON Schema Validation 2020-12, section 6.5.3 (required)",
+       "url": "https://json-schema.org/draft/2020-12/json-schema-validation",
+       "quote": "An object instance is valid against this keyword if every item in the array is"
+      },
+      {
+       "label": "JSON Schema Validation 2020-12, section 3 (overview)",
+       "url": "https://json-schema.org/draft/2020-12/json-schema-validation",
+       "quote": "said to be valid against the schema"
+      },
+      {
+       "label": "JSON Schema Validation 2020-12, section 6.5.3 (required)",
+       "url": "https://json-schema.org/draft/2020-12/json-schema-validation",
+       "quote": "the name of a property in the instance"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Validity is decided per instance by its constraints, so the check applies to every output and is not sampled.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "JSON Schema Validation 2020-12, section 3 (overview)",
+       "url": "https://json-schema.org/draft/2020-12/json-schema-validation",
+       "quote": "said to be valid against the schema"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A label-preserving rewrite of an input should keep the model's prediction, and the pairs that disagree measure consistency without labels.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Ribeiro et al., CheckList (section 3, invariance test)",
+       "url": "https://arxiv.org/abs/2005.04118",
+       "quote": "we apply label-preserving perturbations to inputs and expect the model prediction to remain the same"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A metamorphic relation compares executions with each other rather than with an expected value, so no labels are needed.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Segura et al., A Survey on Metamorphic Testing (section 2)",
+       "url": "https://eprints.whiterose.ac.uk/110335/1/segura16-tse.pdf#page=3",
+       "quote": "a metamorphic relation is a relation between different executions"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "A perfectly calibrated model's claimed confidence matches how often it is right, so a plot of confidence against accuracy should follow the diagonal.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Guo et al., On Calibration of Modern Neural Networks (section 2)",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "then the diagram should plot the identity function"
+      },
+      {
+       "label": "Guo et al., On Calibration of Modern Neural Networks (section 2, definition)",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "given 100 predictions, each with confidence of $0.8$ , we expect that $80$ should be correctly classified"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Expected calibration error is a binned estimate from the answers, not a fixed quantity; the toy's own rule gives about five percent, and this run shows six.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Guo et al., On Calibration of Modern Neural Networks (section 2, ECE)",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "equally-spaced bins (similar to the reliability diagrams)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,430 @@
+{
+ "slug": "explained-distributed",
+ "title": "Distributed Systems",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "fe61ff2d01b9a1ad",
+ "watchedAt": "2026-12-29T15:00:01.175Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 6.5,
+  "visual": 8,
+  "sync": 7.5,
+  "sound": 7,
+  "curiosity": 8
+ },
+ "mean": 7.38,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to their quotes and hold: the ring counts (9 of 12, 13 of 40, 22 of 40 after the virtual nodes), the mod-N assignments, the bit-array false positive (8 bits per word, about 2%), the max-merge and last-write-wins rules, and the Raft commit, term and rollback rules. Two things hold it back: in ch4 0:42–0:46 the frames show x=5 on all four followers while the counter reads 'acks: 2', and in ch6 0:56–1:05 the README's 230 µs and 15 s figures (a 10M-node, 50M-edge graph run) sit beside the 10,000,000-row orders example.",
+  "depth": "The mechanisms are there: the K/n movement bound (ch1 1:26–1:35), how m and k set the false-positive rate (ch2 1:13–1:22), the term and majority rule (ch4 0:14–0:24), the 0.15 teleport share (ch5 0:51), and the arrangement and frontier (ch6 1:07 and 1:46–2:00). The numbers stop short at the key points: ch2 1:15 says 'tune m and k' but never gives k, ch4 1:57 rolls back x=7 without showing the log-index check that causes it, and ch5 0:52 asserts that no dead end can trap the surfer.",
+  "clarity": "Ch1 and ch2 are easy to follow: one idea per beat, and the terms are defined on screen ('arc = what one server owns', 'flip to 1'). Ch3's CRDT appears only as on-screen text, ch5 uses 'damping' and 'stationary distribution' without defining them, and ch6 leans on 'arrangement', 'consolidated' and 'frontier' with little support.",
+  "story": "Plants pay off inside their chapters: 'bit 9' (ch2 0:28–0:34), 'S5's vote arrives late' (ch4 0:15–0:24), and 'which matters most?' (ch5 0:00–0:09). The chapters do not join up, though. ch3's 'no server in the middle to referee' is never set against ch4's leader, and ch5's PageRank has no link to the distributed theme. The chapter 6 closer, 'trust an answer you never recomputed' (ch6 1:52–2:01), is the one line worth remembering.",
+  "visual": "The picture carries the idea in almost every frame: the ring and its arcs (ch1 0:36–0:47), the bit array lighting cat, dog and fish (ch2 0:07–0:44), the phones and the max merge (ch3 0:41–0:45), the Raft cluster behind the partition wall (ch4 0:56–1:13), and the PageRank bars freezing (ch5 0:57–1:04). The last frames are clean. It loses points for small grey labels and for the ch4 counts that disagree with the picture.",
+  "sync": "Most changes land on their words: the 9-of-12 bar (ch1 0:18), B's keys walking to D (ch1 1:02–1:09), and the merge (ch3 0:41). Two lapses: ch4 0:42–0:46, where the picture runs ahead of the ack count, and ch3 0:20–0:22, where the '+2' and '+3' tallies appear about 3.4 s before 'twice' and 'three times' are spoken.",
+  "sound": "Pace is in band across the book (120–141 words a minute over the whole chapter, typical lines 146–168). Loudness is steady at -17.3 to -17.5 LUFS, and there is no music to compete with the voice. The slips pull it to 7: ch3 1:12 and 1:19 say 't equals' and it is heard as 'time' four times; ch4 1:20 gains 'and trying to acquire them'; ch4 1:27 and 1:57 garble 'equals'. Lines in ch1, ch2 and ch4 were slowed before timing, so the voice ran fast there.",
+  "curiosity": "Several chapters leave a sharp new model: 'a bigger term always wins' (ch4 1:52), 'subtraction is just another update' (ch6 1:36), 'the price: one edit is dropped' (ch3 1:28), and 'nothing older can change' (ch6 1:52). Each makes you want the source, and the Raft paper and the differential-dataflow README are the obvious next reads."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The narration says 'dog and fish check in the same way', but the frames show dog and fish inserting their bits. 'Check' is the word the book later uses for querying ('Query cat… just look').",
+   "fix": "Say 'dog and fish are inserted the same way: each lights its own bits'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "\"t=10\" and \"t=12\" are spoken as \"time 10\" and \"time 12\" in lines 11 and 12, four times in all, at the core of the register example.",
+   "fix": "Write the timestamps as \"at time ten\" and \"at time twelve\" in the script, or as \"timestamp\", and re-render.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "major",
+   "problem": "The frame captioned 'acks: 2' already shows x=5 on all four followers (S1, S2, S4, S5). At 0:47 it reads '2 acks + own copy = 3 of 5' over five copies. A viewer learns that the entry must reach everyone before it commits, which is false.",
+   "fix": "Light the followers one at a time. When the caption says 'acks: 2', only two followers hold x=5. Keep the others empty until the 3-of-5 commit.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "In the measured recording 'equals' in 'set x = 8' is garbled as 'harimaran' (line 13), and the same word in line 17 at 1:57 is garbled as 'on year'. The x-values in two key lines do not come through cleanly.",
+   "fix": "Listen to lines 13 and 17, re-render them, or write the value as 'x is eight' so the TTS does not read '='.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "The frames at 0:42–0:46 show x=5 stored on all four followers (S1, S2, S4, S5) while the counter reads 'acks: 1', then 'acks: 2', then 'two acks + own copy = 3 of 5'. The viewer counts five copies against a caption that says two acks.",
+   "fix": "Animate exactly two followers taking x=5 before the 'acks: 2' label, and let S4 and S5 receive it after the commit. Or change the caption to 'four acks' and say that three of five is the bar. Either way the frames and the count must agree.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "The leader's x=5 copies appear on all four followers (S1, S2, S4, S5) by 0:41, but the counter reads \"acks: 2\" at 0:42 and the narration at 0:43 says \"two acks plus its own copy\". The picture contradicts the number and the claim.",
+   "fix": "Show x=5 arriving on only the servers that have acked before the counter reaches 2, or count four acks and say that commit happens at three of five.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "In \"set x = 8\" the word \"equals\" is spoken as \"harimaran\", which makes the key value unintelligible.",
+   "fix": "Rewrite the line as \"set x to eight\", re-render it, and check the speech output for this phrase.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:57",
+   "severity": "major",
+   "problem": "In \"x = 7\" the word \"equals\" is spoken as \"on year\".",
+   "fix": "Use the same rewrite (\"x to seven\") and re-render the line.",
+   "grader": 3
+  },
+  {
+   "chapter": 6,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "The '≈ 230 µs one update' and '≈ 15 s first load' figures come from the README's 10M-node, 50M-edge graph run. They sit beside '10,000,000 − 1 = 9,999,999 rows asleep', the orders example, and the narration says only 'a measured run'. The on-screen source label is small and grey, so a viewer will take 230 µs as the cost of this join.",
+   "fix": "Move the README figures into a captioned panel that names the benchmark, keep them out of the orders-row picture, and say 'a graph benchmark' in the narration. Or drop the numbers and describe the proportionality in words.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The mod-N card '9 of 12 = 3 in 4' stays on screen while the ring is introduced (0:24–0:32), so two unrelated numbers compete.",
+   "fix": "Clear the mod-N card before the ring appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'3 bits per word' (m/n) sits beside '3 hashes → 3 bits' (k), so two different 3s appear in one chapter. k is never given a value, though the narration says 'tune m and k'.",
+   "fix": "Label m/n explicitly as 'bits per word' and show the k value used.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The panel reads \"3 bits per word\" and \"8 bits per word\", which is m/n, while the narration says \"tune m and k\". k is never shown, so the 25% and 2% cannot be reproduced and \"3 bits\" reads as the 3 hashes.",
+   "fix": "Label the panel with both values, e.g. \"m/n = 3, k = 3 → 25%\" and \"m/n = 8, k = 6 → 2%\", and say k in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "In lines 11 and 12, 't equals' is heard as 'time' four times, so 'at t=10' reads as 'at time 10'.",
+   "fix": "Write the spoken form you intend (for example 'at time ten'), re-render, and listen again.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The 'title' field is empty from about 1:06 to 1:16 while the narration introduces the register. Nothing moves in it until 'Draft' appears.",
+   "fix": "Bring 'Draft' in as the narration first says 'title', or cut the empty stretch to about three seconds.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'CRDT = data that merges itself' appears on screen but is never said, and the '(2,0) merge (0,3)' tuple notation is never explained.",
+   "fix": "Say 'CRDT' once in the narration, and explain that each pair is (A's count, B's count).",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The '+2' and '+3' tallies appear about 3.4 s before 'twice' and 'three times' are spoken, so the number arrives ahead of its word. B's count also flashes 1 before settling on 3.",
+   "fix": "Hold each tally until the number is spoken, or lead the narration with 'you tap twice' so the label arrives with the word.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'t equals' came out as 'time' in lines 11 and 12, four times in all. The t=10 and t=12 timestamps, which carry the chapter's last-write-wins point, are not clear to the ear.",
+   "fix": "Write the spoken form into the script ('time ten', 'time twelve'), and keep 't=10' only on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The voice added 'and trying to acquire them' to line 12, which is not in the script and makes a claim the line does not make.",
+   "fix": "Re-render line 12 exactly as scripted and check the recording against the text.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The caption 'term = a numbered stretch, one leader' runs into S3's vote badge.",
+   "fix": "Move the caption below the node so it clears the badge.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapters do not connect. ch3's 'no server in the middle to referee' is never set against ch4's leader, and ch5's PageRank has no link to the distributed theme.",
+   "fix": "Add one bridge line at the start of ch4, such as 'Last chapter needed no server to referee. Raft needs a leader.', and a short recap in ch6.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The first election is labelled 'term 2' with no term 1 shown. Raft initialises currentTerm to 0, so the first candidate uses term 1. A viewer learns the wrong starting term.",
+   "fix": "Label the first election term 1, or show a term 1 that ended with no leader before S3 wins term 2.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "Line 12 has an extra phrase, 'and trying to acquire them', that is not in the script.",
+   "fix": "Re-take the line, or check the audio for a leftover phrase.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "'equals' in 'set x = 8' came out as 'harimaran' (line 13), and in line 17 as 'on year'. The set-x lines are the ones a viewer must follow.",
+   "fix": "Write 'x is eight' into the voice script, or re-record those two lines.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "Line 12 has an extra phrase, \"and trying to acquire them\", that is not in the script.",
+   "fix": "Re-render line 12 from the script, or trim the trailing phrase.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The 'made-up trap' that backs 'no dead end or trap can hold you' lasts about three seconds, is drawn small, and has a tiny label. The claim is never shown on screen.",
+   "fix": "Hold the trap for four seconds at a larger size and show the teleport arrow escaping it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The transition matrix has rows and columns labelled only h, d, b, s, w, in small type, and nothing says what they stand for.",
+   "fix": "Label the rows and columns with the page names, or keep the matrix off screen until the narration names it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The narration says 'iterate with damping', but the stage never names damping. Only the 15% teleport is shown, and the link between the two is never made.",
+   "fix": "Say in the narration that the 15% teleport is the damping.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The on-screen formula is '0.15 ÷ 5 = 0.03', dividing by the five pages. The Brin & Page formula cited for line 7 has the (1−d) term with no division by N, so a viewer who checks the paper finds 0.15, not 0.03.",
+   "fix": "Say 'divided by the five pages' in the narration, or show the paper's unnormalised form and note the difference.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The 'circular?' label overlaps the loop icon beside the blob at 0:13–0:15.",
+   "fix": "Move the label to the right of the icon with a small gap.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The pass matrix uses unlabelled h, d, b, s, w letters and fractions with no legend, so the viewer cannot tell which page is which row.",
+   "fix": "Label the rows and columns with the page names, or replace the matrix with a caption.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The values sit at 0.30 and 0.15 under \"until it stops changing\" at pass 14, then change to 0.29, 0.16 and 0.11 at 0:56 with no label for the damping step.",
+   "fix": "Caption the step \"add the 15% jump\" at the moment the values change.",
+   "grader": 3
+  },
+  {
+   "chapter": 6,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'≈ 230 µs one update' and '≈ 15 s first load' come from a README graph benchmark (10M nodes, 50M edges), but they sit beside the 10,000,000 orders rows. The 'README run' label is there, but the figures read as the orders example.",
+   "fix": "Give the benchmark its own card with a 'graph benchmark' heading, or say so in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 6,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The dashboard drops from 42 to 41 with 'back to 41' for the replay, and nothing says why. It looks like a reset.",
+   "fix": "Narrate 'replay the same run from the start', or keep 42 and show the delta arriving.",
+   "grader": 1
+  },
+  {
+   "chapter": 6,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The ghost pills '(bob ⋈ US, +1)' and '(bob ⋈ UK, +1)' sit over the dashboard box and its '44'.",
+   "fix": "Draw the output pills inside the join, then move them to the count.",
+   "grader": 1
+  },
+  {
+   "chapter": 6,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The diff slide shows (carol, t=5, −1), meaning carol went away. The join arrangement then puts the −1 on alice and leaves carol's EU +1 in place after consolidation at 1:12.",
+   "fix": "Put the −1 on carol's row and remove her row when history consolidates, or use alice's −1 in the diff example.",
+   "grader": 2
+  },
+  {
+   "chapter": 6,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The 230 µs and 15 s figures come from the README's graph benchmark (10M nodes, 50M edges), but they sit beside a 10,000,000-row orders example, so a viewer may read them as this query's timings.",
+   "fix": "Say \"graph benchmark\" in the label, or drop the figures from this scene.",
+   "grader": 3
+  },
+  {
+   "chapter": 6,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The diff example introduces (carol, t=5, −1) as a row that went away, but the join later shows alice's EU −1 and carol still EU +1, so the two examples are never connected.",
+   "fix": "Use the same row in both the diff example and the join, or explain why carol's −1 is not yet in the join.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:50–0:59: the fox query lights bit 17 but finds bits 4 and 11 dark, and the caption says \"1 dark bit = definitely not\" while the narration says \"Bloom filters never lie about absence\". The viewer sees the rule, the proof and the reason in one frame.",
+ "confidence": "High on accuracy, visual and the ch4 contradiction: I read all 48 pages and checked the ch4 per-second sheet for 54–107 s. Medium on sound and sync: I judged the audio from the measured text, not by listening, and I did not open the per-second sheets for ch1–3, 5 and 6, so the sync and stillness judgments rest on the measured figures and the large pages.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7,
+   "story": 6.5,
+   "visual": 7.5,
+   "sync": 7,
+   "sound": 7,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 6,
+   "visual": 8,
+   "sync": 7.5,
+   "sound": 7,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 6.5,
+   "visual": 8,
+   "sync": 7.5,
+   "sound": 6.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The sourcing holds up. The quoted lines I checked support their claims, and the arithmetic checks: 9 of 12 keys move from N=3 to N=4 (ch1 0:17), PageRank pass 1 gives home 0.37 and blog 0.30 (ch5 0:34), and the damped stationary values match the final 29/29/15/16/11 split (ch5 0:57). The 8-bit false-positive figure of about 2% matches the source (ch2 1:17). It is held to 7 by ch4 0:43–0:50: the picture shows x=5 on all four followers before the caption reads 'acks: 2', then '2 acks + own copy = 3 of 5' is drawn over five copies. Ch2 0:20 also calls dog and fish's inserts a 'check'.",
+   "depth": "The mechanisms are there: the K/n movement bound (ch1 1:26–1:35), how m and k set the false-positive rate (ch2 1:13–1:22), the term and majority rule (ch4 0:14–0:24), the 0.15 teleport share (ch5 0:51), and the arrangement and frontier (ch6 1:07 and 1:46–2:00). The numbers stop short at the key points: ch2 1:15 says 'tune m and k' but never gives k, ch4 1:57 rolls back x=7 without showing the log-index check that causes it, and ch5 0:52 asserts that no dead end can trap the surfer.",
+   "clarity": "Most lines are short and speakable, and on-screen terms are defined in place: term, majority, arrangement, frontier, stationary. It breaks at ch2 0:20, where 'dog and fish check in the same way' describes insertion, and at ch3 0:47–1:00, where the (2,0) and (0,3) tuples and the on-screen 'CRDT' are never explained. In ch6 0:41–0:44 'diff' and 'delta' are used for the same thing without a link.",
+   "story": "Plants pay off inside their chapters: 'bit 9' (ch2 0:28–0:34), 'S5's vote arrives late' (ch4 0:15–0:24), and 'which matters most?' (ch5 0:00–0:09). The chapters do not join up, though. ch3's 'no server in the middle to referee' is never set against ch4's leader, and ch5's PageRank has no link to the distributed theme. The chapter 6 closer, 'trust an answer you never recomputed' (ch6 1:52–2:01), is the one line worth remembering.",
+   "visual": "Most frames carry the idea without the captions: the ring with 13 moved and 27 stayed (ch1 0:56), the Bloom grid with the cow strikethrough (ch2 1:05), the Raft nodes with the partition (ch4 0:54–1:10), and the frontier bar (ch6 1:52). The weakest frames are ch3 1:06–1:16, where the title field sits empty for about nine seconds; ch5 0:52–0:55, where the 'made-up trap' is too small to read; ch5 0:35–0:40, where the matrix rows are unlabelled; and ch4 0:15, where the caption runs into S3's vote badge.",
+   "sync": "Labels land on the words in ch1, ch2, ch5 and ch6. In ch6 the output deltas appear as 'two output deltas' is said (1:17–1:20). The clear break is ch4 0:43–0:50, where replication shows on all five servers before the count reaches 3 of 5. ch3 also leaves the register idle while the narration names it. The measured early and late flags on numerals such as '+2' and 'set x = 7' point at numbers the voice does not say, so I checked the frames and did not count them as faults.",
+   "sound": "Pace is in band across the book (120–141 words a minute over the whole chapter, typical lines 146–168). Loudness is steady at -17.3 to -17.5 LUFS, and there is no music to compete with the voice. The slips pull it to 7: ch3 1:12 and 1:19 say 't equals' and it is heard as 'time' four times; ch4 1:20 gains 'and trying to acquire them'; ch4 1:27 and 1:57 garble 'equals'. Lines in ch1, ch2 and ch4 were slowed before timing, so the voice ran fast there.",
+   "curiosity": "Good hooks: 'a cache stampede, courtesy of arithmetic' (ch1 0:17), 'Suspicious? Replay it' (ch3 0:51), 'two leaders, only one can commit' (ch4 1:20), and 'circular? Watch' (ch5 0:13). It gives new mental models: merge as a slot-wise max, shared bits, and the arrangement. The Bloom 'two in a hundred' line (ch2 1:17) raises a question about k that the book does not answer."
+  },
+  {
+   "accuracy": "Most claims trace to their quotes and hold: the ring counts (9 of 12, 13 of 40, 22 of 40 after the virtual nodes), the mod-N assignments, the bit-array false positive (8 bits per word, about 2%), the max-merge and last-write-wins rules, and the Raft commit, term and rollback rules. Two things hold it back: in ch4 0:42–0:46 the frames show x=5 on all four followers while the counter reads 'acks: 2', and in ch6 0:56–1:05 the README's 230 µs and 15 s figures (a 10M-node, 50M-edge graph run) sit beside the 10,000,000-row orders example.",
+   "depth": "The mechanisms are specific: the clockwise walk and virtual-node arcs (ch1 0:32–1:35), bits shared between words (ch2 0:26–0:34), the damped iteration to a fixed point (ch5 0:27–0:47), and the frontier sealing history (ch6 1:46–2:01). It stays shallow in places: ch2 never says which k gives the 2% figure, ch4 omits Raft's term-1 start, ch5 normalises by N without saying so, and ch6 never shows what consolidation discards.",
+   "clarity": "Ch1 and ch2 are easy to follow: one idea per beat, and the terms are defined on screen ('arc = what one server owns', 'flip to 1'). Ch3's CRDT appears only as on-screen text, ch5 uses 'damping' and 'stationary distribution' without defining them, and ch6 leans on 'arrangement', 'consolidated' and 'frontier' with little support.",
+   "story": "Each chapter closes its own loop: the 9-of-12 stampede, 'probably yes', 'one edit is dropped', the 16-stop walk, and 'nothing older can change'. The six are still independent explainers. No chapter refers back to another, and ch5 (PageRank) is not a distributed-systems topic, so the book has no arc across chapters.",
+   "visual": "The picture carries the idea in almost every frame: the ring and its arcs (ch1 0:36–0:47), the bit array lighting cat, dog and fish (ch2 0:07–0:44), the phones and the max merge (ch3 0:41–0:45), the Raft cluster behind the partition wall (ch4 0:56–1:13), and the PageRank bars freezing (ch5 0:57–1:04). The last frames are clean. It loses points for small grey labels and for the ch4 counts that disagree with the picture.",
+   "sync": "Most changes land on their words: the 9-of-12 bar (ch1 0:18), B's keys walking to D (ch1 1:02–1:09), and the merge (ch3 0:41). Two lapses: ch4 0:42–0:46, where the picture runs ahead of the ack count, and ch3 0:20–0:22, where the '+2' and '+3' tallies appear about 3.4 s before 'twice' and 'three times' are spoken.",
+   "sound": "Pace is steady across the book (120–141 wpm, every chapter inside 110–170) and loudness is even at about -17.4 LUFS. Slips hold it back: in ch3 'time' came out for 't equals' four times, and in ch4 there is an added phrase at 1:20 and 'equals' garbled twice. Identifiers such as 't=10' and 'x = 8' are not written for the ear. Ch1, ch2, ch5 and ch6 are clean.",
+   "curiosity": "Several chapters leave a sharp new model: 'a bigger term always wins' (ch4 1:52), 'subtraction is just another update' (ch6 1:36), 'the price: one edit is dropped' (ch3 1:28), and 'nothing older can change' (ch6 1:52). Each makes you want the source, and the Raft paper and the differential-dataflow README are the obvious next reads."
+  },
+  {
+   "accuracy": "The numbers check out: 9 of 12 keys move from 3 to 4 servers (ch1 0:17–0:31), D holds 22 of 40 keys before virtual nodes (ch1 1:20), the 2% figure is for m = 8n (ch2 1:17), and the PageRank walk and ranks sum correctly (ch5 0:21, 1:00). It is held back by ch4 0:40–0:46: all four followers show x=5 by 0:41, yet the counter reads \"acks: 2\" at 0:42 and the narration says \"two acks plus its own copy\". Also, ch2 1:15 never shows k, so \"3 bits per word / 25%\" cannot be reproduced from the stage.",
+   "depth": "The chapters go past the slogan: K/n movement with virtual nodes, the false-positive rate tied to m/n, the merge laws, Raft's term and majority rules, PageRank damping and iteration, and frontier sealing. It is held back by few trade-offs or edge cases (no cost of ring lookup in ch1, no choice of k in ch2, no election restriction in ch4), and ch5 0:51 swaps the paper's (1−d) jump for a per-page 0.15 ÷ 5 without saying why.",
+   "clarity": "Terms are defined on screen before use (CRDT as \"data that merges itself\", frontier, stationary = no longer changing), and most lines are short enough to follow by ear. It is held back by ch2 1:15, where \"bits per word\" is m/n but reads like the 3 hashes from the example; by ch5 0:35–0:40, where the matrix uses unlabelled h, d, b, s, w letters; and by ch6 0:29, where ((3, 1), 1, −1) is shown without explaining the inner pair.",
+   "story": "Every chapter plants a question and pays it off: \"probably\" in ch2, \"Suspicious? Replay it\" in ch3, \"Could S3 still answer reads?\" in ch4, \"circular?\" in ch5, and the frontier in ch6. It is held back because the six chapters never connect: no later chapter refers to an earlier one, so the book reads as six separate talks under one title.",
+   "visual": "The picture carries each idea: the ring with arcs and moved keys, the lit and dark bits, the phones with merged slots, Raft's partition and rollback, and the join's arrangement with the sealed frontier. The frames stay clean and legible at stage size and never clip. The only deduction is the ch4 0:40–0:46 frames, where copies on four servers contradict the count.",
+   "sync": "Labels and marks land 0.1–0.4 s after their words (medians), and nothing appears before its word. It is held back by ch4 0:40–0:46, where the copies arrive before the \"acks\" count and caption, so the cue and the label disagree. Also in ch5 0:40–0:56, the undamped values sit under \"until it stops changing\" and then change at 0:56 with no label for the step.",
+   "sound": "Pace is mostly 129–178 wpm, the level is even at about −17 LUFS, and there is no music to fight the voice. It is held back by ch4 1:20–1:57, where \"set x = 8\" comes out as \"harimaran\" and \"x = 7\" as \"on year\", and line 12 gets an added phrase; and by ch3 1:12 and 1:19, where \"t=10\" and \"t=12\" are spoken as \"time\".",
+   "curiosity": "The hooks are sharp: \"one dark bit is proof\", \"two leaders exist, but only one can commit\", \"Swap who merges into whom\", and a frontier that makes an old answer trustworthy without recomputing it. The sources, especially the differential-dataflow README numbers, make you want to open the code."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.25,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7,
+    "story": 6,
+    "visual": 8,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 6.5,
+    "visual": 8,
+    "sync": 7.5,
+    "sound": 7,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

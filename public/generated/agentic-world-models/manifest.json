@@ -23,6 +23,7 @@
       "authentication": "claude-plan"
     }
   },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -141,6 +142,5 @@
       ],
       "duration": 170.317
     }
-  ],
-  "sources": "sources.json"
+  ]
 }
