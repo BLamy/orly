@@ -1,0 +1,430 @@
+{
+ "slug": "slai-t-rex",
+ "title": "Training T-Rex",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "e555ea46e64876b5",
+ "watchedAt": "2026-12-29T12:33:06.034Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 4,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 8,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers trace to a quote and check out: 43 × 256 × 3 × 4096 × 2048 ≈ 277 billion (ch1 0:07), 3/7 idle from GPipe (ch1 1:18), 250 × 128 = 32,000 (ch2 0:21), and (89.52 + 67.12 + 71.22 + 59.39) / 4 = 71.81 (ch4 1:23). Held down by the ch2 1:00 readers' check 'valid, ≥ 25 samples', which contradicts the 32,000 shown at 0:21; by the ch1 0:07 formula, whose 2048 and factor of 3 are not in the cited lines; and by the unsourced 'cost 870' in ch3 0:09.",
+  "depth": "The mechanisms are real and an expert would recognise them: TP, CP, EP and PP sizes; the GPipe bubble worked through; the atomic os.replace handoff; the Jaccard gate with its 0.91 > 0.9 example; and greedy decoding versus the runner's sampling at 0.6 (ch4 1:02), where the book says the number depends on settings. Trade-offs are thin: ch1 at 0:41 says 'the axes are chosen, not blindly maximized' without saying what a higher TP costs, and ch3 never says what happens when every candidate is rejected.",
+  "clarity": "Lines are speakable (114–168 wpm, no slips) and most terms are drawn before they are used: the feasible region, the radar of six values, the gate and the brake. Held back by the four benchmark names in ch4 (0:45 onward), which are never said or glossed, and by the stack of parallelism abbreviations in ch1 (0:12–0:50) that a newcomer has to hold at once.",
+  "story": "The chapters connect: 'one builder, seven readers' in ch2 pays off as 'one index, one solver', and ch4's last line recaps every earlier chapter. 'Coordination turns a race into a rendezvous' and 'a flywheel with brakes' both land. Held back by the order: ch3 explains where the examples come from, but it comes after the packing in ch2 (0:00), and ch4 ends on a legend rather than a payoff.",
+  "visual": "Strong where the idea is drawn: the feasible-region sketch with 'plausible, but outside' and a red INFEASIBLE (ch4 0:23–0:33), the gates turning into brakes (ch3 1:26–1:35), and the bubble grid that counts 12 of 28 idle (ch1 1:20–1:35). Held down by the legend-only close of ch4 (1:34–1:45), the pointer that runs through the caption in ch2 (0:25), and the 'greedy' text laid over the path lines (ch4 0:59–1:04).",
+  "sync": "Live audio lag was 29–40 ms, and the stage cues land on their words: the micro-batch crossing (ch1 0:50–0:58), the layer slots (ch1 0:22), the .ready marker (ch2 0:52), and the gates (ch3 0:41–0:49). Held down by a 4-second hold in ch4 (1:28–1:32), labels that appear 2–3 s before their words (ch4 0:45 and 1:24), and a '64' that flashes before '128' during ch1's count-up (0:19).",
+  "sound": "Each chapter's pace is in band (115 to 130 wpm), with no slips, steady loudness at -17.4 LUFS, and pauses of 1.57 s at most. One ch3 line runs at 93 wpm. Two identifiers are read raw, which the ear cannot expand: 'PREPARE_INDEXMAP' (ch2 0:07) and 'B4O-ORGEval' (ch4 0:43).",
+  "curiosity": "There are sharp, checkable hooks: 'the first problem is choreography' (ch1 0:00), 'a plausible answer can still land outside it' (ch4 0:17), and 'plausible is not feasible' (ch4 1:43). Each chapter leaves a model to carry away, and the source lines let a viewer open the repo at the cited line."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "The formula 43 × 256 × 3 × 4096 × 2048 = 277 billion uses 2048, which the cited launcher gives only as the shared-expert intermediate size. The ×3 projections and the routed-expert width have no source, so the model-size figure is unverified.",
+   "fix": "Cite the routed-expert FFN width from the Flash config or launcher, or drop the derivation and cite the 280 billion figure directly.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The readers' check panel reads 'valid, ≥ 25 samples'. 25 is the 10-document example's count. The real requirement, which this chapter put on the stage at 0:21 as 250 × 128 = 32,000, is never shown here, so a viewer could take 25 as the real threshold.",
+   "fix": "Label the check '≥ 32,000 samples (250 × 128)', or 'enough samples for train_iters × global batch', and keep 25 only inside the labelled example.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The narration says the waiting nodes 'leave a few seconds apart'. The code only polls with time.sleep(5); nothing staggers the nodes, so nodes that start together leave together. The stage's 'within about 5 s' is the accurate version.",
+   "fix": "Say 'each checks every five seconds, so they leave within about five seconds of the marker', and drop 'a few seconds apart' unless a source for start-time skew is added.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "major",
+   "problem": "The stage shows 'cheapest plan: 4 routes, cost 870', but the arcs carry shipment amounts (60, 50, 30, 70) and no unit costs, so a viewer cannot reproduce 870. The supply and demand numbers, the 'mode: DP, 1 of 3' label, and the 'lowest cost' objective do not appear in the quoted seed sentence.",
+   "fix": "Put the unit costs on the arcs and cite the seed's cost table, or remove the total. Quote the seed's full objective sentence to support 'lowest cost'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "Stage numbers (up to 120 and 100 from the warehouses, needs 60, 80 and 70 at the stores, 'cheapest plan: 4 routes, cost 870') are presented as the sample seed's data, but the sources cite only the seed's sentence. The route numbers (60, 50, 30, 70) are shipment amounts with no unit label, and they sum to 210, not 870.",
+   "fix": "Either cite the seed row that holds these numbers, or label them 'made-up example' as ch4 does. Label the route numbers as units shipped, and show the per-route cost if the 870 is kept.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "The last 11 seconds are a legend of chips ('example', 'training', 'shuffle', 'solver') beside the bars. They repeat the narration. No example is seen entering the machine, being shuffled or being scored, so the line's own idea is never drawn.",
+   "fix": "Show one example chip entering the four bars, a shuffle step, then the same chip reaching a solver check that turns a bar green or red, before the bars return.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "NL4OPT, OptiBench, B4O-Feasible and B4O-ORGEval appear as column titles from 0:45 and are never said or defined in the narration. A newcomer cannot tell what a benchmark is or how the four differ, so the 71.81% average rests on four unexplained names.",
+   "fix": "Add one line before 0:45 saying what a benchmark is, and a short gloss for each name (for example, NL4OPT: natural-language optimization problems; B4O-ORGEval: formulation structure).",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "Under the line on the averaging (line 8, about 1:19 to 1:33) the bar chart stays nearly still for about eleven seconds, and it is still for 4.0 s from 1:28.5. The 71.81% result sits on screen while the words only describe it. The viewer is given a finished result with nothing to follow.",
+   "fix": "Build the average in step with the words: light each bar as its benchmark is named, then write the sum and the division as the average is spoken, so the picture moves through the sentence.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:38",
+   "severity": "major",
+   "problem": "The closing line ('crosses the sharded machine, shares one shuffle, and finally meets a solver') is shown as a legend of four words that fills in one by one. The machine and the shuffle are never drawn, so the picture only repeats the words.",
+   "fix": "Show one structured example travelling through the stages and the shuffle to the solver, with a moving marker, instead of a list of labels.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The on-stage formula 43 × 256 × 3 × 4096 × 2048 = 277 billion depends on an expert width of 2048 and three matrices per expert. The cited lines give 43 layers, 256 experts and hidden size 4096. The 2048 quoted belongs to the shared expert on line 3, and the factor 3 is not cited. The result is probably right, but its factors are unsourced.",
+   "fix": "Cite the routed-expert intermediate size and the three projection matrices from the config, or show the parameter count as the config gives it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "During the count-up the counter reads '8 × 16 = 64' for a moment before settling on 128 (sampled at 19 s). A number on the stage differs from the spoken one for that moment.",
+   "fix": "Remove the tween, or start the counter at 128.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "Every chip in the final frame carries an unlabeled dot pattern, so the closing picture is ambiguous about what is spread across the chips.",
+   "fix": "Label one chip '8 experts' and the dots as experts, so the last frame says what is distributed.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'By GPipe's formula' names a method no viewer has met, and the pipeline bubble is never said aloud. The idle-time share is clear on screen, but a newcomer does not learn what GPipe is or why the stages sit idle.",
+   "fix": "Add one spoken clause on first use, for example 'in GPipe, a pipeline scheduling method, the stages wait for each other', before the 3/7 figure.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The teal pointer from node 0 runs through the caption 'an example: 10 documents, 25 samples needed' and strikes through the words '10 documents'.",
+   "fix": "Route the pointer below the caption, or move the caption above the tape.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapter order runs training machine, shuffle index, data generation, solver. Chapter 4's last line runs data, machine, shuffle, solver, which puts data generation (ch3) first. Chapter 2 discusses packing without saying where the examples come from.",
+   "fix": "Move chapter 3 before chapter 2, or add one sentence in ch2 linking the packed records to the synthetic examples.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The label 'each goes on alone, within about 5 s' appears about 3 s after the spoken 'alone' at 1:05.",
+   "fix": "Show the label on 'alone', or move it to the staggered clocks that are already on screen at that moment.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The identifier 'PREPARE_INDEXMAP' is read raw, so the ear gets an underscored string.",
+   "fix": "Say 'prepare index map' in the narration, and keep the identifier on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The validity check on stage reads 'valid, ≥ 25 samples', which is the toy example's figure. The real requirement, shown at 0:21, is 250 × 128 = 32,000, so a viewer could take 25 as the real threshold.",
+   "fix": "Label the check 'valid, ≥ 25 samples (example)' or use the 32,000 figure in the check.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "'cheapest plan: 4 routes, cost 870' appears on the stage with no source. The cited sample seed gives the problem text, not its optimal cost.",
+   "fix": "Cite the solver output for the sample seed, or remove the cost from the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'mode: DP, 1 of 3' is shown, but the 'of 3' is never explained or sourced in the narration.",
+   "fix": "Say what the three modes are, or show only 'mode: DP'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The five candidate shapes differ in outline, but no value of the six-value summary changes on screen, so 'controlled generation perturbs its structure' is not visible.",
+   "fix": "Show one dimension, such as structure, changing from transportation to another value on the radar, while the candidate is generated.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "'Distiller' and 'controlled generation' are used without definition, so a newcomer cannot tell what acts on the example.",
+   "fix": "Add a short clause defining the distiller as the step that turns an example into the six-value summary.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The stage shows 'IR' about eleven seconds before 'intermediate representation' is spoken (0:24). It also shortens 'data interface' to 'data' and 'answer style' to 'answer' on screen, while the narration uses the full names.",
+   "fix": "Expand 'IR' on screen the first time it appears, and match the on-screen labels to the narrated field names.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'greedy: always the likeliest next word' sits across all four columns and over the orange branch lines, so words and lines compete from 0:59 to 1:04.",
+   "fix": "Put the caption under the columns, or on a plain band the lines do not cross.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The narration says a wrong objective also produces a red verdict. The stage only ever shows INFEASIBLE, so the wrong-objective case is spoken but never seen.",
+   "fix": "Show a second candidate that solves to OPTIMAL with the wrong value and a red 'answer ≠ reference' verdict.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "'the best point lands on a corner' is cited to a line that says the optimum is attained on the boundary of the constraint set. 'Corner' is a stronger claim, a vertex result for a linear problem with a unique optimum.",
+   "fix": "Cite a vertex theorem, or say 'on the boundary, here at a corner'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "Nothing moves for 4.0 s (from 88.5 s) while the narrator reads 'three solver scores and one structure score'. The bars are still.",
+   "fix": "Walk a highlight across the four bars as each is named, so the picture keeps pace with the sentence.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Pass@1', 'B4O-ORGEval', 'NL4OPT' and (in ch3 at 0:53) 'Jaccard' are read as written, with no spoken expansion for the ear.",
+   "fix": "Write them as they should be said ('pass at one', 'B four O', 'token-set Jaccard, JAH-kard'), or gloss each once when first used.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The narration says 'infeasible variables and a wrong objective produce a red verdict', but only the infeasible case appears on screen. The wrong-objective verdict is never shown.",
+   "fix": "Add a second candidate that is feasible but returns 118 against the reference 120, with a red objective-mismatch stamp.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "'The best point lands on a corner' goes beyond the only quote, which says the optimum lies on the boundary.",
+   "fix": "Cite the vertex theorem for linear programs, or say 'on the boundary, here at a corner'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The 71.81% average and the bars appear 1 to 2 s before the narrator says 'seventy-one point eight one percent', and the stage is blank for about 3 s just before that.",
+   "fix": "Reveal the bars and average on the word 'averages' or 'percent', and fill the blank stage with the formula during the lead-in.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'B4O-ORGEval' is read as a raw identifier, which is hard to follow by ear.",
+   "fix": "Write it for the ear, for example 'B four O ORGEval', and keep the exact name on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'B4O-ORGEval' is spoken and shown, but 'B4O' is never expanded, and the four benchmark names are not explained for the ear.",
+   "fix": "Give each benchmark one spoken line on first use, for example 'a structure-matching benchmark called B4O-ORGEval', or write the names phonetically in the script.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 1:26–1:35, 'a flywheel with brakes'. The yellow brake bars snap onto gate 1 and gate 2 as 'quality and similarity gates' is spoken, while the parent pool feeds the loop. The picture carries the idea that synthetic data can grow without flooding the set, and the viewer can explain it afterwards.",
+ "confidence": "medium. I read all 27 frame pages and all 16 per-second sheets, so the visual and sync judgments are high-confidence. Accuracy is medium: I checked only the quotes given, not the repository or the paper, so I could not verify the 870 cost, the 2048 expert width or the virtual-stage claim. Sound is from the measurements, not heard. I did not open the grader-*.jsonl files in the folder, so this grade comes from the evidence alone.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers trace to a quote and check out: 43 × 256 × 3 × 4096 × 2048 ≈ 277 billion (ch1 0:07), 3/7 idle from GPipe (ch1 1:18), 250 × 128 = 32,000 (ch2 0:21), and (89.52 + 67.12 + 71.22 + 59.39) / 4 = 71.81 (ch4 1:23). Held down by the ch2 1:00 readers' check 'valid, ≥ 25 samples', which contradicts the 32,000 shown at 0:21; by the ch1 0:07 formula, whose 2048 and factor of 3 are not in the cited lines; and by the unsourced 'cost 870' in ch3 0:09.",
+   "depth": "The mechanisms are real: the pipeline bubble from the micro-batch count, the worker-to-copy arithmetic (128 workers hold 32 copies, ch1 1:40), a fixed-seed shuffle with an atomic os.replace (ch2 0:44), the Jaccard 10/11 gate (ch3 0:55), and the greedy-versus-sampling caveat with a 1e-6 tolerance (ch4 0:57). Held back by the bubble never being named, no reason given for 32 expert lanes (ch1 0:29), and the Pro model's virtual-stage fix left as 'finer virtual stages' (ch1 1:33).",
+   "clarity": "Lines are speakable (114–168 wpm, no slips) and most terms are drawn before they are used: the feasible region, the radar of six values, the gate and the brake. Held back by the four benchmark names in ch4 (0:45 onward), which are never said or glossed, and by the stack of parallelism abbreviations in ch1 (0:12–0:50) that a newcomer has to hold at once.",
+   "story": "The chapters connect: 'one builder, seven readers' in ch2 pays off as 'one index, one solver', and ch4's last line recaps every earlier chapter. 'Coordination turns a race into a rendezvous' and 'a flywheel with brakes' both land. Held back by the order: ch3 explains where the examples come from, but it comes after the packing in ch2 (0:00), and ch4 ends on a legend rather than a payoff.",
+   "visual": "Strong where the idea is drawn: the feasible-region sketch with 'plausible, but outside' and a red INFEASIBLE (ch4 0:23–0:33), the gates turning into brakes (ch3 1:26–1:35), and the bubble grid that counts 12 of 28 idle (ch1 1:20–1:35). Held down by the legend-only close of ch4 (1:34–1:45), the pointer that runs through the caption in ch2 (0:25), and the 'greedy' text laid over the path lines (ch4 0:59–1:04).",
+   "sync": "Live audio lag was 29–40 ms, and the stage cues land on their words: the micro-batch crossing (ch1 0:50–0:58), the layer slots (ch1 0:22), the .ready marker (ch2 0:52), and the gates (ch3 0:41–0:49). Held down by a 4-second hold in ch4 (1:28–1:32), labels that appear 2–3 s before their words (ch4 0:45 and 1:24), and a '64' that flashes before '128' during ch1's count-up (0:19).",
+   "sound": "All 40 lines are in the 110–170 band except one ch3 line at 93 wpm; no slips across the four chapters; loudness is steady at −17.4 LUFS with no music. Held back by identifiers spoken as written, such as 'Pass@1', 'B4O-ORGEval', 'NL4OPT' and 'Jaccard', with no spoken expansion (ch4 1:07; ch3 0:53).",
+   "curiosity": "There are sharp, checkable hooks: 'the first problem is choreography' (ch1 0:00), 'a plausible answer can still land outside it' (ch4 0:17), and 'plausible is not feasible' (ch4 1:43). Each chapter leaves a model to carry away, and the source lines let a viewer open the repo at the cited line."
+  },
+  {
+   "accuracy": "The arithmetic checks out: 43 × 256 × 3 × 4096 × 2048 is about 277 billion, the GPipe bubble is 12 of 28 idle (3/7, about 43%), and the four quoted scores average to 71.81. But in ch1 at 0:07 the 2048 is cited only as the shared-expert width, and the ×3 projections have no source, so the 277 billion is unverified. In ch3 at 0:09 the 'cheapest plan: 4 routes, cost 870' has no unit costs on screen (the arcs show shipments of 60, 50, 30 and 70) and no source, and the 'lowest cost' objective is not in the quoted seed sentence. In ch4 at 0:40, 'lands on a corner' is stronger than the quoted 'on the boundary'.",
+   "depth": "The mechanisms are real and an expert would recognise them: TP, CP, EP and PP sizes; the GPipe bubble worked through; the atomic os.replace handoff; the Jaccard gate with its 0.91 > 0.9 example; and greedy decoding versus the runner's sampling at 0.6 (ch4 1:02), where the book says the number depends on settings. Trade-offs are thin: ch1 at 0:41 says 'the axes are chosen, not blindly maximized' without saying what a higher TP costs, and ch3 never says what happens when every candidate is rejected.",
+   "clarity": "Stage labels define most terms: 'TP = 1 no split inside a layer', 'micro-batch = 1 sequence', 'zero-shot = no worked examples', and Pass@1 as 'share that pass on the first answer'. Pace is comfortable. Undefined in the narration: 'distiller' and 'controlled generation' (ch3 0:12 and 0:23), 'Jaccard' (ch3 0:49), and 'temperature' (ch4 1:02).",
+   "story": "The four chapters follow one pipeline: sharding the model, shuffling the data, generating the examples, and scoring them. Ch4 at 1:32 calls back to the sharded machine, the shared shuffle and the structured example, and the book closes on 'plausible is not feasible' (1:43). The flywheel with brakes at the end of ch3 leads straight into the solver test in ch4.",
+   "visual": "The strongest frames are the 12-of-28 idle grid (ch1 1:21 to 1:34) and the 'same seed, same order' check (ch2 0:34 to 0:38). Weaker: the ch3 hexagon 'crystal' and the five candidate shapes, which show no value changing (ch3 0:23 to 0:33); the ch1 final frame, where the dots inside every chip are never explained (ch1 1:40 to 1:45); and blank stages in ch4 at 1:06 to 1:08 and 1:20 to 1:23.",
+   "sync": "Labels and highlights land on the words almost everywhere: the .ready marker at 0:52, the INFEASIBLE stamp at 0:29, the 'solver' icon at 1:41, and the 'two of 4 minus' on the chapter 1 chips. Three slips: ch2 at 1:08 'each goes on alone' appears about 3 s after the spoken 'alone' at 1:05; ch4 at 1:24 the 71.81% bars appear 1 to 2 s before the narrator says the average; and ch4 at 0:45 the four target names show about 3 s before 'B4O-ORGEval' is spoken, which the rubric allows.",
+   "sound": "Each chapter's pace is in band (115 to 130 wpm), with no slips, steady loudness at -17.4 LUFS, and pauses of 1.57 s at most. One ch3 line runs at 93 wpm. Two identifiers are read raw, which the ear cannot expand: 'PREPARE_INDEXMAP' (ch2 0:07) and 'B4O-ORGEval' (ch4 0:43).",
+   "curiosity": "The book leaves sharp models: 'a plausible answer can still land outside it' (ch4 0:17 to 0:33) and the struck-out '128 full copies?' (ch1 1:37). It makes you want to open the launcher, since the 2048 width and the cost 870 both raise real questions the cited code could answer. 'Coordination turns a race into a rendezvous' is a memorable close."
+  },
+  {
+   "accuracy": "Most checkable claims hold: 43 × 256 × 3 × 4096 × 2048 is about 277 billion (ch1 0:07); four micro-batches over four stages give the 3/7 GPipe bubble (ch1 1:18); (89.52 + 67.12 + 71.22 + 59.39) / 4 = 71.81 (ch4 1:21); and 10 / 11 = 0.91 > 0.9 (ch3 0:55). Two claims are held back. In ch3 0:07 to 0:11 the seed numbers (up to 120 and 100, needs 60, 80 and 70, cheapest cost 870) are drawn as if from the repo's seed, with no source and no 'made up' label. In ch2 1:08 to 1:13, 'so they leave a few seconds apart' is a stagger that the code's five-second sleep does not guarantee.",
+   "depth": "The book gives real mechanisms and numbers: the parallelism axes with 4 stages and 32 expert lanes, 128 ÷ 32 = 4 micro-batches per copy, the atomic os.replace handoff, the Jaccard threshold, and the greedy-versus-sampling caveat at ch4 0:57 to 1:06, which undercuts its own headline figure. An expert would respect it. It is held back a little by ch1 0:41 to 0:50, where TP = 1 and CP = 1 are asserted with no cost figure, and by ch3, where the flywheel's yield is never quantified.",
+   "clarity": "Most beats carry one idea in speakable sentences. GPipe is named at ch1 1:18 but never explained, and 'pipeline bubble' is never said aloud. ch3 0:13 shows 'IR' on the stage about eleven seconds before 'intermediate representation' is spoken, and it shortens 'data interface' and 'answer style' to 'data' and 'answer'. The route numbers at ch3 0:09 (60, 50, 30, 70) are unlabelled shipment amounts that sum to 210, next to a 'cost 870' they do not explain.",
+   "story": "The arc runs from a 280-billion-parameter model to a solver verdict. The ch4 closer recaps the earlier chapters ('a structured example becomes training data, crosses the sharded machine, shares one shuffle'), and 'plausible is not feasible' pays off the ch4 'plausible, but outside' setup. The weak join is ch2 to ch3: the shuffled SFT index and the synthetic SFT data are never linked, so ch3 reads as a separate topic.",
+   "visual": "The ch1 stage and bubble charts and the ch2 index bar carry their ideas, and the frames are legible at stage size. Two ch4 stretches are weak. From ch4 1:21 to 1:33 one bar chart sits almost still for about eleven seconds while line 8 plays. From ch4 1:35 to 1:45 the closer is a legend of four words, which repeats the narration instead of showing the machine. The ch3 hexagon carries labels but draws no values.",
+   "sync": "Sync is tight on the measured side: audio is never more than 40 ms from the picture, labels land about 0.2 s after their words, and nothing shows late. Two things count against it. From ch4 1:24 to 1:33 the chart holds still for 4.0 s, and the 'average zero-shot Pass@1' label appears 2.4 s before its words. In ch2 the 'each goes on alone' title arrives a couple of seconds after the narration says it.",
+   "sound": "The recording is clean: 115 to 130 words a minute overall, -17.4 LUFS, and every word heard as written. Individual lines run from 93 to 168 words a minute, so the pace varies by line. The script leaves one identifier unexpanded for the ear: 'B4O-ORGEval' (ch4 0:49) is spoken as a code name and never explained.",
+   "curiosity": "The book has sharp hooks: 'a flag alone is not proof' (ch2 0:56), 'a flywheel with brakes' (ch3 1:26), and 'plausible is not feasible' (ch4 1:43). Each leaves a model to carry away, and the sources give exact files and lines to open next. The open thread is why virtual stages shrink the Pro model's bubble, which is stated but not explained."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 4,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 8,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

@@ -1,0 +1,900 @@
+{
+ "version": 1,
+ "slug": "prompt-caching",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Re-Read Tax",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Here is an expensive secret about talking to a language model: by default, the conversation you are having does not live on the server. It lives inside your next request.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Messages API overview",
+       "url": "https://platform.claude.com/docs/en/api/messages",
+       "quote": "The Messages API can be used for either single queries or stateless multi-turn conversations."
+      },
+      {
+       "label": "beta messages, startThread doc comment",
+       "repo": "anthropics/anthropic-sdk-typescript@36669d1d1fb1e2fc17c687b97b3cf6291d5ee919",
+       "path": "src/resources/beta/messages/messages.ts",
+       "lines": "432",
+       "quote": "Start a message thread: a conversation the server holds between turns, so each request sends only the new"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Every call ships the entire transcript — the system prompt and every message so far — and the model reads all of it, every token, before it says anything new.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Messages API overview",
+       "url": "https://platform.claude.com/docs/en/api/messages",
+       "quote": "The Messages API can be used for either single queries or stateless multi-turn conversations."
+      },
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Otherwise, it processes the full prompt and caches the prefix once the response starts."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Turn two appends the reply and your new message — and then re-reads everything. The tokens it read a moment ago go back through the model again, at full price.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Understanding cache breakpoint costs",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "For any uncached content"
+      },
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Otherwise, it processes the full prompt and caches the prefix once the response starts."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The Messages API is stateless: it is used for stateless multi-turn conversations, so the client sends the history each time.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Messages API overview",
+       "url": "https://platform.claude.com/docs/en/api/messages",
+       "quote": "The Messages API can be used for either single queries or stateless multi-turn conversations."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Turn six's prompt is 57 cells, 53 of which were on turn five's tape. Over turns one to six, 145 of the 207 billed cells are repeats of earlier ones, so most of the bill is repeated reading.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Messages API overview",
+       "url": "https://platform.claude.com/docs/en/api/messages",
+       "quote": "The Messages API can be used for either single queries or stateless multi-turn conversations."
+      },
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Otherwise, it processes the full prompt and caches the prefix once the response starts."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Without a cache, the system prompt is processed in full on each of six turns, the same tokens each time, because each request processes the full prompt.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Otherwise, it processes the full prompt and caches the prefix once the response starts."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "If each turn adds about the same number of tokens, the input billed over n turns is about the sum of 1 to n, so it grows with the square of n.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Otherwise, it processes the full prompt and caches the prefix once the response starts."
+      },
+      {
+       "label": "Understanding cache breakpoint costs",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "For any uncached content"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Without a cache, the bill for a conversation is the sum of its growing prompts, so the cost is quadratic in the number of turns when each turn adds a steady amount.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Understanding cache breakpoint costs",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "For any uncached content"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Prompt caching checks whether a prefix up to a breakpoint is already cached, and if so reuses it, reducing processing time and cost.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "The system checks if a prompt prefix, up to a specified cache breakpoint, is already cached from a recent query."
+      },
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "If found, it uses the cached version, reducing processing time and costs."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Byte-Identical or Bust",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The cache holds the model's key-value state for one exact prefix, and a hit needs identical text, since cache hits require 100 percent identical prompt segments.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Zero data retention: KV cache in memory",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "KV (key-value) cache representations and cryptographic hashes of cached content are held in memory only"
+      },
+      {
+       "label": "Cache storage and sharing, exact matching",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache hits require 100 percent identical prompt segments, including all text and images up to and including the block marked with cache control."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The cache follows the order tools, then system, then messages, and the cached prefix runs up to and including the marked block.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How automatic prefix checking works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache prefixes are created in the following order: `tools`, `system`, then `messages`."
+      },
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "up to and including the block designated with"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The system hashes the prefix at your breakpoint and walks backward, at most 20 positions, looking for a prior write.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How automatic prefix checking works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "it walks backward one block at a time, checking whether the prefix hash at each earlier position matches something already in the cache"
+      },
+      {
+       "label": "How automatic prefix checking works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "The system checks at most 20 positions for each breakpoint, counting the breakpoint itself as the first."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "These two requests reordered two tools. That invalidates the entire cache, so the tools, the system prompt and the whole history are all re-processed at full price.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "What invalidates the cache, tool definitions row",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Modifying tool definitions (names, descriptions, parameters) invalidates the entire cache"
+      },
+      {
+       "label": "cache_miss_reason table, tools_changed",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics",
+       "quote": "tools were added, removed, or reordered between turns"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The diagnostics feature labels a miss tools_changed, and its cache_missed_input_tokens is an estimate of the input tokens after the divergence point.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "cache_miss_reason table, tools_changed",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics",
+       "quote": "tools were added, removed, or reordered between turns"
+      },
+      {
+       "label": "cache_missed_input_tokens note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics",
+       "quote": "an estimate of how many input tokens fell after the divergence point"
+      },
+      {
+       "label": "cache_missed_input_tokens note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics",
+       "quote": "treat it as a magnitude indicator rather than a billing number"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Same story one layer down. Edit a single word of the system prompt and the whole system prompt misses, and so does every message after it.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "What invalidates the cache",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Changes at each level invalidate that level and all subsequent levels."
+      },
+      {
+       "label": "Structuring your prompt, multiple breakpoints",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Changes at any breakpoint invalidate that segment and everything after it, whereas earlier cached segments remain valid."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A hit needs a prefix identical up to the marked block; a change at or before the breakpoint invalidates that segment and everything after it.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cache storage and sharing, exact matching",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache hits require 100 percent identical prompt segments, including all text and images up to and including the block marked with cache control."
+      },
+      {
+       "label": "Structuring your prompt, multiple breakpoints",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Changes at any breakpoint invalidate that segment and everything after it, whereas earlier cached segments remain valid."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Appending is the usual safe move: keep what was sent unchanged and add new messages at the end, which keeps the cached prefix.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "What invalidates the cache, tool choice row",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Changes to the `tool_choice` parameter only affect message blocks"
+      },
+      {
+       "label": "Structuring your prompt, multiple breakpoints",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Changes at any breakpoint invalidate that segment and everything after it, whereas earlier cached segments remain valid."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "When a marker sits at the end of the earlier history, the next request reads the earlier blocks from cache and processes only the new suffix, writing a new entry at its end.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How automatic prefix checking works, turn 2",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "The system processes only blocks 11 through 15 fresh and writes a new entry at block 15."
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "A changed tool or system prompt throws the cache away from that level on. On a model that supports it, send a new instruction as an appended system message, so the cached prefix still matches.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "What invalidates the cache",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Modifying tool definitions (names, descriptions, parameters) invalidates the entire cache"
+      },
+      {
+       "label": "Change instructions or tools and keep the cache",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "During a conversation, leave the tools and top-level system prompt as you first sent them, so the cached prefix still matches."
+      },
+      {
+       "label": "Change instructions or tools and keep the cache",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Otherwise, edit the system prompt or tools, which invalidates the cache from that level on."
+      },
+      {
+       "label": "Adding an instruction in an appended message",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "To add an instruction:** Send it as the message’s text."
+      },
+      {
+       "label": "Not on every model",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Mid-conversation system messages are not available on Claude Sonnet 5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "A Breakpoint and a Five-Minute Fuse",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Caching is opt in, and the marker is a cache_control field on one content block, or a top-level field that lets the system place the marker on the last block.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Automatic caching",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Add a single `cache_control` field at the top level of your request."
+      },
+      {
+       "label": "Automatic caching",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "The system automatically applies the cache breakpoint to the last cacheable block"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The marker is a cache_control field of type ephemeral on the last block of the prefix to keep, since the write happens only at that block.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Explicit cache breakpoints",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "\"cache_control\": {\"type\": \"ephemeral\"}"
+      },
+      {
+       "label": "Structuring your prompt",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Place it on the last block that stays identical across requests, and every subsequent request reads that same entry."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The first request processes the prompt in full and writes the prefix into the cache once the response starts, reported as cache creation tokens.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Otherwise, it processes the full prompt and caches the prefix once the response starts."
+      },
+      {
+       "label": "Usage.cache_creation_input_tokens",
+       "repo": "anthropics/anthropic-sdk-typescript@36669d1d1fb1e2fc17c687b97b3cf6291d5ee919",
+       "path": "src/resources/messages/messages.ts",
+       "lines": "6687",
+       "quote": "The number of input tokens used to create the cache entry."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The default cache lifetime is five minutes, and a cached prefix expires after at least five minutes of inactivity.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "By default, the cache has a 5-minute lifetime."
+      },
+      {
+       "label": "Prompt caching pricing, cache lifetime",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cached prefixes automatically expire after a minimum of 5 minutes of inactivity."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A cache hit reads the cached prefix instead of processing it again, and refreshes the entry's five-minute lifetime at no additional cost.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "If found, it uses the cached version, reducing processing time and costs."
+      },
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "The cache is refreshed for no additional cost each time the cached content is used."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Because each hit refreshes the lifetime, a prefix that is used at least every five minutes is written once and read on every later request.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Choosing a cache duration",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "because it keeps refreshing at no additional charge"
+      },
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "The cache is refreshed for no additional cost each time the cached content is used."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "After the entry expires, the next request processes the full prompt again and writes a new cache entry.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Prompt caching pricing, cache lifetime",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cached prefixes automatically expire after a minimum of 5 minutes of inactivity."
+      },
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Otherwise, it processes the full prompt and caches the prefix once the response starts."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A one-hour entry lasts 60 minutes, twelve times the five-minute default, and its write costs 2 times the base input price instead of 1.25 times.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 1-hour TTL are 2 times the base input tokens price."
+      },
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The last write falls outside the window and the request misses. Add a second marker nearer the end, so a write already exists there when the first one is out of reach.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "When to use multiple breakpoints, important limitation",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "If a growing conversation pushes your breakpoint 20 or more blocks past the last write, the lookback window misses it."
+      },
+      {
+       "label": "When to use multiple breakpoints, important limitation",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Add a second breakpoint closer to that position from the start so a write accumulates there before you need it."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The usage block reports cache creation split into 5-minute and 1-hour entries, and reports cache reads separately from fresh input.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CacheCreation, ephemeral_5m_input_tokens",
+       "repo": "anthropics/anthropic-sdk-typescript@36669d1d1fb1e2fc17c687b97b3cf6291d5ee919",
+       "path": "src/resources/beta/messages/messages.ts",
+       "lines": "3089",
+       "quote": "The number of input tokens used to create the 5 minute cache entry."
+      },
+      {
+       "label": "CacheCreation, ephemeral_1h_input_tokens",
+       "repo": "anthropics/anthropic-sdk-typescript@36669d1d1fb1e2fc17c687b97b3cf6291d5ee919",
+       "path": "src/resources/beta/messages/messages.ts",
+       "lines": "3084",
+       "quote": "The number of input tokens used to create the 1 hour cache entry."
+      },
+      {
+       "label": "Usage.cache_read_input_tokens",
+       "repo": "anthropics/anthropic-sdk-typescript@36669d1d1fb1e2fc17c687b97b3cf6291d5ee919",
+       "path": "src/resources/messages/messages.ts",
+       "lines": "6692",
+       "quote": "The number of input tokens read from the cache."
+      },
+      {
+       "label": "When to use multiple breakpoints",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "You can define up to 4 cache breakpoints if you want to:"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Crossover Math",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Total input tokens in a request is the sum of input_tokens, cache_creation_input_tokens and cache_read_input_tokens.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Message.usage doc comment",
+       "repo": "anthropics/anthropic-sdk-typescript@36669d1d1fb1e2fc17c687b97b3cf6291d5ee919",
+       "path": "src/resources/messages/messages.ts",
+       "lines": "5293",
+       "quote": "Total input tokens in a request is the summation of `input_tokens`,"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A five-minute write costs a quarter more than the base rate. A one-hour write costs twice the base rate.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price."
+      },
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 1-hour TTL are 2 times the base input tokens price."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Reading is the bargain: a tenth of the base rate on most models, and even less on some.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache read tokens are 0.1 times the base input tokens price (see the table footnote for per-model exceptions)."
+      },
+      {
+       "label": "Pricing table footnote 2",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price"
+      },
+      {
+       "label": "Pricing table footnote 1",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache hits and refreshes on Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1 are priced at 0.025x the base input price"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Without caching, each request processes the whole prefix at base price, so n requests cost n full reads and the cost climbs in a straight line.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Understanding cache breakpoint costs",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "For any uncached content"
+      },
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Otherwise, it processes the full prompt and caches the prefix once the response starts."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "With a five-minute write at 1.25 and standard reads at 0.1, the cost after n requests is 1.25 + 0.1 × (n − 1), which climbs only slowly after the first request.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price."
+      },
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache read tokens are 0.1 times the base input tokens price"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Setting 1.25 + 0.1 × (n − 1) equal to n gives n of about 1.28, so the cached line crosses during the second request; two requests cost 1.35 against 2.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price."
+      },
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache read tokens are 0.1 times the base input tokens price"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "At 100 requests the cached line is 1.25 + 0.1 × 99 = 11.15 against 100, about nine times cheaper.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache read tokens are 0.1 times the base input tokens price"
+      },
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "When nothing reads the prefix before it expires or changes, each request pays the write again and never gets a read back.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Breakpoint costs, a prefix that changes",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "You pay for a fresh cache write on every request and never get a read."
+      },
+      {
+       "label": "Prompt caching pricing, cache lifetime",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cached prefixes automatically expire after a minimum of 5 minutes of inactivity."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Agent's Bill, Before and After",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "Without a cache, turn n processes 4,000 plus 3,000 times (n − 1) tokens: 4,000 at turn one and 31,000 at turn ten, all at base price.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Otherwise, it processes the full prompt and caches the prefix once the response starts."
+      },
+      {
+       "label": "Understanding cache breakpoint costs",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "For any uncached content"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "A five-minute write costs 1.25 times base, so turn one with caching bills 5,000 against 4,000 uncached; from turn two, the cached turn is cheaper (4,150 against 7,000).",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price."
+      },
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache read tokens are 0.1 times the base input tokens price"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "From then on, each request reads the old prompt from the shelf at a tenth of the price, pays the quarter-more write price for the roughly three thousand new tokens, and moves the marker.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price."
+      },
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache read tokens are 0.1 times the base input tokens price"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Uncached, turns one to ten bill 4,000 + 7,000 + … + 31,000 = 175,000; cached, 5,000 for turn one plus 0.1 × prior prompt + 3,750 for turns two to ten gives 53,150.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Understanding cache breakpoint costs",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "For any uncached content"
+      },
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price."
+      },
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache read tokens are 0.1 times the base input tokens price"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "In this example, that is roughly seventy percent off the input bill. And the cached turns come back faster, too — the model skips the re-read itself, not just the charge for it.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "If found, it uses the cached version, reducing processing time and costs."
+      },
+      {
+       "label": "Introduction, latency",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics",
+       "quote": "cuts latency and cost significantly, but only when the beginning of your prompt is byte-for-byte identical to a recent request"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The client library states the total the same way: fresh tokens plus cache writes plus cache reads, the three fields straight off the usage block.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Message.usage doc comment",
+       "repo": "anthropics/anthropic-sdk-typescript@36669d1d1fb1e2fc17c687b97b3cf6291d5ee919",
+       "path": "src/resources/messages/messages.ts",
+       "lines": "5293",
+       "quote": "Total input tokens in a request is the summation of `input_tokens`,"
+      },
+      {
+       "label": "toolRunner doc comment",
+       "repo": "anthropics/anthropic-sdk-typescript@36669d1d1fb1e2fc17c687b97b3cf6291d5ee919",
+       "path": "src/resources/beta/messages/messages.ts",
+       "lines": "410",
+       "quote": "On a client with message threads the loop runs over one, so each turn sends only new messages"
+      },
+      {
+       "label": "Tracking cache performance",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Number of input tokens that were not read from or used to create a cache (that is, tokens after the last cache breakpoint)"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The Messages API is stateless, so the model reads the full transcript on every turn unless the prefix is cached.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Messages API overview",
+       "url": "https://platform.claude.com/docs/en/api/messages",
+       "quote": "The Messages API can be used for either single queries or stateless multi-turn conversations."
+      },
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Otherwise, it processes the full prompt and caches the prefix once the response starts."
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "A cache saves that read — but only for a byte identical prefix, only up to your marker, and only for five minutes at a time unless you keep it warm or pay for the one-hour tier.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How prompt caching works",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "By default, the cache has a 5-minute lifetime."
+      },
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 1-hour TTL are 2 times the base input tokens price."
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "Five-minute writes cost a quarter more, reads cost a tenth on most models, and one reuse pays the difference.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Pricing table footnote 2",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price"
+      },
+      {
+       "label": "Prompt caching pricing note",
+       "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,398 @@
+{
+ "slug": "looparena-runtime-controller",
+ "title": "The Runtime Controller",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "21da6a5fbb84a8bd",
+ "watchedAt": "2026-12-29T13:20:38.682Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most figures match both the on-stage numbers and the quoted sources: $2 (ch3 0:22), -64.4% and -60.6% (ch3 0:53), 72.22 to 87.78% (ch4 0:16), 16.05 to 24.69% (ch4 0:32), 46.91 vs 39.51% and 15 of 81 (ch4 0:38), rho 0.9747 (ch4 1:08), 20 of 81 (ch4 1:13). Held back by ch3 0:23, where 'about five to nineteen' rests on two of the five Controller rows ($4.86 and $18.84), while the same source list quotes a Controller with a $32.66 total; if that is the same measure, the range is false. ch4 0:18 shows the paper's own 43 to 62% beside the release's 72 to 88% with no explanation.",
+  "depth": "The mechanisms are real and specific: a forked read-only Reporter, a four-part report, citation labels collected in first-appearance order, unknown labels rejected rather than guessed, a budget counted in Worker responses, and Type I items kept only when the same winner appears under both replay schedules. ch4 0:37 shows that a plain restatement of the goal ties full-task scores. It loses ground on uncertainty: nothing says that six runs out of 81 (3 repeats of 27 tasks) is within noise, or that a rho of 0.97 rests on only five Controllers (ch4 1:01).",
+  "clarity": "Most terms are defined on screen: Type I/II/III as 'one frozen decision / one stage / whole run', 'strict = passed both gates', and 'rho = 1 would mean identical order'. The narration gets dense in ch4: the sentence at 0:37 carries 25 words and two comparisons, and 0:52 to 1:10 reads five numbers in a row. 'Spearman rank correlation', 'harness' (ch1 0:16) and 'paired' (ch3 0:03) are never explained in the voice.",
+  "story": "The arc works: the mechanism (ch1 and ch2), then three magnifications of one loop (ch3), then results with a warning (ch4). ch3's warning that cheap control can cost more than it saves is answered by ch4's 64.4% cut, and the closing line 'Task, evidence, Contract, evaluator' (ch4 1:18) is one a viewer will remember. The opening hook, 'tests pass' while 'requirement B' stays untouched (ch1 0:02 to 0:06), is never explicitly paid off; the slice-versus-full-task point is the nearest echo.",
+  "visual": "The palette is clean and the labels are large and legible. ch2 0:38 to 0:44 carries its idea in the picture: T99 is rejected, a nearby T9 is crossed out, and 'never guessed' appears. Held back by a pencil icon that sits on the 'Reporter' label at ch2 0:15; by ch4 1:03, where five model labels pile on top of each other during the reorder; by a near-invisible briefcase at ch1 0:44, with the 'no repo tools' mark gone by 0:47; and by the ch3 0:28 'a sketch, not data' note, which is too small to carry the caveat.",
+  "sync": "Labels land within about 0.1 to 0.5 s of the word, the picture is never more than 34 ms from the sound, and no number appears early. The 'no control' row shows 4.9 s before it is said (ch4 0:38), but that is a name, not a number, so it does not mislead. Two short stretches of near-blank fade, at ch4 0:52 and 1:12, are the only long gaps with nothing moving.",
+  "sound": "The measured pace is 118 to 137 wpm for each chapter, and individual lines run from 101 to 168 wpm, inside the band. Every word was heard as written, loudness is steady at about -17.3 LUFS, and the voice stays within 34 ms of the picture. Numbers are spoken for the ear ('sixty four point four percent', 'five to nineteen'). Held back by three ch3 lines that were hurried and then stretched to 168 wpm before timing, which means the audio was time-altered rather than re-read.",
+  "curiosity": "'The outer loop is the object under test' (ch1 1:08) and 'correlation is not completion' (ch4 1:10) each leave a clear new model. The sources point straight at the repository files (summary.json, packet_compiler.py). It falls short by not raising the question its own numbers invite: why the release scores (72 to 88%) sit so far above the paper's own set (43 to 62%)."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The hook, 'one narrow check passes and another requirement stays untouched', is never returned to. The film's question about a task that looks finished goes unanswered, so the arc is a tour of the mechanism rather than a payoff.",
+   "fix": "Close chapter 4 by returning to the tests-pass and requirement-B example, for instance by showing what the evaluator verdict does and does not cover.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "The tag 'turn labels: an example' (switching to 'labels and values: an example' at 0:54) stays on screen from 0:29 to 1:17 and reads as a template placeholder, not a caption for the diagram. The same placeholder appears in ch1 0:02–0:06 and ch3 1:07–1:14.",
+   "fix": "Replace each tag with a real caption, such as 'turn labels (example: T3, T7, T12)', or remove it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "'With a Controller it costs about five to nineteen' is backed by two of the five Controller rows ($4.86 and $18.84). The same source list quotes a Controller with a total cost of $32.66, outside that range. If that figure measures the same thing, the viewer learns something false (critical).",
+   "fix": "Cite all five Controller totals and state the range from them, or say which setting the $32.66 refers to and narrow the claim to match.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "'A full run with no control costs an estimated two dollars' reads cost_usd (2.01) as a per-run cost. The quoted row does not say whether that field is per run or summed over runs, and the paper quote separates '$0.15 per run' from 'a total cost'.",
+   "fix": "Check the unit of cost_usd in summary.json. If it is a total, say the whole release costs about two dollars with no control; if it is per run, cite the field or the note that says so.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "'With a Controller it costs about five to nineteen' is presented as this release's range, but the sources cite only two Controller rows ($4.86 and $18.84). A quoted paper line gives one Controller a total cost of $32.66, which is above the stated top, so the range may not cover all five Controllers or may come from the 80-task panel.",
+   "fix": "Check all five release rows in results/0.1.0/summary.json and state the real min and max. If only two Controllers are meant, say so and name the panel.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "'Fixed control wins six more slice runs than no control, of eighty one' is presented as a finding (46.91% vs 39.51%, three repeats per task). Six runs out of 81 on 27 tasks is within the noise, and no caveat is given.",
+   "fix": "Say the gap is small and not separated from noise, or give an interval from the uncertainty block before calling it a win.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "'The strongest observed full task result still succeeds on fewer than one run in four' drops the release scope that the on-screen chip gives (v0.1.0, 27 tasks). The paper's own full-task panel reaches 36.25% per the quoted Section 5.2, so a viewer can take away a false general limit.",
+   "fix": "Say 'On this release, the strongest full-task result...' in the narration, as lines 1 and 3 already do.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "The type order runs III, II, I in chapter 3 and I, II, III in chapter 4, with no recap, so a newcomer cannot tell which magnification is which when 'Type One' is introduced.",
+   "fix": "Present the three types in one order in both chapters, or add a one-line recap at the start of chapter 4 ('Type One: one decision; Type Two: one stage; Type Three: the full run').",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The claim 'never receives repository tools' is shown by a near-invisible dark briefcase, and the 'no repo tools' mark is gone by 0:47, when the line ends.",
+   "fix": "Draw the tools icon at full contrast and hold the red 'no repo tools' mark until the sentence finishes.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The Evidence Packet sheet slides over the 'Worker' label while the Controller is introduced, so the word is partly covered.",
+   "fix": "Route the packet path clear of the Worker label, or fade the label before the packet passes.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The pencil icon sits on top of the 'Reporter' label and cuts into the word, so the label reads 'eporter' for about two seconds.",
+   "fix": "Move the Reporter label or the pencil icon so they do not share space.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The packet's fields are shown as 'state' and 'doubt', while the source names the fourth field open_issues_and_uncertainty. The on-screen names are shorthand but are not marked as such.",
+   "fix": "Label the rows with the real field names, or say in the caption that they are simplified.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The 'Reporter' label is covered by a pencil icon and runs into the Worker lock. The measurement pass did not catch it.",
+   "fix": "Move the pencil and the Reporter label clear of the Worker stack.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The fourth field on the packet reads 'doubt', while the narration says 'unresolved uncertainty'.",
+   "fix": "Use 'uncertainty' on screen, or say 'doubt' in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The line 'Its report has four required parts…' is spoken at about 101 words a minute, the slowest line in the book and under the 110 floor.",
+   "fix": "Trim the pauses in the list so the line runs at 110 or more.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The idea that quoted evidence is copied 'without changing their contents' is drawn as grey bars, so the viewer never sees a word of the quote.",
+   "fix": "Show a short real excerpt of a Worker turn inside the packet for a moment.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The quoted-evidence cards show grey placeholder bars, so the picture of 'a whole Worker turn quoted as written' does not show any turn content.",
+   "fix": "Show a short excerpt from a Worker turn inside the card, or label the card as a placeholder.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The lock and pencil icon sit on top of the 'Reporter' label, hiding its first letter.",
+   "fix": "Move the icon above or beside the label so the word stays readable.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The bar chart shows gold bars for Controller costs, but the only disclaimer, 'a sketch, not data', is tiny grey text. A viewer can read the heights as measured values.",
+   "fix": "Drop the bars for the sketch, or make the disclaimer legible and say 'not to scale' in the caption.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'A sketch, not data' appears over bars that carry the labels $2 and $5 to $19, so a viewer cannot tell which figures are data.",
+   "fix": "Put the sketch note only on the empty 'saved on Controller calls' and 'guided work' boxes, or label the bars as illustrative.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'B, then D: item dropped' describes a case that is not drawn. The bars show C winning both schedules, so the dropped case is never shown, and 'matched schedules' is never explained.",
+   "fix": "Draw the dropped case, or say 'B wins one schedule and D the other', and add a line on what 'matched' means.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The recogniser heard 'v0.1.0' as 'vive1.0', so the voice may be pronouncing the version string oddly. The phrase is in the narration of ch3 and ch4.",
+   "fix": "Write it as 'version zero point one', or check how the voice reads it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'B, then D: item dropped' appears as text, but the schedule bars on screen show C winning both schedules. The dropped case is never drawn.",
+   "fix": "Add a second pair of bars where B wins schedule 1 and D wins schedule 2, so the drop is visible.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The five gold cost bars have no axis or scale, and the 'a sketch, not data' tag appears only on the empty boxes beside them, so the bar heights read as data.",
+   "fix": "Put the sketch tag on the bar chart itself, or drop the bar heights and keep only the dollar figures.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'Wins six more slice runs than no control, of eighty one' is presented as a finding, but six runs out of 81 (3 repeats over 27 tasks) is not shown to be beyond noise.",
+   "fix": "Add a clause such as 'a gap of six runs, which is small for this sample', or give the run counts for both policies.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The paper's own 160-question set (43.1 to 61.9%) appears on screen beside the release's 72 to 88% with no narration, so the viewer sees two conflicting ranges and no reason for the gap.",
+   "fix": "Narrate the contrast in one sentence (a different question set, 90 vs 160 items) or remove the paper's range from this frame.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'Tracks the full tasks closely' with rho 0.9747 is stated without saying that the ranking has only five Controllers, where a single adjacent swap moves rho by about 0.1.",
+   "fix": "Say 'five Controllers' in the narration and call it 'the same order, nearly' rather than 'tracks closely'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "About 2.5 s of empty stage while the narration says 'correlation is not completion'. The best-result bar appears only at 1:13.",
+   "fix": "Bring the GPT-5.5 bar in during 'correlation is not completion', or hold the Spearman frame until the point is made.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "During the reorder from the Type II to Type III columns, the model labels overlap one another (Qwen3.7-Plus over GPT-5.5, DeepSeek-V4-Flash over Claude Opus 4.8) for about a second.",
+   "fix": "Fade the old labels out before the new ones fade in, or stagger the two columns so the names never share a y-position.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "During the Type II to Type III morph the controller names collide: 'Qwen3.7-Plus' sits over 'GPT-5.5' and 'DeepSeek-V4-Flash' over 'Claude Opus 4.8' for about a second.",
+   "fix": "Fade the names before the bars move, or keep a single name column throughout.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'Its Controller ordering still tracks the full tasks closely' rests on a Spearman correlation over five Controllers, which the book never says.",
+   "fix": "Add 'across five Controllers' to the sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'Wins six more slice runs than no control, of eighty one' is a dense spoken clause that is hard to follow by ear.",
+   "fix": "Split it: 'Fixed control wins six more slice runs. There are eighty-one runs in all.'",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The title 'The Expensive Claim' is never explained, so the chapter's subject (that a slice is a cheap stand-in for a full task) is only implied.",
+   "fix": "Name the claim in the first line, for example: 'The claim: a cheap slice stands in for a full task.'",
+   "grader": 2
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:38 to 0:44: the compiler meets an unknown label, 'T99', which is rejected in red, and a nearby 'T9' is crossed out beside it, with 'never guessed' written under the packet. The picture shows the refusal to guess rather than only saying it, which makes the trust claim concrete for a newcomer.",
+ "confidence": "Medium-high. High on what the frames, per-second sheets and stage text show, and on the measured sync and sound. Medium on accuracy: I checked the figures against the on-stage numbers and the quotes in the brief, but did not open the paper or summary.json, so I could not settle the $5 to $19 range or which setting the $32.66 figure refers to. Sound rests on the measured figures; I did not listen to the audio. I did not open the grader-*.jsonl files or evidence.json in the watched folder, since they are not part of the evidence in the brief.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most figures match both the on-stage numbers and the quoted sources: $2 (ch3 0:22), -64.4% and -60.6% (ch3 0:53), 72.22 to 87.78% (ch4 0:16), 16.05 to 24.69% (ch4 0:32), 46.91 vs 39.51% and 15 of 81 (ch4 0:38), rho 0.9747 (ch4 1:08), 20 of 81 (ch4 1:13). Held back by ch3 0:23, where 'about five to nineteen' rests on two of the five Controller rows ($4.86 and $18.84), while the same source list quotes a Controller with a $32.66 total; if that is the same measure, the range is false. ch4 0:18 shows the paper's own 43 to 62% beside the release's 72 to 88% with no explanation.",
+   "depth": "The mechanisms are real and specific: a forked read-only Reporter, a four-part report, citation labels collected in first-appearance order, unknown labels rejected rather than guessed, a budget counted in Worker responses, and Type I items kept only when the same winner appears under both replay schedules. ch4 0:37 shows that a plain restatement of the goal ties full-task scores. It loses ground on uncertainty: nothing says that six runs out of 81 (3 repeats of 27 tasks) is within noise, or that a rho of 0.97 rests on only five Controllers (ch4 1:01).",
+   "clarity": "Most terms are defined on screen: Type I/II/III as 'one frozen decision / one stage / whole run', 'strict = passed both gates', and 'rho = 1 would mean identical order'. The narration gets dense in ch4: the sentence at 0:37 carries 25 words and two comparisons, and 0:52 to 1:10 reads five numbers in a row. 'Spearman rank correlation', 'harness' (ch1 0:16) and 'paired' (ch3 0:03) are never explained in the voice.",
+   "story": "The arc works: the mechanism (ch1 and ch2), then three magnifications of one loop (ch3), then results with a warning (ch4). ch3's warning that cheap control can cost more than it saves is answered by ch4's 64.4% cut, and the closing line 'Task, evidence, Contract, evaluator' (ch4 1:18) is one a viewer will remember. The opening hook, 'tests pass' while 'requirement B' stays untouched (ch1 0:02 to 0:06), is never explicitly paid off; the slice-versus-full-task point is the nearest echo.",
+   "visual": "The palette is clean and the labels are large and legible. ch2 0:38 to 0:44 carries its idea in the picture: T99 is rejected, a nearby T9 is crossed out, and 'never guessed' appears. Held back by a pencil icon that sits on the 'Reporter' label at ch2 0:15; by ch4 1:03, where five model labels pile on top of each other during the reorder; by a near-invisible briefcase at ch1 0:44, with the 'no repo tools' mark gone by 0:47; and by the ch3 0:28 'a sketch, not data' note, which is too small to carry the caveat.",
+   "sync": "Labels land within about 0.1 to 0.5 s of their word across all four chapters, and nothing is cut off at a chapter's end. Held back by a stretch of about 2.5 s at ch4 1:11 to 1:13, where 'correlation is not completion' is spoken over an empty stage, and by several line-ending frames caught mid-fade (ch3 0:32, ch3 0:58, ch4 0:51), so the verdict is leaving the screen as the next line starts.",
+   "sound": "The measured pace is 118 to 137 wpm for each chapter, and individual lines run from 101 to 168 wpm, inside the band. Every word was heard as written, loudness is steady at about -17.3 LUFS, and the voice stays within 34 ms of the picture. Numbers are spoken for the ear ('sixty four point four percent', 'five to nineteen'). Held back by three ch3 lines that were hurried and then stretched to 168 wpm before timing, which means the audio was time-altered rather than re-read.",
+   "curiosity": "'The outer loop is the object under test' (ch1 1:08) and 'correlation is not completion' (ch4 1:10) each leave a clear new model. The sources point straight at the repository files (summary.json, packet_compiler.py). It falls short by not raising the question its own numbers invite: why the release scores (72 to 88%) sit so far above the paper's own set (43 to 62%)."
+  },
+  {
+   "accuracy": "Nearly every number traces to its quote, and the arithmetic holds: 13/27 = 48.15% (ch4 0:21), 38/81 vs 32/81 = six runs (ch4 0:37), 20/81 = 24.69% (ch4 1:13), and ρ = 0.9747 once the Type II tie is averaged (ch4 1:01). It is held to 7 by ch3 0:22, where 'a full run with no control costs about two dollars' rests on a field named cost_usd whose unit (per run or summed) the quoted row does not state, and by ch4 0:37, where a six-run gap out of 81 is presented as a finding with no noise caveat.",
+   "depth": "The mechanism is explained in the terms that matter: the Reporter's read-only copy, the four-part report, the rejected T99 label, the three Contract decisions, and the Type I/II/III cost-accuracy trade-off (ch1 0:16–0:33, ch2 0:37–0:44, ch3 0:08–1:23). The slice-versus-full-task check is the right thing to test. It stops at 7 because nothing gives uncertainty for 27 tasks × 3 repeats or for a five-point Spearman (ch4 1:01), and 'strict' is named but never unpacked beyond 'passed both gates'.",
+   "clarity": "Terms are defined before use (Worker, Reporter, Contract and Evidence Packet in ch1; Type I, II and III in ch3 0:08, 0:33 and 0:58), and most lines are speakable. It is held to 7 by 'an example' tags that read like template placeholders (ch2 0:29–1:17, ch1 0:02–0:06, ch3 1:07–1:14), by the on-screen 'doubt' against the spoken 'unresolved uncertainty' (ch2 0:25), and by the dense ch4 0:37 sentence ending 'of eighty one'.",
+   "story": "The arc holds: a hook about a task that looks finished (ch1 0:00), the mechanism (ch2), three magnifications of control with their costs (ch3), and a closing line that lands ('measurable, not solved', ch4 1:18). The warning that a cheap Controller can cost more than it saves (ch3 0:17) is never answered, the title 'The Expensive Claim' is never explained, and ch4 0:52 repeats the −64.4% beat from ch3 0:53.",
+   "visual": "The big pages are clean, legible and consistent, and the charts build on cue. It is held to 7 by placeholder tags (ch2 0:29–1:17, ch1 0:02, ch3 1:07), the Reporter label covered by a pencil icon (ch2 0:15), Type II and III names colliding during the morph (ch4 1:03), and abstract stand-ins: the Worker is a stack of server icons, and the quoted evidence is grey bars that never show a word (ch2 0:44–0:53).",
+   "sync": "Labels land a median 0.1–0.5 s after their word across the four chapters, and the charts appear on cue: the −64.4% circle at ch3 0:53 and ch4 0:58, and the 24.69% bar at ch4 1:13. The only early name is 'no control' at ch4 0:38, 4.9 s before it is said, which the rubric allows. The 'v0.1.0 release · 27 tasks · 3 repeats' badge is persistent chrome, not a late number.",
+   "sound": "The pace runs 121–137 words a minute over the whole chapters, the level is −17 LUFS with no music to compete with the voice, every word was heard as written, and there are no slips. It is held just below 8.5 by one line at 101 wpm (ch2 0:18, the four-part list), 'v0.1.0' heard as 'vive1.0' (ch3 0:00), and the dense ch4 0:37 sentence that is hard to follow by ear.",
+   "curiosity": "The closing claim, that runtime control is now measurable but mostly unsolved, backed by a best full-task result of 24.69%, makes you want to open the sources, and the links are specific. It stops short of higher because the question of whether a Controller pays for itself is raised in ch3 and left open."
+  },
+  {
+   "accuracy": "Most numbers hold against the quotes: Type I 72.22 to 87.78 (ch4 0:16), Type III 16.05 to 24.69 (ch4 0:34), fixed 46.91% vs no control 39.51% on 81 runs, which is six more runs (ch4 0:37), the mean cut of 64.4 (ch3 0:53), and a Spearman of 0.9747, which I recomputed with the Type II tie. It is held back at ch4 1:10, where 'the strongest observed full task result... fewer than one run in four' drops the release scope that the on-screen chip gives, while the paper's own panel reaches 36.25%. It is also held back at ch3 0:17, where 'about five to nineteen' rests on two Controller rows ($4.86 and $18.84), and a quoted line gives one Controller a $32.66 total.",
+   "depth": "Real mechanism and real numbers: the four-part report and its citations (ch2 0:19 to 0:37), the rejected T99 label, the fixed-control baseline that wins six slice runs but ties on full tasks at 15 of 81 (ch4 0:37), and the cost cut set against the full-task run. The 'not identical' caveat at ch3 1:21 shows an expert the authors know the limits. It stays at overview level on how Type I's two schedules decide a winner, and on the Reporter's failure cases.",
+   "clarity": "Each new term is shown on screen before it is used (Reporter at ch1 0:16, Evidence Packet at ch2 0:00, Loop Contract at ch1 0:48), and most lines are speakable. It is held back by the type order: ch3 presents III, then II, then I, and ch4 presents I, II, III with no recap at 0:08. 'Strict success' and 'Spearman' are named in the narration without explanation (ch4 0:19 and 1:01).",
+   "story": "A clear progression: how the loop is built (ch1), why its evidence can be trusted (ch2), what the three magnifications cost (ch3), and what the results show (ch4). The closing line, 'Task, evidence, Contract, evaluator' (ch4 1:18), calls back to ch1. The opening hook, 'one narrow check passes and another requirement stays untouched' (ch1 0:00), never returns, so the film's own question is left unanswered.",
+   "visual": "The picture carries most ideas: the T99 rejection and T9 'never guessed' (ch2 0:37 to 0:44), the save point with four Contracts (ch3 1:00 to 1:06), and the paired cost bars shrinking to -64.4% (ch4 0:58). Frames are clean and legible at stage size. It is held back by the quoted-evidence cards in ch2 (0:46 to 0:52), which show grey bars rather than turn content; by the Evidence Packet crossing the 'Worker' label in ch1 at 0:41; and by an icon hiding the 'Reporter' label in ch2 at 0:15.",
+   "sync": "Labels land within about 0.1 to 0.5 s of the word, the picture is never more than 34 ms from the sound, and no number appears early. The 'no control' row shows 4.9 s before it is said (ch4 0:38), but that is a name, not a number, so it does not mislead. Two short stretches of near-blank fade, at ch4 0:52 and 1:12, are the only long gaps with nothing moving.",
+   "sound": "The recording is clean: no slips, about -17.3 LUFS, peaks under -1.5 dB, pauses of 1.75 s at most, and whole-chapter pace of 118 to 137 wpm. It is held back in ch3, where the measure notes that three lines had to be sped up to 168 wpm to fit their slots, which a listener will hear as rushed. Identifiers are written for the ear ('Type Three', 'v0.1.0 release'), which helps.",
+   "curiosity": "Strong hooks: 'the work a cheap Controller sets off can cost more than it saves' (ch3 0:17), 'correlation is not completion' (ch4 1:10), and 'check slices against full runs' (ch4 0:37). Each sends a viewer to the results or the code, and the ending names what the results leave unsolved."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.19,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 6.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

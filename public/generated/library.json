@@ -2404,27 +2404,27 @@
         {
           "number": 1,
           "title": "A conversation becomes a test",
-          "duration": 55.913
+          "duration": 77.609
         },
         {
           "number": 2,
           "title": "Rare does not mean nearby",
-          "duration": 56.099
+          "duration": 79.899
         },
         {
           "number": 3,
           "title": "The probe earns its label",
-          "duration": 54.66
+          "duration": 79.465
         },
         {
           "number": 4,
           "title": "What the public audit can prove",
-          "duration": 58.607
+          "duration": 72.176
         },
         {
           "number": 5,
           "title": "Score the decision, not just the average",
-          "duration": 66.27
+          "duration": 94.767
         }
       ],
       "createdAt": "2026-10-06T10:57:36.369Z"
@@ -2505,17 +2505,17 @@
         {
           "number": 1,
           "title": "Learn the familiar, escalate the unfamiliar",
-          "duration": 74.767
+          "duration": 96.662
         },
         {
           "number": 2,
           "title": "Can constrained decoding scale up?",
-          "duration": 77.833
+          "duration": 90.21
         },
         {
           "number": 3,
           "title": "Measure the whole trip",
-          "duration": 83.639
+          "duration": 98.771
         }
       ],
       "createdAt": "2026-09-30T06:10:20.299Z"
@@ -2957,27 +2957,27 @@
         {
           "number": 1,
           "title": "Start With Production",
-          "duration": 63.018
+          "duration": 88.103
         },
         {
           "number": 2,
           "title": "Add Staging, Test Every Night",
-          "duration": 62.462
+          "duration": 81.274
         },
         {
           "number": 3,
           "title": "Let Github Open the Door",
-          "duration": 53.964
+          "duration": 65.988
         },
         {
           "number": 4,
           "title": "Bring CI Into the Tunnel",
-          "duration": 51.966
+          "duration": 66.656
         },
         {
           "number": 5,
           "title": "The Tightest Loop: Your Laptop",
-          "duration": 50.107
+          "duration": 60.409
         }
       ],
       "createdAt": "2026-09-02T04:46:18.853Z",
@@ -2997,22 +2997,22 @@
         {
           "number": 1,
           "title": "The Loop Outside the Loop",
-          "duration": 56.47
+          "duration": 71.038
         },
         {
           "number": 2,
           "title": "Evidence Without a Second Author",
-          "duration": 63.251
+          "duration": 77.569
         },
         {
           "number": 3,
           "title": "Three Magnifications of Control",
-          "duration": 64.087
+          "duration": 83.898
         },
         {
           "number": 4,
           "title": "The Expensive Claim",
-          "duration": 71.47
+          "duration": 90.636
         }
       ],
       "createdAt": "2026-09-01T15:29:16.366Z"
@@ -3417,22 +3417,22 @@
         {
           "number": 1,
           "title": "One Anchor, Nine Mirrors",
-          "duration": 46.718
+          "duration": 60.333
         },
         {
           "number": 2,
           "title": "Count Each Source Once",
-          "duration": 51.316
+          "duration": 69.646
         },
         {
           "number": 3,
           "title": "The Five-Person Sieve",
-          "duration": 50.294
+          "duration": 74.736
         },
         {
           "number": 4,
           "title": "Six Trips Through the Last Mile",
-          "duration": 56.099
+          "duration": 81.617
         }
       ],
       "createdAt": "2026-08-19T12:38:07.219Z",
@@ -3519,22 +3519,22 @@
         {
           "number": 1,
           "title": "One Model, Four Moving Capabilities",
-          "duration": 55.588
+          "duration": 67.802
         },
         {
           "number": 2,
           "title": "Measure the Update Geometry",
-          "duration": 62.648
+          "duration": 73.219
         },
         {
           "number": 3,
           "title": "Advantage Leaves Only the Residual",
-          "duration": 60.65
+          "duration": 80.987
         },
         {
           "number": 4,
           "title": "Train Apart, Merge Once",
-          "duration": 70.867
+          "duration": 95.846
         }
       ],
       "createdAt": "2026-08-11T10:21:52.162Z",
@@ -3769,22 +3769,22 @@
         {
           "number": 1,
           "title": "A Year Is the Task",
-          "duration": 53.127
+          "duration": 66.48
         },
         {
           "number": 2,
           "title": "Cash Leaves Before the Truth Arrives",
-          "duration": 50.852
+          "duration": 65.465
         },
         {
           "number": 3,
           "title": "Twenty-Six Levers, One Store",
-          "duration": 53.127
+          "duration": 68.285
         },
         {
           "number": 4,
           "title": "Activity Is Not Coherence",
-          "duration": 61.393
+          "duration": 85.042
         }
       ],
       "createdAt": "2026-08-06T10:24:27.672Z",
@@ -3981,22 +3981,22 @@
         {
           "number": 1,
           "title": "Decay Without Overflow",
-          "duration": 68.359
+          "duration": 83.167
         },
         {
           "number": 2,
           "title": "Every Layer Can Look Back",
-          "duration": 62.554
+          "duration": 81.143
         },
         {
           "number": 3,
           "title": "Sixteen Experts, No Stampede",
-          "duration": 68.731
+          "duration": 77.82
         },
         {
           "number": 4,
           "title": "Keep the Agent's World Alive",
-          "duration": 89.677
+          "duration": 104.409
         }
       ],
       "createdAt": "2026-07-29T22:49:08.554Z"
@@ -4215,22 +4215,22 @@
         {
           "number": 1,
           "title": "Shard the Beast",
-          "duration": 75.465
+          "duration": 105.213
         },
         {
           "number": 2,
           "title": "One Shuffle, 128 Readers",
-          "duration": 62.972
+          "duration": 80.083
         },
         {
           "number": 3,
           "title": "A Dataset That Rejects Itself",
-          "duration": 83.081
+          "duration": 95.612
         },
         {
           "number": 4,
           "title": "Let the Solver Keep Score",
-          "duration": 74.675
+          "duration": 105.419
         }
       ],
       "createdAt": "2026-07-24T13:05:45.256Z"
@@ -4433,27 +4433,27 @@
         {
           "number": 1,
           "title": "The Secret That Cannot Move",
-          "duration": 55.821
+          "duration": 69.191
         },
         {
           "number": 2,
           "title": "The App Only Asks",
-          "duration": 72.818
+          "duration": 85.317
         },
         {
           "number": 3,
           "title": "Signing Across the Internet",
-          "duration": 86.797
+          "duration": 102.572
         },
         {
           "number": 4,
           "title": "Sealed for the Road",
-          "duration": 91.674
+          "duration": 96.711
         },
         {
           "number": 5,
           "title": "Three Doors, One Room",
-          "duration": 57.4
+          "duration": 65.178
         }
       ],
       "createdAt": "2026-07-22T19:37:10.761Z"
@@ -4589,27 +4589,27 @@
         {
           "number": 1,
           "title": "The Postcard Problem",
-          "duration": 75.371
+          "duration": 93.795
         },
         {
           "number": 2,
           "title": "One Shared Secret",
-          "duration": 82.014
+          "duration": 93.546
         },
         {
           "number": 3,
           "title": "Keys for One Message",
-          "duration": 93.809
+          "duration": 107.024
         },
         {
           "number": 4,
           "title": "The Padding Staircase",
-          "duration": 89.072
+          "duration": 103.767
         },
         {
           "number": 5,
           "title": "Seal It, Wrap It",
-          "duration": 105.93
+          "duration": 117.933
         }
       ],
       "createdAt": "2026-07-22T17:59:16.912Z"
@@ -5161,27 +5161,27 @@
         {
           "number": 1,
           "title": "One Sample Is a Lottery Ticket",
-          "duration": 108.902
+          "duration": 121.417
         },
         {
           "number": 2,
           "title": "Best-of-N and Self-Consistency",
-          "duration": 102.309
+          "duration": 109.52
         },
         {
           "number": 3,
           "title": "Process vs Outcome",
-          "duration": 110.715
+          "duration": 124.46
         },
         {
           "number": 4,
           "title": "Search Over Reasoning",
-          "duration": 111.966
+          "duration": 119.933
         },
         {
           "number": 5,
           "title": "The New Scaling Law",
-          "duration": 124.134
+          "duration": 135.306
         }
       ],
       "createdAt": "2026-07-17T17:52:47.978Z"
@@ -5399,27 +5399,27 @@
         {
           "number": 1,
           "title": "You Can't Sweet-Talk a Test Suite",
-          "duration": 121.765
+          "duration": 140.25
         },
         {
           "number": 2,
           "title": "The RLVR Loop",
-          "duration": 115.728
+          "duration": 136.999
         },
         {
           "number": 3,
           "title": "The Group Is the Critic",
-          "duration": 106.116
+          "duration": 117.401
         },
         {
           "number": 4,
           "title": "Hacking the Verifier",
-          "duration": 108.902
+          "duration": 123.49
         },
         {
           "number": 5,
           "title": "The Doctrine",
-          "duration": 125.155
+          "duration": 134.659
         }
       ],
       "createdAt": "2026-07-17T17:23:02.289Z"
@@ -6368,27 +6368,27 @@
         {
           "number": 1,
           "title": "k-Nearest Neighbors: Memory as a Model",
-          "duration": 143.684
+          "duration": 161.482
         },
         {
           "number": 2,
           "title": "Decision Trees: Twenty Questions with Data",
-          "duration": 133.608
+          "duration": 156.913
         },
         {
           "number": 3,
           "title": "Ensembles: The Wisdom of Weak Learners",
-          "duration": 137.276
+          "duration": 150.134
         },
         {
           "number": 4,
           "title": "Support Vector Machines: The Widest Street",
-          "duration": 108.529
+          "duration": 123.359
         },
         {
           "number": 5,
           "title": "Clustering: Structure Without Labels",
-          "duration": 139.273
+          "duration": 146.422
         }
       ],
       "createdAt": "2026-07-16T22:55:12.890Z"
@@ -7109,27 +7109,27 @@
         {
           "number": 1,
           "title": "The Program Is a Data Structure",
-          "duration": 91.858
+          "duration": 101.875
         },
         {
           "number": 2,
           "title": "The Runloop",
-          "duration": 104.676
+          "duration": 122.9
         },
         {
           "number": 3,
           "title": "Sharing One Thread",
-          "duration": 89.026
+          "duration": 102.411
         },
         {
           "number": 4,
           "title": "Interruption Is a Failure",
-          "duration": 100.171
+          "duration": 110.976
         },
         {
           "number": 5,
           "title": "The Promise to Clean Up",
-          "duration": 103.422
+          "duration": 121.043
         }
       ],
       "createdAt": "2026-07-16T05:57:15.173Z"
@@ -7149,27 +7149,27 @@
         {
           "number": 1,
           "title": "The Fiber Tree",
-          "duration": 91.626
+          "duration": 106.969
         },
         {
           "number": 2,
           "title": "Pulling the Plug Safely",
-          "duration": 98.732
+          "duration": 115.009
         },
         {
           "number": 3,
           "title": "Failure With a Plan",
-          "duration": 93.53
+          "duration": 111.776
         },
         {
           "number": 4,
           "title": "The Request Leaves a Trace",
-          "duration": 106.719
+          "duration": 122.366
         },
         {
           "number": 5,
           "title": "The Service, Assembled",
-          "duration": 110.526
+          "duration": 127.184
         }
       ],
       "createdAt": "2026-07-16T05:39:56.349Z"
@@ -7189,27 +7189,27 @@
         {
           "number": 1,
           "title": "The Second Track",
-          "duration": 94.458
+          "duration": 108.429
         },
         {
           "number": 2,
           "title": "Reasons Within",
-          "duration": 99.474
+          "duration": 121.876
         },
         {
           "number": 3,
           "title": "The Typed Map",
-          "duration": 96.688
+          "duration": 109.428
         },
         {
           "number": 4,
           "title": "The Wiring Diagram",
-          "duration": 98.034
+          "duration": 112.848
         },
         {
           "number": 5,
           "title": "The Scope Closes",
-          "duration": 109.598
+          "duration": 125.323
         }
       ],
       "createdAt": "2026-07-16T05:30:49.641Z"
@@ -7497,27 +7497,27 @@
         {
           "number": 1,
           "title": "The Re-Read Tax",
-          "duration": 82.71
+          "duration": 106.293
         },
         {
           "number": 2,
           "title": "Byte-Identical or Bust",
-          "duration": 103.932
+          "duration": 113.215
         },
         {
           "number": 3,
           "title": "A Breakpoint and a Five-Minute Fuse",
-          "duration": 91.997
+          "duration": 111.281
         },
         {
           "number": 4,
           "title": "The Crossover Math",
-          "duration": 78.018
+          "duration": 93.707
         },
         {
           "number": 5,
           "title": "The Agent's Bill, Before and After",
-          "duration": 113.963
+          "duration": 132.155
         }
       ],
       "createdAt": "2026-07-16T03:48:11.359Z"
@@ -7573,27 +7573,27 @@
         {
           "number": 1,
           "title": "The Login Dance",
-          "duration": 89.861
+          "duration": 106.641
         },
         {
           "number": 2,
           "title": "Seeding the Cast",
-          "duration": 95.851
+          "duration": 114.454
         },
         {
           "number": 3,
           "title": "One Click Instead of a Password",
-          "duration": 92.973
+          "duration": 108.875
         },
         {
           "number": 4,
           "title": "Minting the Identity",
-          "duration": 101.145
+          "duration": 125.725
         },
         {
           "number": 5,
           "title": "Spot the Difference",
-          "duration": 100.822
+          "duration": 105.633
         }
       ],
       "createdAt": "2026-07-16T03:46:33.383Z"
@@ -7949,27 +7949,27 @@
         {
           "number": 1,
           "title": "The Expensive Claim",
-          "duration": 79.458
+          "duration": 102.229
         },
         {
           "number": 2,
           "title": "Every Run Is a Recording",
-          "duration": 82.383
+          "duration": 101.259
         },
         {
           "number": 3,
           "title": "The Agent Reads the Tape",
-          "duration": 82.803
+          "duration": 98.682
         },
         {
           "number": 4,
           "title": "A Finding Carries Its Proof",
-          "duration": 104.166
+          "duration": 112.597
         },
         {
           "number": 5,
           "title": "Green Must Be Proven",
-          "duration": 107.88
+          "duration": 126.703
         }
       ],
       "createdAt": "2026-07-15T20:55:33.777Z"

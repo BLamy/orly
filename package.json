@@ -12,7 +12,7 @@
     "dev": "npm run dev --workspace @orly/bookshelf",
     "build": "nx run bookshelf:build",
     "build:packages": "if [ -f packages/viz-engine/package.json ]; then npm run build --prefix packages/viz-engine; else echo 'viz-engine submodule is not initialized; using the published package'; fi",
-    "typecheck": "nx run mobile-ui:typecheck && npx tsc -p apps/bookshelf/tsconfig.json --noEmit && npx tsc -p apps/bookshelf/tsconfig.node.json",
+    "typecheck": "nx run mobile-ui:typecheck && NODE_OPTIONS=\"$NODE_OPTIONS --max-old-space-size=8192\" npx tsc -p apps/bookshelf/tsconfig.json --noEmit && npx tsc -p apps/bookshelf/tsconfig.node.json",
     "nx": "nx",
     "publish:packages": "nx run viz-engine:publish",
     "preview": "npm run preview --workspace @orly/bookshelf",

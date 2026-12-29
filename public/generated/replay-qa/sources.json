@@ -1,0 +1,795 @@
+{
+ "version": 1,
+ "slug": "replay-qa",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Expensive Claim",
+   "claims": [
+    {
+     "id": "c1-2",
+     "claim": "To believe the checkout is broken, one bad moment is enough. One witness, anywhere in the cloud.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "EWD 340, The Humble Programmer: presence of bugs",
+       "url": "https://www.cs.utexas.edu/users/EWD/transcriptions/EWD03xx/EWD340.html",
+       "quote": "effective way to show the presence of bugs, but is hopelessly inadequate for showing their absence"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "So a bug report is cheap to accept. You can look at that one moment first, and it may be fine. Believing broken costs little to start.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How Replay QA works: cost of reproducing",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "An engineer loses an afternoon reproducing it"
+      },
+      {
+       "label": "Bug gallery: flaky bug",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "Whether it happens depends on network timing, so it's flaky by nature."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A claim that the app works has to hold for every moment, so a few checks cannot prove it.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "EWD 340: absence",
+       "url": "https://www.cs.utexas.edu/users/EWD/transcriptions/EWD03xx/EWD340.html",
+       "quote": "hopelessly inadequate for showing their absence"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A manual pass checks a few moments and leaves the rest unexamined, so it cannot show the whole run is clean.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "EWD 340: absence",
+       "url": "https://www.cs.utexas.edu/users/EWD/transcriptions/EWD03xx/EWD340.html",
+       "quote": "hopelessly inadequate for showing their absence"
+      },
+      {
+       "label": "Why bugs ship: the happy path",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "So it ships to staging and looks fine, because the happy path is fine."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Replay QA starts from the app's address; an app with a sign-in also needs test credentials.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Replay QA: give it a URL",
+       "url": "https://www.replay.io/replay-qa",
+       "quote": "no setup beyond the URL"
+      },
+      {
+       "label": "Give it a way in: test logins",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "Provide an email or username and password."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Every journey run is recorded by Replay Browser for the whole browser session while an agent walks the app in a real browser.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every journey run is backed by a Replay recording"
+      },
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "While the journey executes, Replay Browser captures the full browser session"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A recording can be reopened later, and it holds the failing run as well as the passing ones.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Why time travel?",
+       "url": "https://docs.replay.io/reference/time-travel/how-does-time-travel-work",
+       "quote": "Any bug that was recorded once can be inspected as many times as needed, by anyone with the link."
+      },
+      {
+       "label": "04 Analysis",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "For all tests that fail, our agents time-travel through the recordings to find out why."
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "A passing run also has a recording, so a passing claim has a recording behind it.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Each journey run produces a Replay recording."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Every Run Is a Recording",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A test run starts with a journey — a named flow described in plain words. This one belongs to the Acme store: browse, add an item to the cart, check out, and pay.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "A journey starts as a description."
+      },
+      {
+       "label": "Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "A journey is one user flow through the app, with a name and a description"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The agent drives a real browser against the project's target URL.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "How Replay QA works",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "An AI agent drives the application in a real browser"
+      },
+      {
+       "label": "Project",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "A project has a target URL"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The recorder covers the whole session, so it starts with the first navigation.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "captures the full browser session"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Every change the page makes goes in the recording, at a cost of about three percent in speed. Replaying re-runs the same execution, so any moment can be looked at again.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "03 Testing",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "capturing every DOM mutation, every network call, every JavaScript frame"
+      },
+      {
+       "label": "Why time travel?",
+       "url": "https://docs.replay.io/reference/time-travel/how-does-time-travel-work",
+       "quote": "Replay Browser records the inputs to the runtime, so replaying the recording re-runs exactly the same execution"
+      },
+      {
+       "label": "Runtime Replay versus Session Replay",
+       "url": "https://docs.replay.io/reference/time-travel/how-does-time-travel-work",
+       "quote": "Session Replay tools replay the DOM and Runtime Replay tools re-run the runtime"
+      },
+      {
+       "label": "what recording costs",
+       "url": "https://docs.replay.io/reference/time-travel/how-does-time-travel-work",
+       "quote": "only introduces about 3% of overhead"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Each network request is recorded with what was sent, what came back, and when.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Network & Storage: NetworkRequest",
+       "url": "https://docs.replay.io/reference/replay-mcp/tools",
+       "quote": "Request detail includes headers, body, status, and timing."
+      },
+      {
+       "label": "03 Testing",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "every network call"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Clicks and keystrokes are recorded on the tape along with the app's other activity.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Source Code & Console: UserInteractions",
+       "url": "https://docs.replay.io/reference/replay-mcp/tools",
+       "quote": "Clicks and key presses."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A 500 says the server could not fulfil the request. It does not say whether the payment went through: part of the work can already be done.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "15.6.1. 500 Internal Server Error",
+       "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+       "quote": "The 500 (Internal Server Error) status code indicates that"
+      },
+      {
+       "label": "Stripe: failed or partially failed work",
+       "url": "https://docs.stripe.com/api/idempotent_requests",
+       "quote": "Stripe retries failed or partially failed work to completion when possible"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A failed request is on the recording whether or not the agent noticed it, because the recording covers the full session.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "captures the full browser session"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Agent Reads the Tape",
+   "claims": [
+    {
+     "id": "c3-2",
+     "claim": "The agent re-reads the recording moment by moment, using time-travel tools.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "04 Analysis",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "our agents time-travel through the recordings to find out why"
+      },
+      {
+       "label": "Understand execution points",
+       "url": "https://docs.replay.io/basics/replay-mcp/overview",
+       "quote": "represent a specific moment during the recording's execution"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Console output, network requests and DOM changes can each be sorted by time.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Source code & console",
+       "url": "https://docs.replay.io/basics/replay-mcp/overview",
+       "quote": "view console output, and see screenshots of visual state at any moment"
+      },
+      {
+       "label": "Network & Storage: NetworkRequest",
+       "url": "https://docs.replay.io/reference/replay-mcp/tools",
+       "quote": "filterable by URL and time range"
+      },
+      {
+       "label": "03 Testing",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "capturing every DOM mutation"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Activity in the recording can be counted and shown along its timeline.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Source Code & Console: UserInteractions",
+       "url": "https://docs.replay.io/reference/replay-mcp/tools",
+       "quote": "gives counts, time range, and an activity timeline"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The recording answers what a request was and what came back.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Network & Storage: NetworkRequest",
+       "url": "https://docs.replay.io/reference/replay-mcp/tools",
+       "quote": "Request detail includes headers, body, status, and timing."
+      },
+      {
+       "label": "Review test results",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "to inspect the console, code, and network traffic from the actual failure"
+      },
+      {
+       "label": "15.6.1. 500 Internal Server Error",
+       "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+       "quote": "The 500 (Internal Server Error) status code indicates that"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A shareable link can open Replay DevTools at the exact moment of the failure.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GetPointLink",
+       "url": "https://docs.replay.io/reference/replay-mcp/tools",
+       "quote": "so a person can open Replay DevTools at the exact moment the agent is investigating"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "A bug is filed only after it is confirmed against the recording, and the report links to that recording.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Bug",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "A bug is only filed after Replay QA has confirmed it against the recording and checked that it is not a duplicate of an existing bug."
+      },
+      {
+       "label": "What a report contains: Recording",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "Links to the Replay recording of the failing run"
+      },
+      {
+       "label": "05 Reports",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "A video recording of the exact moment the bug occurs"
+      },
+      {
+       "label": "15.6.1. 500 Internal Server Error",
+       "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+       "quote": "The 500 (Internal Server Error) status code indicates that"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The findings' evidence comes from the recording, and a judge model checks that it supports each conclusion.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Replay QA, Brian Hackett",
+       "url": "https://www.replay.io/blog/replay-qa",
+       "quote": "Replay QA uses Replay MCP to gather evidence from its recordings and calls a judge model to make sure the evidence supports the conclusions"
+      },
+      {
+       "label": "Replay QA, Brian Hackett",
+       "url": "https://www.replay.io/blog/replay-qa",
+       "quote": "calls a judge model to make sure the evidence supports the conclusions and that the bug is being described completely"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "A Finding Carries Its Proof",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Believing an app is broken costs little to start. But checking a bug report can cost an afternoon. So a finding has one job: survive the checking.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The problem",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "An engineer loses an afternoon reproducing it"
+      },
+      {
+       "label": "Bug gallery",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "Whether it happens depends on network timing, so it's flaky by nature."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Mark it invalid, and write the intended behavior into the design document. Replay QA judges findings against that document, so later runs stop reporting it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Tell it what the app is for",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "Replay QA judges findings against it, so it is the fastest way to stop reports about deliberate behavior."
+      },
+      {
+       "label": "Working a bug",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "For bugs that describe intended behavior, set invalid"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A checkout that fails is a complete feature failure, which the severity table makes critical.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Severity",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "complete feature failure"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Each numbered reproduction step is anchored to the exact moment on the tape where it happened.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "What a report contains: Steps to reproduce",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "each with a screenshot from the recording"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A reader can open the recording and inspect the request, the response and the console.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Working a bug",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "open the recording in Replay DevTools or hand it to a coding agent through Replay MCP to inspect the failure directly"
+      },
+      {
+       "label": "Network & Storage: NetworkRequest",
+       "url": "https://docs.replay.io/reference/replay-mcp/tools",
+       "quote": "Request detail includes headers, body, status, and timing."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A webhook payload carries the finding's title, severity, steps, recording id and a callback URL, for when someone claims a fix.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "webhook_url (bug report notifications)",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "Payload: { body, referrer, callback_url, bug_id, title, severity, description, reproduction_steps"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A new report is checked against the project's existing bugs before it is filed.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Bug",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "checked that it is not a duplicate of an existing bug"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "A duplicate is not filed twice. It is recorded against the existing open, wontfix or invalid bug. A fixed bug that comes back is filed as a new bug. This report is new.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Status meanings",
+       "url": "https://qa.replay.io/api/v1/skills/fix-qa-bug/SKILL.md",
+       "quote": "It is excluded from duplicate matching; a recurrence needs a fresh report."
+      },
+      {
+       "label": "Status",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "A fixed bug stays fixed: if the problem comes back, Replay QA files it as a new bug."
+      },
+      {
+       "label": "Status",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "instead of a duplicate being filed, so the bug list stays deduplicated across runs"
+      },
+      {
+       "label": "Send bugs to your issue tracker",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "A rediscovery of a bug that is already on file is recorded against the existing bug and does not create a new issue."
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "A confirmed bug is filed with status open, with its recording attached.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Status",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "Confirmed and not yet addressed"
+      },
+      {
+       "label": "Bug reports",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "Every bug Replay QA files is backed by a Replay recording of the run that found it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Green Must Be Proven",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "A callback arrives: someone says the checkout bug is fixed. Notice what kind of claim that is. Fixed is the expensive kind — it gets recorded, but it does not get believed yet.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Update a bug's status",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "mark it fixed after applying a fix in your codebase"
+      },
+      {
+       "label": "Status",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "You, or Replay QA when a PR merges"
+      },
+      {
+       "label": "webhook_url",
+       "url": "https://qa.replay.io/api/v1/openapi.json",
+       "quote": "URL to receive bug report notifications"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "A callback flips the bug's status to fixed, and no recording of the fix exists yet.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Review test results",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "After applying a fix, mark the bug fixed; Replay QA reruns the affected journey to verify it and reopens the bug if the problem is still there."
+      },
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every journey run is backed by a Replay recording"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Marking a bug fixed makes Replay QA rerun the affected journey to verify it. A paused project schedules nothing.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Review test results",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "Replay QA reruns the affected journey to verify it"
+      },
+      {
+       "label": "Project: active or paused",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "A paused project schedules nothing."
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A fresh container starts for each run, with a new recording as its spine.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Each journey run produces a Replay recording."
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Every second of the rerun is inside the new recording, because the recording covers the full session.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "While the journey executes, Replay Browser captures the full browser session"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Replay QA reruns the affected journey to verify a fix, and a run ends with journeys that passed or that found bugs. A 200 says only that one request succeeded.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Review test results",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "reruns the affected journey to verify it and reopens the bug if the problem is still there"
+      },
+      {
+       "label": "Test run: how it can end",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "A run can end with journeys that passed, journeys that found bugs"
+      },
+      {
+       "label": "15.3.1. 200 OK",
+       "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+       "quote": "The 200 (OK) status code indicates that the request has"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "If the fresh recording had shown the bug again, Replay QA would reopen it, or file it again as a new bug. It didn't. This fix has a recording behind it.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Review test results",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "reopens the bug if the problem is still there"
+      },
+      {
+       "label": "Working a bug",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "Replay QA reruns the journey and files a new bug if the problem is still there."
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Nothing tests them. Replay QA runs the journeys it has found, and an exploration can end blocked. Start narrow, then explore again when a new area ships.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Exploration",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Later explorations add coverage; they do not replace existing journeys."
+      },
+      {
+       "label": "Exploration",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "An exploration can end blocked when it cannot get past something"
+      },
+      {
+       "label": "Scope the first pass",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "On a large app, start narrow."
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Each exploration can find new pages and journeys. Test runs replay the journeys already known. Coverage grows over time.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Exploration",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Later explorations add coverage; they do not replace existing journeys."
+      },
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "A test run is one round of executing journeys in Replay Browser."
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "A hot cell means the area was exercised and recorded. The recording may show it working, or a bug, so read the recording before trusting the cell.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "A run can end with journeys that passed, journeys that found bugs, and journeys that were blocked or incomplete"
+      },
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Each journey run produces a Replay recording."
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "Works, fixed and green claims each have a recording behind them, because every journey run and every bug is backed by one.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Each journey run produces a Replay recording."
+      },
+      {
+       "label": "Bug reports",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "Every bug Replay QA files is backed by a Replay recording of the run that found it."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

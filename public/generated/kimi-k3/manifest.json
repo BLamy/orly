@@ -13,6 +13,44 @@
     "pdfUrl": "https://arxiv.org/pdf/2607.24653",
     "repositoryUrl": "https://github.com/MoonshotAI/Kimi-K3"
   },
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -22,16 +60,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        6.118,
-        15.708,
-        22.558,
-        29.884,
-        36.826,
-        44.686,
-        52.976,
-        61.626
+        8.092,
+        19.121,
+        26.739,
+        34.698,
+        42.616,
+        50.585,
+        59.788,
+        69.404
       ],
-      "duration": 68.359
+      "duration": 83.167
     },
     {
       "number": 2,
@@ -41,16 +79,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        5.689,
-        12.783,
-        20.398,
-        27.086,
-        34.156,
-        43.386,
-        49.225,
-        55.274
+        7.34,
+        14.817,
+        23.529,
+        31.682,
+        41.007,
+        51.277,
+        60.736,
+        71.435
       ],
-      "duration": 62.554
+      "duration": 81.143
     },
     {
       "number": 3,
@@ -60,17 +98,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        6.327,
-        13.061,
-        19.911,
-        26.784,
-        34.366,
-        41.25,
-        48.46,
-        55.055,
-        61.777
+        7.212,
+        14.598,
+        22.464,
+        29.826,
+        38.439,
+        46.34,
+        53.977,
+        61.492,
+        69.288
       ],
-      "duration": 68.731
+      "duration": 77.82
     },
     {
       "number": 4,
@@ -80,18 +118,18 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        7.744,
-        14.942,
-        23.615,
-        31.44,
-        38.824,
-        48.624,
-        55.241,
-        64.17,
-        72.366,
-        80.981
+        9.341,
+        18.185,
+        27.528,
+        36.51,
+        44.957,
+        56.654,
+        64.049,
+        74.069,
+        85.049,
+        94.628
       ],
-      "duration": 89.677
+      "duration": 104.409
     }
   ]
 }

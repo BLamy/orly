@@ -1,0 +1,486 @@
+{
+ "slug": "five-doors",
+ "title": "Five Doors",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "6070ae2f44a182c2",
+ "watchedAt": "2026-12-29T13:01:32.806Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 5.5,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 6
+ },
+ "mean": 7,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to a quoted doc: ch1 (0:00 to 1:27), ch3 check states (0:41 to 0:51), ch4 tunnel and stop behaviour (0:36 to 1:06). Held back by claims with no quote: ch2 0:08 (the four environment fields and inheritance), ch2 0:18 (layered logins), ch2 0:37 to 0:52 (sweep every 15 minutes, queueing, exclusion), and ch5 0:04 (starts paused). Ch5 0:30 says the viewer reruns the journey, but the quoted doc says marking a bug fixed reruns it automatically. I found no outright false statement on the stage.",
+  "depth": "This is a feature tour. Pieces are named and placed, but mechanisms are mostly missing. The only numbers are schedule arithmetic (3 days, 7 days) and the 15-minute sweep. A careful viewer does not learn what a credit costs (ch1 0:55), how a duplicate is matched (ch1 0:46), what happens when a step cannot be found, or what else to weigh before running against a live payment beyond excluding it (ch2 0:52).",
+  "clarity": "Short beats, one idea each, and on-stage labels carry the names. A newcomer will stumble on 'cron' (ch2 0:26), which is spoken with no explanation, and on 'allowlist' and 'forward proxy' (ch4 0:17–0:26), which are never defined in the voice. 'Provenance' (ch4 0:43) is explained only in a small on-screen label, and the long ch4 lines at 0:36 and 0:45 strain the ear.",
+  "story": "A clear arc runs from production weekly (ch1) to the laptop at each rerun (ch5). The checkout TypeError is planted in ch1 at 0:44, returns in ch3 at 0:52 and is fixed in ch5 at 0:37, and the bookends 'start with production' (ch1 0:00, ch5 1:00) close the loop. Ch2 and ch3 detour a little, and the PR #128 bug in ch3 reuses the production bug's card, which a viewer may find confusing.",
+  "visual": "Frames carry the idea: the step-5 failure with its recording scrubber (ch1 0:41–0:52), the cron clock sweep (ch2 0:34–0:43), and the tunnel diagram (ch4 0:26–0:36). Weak spots: the forward-proxy callout overlaps 'other host' at ch4 0:24, the 'app stays in the runner' caption is nearly invisible at ch4 0:58, and the closing per-PR ring (ch3 1:00–1:05) reads only with the narration.",
+  "sync": "Labels land 0.1–0.3 s after the spoken word. The step-5 failure (ch1 0:41), the check colours (ch3 0:41–0:51), the tunnel (ch4 0:28–0:36) and the preview address (ch3 0:35) all arrive on the word. The one real gap is ch5 0:38–0:41, where the stage is nearly empty and the rings draw in just after 'weekly on production' is spoken.",
+  "sound": "Pace is 132–146 wpm over chapters and most lines run 158–168 wpm. Loudness is steady at -17.3 to -17.4 LUFS, with no slips and pauses of 1.42 s at most, and there is no music to compete with the voice. Ch1 has one line measured at 177 wpm, above the 110–170 band. Identifiers are spoken as words, so 'replayqa proxy --ci' becomes 'the Replay QA command line proxy, with a connection purpose of CI'.",
+  "curiosity": "The closing line ('Start with production, and tighten from there') is memorable, and the book ends on runnable commands (ch4 0:14, ch5 0:14). But each chapter resolves its own question before it ends, and nothing is left open for the viewer to take away. The five-door image invites a tour rather than a question."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "'A budget of credits' is never explained. A viewer cannot tell what a credit is or what a run costs, so the budget dial has no meaning. The bug limit's duplicate check (ch1 0:46) is likewise described but not explained.",
+   "fix": "Say what a credit buys (for example, one journey run), and say what a new bug is checked against to judge it a duplicate.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "'Staging inherits the project settings unless you override them' is not supported by the cited quote, which says only that you can point a project at staging and switch environments. The layering of variables over saved logins at 0:18–0:26 has no source at all.",
+   "fix": "Quote the docs for inheritance and layering, or soften the claim to what the doc says.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "A sweep every fifteen minutes, labelled 'as in the product's code', has no source. A viewer learns a product behaviour they cannot check.",
+   "fix": "Cite the sweep interval, or drop the 'as in the product's code' label.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "'An environment is a name, a kind, a target address, and a trigger' and 'staging inherits the project settings' have no quoted source. The stage's 'kind: staging' just repeats the word 'staging'.",
+   "fix": "Quote the docs for the environment fields and inheritance, or show a real kind value (for example, a list of kinds) rather than repeating the name.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "major",
+   "problem": "Layering environment variables over saved logins by name has no source. The viewer is told a mechanism that the evidence does not show.",
+   "fix": "Add the docs quote for variable layering, or reword as this project's example setup ('we set staging's login to ...').",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "The sweep every fifteen minutes, queueing every approved journey, and per-environment exclusion are stated as product behaviour with no quoted source. The one number, 15 minutes, is captioned 'as in the product's code', which a viewer cannot interpret.",
+   "fix": "Source the sweep interval, queue and exclusion behaviour from the docs. Replace the caption with 'set in the scheduler' or drop it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "'A sweep wakes every fifteen minutes and asks each environment whether its cron is due' is tagged 'as in the product's code', but no source line covers the sweep. A schedule detail is stated as fact with nothing to check it against.",
+   "fix": "Cite the scheduler documentation for the fifteen-minute sweep, or drop 'as in the product's code' and present the interval as an example.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "The tunnel is the security boundary between the CI runner and the outside, yet the book says only that the proxy 'only allows the hosts you list'. It does not say what the allowlist exposes or what a connection can reach, so the trade-off is missing.",
+   "fix": "Add one sentence on what the allowlist protects and what a tunnel left open could reach.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The made-up fix changes pay(cart.total.value) to pay(cart.total?.value ?? 0), which charges zero when the total is missing. The 'FIXED' stamp at 0:37 then says the recording shows it held, so the lesson is wrong for anyone who knows payments.",
+   "fix": "Show a fix that rejects the order when the total is missing, or say that a passing journey does not prove the payment is right.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The closing line resolves the book and leaves no open question, so the book's curiosity stays at 6. Every chapter closes its own question before it ends.",
+   "fix": "End with a question the viewer cannot answer yet, for example what happens when the laptop run passes and the production run still fails, and point to where the answer lives.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The example fix 'pay(cart.total?.value ?? 0)' makes a payment of 0 when the total is missing. The 'recording shows it held' payoff rests on a fix that hides the error rather than fixing it, and a careful viewer would learn that pattern.",
+   "fix": "Use an example fix that surfaces the error or repairs the missing total at its source, and say briefly why defaulting a payment to 0 is wrong.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "One narration line measures 177 words a minute, above the 110–170 band.",
+   "fix": "Slow that line's delivery or trim the line.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The depth of the book stops at the overview. Nothing explains how a recording is captured or what the agent does when a step's target is not found.",
+   "fix": "Add one sentence per chapter on the mechanism behind its main claim, using a number or an edge case from the docs.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'One cron line' is spoken without saying what cron is. The sources for cron are the Linux crontab(5) man page, not Replay QA's docs, so 'in your timezone' is inferred.",
+   "fix": "Say 'a cron line, the standard schedule format', and cite Replay QA's scheduling doc or mark the example as general cron.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'Cron' and 'kind' are used without explanation. The caption 'cron: one line' names a format a newcomer does not know.",
+   "fix": "Say 'a cron line, a one-line schedule' on first use.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The line 'up to three days' is tagged verified, but the cited crontab example does not support it. The figure is arithmetic (Friday 21:00 to Monday 21:00 is 72 hours) and is correct.",
+   "fix": "Tag it inferred and show the arithmetic in the source note.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "'Staging inherits the project settings unless you override them' has no source, and neither does the 'excluded for one environment' rule at 0:52.",
+   "fix": "Add source lines for both claims from the environments documentation.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The 'staging weekday nights' label sits among the issue-tracker pills and reads as if the trackers belong to staging.",
+   "fix": "Remove the label or move it away from the tracker pills.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The closing per-PR ring is abstract: the purple and yellow arcs only mean something with the narration.",
+   "fix": "Show the PR card joining the staging queue, or label the arcs on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The made-up preview address box covers the 'your own workflow' pill.",
+   "fix": "Stack the address below the sources, not over them.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The 'The check, by result' legend shows 'clean run: green' beside a card that still reads 'test: bugs found', so the viewer sees a green state for a red PR.",
+   "fix": "Show the legend as a separate key, or show the green state only in a clean-run frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'Now the loop closes per pull request' is shown as a static ring for about four seconds (0:61 to 1:05), and the loop itself is not drawn.",
+   "fix": "Animate the pull request merging into the main line and then reaching staging.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The typing preview-address box covers the bottom of the 'your own workflow' pill for about two seconds.",
+   "fix": "Show the address box after the pill has cleared, or stack it below the pill.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The 'other host' marker's label overlaps 'a gate for outgoing requests' in the forward-proxy callout.",
+   "fix": "Move the blocked-host label clear of the caption.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'App stays in the runner' is nearly invisible against the dark stage.",
+   "fix": "Raise its contrast or drop it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Provenance' is spoken with no definition and is explained only in a small on-stage label.",
+   "fix": "Say what it means in the voice, for example 'so you can see which pull request the run was for'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "'A local forward proxy that only allows the hosts you list' omits that the app's own host is allowed by default. The stage shows 'localhost:3000 the app itself' checked, so the picture contradicts the words.",
+   "fix": "Say 'allows the app's own host by default, and the hosts you list'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The 'other host' label overlaps the caption 'a gate for outgoing requests'.",
+   "fix": "Move the 'other host' marker clear of the caption line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'App stays in the runner' is drawn in dim blue under the CI job box, so it reads as a leftover, not a label.",
+   "fix": "Raise its contrast or place it inside the caption zone.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Six lines of ch4 were time-stretched to 168 wpm to fit, and most lines of ch3 and ch4 sit at the top of the 110 to 170 band. A listener hears sped-up speech.",
+   "fix": "Shorten the longest sentences and cut words so the voice reads near 150 without stretching.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "'Only allows the hosts you list' omits that the source says the project's target host is allowed by default.",
+   "fix": "Say 'allows the app's own host and the hosts you list'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The 'a gate for outgoing requests' caption sits on top of the red 'other host' label from about 0:23 to 0:26. The measurement reported no overlap, so the check missed it.",
+   "fix": "Move the red 'other host' label clear of the caption, or remove it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The command reads '$ replayqa proxy --ci' followed by an empty dark pill for 0:14 to 0:48. Nothing says what the pill is.",
+   "fix": "Show a placeholder value (for example '--project proj_123') or label the pill.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "'Starts paused, awaiting its first connection' has no source.",
+   "fix": "Cite the onboarding docs for a local project.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "From 0:38 to 0:41 the stage holds only an unlabelled magenta block, and the rings draw in just after 'weekly on production' is spoken.",
+   "fix": "Draw the production ring as the words are spoken, and label the centre block or remove it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "'A project onboarded for a local app starts paused' has no quoted source. The stage's 'paused = schedules nothing' is also unsourced.",
+   "fix": "Quote the docs line for the paused state, or drop 'paused' from the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The narration says the viewer reruns the journey after a fix. The quoted doc says marking a bug fixed reruns its journey automatically and reopens it if it still fails. The stage shows a manual 'rerun'.",
+   "fix": "Say 'mark it fixed and QA reruns the journey; the recording tells you whether the fix held'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The confirmed bug card floats between the production card and an empty LOCAL card, so it is unclear which environment the bug and the fix belong to.",
+   "fix": "Label the bug card with its environment ('LOCAL') and show the fix landing in that card.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'Each environment shortened the loop' starts while the stage shows a small magenta rectangle alone for about 2 to 3 s before the rings grow.",
+   "fix": "Start the rings with the line, or begin the line when the first ring appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'Each environment shortened the loop' is the chapter's thesis, but the sources cited for it (keep coverage current, work the bug list) do not support it.",
+   "fix": "Cite a source for the claim or rephrase it to say what changes in each environment.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The stage is nearly blank for about two seconds (0:39 to 0:41), and an unlabelled magenta block sits at the centre of the rings through 0:50.",
+   "fix": "Start the rings immediately and label the central block as the laptop, or draw it as one.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The narration tells the viewer to rerun the journey, but the source says marking a bug fixed reruns it automatically. A viewer may do the work twice.",
+   "fix": "Say 'mark it fixed, and QA reruns the journey'.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:37 to 0:43, the sweep clock. The clock reads 8:45 'is it due? not yet', then 9:00 'due', beside the cron line 0 21 * * 1-5 labelled 9 pm and Mon-Fri, and the staging tag turns due as the narration says it. It turns a cron expression into something a viewer can watch happen, and it is the clearest picture of a mechanism in the book.",
+ "confidence": "High on visuals and sync: I read all 37 images (27 frame pages and 10 per-second sheets). Medium on accuracy: I checked each line against the quoted source text only, not the live documentation or the product code, so 'as in the product's code' cannot be checked from here. I did not hear the audio, so the sound scores rest on the measured figures. I did not open the grader-*.jsonl files in the evidence folder.",
+ "each": [
+  {
+   "accuracy": 6,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 5.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 6
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 5.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 6
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The claims with sources hold: the budget and bug limit (ch1 0:52–1:12), the check colours with require approval (ch3 0:41–0:51), and the workflow-owned --ci connection (ch4 0:14–0:20). Ch2 states product behaviour that no cited quote supports: 'staging inherits the project settings' (0:11), layering variables over saved logins (0:18–0:26, no source), and a sweep every fifteen minutes 'as in the product's code' (0:39). Ch5's made-up fix (0:30) charges zero when the total is missing, and the 'FIXED' stamp (0:37) presents it as a success.",
+   "depth": "Real numbers and mechanisms carry it: 9 pm Monday to Friday, a 15-minute sweep, up to 7 days against up to 3 (ch2 0:26–1:21), and the tunnel with its allowlist (ch4 0:17–0:26). It stays at overview level: no cost of credits, no flaky-step case, and no reason a tunnel must stay up beyond one line. The budget and bug-limit dials say 'levels: made up' (ch1 0:55–0:59), so the numbers never arrive. The ch5 fix would not survive an expert in payments.",
+   "clarity": "Short beats, one idea each, and on-stage labels carry the names. A newcomer will stumble on 'cron' (ch2 0:26), which is spoken with no explanation, and on 'allowlist' and 'forward proxy' (ch4 0:17–0:26), which are never defined in the voice. 'Provenance' (ch4 0:43) is explained only in a small on-screen label, and the long ch4 lines at 0:36 and 0:45 strain the ear.",
+   "story": "A clear arc runs from production weekly (ch1) to the laptop at each rerun (ch5). The checkout TypeError is planted in ch1 at 0:44, returns in ch3 at 0:52 and is fixed in ch5 at 0:37, and the bookends 'start with production' (ch1 0:00, ch5 1:00) close the loop. Ch2 and ch3 detour a little, and the PR #128 bug in ch3 reuses the production bug's card, which a viewer may find confusing.",
+   "visual": "Frames carry the idea: the step-5 failure with its recording scrubber (ch1 0:41–0:52), the cron clock sweep (ch2 0:34–0:43), and the tunnel diagram (ch4 0:26–0:36). Weak spots: the forward-proxy callout overlaps 'other host' at ch4 0:24, the 'app stays in the runner' caption is nearly invisible at ch4 0:58, and the closing per-PR ring (ch3 1:00–1:05) reads only with the narration.",
+   "sync": "Labels land 0.1–0.3 s after the spoken word. The step-5 failure (ch1 0:41), the check colours (ch3 0:41–0:51), the tunnel (ch4 0:28–0:36) and the preview address (ch3 0:35) all arrive on the word. The one real gap is ch5 0:38–0:41, where the stage is nearly empty and the rings draw in just after 'weekly on production' is spoken.",
+   "sound": "Pace is 132–146 wpm over chapters and most lines run 158–168 wpm. Loudness is steady at -17.3 to -17.4 LUFS, with no slips and pauses of 1.42 s at most, and there is no music to compete with the voice. Ch1 has one line measured at 177 wpm, above the 110–170 band. Identifiers are spoken as words, so 'replayqa proxy --ci' becomes 'the Replay QA command line proxy, with a connection purpose of CI'.",
+   "curiosity": "'Tighten from there' and the recurring checkout bug give a reason to look for more. The book names no code and links the cited docs only in the sources list, so a viewer has nothing to open from the video. The sweep (ch2) and the allowlist (ch4) raise questions the book leaves open: what happens when a sweep misses its window, and what the allowlist blocks by default."
+  },
+  {
+   "accuracy": "Most claims trace to a quoted doc: ch1 (0:00 to 1:27), ch3 check states (0:41 to 0:51), ch4 tunnel and stop behaviour (0:36 to 1:06). Held back by claims with no quote: ch2 0:08 (the four environment fields and inheritance), ch2 0:18 (layered logins), ch2 0:37 to 0:52 (sweep every 15 minutes, queueing, exclusion), and ch5 0:04 (starts paused). Ch5 0:30 says the viewer reruns the journey, but the quoted doc says marking a bug fixed reruns it automatically. I found no outright false statement on the stage.",
+   "depth": "This is a feature tour. Pieces are named and placed, but mechanisms are mostly missing. The only numbers are schedule arithmetic (3 days, 7 days) and the 15-minute sweep. A careful viewer does not learn what a credit costs (ch1 0:55), how a duplicate is matched (ch1 0:46), what happens when a step cannot be found, or what else to weigh before running against a live payment beyond excluding it (ch2 0:52).",
+   "clarity": "Sentences are short and speakable, and the one-idea-per-beat structure works. Several terms are shown rather than defined: 'kind' and 'cron' (ch2 0:08 to 0:31) and 'credits' (ch1 0:55). 'Version' is defined well on screen (ch3 0:17 to 0:24). The ring and dial metaphor is readable on first use.",
+   "story": "The checkout TypeError from production (ch1 0:44) returns on the pull request (ch3 0:52), is fixed on the laptop (ch5 0:37, FIXED), and the closing arches gather all five doors. The question 'what breaks before a release?' (ch2 0:03) is paid off in ch3 to ch5. Held back because every chapter follows the same pattern (an environment appears, then its loop is shown), with little tension beyond 'the bug is found'.",
+   "visual": "Most frames carry the idea: the journey graph (ch1 0:21 to 0:40), the cron ring (ch2 0:31 to 0:43), the tunnel diagram (ch4 0:17 to 0:36), and the five arches (ch5 0:52 to 1:00). Held back by small overlaps (ch4 0:24, ch3 0:35), a dim caption that reads as a leftover (ch4 0:58), an almost empty beat (ch5 0:38 to 0:41), and a legend that contradicts the card beside it (ch3 0:48).",
+   "sync": "Labels appear 0 to 0.3 s after their word in every chapter, and no number appears before it is spoken. The bug card, the 9 pm marker and the tunnel line each land on their words. The one lag is ch5, where the rings start about 2 s after their line begins.",
+   "sound": "Whole-chapter pace is 132 to 146 wpm, with every word heard and no slips. Loudness is -17.3 to -17.4 LUFS, and the longest pause is 1.42 s. Held back by a top-of-band pace (about 168 wpm in most lines of ch3 and ch4). Six lines of ch4 and four of ch3 were time-stretched to 168 to fit, so listeners hear sped-up speech. Some sentences run 25 to 30 words (ch1 0:63 'A design document tells QA...').",
+   "curiosity": "The closing line ('Start with production, and tighten from there') is memorable, and the book ends on runnable commands (ch4 0:14, ch5 0:14). But each chapter resolves its own question before it ends, and nothing is left open for the viewer to take away. The five-door image invites a tour rather than a question."
+  },
+  {
+   "accuracy": "Most lines match their quoted sources, and chapter 1 (0:00 to 1:20) and chapter 5's opening are well backed. Chapter 2 at 0:08 (staging inherits project settings) and at 0:37 (a sweep every fifteen minutes, 'as in the product's code') have no source line at all, and chapter 2 at 1:12 is tagged verified although its cited crontab example does not support the three-day wait. Chapter 4 at 0:17 says the proxy 'only allows the hosts you list', but the source says the target host is allowed by default, and chapter 5 at 0:30 shows a fix that charges 0 when the total is missing.",
+   "depth": "This is a product overview. The cron arithmetic (chapter 2 at 0:26 to 0:43, Friday 9 pm to Monday 9 pm = 3 days) and the forward proxy are real mechanisms, but there are almost no edge cases or trade-offs beyond 'use a test tenant' (chapter 2 at 1:02). Chapter 4 at 0:17 describes an allowlisted tunnel into a CI runner without saying what it exposes, and chapter 1 at 0:55 names the budget and bug limit without showing how they stop a run.",
+   "clarity": "Terms are defined on screen as they arrive ('a gate for outgoing requests', 'version = what QA will test'), and the narration is speakable, for example the cron line is spoken as 'nine in the evening, Monday through Friday' (chapter 2 at 0:26). Density peaks in chapter 4 at 0:08 to 0:36, where forward proxy, allowlist, tunnel client and tunnel server arrive within about 25 seconds, and 'trigger' and 'kind' in chapter 2 at 0:08 are never explained.",
+   "story": "There is a clear arc across five chapters: production, then staging, pull requests, CI, and the laptop. A planted question is answered (chapter 2 at 0:00, 'what breaks before a release?'), the 'Checkout throws a TypeError' bug is planted in chapter 1 at 0:44 and closed with a FIXED stamp in chapter 5 at 0:38, and the close returns to the 'five doors' idea. The thread drops out during chapter 4, and the ring motif recurs in chapter 3 at 1:00, chapter 4 at 1:02 and chapter 5 at 0:38 without adding meaning.",
+   "visual": "Frames are clean, legible and consistent, and the diagrams carry the idea: the cron clock in chapter 2 at 0:37 to 0:43 and the five arches in chapter 5 at 0:50 to 1:00. Problems: a label overlap in chapter 4 at 0:23 to 0:26, an empty box inside the command in chapter 4 from 0:14 to 0:48, a nearly blank stage for about two seconds in chapter 5 at 0:39 to 0:41, and an unlabelled magenta block at the centre of the rings through 0:50.",
+   "sync": "Cues land on the narrated words: the 'due' tag at 0:42 with 'when staging comes due' at 0:43 (chapter 2), 'Vercel' at 0:29.6 (chapter 3), and the FIXED stamp at 0:37 with 'whether the fix held' (chapter 5). Labels trail their word by 0.1 to 0.3 s and the picture never runs more than 41 ms from the sound. The long hold in chapter 3 at 1:00 to 1:05 is a ring that does not change while 'the loop closes' is said.",
+   "sound": "Pace is 130 to 177 words a minute per line and 132 to 146 across the chapters, inside the band. Loudness is steady at -17.3 to -17.4 LUFS, there are no slips in any chapter, and the longest pause is 1.42 s. Numbers and identifiers are spoken as words, so the cron line is never read as symbols. Several lines were time-stretched to 168 wpm; the measurements cannot show whether that is audible, so I did not deduct for it.",
+   "curiosity": "The close ('same journeys, same evidence... start with production, and tighten from there') leaves a clear mental model: each environment is a shorter loop. It does not leave a question a viewer will want to chase, such as how the sweep decides a run is due, how duplicate bugs are caught, or why a recording counts as evidence, and nothing points the viewer at the code."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7,
+   "scores": {
+    "accuracy": 6,
+    "depth": 6,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 6.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 6.81,
+   "scores": {
+    "accuracy": 6,
+    "depth": 5.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 7.5,
+    "sound": 7.5,
+    "curiosity": 6.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 5.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 6
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

@@ -1,0 +1,1070 @@
+{
+ "version": 1,
+ "slug": "nips-sealed-and-wrapped",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Postcard Problem",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Nostr is a network of public message servers, called relays. Its first attempt at private messages was kind four. Here is one. The text is encrypted, and at first glance, that looks like privacy.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-04, opening (kind 4)",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "11",
+       "quote": "A special event with kind `4`, meaning"
+      },
+      {
+       "label": "NIP-01: relays",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "109",
+       "quote": "Relays expose a websocket endpoint to which clients can connect"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The cipher itself is dated: AES in CBC mode, keyed by the raw, unhashed x coordinate of a shared point. You can even see the initialization vector bolted onto the text after a question mark.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-04, content",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "13",
+       "quote": "aes-256-cbc encrypted string of anything a user wants to write"
+      },
+      {
+       "label": "NIP-04, note on the secret",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "19",
+       "quote": "only the X coordinate of the shared point is used as the secret and it is NOT hashed"
+      },
+      {
+       "label": "NIP-04, content format",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "13",
+       "quote": "\"content\": \"<encrypted_text>?iv=<initialization_vector>\""
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A kind-4 event shows its author, its recipient tag and its creation time, in public.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-01, event format",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "20",
+       "quote": "\"pubkey\": <32-bytes lowercase hex-encoded public key of the event creator>,"
+      },
+      {
+       "label": "NIP-01, event format",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "21",
+       "quote": "\"created_at\": <unix timestamp in seconds>,"
+      },
+      {
+       "label": "NIP-04, tags",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "15",
+       "quote": "entry identifying the receiver of the message"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "NIP-04 says it leaks metadata in the events, so an eavesdropper can learn from the envelope without breaking the cipher.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-04, security warning",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "51",
+       "quote": "it leaks metadata in the events"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Public created_at values and p tags let an observer build who-talks-to-whom and when.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "44",
+       "quote": "Date leak: `created_at` is public, since it is a part of NIP-01 event"
+      },
+      {
+       "label": "NIP-04, tags",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "15",
+       "quote": "entry identifying the receiver of the message"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The specification now carries its own warning label. In its exact words: it leaks metadata in the events. It is deprecated in favor of nip seventeen.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-04, security warning",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "51",
+       "quote": "it leaks metadata in the events"
+      },
+      {
+       "label": "NIP-04, status header",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "1",
+       "quote": "deprecated in favor of [NIP-17](17.md)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "One Shared Secret",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Two users agree a shared secret with ECDH from their own private key and the other's public key, so no secret is sent; the keys sit on secp256k1.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-44, encryption step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "71",
+       "quote": "Execute ECDH (scalar multiplication) of public key B by private key A"
+      },
+      {
+       "label": "NIP-01, keys",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "13",
+       "quote": "Schnorr signatures standard for the curve `secp256k1`"
+      },
+      {
+       "label": "BIP-340, notation",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "100",
+       "quote": "points on the curve with equation"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "secp256k1 is the curve y squared = x cubed + 7 over the integers modulo a prime p, and ECDH multiplies the other party's point by your secret scalar.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BIP-340, notation",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "98",
+       "quote": "The constant ''p'' refers to the field size"
+      },
+      {
+       "label": "BIP-340, notation",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "100",
+       "quote": "over the integers modulo ''p''"
+      },
+      {
+       "label": "secp256k1 reference code",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0352/secp256k1lab/src/secp256k1lab/secp256k1.py",
+       "lines": "171",
+       "quote": "SIZE = 2**256 - 2**32 - 977"
+      },
+      {
+       "label": "NIP-44, details",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "155",
+       "quote": "is multiplication of point B by scalar a"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The walks meet because scalar multiplication commutes; the point is safe from today's computers but a quantum computer could decrypt the messages, and version two has no defense against that.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "42",
+       "quote": "No post-quantum security: a powerful quantum computer would be able to decrypt the messages"
+      },
+      {
+       "label": "NIP-44, encryption step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "71",
+       "quote": "Execute ECDH (scalar multiplication) of public key B by private key A"
+      },
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "34",
+       "quote": "For high-risk situations, users should chat in specialized E2EE"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "NIP-44 feeds that point's x coordinate through HKDF extract, half of a standard recipe that turns a secret into keys, salted with its version name. The old kind four used it directly as its key.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, encryption step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "72",
+       "quote": "Output `shared_x` must be unhashed, 32-byte encoded x coordinate of the shared point"
+      },
+      {
+       "label": "NIP-04, note on the secret",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "19",
+       "quote": "only the X coordinate of the shared point is used as the secret and it is NOT hashed"
+      },
+      {
+       "label": "NIP-44, encryption step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "73",
+       "quote": "Use HKDF-extract with sha256, `IKM=shared_x` and `salt=utf8_encode('nip44-v2')`"
+      },
+      {
+       "label": "NIP-04, security warning",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "51",
+       "quote": "it leaks metadata in the events"
+      },
+      {
+       "label": "RFC 5869: what HKDF is",
+       "url": "https://www.rfc-editor.org/rfc/rfc5869.txt",
+       "quote": "HKDF follows the \"extract-then-expand\" paradigm"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The conversation key is the HKDF output of the shared x coordinate; the picture runs the same function on a made-up point.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, encryption step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "74",
+       "quote": "HKDF output will be a `conversation_key` between two users."
+      },
+      {
+       "label": "NIP-44, encryption step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "73",
+       "quote": "Use HKDF-extract with sha256, `IKM=shared_x` and `salt=utf8_encode('nip44-v2')`"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Both sides get the same key from their own keys, with no key message between them, and that one key serves both directions.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-44, encryption step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "75",
+       "quote": "It is always the same, when key roles are swapped: `conv(a, B) == conv(b, A)`"
+      },
+      {
+       "label": "NIP-44, encryption step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "74",
+       "quote": "HKDF output will be a `conversation_key` between two users."
+      },
+      {
+       "label": "NIP-44, encryption step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "71",
+       "quote": "Execute ECDH (scalar multiplication) of public key B by private key A"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "This is the conversation key: derived, never sent, identical on both ends. Next chapter, it feeds a key factory, one fresh set per message.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, encryption step 2",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "80",
+       "quote": "but won't leak the long-term key"
+      },
+      {
+       "label": "NIP-44, encryption step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "74",
+       "quote": "HKDF output will be a `conversation_key` between two users."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Keys for One Message",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A fresh nonce per message only stops key-and-nonce pairs repeating; a compromised conversation key decrypts all previous and future conversations, and deleting stored messages on relays helps only partly.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "40",
+       "quote": "No forward secrecy: when a key is compromised, it is possible to decrypt all previous conversations"
+      },
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "41",
+       "quote": "No post-compromise security: when a key is compromised, it is possible to decrypt all future conversations"
+      },
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "48",
+       "quote": "Lack of forward secrecy may be partially mitigated by only sending messages to trusted relays, and asking"
+      },
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "49",
+       "quote": "relays to delete stored messages after a certain duration has elapsed."
+      },
+      {
+       "label": "NIP-17, benefits and limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "102",
+       "quote": "Users and clients can opt-in for \"disappearing messages\"."
+      },
+      {
+       "label": "NIP-44, encryption step 2",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "79",
+       "quote": "Don't re-use the same nonce between messages"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "HKDF expand mixes the two and emits exactly seventy-six bytes. These come from demo inputs, so they show the keys' shape, not a live message.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, encryption step 3",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "83",
+       "quote": "Use HKDF-expand, with sha256, `PRK=conversation_key`, `info=nonce` and `L=76`"
+      },
+      {
+       "label": "NIP-44, encryption step 3",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "84",
+       "quote": "Slice 76-byte HKDF output into"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The 76 bytes split into a 32-byte cipher key, a 12-byte cipher nonce and a 32-byte HMAC key.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, encryption step 3",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "84",
+       "quote": "Slice 76-byte HKDF output into: `chacha_key` (bytes 0..32), `chacha_nonce` (bytes 32..44), `hmac_key` (bytes 44..76)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The message, see you at seven, question mark, is first padded to the smallest step that fits, then streamed through ChaCha20. We show the keystream flipping bits; the real cipher differs only in which bits.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, encryption step 4",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "210",
+       "quote": "suffix = zeros(calc_padded_len(unpadded_len) - unpadded_len)"
+      },
+      {
+       "label": "NIP-44, encryption step 5",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "94",
+       "quote": "Use ChaCha20, with key and nonce from step 3"
+      },
+      {
+       "label": "NIP-44, ciphertext length",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "233",
+       "quote": "ciphertext: same as padded plaintext (chacha20 doesn't change length)"
+      },
+      {
+       "label": "RFC 8439, section 2.4",
+       "url": "https://www.rfc-editor.org/rfc/rfc8439.txt",
+       "quote": "The ChaCha20 function then performs an XOR of this"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The MAC is HMAC-SHA256 over the nonce and ciphertext together, so changing either makes the check fail.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-44, encryption step 6",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "97",
+       "quote": "it's calculated over a concatenation of `nonce` and `ciphertext`"
+      },
+      {
+       "label": "NIP-44, decode_payload",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "280",
+       "quote": "if not is_equal_ct(calculated_mac, mac): raise Exception('invalid MAC')"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The payload is version byte 2, nonce, ciphertext and MAC, and it is at least 99 bytes decoded.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, encrypt",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "274",
+       "quote": "return base64_encode(concat(write_u8(2), nonce, ciphertext, mac))"
+      },
+      {
+       "label": "NIP-44, decryption step 2",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "118",
+       "quote": "it must be at least 99 bytes"
+      },
+      {
+       "label": "NIP-44, size table",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "234",
+       "quote": "raw payload (small): 99 (65+34)"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The base64 payload goes into an event's content field.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, encryption step 7",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "99",
+       "quote": "Base64-encode (with padding) params using `concat(version, nonce, ciphertext, mac)`"
+      },
+      {
+       "label": "NIP-59, encrypting payloads",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "99",
+       "quote": "Place the encryption payload in the `.content`"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Fresh keys per message, separate keys per job, authentication over all that matters. That is the sealed letter. What is still showing is the envelope. Next chapter blurs the size; the one after hides the sender.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, version 2 design",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "56",
+       "quote": "The outer signature serves to authenticate the full payload, and MUST"
+      },
+      {
+       "label": "NIP-44, encryption step 3",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "84",
+       "quote": "Slice 76-byte HKDF output into"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Padding Staircase",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The ciphertext is exactly as long as the padded plaintext, so the payload's size shows even when its contents are hidden.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-44, ciphertext length",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "233",
+       "quote": "ciphertext: same as padded plaintext (chacha20 doesn't change length)"
+      },
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "45",
+       "quote": "Limited message size leak: padding only partially obscures true message length"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The true length sits inside the encrypted plaintext in a length prefix, so only the padded size is visible, rounded up by calc_padded_len.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-44, encryption step 4",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "90",
+       "quote": "If length is less than 65536: prefix is 2 bytes"
+      },
+      {
+       "label": "NIP-44, calc_padded_len",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "198",
+       "quote": "return chunk * (floor((unpadded_len - 1) / chunk) + 1)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Watch a message being typed. For thirty-two bytes nothing changes: Yes and I never loved you both sit on this first step. One more character, and the padded size jumps a full step to sixty-four.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, min size",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "166",
+       "quote": "1 byte msg is padded to 32 bytes"
+      },
+      {
+       "label": "NIP-44, calc_padded_len",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "195",
+       "quote": "if unpadded_len <= 32:"
+      },
+      {
+       "label": "NIP-44, calc_padded_len",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "198",
+       "quote": "return chunk * (floor((unpadded_len - 1) / chunk) + 1)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The chunk is 32 bytes for padded sizes up to 256; above that it is the next power of two divided by eight.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, calc_padded_len",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "191",
+       "quote": "if next_power <= 256:"
+      },
+      {
+       "label": "NIP-44, calc_padded_len",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "194",
+       "quote": "chunk = next_power / 8"
+      },
+      {
+       "label": "NIP-44, limitations of the padding",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "88",
+       "quote": "Padding algorithm is related to powers-of-two, with min padded msg size of 32 bytes"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Here are twenty-four different messages as the eavesdropper sees them. Twenty-four true lengths collapse into just eleven observed sizes: the crowd is the camouflage.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, calc_padded_len",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "198",
+       "quote": "return chunk * (floor((unpadded_len - 1) / chunk) + 1)"
+      },
+      {
+       "label": "NIP-44, calc_padded_len",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "191",
+       "quote": "if next_power <= 256:"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The smallest payload is 99 bytes, which is 132 base64 characters.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, decryption step 2",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "117",
+       "quote": "it must be at least 132 chars"
+      },
+      {
+       "label": "NIP-44, decryption step 2",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "118",
+       "quote": "it must be at least 99 bytes"
+      },
+      {
+       "label": "NIP-44, size table",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "234",
+       "quote": "raw payload (small): 99 (65+34)"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Padding only partially hides length, so a long message still looks longer than a short one.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "45",
+       "quote": "Limited message size leak: padding only partially obscures true message length"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The envelope still shows who signed it, who it is for and when; relays also see the connecting IP address.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "44",
+       "quote": "Date leak: `created_at` is public, since it is a part of NIP-01 event"
+      },
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "43",
+       "quote": "IP address leak: user IP may be seen by relays and all intermediaries between user and relay"
+      },
+      {
+       "label": "NIP-04, tags",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "04.md",
+       "lines": "15",
+       "quote": "entry identifying the receiver of the message"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Seal It, Wrap It",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "A rumor is an unsigned kind 14 chat event, so it cannot be verified if it leaks.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-17, chat message",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "116",
+       "quote": "Kind `14` is a chat message."
+      },
+      {
+       "label": "NIP-59, overview",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "20",
+       "quote": "but is **not signed**. This means that if it is leaked, it cannot be verified."
+      },
+      {
+       "label": "NIP-59, rumor",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "28",
+       "quote": "and can't be authenticated. This provides a measure of deniability."
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "The rumor is NIP-44 encrypted with the conversation key and placed in a kind-13 seal signed by the author, and the seal shows only its signer.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-17, encrypting",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "43",
+       "quote": "nip44.compute_conversation_key(senderPrivateKey, receiverPublicKey)"
+      },
+      {
+       "label": "NIP-59, seal",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "42",
+       "quote": "The only public information in this event is who is signing it."
+      },
+      {
+       "label": "NIP-17, seal kind 13",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "39",
+       "quote": "\"kind\": 13, // seal"
+      },
+      {
+       "label": "NIP-59, seal",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "56",
+       "quote": "Tags MUST always be empty in a `kind:13`"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Each wrap gets a new random key that signs it and encrypts the seal to the recipient, and that key is used only once.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-17, encrypting",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "55",
+       "quote": "are a new keypair, generated randomly anew for each message sent."
+      },
+      {
+       "label": "NIP-17, encrypting",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "47",
+       "quote": "nip44.compute_conversation_key(wrapperPrivateKey, receiverPublicKey)"
+      },
+      {
+       "label": "NIP-59, gift wrap",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "66",
+       "quote": "<random, one-time-use pubkey>"
+      },
+      {
+       "label": "NIP-59, gift wrap",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "68",
+       "quote": "\"kind\": 1059,"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Now read the outside like an eavesdropper. Author: a one-time key that belongs to no one you know. Content: opaque. Recipient: the one tag routing needs. The sender is not named.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-59, gift wrap",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "66",
+       "quote": "<random, one-time-use pubkey>"
+      },
+      {
+       "label": "NIP-59, gift wrap",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "61",
+       "quote": "needed to route the event to its intended recipient"
+      },
+      {
+       "label": "NIP-59, overview",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "30",
+       "quote": "A gift wrap can add metadata (recipient, tags, a different author) without revealing the true author."
+      },
+      {
+       "label": "NIP-17, benefits and limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "97",
+       "quote": "Senders and receivers cannot be linked with public information alone."
+      },
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "43",
+       "quote": "IP address leak: user IP may be seen by relays and all intermediaries between user and relay"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The seal and the wrap carry timestamps randomized up to two days in the past, while the rumor keeps the canonical time.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-17, encrypting",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "59",
+       "quote": "randomize `created_at` in up to two days in the past in both the seal and the gift wrap"
+      },
+      {
+       "label": "NIP-59, other considerations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "111",
+       "quote": "The canonical `created_at` time belongs to the `rumor`."
+      },
+      {
+       "label": "NIP-59, other considerations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "111",
+       "quote": "All other timestamps SHOULD be tweaked to thwart"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Delivery follows the recipient’s own instructions: a kind ten thousand fifty event lists their few chosen DM relays, and one wrapped copy goes to each participant — including a copy the sender keeps for themself.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-17, publishing",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "63",
+       "quote": "Kind `10050` indicates the user's preferred relays to receive DMs."
+      },
+      {
+       "label": "NIP-17, publishing",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "77",
+       "quote": "Clients MUST only publish events to the relays listed in the recipient"
+      },
+      {
+       "label": "NIP-17, relays",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "83",
+       "quote": "keep `kind:10050` lists small (1-3 relays)"
+      },
+      {
+       "label": "NIP-17, encrypting",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "23",
+       "quote": "to each receiver and the sender individually"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The recipient reverses it all, and the ledger is no forward secrecy and no support for groups beyond ten people.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-17, benefits and limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "102",
+       "quote": "Users and clients can opt-in for \"disappearing messages\"."
+      },
+      {
+       "label": "NIP-17, benefits and limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "106",
+       "quote": "Group chats with more than 10 participants should find a more suitable messaging scheme."
+      },
+      {
+       "label": "NIP-59, code sample",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "295",
+       "quote": "const unwrappedSeal = nip44Decrypt(wrap, recipientPrivateKey)"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Relays still see the recipient's tag and the IP address of whoever connects. The spec asks relays to serve wraps only to the tagged recipient, and senders must publish only to the recipient's listed relays.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-44, limitations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "43",
+       "quote": "IP address leak: user IP may be seen by relays and all intermediaries between user and relay"
+      },
+      {
+       "label": "NIP-17, relays",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "81",
+       "quote": "Relays SHOULD protect message metadata by only serving `kind:1059` events to users p-tagged on the event"
+      },
+      {
+       "label": "NIP-17, publishing",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "17.md",
+       "lines": "77",
+       "quote": "Clients MUST only publish events to the relays listed in the recipient"
+      },
+      {
+       "label": "NIP-59, other considerations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "59.md",
+       "lines": "122",
+       "quote": "To protect recipient metadata, relays SHOULD only serve `kind 1059` events intended for the marked recipient."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

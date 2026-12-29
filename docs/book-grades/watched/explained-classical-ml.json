@@ -1,0 +1,414 @@
+{
+ "slug": "explained-classical-ml",
+ "title": "Classical ML",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "45761bb1d0dacc4e",
+ "watchedAt": "2026-12-29T13:22:43.313Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers check out when I recompute them: ch2 gain 0.379 from the stage's entropies (0:34 to 0:55), 0.620 for the y = 0.59 cut (1:25), 86 of 90 from the three rooms' minority counts (1:36); ch3 0.058² ÷ 0.011² ≈ 28 (0:55); ch4 width 2 ÷ 1.573 = 1.27 and the kernel's +1/−1 corner values (1:35 to 2:03). Held back by the ch4 XOR caption at 1:13, which calls same-colour corners 'matching' and 'opposite corners apart' while the picture puts same-colour corners on the diagonal. Also ch3 0:45 is tagged 'verified' but its Breiman quote does not support the scene's measured 28×, and ch5 0:39 says 'by the fifth pass nothing moves' and 'each step lowers the number' when the run is 707→77→38→35→35.",
+  "depth": "Good for a 12-minute overview: the k trade-off in ch1 (9 mistakes at k=1, 8 at k=39, 6 to 7 in between), entropy and greedy gain with the formula in ch2, AdaBoost's reweighting and cumulative error in ch3, the margin with three support vectors and C in ch4, and the k-means to EM link in ch5. It stays shallow on mechanisms: no Gini versus entropy choice, no AdaBoost vote-weight formula, and no account of how a forest decorrelates its trees (ch3 at 1:08 only says they are 'never fully independent').",
+  "clarity": "Short sentences, numbers spoken as words, and most terms are defined on screen when they are named (entropy at 0:16, gain at 0:34, stump at 1:27, leave-one-out at 1:28). Held back by 'regularization' used with no meaning (ch4 1:06), 'bootstrap' appearing only on a label (ch3 0:28), and the XOR wording at ch4 1:08, where 'opposite' carries two meanings.",
+  "story": "A real through-line: ch1's 'memorize the noise' returns as overfitting in ch2 (1:57 to 2:21); ch2's 'next: what happens when trees vote' is paid off in ch3; ch4's 'which line should you trust?' (0:11) is answered by the widest street (0:21 to 0:33); and ch1's closing 'validation, not intuition, tells you where to stand' is memorable. The ch5 closer ('five small machines, five ideas') is the weakest landing.",
+  "visual": "The pictures carry the ideas without the captions: the decision map that paints itself at 0:44 (ch1), the k=1 islands dissolving into the k=7 vote (ch1 0:53 to 1:09), the swelling misclassified dots (ch3 1:37 to 1:50), and the lifted XOR plane (ch4 1:28 to 1:40). Held back by the ch4 nudge at 0:18 (a point changes colour, but no boundary or answer visibly flips), by the ch3 'hidden curve' label that the staircase runs through, and by the ch5 closing frames that keep the '91 of 100' counter over a recap of sketches.",
+  "sync": "The measured lag is small (median 0.1 to 0.4 s), no number appears early, and motion lands on the named word: the k=7 majority at 1:03 to 1:09, the 0.47 cut at 0:55, and the '86 of 90' counter at 1:36. Names appearing early are allowed (ch5 'total squared distance' appears 6 s before it is said). Held back by ch3 boosting, which appears about 2 s after 'Boosting does the opposite' (1:15), and by the ch4 nudge, where the picture does not do what the words describe.",
+  "sound": "Pace is 131 to 171 wpm per line and 138 to 143 wpm across the chapters, inside the band. Loudness is steady at about -17.4 LUFS, with no slips in the measured speech and pauses of 1.0 to 1.3 s. The script is written for the ear. Held back by the three hurried ch4 lines that were time-stretched to 168 wpm, which I could not hear to judge, and by the cross-reference to 'the generative modeling book' at ch5 1:29, which a listener cannot place.",
+  "curiosity": "The hooks are strong: 'near quietly stops existing' (ch1 at 1:47), 'borrow a street' (ch4 at 1:59), and 'next: trees that vote' (ch2 at 2:35). The book raises real questions, such as why distance works in one dimension and fails in a hundred. But nothing lets the viewer try anything, with no code, notebook or link, so the pull is toward the next chapter rather than toward the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "2:09",
+   "severity": "major",
+   "problem": "The stage shows 243.7 for one dimension and 0.29 for one hundred. Both are (farthest minus nearest) over nearest. The narration says the gap 'shrinks to twenty nine percent', which reads as a 71% drop when the value fell by about 99.9%. 'Two hundred forty times closer' is also loose, since the figure implies about 245.",
+   "fix": "Say 'in one hundred dimensions the farthest point is only 29% farther than the nearest', and 'in one dimension the farthest is about 245 times as far as the nearest', so the words match the stage's measure.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:07",
+   "severity": "major",
+   "problem": "The 'mistakes' column beside each round shows 0 at round 5, next to the narration 'no single stump can separate these clouds'. The numbers are the committee's cumulative errors, but nothing on screen says so, so a single round reads as a stump with zero errors.",
+   "fix": "Label the column 'ensemble mistakes so far', and show a single stump's own error separately if the single-stump point is meant.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "2:08",
+   "severity": "major",
+   "problem": "The 'mistakes' column reads 4, 4, 1, 1, 0, 0 beside rounds 1 to 6 with no label saying it is the committee's running count. Read row by row, round 5's single stump makes 0 mistakes, which contradicts 'no single stump can separate these clouds'.",
+   "fix": "Label the column as the committee's mistakes so far, or show each stump's own error next to its bar and the committee's error separately.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "Boosting's core mechanism has no numbers. The voting weight is shown only as bar length, and the factor that makes wrong points heavier and right points lighter is never quantified, though the narration describes it in detail.",
+   "fix": "In round 1, show the weighted error, the stump's vote value, and the multiplier applied to the four wrong points, then one line per later round.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "major",
+   "problem": "The XOR caption says 'matching corners belong together, opposite corners apart', but the picture puts the same-colour corners on the diagonal, so a viewer reads 'opposite' geometrically and the caption looks false.",
+   "fix": "Say 'the same colour belongs together and the other colour stays apart', and relabel 'opposite corners apart' as 'other colour apart' or draw the two diagonal pairs.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "major",
+   "problem": "'A nudge of noise flips the answer' is asserted, not shown: a test point changes colour and barely moves, no boundary or prediction changes on screen, and a '?' then appears.",
+   "fix": "Show the point crossing one of the lines and its predicted side changing, or drop the 'flips' claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "major",
+   "problem": "The XOR caption says 'matching corners belong together, opposite corners apart'. The diagram puts each diagonal pair in one class (top-left with bottom-right, top-right with bottom-left), so opposite corners are together and the viewer learns a false rule about the example the chapter rests on.",
+   "fix": "Say that the two corners on one diagonal share a colour and the other diagonal is the other colour, for example 'corners that match in sign belong together; neighbouring corners are apart'. Make the on-screen label say the same thing.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The labelled-points counter stays at 80, and '= 80 checks' stays on screen, while the scatter swells to several hundred dots (about 0:19 to 0:21). The number and the picture disagree.",
+   "fix": "Let the count grow with the cloud ('400 labeled points = 400 checks'), or drop the number while the cloud grows.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "The narration says 'the nearest is two hundred forty times closer', but the stage shows 243.7 for (farthest - nearest) / nearest. The spoken figure is rounded and the measure is described wrongly.",
+   "fix": "Say 'the farthest point is about 244 times as far as the nearest' to match the on-screen measure.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The red 'ask here next' tag overlaps the top edges of the '1 points' and '41 points' boxes, and the 'x = 0.47' and 'y = 0.59' cut labels sit over data points.",
+   "fix": "Put the tag below the boxes and move the cut labels off the points.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The stage prints 'right: 1 points' (0:47 to 0:52) and '1 points' (around 1:20), a grammatical error on screen.",
+   "fix": "Use the singular 'point' when the count is 1.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:09",
+   "severity": "minor",
+   "problem": "The red crosses beside 'made-up new points' are never explained, and the narration does not mention them.",
+   "fix": "Label the crosses 'wrong on new points' and say so in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The line is tagged 'verified', but the Breiman abstract sentence quoted does not support the scene's measured 0.058 and 0.011 spreads or the 28× figure; those come from the scene's own run.",
+   "fix": "Tag the numbers as measured in the scene, and cite the variance-ratio reasoning rather than a verified quote.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'Boosting does the opposite' is spoken around 1:15, but the boosting panel only appears at 1:17 to 1:18, so the picture trails the word by about 2 s.",
+   "fix": "Bring the boosting panel in on the word 'boosting'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The 'hidden curve' label sits on the purple staircase and the data points on the early pages (e.g. 0:11 and 0:18), so the staircase cuts through the text.",
+   "fix": "Move the label into clear space below the curve, away from the steps and points.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "Line 4 is marked verified, but the Breiman quote is about generalisation error depending on tree strength and correlation. It supports neither the measured 0.058 and 0.011 spreads nor the 28-times ratio, which the scene measured itself.",
+   "fix": "Mark the line as the scene's own run, and cite the 1/30 independence prediction as the inferred comparison. Cite Breiman only for the variance argument it actually supports.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:07",
+   "severity": "minor",
+   "problem": "The 'mistakes' column reads 4, 4, 1, 1, 0, 0. It is the committee's cumulative error, but it sits under the 'vote' heading with no label, so a viewer may read it as each stump's own error, which cannot reach 0 since no single stump separates the clouds.",
+   "fix": "Label the column 'committee mistakes so far' and place it next to the round it counts up to.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "Line 6 starts at 1:09, but the bagging title and the triangles only appear at 1:12, about 2 s late.",
+   "fix": "Bring the bagging title in on the first word of the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The 'hidden curve' label sits on the staircase and the data points in the right-hand corner (0:07 to 0:23 and again at 0:45 to 0:59), so part of the label is obscured.",
+   "fix": "Move the label above the curve in open space, or into the caption area.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "The 'hidden curve' label sits on top of the stair line and data points for most of the chapter's first 45 seconds.",
+   "fix": "Move the label into clear space, or fade it when the staircase is drawn.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Infinitely many lines get every point right' is supported only by a perceptron article saying problems 'may admit many solutions', which does not say infinitely many.",
+   "fix": "Cite a source for infinitely many separating lines, or say 'many lines'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'Smaller C means more regularization' uses a term nothing defines for a newcomer.",
+   "fix": "Say what it does: 'smaller C lets more points into the street, a wider and more forgiving rule'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The stage is blank for about two seconds (69 to 71 s) while line 6 is being spoken, then the XOR corners fade in at 72 s.",
+   "fix": "Start the corners on 'But some problems', or sweep a candidate line across the empty frame during the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The kernel's lift is drawn as one extra axis, height = x1 x x2. The kernel (x.y+1)^2 implies a six-term feature space, and the chapter does not say the picture shows only one of those coordinates.",
+   "fix": "Add a caption that the axis is one of the kernel's coordinates, or name the full feature space in one line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'Regularization' is used in 'smaller C = more regularization' without a definition a newcomer can follow.",
+   "fix": "Add a short plain definition, such as a softer rule that ignores more noise, before or as the term is used.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The label '3 of 20 . 20 - 3 = 17 not needed' is garbled: a stray dot, and the sentence is hard to read.",
+   "fix": "Show '17 of 20 are not needed'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'By the fifth pass nothing moves' and 'each step lowers the number' do not match the run, 707→77→38→35→35: nothing moves from the fourth pass, and the 35→35 step lowers nothing.",
+   "fix": "Say 'by the fourth pass nothing moves' and 'each step never raises the number'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:12",
+   "severity": "minor",
+   "problem": "The closing recap keeps the 'as k-means: points right 91 of 100' counter over five chapter sketches that have no point count, and the 'structure' label overlaps its tile at 2:21 to 2:26.",
+   "fix": "Remove the counter from the recap frames and align the 'structure' label with its tile.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "'The expectation maximization dance from the generative modeling book' points at a book a viewer may not have, and the EM steps are only explained on screen at 1:42.",
+   "fix": "Say the steps in the narration (guess memberships, refit circles, repeat) and drop the outside reference.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "'K-means is close to unbeatable' overstates the cited source, which only calls k-means general-purpose for even-sized, flat clusters.",
+   "fix": "Say 'k-means is a strong default when clusters are round and similar in size' and cite the table row.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:12",
+   "severity": "minor",
+   "problem": "The 'as k-means: points right 91 of 100' counter stays over the five-chapter recap through the last frame (2:12 to 2:26), so the closing frame carries a statistic from the previous beat.",
+   "fix": "Clear the counter before the recap starts.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The narration says 'by the fifth pass nothing moves' and 'each step lowers the number'. The stage shows 707 to 77 to 38 to 35 to 35, so nothing moves on the fourth pass, and the last step does not lower the number.",
+   "fix": "Say 'by the fourth pass nothing moves' and 'each step lowers the number until it stops changing'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "'Fitting this is the expectation maximization dance from the generative modeling book' points to a book the viewer cannot see, and it is the only pointer to how EM is derived.",
+   "fix": "Name the algorithm and say where to read more, or drop the reference.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The narration says 'by the fifth pass nothing moves', but the on-stage chain 707, 77, 38, 35, 35 stops changing after the fourth step.",
+   "fix": "Say 'by the fourth pass', or number the passes on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "'K-means is close to unbeatable' is not supported by the cited source, which says only that k-means is general-purpose for clusters of even size and flat shape.",
+   "fix": "Say 'k-means is a strong default when the clusters are round blobs of similar size'.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch1 at 0:46 to 0:56. The one-neighbour map has just painted itself, and the boundary draws around the single noisy point while the narrator says 'every noisy point carves out its own little island'. The picture and the words land together, so a viewer sees why k=1 is twitchy before any number is given.",
+ "confidence": "High on the visuals, numbers and sources: I read every page and per-second sheet and checked the arithmetic. Medium on sound: I judged it from the measured pace, loudness and slips, not by listening. I could not resolve the point colours in the ch5 'stolen points' frames at this size, so I judged that beat from the narration. I did not open the grader-*.jsonl files in the folder, so this grade rests on the evidence alone.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers check out when I recompute them: ch2 gain 0.379 from the stage's entropies (0:34 to 0:55), 0.620 for the y = 0.59 cut (1:25), 86 of 90 from the three rooms' minority counts (1:36); ch3 0.058² ÷ 0.011² ≈ 28 (0:55); ch4 width 2 ÷ 1.573 = 1.27 and the kernel's +1/−1 corner values (1:35 to 2:03). Held back by the ch4 XOR caption at 1:13, which calls same-colour corners 'matching' and 'opposite corners apart' while the picture puts same-colour corners on the diagonal. Also ch3 0:45 is tagged 'verified' but its Breiman quote does not support the scene's measured 28×, and ch5 0:39 says 'by the fifth pass nothing moves' and 'each step lowers the number' when the run is 707→77→38→35→35.",
+   "depth": "Mechanisms are shown rather than asserted: the live entropy-gain sweep (ch2 0:38 to 1:18), leave-one-out counts across k (ch1 1:26 to 1:48), the Beyer distance ratio (ch1 1:59 to 2:14), AdaBoost reweighting (ch3 1:37 to 1:50), and EM spreads and weights (ch5 1:46 to 2:12). It stays thin where an expert would press: no Gini versus entropy, no feature randomness in forests, no way to choose k for clustering, and the soft margin stops at 'C sets the penalty' (ch4 0:56 to 1:08).",
+   "clarity": "Short sentences, numbers spoken as words, and most terms are defined on screen when they are named (entropy at 0:16, gain at 0:34, stump at 1:27, leave-one-out at 1:28). Held back by 'regularization' used with no meaning (ch4 1:06), 'bootstrap' appearing only on a label (ch3 0:28), and the XOR wording at ch4 1:08, where 'opposite' carries two meanings.",
+   "story": "A real through-line: ch1's 'memorize the noise' returns as overfitting in ch2 (1:57 to 2:21); ch2's 'next: what happens when trees vote' is paid off in ch3; ch4's 'which line should you trust?' (0:11) is answered by the widest street (0:21 to 0:33); and ch1's closing 'validation, not intuition, tells you where to stand' is memorable. The ch5 closer ('five small machines, five ideas') is the weakest landing.",
+   "visual": "The pictures carry the ideas without the captions: the decision map that paints itself at 0:44 (ch1), the k=1 islands dissolving into the k=7 vote (ch1 0:53 to 1:09), the swelling misclassified dots (ch3 1:37 to 1:50), and the lifted XOR plane (ch4 1:28 to 1:40). Held back by the ch4 nudge at 0:18 (a point changes colour, but no boundary or answer visibly flips), by the ch3 'hidden curve' label that the staircase runs through, and by the ch5 closing frames that keep the '91 of 100' counter over a recap of sketches.",
+   "sync": "The measured lag is small (median 0.1 to 0.4 s), no number appears early, and motion lands on the named word: the k=7 majority at 1:03 to 1:09, the 0.47 cut at 0:55, and the '86 of 90' counter at 1:36. Names appearing early are allowed (ch5 'total squared distance' appears 6 s before it is said). Held back by ch3 boosting, which appears about 2 s after 'Boosting does the opposite' (1:15), and by the ch4 nudge, where the picture does not do what the words describe.",
+   "sound": "Pace is 131 to 171 wpm per line and 138 to 143 wpm across the chapters, inside the band. Loudness is steady at about -17.4 LUFS, with no slips in the measured speech and pauses of 1.0 to 1.3 s. The script is written for the ear. Held back by the three hurried ch4 lines that were time-stretched to 168 wpm, which I could not hear to judge, and by the cross-reference to 'the generative modeling book' at ch5 1:29, which a listener cannot place.",
+   "curiosity": "Each chapter ends on a sharp question or a usable mental model: 'which k?' (answered by validation), 'what happens when trees vote?', 'borrow a street from a higher dimension', 'margin as an empty street', 'boosting as re-weighting the mistakes', and 'EM as guess, refit, repeat'. It never points to the code or says what would settle the question in practice, so the curiosity is about the idea rather than the implementation."
+  },
+  {
+   "accuracy": "Most stage numbers check out: the leave-one-out counts in ch1 (9, 8, 6 to 7), the entropy and gain values in ch2 (0.09, 0.34, 0.38, 0.62, which I recomputed), the 1.27 width in ch4 at 0:38, and the exact ±1 decision values at the four XOR corners in ch4 at 1:47 (I checked these by hand). Two claims cost the most. The ch4 XOR caption at 1:13 says opposite corners are apart, but the diagram puts each opposite pair in one class. The ch1 line at 2:09 says the gap 'shrinks to twenty nine percent' when the stage goes from 243.7 to 0.29. The ch3 line at 0:45 is marked verified, but its quote does not support the measured spreads.",
+   "depth": "Good for a 12-minute overview: the k trade-off in ch1 (9 mistakes at k=1, 8 at k=39, 6 to 7 in between), entropy and greedy gain with the formula in ch2, AdaBoost's reweighting and cumulative error in ch3, the margin with three support vectors and C in ch4, and the k-means to EM link in ch5. It stays shallow on mechanisms: no Gini versus entropy choice, no AdaBoost vote-weight formula, and no account of how a forest decorrelates its trees (ch3 at 1:08 only says they are 'never fully independent').",
+   "clarity": "Ch1 and ch2 are easy to follow, with terms defined before they are used. Ch4 is the hardest: its XOR corners are described in terms that contradict the picture (ch4 at 1:13). Ch3's 'mistakes' column is the committee's cumulative error, but nothing on screen says so (ch3 at 2:07). Ch5 at 1:29 points to 'the generative modeling book', which a viewer cannot place.",
+   "story": "A real arc. Ch1 plants 'which k?' and pays it off with validation. Ch2 plants 'which question first?' and ends on 'next: trees that vote', which ch3 delivers. Ch4 answers 'which line should you trust?' with the widest street, and ch5 removes the labels and closes on 'five small machines, five ideas'. The weak joint is ch4, which ends without a hook to ch5.",
+   "visual": "Most frames carry the idea without the caption: the one-neighbor map painting in ch1 at 0:46, the bagging wobble in ch3 at 0:45, and the ch4 lift at 1:28, where the corners rise to height x1 times x2 and a flat plane separates them. The weak spots are small: 'hidden curve' runs through the staircase in ch3 from 0:07, the 'ask here next' tag collides with the count boxes in ch2 at 1:15, and the ch5 final frame keeps the '91 of 100' counter over the recap.",
+   "sync": "In ch1 and ch2 the labels land within about 0.3 s of the words, and the ch3 spread values appear as they are named. Two lags are worth fixing: the ch3 bagging title comes about 2 s after its line (1:09), and the ch4 stage goes blank for about 2 s while line 6 is spoken (1:09 to 1:11). The ch5 k-means counter runs from 707 down to 77 in step with the narration.",
+   "sound": "The pace sits in the 126 to 168 wpm band in every chapter, the level is steady at -17.4 LUFS, and no word was lost or added. Ch4 hurries to the top of the band on three lines. The script is written for the ear, with 'exclusive or' and 'expectation maximization' spelled out. The one soft spot is 'XGBoost' (ch3 at 2:27), which is spoken with no pronunciation help.",
+   "curiosity": "The hooks are strong: 'near quietly stops existing' (ch1 at 1:47), 'borrow a street' (ch4 at 1:59), and 'next: trees that vote' (ch2 at 2:35). The book raises real questions, such as why distance works in one dimension and fails in a hundred. But nothing lets the viewer try anything, with no code, notebook or link, so the pull is toward the next chapter rather than toward the code."
+  },
+  {
+   "accuracy": "Most numbers check out on the stage and by arithmetic: ch2 gain 0.38 at x = 0.47 (0.93 - (42/90)(0.89) - (48/90)(0.25)), 86 of 90 correct with four circled errors (ch2 1:36), the 1.27 width as 2/1.573 (ch4 0:38), and the 28x variance (ch3 0:55). Held back by ch3 2:08, where the 'mistakes' column reads 0 beside round 5 while the narration says no single stump can separate the clouds; and by ch1 2:03, where 'two hundred forty times closer' is said for a stage value of 243.7 that measures (farthest - nearest) / nearest. ch5 0:51 'close to unbeatable' has no support in its source.",
+   "depth": "The chapters give real mechanisms with numbers: leave-one-out counts for k (ch1 1:26-1:48), entropy and gain worked to 0.38 (ch2 0:34-0:52), the margin formula and three support vectors (ch4 0:38-0:57), and inertia going 707 to 77 to 35 (ch5 0:29-0:51). Held back by ch3 1:36-2:17, where boosting's voting weights appear only as bar lengths and the factor that makes wrong points heavier is never quantified; and by ch4 1:28, where the kernel's lift is drawn as one axis, x1 x x2, though (x.y+1)^2 implies a six-term feature space.",
+   "clarity": "Terms arrive with a picture or a plain definition: decision boundary (ch1 0:46), information gain (ch2 0:34), margin as the empty street (ch4 0:30), spread and weights (ch5 1:52), and 'variance = the answer jumps with the data' (ch3 0:19). Sentences are short and speakable. Only 'regularization' (ch4 1:06) and 'dot product' (ch4 1:22) are used without a plain definition.",
+   "story": "The five chapters form an arc from memory (ch1) to questions (ch2), committees (ch3), margins (ch4) and structure without labels (ch5). Threads are paid off: 'Which line should you trust?' (ch4 0:11) is answered at 0:21-0:33; ch2's closing 'Next: what happens when trees vote' (ch2 2:35) opens ch3; memorizing noise recurs in ch1 (0:53) and ch2 (2:05). The closing recap (ch5 2:15) names all five and ends on 'five ideas', a line worth remembering.",
+   "visual": "The pictures carry the ideas: the 1-neighbor islands that smooth as k grows (ch1 0:53-1:19), the axis-aligned staircase (ch2 1:43-2:04), the 30-tree fan (ch3 0:36), reweighted stumps with heavy wrong points (ch3 1:36-1:50), and the lifted XOR corners labeled +1 and -1 (ch4 1:35-1:50). Frames are clean and the captions are legible. Clutter: the 'hidden curve' label sits on the stair line and points (ch3 0:04-0:45), and the unlabeled 'mistakes' table (ch3 2:08) is hard to read.",
+   "sync": "Almost every cue lands on its word: the '80' appears as 'all eighty' is said (ch1 0:10), 707 drops to 77 with 'seventy seven' (ch5 0:37), and '86 of 90' appears at 1:36 with 'Eighty six' (ch2). The measured label lag is about 0.3 s or less, and no number arrives early. Held back by ch5 0:39-0:51, where the narration says 'by the fifth pass nothing moves' but the chain 707, 77, 38, 35, 35 settles at the fourth step.",
+   "sound": "Pace is 141 words a minute over the chapter, with lines between 116 and 168, inside the 110-170 band. Every word was heard as written, with no slips, and the longest pause is 1.33 s (ch5). Numbers are spoken as words ('one point two seven'), XOR is expanded to 'exclusive or', and EM to 'expectation maximization'. Not higher because three ch4 lines were sped up and then slowed back to 168 wpm, which I could not hear.",
+   "curiosity": "Each chapter ends on a question or a new model: 'where to stand' (ch1 2:41), 'Which line should you trust?' (ch4 0:11), 'Next: trees that vote' (ch2 2:35). It leaves usable models behind: a partition of the plane from one neighbor, staircases from axis-aligned cuts, variance divided by voters, and a kernel as a lift. It stops short of 9 because the closing recap leaves no open question beyond the book's own scope."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.94,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

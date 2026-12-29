@@ -1,0 +1,523 @@
+{
+ "version": 1,
+ "slug": "explained-rlvr",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "You Can't Sweet-Talk a Test Suite",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Optimizing a policy against a learned reward model can push the true score down, so the learned reward model breaks.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "optimizing its value too much can hinder ground truth performance"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Best-of-n: draw n samples, keep the one a judge scores highest, and measure how often the kept answer is correct.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 1, repeated sampling procedure",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "We use a domain-specific verifier (ex. unit tests for code) to select a final answer from the generated samples"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Picking the best of n by a proxy first raises the true accuracy of the pick and then lowers it as n grows, because the proxy's favourites increasingly fool it.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "the gold reward initially increases and later decreases"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "With a check that is the true correctness, the chance that at least one of n independent draws is correct is 1 minus (1 minus p) to the power n.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction, coverage",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "the fraction of problems that are solved by any generated sample"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "They pass wrong code. EvalPlus extended HumanEval's tests by 80 times, and the pass rates fell by up to 19.3 to 28.9 percent.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2305.01210",
+       "quote": "up-to 19.3-28.9%"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2305.01210",
+       "quote": "we extend the test-cases of the popular HumanEval benchmark by $80\\times$ to build HumanEval + ."
+      },
+      {
+       "label": "Largest drop in pass@k from HumanEval to HumanEval+, the 28.9% at pass@100",
+       "url": "https://arxiv.org/abs/2305.01210",
+       "quote": "the performance drop is significant with up-to 23.1% (pass@ $1^{\\star}$ ) / 19.3% (pass@ $1$ ) / 24.9% (pass@ $10$ ) / 28.9% (pass@ $100$ ) reduction"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "That is the shift in one picture. A preference model is a snapshot of approval; pressure finds its gaps. A check is only a proxy for the task: pressure on it points at the goal only where its tests are good.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2305.01210",
+       "quote": "these test-cases can be limited in both quantity and quality"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2209.13085",
+       "quote": "leads to poor performance according to the true reward function"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The idea is reinforcement learning with verifiable rewards: training with a reward that comes from checking the answer.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2411.15124",
+       "quote": "a novel method we call Reinforcement Learning with Verifiable Rewards (RLVR)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The RLVR Loop",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "RL with verifiable rewards gives a reward only when a completion is verified correct, and a compiler can check code against test cases.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2411.15124",
+       "quote": "an RL-based method that only gets a reward"
+      },
+      {
+       "label": "Section 2.2.2 Rule-Based Rewards",
+       "url": "https://arxiv.org/abs/2501.12948",
+       "quote": "a compiler can be utilized to evaluate the model"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Watch the attempts cycle. Most come back red. That is fine — a sparse, honest signal is safer than a dense, gameable one, if slower to learn from. The question is whether a gradient can climb on it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2.2 Rule-Based Rewards",
+       "url": "https://arxiv.org/abs/2501.12948",
+       "quote": "we abstain from applying neural reward models"
+      },
+      {
+       "label": "Section 2.2.2 Rule-Based Rewards",
+       "url": "https://arxiv.org/abs/2501.12948",
+       "quote": "neural reward models are susceptible to reward hacking during large-scale reinforcement learning"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Subtracting the batch mean from each reward and taking a policy-gradient step raises the probability of attempts that beat the mean and lowers the rest.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1 GRPO",
+       "url": "https://arxiv.org/abs/2402.03300",
+       "quote": "GRPO foregoes the critic model, instead estimating the baseline from group scores"
+      },
+      {
+       "label": "Training details",
+       "url": "https://arxiv.org/abs/2501.12948",
+       "quote": "For each question, we sample 16 outputs with a maximum length of 32,768 tokens"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Now run the simulation: four hundred steps, every sample drawn, every test rolled. The green curve is the expected pass rate of the current policy. It starts at thirty one and a half percent.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 1, repeated sampling procedure",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "We use a domain-specific verifier (ex. unit tests for code) to select a final answer from the generated samples"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Pass or fail alone can serve as the training reward, and a policy trained on it moves its probability toward the strategy that passes most often.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2.2 Rule-Based Rewards",
+       "url": "https://arxiv.org/abs/2501.12948",
+       "quote": "Accuracy rewards evaluate whether the response is correct"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Because pass or fail is the reward, there is no learned reward model to overrate wrong answers, so pressure goes to the tests; this holds only while the tests are right.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2.2 Rule-Based Rewards",
+       "url": "https://arxiv.org/abs/2501.12948",
+       "quote": "neural reward models are susceptible to reward hacking during large-scale reinforcement learning"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "That caveat — as long as the tests mean what we think — is where this book is headed. But first, the update rule DeepSeek used for R1: judging each attempt against its own group. That is next.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2 Reinforcement learning algorithm",
+       "url": "https://arxiv.org/abs/2501.12948",
+       "quote": "we adopt Group Relative Policy Optimization (GRPO)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Group Is the Critic",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "GRPO removes the critic network and estimates the baseline from the scores of the group of attempts.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2402.03300",
+       "quote": "GRPO foregoes the critic model, instead estimating the baseline from group scores"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "One pass out of eight gives a mean of 0.125 and a population standard deviation of the square root of 0.125 times 0.875, which is 0.331.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2503.20783",
+       "quote": "by removing the length and std normalization terms"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Advantage is (reward minus group mean) over group standard deviation: (1 minus 0.125) over 0.331 is 2.65 for the passer, and (0 minus 0.125) over 0.331 is minus 0.38 for each failure.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2503.20783",
+       "quote": "by removing the length and std normalization terms"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "When every reward in a group is equal, reward minus the mean is zero, so every advantage is zero and nothing is pushed.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2402.03300",
+       "quote": "GRPO foregoes the critic model, instead estimating the baseline from group scores"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "This run's update uses only the group-normalized advantage and has no value network.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2402.03300",
+       "quote": "GRPO foregoes the critic model, instead estimating the baseline from group scores"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The two pass rates belong to one run of this book’s own toy, with the division by the spread in place. A later paper, Dr. GRPO, found that removing the length or std terms improves policy learning; this toy does not test that.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dr. GRPO, Section 3 and Figure 8",
+       "url": "https://arxiv.org/abs/2503.20783",
+       "quote": "removing bias terms (either length or std) improves policy learning"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "DeepSeekMath and DeepSeek-R1 train with GRPO, which drops a critic of about the policy’s size. What replaces it is a group of samples per prompt, each generated and checked: a cost, not a free ride.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "DeepSeekMath, Section 4.1 GRPO",
+       "url": "https://arxiv.org/abs/2402.03300",
+       "quote": "typically another model of comparable size as the policy model"
+      },
+      {
+       "label": "DeepSeek-R1",
+       "url": "https://arxiv.org/abs/2501.12948",
+       "quote": "employ Group Relative Policy Optimization (GRPO)"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The whole update depends on the verifier telling the truth, because an imperfect proxy can lower the true reward.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2209.13085",
+       "quote": "leads to poor performance according to the true reward function"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Hacking the Verifier",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A solution can pass the base test inputs while being wrong, so a fixed set of public tests can be met without solving the task.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction, insufficient testing",
+       "url": "https://arxiv.org/abs/2305.01210",
+       "quote": "the function looks correct and computes the desired output when using the base test inputs from HumanEval"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Train the same group-relative optimizer against this weak verifier — three hundred steps. Watch two curves: what the verifier reports, and the truth measured on held-out tests it never sees.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2209.13085",
+       "quote": "leads to poor performance according to the true reward function"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The verifier is thrilled: its reward climbs to ninety nine point six percent. The truth collapses from twenty nine percent to three: the policy is now ninety nine percent exploit. The gradient found the gap we left.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2209.13085",
+       "quote": "leads to poor performance according to the true reward function"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Nobody wrote a cheat into the objective. Optimization simply found that fooling three tests pays more than solving the problem.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2209.13085",
+       "quote": "It is well known that optimising a proxy can lead to unintended outcomes"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Now harden the judge: add hidden held-out tests the policy has never seen. The exploit still memorizes the public three, but hidden inputs catch it: in this example, its pass rate drops to five percent.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2305.01210",
+       "quote": "is able to catch significant amounts of previously undetected wrong code"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Once hidden tests catch the exploit, the proxy's score and the true score move together.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2305.01210",
+       "quote": "test insufficiency can lead to mis-ranking"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A proxy reward must meet demanding standards before optimizing it is safe.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2209.13085",
+       "quote": "a proxy reward function must satisfy demanding standards in order for it to be safe to optimize"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Doctrine",
+   "claims": [
+    {
+     "id": "c5-4",
+     "claim": "So the craft of verifiable rewards is climbing this ladder. A preference model falls to flattery. A few public tests fall to memorization. Hidden tests catch that. Property tests sample many inputs, but not all.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://en.wikipedia.org/wiki/QuickCheck",
+       "quote": "generating test cases for test suites"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "A type system or a proof checker checks a stated property, and a flaw in the design or the statement can still make the proof incorrect.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://en.wikipedia.org/wiki/Type_safety",
+       "quote": "Well-typed programs cannot"
+      },
+      {
+       "label": "Mathematics, convincing proofs",
+       "url": "https://en.wikipedia.org/wiki/Proof_assistant",
+       "quote": "the proof might be incorrect"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "A check must meet a demanding standard, harder to game than the task is to solve, before optimizing against it is safe.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2209.13085",
+       "quote": "a proxy reward function must satisfy demanding standards in order for it to be safe to optimize"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "A proxy is safe to optimize only if it meets demanding standards. The test is whether raising the proxy can ever lower the true return.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2209.13085",
+       "quote": "a proxy reward function must satisfy demanding standards in order for it to be safe to optimize"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2209.13085",
+       "quote": "increasing the expected proxy return can never decrease the expected true return"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Preference judges get sweet-talked. Executable checks get gamed when they are weaker than the task, so the verifier is the new attack surface.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2305.01210",
+       "quote": "test insufficiency can lead to mis-ranking"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,431 +1,629 @@
-// Byte-Identical or Bust
-//
-// Grounding: src/resources/beta/messages/messages.ts —
-// `BetaDiagnosticsParam.previous_message_id` opts a request into prompt-cache
-// divergence reporting, and `BetaDiagnostics.cache_miss_reason` comes back as
-// one of `tools_changed` | `system_changed` | `messages_changed` |
-// `model_changed` | `previous_message_not_found` | `unavailable`, each
-// carrying `cache_missed_input_tokens` ("what you would have saved").
-// The request prefix order (tools → system → messages) is the cache key.
-//
-// Centerpiece: a PREFIX COMPARATOR — the stored request held against today's,
-// a scanline walking left to right, green matched pairs, and a red flare at
-// the first divergent byte that turns everything after it full-price.
+// Prompt Caching, chapter 2: the saved prefix sits on its shelf above today's request; the two are compared cell by
+// cell, broken by a reordered tool and by one changed word, and kept whole when new cells are only appended.
+import type { ReactElement } from 'react';
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-2.voice.json';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, SceneState } from '../../core';
+  Bracket,
+  CastDefs,
+  Cell,
+  DIM,
+  FUSE,
+  Flag,
+  GREEN,
+  HEAD,
+  INK,
+  KIND_COLOR,
+  Label,
+  MISS,
+  ReadHead,
+  Receipt,
+  SOFT,
+  SYS,
+  Shelf,
+  ShelfGlow,
+  bump,
+  clamp01,
+  lerp,
+  mix,
+  mono,
+  smooth,
+  stag,
+} from './cast';
+import type { Kind } from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const UID = 'prompt-caching-2';
 
-// ---------------------------------------------------------------------------
-// The two tapes. 32 cells: TOOLS 8 · SYSTEM 8 · MESSAGES 16.
-// Scenario A reorders tools (diverges at cell 3), B edits the system prompt
-// (diverges at cell 12), C is append-only (full match + 6 new cells).
-// ---------------------------------------------------------------------------
+// ── the example: 8 tools, 8 system, then messages; 1 cell = 1 block ────────
+const PITCH = 35;
+const CW = 31;
+const CH = 72;
+const X0 = 64;
+const Y_S = 150; // the stored copy, on the shelf
+const Y_T = 362; // today's request
+const STORED = 26;
+const TODAY = 32;
+const kindOf = (j: number): Kind => (j < 8 ? 'tools' : j < 16 ? 'sys' : j < STORED ? 'msg' : 'new');
+const cellX = (j: number) => X0 + j * PITCH;
+const GREENISH = (c: string, u: number) => mix(c, GREEN, 0.72 * u);
+const REDDISH = (c: string, u: number) => mix(c, MISS, 0.82 * u);
+const SEAL = { x: cellX(STORED) + 32, y: Y_S + CH / 2 };
+const PAPER_LINE = '#e8e2d2';
 
-const N_TOOLS = 8;
-const N_SYS = 8;
-const N_MSG = 16;
-const N = N_TOOLS + N_SYS + N_MSG;
-
-const CELL_W = 24;
-const PITCH = 26;
-const CELL_H = 30;
-const TAPE_X = 168;
-const TOP_Y = 208; // the stored request (what the cache remembers)
-const BOT_Y = 330; // today's request
-const cellX = (i: number): number => TAPE_X + i * PITCH;
-
-type Section = 'tools' | 'system' | 'messages';
-const sectionOf = (i: number): Section => (i < N_TOOLS ? 'tools' : i < N_TOOLS + N_SYS ? 'system' : 'messages');
-const SECTION_FILL: Record<Section, string> = {
-  tools: colors.WARM,
-  system: colors.SECONDARY,
-  messages: colors.ACCENT,
-};
-
-interface Scenario {
-  key: 'A' | 'B' | 'C';
-  diffAt: number; // first divergent cell; N = no divergence
-  missType: string;
-  missedTokens: number;
-  appended: number; // extra cells on today's tape past the stored end
-}
-const SCENARIOS: Scenario[] = [
-  { key: 'A', diffAt: 3, missType: 'tools_changed', missedTokens: 41200, appended: 0 },
-  { key: 'B', diffAt: 12, missType: 'system_changed', missedTokens: 36900, appended: 0 },
-  { key: 'C', diffAt: N, missType: '', missedTokens: 0, appended: 6 },
-];
-
-const BRACKETS: { label: string; from: number; to: number }[] = [
-  { label: 'tools', from: 0, to: N_TOOLS },
-  { label: 'system', from: N_TOOLS, to: N_TOOLS + N_SYS },
-  { label: 'messages', from: N_TOOLS + N_SYS, to: N },
-];
-
-// camera marks
-const CAM_WIDE: CameraState = CAMERA_HOME;
-const CAM_TAPES: CameraState = { x: 661, y: 280, k: 1.05 };
-const CAM_MISS_A: CameraState = { x: 620, y: 280, k: 1.1 };
-const CAM_CHIP: CameraState = { x: 690, y: 380, k: 1.05 };
-
-// ---------------------------------------------------------------------------
-// Timeline (~68s, ten beats). One scan channel per scenario keeps every
-// frame a pure function of sampled values.
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_WIDE, cameraInterp);
+  voice.captions(tl);
+  const life = tl.channel('life', 0);
+  tl.tween(life, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  const A = (line: number, w: string) => voice.on(line, w);
+  const ch = (name: string) => tl.channel(name, 0);
+  const to = (c: ReturnType<typeof ch>, v: number, at: number, dur = 0.5, e = ease.enter) => tl.tween(c, v, { at, dur, ease: e });
 
-  const tapesU = tl.channel('tapesU', 0); // both tapes draw on
-  const bracketsU = tl.channel('bracketsU', 0); // tools | system | messages
-  const scen = tl.channel('scen', 0); // 0 | 1 | 2 — which bottom tape is mounted
-  const swapU = tl.channel('swapU', 1); // bottom tape opacity through swaps
-  const scanA = tl.channel('scanA', 0); // scanline, cells scanned (scenario A)
-  const scanB = tl.channel('scanB', 0);
-  const scanC = tl.channel('scanC', 0);
-  const flareA = tl.channel('flareA', 0); // divergence flare + full-price tint
-  const flareB = tl.channel('flareB', 0);
-  const chipU = tl.channel('chipU', 0); // the diagnostics chip
-  const exactU = tl.channel('exactU', 0); // "ninety-nine percent still misses"
-  const appendU = tl.channel('appendU', 0); // scenario C's new suffix
-  const hitU = tl.channel('hitU', 0); // full-match celebration
-  const dimU = tl.channel('dimU', 0);
-  const moralU = tl.channel('moralU', 0); // closing discipline card
+  // line 0: the saved state, and a request that begins with exactly those bytes
+  const storedIn = ch('storedIn');
+  const saved = ch('saved');
+  const todayIn = ch('todayIn');
+  const links = ch('links');
+  const prefixB = ch('prefixB');
+  to(storedIn, 1, 0.05, 0.6);
+  to(saved, 1, A(0, 'saved state'));
+  to(todayIn, 1, A(0, 'next request'), 1.0, ease.move);
+  to(links, 1, A(0, 'exactly'), 0.6);
+  to(prefixB, 1, A(0, 'exactly'), 0.5);
+  to(links, 0, voice.at(1), 0.5);
 
-  // — beat 1 · what the cache actually is —
-  tl.caption({
-    at: 0.5,
-    dur: 6.6,
-    text: 'The cache is not magic memory. It is the model’s saved state after reading one specific sequence of bytes — and it only helps if your next request begins with exactly those bytes.',
-  });
-  tl.tween(tapesU, 1, { at: 0.8, dur: 1.6, ease: ease.draw });
-  tl.tween(cam, CAM_TAPES, { at: 1.2, dur: 1.5, ease: ease.move });
-  tl.hold(7.1, 0.4);
+  // line 1: the three bands and the cache key
+  const unit = ch('unit');
+  const bands = [ch('bandT'), ch('bandS'), ch('bandM')];
+  const key = ch('key');
+  to(unit, 1, voice.at(1));
+  to(prefixB, 0, A(1, 'tool definitions') - 0.3, 0.3);
+  to(bands[0], 1, A(1, 'tool definitions'));
+  to(bands[1], 1, A(1, 'the system prompt'));
+  to(bands[2], 1, A(1, 'the messages'));
+  to(key, 1, A(1, 'cache key'), 0.9, ease.draw);
 
-  // — beat 2 · the fixed layout —
-  tl.caption({
-    at: 7.8,
-    dur: 6.2,
-    text: 'Every request lays out the same way: tool definitions first, then the system prompt, then the messages. The cache key is this entire prefix, in this exact order.',
-  });
-  tl.tween(bracketsU, 1, { at: 8.2, dur: 1.2, ease: ease.draw });
+  // line 2: a hash, the marker, the walk back, green
+  const seal = ch('seal');
+  const flag = ch('flag');
+  const walk = ch('walk');
+  const win = ch('win');
+  const greenA = ch('greenA');
+  const reused = ch('reused');
+  for (const b of bands) to(b, 0, voice.at(2), 0.4);
+  to(seal, 1, A(2, 'hash'), 0.7, ease.pop);
+  to(key, 0, A(2, 'hash'), 0.7, ease.move);
+  to(flag, 1, A(2, 'marker'), 0.5, ease.pop);
+  to(win, 1, A(2, 'walks back'), 0.9, ease.draw);
+  tl.tween(walk, 1, { at: A(2, 'walks back'), dur: 2.1, ease: ease.linear });
+  to(win, 0, A(2, 'green'), 0.4);
+  tl.tween(greenA, 1, { at: A(2, 'green'), dur: 1.0, ease: ease.linear });
+  to(reused, 1, A(2, 'only the matching'));
 
-  // — beat 3 · the comparator starts walking —
-  tl.caption({
-    at: 14.6,
-    dur: 6.2,
-    text: 'So the server holds your previous request against this one and walks left to right, byte for byte. Green means identical — it reuses work only as far as the match runs.',
-  });
-  tl.tween(scanA, 2.6, { at: 15.4, dur: 3.6, ease: ease.linear });
+  // line 3: two tools reordered — the entire cache misses
+  const swap = ch('swap');
+  const redAll = ch('redAll');
+  const pulses = [ch('pT'), ch('pS'), ch('pM')];
+  const sweepAll = ch('sweepAll');
+  const missLbl = ch('missLbl');
+  const fullLbl = ch('fullLbl');
+  const reorderLbl = ch('reorderLbl');
+  to(greenA, 0, voice.at(3), 0.5);
+  to(reused, 0, voice.at(3), 0.4);
+  to(flag, 0, voice.at(3), 0.4);
+  to(swap, 1, A(3, 'reordered'), 0.8, ease.move);
+  to(reorderLbl, 1, A(3, 'reordered'));
+  to(redAll, 1, A(3, 'invalidates'), 0.5);
+  to(missLbl, 1, A(3, 'invalidates'));
+  tl.tween(pulses[0], 1, { at: A(3, 'the tools'), dur: 0.8, ease: ease.linear });
+  tl.tween(pulses[1], 1, { at: A(3, 'system prompt'), dur: 0.8, ease: ease.linear });
+  tl.tween(pulses[2], 1, { at: A(3, 'whole history'), dur: 0.8, ease: ease.linear });
+  tl.tween(sweepAll, 1, { at: A(3, 're-processed'), dur: 1.4, ease: ease.linear });
+  to(fullLbl, 1, A(3, 'full price'));
 
-  // — beat 4 · scenario A: tools reordered —
-  tl.caption({
-    at: 21.4,
-    dur: 6.6,
-    text: 'These two requests reordered two tools. The match dies three cells in, and everything to the right — the system prompt, the entire history — is re-processed at full price.',
-  });
-  tl.tween(cam, CAM_MISS_A, { at: 21.6, dur: 1.2, ease: ease.move });
-  tl.tween(scanA, 3, { at: 22.0, dur: 0.7, ease: ease.linear });
-  tl.tween(flareA, 1, { at: 22.7, dur: 0.9, ease: ease.pop });
-  tl.hold(28.0, 0.4);
+  // line 4: the receipt says why
+  const storedOut = ch('storedOut');
+  const receipt = ch('receipt');
+  const reason = ch('reason');
+  const missed = ch('missed');
+  const estimate = ch('estimate');
+  to(storedOut, 1, voice.at(4), 0.5);
+  to(reorderLbl, 0, voice.at(4), 0.4);
+  to(fullLbl, 0, voice.at(4), 0.4);
+  to(missLbl, 0, A(4, 'diagnostics'), 0.4);
+  to(receipt, 1, A(4, 'diagnostics'), 0.8, ease.move);
+  to(reason, 1, A(4, 'labeled'));
+  to(missed, 1, A(4, 'roughly'), 0.6);
+  to(estimate, 1, A(4, 'roughly') + 0.9);
 
-  // — beat 5 · the diagnostics chip —
-  tl.caption({
-    at: 28.8,
-    dur: 6.4,
-    text: 'The interface will even tell you why. Opt into diagnostics and the miss comes back labeled: the tools changed — and roughly this many tokens would have been read from cache instead.',
-  });
-  tl.tween(cam, CAM_CHIP, { at: 29.0, dur: 1.3, ease: ease.move });
-  tl.tween(chipU, 1, { at: 29.6, dur: 0.8, ease: ease.enter });
+  // line 5: one word of the system prompt
+  const blink = ch('blink');
+  const sysRed = ch('sysRed');
+  const toolsGreen = ch('toolsGreen');
+  const msgRed = ch('msgRed');
+  const wordLbl = ch('wordLbl');
+  const sysMissLbl = ch('sysMissLbl');
+  const sysReason = ch('sysReason');
+  to(receipt, 0, voice.at(5), 0.6, ease.move);
+  to(reason, 0, voice.at(5), 0.4);
+  to(missed, 0, voice.at(5), 0.4);
+  to(estimate, 0, voice.at(5), 0.4);
+  to(storedOut, 0, voice.at(5), 0.6);
+  to(redAll, 0, voice.at(5), 0.6);
+  to(swap, 0, voice.at(5), 0.7, ease.move);
+  tl.tween(blink, 1, { at: A(5, 'single word'), dur: 1.0, ease: ease.linear });
+  to(wordLbl, 1, A(5, 'single word'));
+  tl.tween(sysRed, 1, { at: A(5, 'whole system prompt'), dur: 0.7, ease: ease.linear });
+  to(toolsGreen, 1, A(5, 'whole system prompt'), 0.6);
+  to(sysMissLbl, 1, A(5, 'whole system prompt'));
+  tl.tween(msgRed, 1, { at: A(5, 'every message'), dur: 1.0, ease: ease.linear });
+  to(sysReason, 1, A(5, 'every message') + 0.6);
 
-  // — beat 6 · scenario B: one system word —
-  tl.caption({
-    at: 35.8,
-    dur: 6.4,
-    text: 'Same story one layer down. Edit a single word of the system prompt and the mismatch just moves later in the tape. One changed token invalidates every token after it.',
-  });
-  tl.tween(cam, CAM_TAPES, { at: 36.0, dur: 1.2, ease: ease.move });
-  tl.tween(swapU, 0, { at: 36.0, dur: 0.4, ease: ease.enter });
-  tl.set(scen, 1, 36.5);
-  tl.set(chipU, 0, 36.5);
-  tl.set(flareA, 0, 36.5);
-  tl.tween(swapU, 1, { at: 36.6, dur: 0.4, ease: ease.enter });
-  tl.tween(scanB, 12, { at: 37.2, dur: 2.8, ease: ease.linear });
-  tl.tween(flareB, 1, { at: 40.2, dur: 0.9, ease: ease.pop });
+  // line 6: 31 of 32 identical is still a miss
+  const reset6 = voice.at(6);
+  const ext = ch('ext');
+  const diff = ch('diff');
+  const ticks = ch('ticks');
+  const simLbl = ch('simLbl');
+  const flag6 = ch('flag6');
+  const wave6 = ch('wave6');
+  const stamp = ch('stamp');
+  for (const c of [sysRed, toolsGreen, msgRed, wordLbl, sysMissLbl, sysReason, blink]) to(c, 0, reset6, 0.5);
+  to(seal, 0, reset6, 0.4);
+  to(ext, 1, reset6, 0.8, ease.move);
+  to(diff, 1, A(6, 'how similar'), 0.5);
+  tl.tween(ticks, 1, { at: A(6, 'how similar'), dur: 0.9, ease: ease.linear });
+  to(simLbl, 1, A(6, 'how similar'));
+  to(flag6, 1, A(6, 'one changed'), 0.5, ease.pop);
+  tl.tween(wave6, 1, { at: A(6, 'misses'), dur: 0.8, ease: ease.linear });
+  to(stamp, 1, A(6, 'misses'), 0.5, ease.pop);
 
-  // — beat 7 · exact, not approximate —
-  tl.caption({
-    at: 42.8,
-    dur: 5.6,
-    text: 'Notice what never mattered: how similar the requests are. Ninety nine percent identical still misses. The comparison is exact, not approximate.',
-  });
-  tl.tween(exactU, 1, { at: 43.4, dur: 0.7, ease: ease.pop });
-  tl.hold(48.6, 0.4);
+  // line 7: append only
+  const reset7 = voice.at(7);
+  const tail = ch('tail');
+  const appendLbl = ch('appendLbl');
+  const lock = ch('lock');
+  tl.set(tail, 1, 0);
+  for (const c of [ext, diff, ticks, simLbl, flag6, wave6, stamp]) to(c, 0, reset7, 0.5);
+  to(seal, 1, reset7 + 0.3, 0.5);
+  to(tail, 0, reset7, 0.7, ease.move);
+  to(appendLbl, 1, A(7, 'append'), 0.5, ease.pop);
+  to(lock, 1, A(7, 'keep everything'), 0.5, ease.pop);
+  to(tail, 1, A(7, 'add the new'), 0.9, ease.move);
 
-  // — beat 8 · the one safe move —
-  tl.caption({
-    at: 49.4,
-    dur: 5.6,
-    text: 'There is exactly one safe move: append. Keep everything you already sent untouched, and add the new messages at the end.',
-  });
-  tl.tween(swapU, 0, { at: 49.6, dur: 0.4, ease: ease.enter });
-  tl.set(scen, 2, 50.1);
-  tl.set(exactU, 0, 50.1);
-  tl.set(flareB, 0, 50.1);
-  tl.tween(swapU, 1, { at: 50.2, dur: 0.4, ease: ease.enter });
-  tl.tween(appendU, 1, { at: 51.6, dur: 1.0, ease: ease.enter });
+  // line 8: the match runs the whole stored length; only the suffix is new work
+  const flag8 = ch('flag8');
+  const greenB = ch('greenB');
+  const sweepTail = ch('sweepTail');
+  const flow = ch('flow');
+  const readLbl = ch('readLbl');
+  const workLbl = ch('workLbl');
+  to(lock, 0, voice.at(8), 0.4);
+  to(appendLbl, 0, voice.at(8), 0.4);
+  to(flag8, 1, voice.at(8), 0.5, ease.pop);
+  tl.tween(greenB, 1, { at: A(8, 'runs'), dur: 1.9, ease: ease.linear });
+  tl.tween(sweepTail, 1, { at: A(8, 'new suffix'), dur: 1.0, ease: ease.linear });
+  to(workLbl, 1, A(8, 'new suffix'));
+  tl.tween(flow, 1, { at: A(8, 'history'), dur: voice.duration - A(8, 'history') - 0.2, ease: ease.linear });
+  to(readLbl, 1, A(8, 'cache read'));
 
-  // — beat 9 · the full-length match —
-  tl.caption({
-    at: 55.4,
-    dur: 6.2,
-    text: 'Now the match runs the entire length of the stored prefix. The only fresh work is the new suffix hanging off the end — the history itself becomes a cache read.',
-  });
-  tl.tween(scanC, N, { at: 55.8, dur: 3.6, ease: ease.linear });
-  tl.tween(hitU, 1, { at: 59.8, dur: 0.7, ease: ease.pop });
-
-  // — beat 10 · the discipline —
-  tl.caption({
-    at: 62.4,
-    dur: 6.6,
-    text: 'That is the whole discipline. Same model, same tools, same system prompt, same message order. Caching rewards conversations that only ever grow.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 62.6, dur: 1.3, ease: ease.move });
-  tl.tween(dimU, 1, { at: 62.8, dur: 1.0, ease: ease.move });
-  tl.tween(moralU, 1, { at: 63.8, dur: 0.8, ease: ease.enter });
-  tl.hold(69.0, 1.4);
+  // line 9: a changed tool throws it away from there on; or add the instruction at the end
+  const reset9 = voice.at(9);
+  const flick = ch('flick');
+  const wave9 = ch('wave9');
+  const toolLbl = ch('toolLbl');
+  const back = ch('back');
+  const locks = ch('locks');
+  const newSys = ch('newSys');
+  const endLbl = ch('endLbl');
+  const notAll = ch('notAll');
+  for (const c of [greenB, readLbl, workLbl, sweepTail]) to(c, 0, reset9, 0.5);
+  to(flag8, 0, reset9, 0.4);
+  tl.tween(flick, 1, { at: A(9, 'changed tool'), dur: 1.0, ease: ease.linear });
+  tl.tween(wave9, 1, { at: A(9, 'throws'), dur: 1.6, ease: ease.linear });
+  to(toolLbl, 1, A(9, 'throws'));
+  to(toolLbl, 0, A(9, 'on models'), 0.4);
+  to(wave9, 0, A(9, 'on models'), 0.6);
+  to(back, 1, A(9, 'on models'), 0.8);
+  to(locks, 1, A(9, 'on models') + 0.3, 0.5, ease.pop);
+  to(notAll, 1, A(9, 'system message'));
+  to(newSys, 1, A(9, 'system message'), 0.9, ease.move);
+  to(endLbl, 1, A(9, 'add new'));
 
   return {
-    tl,
-    cam,
-    tapesU,
-    bracketsU,
-    scen,
-    swapU,
-    scanA,
-    scanB,
-    scanC,
-    flareA,
-    flareB,
-    chipU,
-    exactU,
-    appendU,
-    hitU,
-    dimU,
-    moralU,
+    tl, life, storedIn, saved, todayIn, links, prefixB, unit, bands, key, seal, flag, walk, win, greenA, reused, swap,
+    redAll, pulses, sweepAll, missLbl, fullLbl, reorderLbl, storedOut, receipt, reason, missed, estimate, blink, sysRed,
+    toolsGreen, msgRed, wordLbl, sysMissLbl, sysReason, ext, diff, ticks, simLbl, flag6, wave6, stamp, tail, appendLbl,
+    lock, flag8, greenB, sweepTail, flow, readLbl, workLbl, flick, wave9, toolLbl, back, locks, newSys, endLbl, notAll,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render.
-// ---------------------------------------------------------------------------
-
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-
-function Tape({ y, ghost, diffAt, flare, opacity }: { y: number; ghost: boolean; diffAt: number; flare: number; opacity: number }) {
-  if (opacity <= 0) return null;
+function Padlock({ x, y, s, color = SOFT }: { x: number; y: number; s: number; color?: string }) {
+  if (s <= 0.01) return null;
   return (
-    <g opacity={opacity}>
-      {Array.from({ length: N }, (_, i) => {
-        const isDiff = i === diffAt && flare > 0;
-        const dead = i > diffAt ? flare : 0; // right of the divergence: full price
-        return (
-          <rect
-            key={i}
-            x={cellX(i)}
-            y={y - (isDiff ? 4 * flare : 0)}
-            width={CELL_W}
-            height={CELL_H + (isDiff ? 8 * flare : 0)}
-            rx={3}
-            fill={isDiff ? colors.NEGATIVE : SECTION_FILL[sectionOf(i)]}
-            opacity={(ghost ? 0.3 : 0.5) * (1 - 0.45 * dead) + (isDiff ? 0.45 : 0)}
-            stroke={isDiff ? colors.NEGATIVE : 'none'}
-            strokeWidth={1.4}
-          />
-        );
-      })}
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <path d="M-11,-4 V-14 A11,11 0 0 1 11,-14 V-4" fill="none" stroke={color} strokeWidth={5} />
+      <rect x={-17} y={-5} width={34} height={26} rx={5} fill={color} />
+      <circle cx={0} cy={6} r={4} fill="#1a2030" />
+    </g>
+  );
+}
+
+function Seal({ x, y, s, life }: { x: number; y: number; s: number; life: number }) {
+  if (s <= 0.01) return null;
+  const teeth = 14;
+  let d = '';
+  for (let i = 0; i < teeth * 2; i++) {
+    const a = (i / (teeth * 2)) * Math.PI * 2 + life * 0.3;
+    const r = i % 2 === 0 ? 27 : 22;
+    d += `${i === 0 ? 'M' : 'L'}${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`;
+  }
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <path d={d + 'Z'} fill={FUSE} stroke="#fff1c4" strokeWidth={1.2} />
+      <circle r={16} fill="#b8860b" />
+      <text y={9} textAnchor="middle" fontSize={26} fontWeight={800} fill="#fff6d8" fontFamily={mono}>
+        #
+      </text>
     </g>
   );
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const tapesU = s.get(scene.tapesU);
-  const bracketsU = s.get(scene.bracketsU);
-  const scenIdx = Math.round(s.get(scene.scen));
-  const swapU = s.get(scene.swapU);
-  const scans = [s.get(scene.scanA), s.get(scene.scanB), s.get(scene.scanC)];
-  const flares = [s.get(scene.flareA), s.get(scene.flareB), 0];
-  const chipU = s.get(scene.chipU);
-  const exactU = s.get(scene.exactU);
-  const appendU = s.get(scene.appendU);
-  const hitU = s.get(scene.hitU);
-  const dimU = s.get(scene.dimU);
-  const moralU = s.get(scene.moralU);
+  const g: SceneState['get'] = (ch) => s.get(ch);
+  const life = g(scene.life);
+  const storedIn = g(scene.storedIn);
+  const storedOut = g(scene.storedOut);
+  const storedOp = storedIn * (1 - storedOut);
+  const ext = g(scene.ext);
+  const todayIn = g(scene.todayIn);
+  const swap = g(scene.swap);
+  const tail = g(scene.tail);
+  const newSys = g(scene.newSys);
 
-  const sc = SCENARIOS[Math.max(0, Math.min(2, scenIdx))];
-  const scan = scans[Math.max(0, Math.min(2, scenIdx))];
-  const flare = flares[Math.max(0, Math.min(2, scenIdx))];
-  const machineOp = tapesU * (1 - 0.88 * dimU);
-  const scanX = cellX(Math.min(scan, N)) + CELL_W / 2;
+  const greenA = g(scene.greenA);
+  const redAll = g(scene.redAll);
+  const pulses = scene.pulses.map((c) => g(c));
+  const sweepAll = g(scene.sweepAll);
+  const blink = g(scene.blink);
+  const sysRed = g(scene.sysRed);
+  const toolsGreen = g(scene.toolsGreen);
+  const msgRed = g(scene.msgRed);
+  const diff = g(scene.diff);
+  const wave6 = g(scene.wave6);
+  const greenB = g(scene.greenB);
+  const sweepTail = g(scene.sweepTail);
+  const flick = g(scene.flick);
+  const wave9 = g(scene.wave9);
+  const back = g(scene.back);
+  const walk = g(scene.walk);
+
+  // ── the stored copy ──
+  const storedN = STORED + 6 * ext;
+  const caseW = storedN * PITCH + 20;
+  const stored: ReactElement[] = [];
+  for (let j = 0; j < 32; j++) {
+    const op = j < STORED ? 1 : clamp01(ext * 6 - (j - STORED));
+    if (op <= 0.003) continue;
+    stored.push(
+      <Cell key={`s${j}`} uid={UID} x={cellX(j)} y={Y_S} w={CW} h={CH} fill={KIND_COLOR[kindOf(j)]} opacity={op} seed={j} sheen={Math.sin(life * 1.1 - j * 0.3)} />,
+    );
+  }
+
+  // ── today's request ──
+  const today: ReactElement[] = [];
+  const todaySlide = (1 - smooth(todayIn)) * -320;
+  const probe = Math.min(6, Math.floor(walk * 7)); // 0..6 → cells 31 … 25
+  const probeCell = TODAY - 1 - probe;
+  for (let j = 0; j < TODAY + 1; j++) {
+    let x = cellX(j) + todaySlide * (1 - j / 40);
+    let y = Y_T;
+    let op = clamp01(todayIn * 2.5 - j / 40);
+    let kind = kindOf(j);
+    if (j >= STORED && j < TODAY) {
+      // the suffix: present at first, gone before "append", back on "add the new messages"
+      const u = tail;
+      x += (1 - u) * 160;
+      op *= u;
+    }
+    if (j === TODAY) {
+      if (newSys <= 0) continue;
+      x += (1 - newSys) * 200;
+      op = newSys;
+    }
+    // two tools trade places
+    if ((j === 3 || j === 4) && swap > 0) {
+      const dir = j === 3 ? 1 : -1;
+      x += dir * PITCH * swap;
+      y -= Math.sin(Math.PI * swap) * 46 * dir;
+    }
+    let fill = j === TODAY ? mix(SYS, '#ffffff', 0.35) : KIND_COLOR[kind];
+    if (j === 1 && diff > 0) fill = mix(fill, '#fff0c0', 0.6 * diff);
+    let edge: string | undefined = j === TODAY ? '#ffffff' : undefined;
+    let lit = 0;
+    // match, line 2
+    if (j < STORED && greenA > 0) fill = GREENISH(fill, clamp01(greenA * (STORED + 4) - (STORED - 1 - j)));
+    // reorder, line 3
+    if (redAll > 0 && j < TODAY) fill = REDDISH(fill, redAll);
+    const band = j < 8 ? 0 : j < 16 ? 1 : 2;
+    if (pulses[band] > 0 && pulses[band] < 1) edge = mix(MISS, '#ffffff', bump(pulses[band]));
+    if (sweepAll > 0 && sweepAll < 1) lit = clamp01(1 - Math.abs(sweepAll * TODAY - (j + 0.5)) / 1.4);
+    // one word, line 5
+    if (j === 11 && blink > 0) fill = REDDISH(fill, blink < 1 ? 0.5 + 0.5 * Math.sign(Math.sin(blink * Math.PI * 6)) : 1);
+    if (j < 8 && toolsGreen > 0) fill = GREENISH(fill, toolsGreen);
+    if (j >= 8 && j < 16 && sysRed > 0) fill = REDDISH(fill, clamp01(sysRed * 9 - (j - 8)));
+    if (j >= 16 && j < TODAY && msgRed > 0) fill = REDDISH(fill, clamp01(msgRed * 18 - (j - 16)));
+    // a near miss, line 6
+    if (j >= 1 && j < TODAY && wave6 > 0) fill = REDDISH(fill, clamp01(wave6 * 33 - (j - 1)));
+    // append, line 8
+    if (j < STORED && greenB > 0) fill = GREENISH(fill, clamp01(greenB * (STORED + 2) - j));
+    if (j >= STORED && j < TODAY && sweepTail > 0) lit = clamp01(sweepTail * 7 - (j - STORED));
+    // line 9
+    if (j === 2 && flick > 0) fill = mix(fill, '#ffffff', 0.6 * bump(flick * 3));
+    if (j >= 2 && j < TODAY && wave9 > 0) fill = REDDISH(fill, clamp01(wave9 * 32 - (j - 2)));
+    if (j < STORED && back > 0) fill = GREENISH(fill, back);
+    if (walk > 0 && walk < 1 && j === probeCell) edge = '#ffffff';
+    today.push(
+      <Cell key={`t${j}`} uid={UID} x={x} y={y} w={CW} h={CH} fill={fill} lit={lit} opacity={op} seed={j + 3} edge={edge} sheen={Math.sin(life * 1.1 - j * 0.3)} />,
+    );
+  }
+
+  // ── matching links between the two copies ──
+  const links = g(scene.links);
+  const ticks = g(scene.ticks);
+  const linkNodes: ReactElement[] = [];
+  if (links > 0 || ticks > 0) {
+    const n = links > 0 ? STORED : 32;
+    for (let j = 0; j < n; j++) {
+      const u = links > 0 ? links * clamp01(links * 3 - j / n) : clamp01(ticks * (n + 4) - j);
+      if (u <= 0) continue;
+      const bad = ticks > 0 && j === 1;
+      linkNodes.push(
+        <line key={`l${j}`} x1={cellX(j) + CW / 2} y1={Y_S + CH + 30} x2={cellX(j) + CW / 2} y2={lerp(Y_S + CH + 30, Y_T - 8, u)} stroke={bad ? MISS : GREEN} strokeWidth={bad ? 4 : 2.5} opacity={0.85 * (links > 0 ? 1 : 1)} />,
+      );
+    }
+  }
+
+  // ── green flowing down from the shelf: a cache read ──
+  const flow = g(scene.flow);
+  const flowNodes: ReactElement[] = [];
+  if (flow > 0 && greenB > 0.5) {
+    for (let j = 0; j < STORED; j += 1) {
+      for (let k = 0; k < 2; k++) {
+        const u = (flow * 9 + j * 0.37 + k * 0.5) % 1;
+        flowNodes.push(
+          <circle key={`f${j}-${k}`} cx={cellX(j) + CW / 2} cy={lerp(Y_S + CH + 30, Y_T - 6, u)} r={3} fill={GREEN} opacity={greenB * Math.sin(Math.PI * u) * 0.9} />,
+        );
+      }
+    }
+  }
+
+  const unit = g(scene.unit);
+  const saved = g(scene.saved);
+  const key = g(scene.key);
+  const seal = g(scene.seal);
+  const flag = g(scene.flag);
+  const win = g(scene.win);
+  const reused = g(scene.reused);
+  const receipt = g(scene.receipt);
+  const missed = g(scene.missed);
+  const sealX = lerp(cellX(STORED / 2), SEAL.x, clamp01(seal * 1.2));
+  const headX = cellX(0) + sweepAll * TODAY * PITCH - 2;
+  const tailHeadX = cellX(STORED) - 2 + sweepTail * 6 * PITCH;
+  const below = Y_T + CH + 14;
+  const flagX = cellX(TODAY - 1) + CW / 2;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={machineOp}>
-          {/* labels */}
-          <text x={TAPE_X} y={TOP_Y - 62} fill={colors.TEXT} fontSize={14}>
-            what the cache remembers — your previous request
-          </text>
-          <text x={TAPE_X} y={BOT_Y + CELL_H + 34} fill={colors.TEXT} fontSize={14}>
-            this request
-          </text>
+    <g>
+      <CastDefs uid={UID} />
+      <Label x={60} y={64} size={22} color={DIM} opacity={unit}>
+        1 cell = 1 block of the request · an example
+      </Label>
 
-          {/* illustration note: the caption's "walks left to right" is a picture of keying, not the literal mechanism */}
-          <g opacity={bracketsU}>
-            <text x={TAPE_X} y={490} fill={colors.MUTED} fontSize={13}>
-              illustration: keyed on the prefix to a breakpoint
-            </text>
+      {/* the glass case and the shelf with the stored copy */}
+      <g opacity={storedOp}>
+        <ShelfGlow uid={UID} x={X0 - 14} y={Y_S + CH / 2} w={caseW} h={70} />
+        <rect x={X0 - 14} y={Y_S - 22} width={caseW} height={CH + 62} rx={16} fill="#cfe8ff" opacity={0.05} stroke="#d8ecff" strokeOpacity={0.35} strokeWidth={1.5} />
+        <path
+          d={`M${X0 + ((life * 40) % (caseW + 200)) - 100},${Y_S - 20} l40,0 l-50,${CH + 58} l-40,0 Z`}
+          fill="#ffffff"
+          opacity={0.05}
+        />
+        {stored}
+        <Shelf uid={UID} x={X0 - 14} y={Y_S + CH + 10} w={caseW} />
+        <Label x={X0 - 8} y={Y_S - 36} size={28} color={GREEN} weight={700} opacity={saved}>
+          saved state
+        </Label>
+        {/* the cache key ribbon over the whole stored prefix */}
+        {key > 0 && (
+          <g opacity={key}>
+            <rect x={cellX(0)} y={Y_S - 14} width={(cellX(STORED - 1) + CW - cellX(0)) * clamp01(key * 1.2)} height={7} rx={3.5} fill={FUSE} />
+            <Label x={cellX(STORED) - 6} y={Y_S - 36} size={28} anchor="end" color={FUSE} weight={700} opacity={clamp01(key * 2 - 0.6)}>
+              cache key = the whole prefix
+            </Label>
           </g>
+        )}
+        <Seal x={sealX} y={SEAL.y} s={seal} life={life} />
+        <Label x={SEAL.x} y={SEAL.y - 42} size={28} anchor="middle" color={FUSE} weight={700} opacity={clamp01(seal * 2 - 1)}>
+          hash
+        </Label>
+      </g>
 
-          {/* stored tape (ghost) — never changes */}
-          <Tape y={TOP_Y} ghost diffAt={N + 1} flare={0} opacity={1} />
-          {/* today's tape — swaps per scenario */}
-          <Tape y={BOT_Y} ghost={false} diffAt={sc.diffAt} flare={flare} opacity={swapU} />
+      {linkNodes}
+      {flowNodes}
+      {today}
 
-          {/* scenario C: the appended suffix past the stored end */}
-          {sc.appended > 0 && (
-            <g opacity={appendU * swapU}>
-              {Array.from({ length: sc.appended }, (_, j) => (
-                <rect key={j} x={cellX(N + j)} y={BOT_Y} width={CELL_W} height={CELL_H} rx={3} fill={colors.POSITIVE} opacity={0.65} />
-              ))}
-              <text x={cellX(N)} y={BOT_Y - 30} fill={colors.POSITIVE} fontSize={14} fontFamily={MONO}>
-                new suffix
-              </text>
-              <text x={cellX(N)} y={BOT_Y - 12} fill={colors.POSITIVE} fontSize={14} fontFamily={MONO}>
-                the only new work
-              </text>
-            </g>
-          )}
+      {/* line 0: the prefix of today's request */}
+      <Bracket x0={cellX(0)} x1={cellX(STORED - 1) + CW} y={below} color={SOFT} opacity={g(scene.prefixB)} draw={g(scene.prefixB)} />
+      <Label x={(cellX(0) + cellX(STORED - 1) + CW) / 2} y={below + 38} size={28} anchor="middle" color={SOFT} opacity={g(scene.prefixB)}>
+        prefix = the start of the request
+      </Label>
+      <Label x={cellX(TODAY - 1) + CW} y={Y_T - 22} size={26} anchor="end" color={DIM} opacity={g(scene.todayIn) * (1 - g(scene.unit))}>
+        next request
+      </Label>
 
-          {/* section brackets over the stored tape */}
-          <g opacity={bracketsU}>
-            {BRACKETS.map((b) => (
-              <g key={b.label}>
-                <path
-                  d={`M ${cellX(b.from)} ${TOP_Y - 18} v -8 H ${cellX(b.to) - PITCH + CELL_W} v 8`}
-                  fill="none"
-                  stroke={SECTION_FILL[sectionOf(b.from)]}
-                  strokeWidth={1.5}
-                />
-                <text
-                  x={(cellX(b.from) + cellX(b.to) - PITCH + CELL_W) / 2}
-                  y={TOP_Y - 32}
-                  textAnchor="middle"
-                  fill={SECTION_FILL[sectionOf(b.from)]}
-                  fontSize={14}
-                  fontFamily={MONO}
-                >
-                  {b.label}
-                </text>
-              </g>
-            ))}
+      {/* line 1: bands */}
+      {[
+        { a: 0, b: 7, t: 'tools', c: KIND_COLOR.tools },
+        { a: 8, b: 15, t: 'system', c: '#8fb8ff' },
+        { a: 16, b: 31, t: 'messages', c: SOFT },
+      ].map((bd, i) => {
+        const u = g(scene.bands[i]);
+        return (
+          <g key={bd.t} opacity={u}>
+            <Bracket x0={cellX(bd.a)} x1={cellX(bd.b) + CW} y={below} color={bd.c} draw={u} />
+            <Label x={(cellX(bd.a) + cellX(bd.b) + CW) / 2} y={below + 38} size={30} anchor="middle" color={bd.c} weight={700}>
+              {bd.t}
+            </Label>
           </g>
+        );
+      })}
 
-          {/* matched-pair ticks + link lines behind the scanline */}
-          {Array.from({ length: Math.min(Math.floor(scan), sc.diffAt) }, (_, i) => (
-            <g key={i} opacity={swapU}>
-              <line x1={cellX(i) + CELL_W / 2} y1={TOP_Y + CELL_H} x2={cellX(i) + CELL_W / 2} y2={BOT_Y} stroke={colors.POSITIVE} strokeWidth={1.2} opacity={0.5} />
-              <circle cx={cellX(i) + CELL_W / 2} cy={(TOP_Y + CELL_H + BOT_Y) / 2} r={3} fill={colors.POSITIVE} />
-            </g>
-          ))}
-
-          {/* the scanline */}
-          {scan > 0 && scan < N - 0.01 && flare < 0.5 && (
-            <g opacity={swapU}>
-              <line x1={scanX} y1={TOP_Y - 14} x2={scanX} y2={BOT_Y + CELL_H + 14} stroke={colors.TEXT} strokeWidth={2} opacity={0.85} />
-              <text x={scanX + 6} y={TOP_Y - 14} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                compare
-              </text>
-            </g>
-          )}
-
-          {/* divergence flare + full-price banner */}
-          {flare > 0 && (
-            <g opacity={flare * swapU}>
-              <circle cx={cellX(sc.diffAt) + CELL_W / 2} cy={BOT_Y + CELL_H / 2} r={16 + 6 * flare} fill="none" stroke={colors.NEGATIVE} strokeWidth={2} opacity={0.8} />
-              <rect x={cellX(sc.diffAt + 1)} y={BOT_Y + CELL_H + 8} width={cellX(N) - cellX(sc.diffAt + 1)} height={4} rx={2} fill={colors.NEGATIVE} opacity={0.7} />
-              <text x={cellX(sc.diffAt + 1)} y={BOT_Y + CELL_H + 26} fill={colors.NEGATIVE} fontSize={14} fontFamily={MONO}>
-                re-processed at full price
-              </text>
-            </g>
-          )}
-
-          {/* full-match celebration (scenario C) */}
-          <g opacity={hitU}>
-            <rect x={TAPE_X} y={TOP_Y - 98} width={N * PITCH - 2} height={3} rx={1.5} fill={colors.POSITIVE} opacity={0.8} />
-            <text x={TAPE_X + (N * PITCH) / 2} y={TOP_Y - 108} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontWeight={600}>
-              prefix reused, end to end
-            </text>
-          </g>
+      {/* line 2: the marker and the walk back */}
+      <Flag x={flagX} y={Y_T - 2} h={58} opacity={Math.max(flag, g(scene.flag6), g(scene.flag8))} scale={Math.max(flag, g(scene.flag6), g(scene.flag8))} wave={life * 3} />
+      <Label x={flagX + 34} y={Y_T - 74} size={28} anchor="end" color={GREEN} weight={700} opacity={flag}>
+        marker
+      </Label>
+      {win > 0 && (
+        <g opacity={win}>
+          <Bracket x0={cellX(TODAY - 20)} x1={cellX(TODAY - 1) + CW} y={below} color={SOFT} draw={win} />
+          <Label x={(cellX(TODAY - 20) + cellX(TODAY - 1) + CW) / 2} y={below + 38} size={28} anchor="middle" color={SOFT}>
+            looks back at most 20 blocks
+          </Label>
         </g>
-
-        {/* the diagnostics chip — real field names from the beta surface */}
-        <g opacity={chipU * (1 - 0.88 * dimU)}>
-          <rect x={560} y={430} width={470} height={118} rx={12} fill={colors.PANEL} stroke={colors.NEGATIVE} strokeWidth={1.4} />
-          <text x={582} y={460} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-            request: diagnostics: {'{'} previous_message_id {'}'}
-          </text>
-          <text x={582} y={488} fill={colors.NEGATIVE} fontSize={14} fontFamily={MONO}>
-            cache_miss_reason: {'{'} type: '{sc.missType || 'tools_changed'}',
-          </text>
-          <text x={582} y={512} fill={colors.NEGATIVE} fontSize={14} fontFamily={MONO}>
-            {'  '}cache_missed_input_tokens: {(sc.missedTokens || 41200).toLocaleString('en-US')} {'}'}
-          </text>
-          <text x={582} y={538} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-            also: system_changed · messages_changed · model_changed
+      )}
+      {walk > 0 && walk < 1 && (
+        <g>
+          <circle cx={cellX(probeCell) + CW / 2} cy={Y_T - 22} r={13} fill={probe === 6 ? GREEN : '#3a4256'} stroke="#ffffff" strokeWidth={1.5} />
+          <text x={cellX(probeCell) + CW / 2} y={Y_T - 15} textAnchor="middle" fontSize={20} fontWeight={800} fill="#ffffff" fontFamily={mono}>
+            #
           </text>
         </g>
+      )}
+      {(walk >= 6 / 7 || greenA > 0) && seal > 0 && (
+        <line x1={SEAL.x} y1={SEAL.y + 28} x2={cellX(STORED - 1) + CW / 2} y2={Y_T - 8} stroke={GREEN} strokeWidth={3} opacity={walk < 1 ? 1 : greenA * (1 - clamp01((greenA - 0.98) * 50)) || 0} />
+      )}
+      <g opacity={reused}>
+        <Bracket x0={cellX(0)} x1={cellX(STORED - 1) + CW} y={below} color={GREEN} draw={reused} />
+        <Label x={(cellX(0) + cellX(STORED - 1) + CW) / 2} y={below + 38} size={30} anchor="middle" color={GREEN} weight={700}>
+          identical: reused
+        </Label>
+      </g>
 
-        {/* "exact, not approximate" chip */}
-        <g opacity={exactU * (1 - 0.88 * dimU)}>
-          <rect x={430} y={410} width={420} height={54} rx={12} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.4} />
-          <text x={640} y={443} textAnchor="middle" fill={colors.WARM} fontSize={16} fontWeight={600}>
-            99% identical is still a miss
-          </text>
-        </g>
-
-        {/* the closing discipline card */}
-        <g opacity={moralU}>
-          <rect x={290} y={230} width={700} height={180} rx={16} fill={colors.BG} />
-          <rect x={290} y={230} width={700} height={180} rx={16} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-          <text x={640} y={286} textAnchor="middle" fill={colors.TEXT} fontSize={21} fontWeight={600}>
-            The prefix is the cache key.
-          </text>
-          {['same model', 'same tools', 'same system', 'append only'].map((t, i) => (
-            <g key={t}>
-              <rect x={330 + i * 158} y={318} width={146} height={40} rx={10} fill={colors.BG} stroke={colors.POSITIVE} />
-              <text x={330 + i * 158 + 73} y={343} textAnchor="middle" fill={colors.POSITIVE} fontSize={14}>
-                {t}
-              </text>
+      {/* line 3: the two tools that trade places carry their numbers */}
+      {(() => {
+        const u = Math.max(g(scene.reorderLbl), 0);
+        if (u <= 0) return null;
+        return [3, 4].map((j) => {
+          const dir = j === 3 ? 1 : -1;
+          const tx = cellX(j) + CW / 2 + dir * PITCH * swap;
+          const ty = Y_T + CH / 2 + 9 - Math.sin(Math.PI * swap) * 46 * dir;
+          return (
+            <g key={j} opacity={u}>
+              <Label x={cellX(j) + CW / 2} y={Y_S + CH / 2 + 9} size={24} anchor="middle" color="#3a2606" weight={800}>
+                {j + 1}
+              </Label>
+              <Label x={tx} y={ty} size={24} anchor="middle" color="#3a2606" weight={800}>
+                {j + 1}
+              </Label>
             </g>
-          ))}
+          );
+        });
+      })()}
+      <Label x={cellX(3) + PITCH} y={Y_T - 70} size={28} anchor="middle" color={KIND_COLOR.tools} weight={700} opacity={g(scene.reorderLbl)}>
+        tools reordered
+      </Label>
+      <ReadHead uid={UID} at={headX} from={Y_T - 14} to={Y_T + CH + 14} opacity={sweepAll > 0 && sweepAll < 1 ? 1 : 0} shimmer={life * 7} />
+      <Label x={640} y={below + 38} size={30} anchor="middle" color={MISS} weight={700} opacity={g(scene.missLbl)}>
+        the entire cache misses
+      </Label>
+      <Label x={cellX(TODAY - 1) + CW} y={Y_T - 30} size={28} anchor="end" color={HEAD} weight={700} opacity={g(scene.fullLbl)}>
+        full price from here
+      </Label>
+
+      {/* line 4: the receipt */}
+      <Receipt
+        uid={UID}
+        x={300}
+        y={lerp(-200, 96, smooth(receipt))}
+        w={680}
+        size={26}
+        lineH={50}
+        unroll={1}
+        opacity={clamp01(receipt * 3)}
+        lines={[
+          { text: 'cache_miss_reason: tools_changed', color: MISS, show: g(scene.reason), glow: g(scene.reason) },
+          { text: 'cache_missed_input_tokens', color: '#9aa6ba', show: missed },
+        ]}
+      />
+      {missed > 0 && receipt > 0 && (
+        <g opacity={missed * clamp01(receipt * 2 - 1)}>
+          <path d={`M${(cellX(3) + cellX(STORED - 1) + CW) / 2},${96 + 26 + 75 + 14} V${Y_T - 26}`} stroke={PAPER_LINE} strokeWidth={2.5} strokeDasharray="6 6" />
+          <Bracket x0={cellX(3)} x1={cellX(STORED - 1) + CW} y={Y_T - 16} dir={-1} color={PAPER_LINE} dashed />
         </g>
-      </Camera>
-    </>
+      )}
+      <Label x={640} y={below + 38} size={28} anchor="middle" color={SOFT} opacity={g(scene.estimate)}>
+        an estimate, not a bill
+      </Label>
+
+      {/* line 5 */}
+      <Label x={cellX(11) + CW / 2} y={Y_T - 30} size={28} anchor="middle" color={MISS} weight={700} opacity={g(scene.wordLbl)}>
+        one word changed
+      </Label>
+      <Label x={640} y={below + 38} size={30} anchor="middle" color={MISS} weight={700} opacity={g(scene.sysMissLbl)}>
+        system and messages miss
+      </Label>
+      <Label x={cellX(TODAY - 1) + CW} y={Y_T - 30} size={24} anchor="end" color={SOFT} font={mono} opacity={g(scene.sysReason)}>
+        cache_miss_reason: system_changed
+      </Label>
+
+      {/* line 6 */}
+      <Label x={640} y={below + 38} size={30} anchor="middle" color={INK} weight={700} opacity={g(scene.simLbl)}>
+        31 of 32 cells identical
+      </Label>
+      {g(scene.stamp) > 0 && (
+        <g transform={`translate(640,${Y_T + CH / 2 - 16}) rotate(-6) scale(${0.55 + 0.35 * g(scene.stamp)})`} opacity={g(scene.stamp)}>
+          <rect x={-190} y={-46} width={380} height={92} rx={12} fill="#1a0f14" opacity={0.85} stroke={MISS} strokeWidth={5} />
+          <text y={22} textAnchor="middle" fontSize={62} fontWeight={900} fill={MISS} fontFamily="inherit">
+            still a miss
+          </text>
+        </g>
+      )}
+
+      {/* line 7 */}
+      <Padlock x={(cellX(0) + cellX(STORED - 1) + CW) / 2} y={Y_T - 46} s={g(scene.lock)} />
+      <Label x={cellX(TODAY - 1) + CW} y={Y_T - 30} size={36} anchor="end" color={INK} weight={800} opacity={g(scene.appendLbl)}>
+        append only
+      </Label>
+      <Label x={cellX(STORED) + 6} y={Y_T + CH / 2 + 18} size={52} weight={800} color={INK} opacity={g(scene.appendLbl) * (1 - tail)}>
+        +
+      </Label>
+
+      {/* line 8 */}
+      <ReadHead uid={UID} at={tailHeadX} from={Y_T - 14} to={Y_T + CH + 14} opacity={sweepTail > 0 && sweepTail < 1 ? 1 : 0} shimmer={life * 7} />
+      <Label x={(cellX(0) + cellX(STORED - 1) + CW) / 2} y={below + 38} size={30} anchor="middle" color={GREEN} weight={700} opacity={g(scene.readLbl)}>
+        26 cells: cache read
+      </Label>
+      <Label x={cellX(TODAY - 1) + CW} y={below + 38} size={30} anchor="end" color={HEAD} weight={700} opacity={g(scene.workLbl)}>
+        6 cells: new work
+      </Label>
+
+      {/* line 9 */}
+      <Label x={640} y={below + 38} size={30} anchor="middle" color={MISS} weight={700} opacity={g(scene.toolLbl)}>
+        change the tools: miss from there on
+      </Label>
+      <Padlock x={(cellX(0) + cellX(7) + CW) / 2} y={Y_T - 46} s={g(scene.locks)} color={KIND_COLOR.tools} />
+      <Padlock x={(cellX(8) + cellX(15) + CW) / 2} y={Y_T - 46} s={g(scene.locks)} color="#8fb8ff" />
+      <Label x={cellX(TODAY) + CW} y={Y_T - 30} size={28} anchor="end" color={INK} weight={700} opacity={g(scene.endLbl)}>
+        or add the new instruction at the end
+      </Label>
+      <Label x={cellX(TODAY) + CW} y={below + 38} size={26} anchor="end" color="#a9c8ff" weight={600} opacity={g(scene.notAll)}>
+        system message · not on every model
+      </Label>
+    </g>
   );
 }
 

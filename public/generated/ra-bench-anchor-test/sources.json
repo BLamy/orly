@@ -1,0 +1,789 @@
+{
+ "version": 1,
+ "slug": "ra-bench-anchor-test",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Anchor, Nine Mirrors",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Each real anchor has one real:: row in the main manifest, and each generated row joins to it by norm_clip_id, so the anchor's identity is carried through every pairing.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "metadata/ra_bench_main.csv, header row",
+       "url": "https://raw.githubusercontent.com/24029100313/RA-Bench/main/metadata/ra_bench_main.csv",
+       "quote": "item_id,norm_clip_id,paired_real_id,l1_code,l2_code,source_key"
+      },
+      {
+       "label": "metadata/ra_bench_main.csv, first real row (1,830 such rows)",
+       "url": "https://raw.githubusercontent.com/24029100313/RA-Bench/main/metadata/ra_bench_main.csv",
+       "quote": "real::L1-01_L2-01a_0003__scene_003,L1-01_L2-01a_0003__scene_003,L1-01_L2-01a_0003__scene_003"
+      },
+      {
+       "label": "EVALUATION.md, section 3, Pairing and Aggregation",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "46",
+       "quote": "every generated clip is paired with the real anchor sharing its"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The nine sources are four open-source and five closed-source generators, each conditioned on the anchor's first frame.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "we condition image-to-video (I2V) generators on the first frame of each anchor"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Given the same first frame and text prompt, four open-source and five closed-source generators produce 16,056 generated clips"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Each generated clip is paired with the real anchor that has the same norm_clip_id, within its own source.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "EVALUATION.md, section 3, Pairing and Aggregation",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "46",
+       "quote": "For each generation source, every generated clip is paired with the real anchor sharing its"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Seedance2.0 returned 1,524 clips against 1,830 anchors, and the nine sources together returned 16,056 clips, so 414 of the 16,470 possible anchor-source pairs are missing.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "release_inventory.json, main.source_counts",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "13",
+       "quote": "\"seedance2\": 1524"
+      },
+      {
+       "label": "release_inventory.json, main.source_counts",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "11",
+       "quote": "\"real\": 1830"
+      },
+      {
+       "label": "release_inventory.json, main",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "19",
+       "quote": "\"generated_media\": 16056"
+      },
+      {
+       "label": "release_inventory.json, main.source_counts",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "7",
+       "quote": "\"happy_horse\": 1787"
+      },
+      {
+       "label": "release_inventory.json, main.source_counts",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "8",
+       "quote": "\"kling_v3\": 1790"
+      },
+      {
+       "label": "release_inventory.json, main.source_counts",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "12",
+       "quote": "\"runway\": 1805"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The 1,830 anchors span 10 social-risk categories (the paper's L1 domains), and the benchmark is built around real footage of crisis events.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "comprising 1,830 real-video anchors across 10 social-risk categories"
+      },
+      {
+       "label": "Appendix A.1, taxonomy",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "The 10 L1 domains represent broad areas of social risk"
+      },
+      {
+       "label": "README.md, opening paragraph",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "README.md",
+       "lines": "31",
+       "quote": "anchored in real footage of crisis events"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The main track has 17,886 rows in total, of which 16,056 are generated clips; the rest are the 1,830 real anchors.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "release_inventory.json, main",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "4",
+       "quote": "\"manifest_rows\": 17886"
+      },
+      {
+       "label": "release_inventory.json, main",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "19",
+       "quote": "\"generated_media\": 16056"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "RA-Bench contains 17,886 videos"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Count Each Source Once",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A prediction row carries an item_id, an optional finite fake_score, and an optional prediction of real or generated.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "EVALUATION.md, section 1, Prediction Contract",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "9",
+       "quote": "`item_id`: the exact item identifier from the relevant manifest."
+      },
+      {
+       "label": "EVALUATION.md, section 1, Prediction Contract",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "10",
+       "quote": "a finite continuous score for which larger values indicate stronger evidence that the video is generated."
+      },
+      {
+       "label": "EVALUATION.md, section 1, Prediction Contract",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "11",
+       "quote": "`prediction` (optional): `real` or `generated`."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The evaluator raises an error on a duplicate item_id, on a non-finite fake_score, and on a required output missing for some items.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "read_predictions",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "scripts/evaluate_predictions.py",
+       "lines": "93",
+       "quote": "Duplicate item_id: {item_id}"
+      },
+      {
+       "label": "read_predictions",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "scripts/evaluate_predictions.py",
+       "lines": "103",
+       "quote": "Non-finite fake_score for {item_id}"
+      },
+      {
+       "label": "resolve_metric_modes",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "scripts/evaluate_predictions.py",
+       "lines": "257",
+       "quote": "Missing {field} for {len(missing)} required items"
+      },
+      {
+       "label": "README.md, Evaluation",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "README.md",
+       "lines": "120",
+       "quote": "The evaluator rejects duplicate IDs and incomplete prediction files"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A valid generated row is paired with the real row whose norm_clip_id is the same.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "main_pairs",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "scripts/evaluate_predictions.py",
+       "lines": "151",
+       "quote": "real = real_by_norm.get(row[\"norm_clip_id\"])"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The nine sources returned between 1,524 and 1,830 clips, so a pooled score would weight the larger sources more.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "release_inventory.json, main.source_counts",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "13",
+       "quote": "\"seedance2\": 1524"
+      },
+      {
+       "label": "EVALUATION.md, section 3, Pairing and Aggregation",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "48",
+       "quote": "closed-source providers returned different numbers of clips, so pooling all videos would give sources with more returned samples greater weight"
+      },
+      {
+       "label": "release_inventory.json, main.source_counts",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "7",
+       "quote": "\"happy_horse\": 1787"
+      },
+      {
+       "label": "release_inventory.json, main.source_counts",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "8",
+       "quote": "\"kling_v3\": 1790"
+      },
+      {
+       "label": "release_inventory.json, main.source_counts",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "12",
+       "quote": "\"runway\": 1805"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Metrics are computed inside each source. AUC is the area under the ROC curve: the share of fake and real pairs in which the fake gets the higher score, so guessing gives 50%.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Evaluation, 2. Metrics: AUC",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "31",
+       "quote": "area under the ROC curve"
+      },
+      {
+       "label": "Evaluation, 3. Pairing and aggregation",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "46",
+       "quote": "Metrics are computed on that source's generated clips and their matched real anchors."
+      },
+      {
+       "label": "Figure 5, caption",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "marks 50% AUC"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The RA-Bench score is the arithmetic mean of the nine source-level metrics, so each source counts once.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "EVALUATION.md, section 3, Pairing and Aggregation",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "46",
+       "quote": "The RA-Bench result is the arithmetic mean of the nine source-level metrics."
+      },
+      {
+       "label": "README.md, Evaluation",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "README.md",
+       "lines": "73",
+       "quote": "so sources contribute equally regardless of clip count"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Public-media coverage has 11,579 pairs and full coverage has 16,056, and public-media is reproducible from the public media files.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "EVALUATION.md, section 3, coverage table",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "53",
+       "quote": "| `public-media` | 11,579 |"
+      },
+      {
+       "label": "EVALUATION.md, section 3, coverage table",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "52",
+       "quote": "| `full` | 16,056 |"
+      },
+      {
+       "label": "EVALUATION.md, section 4, Coverage Modes",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "90",
+       "quote": "fully reproducible from the public media files"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Coverage changes which pairs are scored, while source-equal averaging stops the sources with more returned clips from dominating the result.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "EVALUATION.md, section 3, Pairing and Aggregation",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "48",
+       "quote": "This source-equal aggregation is important"
+      },
+      {
+       "label": "EVALUATION.md, section 4, Coverage Modes",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "96",
+       "quote": "should not be compared as if they used the same sample set"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Five-Person Sieve",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The human study identifies generated videos that viewers find hard to tell from real ones, and HumanProof keeps those that all five reviewers judged real.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "identify generated videos that viewers find difficult to distinguish from real videos"
+      },
+      {
+       "label": "README.md, Benchmark Tracks",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "README.md",
+       "lines": "49",
+       "quote": "633 generated videos judged `Real` by all five assigned reviewers"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Every generated video in HumanProof keeps the identifier of its matched real anchor.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix D.2, Paired evaluation",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Every generated video in RA-Bench-HumanProof retains the identifier of its real anchor"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Stage 1 keeps a generated video only when all three assigned reviewers label it Real.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.2, Two-stage selection",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Stage 1 retains a generated video as a candidate only when all three assigned reviewers label it Real"
+      },
+      {
+       "label": "Appendix D.2, Table 28(a), source retention",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "| All sources | 1,080 | 633 | 58.6 |"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Stage 2 is two more reviewers who independently reassess every stage-1 candidate.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.2, Two-stage selection",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Two additional reviewers then independently reassess all candidates"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Stage 1 needs all three reviewers to say Real and stage 2 needs both others to say Real, and any Uncertain or Generated response excludes the video, so one non-Real judgment removes a clip even when four reviewers say Real.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix D.2, Two-stage selection",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "any Uncertain or Generated response excludes the video"
+      },
+      {
+       "label": "Appendix D.2, Two-stage selection",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "A candidate enters RA-Bench-HumanProof only when both additional reviewers also label it Real"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Only the videos judged Real by all five assigned reviewers enter HumanProof, which gives each one five Real judgments.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README.md, Benchmark Tracks",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "README.md",
+       "lines": "49",
+       "quote": "633 generated videos judged `Real` by all five assigned reviewers"
+      },
+      {
+       "label": "Appendix D.2, Two-stage selection",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Each retained video therefore receives five Real judgments"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The HumanProof subset has 633 generated videos, each with its matched real anchor.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.2, Two-stage selection",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "The second stage retains 633 videos, or 58.6% of the Stage-1 candidates"
+      },
+      {
+       "label": "Appendix D.2, Paired evaluation",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Every generated video in RA-Bench-HumanProof retains the identifier of its real anchor"
+      },
+      {
+       "label": "release_inventory.json, humanproof",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "metadata/release_inventory.json",
+       "lines": "23",
+       "quote": "\"unique_real_anchors\": 511"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "No. Retention runs from 39.1% (OmniWeaving) to 68.1% (Kling), and Kling and Seedance2.0 make up 50.4% of the subset. The mix follows the five-reviewer filter, not a quota.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.2, Table 28(a), source retention",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "| OmniWeaving | 23 | 9 | 39.1 |"
+      },
+      {
+       "label": "Appendix D.2, Table 28(a), source retention",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "| Kling | 235 | 160 | 68.1 |"
+      },
+      {
+       "label": "Appendix D.2, composition of RA-Bench-HumanProof",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Kling and Seedance2.0 contribute 160 and 159 videos, respectively, and together account for 50.4% of RA-Bench-HumanProof"
+      },
+      {
+       "label": "Appendix D.2, composition of RA-Bench-HumanProof",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "This composition follows directly from the five-reviewer selection criterion rather than a predefined source quota"
+      },
+      {
+       "label": "how HumanProof is scored",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "59",
+       "quote": "The pooled result is the primary HumanProof result."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "On the 633 videos that five people all called Real, each scored with its matched real anchor, the seven traditional detectors average 47.5% AUC.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction, third finding",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "the seven traditional detectors average 47.5% AUC"
+      },
+      {
+       "label": "Evaluation, RA-Bench-HumanProof",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "57",
+       "quote": "Each of the 633 generated videos is evaluated with its matched real anchor."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Six Trips Through the Last Mile",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Videos rarely reach viewers or moderation systems in their standardized form, so detectors meet them after processing.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3.3, Social Dissemination Simulation",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Videos rarely reach viewers or moderation systems in their standardized form"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Condition T0 keeps the standardized original clips with no further encoding.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "EVALUATION.md, section 3, RA-Bench-LastMile table",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "72",
+       "quote": "Original standardized clips."
+      },
+      {
+       "label": "Appendix D.3, Table 30",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Standardized input clip; no additional encoding."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Condition one encodes with VP9, then transcodes to H.264.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "EVALUATION.md, section 3, RA-Bench-LastMile table",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "73",
+       "quote": "VP9 encoding followed by H.264 transcoding."
+      },
+      {
+       "label": "Appendix D.3, Social dissemination simulation",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "T1 encodes each video with VP9 (CRF 36, -b:v 0 ) and then H.264 (CRF 28, medium preset)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Condition T2 applies 0.5x spatial downsampling (each side of the frame halved) and then the same T1 chain.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "EVALUATION.md, section 3, RA-Bench-LastMile table",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "74",
+       "quote": "0.5x spatial downsampling plus T1."
+      },
+      {
+       "label": "Appendix D.3, Table 30",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "spatial downsampling, followed by T1."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Condition T3 converts the clip to 8 frames per second and then applies the T1 chain.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "EVALUATION.md, section 3, RA-Bench-LastMile table",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "75",
+       "quote": "Conversion to 8 fps plus T1."
+      },
+      {
+       "label": "Appendix D.3, Table 30",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Conversion to 8 fps, followed by T1."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Condition four (T4) is a synthetic news badge followed by one T1 chain, the same chain condition one uses.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.3, Table 30",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Synthetic news badge, followed by T1."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Condition five combines downsampling, eight frames per second, the badge, and transcoding.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.3, Table 30",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Spatial downsampling, 8-fps conversion, news badge, and T1."
+      },
+      {
+       "label": "EVALUATION.md, section 3, RA-Bench-LastMile table",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "77",
+       "quote": "Full chain combining spatial downsampling, 8-fps conversion, the news badge, and T1."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The LastMile track has 150 real anchors and their matched videos from all nine sources, under six conditions.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "EVALUATION.md, section 3, RA-Bench-LastMile",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "68",
+       "quote": "RA-Bench-LastMile contains 150 real anchors and their matched videos from all nine RA-Bench generation sources under six conditions"
+      },
+      {
+       "label": "Appendix D.3, Table 30",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Each condition contains 150 real videos and 1,350 matched generated videos."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Averaged over the five fine-tuned detector configurations, the share of generated videos caught falls from 46.0% on the originals to 1.4% under the full chain; each condition is applied in the same way to the matched real anchor.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3.4, summary",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Full reduces mean FakeR across the five fine-tuned configurations from 46.0% to 1.4%"
+      },
+      {
+       "label": "Section 4.3.3",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Every condition is applied identically to each generated video and its matched real anchor."
+      },
+      {
+       "label": "Evaluation, 2. Metrics: FakeR",
+       "repo": "24029100313/RA-Bench@a979505a2703a8304fd69358b71b6988732db850",
+       "path": "EVALUATION.md",
+       "lines": "38",
+       "quote": "the fraction of generated videos predicted as"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Not fully. It is a controlled simulation of fixed operations in a fixed order. Real misuse may add editing, audio, captions and repeated platform processing, which the release does not test.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, Limitations",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "the benchmark studies I2V generation and social dissemination as separate, controlled stages"
+      },
+      {
+       "label": "Section 5, Limitations",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "In practice, malicious actors may use multi-stage forgery pipelines that combine generation with selective editing, audio synthesis, contextual captions, and repeated platform processing"
+      },
+      {
+       "label": "Section 5, Limitations",
+       "url": "https://arxiv.org/abs/2608.14391",
+       "quote": "Future versions should evaluate these end-to-end workflows while retaining traceable controls over each stage"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

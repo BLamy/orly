@@ -1,0 +1,422 @@
+{
+ "slug": "parallel-rl-coexistence",
+ "title": "The Geometry of Coexistence",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "3b98522c3675a4cf",
+ "watchedAt": "2026-12-29T13:06:56.602Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers trace. The +24.9% and −23.1% averages recompute from the on-stage scores (ch1 0:47–0:53), 7.4 ÷ (3×10⁻²) ≈ 250× holds (ch2 0:36), the 89.9987° and 90.11°/90.10° angles match the CSV rows shown, and the leave-one-out drops equal the full sum merge minus each left-out score (ch4 0:59). Held back by the on-screen '5 of 6 tests above single-task' (ch4 0:53), which no cited source supports; by 'norm' meaning 7.4 in ch2 (0:31) and 7.1 in ch3 (0:46); and by the ch1 math base of 83.1 (Table 1), where the Table 5 base row in the cited source gives 82.0.",
+  "depth": "The mechanisms are real and quantified: the LoRA scale (ch2 0:06), the cosine geometry, the zero-sum advantage that removes the shared direction (ch3 0:27), the norm-versus-variance bounds, retention, and the leave-one-out ablation (ch4 0:55). Held back because the question planted at ch2 1:10 ('why does RL do this?') is answered only for the near-orthogonality half. Nothing says why RL updates are sparse, and the bound's V ('spread inside the group') is never made concrete beyond a label.",
+  "clarity": "Terms are defined on screen before the narrator relies on them: cosine (ch2 0:26 gauge), LoRA as small add-on weights, advantage, retention, and sampling temperature. Held back because 'norm' names two different numbers, 7.4 (ch2) and 7.1 (ch3). The only reconciliation is a tiny on-screen note ('score norm, not chapter 2's update norm') that the narration never says. The ch4 'drops by 3.6' (0:55) also doesn't say the baseline is the full merge.",
+  "story": "The arc holds. ch1 plants 'What changes inside the weights...?' (0:51), ch2 measures the geometry, ch3 explains the residual, ch4 merges, and the close 'So measure the overlap before you merge' (ch4 1:22) is a line a viewer will repeat. Held back a little because the game-task result (−4.0% / −6.0%) and the overlap check are told twice, in ch3 1:04 and again in ch4 1:07–1:22, and because the sparsity question is left open.",
+  "visual": "Strong frames: the RL compass contracting to a dot inside a magnifier with '7.4 ÷ (3×10⁻²) ≈ 250×' (ch2 0:36), the mean-score arrow disappearing while the residual cloud stays (ch3 0:29–0:32), and the cosine gauge filling between −1 and 0 (ch2 0:30). Every sketch is labelled as one, and nothing is clipped. Held back by the ch4 overlap beat (1:07–1:22), which shows overlapping weight cells rather than score clouds; the score-cloud check it names is a thumbnail at 1:17 that can't be read. The ch1 weight grid (0:57–1:07) and the ch4 merge grids decorate rather than say anything, and the 'conflict' stamp covers the end of the Logic bar (ch1 0:24).",
+  "sync": "Motion lands on the words almost everywhere. The bars fall on \"falls\" (ch1 0:16), the mean-score arrow appears on \"Average\" (ch3 0:16), the 7.1 bar lands on \"seven point one\" (ch3 0:46), the RL compass contracts on \"contracts\" (ch2 0:35), and the merge pipeline words appear as they are spoken (ch4 1:22–1:26). Measured label lag is 0.3–0.7 s, which is acceptable. Nothing is cut off at the chapter end.",
+  "sound": "Pace is in band across the chapters (114–127 wpm), loudness is steady at about −17.4 LUFS with no clipping, pauses stay under 2 s, and the script is written for the ear: 'low-rank adapter', 'sign-aware trimming' and 'ninety-four point two percent' are all spoken in full. Held back by two 'percent' words dropped in ch4 line 8 (1:12), which can leave '4.0%' and '6.0%' without a unit in the voice, and by three hurried ch4 lines that were slowed to fit.",
+  "curiosity": "The hooks are specific and well placed: 'What changes inside the weights...?' (ch1 0:51), 'why does RL do this?' (ch2 1:10), 'a bound, not a promise' (ch3 1:00), and 'measure the overlap before you merge' (ch4 1:22). The source links point to the repo's merge and analysis scripts, so a viewer knows where to look. Held back only slightly by the unanswered sparsity question, which leaves a loose end rather than a pull."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "Under \"nearly orthogonal task axes\", the normalized 2D picture shows Math, Logic, Code and Science bunched into one fan, with Math and Logic about 20° apart. The 90° figure only appears later in a 3D view (0:53).",
+   "fix": "Show the pairwise angles (or the 3D view) before the claim is spoken, or state that a 2D projection cannot show four orthogonal axes.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:16",
+   "severity": "major",
+   "problem": "The SFT compass has hand-placed arrows, and at 0:24–0:31 Code swings to oppose Science and Logic as well as Math. The source supports only \"some updates ... opposite (e.g., Math vs. Code)\", and the diagram carries no sketch label, unlike ch3.",
+   "fix": "Label the diagram \"a sketch, not data\" and show only the Math–Code opposition the source supports, or cite measured cosines for the other pairs.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "The normalized arrows are drawn as a 2D fan: Math and Logic sit nearly on top of each other and Science and Code are close, while the caption says 'nearly orthogonal'. A 2D view of four axes cannot show that; the 90-degree relation appears only in the 3D view at 0:53.",
+   "fix": "Show the 3D view first (Math, Logic and Science at right angles, Code as a fourth direction), or label the 2D view as a projection that cannot show orthogonality.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "'Norm' is 7.4 in chapter 2 (SFT update norm) and 7.1 here (score norm). The difference is a tiny on-screen note the narration never says, so the two numbers look like a contradiction.",
+   "fix": "Say aloud that this is the score norm, a different measure from chapter 2's update norm, or show both values on one card.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The on-screen '5 of 6 tests above single-task' has no cited source. The sources back only 103.2% and MMLU −0.9.",
+   "fix": "Cite the table row that shows 5 of 6, or drop the line.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "The 'do the score clouds overlap?' beat is pictured with weight cells that overlap in red, not score clouds. The t-SNE check the narration names is a thumbnail at 1:17 that can't be read at stage size.",
+   "fix": "Show the score-cloud scatter at stage size, as chapter 3 does, and drop the weight-cell overlap.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The on-stage \"5 of 6 tests above single-task\" has no matching source. The cited Adapted row shows MMLU 0.9 below and only the visible columns, which the cited values do not tally to five of six.",
+   "fix": "Cite the table that defines the six tests, or remove the count and keep only the 103.2% and the MMLU note.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The on-stage '5 of 6 tests above single-task' and 'MMLU 0.9 below' appear in no narration line and no quoted source. The visible comparable cell, 50.9 against 51.8, is a drop, and the sources label 50.9 as MMLU although it sits in the second column, which the single-task row gives as 51.8. A viewer cannot check the count.",
+   "fix": "Cite the six tests and their values in this line's source, say the count in the narration, and correct the label on the 50.9 cell, or drop the count.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "The stage uses a math base of 83.1 (Table 1), but the Table 5 base row in the cited source gives 82.0. The book doesn't say which table it uses.",
+   "fix": "Name the table on screen or footnote the 82.0 figure.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The 'conflict' stamp covers the end of the Logic bar and the 31.0 → 9.0 label beside it.",
+   "fix": "Move the stamp above the bar.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "The base-model row shows Math 83.1, from Table 1, while the Table 5 row cited for Logic 31.0 gives Math 82.0. The paper's inconsistency is not flagged.",
+   "fix": "Cite one table for the whole base row, or note the 82.0 / 83.1 discrepancy in the article.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The last 14 seconds (\"collision → geometry → parallel merge\") are text arrows over a decorative weights grid, so the promised picture of an update does not appear.",
+   "fix": "Show one update vector colliding with another in a few weight cells, then the merge, instead of a fill animation.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The 'conflict' stamp sits over the Science and Logic bars and over the '31.0 -> 9.0' label, so the frames from 0:21 to 0:27 are cluttered.",
+   "fix": "Move the stamp above the bars, clear of the labels.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "'Checkpoint' and 'the paper' are used throughout without explanation, and the paper is never named in the narration.",
+   "fix": "Define checkpoint once (saved model weights) and name the paper on first mention.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The cited CSV row for logic_kk contains 0.0000 and 1.0038 entries that don't fit a 90° table, and the book shows only the math and science angles. Unverified: I could not open the CSV.",
+   "fix": "Check the CSV columns. If every pair is near 90°, cite a row that shows it and say which pairs are shown.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The question 'why does RL do this?' is only partly answered. Chapter 3 explains the orthogonal part, but no sentence says why RL updates are sparse.",
+   "fix": "Add one beat on the paper's sparsity cause, or soften the question.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The on-stage threshold \"lit = changed by more than 10⁻⁵\" and the narration's \"paper's threshold\" are not in any quoted source; the quoted sentence stops at \"exceeding\".",
+   "fix": "Quote the sentence that states the threshold, or cite it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "Chapter 2 introduces LoRA adapters, and the angles are LoRA. The 7.4 norm, the 3x10^-2 RL norm, the 20% and the 93% are not said to come from LoRA or full-parameter training, although chapter 1's table is full-parameter. A viewer may assume one setting throughout.",
+   "fix": "Name the training setup beside the 7.4, 20% and 93% figures.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "Sync lag: the narration says 'Switch to reinforcement learning' at 0:30, but the RL badge appears at 0:33, and the compass keeps its full SFT length until about 0:36, after 'contracts' has been said.",
+   "fix": "Move the RL badge and the shrink onto the words 'reinforcement learning' and 'contracts'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The 'a bound, not a promise' label appears about 1 s after its narration starts.",
+   "fix": "Bring the label in on the first word of the line.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The answer counter reads '1 answers' (and '12 answers' on the way up).",
+   "fix": "Use the singular for 1.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The SynLogic game result (math −4.0%, game −6.0%) and the t-SNE overlap check are told twice, here and again in chapter 4 at 1:07–1:22.",
+   "fix": "Keep the numbers in chapter 4 and make chapter 3 only point forward to them.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The pink and green arrows appear with no legend. The '+ better' and '− worse' key arrives only at 0:24.",
+   "fix": "Put the colour key on the first fan frame.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The counter reads \"1 answers\", \"3 answers\" and so on, which is ungrammatical on stage.",
+   "fix": "Use \"answer\" when the count is 1, or count with a word that takes no plural.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The score norm of 7.1 sits on the same bar style as the update norm of 7.4 in ch2. The clarification \"score norm, not chapter 2's update norm\" appears only in small text at 0:52.",
+   "fix": "Put \"score norm (not update norm)\" on the bar's first appearance.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The count label reads '1 answers' in the first frames.",
+   "fix": "Use the singular 'answer' when the count is 1.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The recording dropped 'percent' twice in line 8, around the −4.0% and −6.0% figures, so the voice may say the numbers without a unit.",
+   "fix": "Check the audio at 1:12 and 1:14; if the word is missing, re-record those phrases.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'Drops by 3.6 to 10.5 points' is measured from the full sum merge (for example 86.4 − 82.8 = 3.6), not from single-task scores, and the stage never names the baseline.",
+   "fix": "Add 'vs the full merge' to the caption or the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "\"percent\" was lost twice in line 8, and three ch4 lines were hurried and then time-stretched to 168 wpm, which may be audible.",
+   "fix": "Re-record line 8 at a steady pace without time-stretching, and check the three hurried lines by ear.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The ablation numbers match a plain sum merge (baseline 86.4/48.0/39.0/18.4), but the stage shows TIES at 97.4% just before, so a viewer may assume TIES.",
+   "fix": "Name the merge method on the ablation stage (\"sum merge, 1.5B\").",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The drops of -3.6 to -10.5 and the 'others' moves are measured against the four-task sum merge (86.4, 48.0, 39.0, 18.4), not against the single-task models. The narration never names that baseline and states the 'less than one point' finding without the one-run caveat, which appears only on screen.",
+   "fix": "Say 'against the four-task merge, from one run' in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "Recording slip: 'percent' came out empty twice in line 8, so the 4.0% and 6.0% may lose their unit in the recording.",
+   "fix": "Re-record line 8 with a clean 'percent', after checking whether the speech-to-text miss is a real mumble.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "chapter-wide",
+   "severity": "minor",
+   "problem": "Three lines are hurried to the top of the band, about 168 words a minute after slowing, so the pace runs from 120 to 171 across the chapter.",
+   "fix": "Ease the delivery of the fastest lines so they sit nearer 150.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The stage labels TIES and SVD are never named in the narration, which says 'sign-aware trimming' and 'low-rank projection', so a newcomer cannot map one to the other.",
+   "fix": "Say 'TIES' and 'SVD' once in the narration, alongside the glosses.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3, 0:27–0:32, 'The shared direction cancels.' The yellow mean-score arrow shrinks out of the picture, and only the small cloud of within-group residuals is left, while the narration names it. It is the chapter's whole mechanism in one picture, and it lands on the word.",
+ "confidence": "medium. High confidence in the on-screen numbers, the sync and the arithmetic, which I checked against the frames and measured figures. Medium on accuracy: I did not open the paper, the repo or the CSV, so the source matches rest on the quotes given. I could judge the audio only through its measurements and transcript, not by listening.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers trace. The +24.9% and −23.1% averages recompute from the on-stage scores (ch1 0:47–0:53), 7.4 ÷ (3×10⁻²) ≈ 250× holds (ch2 0:36), the 89.9987° and 90.11°/90.10° angles match the CSV rows shown, and the leave-one-out drops equal the full sum merge minus each left-out score (ch4 0:59). Held back by the on-screen '5 of 6 tests above single-task' (ch4 0:53), which no cited source supports; by 'norm' meaning 7.4 in ch2 (0:31) and 7.1 in ch3 (0:46); and by the ch1 math base of 83.1 (Table 1), where the Table 5 base row in the cited source gives 82.0.",
+   "depth": "The mechanisms are real and quantified: the LoRA scale (ch2 0:06), the cosine geometry, the zero-sum advantage that removes the shared direction (ch3 0:27), the norm-versus-variance bounds, retention, and the leave-one-out ablation (ch4 0:55). Held back because the question planted at ch2 1:10 ('why does RL do this?') is answered only for the near-orthogonality half. Nothing says why RL updates are sparse, and the bound's V ('spread inside the group') is never made concrete beyond a label.",
+   "clarity": "Terms are defined on screen before the narrator relies on them: cosine (ch2 0:26 gauge), LoRA as small add-on weights, advantage, retention, and sampling temperature. Held back because 'norm' names two different numbers, 7.4 (ch2) and 7.1 (ch3). The only reconciliation is a tiny on-screen note ('score norm, not chapter 2's update norm') that the narration never says. The ch4 'drops by 3.6' (0:55) also doesn't say the baseline is the full merge.",
+   "story": "The arc holds. ch1 plants 'What changes inside the weights...?' (0:51), ch2 measures the geometry, ch3 explains the residual, ch4 merges, and the close 'So measure the overlap before you merge' (ch4 1:22) is a line a viewer will repeat. Held back a little because the game-task result (−4.0% / −6.0%) and the overlap check are told twice, in ch3 1:04 and again in ch4 1:07–1:22, and because the sparsity question is left open.",
+   "visual": "Strong frames: the RL compass contracting to a dot inside a magnifier with '7.4 ÷ (3×10⁻²) ≈ 250×' (ch2 0:36), the mean-score arrow disappearing while the residual cloud stays (ch3 0:29–0:32), and the cosine gauge filling between −1 and 0 (ch2 0:30). Every sketch is labelled as one, and nothing is clipped. Held back by the ch4 overlap beat (1:07–1:22), which shows overlapping weight cells rather than score clouds; the score-cloud check it names is a thumbnail at 1:17 that can't be read. The ch1 weight grid (0:57–1:07) and the ch4 merge grids decorate rather than say anything, and the 'conflict' stamp covers the end of the Logic bar (ch1 0:24).",
+   "sync": "The measured landing is tight: median 0 to 0.7 s after the word, nothing early, nothing still, and the picture never ran more than 32 ms from the sound. The ch2 swing to 'opposite' lands as Math and Code are named (ch2 0:24–0:25). The one late label is ch3's 'a bound, not a promise', which appears at about 1:01 against narration starting at 1:00.",
+   "sound": "Pace is in band across the chapters (114–127 wpm), loudness is steady at about −17.4 LUFS with no clipping, pauses stay under 2 s, and the script is written for the ear: 'low-rank adapter', 'sign-aware trimming' and 'ninety-four point two percent' are all spoken in full. Held back by two 'percent' words dropped in ch4 line 8 (1:12), which can leave '4.0%' and '6.0%' without a unit in the voice, and by three hurried ch4 lines that were slowed to fit.",
+   "curiosity": "The hooks are specific and well placed: 'What changes inside the weights...?' (ch1 0:51), 'why does RL do this?' (ch2 1:10), 'a bound, not a promise' (ch3 1:00), and 'measure the overlap before you merge' (ch4 1:22). The source links point to the repo's merge and analysis scripts, so a viewer knows where to look. Held back only slightly by the unanswered sparsity question, which leaves a loose end rather than a pull."
+  },
+  {
+   "accuracy": "Most claims trace to a quoted line, and the arithmetic holds (−23.1% and +24.9% average the per-task changes; 7.1 ÷ 10⁻² ≈ 700×; 7.4 ÷ 3×10⁻² ≈ 250×; the ablation drops reconcile with a 86.4/48.0/39.0/18.4 baseline). Held back by three things. Ch2 0:16–0:31 draws hand-placed SFT arrows with Code opposite Science and Logic too, unlabelled as a sketch, though the source only names Math vs Code. Ch4 0:53–0:55 shows \"5 of 6 tests above single-task\", which no cited source supports. Ch1 0:00 shows Math base 83.1 while the Table 5 row it cites gives 82.0, and the discrepancy is not flagged.",
+   "depth": "Good mechanism work: the LoRA scale, the zero-sum advantage that removes the shared direction, the SFT versus RL bounds, the temperature trade-off, and the SynLogic counter-case. It is flagged honestly as \"a bound, not a promise\" (ch3 1:01) and the 5% adaptation is labelled as one result row (ch4 0:54). It stops short of the expert's questions: the residual is never written as a formula, the bound's terms M and V are never defined beyond a label, and the ablation's merge method is never stated (ch4 0:56).",
+   "clarity": "Narration is short and speakable, and most terms are defined on stage: cosine (ch2 1:00), norm (ch2 0:59), residual (ch3 0:33), t-SNE (ch3 0:56), retention (ch4 0:29). Gaps: MMLU appears unexplained (ch4 0:53), the \"adapter scale\" in ch2 0:06 is never named, and the 1 answers / 3 answers counter on stage reads badly (ch3 0:00–0:05).",
+   "story": "A clear arc. Ch1 poses the mystery (\"What changes inside the weights?\", 0:53), ch2 answers with small, sparse, nearly orthogonal updates and asks why RL does this (1:03), ch3 explains it through the zero-sum advantage, and ch4 turns it into a practical rule, \"So measure the overlap before you merge\" (1:35). The temperature finding in ch3 (0.65 best merge) is not revisited later, which is the one loose thread.",
+   "visual": "Clean, consistent dark palette, legible captions, nothing clipped, and ch3 honestly labels every sketch \"a sketch, not data\". Weaker frames: the ch1 weights grid (0:53–1:07) is decoration, and collision, geometry and parallel merge appear only as text. The ch2 2D fan at 0:48–0:52 shows the four normalized arrows bunched into one fan, which undercuts the \"nearly orthogonal\" words spoken over it. The ch2 SFT compass is not labelled as a sketch.",
+   "sync": "Motion lands on the words almost everywhere. The bars fall on \"falls\" (ch1 0:16), the mean-score arrow appears on \"Average\" (ch3 0:16), the 7.1 bar lands on \"seven point one\" (ch3 0:46), the RL compass contracts on \"contracts\" (ch2 0:35), and the merge pipeline words appear as they are spoken (ch4 1:22–1:26). Measured label lag is 0.3–0.7 s, which is acceptable. Nothing is cut off at the chapter end.",
+   "sound": "Pace is inside the band overall (114–127 wpm) with no music and consistent loudness (−17.3 to −17.4 LUFS, peaks below −1.6 dB). The narration is written for the ear, with numbers spelled out. Deductions: in ch4 three lines were hurried and then time-stretched to 168 wpm, which may cost naturalness; \"percent\" was lost twice in ch4 line 8 (1:06); and ch1 line 0 reads at 109 wpm, at the floor.",
+   "curiosity": "The planted question (ch1 0:53) is paid off by the ch2 and ch3 mechanism, and ch2 ends with a sharp new question (\"why does RL do this?\", 1:10). The ch3 bound-not-promise turn (SynLogic, 1:04) and the closing rule in ch4 both leave the viewer wanting to check the overlap for their own pair of tasks, and to open the repository."
+  },
+  {
+   "accuracy": "Nearly every number traces to its quote and matches its table: the +24.9% and -23.1% recompute from the chapter 1 rows (0:47), the 7.1 and 10^-2 match Table 3 (ch3 0:46-0:53), and the 94.2, 97.4 and 103.2 retention values match the rows (ch4 0:28-0:52). It is held back at ch4 0:53-0:58, where the on-stage '5 of 6 tests above single-task' and 'MMLU 0.9 below' appear in no narration line or quoted source. The one comparable cell shown, 50.9 against 51.8, is a drop. The chapter 4 drops at 0:59 are measured against the four-task sum merge, which the narration never names.",
+   "depth": "The book reaches mechanism and trade-off: the LoRA rebuild (ch2 0:06), the zero-sum advantage that removes the shared score (ch3 0:19-0:31), the two interference bounds (ch3 0:37-0:46), TIES sign election (ch4 0:23-0:45), the leave-one-out ablation (ch4 0:56-1:06), and the temperature trade-off with its LoRA-subset caveat (ch3 1:08-1:20). It is held back a little because chapter 2 reports that RL updates are sparse without saying why, and chapter 3 explains only the size of the residual, not the sparsity. The ablations are single runs and the book says so only on screen.",
+   "clarity": "The sentences are concrete and speakable, and most terms are defined before use: cosine at ch2 0:26 ('how alike two arrows are'), LoRA adapter at ch2 0:07, and the advantage formula at ch3 0:20. It is held back by 'checkpoint' and 'the paper', which are never explained or named (ch1 0:06), by TIES and SVD appearing on stage without the names the narration uses (ch4 0:22-0:28), and by the ch2 0:48 normalized view, which contradicts the 'nearly orthogonal' line a viewer hears.",
+   "story": "The four chapters form a clear arc: conflict (ch1), geometry (ch2), why RL differs (ch3), and the merge (ch4). The question planted at ch1 0:51, 'what changes inside the weights?', is answered in ch2 at 1:03, and ch2's 'why does RL do this?' (1:10) is answered in ch3. The closing line, 'So measure the overlap before you merge' (ch4 1:22-1:35), is worth remembering.",
+   "visual": "Most frames carry the idea: the hatched losses in the chapter 1 bars (0:11-0:20), the residual cloud and its shrinking spread (ch3 0:29-0:36), and the retention ring with its TIES X-marks (ch4 0:37-0:45). It is held back by ch2 0:48-0:52, where the normalized arrows form a fan with Math and Logic nearly on top of each other while the caption says 'nearly orthogonal'. The chapter 1 'conflict' stamps (0:21-0:27) also cover bars and labels, and ch3 shows '1 answers' at 0:01.",
+   "sync": "Most cues land within about a second of their word. The ch3 mean-score arrow vanishes at 0:29 with 'shared direction cancels', the ch4 ring fills to 94.2% at 0:30-0:32, and 103.2% appears at 0:52 with 'one hundred three point two'. Two small lags are at ch2: the RL badge appears at 0:33 after 'Switch to reinforcement learning' at 0:30, and the compass shrinks at about 0:36, after 'contracts'. Nothing is cut off at any chapter's end.",
+   "sound": "Chapters run at 114-127 words a minute, individual lines at 109-171, and loudness is -17.4 LUFS with peaks under -1.6 dB. There is no music, the longest pause is 2 s, and the script is written for the ear, with terms expanded and numbers spoken. It is held back by 'percent' coming out empty twice in ch4 line 8 (around 1:06-1:13), and by three ch4 lines hurried to the top of the band (about 168 words a minute after slowing). I judged this from the measurements and the speech-to-text output, not by listening.",
+   "curiosity": "The chapter 2 hook 'why does RL do this?' (1:10) and the chapter 3 turn 'a bound, not a promise' (1:01) both leave a question open. The mental model of one nearly orthogonal axis per task is one viewers keep. The game-task counterexample at ch4 1:06 makes you want to read the merge code and the t-SNE check."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 6,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

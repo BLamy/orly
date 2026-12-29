@@ -1,0 +1,430 @@
+{
+ "slug": "ra-bench-anchor-test",
+ "title": "The Anchor Test",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "d8be9c00fdbeff91",
+ "watchedAt": "2026-12-29T12:41:52.596Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 4,
+ "scores": {
+  "accuracy": 8.5,
+  "depth": 7,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "Every number I rechecked holds against the cited sources: 1,524 + 16,056 gives 16,470 − 16,056 = 414 missing (ch1 0:25); the per-source kept counts (160, 159, 74, 74, 40, 49, 47, 21, 9) sum to 633 (ch3 0:36); retention 160/235 = 68.1% and 50.4% for Kling plus Seedance (ch3 0:45); 46.0% to 1.4% (ch4 0:50). Held back by ch4 0:19, where 'halves the spatial size' is said while the stage shows ½ × ½, which is a quarter of the pixels, and by ch1 0:25, where '414 possible pairs are missing' sits beside a stage that shows 16,470 as the possible total.",
+  "depth": "Good trade-offs: pooled versus source-equal averaging (ch2 0:21 to 0:44), the 1,080 to 633 five-reviewer filter and its uneven retention (ch3 0:43 to 1:00), public-media versus full coverage (ch2 0:50), and the limits of the last-mile study (ch4 1:05). Held back: the detectors are never named ('five fine-tuned setups', 'seven traditional detectors'), FakeR is shown but never defined, and the 414 missing pairs are reported without any cause.",
+  "clarity": "Most terms are defined on screen before the voice uses them: 'real anchor', norm_clip_id as 'the clip's one fixed name' (ch1 0:08), AUC in ch2 0:31, CRF in ch4 0:17, and 8 frames per second. It is held back by 'public-media' and 'full coverage' in ch2 0:50 to 1:00, which never say what the 4,477 missing pairs are, and by ch4 0:06 to 0:09, where a damaged clip appears under 'the last mile' before the zero condition is named. Sentences are short and speakable.",
+  "story": "The arc holds: the real anchor is set up as the fixed reference in ch1 0:58, paid off in ch4 0:55 ('damaged the same way'), and closed by an honest limit in ch4 1:18 ('not tested here'). It is held back by ch2 0:21 to 0:29 and 0:46 to 0:52, which argue that pooled scores let big sources dominate, and then ch3 0:54 to 1:00, which pools all 633 pairs for the primary HumanProof result with no reason given.",
+  "visual": "The frames are clean, legible and uncluttered, and the caption sits in the player's own position. The retention bars (ch3 0:45 to 1:00) and the 46.0% against 1.4% contrast (ch4 0:55 to 1:05) carry their idea without the caption. It is held back by ch1 0:41 to 0:52, where 'real crisis footage' is printed under a calm sunset drawing; by ch2, where pooled-versus-one-vote is carried only by a small donut; and by ch4 0:06 to 0:09, where a damaged clip is shown before it is 'restored' by the T0 wipe.",
+  "sync": "Numbers and bars land within about 0.1 to 0.3 s of their words: 414 at ch1 0:32, the 633 counter in ch3 0:36 to 0:40, and 46.0% and 1.4% at ch4 0:55 and 0:58. Two minor misses in ch3: 'main score: all 633 pairs in one pool' appears 1.3 s before 'pool' is spoken (0:56), and the 'scored on these 633' heading comes after the detector is already on screen from 1:02 (1:05).",
+  "sound": "Every chapter sits in the 110 to 170 wpm band (122, 115, 128 and 123 wpm), with no slips, steady loudness near -17.4 LUFS, a -1.8 dB peak, and no music to compete with the voice. It is held back only slightly: one ch3 line runs at 186 wpm, one ch2 line at 104 wpm, and 'VP9' in ch4 0:13 is never expanded for the ear.",
+  "curiosity": "There are sharp hooks: 'fakes that people keep calling real' (ch3 0:04), 'the damage hides the fakes' (ch4 0:50), and the open question of why HumanProof pools when ch2 warns against pooling (ch3 0:54). A viewer would want to open the evaluator to see that choice. It is held back because the closing line is a limitation rather than a question left to answer."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "The narration says the anchors are 'real crisis footage', but every REAL ANCHOR frame shows the same calm illustrated seascape with a house. No crisis subject appears anywhere in the book, and the picture is never marked as a stand-in, so a viewer can take the drawing for the footage.",
+   "fix": "Show a real frame from the release, or label the anchor as a placeholder on screen and say so once in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The source note for line 0 says a prediction row carries an 'optional finite fake_score'. The quoted EVALUATION.md contract marks only prediction as '(optional)'; the fake_score line carries no such tag, and AUC cannot be computed without it.",
+   "fix": "Correct the source note to say fake_score is the required finite score and only prediction is optional, after checking EVALUATION.md section 1.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "The primary HumanProof result pools all 633 pairs, the approach ch2 0:21 to 0:29 said lets larger sources pull harder. The book states this and gives no reason, so the viewer is left with an unresolved contradiction.",
+   "fix": "Add one line saying why the HumanProof headline pools (the five-reviewer filter, not a quota, sets the uneven mix, and pooling is the release's primary metric), or say what the pooled number does and does not show.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "Ch2 argues that pooling lets large sources pull harder. Ch3 then reports the 47.5% over a pooled set of 633 in which Kling and Seedance make up 50.4%, and never says whether that concentration moves the result.",
+   "fix": "Show the source-equal figure beside the pooled one, or say what the pooled number over-weights and by how much.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "'Seven traditional detectors' is never named or described, and ch4 0:50's 'five fine-tuned setups' is never explained, so a viewer cannot tell which result belongs to which detector family.",
+   "fix": "Add one sentence on what a traditional detector and a fine-tuned one are, and name the seven or their family.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:06",
+   "severity": "major",
+   "problem": "From about 0:06 to 0:09 the generated clip is shown pixel-damaged under the 'the last mile' caption, before the zero condition is named. It then wipes to a clean 'original' at 0:09 to 0:11, so the viewer sees the original look like a repaired clip.",
+   "fix": "Show the clean clip while 'the last mile' is named, and start the damage only when T1 is introduced at 0:13.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "'The damage hides the fakes… the comparison stays fair' rests on one rate, the share of generated clips called fake (46.0% → 1.4%). No real-anchor result under the same conditions is shown, so a detector that calls more clips real would show the same drop.",
+   "fix": "Show the real-anchor result (false-alarm rate or AUC) per condition beside FakeR, or state that FakeR is the only number reported and that 'fair' means identical processing.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'real crisis footage' is printed under a calm sunset-and-house drawing, so the picture does not show what the label says.",
+   "fix": "Use a placeholder that suggests crisis footage, or label the anchor 'real anchor' on screen until real footage is shown.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The anchor counter reads '1,042 anchors' while the narration says '1,830 real anchors', and it takes about 2.8 s to settle.",
+   "fix": "Start the count at 1,830 or hold the number until the count finishes.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'414 possible pairs are missing' reads as if 414 is the possible total, while the stage shows 16,470 as possible and 414 as missing.",
+   "fix": "Say '414 of the 16,470 pairs are missing'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "Nothing moves for 4.0 s while the AUC explanation plays, so the viewer waits on a static chart.",
+   "fix": "Animate one fake and one real score being compared, so the 50% coin toss is seen happening.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'public-media' and 'full coverage' are shown but never say what the 4,477 missing pairs are, so the coverage choice is unexplained.",
+   "fix": "Add one line naming what full coverage includes that public-media lacks, taken from EVALUATION.md section 4.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The line-level pace runs from 104 wpm (slowest) to 168 wpm in ch2 and up to 186 wpm in ch3, so a few lines fall outside the 110 to 170 band even though each chapter's average is inside it.",
+   "fix": "Trim the fastest ch3 line and add a short beat to the slowest ch2 line.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "Nothing moves for 4.0 s (37.5–41.5 s) while AUC is being explained.",
+   "fix": "Animate a fake and real score pair during that beat.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The 'one source, one vote' donut repeats for about 25 s (0:46–1:09) and gives no picture of the averaging. The red 'more clips, more weight' wedge is hard to read.",
+   "fix": "Draw the nine source results as equal bars and show their mean.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The Human Proof counter reads '195' while 'six hundred thirty-three' is spoken, and reaches 633 about two seconds later.",
+   "fix": "Hold the count until it finishes, or start the spoken number after the counter settles.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'main score: all 633 pairs in one pool' appears about 1.3 s before its word. 'scored on these 633, each with its anchor' arrives 2 to 5 s after 'detector' is named at 1:00.",
+   "fix": "Time both cues to the words they illustrate.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'seven traditional detectors' (ch3) and 'five fine-tuned setups' (ch4 0:50) are never named, so the detector results have no visible subject.",
+   "fix": "Name the detector families on first mention, or point the viewer to the sources panel for the list.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The label 'main score: all 633 pairs in one pool' appears about 1.3 s before the narrator says 'pool'.",
+   "fix": "Hold the label until the word 'pool' is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The heading 'scored on these 633, each with its anchor' arrives after the detector has been on screen since 1:02, and the narration never says those words, so the caption lags the line it belongs to.",
+   "fix": "Bring the heading in with 'exact videos' at about 1:02, or drop it, since the narration does not use it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The fastest line in ch3 runs at 186 wpm, above the 110–170 band. The measurement does not say which line; line 7 ('But the 633 are not an even sample…') is the densest candidate.",
+   "fix": "Slow the delivery of that line, or split it into two sentences.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'main score: all 633 pairs in one pool' appears 1.3 s before the voice says it.",
+   "fix": "Time the caption to the words 'main score'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'Scored on these 633, each with its anchor' arrives 7.7 s after the spoken 633 in line 7, and about 4 s into the detector scene. Line 8 does not mention 633.",
+   "fix": "Say 633 in line 8, or cue the caption to the start of the detector scene.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "'1,080' is on the stage from 0:19 to 0:44, but the voice never says it, so the 1,080 → 633 funnel is shown but not spoken.",
+   "fix": "Say '1,080 clips pass stage one' in line 3 or line 6.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The eliminated clip simply disappears. It is never shown leaving the reviewer line, so the ejection is implied rather than seen.",
+   "fix": "Drop the clip off the line into an out tray as the 'out' label appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "One magnifier stands for 'seven traditional detectors'; the count is not drawn.",
+   "fix": "Draw seven small detector tiles or a stack.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "'halves the spatial size' is ambiguous. The stage shows ½ × ½, which is half the width and half the height, a quarter of the area.",
+   "fix": "Say 'halves the width and height'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'VP9' is spoken with no expansion or explanation, so a listener has no way to decode it.",
+   "fix": "Add a short gloss the first time, such as 'the VP9 video codec'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "'Halves the spatial size' is said while the stage shows ½ × ½, which is a quarter of the pixels. A listener will take it as half the area.",
+   "fix": "Say 'halves the width and height'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "In the news-badge frames (T4, 0:31 to 0:36) the codec blocking stops at the badge's edge and a clean third of the frame shows through. It reads as a split-screen and contradicts 'the same codec chain as condition one'.",
+   "fix": "Apply the T1 look to the whole frame first, then place the badge over it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'Five fine-tuned detector setups' is introduced with no names, no description, and no definition of the FakeR measure it reports.",
+   "fix": "Name the detector family once on screen and define 'caught' in a few words the first time it is used.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'VP9' and 'H.264' are spoken raw and not glossed in the voice; the stage shows the codec names as text only.",
+   "fix": "Say 'the VP9 video codec' and 'the H.264 codec' once, or gloss them.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The switch to the T0 original wipes across compressed pixels, so the 'no extra encoding' original looks partly compressed.",
+   "fix": "Cut or fade to the clean original.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch4 0:50 to 1:05. The REAL anchor and the generated clip both get the same blocky damage, and then the 'fakes caught' bar falls from 46.0% to 1.4%. It makes the fairness point visible in one picture: the same damage lands on the anchor and on the fake, and detection collapses.",
+ "confidence": "medium. Every quote and number I checked against the cited sources matched, and I re-added the per-source counts (they sum to 633 and 1,080) and the 414 gap. I read the frames at reduced size, so small labels were judged from the measured text, not from the pixels. Not judged: the audio beyond the measurements, pronunciation of the terms, and whether the placeholder anchor art is an intended design choice.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every number checks against its quote and I re-did the arithmetic: 1,830 anchors, 414 = 16,470 − 16,056, 633 videos from 511 anchors, the per-source retention table (sums to 633 of 1,080), 50.4% = (160+159)/633, and 46.0% to 1.4% in ch4 0:55. It is held back by the ch2 0:00 source note, which calls fake_score optional although the quoted contract marks only prediction as optional, and by ch4 0:19 'halves the spatial size', which is ½ × ½ per side, a quarter of the area, not half.",
+   "depth": "The chapters explain real mechanisms: per-source AUC with its 50% baseline, source-equal averaging, the two-stage reviewer filter where any non-Real judgment excludes a clip (ch3 0:24), and six codec and badge conditions (ch4). It stops short of the evidence a skeptic needs: the seven traditional detectors (ch3 1:06) and five fine-tuned setups (ch4 0:55) are never named, and the book never says what an uneven 633-video sample does to the 47.5% (ch3 0:46 to 1:00).",
+   "clarity": "Most terms are defined on screen before the voice uses them: 'real anchor', norm_clip_id as 'the clip's one fixed name' (ch1 0:08), AUC in ch2 0:31, CRF in ch4 0:17, and 8 frames per second. It is held back by 'public-media' and 'full coverage' in ch2 0:50 to 1:00, which never say what the 4,477 missing pairs are, and by ch4 0:06 to 0:09, where a damaged clip appears under 'the last mile' before the zero condition is named. Sentences are short and speakable.",
+   "story": "The arc holds: the real anchor is set up as the fixed reference in ch1 0:58, paid off in ch4 0:55 ('damaged the same way'), and closed by an honest limit in ch4 1:18 ('not tested here'). It is held back by ch2 0:21 to 0:29 and 0:46 to 0:52, which argue that pooled scores let big sources dominate, and then ch3 0:54 to 1:00, which pools all 633 pairs for the primary HumanProof result with no reason given.",
+   "visual": "The frames are clean, legible and uncluttered, and the caption sits in the player's own position. The retention bars (ch3 0:45 to 1:00) and the 46.0% against 1.4% contrast (ch4 0:55 to 1:05) carry their idea without the caption. It is held back by ch1 0:41 to 0:52, where 'real crisis footage' is printed under a calm sunset drawing; by ch2, where pooled-versus-one-vote is carried only by a small donut; and by ch4 0:06 to 0:09, where a damaged clip is shown before it is 'restored' by the T0 wipe.",
+   "sync": "Most labels appear within 0.1 to 0.3 s of their word, and the chapter 4 closing cues ('editing', 'captions', 'not tested here') land with their words at 1:15 to 1:21. It is held back by counters that show a different number from the one spoken for about two seconds: '1,042 anchors' at ch1 0:27 and '195 in Human Proof' at ch3 0:37. It is also held back by the ch3 'main score' label arriving about 1.3 s before its word, and by the 'scored on these 633' heading appearing 2 to 5 s after 'detector' is named.",
+   "sound": "Every chapter sits in the 110 to 170 wpm band (122, 115, 128 and 123 wpm), with no slips, steady loudness near -17.4 LUFS, a -1.8 dB peak, and no music to compete with the voice. It is held back only slightly: one ch3 line runs at 186 wpm, one ch2 line at 104 wpm, and 'VP9' in ch4 0:13 is never expanded for the ear.",
+   "curiosity": "There are sharp hooks: 'fakes that people keep calling real' (ch3 0:04), 'the damage hides the fakes' (ch4 0:50), and the open question of why HumanProof pools when ch2 warns against pooling (ch3 0:54). A viewer would want to open the evaluator to see that choice. It is held back because the closing line is a limitation rather than a question left to answer."
+  },
+  {
+   "accuracy": "Every number I rechecked holds against the cited sources: 1,524 + 16,056 gives 16,470 − 16,056 = 414 missing (ch1 0:25); the per-source kept counts (160, 159, 74, 74, 40, 49, 47, 21, 9) sum to 633 (ch3 0:36); retention 160/235 = 68.1% and 50.4% for Kling plus Seedance (ch3 0:45); 46.0% to 1.4% (ch4 0:50). Held back by ch4 0:19, where 'halves the spatial size' is said while the stage shows ½ × ½, which is a quarter of the pixels, and by ch1 0:25, where '414 possible pairs are missing' sits beside a stage that shows 16,470 as the possible total.",
+   "depth": "Good trade-offs: pooled versus source-equal averaging (ch2 0:21 to 0:44), the 1,080 to 633 five-reviewer filter and its uneven retention (ch3 0:43 to 1:00), public-media versus full coverage (ch2 0:50), and the limits of the last-mile study (ch4 1:05). Held back: the detectors are never named ('five fine-tuned setups', 'seven traditional detectors'), FakeR is shown but never defined, and the 414 missing pairs are reported without any cause.",
+   "clarity": "Most terms are defined on screen (norm_clip_id, AUC, CRF, 8 fps, 50% = a coin toss), and the lines are speakable. Held back by number-dense lines: ch1 0:25 and ch2 0:52 ('eleven thousand five hundred seventy-nine reproducible pairs') stack several figures in one breath, and ch4 0:50 introduces 'fake-R' style fine-tuned detector results without saying what the metric means.",
+   "story": "A clear four-step arc: identity (ch1), scoring (ch2), a human filter (ch3), robustness (ch4). The 'same ID all the way through' and 'real anchor' thread from ch1 returns in ch3 and pays off in ch4 ('the anchor is damaged the same way'). Held back because the book closes on a list of caveats (ch4 1:05 to 1:21) rather than on its sharpest result, the drop from 46.0% to 1.4%.",
+   "visual": "The sieve (ch3 0:13 to 0:36) and the damage comparison (ch4 0:50 to 1:05) carry their ideas well in the picture. Held back by ch1's placeholder anchor, a calm seascape labelled REAL ANCHOR while the narration says 'real crisis footage' (ch1 0:36 to 0:52); by the 1,830-bar chart in ch1 0:25 to 0:43, where red 'missing' marks have no legend; by the decorative 'mean of 9 source results' donut in ch2; and by the T4 news-badge frame (ch4 0:31 to 0:36), which reads as a split-screen.",
+   "sync": "Numbers and bars land within about 0.1 to 0.3 s of their words: 414 at ch1 0:32, the 633 counter in ch3 0:36 to 0:40, and 46.0% and 1.4% at ch4 0:55 and 0:58. Two minor misses in ch3: 'main score: all 633 pairs in one pool' appears 1.3 s before 'pool' is spoken (0:56), and the 'scored on these 633' heading comes after the detector is already on screen from 1:02 (1:05).",
+   "sound": "Clean recording: about -17.3 to -17.5 LUFS, peaks at -1.8 dB, no slips, pauses of at most 1.83 s, and whole-chapter pace of 115 to 128 wpm, inside the 110 to 170 band. Held back because some individual lines fall outside the band (ch2 slowest at 104 wpm, ch3 fastest at 186 wpm), and the number-heavy lines are long to hear.",
+   "curiosity": "The 47.5% mean AUC on the human-verified set, below a coin toss (ch3 1:10), and the 46.0% to 1.4% drop under damage (ch4 0:55 to 0:58) both raise sharp questions. The one-source-one-vote idea is a memorable model. Held back because the book never points to where to look next, such as the evaluator script or the names of the detectors."
+  },
+  {
+   "accuracy": "Nearly every number matches its quote: 414 = 16,470 − 16,056 (ch1 0:33), 633 = 58.6% of 1,080 (ch3 0:38), Kling 68.1%, OmniWeaving 39.1%, Kling+Seedance 50.4% (ch3 0:45–0:55), and 46.0% → 1.4% (ch4 0:55–1:00). It is held back by ch4 0:50, where 'the damage hides the fakes… the comparison stays fair' rests on one rate (generated clips called fake) and no real-anchor result, and by ch3 0:56, which reports a pooled figure without saying what the pooling does to it.",
+   "depth": "The mechanisms are real and checkable: pairing by norm_clip_id (ch2 0:14), AUC computed per source then averaged over nine (ch2 0:29–0:44), five-of-five gating with 'Uncertain also counts as out' (ch3 0:24–0:36), and the T0–T5 chain (ch4 0:06–0:43). It is held back at ch3 0:56: ch2 argues that pooling lets large sources pull harder, then ch3 uses a pooled score over a set where two sources make up half, and never says whether that moves the 47.5%. The 'traditional' and 'fine-tuned' detectors are also never described, so the depth stops short of what an expert would ask.",
+   "clarity": "The lines are short and speakable, each beat carries one idea, and 'anchor', 'norm_clip_id', 'AUC' and 'CRF' are each explained on screen before they matter. It is lost at ch3 1:00–1:14, where 'seven traditional detectors' is never named, and at ch4 0:50, where 'fine-tuned setups' is never explained. Ch2 0:50 shows 'public-media' coverage without saying what it means for a newcomer, and ch3 never speaks '1,080', although the stage shows it.",
+   "story": "The invariant set up at ch1 0:58 ('the real anchor stays fixed') pays off at ch3 0:12 ('same ID, all the way through') and at ch4 1:01 ('damaged the same way'), and the closing line at ch4 1:05 ('which this release does not test') is worth remembering. The chapters read more as a tour of the release's numbers than as an argument, and the question the book raises in ch3 about whether the 47.5% holds up is left open.",
+   "visual": "Most frames carry the idea: the 1,830-by-9 grid with Seedance2.0's red gaps (ch1 0:27–0:43), the VP9→H.264 pixel loss (ch4 0:13–0:19), and the five-checkmark gate (ch3 0:27–0:36). It is held back by the 'one source, one vote' donut that repeats for about 25 s (ch2 0:46–1:09) with no picture of the averaging, by one magnifier standing for seven detectors (ch3 1:02), and by number boxes such as '16,056 + 1,830 = 17,886' that repeat the narration rather than picture it. Last frames are clean and nothing is clipped.",
+   "sync": "Labels land a median 0.1–0.3 s after their word, audio and picture stay within 52 ms, and the numbers in the body do not come early. It is held back by 'main score: all 633 pairs in one pool' appearing 1.3 s before the voice (ch3 0:56), by the 'scored on these 633' caption arriving 7.7 s after the spoken 633 and about 4 s into the detector scene (ch3 1:05), and by a 4 s still stretch while AUC is explained (ch2 0:37).",
+   "sound": "The recording is even: −17.3 to −17.5 LUFS, peaks at −1.8 dB, no slips, and every chapter average sits in the 110–170 wpm band (115–128). It is held back by one chapter-3 line at 186 wpm, one chapter-2 line at 104 wpm, a bare 'OmniWeaving 39' in ch3 0:43 that the ear cannot read as a percentage, and 'VP9' and 'H.264' spoken raw in ch4 0:13.",
+   "curiosity": "The book points at the code and the release files, and the tension between the pooled headline score (ch3 0:56) and the source-equal rule argued in ch2 gives a sharp question to take to the repo. The closing 'misuse in the wild' also invites one. It does not end on a question that makes a viewer open the repository."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.31,
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 7,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 4,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 8.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

@@ -443,7 +443,8 @@ export function mergePlan(b, checked, direction, { most = MOST, locateIn } = {})
         if (say !== old) {
           const own = g.claim?.sources?.map((s) => (locateIn ? locateIn(s) : { source: s })) ?? [];
           own.filter((x) => x.error).forEach((x) => errors.push(`${where}: ${x.error}`));
-          const sources = own.length ? own.flatMap((x) => (x.source ? [x.source] : [])) : (fact.sources ?? []);
+          // `bare`: a person read the researcher's quote and it doesn't say this, so the line carries no source at all
+          const sources = own.length ? own.flatMap((x) => (x.source ? [x.source] : [])) : g.bare ? [] : (fact.sources ?? []);
           claim = sources.length ? { claim: g.claim?.claim ?? say, status: g.claim?.status ?? 'verified', sources } : null;
           if (!claim && fact.status !== 'none' && !g.unsourced && !g.more?.some((m) => m.claim)) errors.push(`${where}: a changed line needs its evidence ("claim" with sources), or "unsourced" with the reason it states nothing to check`);
         }

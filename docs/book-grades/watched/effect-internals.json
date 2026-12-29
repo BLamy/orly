@@ -1,0 +1,390 @@
+{
+ "slug": "effect-internals",
+ "title": "Effect Internals",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "df0a6e0250a2433a",
+ "watchedAt": "2026-12-29T13:30:49.293Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 8,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8.5
+ },
+ "mean": 7.94,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims carry a quote that supports them, and the chapter 2 and chapter 3 mechanics (the 32-step inline cap, the 2048 budget, the sorted buckets) match their sources. Held back by two things: chapter 1 at 1:29 is marked verified, but its source cites effect.ts:1311 as runFiber's first evaluate, while chapter 3 cites that same line for the async resume, so one label is wrong; and chapter 4 at 1:39 shows the reply arrow struck through while the narration says stopping is a conversation with a reply.",
+  "depth": "The mechanisms are real and specific: the ContImpl chain, the stack walk with its inline cap, the budget and priority buckets, the setImmediate tick, the interrupt latch with its restore frame, the OnExit shield, and the reverse-order scope close that keeps a failing finalizer's cause. It is held back by missing trade-offs and edge cases. Chapter 3 at 1:32 says runSync flushes the queue but never says that runSync dies if the program goes async, and chapter 4 never separates the two interrupt APIs.",
+  "clarity": "The hook at 0:00 of chapter 1 is strong, and most sentences can be spoken. It is held back by 'promise' meaning a stack frame in chapter 2 at 0:11 and the finalizer guarantee in chapter 5, by 'thunk' being used at 0:44 of chapter 2 without a gloss, and by chapter 3 showing fibers where it describes tasks.",
+  "story": "The arc is clear: building without running (chapter 1), the loop (2), sharing the thread (3), interruption (4), and cleanup (5). The planted questions pay off: 'what happens when it does' from chapter 1 is answered in chapter 2, and 'who closes it?' from chapter 4 is answered in chapter 5. Chapter 3 is a detour, the chapter 4 connection is never tied back to a release in chapter 5, and the closing recap reads as a list.",
+  "visual": "The nested frames, the current slot and the stack carry the idea without the caption, and the last frame of every chapter is clean. Held back by the struck-through reply arrow in chapter 4 at 1:39, labels that straddle box edges in chapter 3 at 1:06 ('one long step'), the 'outside world' text overflowing its cloud in chapter 3 at 1:23 to 1:29, and a repo-test progress bar in chapter 2 at 1:08 that counts up as if the test ran on screen.",
+  "sync": "Labels land 0.2 to 0.5 s after their words, and motion meets the cue: the restore frame at 1:05, the exit reaching fiber 2 at 1:36 in chapter 4. The still stretches are short. A few labels show the same thing as a different word from the voice, such as 'one flag' against 'boolean' in chapter 4 at 1:15.",
+  "sound": "There are no slips, the loudness is -17.4 LUFS with peaks under -1.3 dB, the pauses fall between thoughts, and numbers are spelled out for the ear. It is held back by chapter 2, where three lines had to be sped up to 168 wpm and so sound hurried, by one chapter 3 line at 177 wpm, above the 170 band, and by 'thunk' being said without a gloss.",
+  "curiosity": "'Who closes it?' at chapter 4 1:45 and the answer in chapter 5 leave a sharp question, and the named source lines invite a reader to open the code. It falls short of exceptional because the final recap poses no new question."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "After Effect.runFork the stage keeps 'instructions executed' at 0 until 1:41, and the narration says the wheel is only ready to turn and the run loop is the next chapter. The book's own cited code contradicts this: runFiber calls fiber.evaluate(effect) immediately (effect.ts:5883-5884 in the local source copy), so the loop runs inside runFork, and the op counter increments there (effect.ts:747). A viewer learns that runFork only sets things up.",
+   "fix": "Let runFork start the loop at once: the counter ticks as the first steps run, and chapter 2 replays those steps slowly. Change the line at 1:29 ('the wheel is ready to turn') to match, and keep the counter at 0 only during the build in chapter 1 at 0:57.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "Line 8 is marked 'verified' and cites effect.ts:1311 as runFiber's first evaluate. Chapter 3 cites the same line for the async resume. The source record for the claim that the run loop starts at runFork is inconsistent.",
+   "fix": "Re-check the quote and its label against the commit. Cite the line where runFiber first evaluates, or reword line 8 and drop the 'verified' mark if it does not start the loop.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "'Pushing itself onto the stack as a promise for later' uses 'promise' for a stack frame. Chapter 5 uses 'promise' for the guaranteed finalizer. A newcomer hearing both will connect them wrongly.",
+   "fix": "Use 'a note for later' or 'a waiting note' (the stage already says 'waiting notes'), and keep 'promise' for chapter 5.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "The priority lanes hold fiber 2, fiber 3 and fiber 1 (rest) as queue entries, while the narration (0:35–0:45) says the rest of the program becomes one task and the buckets hold tasks. A viewer can come away thinking fibers sit in the scheduler's queue.",
+   "fix": "Draw the rest of fiber 1 as a task card inside a bucket, and keep the fibers beside the lanes as owners, or relabel the top row as owners.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "major",
+   "problem": "The 'request → reply' arrow is drawn with a red strike-through while the narration (1:26) says stopping a fiber is a conversation with a reply. A viewer can read the picture as 'no reply'.",
+   "fix": "Remove the strike-through, or show a two-way arrow with a 'reply' label that appears when the narration says 'reply'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The source for 'runFiber evaluates the program' cites effect.ts:1311, but in the local copy line 1311 is the async resume path. The runFiber call is at line 5884.",
+   "fix": "Correct the citation to effect.ts:5884 so the quote points at the code that does the work.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'It allocates a new instruction — on success — holding the inner effect...' suggests flatMap allocates only on success. It allocates for any outcome; only the function waits for a success.",
+   "fix": "Say: 'It allocates a new instruction holding the inner effect and your function. Your function waits for a success.'",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 'instructions executed' counter is set up as a planted question and is shown at zero throughout chapter 1. It is never shown counting in chapter 2, so the question is only answered indirectly in chapter 3.",
+   "fix": "Tick the counter up during the chapter 2 loop, so the zero from chapter 1 pays off on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'a machine' is an empty dashed box for about two seconds (0:31–0:33), so the chapter's only picture of the machine is a placeholder.",
+   "fix": "Draw the loop outline at this beat, or drop the empty box.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The 'instructions executed' counter that proves building does not run stays at 0 for the whole chapter and is gone from chapter 2, so the 'describing ≠ doing' point is never shown.",
+   "fix": "Keep the counter in chapter 2 and let it tick when evaluate runs.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Sync runs your thunk' uses 'thunk' on screen and in the voice with no definition.",
+   "fix": "Gloss it once, e.g. 'your thunk, the function with no arguments', then use the word.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "not given",
+   "severity": "minor",
+   "problem": "Three narration lines had to be sped up to 168 wpm, so they sound hurried. One chapter 3 line runs at 177 wpm, above the 170 band.",
+   "fix": "Cut words from the densest lines in chapter 2 and the fastest line in chapter 3 so they can be read at 150 to 165 wpm without tempo changes.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The repo-test progress bar counts from 23,303 to 100,000 steps on screen, so it reads as a live run. The test did not run during the picture.",
+   "fix": "Label it as a static result ('nest(100_000) passes in the repo'), or show the test file instead of a running counter.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The narration calls the bad-day run 'the same program', but the leaf changes from succeed(2) to fail('offline').",
+   "fix": "Say 'a program whose load fails', or keep the leaf the same and change only the outcome.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "The recovery frame shows 'recover: () => cached' with no argument, while the narration says the cause lands in the recovery frame.",
+   "fix": "Show recover receiving the cause, or label the example as a simplification.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The priority buckets hold whole fibers ('fiber 2', 'fiber 3', 'fiber 1 (rest)') while the narration says the queue holds tasks. A viewer would think fibers sit in the queue.",
+   "fix": "Show a task card for each queued resume and label fibers as the owners of those tasks.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The 'Async' chip is covered by the fiber 3 card while it parks, so the label is unreadable for about a second.",
+   "fix": "Move the fiber card so it doesn't cover the chip while it parks.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The priority-0 bucket holds fibers 2 and 3 next to 'fiber 1 (rest)', so the queue looks like it holds fibers, not tasks. The dispatcher queues tasks.",
+   "fix": "Show only tasks in the buckets, and keep the fibers in the thread row.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The 'one long step: no ticks inside' label runs across the edge of the fiber box and is partly hidden by it.",
+   "fix": "Put the label inside the bar or move it below the thread.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The 'outside world' text is wider than its cloud and overflows it.",
+   "fix": "Widen the cloud or shorten the label to 'outside'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The caption 'inside a bucket: first in, first out' runs into the top edge of the running fiber's box from 0:46 to 0:50.",
+   "fix": "Raise the caption above the rail, or move it below the buckets.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'Interrupting returns only when the target's exit comes back' describes Fiber.interrupt. The chapter's cited request, interruptUnsafe, is fire-and-forget and does not wait for finalizers, and the book never says which API it is describing.",
+   "fix": "Name Fiber.interrupt in the line and add a clause that a fire-and-forget interrupt does not wait for finalizers.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The voice says 'one boolean' while the stage labels it 'one flag'.",
+   "fix": "Use 'flag' in both places.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "'request → reply' is drawn with a red strike across its arrow. Against the narration ('a conversation with a reply'), it reads as no reply.",
+   "fix": "Strike only the 'signal into the void' contrast and keep the reply arrow clean.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The stage says 'scope = list of cleanups' while the narration says 'a map of finalizers, remembered in the order you acquired them'.",
+   "fix": "Use one term on screen and in the voice, such as 'map, in insertion order'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The 'fiber 2' chip covers the 'Interrupt · by fiber 2' label as the interrupt arrives, for about 1 to 2 s.",
+   "fix": "Move the fiber 2 chip so it doesn't cover the interrupt label.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'One leak remains' reads as if Effect still leaks. The point is that the naive acquire-then-register sequence leaks, and acquireUseRelease closes the gap.",
+   "fix": "Say 'without a mask, an interrupt in this gap leaks; acquireUseRelease masks the whole sandwich'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The narration says the on-exit frame raises the shield before the finalizer. The source makes that conditional: it applies unless the frame was created as interruptible.",
+   "fix": "Add the exception in a clause, or narrow the claim to the default case.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 'conn' pill sits on top of the word 'acquire' in the left-hand block from 0:58 to 1:00, hiding the label.",
+   "fix": "Move the pill below the block.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "The closing recap (1:47–2:00) holds a nearly still 'a program is data' picture while the narration lists the chapter's claims, so the close is slow and list-like.",
+   "fix": "Cut the recap to about six seconds, or give each claim its own beat with motion.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4, 0:54 to 1:12: the interrupt bounces off the masked commit write, sits latched as 'a remembered interrupt', and fires the instant the restore frame pops. The picture carries the whole mechanism, and the narration lands on each beat.",
+ "confidence": "medium-high. I read all 37 frame pages and 13 sheets, along with the stage text and the measured numbers. I could not open the Effect source (it isn't installed in this worktree), so citations were judged only for internal consistency and for whether each quote fits its line, not checked against the code. Sound is judged from the measurements, not heard.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 8.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most quotes support their lines, and the numbers on screen match the code: 2048 budget, 32 inline steps, 100,000 nested steps, 42. Chapter 1 at 1:07 to 1:41 is wrong. runFork is shown leaving the wheel unturned with the counter at 0, but the cited runFiber calls evaluate at once, so the loop runs inside runFork and the counter rises. Smaller problems: chapter 3 at 0:39 draws fibers as queued items, and chapter 4 at 1:26 describes Fiber.interrupt for an interrupt the chapter sources as fire-and-forget.",
+   "depth": "The mechanisms are real and specific: the ContImpl chain, the stack walk with its inline cap, the budget and priority buckets, the setImmediate tick, the interrupt latch with its restore frame, the OnExit shield, and the reverse-order scope close that keeps a failing finalizer's cause. It is held back by missing trade-offs and edge cases. Chapter 3 at 1:32 says runSync flushes the queue but never says that runSync dies if the program goes async, and chapter 4 never separates the two interrupt APIs.",
+   "clarity": "The hook at 0:00 of chapter 1 is strong, and most sentences can be spoken. It is held back by 'promise' meaning a stack frame in chapter 2 at 0:11 and the finalizer guarantee in chapter 5, by 'thunk' being used at 0:44 of chapter 2 without a gloss, and by chapter 3 showing fibers where it describes tasks.",
+   "story": "The arc is clear: building without running (chapter 1), the loop (2), sharing the thread (3), interruption (4), and cleanup (5). The planted questions pay off: 'what happens when it does' from chapter 1 is answered in chapter 2, and 'who closes it?' from chapter 4 is answered in chapter 5. Chapter 3 is a detour, the chapter 4 connection is never tied back to a release in chapter 5, and the closing recap reads as a list.",
+   "visual": "The picture carries the ideas: wrappers nest as frames, the stack shows who waits for a success or a failure, the latch holds the interrupt behind the mask, and the scope closes in reverse. The last frame of each line is clean. It is held back by short overlaps: chapter 1 at 1:31, chapter 2 at 1:12, chapter 3 at 1:15, and chapter 5 at 1:16 each cover a label while things move.",
+   "sync": "Labels land 0.2 to 0.5 s after their words, and motion meets the cue: the restore frame at 1:05, the exit reaching fiber 2 at 1:36 in chapter 4. The still stretches are short. A few labels show the same thing as a different word from the voice, such as 'one flag' against 'boolean' in chapter 4 at 1:15.",
+   "sound": "There are no slips, the loudness is -17.4 LUFS with peaks under -1.3 dB, the pauses fall between thoughts, and numbers are spelled out for the ear. It is held back by chapter 2, where three lines had to be sped up to 168 wpm and so sound hurried, by one chapter 3 line at 177 wpm, above the 170 band, and by 'thunk' being said without a gloss.",
+   "curiosity": "The opening ('building a program runs nothing') and the source panel, with real code to open, give a reason to keep going. The book ends on a recap rather than a sharp open question, so the viewer leaves with a summary and nothing to chase."
+  },
+  {
+   "accuracy": "Most claims carry a quote that supports them, and the chapter 2 and chapter 3 mechanics (the 32-step inline cap, the 2048 budget, the sorted buckets) match their sources. Held back by two things: chapter 1 at 1:29 is marked verified, but its source cites effect.ts:1311 as runFiber's first evaluate, while chapter 3 cites that same line for the async resume, so one label is wrong; and chapter 4 at 1:39 shows the reply arrow struck through while the narration says stopping is a conversation with a reply.",
+   "depth": "Chapter 2 walks the stack frame by frame, chapter 3 gives the budget and the priority buckets, chapter 4 gives the mask, the restore frame and the latch, and chapter 5 covers scope reversal and failing finalizers. These are real mechanisms with numbers. It stops short of trade-offs: nothing on what a long uninterruptible region costs, or what happens when a finalizer itself hangs.",
+   "clarity": "Each chapter keeps one idea per beat, and the narration is speakable. Terms such as 'thunk' (chapter 2 at 0:44) and 'context of services' (chapter 1 at 1:07) are used before they are explained, so a newcomer has to infer them from the picture.",
+   "story": "The arc runs build, run, share, interrupt, clean up, and chapter 4 ends on a hook into chapter 5 ('That promise is the final chapter', 1:40). The 'instructions executed' counter that chapter 1 sets up at 0:57 is never shown ticking in chapter 2; the question is only answered by the per-fiber 'operations' counter in chapter 3. The book closes on a recap line rather than one that sticks.",
+   "visual": "The nested frames, the current slot and the stack carry the idea without the caption, and the last frame of every chapter is clean. Held back by the struck-through reply arrow in chapter 4 at 1:39, labels that straddle box edges in chapter 3 at 1:06 ('one long step'), the 'outside world' text overflowing its cloud in chapter 3 at 1:23 to 1:29, and a repo-test progress bar in chapter 2 at 1:08 that counts up as if the test ran on screen.",
+   "sync": "Labels land about 0.2 s after the word, and the stack pops, the latch and the budget counter match what is said. The one clear mismatch is the struck-through reply arrow in chapter 4 at 1:39. The 'instructions executed' counter appears 2.8 s before its word in chapter 1 at 0:58, which the rubric allows.",
+   "sound": "Chapter rates run 138 to 143 wpm overall, no slips, loudness -17.4 LUFS, pauses up to 1.75 s: a clean recording. Held back by chapter 3, where individual lines reach 177 wpm (above the 170 ceiling) and the narrator rushes in places. Some sentences are long and dash-heavy, though they can still be said aloud.",
+   "curiosity": "'Who closes it?' at chapter 4 1:45 and the answer in chapter 5 leave a sharp question, and the named source lines invite a reader to open the code. It falls short of exceptional because the final recap poses no new question."
+  },
+  {
+   "accuracy": "Nearly every line rests on a quote that supports it: ch2 0:31 ('popped, never run') matches getCont, and ch4 0:31 (catch handlers skipped while interruptible) matches exitFailCause. The stage numbers agree with the narration (2048 in ch3 0:19–0:23, 32 and 100,000 in ch2 0:57–1:11). The one slip is visual: ch3 0:41–1:39 draws fibers as queue entries while the narration says the rest of the program is one task.",
+   "depth": "This goes into real internals with numbers: the 2048 budget (ch3 0:17), the 32-deep inline cap and the 100,000-step test (ch2 0:57), the latched interrupt and restore frame (ch4 0:42–1:15), and finalizers run in reverse with failures combined (ch5 1:20–1:33). It stays at 8 because the trade-offs are never named: why 2048 and 32, and what happens when an uninterruptible region also has a failing finalizer.",
+   "clarity": "Each chapter has one main picture, and terms are introduced before they are used. It is held to 7.5 by dense single lines, such as ch1 0:52 ('Run fork allocates a fiber — a tiny virtual thread with an id, a context of services, an interruptible flag, and an empty stack'), and by the ch3 queue picture, where a task in the narration is drawn as a fiber.",
+   "story": "The chapters connect: ch4 0:31 explicitly calls back to 'chapter two's failure walk', and ch4's 'who closes it?' (1:45) is paid off by ch5's scope. The ch1 counter is set up as proof that building does not run, but it never ticks above zero and is gone from ch2. The close returns to the ch1 title ('a program is data').",
+   "visual": "Ch2 and ch4 carry the idea in the picture: stack cards with green and red waiting dots, the latch, and the restore frame. The weakest frames are the ch3 priority lanes (0:41–0:57), which show fibers instead of tasks, the empty dashed 'a machine' box (ch1 0:31–0:33), and the ch5 recap (1:47–2:00), where boxes repeat words. Small overlaps also cost points: the 'conn' pill covers 'acquire' at ch5 0:58, and a caption runs into the rail in ch3 0:46–0:50.",
+   "sync": "Motion lands on the words: the stack push at ch2 0:16 with 'evaluate', the 2048 counter at ch3 0:19–0:23, and the flag flip at ch4 0:48 with 'flips'. Labels follow the speech by about 0.2–0.5 s. The only early labels are name labels (ch5 0:34 'gap: interrupt here = leak', about 2 s early), which the rubric allows, and no number appears early.",
+   "sound": "The recording runs at about 138–143 words a minute over each chapter, with no slips and -17.5 LUFS, and there is no music to fight the voice. Lines are written for the ear: numbers are spoken ('two times twenty one is forty two'), and identifiers become words ('run fork', 'flat map'). It is held to 8.5 by one ch3 line at 177 wpm and three ch2 lines sped to 168 to fit.",
+   "curiosity": "It ends on a question that gets answered (who closes the connection) and leaves a model to carry: a loop, a stack and a budget. The source links point at specific lines (effect.ts:747 for the loop counter, effect.ts:4329 for the mask), so a viewer wants to open them."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.88,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.94,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 8,
+    "clarity": 8,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.94,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

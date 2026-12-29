@@ -1,0 +1,1069 @@
+{
+ "version": 1,
+ "slug": "effect-internals",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Program Is a Data Structure",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Building an Effect program only allocates objects; a step's thunk runs only when a fiber evaluates that step.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "sync: the thunk runs only when the fiber evaluates it",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1125",
+       "quote": "const value = thunk()"
+      },
+      {
+       "label": "flatMap: returns a new instruction, and f is not called",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "2022",
+       "quote": "new ContImpl(self, andThenCont, f)"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "succeed is exitSucceed, which returns an object tagged Success that holds the value.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "succeed = exitSucceed",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1110",
+       "quote": "export const succeed: <A>(value: A) => Effect.Effect<A> = exitSucceed"
+      },
+      {
+       "label": "exitSucceed: the op tag",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/core.ts",
+       "lines": "605",
+       "quote": "op: \"Success\","
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Each instruction is built from one prototype with an op name, its arguments, and an evaluate method.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "makePrimitiveProto: op name",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/core.ts",
+       "lines": "500",
+       "quote": "[identifier]: options.op,"
+      },
+      {
+       "label": "makePrimitiveProto: evaluate",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/core.ts",
+       "lines": "501",
+       "quote": "[evaluate]: options[evaluate] ?? defaultEvaluate,"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "flatMap returns a ContImpl holding the inner effect and the function, with andThenCont as its success continuation; nothing calls the function yet.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "flatMap",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "2022",
+       "quote": "new ContImpl(self, andThenCont, f)"
+      },
+      {
+       "label": "ContImpl: success continuation",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1686",
+       "quote": "this[contA] = cont"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Each ContImpl stores the instruction before it as its args, so a chain of flatMaps is a linked list of instructions in memory.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ContImpl: holds the previous instruction",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1685",
+       "quote": "this[args] = self"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The counter counts evaluate calls made by the run loop, and building a program makes none, so it reads zero.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "runLoop: the op counter",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "747",
+       "quote": "this.currentOpCount++"
+      },
+      {
+       "label": "runLoop: the only evaluate call",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "765",
+       "quote": "(current as any)[evaluate](this)"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "runFork creates a FiberImpl with a context, an interruptible flag, a new id, and an empty stack.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "runFiber: the new fiber",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5883",
+       "quote": "const fiber = new FiberImpl<A, E>(context as Context.Context<never>, options?.uninterruptible !== true)"
+      },
+      {
+       "label": "FiberImpl constructor: empty stack",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "566",
+       "quote": "this._stack = []"
+      },
+      {
+       "label": "Fibers guide: lightweight virtual threads",
+       "url": "https://effect.website/docs/v4/concurrency/fibers",
+       "quote": "Fibers are lightweight virtual threads with resource-safe cancellation capabilities"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Each run starts as one fiber, and forking starts another fiber that runs on its own.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "runFiber: the new fiber",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5883",
+       "quote": "const fiber = new FiberImpl<A, E>(context as Context.Context<never>, options?.uninterruptible !== true)"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "runFiber evaluates the program in the new fiber, and the run loop starts from that outermost instruction.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "runLoop: the outermost instruction",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "737",
+       "quote": "let current: Primitive | Yield = effect"
+      },
+      {
+       "label": "runFiber: the first evaluate",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1311",
+       "quote": "fiber.evaluate(effect as any)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Runloop",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "runLoop repeatedly calls the current instruction's evaluate, and the result becomes the next current instruction.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "runLoop: the while (true) step",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "765",
+       "quote": "(current as any)[evaluate](this)"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A flatMap's evaluate pushes the flatMap on the fiber's stack and returns its inner effect; three flatMaps push three frames.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "evaluateCont: flatMap pushes itself",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1620",
+       "quote": "fiber._stack.push(this)"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A success asks the stack for the next frame that handles success.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "exitSucceed: asks for a success frame",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/core.ts",
+       "lines": "608",
+       "quote": "const cont = fiber.getCont(contA)"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "getCont pops frames until one handles success; that frame's function runs on the value and its result becomes the next instruction.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "getCont: pops the stack",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "802",
+       "quote": "const op = this._stack.pop()"
+      },
+      {
+       "label": "andThenCont: runs the function",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1730",
+       "quote": "return f(value)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "sync calls its thunk in place and passes the value to the next success frame, so 2 × 21 gives 42.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "sync: runs the thunk in place",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1125",
+       "quote": "const value = thunk()"
+      },
+      {
+       "label": "sync: passes the value to the next frame",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1127",
+       "quote": "return cont ? cont[contA](value, fiber) : fiber.yieldWith(exitSucceed(value))"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The fiber's stack is a plain array on the heap, and the repo's test nests 100_000 steps without overflowing; inline continuation calls nest at most 32 deep.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "FiberImpl: the stack is an array",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "598",
+       "quote": "declare readonly _stack: Array<Primitive>"
+      },
+      {
+       "label": "succeedWith: inline calls nest at most 32 deep",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "820",
+       "quote": "continuations calling continuations never nest deeper than that"
+      },
+      {
+       "label": "stack safety test: 100_000 nested steps",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/test/Effect.test.ts",
+       "lines": "3598",
+       "quote": "nest(100_000, Effect.succeed(0))"
+      },
+      {
+       "label": "Stack-safety test: 100,000 lazily nested Effect.map continuations, run with Effect.runSync",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/test/Effect.test.ts",
+       "lines": "3607",
+       "quote": "loop(100_000)"
+      },
+      {
+       "label": "maxInlineSteps: the inline-call cap, 32",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "922",
+       "quote": "const maxInlineSteps = 32"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A failure becomes the current instruction as an exit carrying a cause.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "exitFailCause: asks for a failure frame",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/core.ts",
+       "lines": "640",
+       "quote": "let cont = fiber.getCont(contE)"
+      },
+      {
+       "label": "exitFail: returns a failure exit",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/core.ts",
+       "lines": "663",
+       "quote": "export const exitFail = <E>(e: E): Exit.Exit<never, E> => exitFailCause(causeFail(e))"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "getCont(contE) pops frames that have no failure continuation, and the pop does not run them.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "getCont: frames without the wanted continuation are popped",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "812",
+       "quote": "if (op[symbol]) return op as any"
+      },
+      {
+       "label": "exitFailCause: walks with contE",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/core.ts",
+       "lines": "640",
+       "quote": "let cont = fiber.getCont(contE)"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Effect.fail builds a failure exit and returns it, so no exception is thrown.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fail returns an exit",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/core.ts",
+       "lines": "663",
+       "quote": "export const exitFail = <E>(e: E): Exit.Exit<never, E> => exitFailCause(causeFail(e))"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "OnFailure frames carry a failure continuation that returns the recovery effect as the next instruction.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "OnFailureProto: recovery continuation",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "2830",
+       "quote": "[contE]: andThenCont"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "When no frame is left the loop yields the exit; evaluate stores it and calls each observer.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "exitSucceed: no frame left, yield the exit",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/core.ts",
+       "lines": "609",
+       "quote": "return cont ? cont[contA](this[args], fiber, this) : fiber.yieldWith(this)"
+      },
+      {
+       "label": "evaluate: stores the exit",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "704",
+       "quote": "this._exit = exit"
+      },
+      {
+       "label": "evaluate: calls each observer",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "715",
+       "quote": "observers[i](exit)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Sharing One Thread",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Effect lets you run many fibers at once. But the runtime owns exactly one thread — so the fibers have to share it, on purpose.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Fibers guide: JavaScript is single-threaded",
+       "url": "https://effect.website/docs/v4/concurrency/fibers",
+       "quote": "JavaScript is inherently single-threaded"
+      },
+      {
+       "label": "Fibers guide: fibers share the one thread",
+       "url": "https://effect.website/docs/v4/concurrency/fibers",
+       "quote": "virtual threads, or fibers, are logical threads simulated by the Effect runtime"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "runLoop increments currentOpCount on every step, before evaluating it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "runLoop: the op counter",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "747",
+       "quote": "this.currentOpCount++"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "shouldYield is true once the fiber's op count reaches its budget, which defaults to 2048.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MixedScheduler.shouldYield",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/Scheduler.ts",
+       "lines": "245",
+       "quote": "fiber.currentOpCount >= fiber.cache.maxOpsBeforeYield"
+      },
+      {
+       "label": "default budget",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/fiberCachedKeys.ts",
+       "lines": "42",
+       "quote": "export const defaultMaxOpsBeforeYield = 2048"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "When the budget runs out, the loop schedules its next instruction as one task, and the rest of the program waits in the fiber's stack.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "runLoop: yields the next instruction",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "760",
+       "quote": "current = this.yieldNow(current as Primitive, 0, true)"
+      },
+      {
+       "label": "yieldNow: queues one task",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "836",
+       "quote": "dispatcher.scheduleTask(() => {"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The dispatcher keeps tasks in buckets sorted by ascending priority, with FIFO order inside each bucket.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MixedSchedulerDispatcher: sorted buckets",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/Scheduler.ts",
+       "lines": "264",
+       "quote": "// Sorted by priority, each bucket holding its tasks in FIFO order"
+      },
+      {
+       "label": "SchedulerDispatcher docs: lower numbers first",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/Scheduler.ts",
+       "lines": "60",
+       "quote": "Lower priority numbers run first, and equal"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The dispatcher schedules one setImmediate tick, and that tick runs the queued tasks in bucket order.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "scheduleTask: one tick",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/Scheduler.ts",
+       "lines": "287",
+       "quote": "this.running ??= this.setImmediate(this.afterScheduled)"
+      },
+      {
+       "label": "runTasks: drains the buckets in order",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/Scheduler.ts",
+       "lines": "305",
+       "quote": "const toRun = buckets[i][1]"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The budget is counted between steps, so one long step keeps the thread until it returns; calling yieldNow inside a long loop lets other fibers run.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "sync: the thunk runs to its end in one step",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1125",
+       "quote": "const value = thunk()"
+      },
+      {
+       "label": "PreventSchedulerYield docs: a long-running fiber can monopolize the thread",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/Scheduler.ts",
+       "lines": "361",
+       "quote": "can let long-running fibers monopolize the"
+      },
+      {
+       "label": "yieldNow: the way to hand the thread back",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1185",
+       "quote": "export const yieldNow: Effect.Effect<void> = yieldNowWith(0)"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "An Async instruction registers its resume callback and yields without a task, so the parked fiber takes no thread and no budget.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Async: registers the resume callback",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1307",
+       "quote": "const onCancel = this.register.call(fiber.cache.scheduler"
+      },
+      {
+       "label": "Async: parks the fiber",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1323",
+       "quote": "fiber.yieldWith(() => {"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "When the callback finally fires, the fiber resumes at once, inside that callback, and the loop picks up exactly where it stopped.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Async resume: already parked",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1310",
+       "quote": "if (yielded) {"
+      },
+      {
+       "label": "Async resume: evaluates at once",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1311",
+       "quote": "fiber.evaluate(effect as any)"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "runSyncExit makes a sync MixedScheduler and flushes its dispatcher before returning.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "runSyncExit: a sync scheduler",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "6020",
+       "quote": "const scheduler = new Scheduler.MixedScheduler(\"sync\")"
+      },
+      {
+       "label": "runSyncExit: flush before return",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "6022",
+       "quote": "fiber._dispatcher?.flush()"
+      },
+      {
+       "label": "runSyncExit: no waiting after the flush",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "6023",
+       "quote": "return fiber._exit ?? exitDie(new AsyncFiberError(fiber))"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Interruption Is a Failure",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "interruptUnsafe builds an interrupt cause that names the requesting fiber and adds it to the target's interrupted cause.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "interruptUnsafe: the cause names the fiber",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "641",
+       "quote": "let cause = causeInterrupt(fiberId)"
+      },
+      {
+       "label": "interruptUnsafe: merged into the target's cause",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "648",
+       "quote": "this._interruptedCause = this._interruptedCause"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "An interruptible target evaluates a failure with the interrupt cause at once, so its loop starts failing.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "interruptUnsafe: injects the failure",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "655",
+       "quote": "this.evaluate(failCause(this._interruptedCause) as any)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "While the fiber can still be interrupted, recovery handlers are skipped on the way up, so a catch does not run for the interrupt, and the interrupt reaches the exit.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "exitFailCause: handlers are skipped while the fiber is interruptible",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/core.ts",
+       "lines": "646",
+       "quote": "while (cont && fiber.interruptible) {"
+      },
+      {
+       "label": "exitFailCause: typed failures are dropped when a handler is skipped",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/core.ts",
+       "lines": "643",
+       "quote": "Drop typed failures only when interruption skips a recovery handler."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "uninterruptible clears the fiber's interruptible flag and pushes a restore frame that sets it back to true.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "uninterruptible: pushes the restore frame",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1355",
+       "quote": "fiber._stack.push(setInterruptibleTrue)"
+      },
+      {
+       "label": "uninterruptible: clears the flag",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1354",
+       "quote": "fiber.interruptible = false"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "An interrupt that arrives while the fiber is uninterruptible is merged into the latched cause and not run.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "interruptUnsafe: latched",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "648",
+       "quote": "this._interruptedCause = this._interruptedCause"
+      },
+      {
+       "label": "interruptUnsafe: runs only when interruptible",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "651",
+       "quote": "if (this.interruptible) {"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "When the restore frame pops, it sets interruptible back to true, and if an interrupt is latched it returns a failure with that cause.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "setInterruptible: the latched cause fires",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4762",
+       "quote": "if (fiber._interruptedCause && fiber.interruptible) {"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "So an interrupt lands wherever the fiber is interruptible, and a mask says: not here. The whole guard is one boolean, one restore frame, and one latch.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "the restore frame",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1355",
+       "quote": "fiber._stack.push(setInterruptibleTrue)"
+      },
+      {
+       "label": "the latched cause",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4762",
+       "quote": "if (fiber._interruptedCause && fiber.interruptible) {"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Fiber.interrupt waits for the target's exit, but the fire-and-forget interruptUnsafe does not wait for finalizers.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "fiberInterruptAs: waits for the exit",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1073",
+       "quote": "return asVoid(fiberAwait(self))"
+      },
+      {
+       "label": "Fibers guide: interruptUnsafe does not wait",
+       "url": "https://effect.website/docs/v4/concurrency/fibers",
+       "quote": "it does not wait for the fiber’s finalizers to complete"
+      },
+      {
+       "label": "Fiber API: interrupt waits for cleanup",
+       "url": "https://effect.website/docs/v4/api/effect/Fiber",
+       "quote": "Use when you need to cancel a forked fiber and wait for its cleanup to"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Promise to Clean Up",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Effect.ensuring guarantees that the finalizer runs whether the effect succeeds, fails, or is interrupted.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Resource docs: ensuring",
+       "url": "https://effect.website/docs/v4/resource-management/introduction.md",
+       "quote": "guarantees that a finalizer effect runs whether the main effect succeeds, fails, or is interrupted"
+      },
+      {
+       "label": "Resource docs: acquireUseRelease releases on error",
+       "url": "https://effect.website/docs/v4/resource-management/introduction.md",
+       "quote": "even if an error occurs"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "An OnExit frame has a success and a failure continuation, so every exit that reaches it runs its handler.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "OnExit: success continuation",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4367",
+       "quote": "exit ??= exitSucceed(value)"
+      },
+      {
+       "label": "OnExit: failure continuation",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4377",
+       "quote": "exit ??= exitFailCause(cause)"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "An OnExit frame makes the fiber uninterruptible before its finalizer runs, unless it was created as interruptible.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "OnExit: raises the shield",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4361",
+       "quote": "if (fiber.interruptible && this.interruptible !== true) {"
+      },
+      {
+       "label": "Resource docs: onExit",
+       "url": "https://effect.website/docs/v4/resource-management/introduction.md",
+       "quote": "The cleanup step itself is uninterruptible"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "acquireUseRelease registers the release inside the same uninterruptible mask as acquire, and restores interruptibility only around use.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "acquireUseRelease: the mask",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4329",
+       "quote": "uninterruptibleMask((restore) =>"
+      },
+      {
+       "label": "acquireUseRelease: only use is restored",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4593",
+       "quote": "suspend(() => restore(use(a)))"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Only the use step is made interruptible again; acquire and release run uninterruptible.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "acquireUseRelease: use is restored",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4593",
+       "quote": "suspend(() => restore(use(a)))"
+      },
+      {
+       "label": "acquireUseRelease: acquire and release are masked",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4329",
+       "quote": "uninterruptibleMask((restore) =>"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "acquireRelease adds its release to the scope, which keeps finalizers in a Map in insertion order.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "acquireRelease: files the release",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4335",
+       "quote": "scopeAddFinalizerExit(scope, (exit) => provideContext(release(a, exit), context))"
+      },
+      {
+       "label": "scope: finalizers kept in a Map",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4236",
+       "quote": "state.finalizers!.set(key, finalizer)"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "scoped pushes an OnExit frame that closes the scope on every exit.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "scoped: pushes an OnExit frame",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4294",
+       "quote": "onExitUnsafe<A, E>(fiber, (exit) => {"
+      },
+      {
+       "label": "scoped: closes the scope",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4296",
+       "quote": "return scopeCloseUnsafe(scope, exit)"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The scope closes in reverse: last acquired, first released — each finalizer running to completion under the shield. Then, if none of them failed, the frame hands the very same exit onward.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "scopeCloseFinalizers: reverse order",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4154",
+       "quote": "for (let i = arr.length - 1; i >= 0; i--) {"
+      },
+      {
+       "label": "scopeCloseFinalizers: each finalizer runs",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4157",
+       "quote": "exits.push(yield* exit(runFinalizer(finalizer, exit_)))"
+      },
+      {
+       "label": "exitAsVoidAll: a failing finalizer's cause is kept",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "2368",
+       "quote": "return failures.length === 0 ? exitVoid : exitFailCause(causeFromReasons(failures))"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "Every finalizer runs even if one fails, and a failing finalizer's failure is added to the exit, or replaces a success.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "scopeCloseFinalizers: every finalizer runs, even after one fails",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4157",
+       "quote": "exits.push(yield* exit(runFinalizer(finalizer, exit_)))"
+      },
+      {
+       "label": "exitAsVoidAll: a failing finalizer's cause is kept",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "2368",
+       "quote": "return failures.length === 0 ? exitVoid : exitFailCause(causeFromReasons(failures))"
+      },
+      {
+       "label": "combineFinalizerCause: both causes are kept",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4143",
+       "quote": "failCause(causeElectDefects(causeCombine(exit_.cause, cause)))"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "Finalizers run when their scope closes, and a scope that nobody closes never runs them.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "scopeCloseUnsafe: finalizers run only when the scope closes",
+       "repo": "Effect-TS/effect@ede7357b4975c455bc9631551391854cba07c691",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4123",
+       "quote": "return scopeCloseFinalizers(self, finalizers, exit_)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

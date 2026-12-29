@@ -1,0 +1,1045 @@
+{
+ "version": 1,
+ "slug": "effect-good-parts-2",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Second Track",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The declared type of loadPort takes a string and returns an Effect that succeeds with a number or fails with one of two errors.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "loadPort declaration",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/01_error-handling.ts",
+       "lines": "18",
+       "quote": "declare const loadPort: (input: string) => Effect.Effect<number, ParseError | ReservedPortError>"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "In JavaScript any value can be thrown and caught, and TypeScript historically typed the caught value as any, so a thrown exception is not part of a function's type.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "TypeScript 4.4 release notes: catch variables",
+       "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-4.html",
+       "quote": "In JavaScript, any type of value can be thrown with throw and caught in a catch clause."
+      },
+      {
+       "label": "TypeScript 4.4 release notes: catch variables",
+       "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-4.html",
+       "quote": "Because of this, TypeScript historically typed catch clause variables as any"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "An Effect<A, E, R> succeeds with an A or fails with an E, so the second slot is the error type.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect module overview",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "can succeed with an A, fail with an E, and require services R"
+      },
+      {
+       "label": "Expected Errors",
+       "url": "https://effect.website/docs/v4/error-management/expected-errors",
+       "quote": "Expected errors are represented in the error channel of Effect"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "ParseError and ReservedPortError are classes made with Schema.TaggedErrorClass, each with a tag and data: ParseError has input and message, ReservedPortError has port.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ParseError",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/01_error-handling.ts",
+       "lines": "9",
+       "quote": "export class ParseError extends Schema.TaggedErrorClass<ParseError>()(\"ParseError\", {"
+      },
+      {
+       "label": "ParseError fields",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/01_error-handling.ts",
+       "lines": "10",
+       "quote": "input: Schema.String,"
+      },
+      {
+       "label": "ReservedPortError field",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/01_error-handling.ts",
+       "lines": "15",
+       "quote": "port: Schema.Number"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Effect.fail puts the error in the error channel as a value, while a thrown exception is a defect, a different kind of failure that the typed channel does not carry.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Effect.fail",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "Use to explicitly signal a recoverable error in an `Effect`"
+      },
+      {
+       "label": "Effect.catchDefect",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "`catchDefect` handles unexpected defects, such as thrown exceptions or"
+      },
+      {
+       "label": "recovered (the port 80 example)",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/01_error-handling.ts",
+       "lines": "20",
+       "quote": "loadPort(\"80\")"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Recovery is a station on that rail. catchTag watches for one tag; when the reserved port error rolls in, its handler lifts the program back to success with a default port of three thousand.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "withFinalFallback",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/01_error-handling.ts",
+       "lines": "27",
+       "quote": "Effect.catchTag(\"ReservedPortError\", (_) => Effect.succeed(3000))"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "catchTag also takes a list of tags. Handle both and watch the signature: the error slot drains to never. The compiler now knows no typed error is left.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "recovered",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/01_error-handling.ts",
+       "lines": "22",
+       "quote": "Effect.catchTag([\"ParseError\", \"ReservedPortError\"], (_) => Effect.succeed(3000))"
+      },
+      {
+       "label": "Catching Every Typed Error",
+       "url": "https://effect.website/docs/v4/error-management/expected-errors",
+       "quote": "It does not catch defects or interruptions."
+      },
+      {
+       "label": "Effect.catch",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "catch only handles recoverable errors. It will not recover from unrecoverable defects."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Yes. The error type lists only expected errors. A defect, such as an exception nobody handled, still stops the program.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Catching Every Typed Error",
+       "url": "https://effect.website/docs/v4/error-management/expected-errors",
+       "quote": "It does not catch defects or interruptions."
+      },
+      {
+       "label": "Effect.catch",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "catch only handles recoverable errors. It will not recover from unrecoverable defects."
+      },
+      {
+       "label": "Effect.die",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "Use when you need an `Effect` to report an unrecoverable defect instead of a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Reasons Within",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "AiError's reason is a union of RateLimitError, QuotaExceededError and SafetyBlockedError, so a caller of callModel would otherwise have to list all three in its error type.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "AiError",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "24",
+       "quote": "reason: Schema.Union([RateLimitError, QuotaExceededError, SafetyBlockedError])"
+      },
+      {
+       "label": "callModel",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "27",
+       "quote": "declare const callModel: Effect.Effect<string, AiError>"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "So you wrap them. One tagged error, the AiError, carries a reason field inside — itself a tagged union of the deeper causes. The signature stays one entry long.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AiError",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "23",
+       "quote": "export class AiError extends Schema.TaggedErrorClass<AiError>()(\"AiError\", {"
+      },
+      {
+       "label": "callModel",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "27",
+       "quote": "declare const callModel: Effect.Effect<string, AiError>"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Now call the model and let it fail. Out rolls a single AiError. Look through the shell: the reason inside is a rate limit, and it knows how long to wait. In the docs' example, thirty seconds.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleOneReason",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "35",
+       "quote": "Retry after ${reason.retryAfter} seconds"
+      },
+      {
+       "label": "Catching a Nested Reason",
+       "url": "https://effect.website/docs/v4/error-management/expected-errors",
+       "quote": "RateLimitError ({ retryAfter: 30 })"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "catchReason takes two tags: the parent error, then the reason within. The handler receives the inner value directly — you reach through the shell without ever unpacking it yourself.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleOneReason",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "30",
+       "quote": "Use `Effect.catchReason` to handle a specific reason type"
+      },
+      {
+       "label": "handleOneReason",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "35",
+       "quote": "(reason) => Effect.succeed(`Retry after ${reason.retryAfter} seconds`)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "catchReason handles one reason and leaves an unmatched one inside its AiError, which stays in the error type. With the optional catch-all handler every other reason is handled too, and the parent error leaves the type.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Catching Nested Error Reasons",
+       "url": "https://effect.website/docs/v4/error-management/expected-errors",
+       "quote": "Effect.catchReason handles one nested reason while keeping the parent error type for unmatched reasons"
+      },
+      {
+       "label": "test: ignores non-matching reason",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/test/Effect.test.ts",
+       "lines": "2734",
+       "quote": "assertExitFailure(exit, Cause.fail(new AiError({ reason })))"
+      },
+      {
+       "label": "handleOneReason",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "36",
+       "quote": "Optionally handle all the other reasons with a catch-all handler"
+      },
+      {
+       "label": "catchReason, its error type",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "(A3 extends unassigned ? ExtractTag<E, K> : never)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Effect.unwrapReason moves the nested reasons into the error channel in place of the parent error, for when they should not be handled on the spot.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "unwrapAndHandle",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "56",
+       "quote": "Use `Effect.unwrapReason` to move the reasons into the error channel"
+      },
+      {
+       "label": "Catching a Nested Reason",
+       "url": "https://effect.website/docs/v4/error-management/expected-errors",
+       "quote": "Use Effect.unwrapReason(errorTag) when the nested reasons should replace the parent error in the error channel instead of being handled immediately"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Effect.catchTags gives each of the three reasons its own handler: back off for the rate limit, increase the quota, and return a message that names the safety category.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handler for the rate limit",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "60",
+       "quote": "RateLimitError: (reason) => Effect.succeed(`Back off for ${reason.retryAfter} seconds`)"
+      },
+      {
+       "label": "handler for the quota",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "61",
+       "quote": "QuotaExceededError: (reason) => Effect.succeed(`Increase quota beyond ${reason.limit}`)"
+      },
+      {
+       "label": "handler for the safety block",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "62",
+       "quote": "SafetyBlockedError: (reason) => Effect.succeed(`Blocked by safety category: ${reason.category}`)"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The same shape organizes a web service. One users error wraps a missing user and a short search query. Each reason keeps its own status code.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "UsersError",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/51_http-server/fixtures/domain/UserErrors.ts",
+       "lines": "21",
+       "quote": "reason: Schema.Union([UserNotFound, SearchQueryTooShort])"
+      },
+      {
+       "label": "UserNotFound",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/51_http-server/fixtures/domain/UserErrors.ts",
+       "lines": "7",
+       "quote": "{ httpApiStatus: 404 }"
+      },
+      {
+       "label": "SearchQueryTooShort",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/51_http-server/fixtures/domain/UserErrors.ts",
+       "lines": "11",
+       "quote": "{ httpApiStatus: 422 }"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Flat errors stand in the error type one by one, ready for catchTags; a nested reason keeps one parent error in the type for whoever passes it on.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "unwrapAndHandle",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/04_errors/20_reason-errors.ts",
+       "lines": "57",
+       "quote": "handle them all with `Effect.catchTags` or other error handling combinators"
+      },
+      {
+       "label": "Catching Nested Error Reasons",
+       "url": "https://effect.website/docs/v4/error-management/expected-errors",
+       "quote": "keeping the parent error type for unmatched reasons"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Typed Map",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Effect<A, E, R> succeeds with A, fails with E, and requires the services R.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Effect module overview",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "can succeed with an A, fail with an E, and require services R"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Database is a Context.Service with the identifier \"myapp/db/Database\" and a query method returning rows or a DatabaseError.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Database",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/01_service.ts",
+       "lines": "18",
+       "quote": "\"myapp/db/Database\""
+      },
+      {
+       "label": "Database query",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/01_service.ts",
+       "lines": "14",
+       "quote": "query(sql: string): Effect.Effect<Array<unknown>, DatabaseError>"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A key is an Effect whose requirement is its own identifier, so yielding it inside a generator adds that identifier to R.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Key",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Context.ts",
+       "lines": "65",
+       "quote": "export interface Key<out Identifier, out Shape> extends Effect<Shape, never, Identifier> {"
+      },
+      {
+       "label": "Key",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Context.ts",
+       "lines": "55-57",
+       "quote": "A key is also an Effect value, so yielding it inside `Effect.gen` retrieves the service from the current fiber context"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A Context is a typed map of keys to implementations, its type records which keys it holds, and effects use it as their environment.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module overview",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Context.ts",
+       "lines": "5",
+       "quote": "and its type records which keys are present"
+      },
+      {
+       "label": "module overview",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Context.ts",
+       "lines": "6",
+       "quote": "Effects use contexts as their environment"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "runPromise takes an Effect whose requirements are never (the default R), so the layer must be provided before it can run.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Effect.runPromise",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "export const runPromise: <A, E>( effect: Effect<A, E>,"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "In the docs' tests a test layer (TodoRepo.layerTest) stands in for the live repository and keeps its rows in memory, in a Ref that starts empty. The program that asks for the key is unchanged.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "the test store",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/09_testing/20_layer-tests.ts",
+       "lines": "17",
+       "quote": "static readonly layer = Layer.effect(TodoRepoTestRef, Ref.make(Array.empty()))"
+      },
+      {
+       "label": "TodoRepo.layerTest",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/09_testing/20_layer-tests.ts",
+       "lines": "24-25",
+       "quote": "static readonly layerTest = Layer.effect(\n    TodoRepo,"
+      },
+      {
+       "label": "the test layer put in",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/09_testing/20_layer-tests.ts",
+       "lines": "94",
+       "quote": "layer(TodoRepo.layerTest)(\"TodoRepo\", (it) => {"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A Context.Reference has identifier never, so it adds nothing to R, and an empty context returns its default value.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Reference type",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Context.ts",
+       "lines": "328",
+       "quote": "export interface Reference<in out Shape> extends Service<never, Shape> {"
+      },
+      {
+       "label": "Reference default",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Context.ts",
+       "lines": "1319",
+       "quote": "The reference provides the default value when accessed from an empty context"
+      },
+      {
+       "label": "FeatureFlag",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/10_reference.ts",
+       "lines": "9",
+       "quote": "defaultValue: () => false"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Wiring Diagram",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A Layer describes how to acquire services, which services it needs to build them, and which errors can occur during acquisition.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Layer module",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "4-6",
+       "quote": "describes how to acquire one or more services, which services are required to build them, and which errors can occur during acquisition"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A Layer<ROut, E, RIn> provides ROut, can fail with E during construction, and requires RIn.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Layer type",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "47-49",
+       "quote": "represents ROut as the services this layer provides, E as the possible errors during layer construction, and RIn as the services this layer requires as dependencies"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "SqlClientLayer reads DATABASE_URL and runs SELECT 1 while it builds, so its error type includes ConfigError and SqlError.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SqlClientLayer",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "17",
+       "quote": "url: Config.redacted(\"DATABASE_URL\")"
+      },
+      {
+       "label": "layerConfig type",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/sql/pg/src/PgClient.ts",
+       "lines": "799",
+       "quote": "Layer.Layer<PgClient | Client.SqlClient, Config.ConfigError | SqlError>"
+      },
+      {
+       "label": "make: connects while building",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/sql/pg/src/PgClient.ts",
+       "lines": "181",
+       "quote": "try: () => pool.query(\"SELECT 1\")"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "UserRepository.layerNoDeps yields SqlClient, maps SqlError into UserRespositoryError, and requires SqlClient.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "layerNoDeps",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "39",
+       "quote": "const sql = yield* SqlClient.SqlClient"
+      },
+      {
+       "label": "layerNoDeps",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "47",
+       "quote": "Effect.mapError((reason) => new UserRespositoryError({ reason }))"
+      },
+      {
+       "label": "layerNoDeps type",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "33-35",
+       "quote": "UserRepository, never, SqlClient.SqlClient"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Layer.provide plugs one recipe into another and hides it. The client slides inside; from outside, only the repository is visible. Its need is gone from the type, and the construction risk is absorbed upward.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "layer",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "54",
+       "quote": "exposing only the UserRepository service"
+      },
+      {
+       "label": "layer type",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "56-57",
+       "quote": "UserRepository, Config.ConfigError | SqlError.SqlError"
+      },
+      {
+       "label": "provide",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1300",
+       "quote": "returning a layer that only provides the services from this layer"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "provideMerge is the same wiring with both surfaces kept: the client stays exposed for anyone else who needs it. You choose your surface area, and the type states it exactly.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "provideMerge",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1409",
+       "quote": "returning a layer that provides both sets of services"
+      },
+      {
+       "label": "layerWithSqlClient",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "63",
+       "quote": "exposing both the UserRepository and SqlClient services"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Layer.unwrap runs an Effect that reads config and returns the layer to use; the example picks the in-memory store when MESSAGE_STORE_IN_MEMORY is true, and the remote store otherwise, and consumers see only the service type.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "MessageStore.layer",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-unwrap.ts",
+       "lines": "54",
+       "quote": "Config.boolean(\"MESSAGE_STORE_IN_MEMORY\")"
+      },
+      {
+       "label": "MessageStore.layer",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-unwrap.ts",
+       "lines": "53",
+       "quote": "Read config inside an Effect, then choose which concrete layer to use."
+      },
+      {
+       "label": "unwrap type",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1127",
+       "quote": "self: Effect<Layer<A, E1, R1>, E, R>"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "No. Within one build a shared layer is built once and reused. Layer.fresh builds it again for each user.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MemoMap",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "190",
+       "quote": "The MemoMap prevents duplicate construction of the same layer instance"
+      },
+      {
+       "label": "memoization example",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "2090-2094",
+       "quote": "// constructed Counter // same Counter: true // constructed Counter // constructed Counter // same Counter: false"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The scope a layer is built in runs every finalizer registered while the layer was acquired, when it closes.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "launch",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "2113",
+       "quote": "When the returned effect is interrupted, the layer scope is closed"
+      },
+      {
+       "label": "launch",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "2113-2114",
+       "quote": "all finalizers registered during layer acquisition are run"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Scope Closes",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "A release registered by acquireRelease is guaranteed to run when its scope closes, and a scope closes when its effect completes, which includes a defect.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Effect.acquireRelease",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "is guaranteed to run when that scope closes"
+      },
+      {
+       "label": "Effect.scoped",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "Runs an effect with a scope that closes when the effect completes"
+      },
+      {
+       "label": "Die",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Cause.ts",
+       "lines": "126",
+       "quote": "untyped defect, access via .defect"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "A scope exists for a workflow that acquires scoped resources, and it closes when the effect completes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Effect.scoped",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "Use to acquire scoped resources for the duration of a single workflow"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Layers build their services in that scope, so the mailer stacked on the transporter adds its own plate. Acquisition runs bottom up: the transporter first, then the mailer on top. The stack keeps that order.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "provide",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1308-1309",
+       "quote": "the dependency layer is built first"
+      },
+      {
+       "label": "Mailer.layer",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/05_resources/10_acquire-release.ts",
+       "lines": "103",
+       "quote": "Layer.provide(Smtp.layer)"
+      },
+      {
+       "label": "build",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "56",
+       "quote": "build(memoMap: MemoMap, scope: Scope.Scope)"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Finalizers run last registered first, and a dependency is built before its dependent, so dependents are released before the things they depend on.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "scopeCloseFinalizers",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "3745",
+       "quote": "for (let i = arr.length - 1; i >= 0; i--) {"
+      },
+      {
+       "label": "close",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Scope.ts",
+       "lines": "511",
+       "quote": "Close scope - finalizers run in reverse order of registration"
+      },
+      {
+       "label": "provide",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1308-1309",
+       "quote": "the dependency layer is built first"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A scope closes when its effect completes, and a registered release is guaranteed to run then with the Exit that closed it. So a transporter that was opened closes even when the mailer built on it fails, with a failure exit.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Effect.acquireRelease",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "is guaranteed to run when that scope closes"
+      },
+      {
+       "label": "Effect.scoped",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "Runs an effect with a scope that closes when the effect completes"
+      },
+      {
+       "label": "Effect.acquireRelease",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "The finalizer receives the Exit value used to close the scope"
+      },
+      {
+       "label": "Effect.onExit",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "Ensures that a cleanup function runs whether this effect succeeds, fails, or is interrupted"
+      },
+      {
+       "label": "test: interruption with provide",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/test/Layer.test.ts",
+       "lines": "278",
+       "quote": "const env = layer2.pipe(Layer.provide(layer1), Layer.build)"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Fork a heartbeat into the scope — it logs every five seconds, forever — and it lives exactly as long as the scope does. The scope closes; the fiber is interrupted mid-sleep.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BackgroundTask",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/05_resources/20_layer-side-effects.ts",
+       "lines": "15",
+       "quote": "while (true) {"
+      },
+      {
+       "label": "BackgroundTask",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/05_resources/20_layer-side-effects.ts",
+       "lines": "16",
+       "quote": "yield* Effect.sleep(\"5 seconds\")"
+      },
+      {
+       "label": "Effect.forkScoped",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "Fiber will be interrupted when scope closes"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "LayerMap builds one DatabasePool layer per tenant key, each with its own scope, and releases a pool that is idle for the one-minute idle time.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "PoolMap",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/05_resources/30_layer-map.ts",
+       "lines": "53",
+       "quote": "lookup: (tenantId: string) => DatabasePool.layer(tenantId)"
+      },
+      {
+       "label": "PoolMap",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/05_resources/30_layer-map.ts",
+       "lines": "62",
+       "quote": "idleTimeToLive: \"1 minute\""
+      },
+      {
+       "label": "PoolMap",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/05_resources/30_layer-map.ts",
+       "lines": "61",
+       "quote": "If a pool is not used for this duration, it is released automatically."
+      },
+      {
+       "label": "RcMap entry",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/RcMap.ts",
+       "lines": "350",
+       "quote": "scope: Scope.makeUnsafe(),"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Only expected errors are in the error channel; defects and interruptions are not caught by catch.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Catching Every Typed Error",
+       "url": "https://effect.website/docs/v4/error-management/expected-errors",
+       "quote": "It does not catch defects or interruptions."
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Requirements sit in the R slot as keys, and a Context or a layer fills each one; provide hides the dependency and provideMerge keeps it exposed.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "module overview",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Context.ts",
+       "lines": "5",
+       "quote": "its type records which keys are present"
+      },
+      {
+       "label": "provide",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1300",
+       "quote": "returning a layer that only provides the services from this layer"
+      },
+      {
+       "label": "provideMerge",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1409",
+       "quote": "returning a layer that provides both sets of services"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "A scope runs the finalizers registered in it, last registered first, and each finalizer is passed the Exit that closed the scope.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "scopeCloseFinalizers",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "3745",
+       "quote": "for (let i = arr.length - 1; i >= 0; i--) {"
+      },
+      {
+       "label": "scopeMakeUnsafe",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "3820",
+       "quote": "finalizerStrategy: \"sequential\" | \"parallel\" = \"sequential\""
+      },
+      {
+       "label": "Effect.acquireRelease",
+       "url": "https://raw.githubusercontent.com/Effect-TS/effect-smol/3a1128c7684e04d34d9f541f77adaac38a513056/packages/effect/src/Effect.ts",
+       "quote": "The finalizer receives the Exit value used to close the scope"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

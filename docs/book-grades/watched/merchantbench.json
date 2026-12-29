@@ -1,0 +1,494 @@
+{
+ "slug": "merchantbench",
+ "title": "The Long Game",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "e315abf75cbe057c",
+ "watchedAt": "2026-12-29T13:25:31.686Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every number matches its quote: 59.46, 217.61, 27.3% (ch4 0:08–0:19), 62% to 37% (ch4 0:28–0:44), 3.3% and 55.1% (ch4 1:11–1:24), 355 of 523 (ch4 1:01–1:09). Two overreaches hold it back: ch4 0:53 makes the false theory the cause of the shelf shrinking, where the paper only says 'while its shelf contracted'; ch3 0:22 presents available, pending and unresolved as what the finance views return, but the source lists cash balance, committed funds, settlements and fines.",
+  "depth": "The mechanisms are real and specific: the 48-hour late fine, the 0 to 168 hour uniform settlement draw, cash spent at order time, the 50-listing cap, and the rolling 30-day sustained-window measure. It falls short where an expert would press: 27.3% sets a three-run model mean against a three-person human mean (ch4 0:08 to 0:19), and the run-to-run spread is shown for the models but not for the human baseline (ch4 1:11 to 1:24).",
+  "clarity": "Chapters 1 to 3 are speakable, with one idea per beat and terms like 'ordered', 'late' and 'store rating' introduced before use. Chapter 4 is dense: 'sustained window' and 'effective windows' are defined on screen but not in the voice, and the spoken figures at ch4 0:08 ('two hundred seventeen point six one thousand') are hard to hear. 'Sale kept, fine' at ch2 0:41 reads as 'all right' when the outcome carries a fine.",
+  "story": "The 'one purchase' hook at ch1 0:02 returns as the 'early listing' wake at ch1 1:02, and the ch2 'keep or change?' question at 1:02 carries into ch3's 'revisit' loop and ch4's policies that never change. Ch4 closes on 'only a three-run average' at 1:21, a memorable last line. The ch2 question is never answered outright, which reads as deliberate but leaves the arc open.",
+  "visual": "The ch2 timeline and 'trace it back' arc carry their ideas, and ch4's bars and grids read at stage size. It is held under 8 by a card collision at ch2 0:44 to 0:47 (the 'returnless refund' card runs into the 'late fine, RMB' coin), by the crowded ch3 tool rack, by low-contrast italic fog labels in ch1 at 0:26 to 0:33, and by blank beats in ch4.",
+  "sync": "Labels land 0.2 to 0.5 s after their words, no number arrives early, and 27.3% (0:16) and 55.1% (1:17) appear with their narration. Gaps: ch4 0:26 to 0:27, where 99.4% shows for under a second; ch1 0:34, where the fog clears while 'stay behind the observation boundary' is still being said; and ch4 0:46 to 0:50, a static grid for four seconds.",
+  "sound": "No slips, -17.3 LUFS in all four chapters, pauses between 1.1 and 1.8 s, and numbers spoken in full with 'renminbi' written out for the ear. It is held back by ch1 running at about 167 wpm with four hurried lines time-stretched to 168, which may sound processed; by one ch2 line at 171 wpm; and by a ch3 line at 105 wpm, under the 110 floor.",
+  "curiosity": "The closing idea is sharp: a three-run average hides a 55% spread, and an agent can keep firing tools while it stops revising. The article and sources sit under the player, so a curious viewer can go straight to the paper and the code."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "The 'returnless refund' card runs into the 'late fine, RMB' label, so both are partly unreadable from 0:45 to 0:49. The measured overlap check missed it.",
+   "fix": "Move the outcome row below the cash bar, or shorten the card so it ends before the fine label.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The outcome cards say 'cost comes back' and 'cost lost', but the cash bar and store-rating gauge do not change, so the chapter's central payoff is only a label.",
+   "fix": "Refill the cash bar on refund + return and leave it flat on returnless refund, and animate the store-rating needle when the rating changes.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "The third outcome card, 'returnless refund', runs into the 'late fine, RMB' label and its coin at the top right for about three seconds, so the text collides.",
+   "fix": "Narrow or re-space the three outcome cards, or move the late-fine coin above the card row, so the cards clear the top-right corner.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The narration says 'one false traffic theory shrinks a shelf from forty-seven listings to three', which makes the theory the cause. The paper says the shelf contracted while the agent held the false theory, from 47 listings on day 54 to 3 on day 322.",
+   "fix": "Say what the paper says: the agent held a false theory that removing weak listings would concentrate traffic, and over the same period its shelf fell from 47 listings on day 54 to 3 on day 322.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "major",
+   "problem": "The narration says model configurations 'range from barely one tenth to roughly two thirds or more'. It omits that the ReAct setup reaches 99.4% of windows, nearly the human 100%, which the source states. The 99.4% label is on screen for about one second (0:27).",
+   "fix": "Say the full range in speech, for example 'from one tenth up to 99 percent, and one setup nearly matches the humans', and keep the 99.4% label on screen for at least two seconds.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The fog of hidden state clears at 0:34 while the narrator is still saying 'stay behind the observation boundary'. No boundary is drawn, so the idea is not shown.",
+   "fix": "Draw the boundary line and keep the fog on screen until the sentence ends.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Lines usually run at 167 wpm, and four hurried lines were time-stretched down to 168 wpm, which can sound processed.",
+   "fix": "Re-record the four hurried lines at a natural pace instead of stretching them.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The grey italic labels 'future demand', 'hidden risks' and 'recovery schedules' sit on fog clouds with little contrast, so they are hard to read at stage size.",
+   "fix": "Give the labels a solid backing or raise their contrast against the fog.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "Orange dots circle the score ring while the caption says 'no points along the way', so the picture seems to contradict the words.",
+   "fix": "Remove the dots during that line, or give them a different shape from the order wake.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "Four lines were sped up to fit the picture, then the player slowed the voice back to 168 wpm, so the voice sounds time-stretched.",
+   "fix": "Shorten those lines so they read at a natural pace without stretching.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The three outcomes named (bad review, refund, returnless refund) read as the full list, but the source also includes cancellation.",
+   "fix": "Say 'among them', or add cancellation to the list.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "One line runs at 171 wpm, just over the 170 ceiling.",
+   "fix": "Trim a word or two from that line so it lands under 170.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The bad-review card reads 'sale kept, fine'. 'Fine' suggests all is well, but the outcome carries a platform fine, and the chapter's point depends on that cost.",
+   "fix": "Change the label to 'sale kept, fined' or 'sale kept, fine RMB'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The 'returnless refund' card runs into the 'late fine, RMB' readout in the top-right corner, so the two labels collide.",
+   "fix": "Shift the outcome cards left, or move the fine readout lower.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Procurement cash' is never defined, though the whole chapter depends on it.",
+   "fix": "On first use, add 'the money paid to the supplier'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "Both withheld tools are called 'trend tools', but the source describes only hot_search_terms as a hot-search trend tool.",
+   "fix": "Say 'a market summary and a hot-search trend tool'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "One line runs at 105 wpm, under the 110 floor. The measure does not say which line it is.",
+   "fix": "Identify the slow line and tighten it, or confirm that the pauses in 'observe, decide, mutate' are intended.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "'Two trend tools' is loose: the withheld market_brief is a market summary, and only hot_search_terms is a trend tool.",
+   "fix": "Say 'two lookup tools, a market summary and hot-search trends'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The narration says the finance and order queries expose money that is 'available, pending, or still unresolved'. The cited views list cash balance, committed funds, expected settlements and fines. The bars are labelled as a sketch on screen, but the voice presents the three levels as what the tools return.",
+   "fix": "Name the fields the views actually return, and keep the three-level bars labelled as a sketch.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The memory note fades out over the 'the simulator' header, so two labels overlap during the transition.",
+   "fix": "Fade the note out before the panel header changes, or move the header.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The last line says coherence is aimed 'at the final net assets, all year', but the loop never shows net assets, so the closing picture has no payoff for the score.",
+   "fix": "Put a net-assets card at the centre of the loop, or on its arc, as the thing the loop turns toward.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The three levels 'available, pending, unresolved' are the author's framing. The cited text lists the cash balance, security deposit, committed funds, expected settlements, fines and closure conditions. The 'a sketch, not data' note is small.",
+   "fix": "Name the real fields ('cash balance', 'committed funds', 'expected settlements'), or say plainly that the three levels are a simplification.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "'Two trend tools' is stated as fact, but only hot_search_terms is described in the source as a trend tool. market_brief is described as a market summary.",
+   "fix": "Say 'two market and trend tools', or name only hot_search_terms as the trend tool.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'Ending the step closes the decision hook' uses a term the viewer never learns. The stage shows only 'window closed'.",
+   "fix": "Say 'Ending the step closes the window for decisions', matching the on-screen label.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "While the memory document fades out, the 'the simulator' label overlaps the 'the agent's own notes: an example' heading for about a second.",
+   "fix": "Finish the fade before the panel label swaps, or stagger the two labels.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The 99.4% and 66.1% labels are on screen for under a second, so the narration's 'two thirds or more' has no number a viewer can read.",
+   "fix": "Hold the labels until the sentence ends, or add a readable line such as 'up to 99.4% (ReAct)'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The on-stage definition of an effective window ('any tool call except end_of_step') is not in any cited quote, so it cannot be checked against the sources.",
+   "fix": "Cite the paper's definition or the code line for it under this chapter's sources.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The narration says the agent declared the store 'unrecoverable', but the quoted source says only 'this judgment'.",
+   "fix": "Quote the paper's exact wording for the declaration, or narrate it the way the paper states it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "27.3% compares a three-run model mean with a mean from three beginners. The narration names the three beginners but never treats the sample size as a caveat.",
+   "fix": "Say in the narration that the human baseline is three people, so 27.3% is a rough comparison.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The stage is empty for about 1.5 s at 0:27 to 0:28 and again at 0:44 to 0:46, while the narration continues.",
+   "fix": "Crossfade each chart into the next instead of clearing to black.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "'Roughly two thirds or more' leaves out that one ReAct configuration reaches 99.4%. The stage shows it at 0:27 but the voice never says it, so the contrast is softer than the data.",
+   "fix": "Give the ranges as numbers: 10.6 to 99.4 percent under ReAct and 17.8 to 66.1 percent under Hermes.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'The strongest setup' is never shown as the best of 16 configurations, on screen or in the voice, so a viewer cannot tell what it is strongest against.",
+   "fix": "Say 'the highest of 16 setups' in the first line, or put '16 setups' on the bar chart.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "'Two hundred seventeen point six one thousand' and 'fifty-nine point four six thousand renminbi' are hard to hear as numbers, because the unit comes after the decimal.",
+   "fix": "Round for the ear, for example 'about 217 thousand renminbi, against about 59 thousand', and keep the exact figures on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The strategic grid holds still from 0:46 to 0:50 while the voice says 'can break while tools keep firing'. The tool pulses start only on 'tools'.",
+   "fix": "Start the tool-call pulses at the beginning of the line, or animate the grid's cells while the line is read.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The stage goes blank for about a second at 0:28, 0:39 and 0:44 between beats, which is a dead moment in a chapter that otherwise keeps moving.",
+   "fix": "Hold the last chart until the next one lands, or cross-fade between them.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'Another agent declares the store unrecoverable' does not say this is one run, while the source says 'one Hermes Kimi K2.6 run'. A viewer may take it as typical behaviour.",
+   "fix": "Say 'In one Hermes Kimi run, an agent declares the store unrecoverable'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "When the human bar arrives, the Qwen bar shrinks from about 180 px to about 49 px, though its value (59.46) is unchanged. There is no axis, so it reads as Qwen dropping.",
+   "fix": "Keep Qwen's bar at a fixed height and show the human bar on a broken axis, or label the rescale ('same 59.46, new scale').",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The stage is blank for about a second between the sustained-window chart and the Q1 grid, while the narration is still finishing its last clause.",
+   "fix": "Hold the sustained-window bars until 'Qwen' is spoken, or bring the Q1 grid in earlier.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "For about four seconds the same static shelf sits on screen while the narration explains strategic coherence. Tool calls only start at 0:50.",
+   "fix": "Start the tool-call animation at 0:46 so the shelf moves while the narration says 'serve the long goal'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "'One false traffic theory shrinks a shelf from forty-seven listings to three' asserts causation. The source only says the false inference and the contraction happened together ('while'), though it does tie the theory to removing weak listings.",
+   "fix": "Phrase it as concurrence: 'A false traffic theory ran while the shelf shrank from forty-seven listings to three.'",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The run-to-run dots in the variability chart are invented, and the on-screen caption 'an example, not the real runs' is small. The narration never says the spread is illustrative.",
+   "fix": "Say 'an illustration' in the narration, or show only the three summary numbers without dots.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The 523-window grid has no legend. Dim squares mean 'no action' and purple means 'acted', but nothing on screen or in the narration says so.",
+   "fix": "Label the two colours on the stage ('no action' / 'acted') when the grid appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Figures are read as 'fifty-nine point four six thousand renminbi' and 'two hundred seventeen point six one thousand'. The thousand after the decimals is hard to parse by ear.",
+   "fix": "Say the figure as a whole number in speech: 'about fifty-nine thousand, four hundred sixty renminbi'.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 1:01 to 1:05: the 'trace it back' arc runs from the listing to the sale, and 'keep or change?' appears above it. The picture carries the idea its line states, and it ties the chapter back to the 'early listing' wake from chapter 1.",
+ "confidence": "high on visuals, timing and the stage, since I read every page and sheet and took the measured figures as given; medium on the sourcing judgments, since several quotes are paraphrases. Not judged: how the audio actually sounds, the 'effective window' definition (the end_of_step exclusion, which the quoted sources don't state), and any label too small to read on the sheets.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Every number I checked matches its quote: 8,760 is 365×24, 730 is 8,760÷12, 27.3% is 59.46÷217.61, and the 3.3%, 55.1%, 62→37%, 47→3 listings and 355-of-523 windows all match. Three claims go past their sources: ch3 at 0:09 calls both withheld tools 'trend tools' though only hot_search_terms is one, ch4 at 0:30 defines an effective window that no cited quote gives, and ch4 at 0:59 says 'unrecoverable' where the quoted line says only 'this judgment'.",
+   "depth": "The mechanisms are real and specific: the 48-hour late fine, the 0 to 168 hour uniform settlement draw, cash spent at order time, the 50-listing cap, and the rolling 30-day sustained-window measure. It falls short where an expert would press: 27.3% sets a three-run model mean against a three-person human mean (ch4 0:08 to 0:19), and the run-to-run spread is shown for the models but not for the human baseline (ch4 1:11 to 1:24).",
+   "clarity": "Terms are introduced before use (step, decision window, order states, outcome, net assets), and each beat is one picture and one speakable sentence. It is held back at ch4 0:28 to 0:36, where the grids of effective windows have no legend saying one square is one decision window, and a small grey definition is the only explanation.",
+   "story": "The 'one purchase' hook at ch1 0:02 returns as the 'early listing' wake at ch1 1:02, and the ch2 'keep or change?' question at 1:02 carries into ch3's 'revisit' loop and ch4's policies that never change. Ch4 closes on 'only a three-run average' at 1:21, a memorable last line. The ch2 question is never answered outright, which reads as deliberate but leaves the arc open.",
+   "visual": "Most frames carry their idea: the cash bar, the shelf grid, the wake and the 355-of-523 grid. It is held back by a text collision at ch2 0:45 to 0:49, where the 'returnless refund' card runs into 'late fine, RMB'; by ch2 0:52 to 0:56, where 'cost comes back' and 'cost lost' change nothing on the cash bar; and by stage blanks at ch4 0:27 to 0:28 and 0:44 to 0:46.",
+   "sync": "Labels land 0.2 to 0.5 s after their words, no number arrives early, and 27.3% (0:16) and 55.1% (1:17) appear with their narration. Gaps: ch4 0:26 to 0:27, where 99.4% shows for under a second; ch1 0:34, where the fog clears while 'stay behind the observation boundary' is still being said; and ch4 0:46 to 0:50, a static grid for four seconds.",
+   "sound": "No slips, -17.3 LUFS in all four chapters, pauses between 1.1 and 1.8 s, and numbers spoken in full with 'renminbi' written out for the ear. It is held back by ch1 running at about 167 wpm with four hurried lines time-stretched to 168, which may sound processed; by one ch2 line at 171 wpm; and by a ch3 line at 105 wpm, under the 110 floor.",
+   "curiosity": "The closing idea is sharp: a three-run average hides a 55% spread, and an agent can keep firing tools while it stops revising. The article and sources sit under the player, so a curious viewer can go straight to the paper and the code."
+  },
+  {
+   "accuracy": "Nearly every number matches its quote: 59.46, 217.61, 27.3% (ch4 0:08–0:19), 62% to 37% (ch4 0:28–0:44), 3.3% and 55.1% (ch4 1:11–1:24), 355 of 523 (ch4 1:01–1:09). Two overreaches hold it back: ch4 0:53 makes the false theory the cause of the shelf shrinking, where the paper only says 'while its shelf contracted'; ch3 0:22 presents available, pending and unresolved as what the finance views return, but the source lists cash balance, committed funds, settlements and fines.",
+   "depth": "Chapter 2 gives the real mechanism: the 48-hour promise, the 3 RMB fine, the up-to-168-hour settlement wait, and the three outcomes with their different cash effects. Chapter 4 gives three named metrics with their numbers. Chapters 1 and 3 stay at overview: the 26 tools and the observe-decide loop are named but not explained, and the operational/strategic split in ch4 is shown as labels rather than mechanism.",
+   "clarity": "Chapters 1 to 3 are speakable, with one idea per beat and terms like 'ordered', 'late' and 'store rating' introduced before use. Chapter 4 is dense: 'sustained window' and 'effective windows' are defined on screen but not in the voice, and the spoken figures at ch4 0:08 ('two hundred seventeen point six one thousand') are hard to hear. 'Sale kept, fine' at ch2 0:41 reads as 'all right' when the outcome carries a fine.",
+   "story": "The arc is clear: the wager (ch1), a delayed-outcome mechanism that answers it (ch2), the tools and loop (ch3), and the proof in data (ch4). The 'early listing' wake planted in ch1 returns at 1:02, and ch2's 'trace it back' arc pays it off. The closing line 'only a three-run average' lands. Chapter 3 is the weakest link: it closes on a loop that never returns to the net-assets score it names.",
+   "visual": "The ch2 timeline and 'trace it back' arc carry their ideas, and ch4's bars and grids read at stage size. It is held under 8 by a card collision at ch2 0:44 to 0:47 (the 'returnless refund' card runs into the 'late fine, RMB' coin), by the crowded ch3 tool rack, by low-contrast italic fog labels in ch1 at 0:26 to 0:33, and by blank beats in ch4.",
+   "sync": "Labels land 0.2 to 0.5 s after their word and no number comes early; I checked every page and every sheet. The only long hold is ch4 0:46 to 0:50, where the strategic grid sits still while the voice reads 'can break while tools keep firing' and the tool pulses start only on 'tools'.",
+   "sound": "Pace is 126 to 137 wpm per chapter, line by line 105 to 171, with no slips and an even level. The risks are the spoken figures in ch4 and 'Qwen', which has no pronunciation help. Ch3 line 0 at 105 wpm sits below the 110 band.",
+   "curiosity": "'Trace it back' and 'keep or change?' ask a sharp question the viewer carries out. The false memory note and 'only a three-run average' make you want the runs behind the numbers. The code links are in the sources, but the book never asks the viewer to look at them."
+  },
+  {
+   "accuracy": "Most numbers and quotes hold: 8,760 steps and 365 days (ch1 0:09), the 48-hour promise and 3 RMB fine (ch2 0:16), the 168-hour settlement window (ch2 0:30), 59.46 vs 217.61 = 27.3% (ch4 0:08-0:16), and 355 of 523 windows (ch4 0:58). The main weakness is ch4 0:18, where 'model configurations range from barely one tenth to roughly two thirds or more' hides that one ReAct setup reaches 99.4%, nearly the human 100%. That 99.4% label stays on screen for about one second (ch4 0:27). Two smaller framings go beyond the cited text: ch3 0:33 names 'available, pending, unresolved' levels the sources do not use, and ch3 0:07 calls market_brief a trend tool, which only hot_search_terms is described as.",
+   "depth": "The mechanics are concrete: the 48-hour clock, the 168-hour settlement draw, the 50-listing cap, the 62% to 37% quarterly drop, and the three-run coefficient of variation. The 'why' is thinner. Ch3 never says why hiding the trend tools changes what the agent can know, the memory document gets one example and no discussion of how often it misleads, and the effective-window metric is defined only by its label.",
+   "clarity": "Lines are short and mostly speakable, and each beat carries one idea. Several terms are used without definition: 'procurement cash' (ch2 0:00), 'returnless refund' (ch2 0:44), and 'decision hook' (ch3 0:46). Ch4 says 'Qwen', 'Hermes' and 'ReAct' with no gloss beyond a small label. Ch4 also reads numbers as 'fifty-nine point four six thousand', which is hard to follow by ear.",
+   "story": "The arc is clear. Ch1 sets the wager and plants the 'early listing' wake (0:35), ch2 traces delayed cash back to a listing ('keep or change?', 1:02), ch3 builds the observe-decide-mutate-close-revisit loop, and ch4 tests the wager with data. The planted wake returns at ch1 1:02, and the book closes on 'only an average', which is worth remembering.",
+   "visual": "The cash bar, the mystery box that stays until the outcome lands, and the loop diagram carry their ideas well. Weaker frames: ch1 leans on a ring and counter with many words that repeat the caption, ch4's 523-window grid has no colour legend, and ch4's Qwen bar visibly shrinks when the human bar arrives. The ch2 returnless-refund card also runs into the late-fine readout (ch2 0:44-0:47).",
+   "sync": "Labels land within about 0.3 to 0.5 s of the word they show, and no number appears early. The loop, the auto-purchase, the 48-hour countdown, the wake and the counters all track the voice. Held back by ch4 0:46-0:50, where the same static shelf sits for four seconds while the narration explains strategic coherence, and by a one-second blank stage at ch4 0:28.",
+   "sound": "No slips, even loudness (-17.3 LUFS, no music), and a pace of 122 to 171 wpm, usually 147 to 167. Held back by ch1, where four lines had to be sped up and then slowed back to 168 wpm, so the voice is time-stretched. Ch4's decimal figures are also clumsy for the ear.",
+   "curiosity": "The split between operational coherence (keep acting, follow up) and strategic coherence (serve the goal, revise what fails) is a sharp model. The 'three runs, so only an average' close makes the viewer want the raw runs, and the sources link to the code that defines the rules."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.25,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 7.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

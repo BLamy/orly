@@ -1,0 +1,878 @@
+{
+ "version": 1,
+ "slug": "explained-classical-ml",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "k-Nearest Neighbors: Memory as a Model",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Neighbors-based learning builds no general model; it stores the training data, so training amounts to keeping every example.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "1.6.2. Nearest Neighbors Classification",
+       "url": "https://scikit-learn.org/stable/modules/neighbors.html",
+       "quote": "it does not attempt to construct a general internal model, but simply stores instances of the training data"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Nothing is computed until a question arrives, and then brute force compares the new point with every stored example, which quickly becomes infeasible as the data grows.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "1.6.4. Nearest Neighbors, algorithms",
+       "url": "https://scikit-learn.org/stable/modules/neighbors.html",
+       "quote": "the brute-force approach quickly becomes infeasible"
+      },
+      {
+       "label": "Wikipedia: k-nearest neighbors algorithm",
+       "url": "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm",
+       "quote": "all computation is deferred until function evaluation"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "With k = 1, the prediction is the label of the single closest stored training example.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia: k-nearest neighbors algorithm",
+       "url": "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm",
+       "quote": "The special case where the class is predicted to be the class of the closest training sample"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The set of questions closest to one stored point is that point's Voronoi cell, so the map of 1-nearest-neighbor answers is a partition into such cells.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia: Voronoi diagram",
+       "url": "https://en.wikipedia.org/wiki/Voronoi_diagram",
+       "quote": "Although a normal Voronoi cell is defined as the set of points closest to a single point in S"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "With k = 1 a single noisy point decides the answer for its own surroundings, so the boundary wraps around it; a larger k reduces the effect of that noise.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia: k-nearest neighbors algorithm",
+       "url": "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm",
+       "quote": "generally, larger values of k reduces effect of the noise on the classification"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "With seven voters a single mislabeled neighbor is outvoted by its surroundings, so the boundary smooths out as k grows.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "1.6.2. Nearest Neighbors Classification",
+       "url": "https://scikit-learn.org/stable/modules/neighbors.html",
+       "quote": "Classification is computed from a simple majority vote of the nearest neighbors of each point"
+      },
+      {
+       "label": "Wikipedia: k-nearest neighbors algorithm",
+       "url": "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm",
+       "quote": "generally, larger values of k reduces effect of the noise on the classification"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Push on to twenty five voters and the map keeps softening. But there is a limit: ask everyone, and every question gets the same answer, wherever it sits.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "1.6.2. Nearest Neighbors Classification",
+       "url": "https://scikit-learn.org/stable/modules/neighbors.html",
+       "quote": "Classification is computed from a simple majority vote of the nearest neighbors of each point"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Leave-one-out validation holds each point out in turn, predicts it from the rest, and counts the mistakes.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "3.1.2.1.3. Leave One Out (LOO)",
+       "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+       "quote": "LeaveOneOut (or LOO) is a simple cross-validation. Each learning set is created by taking all the samples except one"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The scene's own leave-one-out run on its 80 seeded points counts 9 mistakes at k=1, 8 at k=39, and 6 or 7 for k from 3 to 25; the general rule is that both extremes do worse than the middle, and the best k depends on the data.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia: k-nearest neighbors algorithm",
+       "url": "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm",
+       "quote": "The best choice of k depends upon the data"
+      },
+      {
+       "label": "1.6.2. Nearest Neighbors Classification",
+       "url": "https://scikit-learn.org/stable/modules/neighbors.html",
+       "quote": "is highly data-dependent"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Beyer et al. show that as dimensionality grows the nearest and farthest distances approach each other, so the nearest point carries less information about closeness.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Beyer et al. 1999, abstract",
+       "url": "https://members.loria.fr/MOBerger/Enseignement/AVR/Exposes/beyer.pdf#page=1",
+       "quote": "as dimensionality increases, the distance to the nearest data point approaches the distance to the farthest data point"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "On the scene's 100 uniform random points, (farthest minus nearest) divided by nearest is about 244 in one dimension and 0.29 in one hundred; the scene measured these. The general rule is Beyer et al.'s: the gap shrinks as dimension grows, and the effect can appear by 10 to 15 dimensions.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Beyer et al. 1999, abstract",
+       "url": "https://members.loria.fr/MOBerger/Enseignement/AVR/Exposes/beyer.pdf#page=1",
+       "quote": "this effect can occur for as few as 10-15 dimensions"
+      }
+     ]
+    },
+    {
+     "id": "c1-11",
+     "claim": "Beyer et al. find that under these conditions the concept of nearest neighbor is no longer meaningful, because the nearest point is not meaningfully nearer than the rest.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Beyer et al. 1999, section 2",
+       "url": "https://members.loria.fr/MOBerger/Enseignement/AVR/Exposes/beyer.pdf#page=8",
+       "quote": "the concept of nearest neighbor is no longer meaningful"
+      }
+     ]
+    },
+    {
+     "id": "c1-12",
+     "claim": "A small k fits the noise and a large k blurs the boundary; the best k depends on the data and is chosen by a heuristic search, not by guessing.",
+     "caption": 12,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wikipedia: k-nearest neighbors algorithm",
+       "url": "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm",
+       "quote": "but make boundaries between classes less distinct"
+      },
+      {
+       "label": "Wikipedia: k-nearest neighbors algorithm",
+       "url": "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm",
+       "quote": "A good k can be selected by various heuristic techniques"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Decision Trees: Twenty Questions with Data",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "Two equal groups of points have an entropy of log2(2) = 1 bit, the most a two-class room can have; the scene's room has 0.929 bits, near that.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Shannon 1948, section 1",
+       "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=1",
+       "quote": "the resulting units may be called binary digits, or more briefly bits"
+      },
+      {
+       "label": "Shannon 1948, section 6",
+       "url": "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=11",
+       "quote": "H is a maximum and equal to … when all the pi are equal"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A good question splits the room so the two sides, taken together, are purer than the whole. The drop in entropy is called information gain, and the tree is simply greedy for it.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia: decision tree learning",
+       "url": "https://en.wikipedia.org/wiki/Decision_tree_learning",
+       "quote": "calculate the information gain achieved by splitting"
+      },
+      {
+       "label": "1.10. Decision Trees",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "greedy exhaustive search over all available features and all possible thresholds"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The tree tries every feature and every threshold, scores each split by its impurity, and takes the best one.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "1.10.7. Decision tree algorithms",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "greedy exhaustive search over all available features and all possible thresholds"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Gain is the parent's entropy minus the size-weighted entropies of the two sides: 0.929 - (42/90 x 0.893 + 48/90 x 0.250) = 0.379, about four tenths of a bit, which is the scene's own value.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "1.10.7. Decision tree algorithms",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "computed using an impurity function or loss function"
+      },
+      {
+       "label": "1.10.7.1. Classification criteria",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "Log Loss or Entropy:"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The right region (48 points, entropy 0.250) is nearly pure and the left (42 points, entropy 0.893) is still mixed; the procedure is applied recursively, so the next question is asked of the left region.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "1.10.7. Decision tree algorithms",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "the same splitting procedure is then applied recursively to each partition"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A search over the cuts in the left region gives the best gain of 0.622 at 0.589, about six tenths of a bit, by the same gain formula as before.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "1.10.7. Decision tree algorithms",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "greedy exhaustive search over all available features and all possible thresholds"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Each room answers with the class holding the largest share of its points, so the points it gets wrong are the minority ones; the scene's run counts four of those across the three rooms, so 86 of 90 are right.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "1.10.7.1. Classification criteria",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "be the proportion of class k observations in node"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Each split is a threshold on one feature, so the boundary is made of axis-aligned rectangles, and a tree's predictions are piecewise constant rather than smooth.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "1.10. Decision Trees, limitations",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "neither smooth nor continuous, but piecewise constant approximations"
+      },
+      {
+       "label": "Wikipedia: decision tree learning",
+       "url": "https://en.wikipedia.org/wiki/Decision_tree_learning",
+       "quote": "The splitting is based on a set of splitting rules based on classification features"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "A tree grown until every point has its own room memorizes noise: it fits the training data perfectly and generalizes badly.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "1.10. Decision Trees, limitations",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "Decision-tree learners can create over-complex trees that do not generalize the data well. This is called overfitting."
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "So real trees are kept small: limit the depth, require a minimum room size, or prune afterward. Knowing when to stop asking is most of the craft.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "1.10. Decision Trees, limitations",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "Mechanisms such as pruning, setting the minimum number of samples required at a leaf node or setting the maximum depth of the tree"
+      }
+     ]
+    },
+    {
+     "id": "c2-11",
+     "claim": "A decision tree scores splits by entropy, takes the locally best split, applies the same procedure to each side, and stops early to avoid memorizing.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "1.10. Decision Trees, limitations",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "such as the greedy algorithm where locally optimal decisions are made at each node"
+      },
+      {
+       "label": "1.10.7. Decision tree algorithms",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "the same splitting procedure is then applied recursively to each partition"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Ensembles: The Wisdom of Weak Learners",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "Trees are unstable: small changes in the data can give a different tree, so their error is mostly variance rather than bias.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Breiman 1996, abstract",
+       "url": "https://www.stat.berkeley.edu/~breiman/bagging.pdf#page=2",
+       "quote": "The vital element is the instability"
+      },
+      {
+       "label": "1.10. Decision Trees, limitations",
+       "url": "https://scikit-learn.org/stable/modules/tree.html",
+       "quote": "Decision trees can be unstable because small variations in the data might result in a completely different tree being generated"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Bootstrap samples are drawn with replacement from the one real dataset, and one tree is fit to each, giving many different trees.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Breiman 1996, section 1, p. 3",
+       "url": "https://www.stat.berkeley.edu/~breiman/bagging.pdf#page=3",
+       "quote": "but with replacement, from L"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Averaging trees cancels the errors they do not share; how much cancels depends on how correlated the trees are, since the forest's error depends on the correlation between them.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Breiman 2001, abstract",
+       "url": "https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf#page=1",
+       "quote": "The generalization error of a forest of tree classifiers depends on the strength of the individual trees in the forest and the correlation between them"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "At one fixed input, one tree wobbles by nearly six hundredths. The thirty tree average wobbles by about one hundredth: variance about twenty eight times smaller.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Breiman 2001, abstract",
+       "url": "https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf#page=1",
+       "quote": "The generalization error of a forest of tree classifiers depends on the strength of the individual trees in the forest and the correlation between them"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Averaging independent errors divides variance by the number of voters. That single line of statistics is the heart of the random forest, though its trees are never fully independent.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Breiman 2001, section 3",
+       "url": "https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf#page=7",
+       "quote": "the randomness injected has to minimize the correlation"
+      },
+      {
+       "label": "Breiman 2001, section 3",
+       "url": "https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf#page=7",
+       "quote": "The forests studied here consist of using randomly"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Boosting trains weak learners one at a time and raises the weights of the points the last one got wrong; bagging builds its voters from resamples, which can be trained in parallel.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Freund and Schapire 1999, section 2",
+       "url": "https://cseweb.ucsd.edu/~yfreund/papers/IntroToBoosting.pdf#page=2",
+       "quote": "classified examples are increased so that the weak learner is forced to focus on the hard examples"
+      },
+      {
+       "label": "Breiman 1996, section 1, p. 3",
+       "url": "https://www.stat.berkeley.edu/~breiman/bagging.pdf#page=3",
+       "quote": "but with replacement, from L"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "AdaBoost starts every point at the same weight, and the first stump is the best single cut under those weights; the scene's own run has that stump miss four of the sixty points.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Freund and Schapire 1999, section 2",
+       "url": "https://cseweb.ucsd.edu/~yfreund/papers/IntroToBoosting.pdf#page=2",
+       "quote": "Initially, all weights are set equally, but on each round, the weights of incorrectly"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The update multiplies each wrong point's weight by a factor above one and each right point's by a factor below one, then renormalizes, so wrong points grow heavier and right ones shrink.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Freund and Schapire 1999, section 2",
+       "url": "https://cseweb.ucsd.edu/~yfreund/papers/IntroToBoosting.pdf#page=2",
+       "quote": "classified examples are increased so that the weak learner is forced to focus on the hard examples"
+      },
+      {
+       "label": "Wikipedia: AdaBoost, algorithm",
+       "url": "https://en.wikipedia.org/wiki/AdaBoost",
+       "quote": "Update weights"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Each stump's voting weight is calculated from its weighted error rate, and the ensemble answers with the weighted vote of its stumps.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wikipedia: AdaBoost, algorithm",
+       "url": "https://en.wikipedia.org/wiki/AdaBoost",
+       "quote": "use this to calculate the weight"
+      },
+      {
+       "label": "Freund and Schapire 1999, section 2",
+       "url": "https://cseweb.ucsd.edu/~yfreund/papers/IntroToBoosting.pdf#page=2",
+       "quote": "Notice that the error is measured with respect to the distribution"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "AdaBoost's training error drops exponentially fast with the number of rounds, so the scene's run going from four mistakes to one to zero by round five is consistent with the theory.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Freund and Schapire 1999, section 4",
+       "url": "https://cseweb.ucsd.edu/~yfreund/papers/IntroToBoosting.pdf#page=4",
+       "quote": "the training error drops exponentially fast"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "Of the 29 challenge-winning Kaggle solutions published in 2015, 17 used XGBoost, a boosting system.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Chen and Guestrin 2016 (XGBoost), section 1",
+       "url": "https://arxiv.org/abs/1603.02754",
+       "quote": "Among the 29 challenge winning solutions"
+      },
+      {
+       "label": "Chen and Guestrin 2016 (XGBoost), section 1",
+       "url": "https://arxiv.org/abs/1603.02754",
+       "quote": "published at Kaggle’s blog during 2015, 17 solutions used XGBoost"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Support Vector Machines: The Widest Street",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A separable set has infinitely many separating lines: a line can be tilted or shifted slightly and still get every point right, and the perceptron article says such problems admit many solutions.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia: perceptron",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "problems may admit many solutions of varying quality"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A line that passes close to the points is less safe on new data: in general, the larger the margin, the lower the generalization error.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "1.4. Support Vector Machines",
+       "url": "https://scikit-learn.org/stable/modules/svm.html",
+       "quote": "since in general the larger the margin the lower the generalization error of the classifier"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The maximum-margin hyperplane lies halfway between the two parallel hyperplanes that are as far apart as possible.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia: support vector machine",
+       "url": "https://en.wikipedia.org/wiki/Support_vector_machine",
+       "quote": "the maximum-margin hyperplane is the hyperplane that lies halfway between them"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The street's width is 2 over the length of w. With w = (0.707, 1.405), the length is about 1.573, so the width is about 1.27, the scene's solved value; no wider street keeps every point outside, by the definition of the maximum margin.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia: support vector machine",
+       "url": "https://en.wikipedia.org/wiki/Support_vector_machine",
+       "quote": "Geometrically, the distance between these two hyperplanes is … so to maximize the distance between the planes we want to minimize"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The model depends on a few support vectors, the training points that sit on the margin boundaries; the other points do not affect it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "1.4.1. Classification",
+       "url": "https://scikit-learn.org/stable/modules/svm.html",
+       "quote": "depends on some subset of the training data, called the support vectors"
+      },
+      {
+       "label": "1.4. Support Vector Machines",
+       "url": "https://scikit-learn.org/stable/modules/svm.html",
+       "quote": "with three samples on the margin boundaries"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A soft margin lets some points fall inside the street and charges a penalty for each. C sets how strong that penalty is, and smaller C means more regularization.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "1.4.1. Classification, mathematical formulation",
+       "url": "https://scikit-learn.org/stable/modules/svm.html",
+       "quote": "The penalty term C controls the strength of this penalty, and as a result, acts as an inverse regularization parameter"
+      },
+      {
+       "label": "1.4.1. Classification, mathematical formulation",
+       "url": "https://scikit-learn.org/stable/modules/svm.html",
+       "quote": "while incurring a penalty when a sample is misclassified or within the margin boundary"
+      },
+      {
+       "label": "1.4.1. Classification, parameters",
+       "url": "https://scikit-learn.org/stable/modules/svm.html",
+       "quote": "decreasing C corresponds to more regularization"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "No straight line separates the exclusive-or pattern, so no line can be the street.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia: perceptron",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "It cannot solve any linearly nonseparable vectors, such as the Boolean exclusive-or problem"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The polynomial kernel with r = 1 and d = 2 is (x·y + 1) squared; the kernel trick applies maximum-margin classification in a higher dimensional space.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia: support vector machine, kernels",
+       "url": "https://en.wikipedia.org/wiki/Support_vector_machine",
+       "quote": "Polynomial (inhomogeneous): k ( x i , x j ) = ( x i ⋅ x j + r ) d"
+      },
+      {
+       "label": "Wikipedia: support vector machine",
+       "url": "https://en.wikipedia.org/wiki/Support_vector_machine",
+       "quote": "suggested a way to create nonlinear classifiers by applying the kernel trick to maximum-margin hyperplanes"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "All four corners get a positive weight, so all four are support vectors on the margin, and their decision values are exactly +1, +1, -1, -1, as the scene's run shows.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "1.4. Support Vector Machines",
+       "url": "https://scikit-learn.org/stable/modules/svm.html",
+       "quote": "the support vectors are the samples within the margin boundaries"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The SVM keeps the widest margin, carries the model in a few boundary points, and uses a kernel to build the boundary when no straight line works.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "1.4.1. Classification",
+       "url": "https://scikit-learn.org/stable/modules/svm.html",
+       "quote": "depends on some subset of the training data, called the support vectors"
+      },
+      {
+       "label": "Wikipedia: support vector machine",
+       "url": "https://en.wikipedia.org/wiki/Support_vector_machine",
+       "quote": "suggested a way to create nonlinear classifiers by applying the kernel trick to maximum-margin hyperplanes"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Clustering: Structure Without Labels",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "K-means begins with k arbitrary centers, assigns each point to its nearest center, and moves each center to the mean of its assigned points, repeating until nothing moves.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Arthur and Vassilvitskii 2007, section 1",
+       "url": "https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf#page=1",
+       "quote": "begins with k arbitrary centers"
+      },
+      {
+       "label": "Arthur and Vassilvitskii 2007, section 1",
+       "url": "https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf#page=1",
+       "quote": "Each point is then assigned to the nearest center, and each center is recomputed as the center of mass of all points assigned to it"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Each pass can only lower the within-cluster sum of squares (the inertia); the scene's run shows it falling from 707 to 77 on the first pass.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Arthur and Vassilvitskii 2007, section 1",
+       "url": "https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf#page=1",
+       "quote": "is monotonically decreasing, which ensures"
+      },
+      {
+       "label": "2.3.2. K-means",
+       "url": "https://scikit-learn.org/stable/modules/clustering.html",
+       "quote": "minimizing a criterion known as the inertia or within-cluster sum-of-squares"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Assign, average, assign, average. By the fifth pass nothing moves: thirty five is where this start stops. Each step lowers the number, so it always settles.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "2.3.2. K-means",
+       "url": "https://scikit-learn.org/stable/modules/clustering.html",
+       "quote": "Given enough time, K-means will always converge, however this may be to a local minimum"
+      },
+      {
+       "label": "2.3.2. K-means",
+       "url": "https://scikit-learn.org/stable/modules/clustering.html",
+       "quote": "This is highly dependent on the initialization of the centroids"
+      },
+      {
+       "label": "Arthur and Vassilvitskii 2007, section 1",
+       "url": "https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf#page=1",
+       "quote": "There are many natural examples for which the algorithm generates arbitrarily bad clusterings"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "K-means suits general-purpose clustering of compact groups of similar size and flat shape, which is the case of the round blobs.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "2.3. Clustering, overview table: K-Means row, 'Use case' column",
+       "url": "https://scikit-learn.org/stable/modules/clustering.html",
+       "quote": "General-purpose, even cluster size, flat geometry"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "K-means assumes clusters are convex and isotropic, of equal variance, so one broad and one tight cluster break its assumption.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "2.3.2. K-means",
+       "url": "https://scikit-learn.org/stable/modules/clustering.html",
+       "quote": "Inertia makes the assumption that clusters are convex and isotropic"
+      },
+      {
+       "label": "2.3.2. K-means",
+       "url": "https://scikit-learn.org/stable/modules/clustering.html",
+       "quote": "groups of equal variance"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The boundary between two centers is their perpendicular bisector, halfway between them, since a point belongs to the nearest center; the scene's run counts nine points on the wrong side, and k-means responds poorly to elongated clusters.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia: Voronoi diagram",
+       "url": "https://en.wikipedia.org/wiki/Voronoi_diagram",
+       "quote": "the set of points closest to a single point in S"
+      },
+      {
+       "label": "2.3.2. K-means",
+       "url": "https://scikit-learn.org/stable/modules/clustering.html",
+       "quote": "It responds poorly to elongated clusters"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "A Gaussian mixture model gives each component its own spread and weight and treats membership as a probability, and it is fitted by expectation-maximization.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "2.1. Gaussian mixture models",
+       "url": "https://scikit-learn.org/stable/modules/mixture.html",
+       "quote": "A Gaussian mixture model is a probabilistic model that assumes all the data points are generated from a mixture of a finite number of Gaussian distributions with unknown parameters"
+      },
+      {
+       "label": "2.1. Gaussian mixture models, estimation",
+       "url": "https://scikit-learn.org/stable/modules/mixture.html",
+       "quote": "a well-founded statistical algorithm to get around this problem by an iterative process"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Fitting by EM sets each component's spread and weight from the data; the scene's run gives spreads of 0.64 and 0.16 and weights of 0.7 and 0.3.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "2.1. Gaussian mixture models",
+       "url": "https://scikit-learn.org/stable/modules/mixture.html",
+       "quote": "with unknown parameters"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "A Gaussian mixture model generalises k-means by including information about the covariance structure of the data.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "2.1. Gaussian mixture models",
+       "url": "https://scikit-learn.org/stable/modules/mixture.html",
+       "quote": "as generalizing k-means clustering to incorporate information about the covariance structure of the data"
+      },
+      {
+       "label": "2.3.2. K-means",
+       "url": "https://scikit-learn.org/stable/modules/clustering.html",
+       "quote": "groups of equal variance"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

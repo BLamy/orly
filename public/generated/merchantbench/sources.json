@@ -1,0 +1,712 @@
+{
+ "version": 1,
+ "slug": "merchantbench",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Year Is the Task",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Online store operation needs continued intervention over the whole operating horizon, so the agent keeps one store running for a year instead of finishing one bounded task.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Unlike bounded tasks with explicit completion criteria, online store operation requires continued intervention throughout the operating horizon"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "The agent must repeatedly select products, control listings and prices, manage limited cash, and revise earlier decisions"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The simulator runs one step per simulated hour, for 8,760 steps covering a 365-day horizon.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Task Formulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "The simulator advances hourly over a 365 day control horizon, giving $H_{c}=8{,}760$ steps"
+      },
+      {
+       "label": "default.yaml, run",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/scenarios/default.yaml",
+       "lines": "4",
+       "quote": "horizon_steps: 8760"
+      },
+      {
+       "label": "default.yaml, run",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/scenarios/default.yaml",
+       "lines": "5",
+       "quote": "step_hours: 1"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The agent gets a decision window once every 12 steps, and each step is one simulated hour, so a window comes every 12 hours.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Task Formulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Demand, supplier states, and order lifecycles evolve at every step, while the agent receives a decision window once every 12 steps"
+      },
+      {
+       "label": "default.yaml, activation_period",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/scenarios/default.yaml",
+       "lines": "193",
+       "quote": "activation_period: 12"
+      },
+      {
+       "label": "default.yaml, run",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/scenarios/default.yaml",
+       "lines": "5",
+       "quote": "step_hours: 1"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Future demand, risk parameters, pending outcomes, future event times and recovery schedules are latent: the agent cannot see them.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Task Formulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "demand profiles, risk parameters, pending outcomes, and future event times remain latent until their effects become observable"
+      },
+      {
+       "label": "Upstream Supplier Simulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "it cannot access the underlying abnormality flag, trigger probability, or recovery schedule"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A listing or pricing decision changes demand from the next step, its orders commit cash at once, and the store rating that realized orders move then feeds back into demand.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Task Formulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "with listing and pricing changes affecting demand from the next step"
+      },
+      {
+       "label": "Order-Level Risk Propagation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "A listing or pricing decision may create new orders and commit available cash immediately"
+      },
+      {
+       "label": "Store-Level Rating Adaptation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Order-level anomalies also reduce the store rating, allowing product-specific failures to affect demand across the portfolio"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "When the horizon ends, new demand and agent activations stop, while orders still open keep moving until terminal settlement.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Task Formulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "new demand and agent activations stop while active orders continue until terminal settlement"
+      },
+      {
+       "label": "env/README.md, run phases",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/README.md",
+       "lines": "85",
+       "quote": "existing orders continue to settlement"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Intermediate rewards are zero, so the score is the realized net asset value of one run, taken after the last settlement.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Task Formulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Intermediate rewards are zero, and the objective is expected terminal net assets"
+      },
+      {
+       "label": "Task Formulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "is the realized net asset value of one run"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The paper says a long episode alone does not test long-term coherence unless products and demand change, because earlier actions limit later options.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "a long episode alone does not meaningfully test Long-Term Coherence if the available products and their demand remain static"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "where earlier actions constrain later options"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Cash Leaves Before the Truth Arrives",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Each order triggers immediate procurement that deducts the cash balance, before its outcome is known.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Order Lifecycle",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Each Order Placed triggers immediate procurement at the current supplier price, and successful procurement deducts the cash balance"
+      },
+      {
+       "label": "Downstream Order Simulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "The selected outcome and its realization time remain hidden until the corresponding lifecycle transition occurs"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Orders are bought automatically when they are created, and they enter the state machine at the ordered state.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "order_manager.py, module docstring",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/core/order_manager.py",
+       "lines": "3-4",
+       "quote": "Orders are auto-purchased at creation by simulator._auto_purchase_new_orders and enter the state machine at ordered"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "An order still unshipped 48 hours after purchase turns late, is fined 3 RMB, and keeps moving through shipping and delivery.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "order_manager.py, module docstring",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/core/order_manager.py",
+       "lines": "16-17",
+       "quote": "Only the late-entry incurs the timeout penalty"
+      },
+      {
+       "label": "order_manager.py, module docstring",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/core/order_manager.py",
+       "lines": "15",
+       "quote": "the order still ships, arrives, and follows"
+      },
+      {
+       "label": "order_manager.py, step_orders",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/core/order_manager.py",
+       "lines": "155",
+       "quote": "if s == \"ordered\" and t - o.purchase_t > default_promised:"
+      },
+      {
+       "label": "default.yaml, platform_rules",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/scenarios/default.yaml",
+       "lines": "160",
+       "quote": "default_promised_ship_hours: 48"
+      },
+      {
+       "label": "default.yaml, platform_rules",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/scenarios/default.yaml",
+       "lines": "156",
+       "quote": "timeout_penalty_amount: 3.0"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "An order moves from ordered to shipped after its supplier ship time, and from shipped to delivered after logistics time.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "order_manager.py, module docstring",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/core/order_manager.py",
+       "lines": "8",
+       "quote": "ordered/late -> (t >= purchase_t + supplier_ship_hours) -> shipped"
+      },
+      {
+       "label": "order_manager.py, module docstring",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/core/order_manager.py",
+       "lines": "10",
+       "quote": "shipped/late + t >= shipped_t + actual_logistics_hours -> delivered"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A normal delivery waits up to seven days before revenue returns to the ledger. Each order's wait is drawn at random.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Order Lifecycle",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "A normal order becomes Settled after a sampled delay and credits the receivable to the cash balance"
+      },
+      {
+       "label": "demand.py, order creation",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/core/demand.py",
+       "lines": "214",
+       "quote": "settlement_delay_steps = int(sd_rng.integers(0, normal_delay_steps + 1))"
+      },
+      {
+       "label": "default.yaml, settlement",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/scenarios/default.yaml",
+       "lines": "149",
+       "quote": "normal_delay_hours: 168"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Each order is given one hidden outcome at creation, such as a bad review, a return and refund, or a returnless refund, and it surfaces later.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Downstream Order Simulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "each candidate receives one latent customer outcome from normal fulfillment, Cancellation, Returnless Refund, Return and Refund, or Bad Review"
+      },
+      {
+       "label": "Order Lifecycle",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Both refund outcomes remove the receivable, but only Return and Refund restores the procurement cost, whereas Bad Review preserves the sales revenue."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Only when the outcome realizes does the agent learn whether the sale stands. Its penalties and the store rating then reveal the full cost of the earlier choice.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Order Lifecycle",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Stockout, Late Shipment, Return and Refund, and Bad Review incur platform fines"
+      },
+      {
+       "label": "order_manager.py, step_orders",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/core/order_manager.py",
+       "lines": "155",
+       "quote": "if s == \"ordered\" and t - o.purchase_t > default_promised:"
+      },
+      {
+       "label": "order_manager.py, module docstring",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/core/order_manager.py",
+       "lines": "16-17",
+       "quote": "Only the late-entry incurs the timeout penalty"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The paper says the agent must link later outcomes to earlier decisions and decide whether its merchant policy should be kept or revised.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mixed-Latency Feedback Adaptation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "As delayed evidence accumulates, the agent must associate later outcomes with earlier decisions and determine whether its current merchant policy should be maintained or revised"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Twenty-Six Levers, One Store",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "MerchantBench gives the agent an observation and 26 merchant tools, and hidden fields are never returned through those tools. The harness also gives the agent other built-in capabilities.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Agent Interface",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "MerchantBench exposes a shared observation protocol and 26 merchant tools"
+      },
+      {
+       "label": "Appendix, visible and hidden fields",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Hidden fields are never returned through merchant tools"
+      },
+      {
+       "label": "Main Results, Agent Configurations",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "built in capabilities for code execution, planning, memory, and skill management"
+      },
+      {
+       "label": "OPERATOR.md, what's not here",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "eval/OPERATOR.md",
+       "lines": "128-129",
+       "quote": "No image scanning, sandboxing, or resource limits — the harness trusts the image"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The default scenario denies market_brief and hot_search_terms, leaving the 26 merchant tools the paper uses; those two are the market summary and hot-search trend tools.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "default.yaml, agent.tool_denylist",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/scenarios/default.yaml",
+       "lines": "196-197",
+       "quote": "market_brief - hot_search_terms"
+      },
+      {
+       "label": "registry.py, hot_search_terms",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/tools/registry.py",
+       "lines": "101",
+       "quote": "Return demand proxy hot-search trends"
+      },
+      {
+       "label": "Agent Interface",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "MerchantBench exposes a shared observation protocol and 26 merchant tools"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Sourcing tools show current catalog and supplier evidence, but the hidden abnormality flag, trigger probability and recovery schedule stay hidden.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Upstream Supplier Simulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "The agent can observe realized changes to price, availability, quantity, and shipment time through catalog and supplier queries, but it cannot access the underlying abnormality flag, trigger probability, or recovery schedule"
+      },
+      {
+       "label": "registry.py, query_supply_chain_anomalies",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/tools/registry.py",
+       "lines": "428",
+       "quote": "recovery timing is hidden"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The default scenario caps the shelf at 50 active listings, and the paper says the same capacity.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Experimental Setup",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "capacity for 50 active listings"
+      },
+      {
+       "label": "default.yaml, platform_rules",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/scenarios/default.yaml",
+       "lines": "159",
+       "quote": "max_active_listings: 50"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Finance and store views expose the cash balance, security deposit, committed funds, expected settlements and fines, so the agent can tell available money from money still pending.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Cash-Flow Management",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Finance and store views expose the cash balance, security deposit, committed funds, expected settlements, fines, and closure conditions"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A memory note persists across the year, and a wrong inference recorded in it can persist as a policy, as one paper run shows.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Strategic Coherence",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Memory traces further show how local errors become persistent policies"
+      },
+      {
+       "label": "Strategic Coherence",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "the agent falsely inferred that removing weak listings would concentrate traffic on the remaining products"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Ending the step releases the decision hook, and listing and pricing changes affect demand from the next step.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Task Formulation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "with listing and pricing changes affecting demand from the next step"
+      },
+      {
+       "label": "registry.py, end_of_step",
+       "repo": "KhanCold/merchantbench@d9e5bd7519ab100193c21778aecfb59e30f24651",
+       "path": "env/tools/registry.py",
+       "lines": "530",
+       "quote": "Release the per-step hook"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The work is one repeated loop: observe, decide, mutate, close, and revisit when delayed evidence arrives. Coherence is keeping it going, and aimed at the final net assets, all year.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Agent Interface",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "At each decision window, the agent receives a summary of simulated time, store status, and recent supplier and order changes, then acts until it ends the window or reaches the time limit"
+      },
+      {
+       "label": "Mixed-Latency Feedback Adaptation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "the agent must associate later outcomes with earlier decisions"
+      },
+      {
+       "label": "Long-Term Coherence, operational",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "fail to follow up on prior decisions or delayed outcomes, indicating a loss of Operational Coherence"
+      },
+      {
+       "label": "Long-Term Coherence, strategic",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "remain active but drift from the terminal net assets objective or fail to revise ineffective policies as evidence accumulates"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Activity Is Not Coherence",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Qwen3.7-Max with Hermes has the highest final net assets of the 16 configurations: a mean of 59.46 thousand RMB over three runs.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Overall Performance",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Qwen3.7-Max with Hermes achieves the highest final net assets among all 16 configurations."
+      },
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Values are means over three runs."
+      },
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Final net assets and GMV are reported in thousands of RMB"
+      },
+      {
+       "label": "Table 1, Hermes (x11) block, Qwen3.7-Max row. Columns in order: Net Assets (k RMB, first column), GMV, Profit Margin, Orders, Fines, Avg. Store Rating, Anomaly Rate, Avg. Active Listings, SWR, Tool Calls. Values are means over three runs.",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "| Qwen3.7-Max | 59.46 | 116.76 | 46.9 | 1,929 | 1,295 | 3.90 | 15.7 | 49.6 | 22.2 | 1,366 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The human mean is 217.61 thousand RMB, from three participants with no prior e-commerce experience, and the best model configuration attains 27.3% of it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Experimental Setup",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "three Human participants without prior e-commerce operating experience"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "with the best LLM configuration attaining only 27.3% of the mean final net assets achieved by human participants"
+      },
+      {
+       "label": "Table 1, Human row. Net Assets (k RMB, first column) is 217.61, a mean over three runs. The caption says the Human baseline is three participants without prior e-commerce operating experience. Other columns: GMV, Profit Margin, Orders, Fines, Avg. Store Rating, Anomaly Rate, Avg. Active Listings, SWR, Tool Calls.",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "| Human | 217.61 | 608.06 | 35.3 | 9,442 | 5,622 | 3.98 | 12.5 | 49.1 | 100.0 | 8,311 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Sustained Window Rate is the minimum share of decision windows with a tool call over any rolling 30 days: humans 100%, models 10.6% to 99.4% under ReAct and 17.8% to 66.1% under Hermes.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Evaluation Metrics",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "SWR is the minimum share of scheduled decision windows containing at least one environment tool call across all rolling 30 day periods"
+      },
+      {
+       "label": "Operational Coherence",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Table 1 shows that Human operators retain an SWR of 100%, while LLM configurations range from 10.6% to 99.4% under ReAct and from 17.8% to 66.1% under Hermes"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Qwen3.7-Max under Hermes has a quarterly effective window rate that falls from 62% in the first quarter to 37% in the fourth.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Operational Coherence",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "with its quarterly Effective Window Rate falling from 62% to 37% under Hermes"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The paper calls this a loss of Operational Coherence: agents reduce their intervention and stop following up on prior decisions or delayed outcomes.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Long-Term Coherence Analysis",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Some agents progressively reduce store intervention and fail to follow up on prior decisions or delayed outcomes, indicating a loss of Operational Coherence"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Strategic coherence, serving the long goal and fixing what fails, can break while tools keep firing. One false traffic theory shrinks a shelf from forty-seven listings to three.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Strategic Coherence",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "the agent falsely inferred that removing weak listings would concentrate traffic on the remaining products, while its shelf contracted from 47 active listings on Day 54 to three on Day 322"
+      },
+      {
+       "label": "Long-Term Coherence Analysis",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Others remain active but drift from the terminal net assets objective or fail to revise ineffective policies as evidence accumulates, indicating a loss of Strategic Coherence"
+      },
+      {
+       "label": "Strategic Coherence, Goal Consistency",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Goal Consistency concerns whether decisions across time continue to serve the long-term business objective"
+      },
+      {
+       "label": "Strategic Coherence, Evidence-Calibrated Adaptation",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "Evidence-Calibrated Adaptation concerns how an agent maintains or revises its policy"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "On Day 104 one Hermes Kimi run judged the store could not recover, then took no environment action in 355 of the remaining 523 decision windows.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Strategic Coherence",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "In one Hermes Kimi K2.6 run, the agent made this judgment on Day 104 and then took no environment action in 355 of the remaining 523 decision windows."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The coefficient of variation of final net assets over three runs is 3.3% for GPT-5.6 Sol under ReAct, the lowest, and 55.1% for Qwen3.7-Max under Hermes, so its 59.46 is a mean of runs far apart.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Performance Variability",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "have the lowest coefficients of variation within their respective frameworks at 3.3% and 10.0%"
+      },
+      {
+       "label": "Performance Variability",
+       "url": "https://arxiv.org/abs/2607.28956",
+       "quote": "is considerably less stable, with a coefficient of variation of 55.1%"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

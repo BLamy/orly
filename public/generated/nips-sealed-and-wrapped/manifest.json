@@ -5,6 +5,44 @@
   "subtitle": "NIP-44 encryption and NIP-17 private messages",
   "animal": "animal.webp",
   "accent": "#34d399",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,14 +52,14 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        9.613,
-        23.023,
-        32.717,
-        40.762,
-        52.593,
-        62.879
+        14.502,
+        31.448,
+        43.92,
+        54.984,
+        68.404,
+        79.602
       ],
-      "duration": 75.371
+      "duration": 93.795
     },
     {
       "number": 2,
@@ -31,14 +69,14 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        9.125,
-        22.733,
-        34.448,
-        47.253,
-        58.898,
-        70.149
+        11.036,
+        26.332,
+        39.881,
+        55.108,
+        68.242,
+        80.581
       ],
-      "duration": 82.014
+      "duration": 93.546
     },
     {
       "number": 3,
@@ -48,15 +86,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        11.494,
-        21.967,
-        34.377,
-        48.031,
-        59.188,
-        71.657,
-        81.015
+        13.926,
+        24.876,
+        38.472,
+        52.678,
+        65.109,
+        79.067,
+        89.618
       ],
-      "duration": 93.809
+      "duration": 107.024
     },
     {
       "number": 4,
@@ -66,15 +104,15 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        11.018,
-        23.173,
-        35.643,
-        48.263,
-        58.805,
-        69.544,
-        80.423
+        12.392,
+        25.992,
+        39.819,
+        53.96,
+        64.967,
+        77.203,
+        89.589
       ],
-      "duration": 89.072
+      "duration": 103.767
     },
     {
       "number": 5,
@@ -84,15 +122,15 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        12.539,
-        25.02,
-        40.055,
-        55.345,
-        66.549,
-        78.844,
-        93.09
+        13.796,
+        27.831,
+        44.353,
+        59.484,
+        72.362,
+        86.905,
+        102.735
       ],
-      "duration": 105.93
+      "duration": 117.933
     }
   ]
 }
