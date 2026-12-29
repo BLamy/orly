@@ -1,0 +1,451 @@
+{
+ "slug": "explained-mech-interp",
+ "title": "Mechanistic Interpretability",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "5d725c83cb4986ac",
+ "watchedAt": "2026-12-29T11:47:43.579Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 8,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most stage numbers agree with the narration and the quotes support the lines: 227/240 and 0.993 (ch1, 1:23 and 1:17), cos 72° = 0.31 (ch2, 1:15), 9/9 against 0/9 (ch4, 1:16; ch5, 0:44), and a lowest match of 0.961 (ch3, 1:01). Three claims overreach. Ch2 at 0:28 says 'nearly nothing' beside 0.20 and 0.29. Ch5 at 1:29 claims 'specificity of the damage', but only head one's pattern was checked. Ch1 at 1:02 says 'two clean clouds' while 13 points sit on the wrong side at 1:23.",
+  "depth": "The mechanisms are real and checkable: the pentagon arithmetic in ch2 (1:13), the 0/9 versus 9/9 scoreboard in ch5, and the probe's cosine in ch1. It stays at toy scale. Mean ablation is named at ch5 1:34 but never run, the probe's 227/240 is measured on the same 240 points it trained on (ch1 1:19), and the sparsity penalty in ch3 0:52 is described without naming the L1 term or the decoder's role.",
+  "clarity": "Terms are defined on screen before they are used (feature, neuron, linear probe, dictionary, head, attention weight, softmax, circuit, ablate, mean ablation), and lines are speakable with one idea per beat. It is held back by 'crushed' with unlabelled 0.20, 0.29 and 0.07 (ch2 0:26) and by the 0.31 labels that point at the wrong arms (ch2 1:13).",
+  "story": "The chapters hand off well: 'intervention comes in chapter 5' (ch1 1:33), 'test it: next' (ch3 1:37), 'proof is next' (ch4 1:46), and the probe, superposition, SAE and circuit chain pays off in order. The 'used by the model?' question raised in ch1 and ch3 is answered only for induction heads in ch5, never for the probed or SAE directions, so the arc drops its own question.",
+  "visual": "The frames are legible: captions are about 22 px and the labels read. The visual language is consistent (dots, arrows, counters, grids), and the induction-head frames (ch4 0:43–1:36) carry the idea with labels landing on the arcs. It is held back by the 0.31 labels (ch2 1:13), a one-second cross-fade with overlapping text at ch1 0:16, 'arbitrary axis 1' hidden under the probe line and dots (ch1 0:36–0:52), and a closing red 0/9 frame with an empty 'circuits' tile (ch5 1:55–2:03).",
+  "sync": "Labels land within about half a second of their words (median 0 to 0.5 s), no number arrives early, and every chapter keeps moving. The one real miss is ch5 at 0:25: the 'predicted behavior dies? / nothing else breaks?' checkboxes appear unticked and vanish by 0:29, so the question the narration raised is never answered on screen.",
+  "sound": "Chapter pace is 136–149 wpm, inside the band. Lines run 115–168 wpm, with the lines the speaker hurried (three or four per chapter in ch1–ch4) time-compressed to 168, which is at the top of the band. There are no slips, loudness is about -17 LUFS, and the longest pause is 1.46 s (ch2). The script is written for the ear: 'seventy two degrees', spoken decimals, and 'dot product' rather than symbols. I judged this from the measures, not by listening, so compression artifacts are unknown.",
+  "curiosity": "Each chapter asks a sharp question: where the attribute was written, whether anything can recover planted directions from the mixture, and whether the circuit actually causes the behavior. Each leaves a usable model, such as interference as a cost you can compute. It points to papers rather than to code, so the curiosity it creates stops short of the implementation."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "The narration says the other three features are 'crushed to nearly nothing', but the stage shows 0.20 and 0.29 under 'crushed, in our run' (0:26–0:38). The numbers are not defined, and 0.2 to 0.3 of a unit arrow is not nearly nothing.",
+   "fix": "Define the numbers on screen (length as a share of a unit arrow) and say 'to a fifth or a third of their length', or drop the numbers.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:13",
+   "severity": "major",
+   "problem": "Narration and caption say 'f2 and f3 each read 0.31'. In the pentagon frames the two 0.31 labels sit beside the f4 and f5 arms, while the dotted lines from f1 end on the f2 and f3 arms. A viewer can read the labels as f4 and f5. This is read from the reduced page; I could not crop it to confirm the exact positions.",
+   "fix": "Place each 0.31 on its dotted line or at the f2 and f3 arms, in those features' colours.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "The narration says the other three features are 'crushed to nearly nothing', but the stage shows 0.20, 0.29 and 0.07 under 'crushed, in our run'. A viewer reads 0.20 as a fifth of full strength, and the number has no unit.",
+   "fix": "Define the number on screen (for example, 'strength relative to the top feature') and say 'much weaker' instead of 'nearly nothing', or show norms that really are near zero.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "The 'crushed, in our run' values 0.20, 0.29 and 0.07 have no unit or reference, and the kept features are not shown with a comparable value. The narration's 'nearly nothing' cannot be checked from the screen, and 0.29 does not look like nothing.",
+   "fix": "Label what the number measures, show a kept feature's value beside it, and state the scale (for example 'kept features = 1.0').",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:30",
+   "severity": "major",
+   "problem": "The narration says 'That proof is next' (1:30), and the caption reads 'used by the model? ... test it: next' (1:36–1:39). Chapter 4 is about circuits and chapter 5 ablates attention heads. No sparse-autoencoder direction is ever ablated or steered, so the question stays open.",
+   "fix": "Add a short ablation of one dictionary feature (remove its direction and show the change in prediction) in ch5, or change the promise so it says the proof is for heads only.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The narration calls the circuit 'Here is that circuit' inside 'real transformers' and says 'these are its true attention weights'. The stage shows weights of 0.99 to 1.00, but the only disclosure, 'ours is hand-wired, not trained', is small text shown for about 2 s (0:23–0:25) and never repeated. A viewer would take these as learned weights from a real model.",
+   "fix": "Say 'a hand-wired toy circuit' at 0:12 and 0:25, drop 'true' and 'real transformers', and keep the hand-wired label on screen through the head explanations.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:46",
+   "severity": "major",
+   "problem": "The closing says 'ablation is how any of it earns the word proof'. 'Any of it' covers the probe (ch1) and the autoencoder directions (ch3), and neither was ablated.",
+   "fix": "Say that ablation proves the head circuit, and that the probe and autoencoder directions are 'read, not proven'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:24",
+   "severity": "major",
+   "problem": "Two check boxes, 'predicted behavior dies?' and 'nothing else breaks?', appear at 0:24–0:27 and are never ticked. Narration at 1:27–1:34 then claims 'specificity of the damage', but only the copy score was measured.",
+   "fix": "Measure a second behaviour (for example, loss on non-repeating text with head 2 off), tick the boxes from that result, or remove the boxes and the word 'specificity'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "Two checkboxes, 'predicted behavior dies?' and 'nothing else breaks?', appear unticked at 0:25 and vanish by 0:29. 'Specificity of the damage' is still claimed at 1:29, but only head one's pattern is checked, so 'nothing else breaks' is never tested.",
+   "fix": "Measure the other outputs after each knockout (for example, predictions at positions outside the repeat, or a second prompt) and tick the boxes on screen. Otherwise drop the checkboxes and the word 'specificity', and say only that copying was measured.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "The scoreboard that is called proof (9/9 to 0/9) is computed by zeroing the heads. The next line (1:34) calls zero an arbitrary value, and mean ablation is never run, so the proof rests on the method the chapter itself disqualifies.",
+   "fix": "Run the same knockouts with mean ablation and show the scores beside the zero-ablation ones, or say plainly that zeroing is a crude first test and that the stronger test is still to come.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The two checkboxes 'predicted behavior dies?' and 'nothing else breaks?' appear and are never ticked. 'Specificity of the damage' is then asserted at 1:18, but nothing off the copying task is ever measured.",
+   "fix": "Measure something off-task (for example, the head 1 pattern with head 2 off, which is already shown) and tick the boxes with that evidence, or remove the boxes and the word 'specificity'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:46",
+   "severity": "major",
+   "problem": "The closer says ablation is how 'any of it' earns the word proof, but only the induction circuit was ablated. Directions, superposition and SAE features were never ablated, and the 'used by the model?' question from ch1 and ch3 stays open.",
+   "fix": "Narrow the closer to the circuit, or add one ablation on a feature direction (ideally the probed direction from ch1) with its drop shown.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'from a single dot product' omits the bias; the stage formula is p = σ(w·x + b).",
+   "fix": "Say 'from one dot product and a bias'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "A one-second cross-fade at 0:16 overlaps the old '240 dots' counter with the '120 do not' label. At 0:36–0:52 the 'arbitrary axis 1' label is crossed by the probe line and dots.",
+   "fix": "Cut rather than cross-fade, and move the axis label outside the cloud.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "About ten seconds (1:49–1:59) hold the same frame, with only the icons changing. Chapter 2 (1:45–1:57) and chapter 3 (1:42–1:51) have the same static recap.",
+   "fix": "Animate the recap (for example, the probe line sliding onto the points) or cut the last four to six seconds.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Fall apart into two clean clouds' is said at about 0:58, but 13 of 240 points are shown on the wrong side at 1:23.",
+   "fix": "Say 'two clouds that mostly separate' at 0:58, and mention the 13 alongside the 227/240.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "Annotations sit on top of the dots: 'arbitrary axis 1' is half hidden (0:31 to 0:57), 'a feature = a direction' lies over the cloud (0:39), and 'w · x' is over the points (1:25).",
+   "fix": "Move the labels onto a plate or outside the dot field.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "During the count from 0 to 240, dots spill past the right edge of the stage and are clipped.",
+   "fix": "Have the dots appear inside the disc, or clip them to the disc.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'240 dots, one per input' and '120 have the hidden attribute' overlap for a fraction of a second, so both read as garbled.",
+   "fix": "Fade the old counter out before the new one fades in.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The formula p = σ(w·x + b) is on screen for about four seconds, with σ and b never defined and not spoken.",
+   "fix": "Add one line on screen (for example, 'σ squashes to 0 to 1; b is a bias') or cut the formula.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "A stream of dots runs past the right edge of the stage for about two seconds during the first build, so points are clipped off the stage.",
+   "fix": "Keep the stream inside the stage or fade it out before it reaches the edge.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The narration says the points 'fall apart into two clean clouds', but the stage shows 13 of 240 on the wrong side, and the 227/240 figure appears later.",
+   "fix": "Say 'two mostly separate clouds' or mention the 13 at this point.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The 227 of 240 figure is accuracy on the same 240 points the probe trained on. The stage discloses this in small text, but the narration does not.",
+   "fix": "Add 'on the points it trained on' to the narration, or report accuracy on held-out points.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The check labelled 'readable: fails on shuffled labels' shows no shuffled-label result, so the control is asserted without evidence.",
+   "fix": "Show the shuffled-label accuracy beside the real one, or drop the caption.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "In chapter 1, four lines were too dense for their slots and had to be time-stretched to 168 wpm, and the same happens in ch2 to ch4 (three lines each). The voice is clear but was not written for the time it was given.",
+   "fix": "Trim these lines or lengthen their slots so the voice needs no stretching.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:56",
+   "severity": "minor",
+   "problem": "The only plot of real activations, the five streaks, appears at 1:56–1:57, after the narration has ended. The most informative picture of superposition arrives too late to be used.",
+   "fix": "Show the scatter beside the pentagon around 0:53 and keep it through the interference section.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'The two most important features' is said, but importance is never defined and nothing on screen ranks the five features.",
+   "fix": "Define importance in one line before this, or drop 'most important' and say which two the model keeps.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The first regime depends on 'the two most important features', but importance is never defined. Only how often each feature fires is explained.",
+   "fix": "Add one line on screen or in the narration saying what importance means in this toy (for example, its weight in the loss).",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The 'neuron 1 = a mix of f1 to f5' bars cut across the pentagon, and the bars are not labelled as projections, so the frame is cluttered and hard to read.",
+   "fix": "Move the bars to a separate strip or label each bar's source feature.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "'the sparsest code is often the true one' is illustrated on one point (2 of 10 slots). The word 'often' rests on the compressed-sensing reference, not on the picture.",
+   "fix": "Show several points and how often the sparsest code matches the true pair, or say 'can be'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "'That proof is next' is said at the end of the sparse-autoencoder chapter, but the next chapter is circuits. The proof is in chapter 5, and chapter 4 repeats 'Proof is next'.",
+   "fix": "Use 'That proof comes in the final chapter', as chapter 1 does.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The dense-code '7 of 10 on' and sparsest-code '2 of 10 on' bars are illustrations, not from the run, but carry no 'illustration' label, unlike the 'numbers from this run' note used elsewhere in ch3.",
+   "fix": "Add an 'illustration, not from the run' label under the two bar charts.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "'The decoder directions' is used with no definition. The on-screen term is 'dictionary', and a newcomer cannot tell which part of the autoencoder is meant.",
+   "fix": "Say 'the dictionary directions the autoencoder writes back out'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "Three empty green bullets sit under 'features from a real language model' for two to three seconds before the names are drawn, so the list is visible before it is explained.",
+   "fix": "Reveal each bullet with its name, or hold the list back until the first name is spoken.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The note 'a bigger dictionary splits features' appears with no narration and no explanation of feature splitting.",
+   "fix": "Either add a line that explains feature splitting, or remove the note.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Any competent language model learns to exploit this' generalises from one toy sequence and the cited induction-behaviour result.",
+   "fix": "Say 'language models trained on text learn to exploit this' and keep the citation.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The narration says the softmax 'puts weight one point zero' on the match, but the stage then shows 0.994 to 0.997 for the same head.",
+   "fix": "Say 'almost all the weight, about 0.99', or show 1.0 consistently.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The narration calls the two-head circuit 'the induction head'. The name belongs to the second head alone; the circuit as a whole is a previous-token head composed with an induction head.",
+   "fix": "Say 'a two-head circuit, whose second head is called the induction head'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The narration says every attention weight is 'a real softmax, not an illustration', yet 0:23 says the circuit is 'hand-wired, not trained'. A careful viewer will read the first claim as evidence of learned behaviour.",
+   "fix": "Say the softmax is real but the weights are set by hand, so the demonstration shows the algorithm, not training.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:55",
+   "severity": "minor",
+   "problem": "The last frame is the red 0/9 knockout state, and the 'circuits' tile is an empty box for about 2 s (1:56–1:58).",
+   "fix": "End on the full 9/9 circuit and fill the circuits tile before it appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "'Its keys have gone blank' uses 'keys', which is never defined. Chapter 4 defines the query but not the key.",
+   "fix": "Add 'key = what each position advertises' beside the first use.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The sketch says 'our circuit has no backup' but draws a dashed 'backup' box and a 'drop looks small' bar, so it reads as a result rather than a hypothetical.",
+   "fix": "Label it 'a hypothetical backup, not data', as ch4 does for its training-time curve.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The narration calls intervention 'the standard of proof in interpretability'. The cited source calls ablations the strongest evidence for the cases covered, not proof.",
+   "fix": "Change 'the standard of proof' to 'the strongest evidence we have'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "The last frame is a red '0 / 9' with struck-through heads, which reads as failure rather than a clean, memorable close.",
+   "fix": "End on the 'evidence by removal' line with the circuit restored, or use a neutral colour for the final scoreboard.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:55 to 1:05: five arrows fan out into a regular pentagon labelled 360° ÷ 5 = 72°, and 'superposition' lands with it. It is the whole idea in one picture, the arithmetic behind it is correct, and it is the frame I would show a friend.",
+ "confidence": "High on visuals, legibility, sync and story: I read every page and every per-second sheet for all five chapters. Medium on sound: I have the measurements but did not hear the recording, so pronunciation is unjudged. Medium on sources: I judged the quotes against the text supplied, not the papers themselves.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers check out: cos 72° = 0.31 (ch2 1:13), 0.993 and 227/240 (ch1 1:17–1:59), lowest match 0.961 (ch3 1:01). Two claims are held back. In ch4 0:25–0:40 the hand-wired circuit is called 'its true attention weights' inside 'real transformers', and the only disclosure is a small 'hand-wired, not trained' note at 0:23–0:25. In ch2 0:26–0:38 the narration says the features are 'crushed to nearly nothing' while the stage shows 0.20 and 0.29. In ch5 1:27–1:34 'specificity of the damage' is claimed, but only the copy score was measured.",
+   "depth": "The standard toy-model arc is covered: probe, superposition and pentagon, sparse autoencoder, induction circuit, knockouts, mean ablation. It stays at overview depth. There is no sparsity-penalty trade-off, no probe pitfall (a probe can read a correlated feature), feature splitting gets one line (ch3 1:36–1:39), and the only real activation plot appears for about two seconds at ch2 1:56. The knockout logic in ch5 is one an expert would respect, but the mechanisms behind the toy runs are thin.",
+   "clarity": "Terms are defined on screen before they are used (feature, neuron, linear probe, dictionary, head, attention weight, softmax, circuit, ablate, mean ablation), and lines are speakable with one idea per beat. It is held back by 'crushed' with unlabelled 0.20, 0.29 and 0.07 (ch2 0:26) and by the 0.31 labels that point at the wrong arms (ch2 1:13).",
+   "story": "The arc is clear and each chapter hands off explicitly: a probe finds the direction, superposition explains the crowding, the autoencoder unmixes it, circuits read an algorithm, and ablation tests it. The question 'used by the model?' is planted in ch1 (1:33) and ch3 (1:36) and is never answered for either the probe or the features. The closing 'ablation is how any of it earns the word proof' (ch5 1:46–2:03) overstates what was tested.",
+   "visual": "The frames are legible: captions are about 22 px and the labels read. The visual language is consistent (dots, arrows, counters, grids), and the induction-head frames (ch4 0:43–1:36) carry the idea with labels landing on the arcs. It is held back by the 0.31 labels (ch2 1:13), a one-second cross-fade with overlapping text at ch1 0:16, 'arbitrary axis 1' hidden under the probe line and dots (ch1 0:36–0:52), and a closing red 0/9 frame with an empty 'circuits' tile (ch5 1:55–2:03).",
+   "sync": "Most motion lands on the words: the counters, the probe rotation at ch1 0:56, and labels that appear 0.1–0.5 s after the word they name. Deductions come from stretches where little moves. In ch1 1:49–1:59, ch2 1:45–1:57 and ch3 1:42–1:51 a near-static recap holds for about ten seconds. In ch2 the scatter that shows superposition arrives at 1:56, after the narration has moved on. The ch2 0:38 cross-fade overlaps labels for about two seconds.",
+   "sound": "Chapter pace is 136–149 wpm, inside the band. Lines run 115–168 wpm, with the lines the speaker hurried (three or four per chapter in ch1–ch4) time-compressed to 168, which is at the top of the band. There are no slips, loudness is about -17 LUFS, and the longest pause is 1.46 s (ch2). The script is written for the ear: 'seventy two degrees', spoken decimals, and 'dot product' rather than symbols. I judged this from the measures, not by listening, so compression artifacts are unknown.",
+   "curiosity": "The hooks are strong: the probe rotation ('nothing moved but our eyes'), the 'PROVEN?' stamp that sets up the last chapter, and the knockout scoreboard. A listener wants to know whether the model actually uses the probe direction or the features. It does not say where to find the code or the toy runs, so the numbers can't be checked."
+  },
+  {
+   "accuracy": "Most stage numbers agree with the narration and the quotes support the lines: 227/240 and 0.993 (ch1, 1:23 and 1:17), cos 72° = 0.31 (ch2, 1:15), 9/9 against 0/9 (ch4, 1:16; ch5, 0:44), and a lowest match of 0.961 (ch3, 1:01). Three claims overreach. Ch2 at 0:28 says 'nearly nothing' beside 0.20 and 0.29. Ch5 at 1:29 claims 'specificity of the damage', but only head one's pattern was checked. Ch1 at 1:02 says 'two clean clouds' while 13 points sit on the wrong side at 1:23.",
+   "depth": "The mechanisms are concrete: the 72° pentagon with its 0.31 overlap (ch2, 0:55 to 1:17), attention arcs that give 9/9 predictions (ch4, 1:16 to 1:36), and a scoreboard that separates necessity from direction (ch5, 1:20 to 1:34). It is held back by the sparsity penalty, which gets one phrase (ch3, 0:40), and by 'the sparsest code is often the true one' (ch3, 1:16), which is asserted rather than shown. An expert would also want importance, the L1 objective, and dead features named properly.",
+   "clarity": "Terms mostly reach the screen before the voice needs them: linear probe (ch1, 0:40), softmax (ch4, 0:54), ablate (ch5, 1:14), superposition (ch2, 1:04). Keys are never defined (ch5, 0:33), 'most important' has no importance behind it (ch2, 0:13), and the ch1 formula at 0:50 uses σ and b with no gloss. Chapters 4 and 5 introduce three or four new terms a minute.",
+   "story": "The arc pays off. Chapter 1 asks whether the model wrote the attribute down and says the stronger claim 'comes in the final chapter', and chapter 5 delivers it with knockouts. Each chapter ends on a hook that names the next step, and the closing line of chapter 5 ('ablation is how any of it earns the word proof') is memorable. It loses a point at ch3 1:29, where 'That proof is next' points at circuits rather than the proof.",
+   "visual": "The pictures carry the ideas: the rotation onto the probe axis (ch1, 0:56), the pentagon (ch2, 0:55), planted and recovered arrows (ch3, 0:55 to 1:07), and the knockout bars (ch5, 0:25 to 1:34). Legibility suffers in places: annotations sit over the dots ('arbitrary axis 1' at 0:32, 'w · x' at 1:25), dots spill past the stage's right edge during the count (ch1, 0:10), and two counters overlap at 0:16.",
+   "sync": "Labels land within about half a second of their words (median 0 to 0.5 s), no number arrives early, and every chapter keeps moving. The one real miss is ch5 at 0:25: the 'predicted behavior dies? / nothing else breaks?' checkboxes appear unticked and vanish by 0:29, so the question the narration raised is never answered on screen.",
+   "sound": "The pace is in band (chapter means 137 to 149 wpm, lines 115 to 168), there are no slips, every word is heard as written, pauses run at most 1.46 s, and the voice runs alone with no music, which suits the ear. It loses ground because several lines per chapter had to be sped up to the 168 wpm ceiling to fit, which a listener hears as rushed, and because 'softmax' and 'keys' are not glossed for the ear.",
+   "curiosity": "Each chapter asks a sharp question: where the attribute was written, whether anything can recover planted directions from the mixture, and whether the circuit actually causes the behavior. Each leaves a usable model, such as interference as a cost you can compute. It points to papers rather than to code, so the curiosity it creates stops short of the implementation."
+  },
+  {
+   "accuracy": "Every number on the stage matches its narration and the book's own toy runs (227/240, 0.993, 9/9, 0.96 to 1.00, cos 72° = 0.31, uniform 0.09 over 11 tiles), and most quotes support their lines. Two claims overreach. Ch5 at 1:18 calls the zero-ablation scoreboard proof, and at 1:34 the next line calls zero arbitrary; the closer at 1:46 says ablation is how 'any of it' earns proof, but no direction or SAE feature was ever ablated. Ch1 at 0:52 says 'two clean clouds' while 13 of 240 sit on the wrong side (1:19).",
+   "depth": "The mechanisms are real and checkable: the pentagon arithmetic in ch2 (1:13), the 0/9 versus 9/9 scoreboard in ch5, and the probe's cosine in ch1. It stays at toy scale. Mean ablation is named at ch5 1:34 but never run, the probe's 227/240 is measured on the same 240 points it trained on (ch1 1:19), and the sparsity penalty in ch3 0:52 is described without naming the L1 term or the decoder's role.",
+   "clarity": "Most terms are defined on screen as they arrive (residual stream, dictionary, softmax, ablate, cosine similarity), and the sentences are short and speakable. Gaps: 'the two most important features' (ch2 0:13) never says what importance means, 'decoder' (ch3 0:40) is used without explanation, and 'composition' (ch5 0:44) is only shown, never defined.",
+   "story": "The chapters hand off well: 'intervention comes in chapter 5' (ch1 1:33), 'test it: next' (ch3 1:37), 'proof is next' (ch4 1:46), and the probe, superposition, SAE and circuit chain pays off in order. The 'used by the model?' question raised in ch1 and ch3 is answered only for induction heads in ch5, never for the probed or SAE directions, so the arc drops its own question.",
+   "visual": "The frames are legible and uncluttered, the captions and labels read at stage size, and nothing stands still for long. Weak frames: the unitless 'crushed' values 0.20, 0.29 and 0.07 in ch2 (0:28), which cannot support 'nearly nothing'; the ch5 sketch captioned 'our circuit has no backup' while drawing a backup (1:08 to 1:18); the tangled dense-code polyline in ch3 (1:09); and a ch5 ending on a red 0/9 that reads as failure.",
+   "sync": "Labels appear 0.1 to 0.5 s after the words they name, no number comes early, and the picture trails the sound by at most 37 ms. Two loose ends: the 'predicted behavior dies?' and 'nothing else breaks?' checkboxes in ch5 (0:25) are never ticked, and the ch3 legal-terms bullets (1:21) sit empty for two to three seconds before the names arrive.",
+   "sound": "The recording is clean and even: -17.3 LUFS, no slips, longest pause 1.46 s, and line pace 115 to 168 wpm. It is held back by denser scripts in chapters 1 to 4 (4, 3, 3 and 3 lines) that had to be time-stretched to 168 wpm to fit the picture, so the script was not written for its slots. I have the measurements only, not the audio, so pronunciation is judged from the timing data.",
+   "curiosity": "The pentagon in ch2 (0:55) and the rotation in ch1 (0:52) each leave a clear mental model, and the 'PROVEN?' stamp at ch4 1:56 invites a look at the code. The unanswered question of whether the probed direction is used is a useful hook, though the book never returns to it."
+  }
+ ]
+}

@@ -1,0 +1,398 @@
+{
+ "slug": "kitchen-side-table",
+ "title": "The Side Table",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "4c93ded392dbc709",
+ "watchedAt": "2026-12-29T11:31:44.500Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to their quotes, and the numbers check out: at ch4 0:31 the 24.8 and 26.2 in diagonals match an 18 in frame that leans 1 in, and the 25.5 in square diagonal is right. Held back by ch2 0:14, where 'stronger than the wood on either side' goes beyond the cited 'equal to or greater than', and by ch4 0:59 and 1:40, where 'end grain splits out worst' and 220 grit as a rule have no support in the cited text.",
+  "depth": "The mechanisms are explained: the triangle as a group check, the lean read from diagonals, crushed versus torn fibres, and the button fixed at the centre line. There are almost no numbers beyond 18 in and 220 grit, and the 12-cut example is a toy. The seasonal-movement section at ch4 2:06 gives no clearance figure, which an expert would expect.",
+  "clarity": "The short 'X, not Y' beats and the speakable sentences suit a newcomer, and labels such as 'loose tenon = separate tongue' and 'caul = stiff bar' help. Held back by undefined terms: ch3 0:00 never says what a Domino is, and mortise, rabbet and grit are never defined in the voice.",
+  "story": "The arc is real: the triangle from ch1 returns in the ch4 icon list, and the 10 mm slots planted in ch3 at 1:36 are paid off as the button slots in ch4 at 1:57. The closing line 'decide the order before you start' (ch4 2:43) ties back to the sort in ch3 at 0:51. It is held back a little by the ch4 dent and sanding steps, which sit apart from the order theme until the closing card.",
+  "visual": "The stage is clean, captions are legible, nothing is clipped, and the pictures carry their ideas: the triangle breaking in ch1 at 1:11, the dent and iron in ch4 at 1:32. Held back by the saw icon sitting over 'rabbeted block' in ch4 at 1:59, the abstract token rows in ch3, and a few static holds.",
+  "sync": "Labels land within about half a second of the word, and no number arrives before it is spoken (25.5 in at ch4 0:36; 16 in and 20 in at 0:41). The reset counter steps with each cut (ch3 0:31–0:37), and the dent, router and button sequences match their narration. It is held back by 'skins over → chisel or scrape' appearing at ch2 1:19 against a line that starts at 1:17, and by a static hold at ch2 1:30–1:36 with only the panel on the stage.",
+  "sound": "Pace is 141–181 wpm line by line, usually 168, in every chapter; loudness is -17.3 LUFS with peaks near -1.5 dB; pauses run 1.4–1.6 s; and no word was lost or added. Identifiers are spoken for the ear ('one-by-eight', 'ten millimetre', 'two hundred and twenty'), and 'caul' is defined on screen. It is held back by the 5 to 9 lines per chapter that the voice ran fast and had to be slowed before timing, which may leave processing I did not test, and by 'rabbeted' and 'cabinetmaker's' being left unexplained for the ear.",
+  "curiosity": "The button design (fixed on the centre line, everything else slides) and the reversed-board test leave a clear model to take to the bench. Nothing in the book leaves a sharp open question for the viewer."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "The narration says a properly fitted glue joint is 'stronger than the wood on either side'. The cited USDA text says bond strength is 'equal to or greater than' solid wood, and the on-screen label reads 'glue ≥ wood'. The voice overstates what the source supports.",
+   "fix": "Say 'at least as strong as the wood on either side', matching the cited text and the on-screen label.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The Domino is named in line 0 and never explained, so a newcomer doesn't learn it is a loose-tenon cutter. Mortise, rabbet and grit are also never defined in the voice.",
+   "fix": "Say 'a Domino, a loose-tenon cutter' on first mention, and define mortise, rabbet and grit where they first appear.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "'The advice in the article is one line long: finish all the cuts under one machine setting' is attributed to the article, but no listed source states an order-of-cuts rule. The quotes cover height stops, repeatable settings and identical mortises.",
+   "fix": "Cite the article sentence or the manual that gives the advice, or present the group-then-run rule as this build's own method rather than attributing it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "2:06",
+   "severity": "major",
+   "problem": "The seasonal-movement section explains that a wide top must slide but gives no allowance: no slot-length clearance per inch of width, and no reason the 10 mm slot suits the buttons. An expert would expect at least one figure here.",
+   "fix": "Give the clearance rule (for example, slot length allowance per inch of top width) and the reason for the 10 mm slot, then reference the same numbers in the on-screen labels.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "major",
+   "problem": "The square-check rule 'equal diagonals prove square corners only when opposite sides are the same length' does not say that both pairs of opposite sides must match. In the example the legs look equal, so a viewer may take equal legs as enough, when it is the unequal top and bottom (16 and 20 in) that breaks the square.",
+   "fix": "State that both pairs of opposite sides must be equal, and point at the unequal top and bottom in the example.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:12",
+   "severity": "major",
+   "problem": "The caption says 'screwed hard: cracks', but no crack is drawn. The only change is a grey diagonal (the screw) across the top, so the picture does not show the failure the narration describes.",
+   "fix": "Draw a split in the top along the grain from the fixed screw, then show the button version staying whole, so the contrast is visible.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The narration says a well-fitted glue joint is 'stronger than the wood on either side', but the cited source says bond strength is 'equal to or greater than' solid wood, and the stage reads 'glue ≥ wood'.",
+   "fix": "Say 'at least as strong as the wood on either side of it', which matches both the source and the stage.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The camera zooms in on the clamp, so the lower caul and clamp foot run off the bottom edge and sit under the caption band from 0:57 to 1:02.",
+   "fix": "Pull the zoom back so the clamp and caul stay above the caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "'A properly fitted edge joint is stronger than the wood on either side' goes beyond the source, which says bond strength is equal to or greater than solid wood.",
+   "fix": "Say 'as strong as the wood on either side'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "'This is softwood' is sourced to a Hackaday reader comment that does not mention softwood.",
+   "fix": "Cite the Rockler dent article for the softwood point, or drop 'softwood' from the sourced claim.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The zoom on the clamp runs the clamp's lower foot and bar under the caption band and off the bottom of the stage at 0:59 and 1:03.",
+   "fix": "Pull the zoom back so the clamp sits above the caption, or move the caption band.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Mortise' is used in the narration and never defined; only 'loose tenon' gets an on-screen definition.",
+   "fix": "Define 'mortise' once beside the word, for example 'the slot the tenon fits into'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "The slots are said to sit on 'the upper aprons and the back', while ch4 2:19 puts the centre screws in 'each short apron'. The viewer is never told which apron is which.",
+   "fix": "Name the long and short aprons once when the slots are introduced, and point to them on the plan.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Mortises in two loose parts almost never line up' is stronger than the source, which says only that marking both parts at the same time makes them line up.",
+   "fix": "Say 'often do not line up when each part is marked on its own'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The frame shows six pieces beside '6 resets', but six pieces make five changes. The counter seems to tick ahead of the pieces at this moment; this rests on one frame.",
+   "fix": "Tick the counter after each piece is placed, and check the tick timing at this point.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "'Upper aprons and the back' is ambiguous, since the back is one of the upper aprons, and the frame shows only one upper apron. The 10 mm width and the placement have no source, so they read as fact.",
+   "fix": "Name the aprons the slots are cut into, and label the 10 mm slot as this build's choice, as the sanding grit is labelled.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'End grain splits out worst of all' is not in the cited Woodcraft text, which says unsupported fibers at the end of a cross-grain cut blow out.",
+   "fix": "Cite a source for end-grain splitting, or narrow the claim to what the Woodcraft text supports.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The voice gives 220 grit as the answer. The cited source calls 180 a good choice for many projects and says the grit depends on species and finish. Only the small on-screen label 'this build's choice' hedges it.",
+   "fix": "Say 'this build sands to 220' in the narration, so the choice is stated as the build's, not a rule.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The trapezoid with 16 in and 20 in bases and 18 in legs has diagonals of about 25.4 in, but the stage shows 25.5 in.",
+   "fix": "Show 25.4 in, or pick legs and bases that give exactly 25.5 in.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The torn-corner frame holds for about seven seconds (roughly 66 s to 73 s) with nothing moving while the narration describes the torn corner.",
+   "fix": "Animate the router's last pass along the long side so the tear-out appears as it is named.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:59",
+   "severity": "minor",
+   "problem": "The saw-blade icon sits on top of the 'button = rabbeted block' label and covers part of the text for about a second.",
+   "fix": "Move the icon clear of the label, or fade it in after the label has been read.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Nine lines in this chapter had to be sped up and then slowed back to 168 wpm, so the audio is time-stretched. Most lines in every chapter also sit at the top of the pace band.",
+   "fix": "Trim the longest sentences (for example, line 12) so the voice reads at about 160 wpm without stretching.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'End grain splits out worst of all' has no quote behind it. The cited Woodcraft line only says that the unsupported fibres at the end of a cross-grain cut blow out.",
+   "fix": "Cite a source for the comparison, or soften it to 'often'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The narration gives 'two hundred and twenty grit' as the rule. The on-screen 'this build's choice' label is never spoken, and the cited Woodsmith source gives 180 for many projects and says the grit depends on species and finish.",
+   "fix": "Say 'for this build I used 220; many projects use 180, and it depends on the wood and the finish'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:57",
+   "severity": "minor",
+   "problem": "The saw-blade icon sits over the 'button = rabbeted block' label and hides part of the word 'rabbeted'.",
+   "fix": "Move the blade icon off the label, or put the label in clear space.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:06",
+   "severity": "minor",
+   "problem": "'Screw it down hard and it will crack itself trying' is a mechanism with no quote behind it. The cited sources only say that natural movement can be accommodated.",
+   "fix": "Cite a source for the crack claim, or state the reason for it in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:12",
+   "severity": "minor",
+   "problem": "The crack that 'screwed hard: cracks' is meant to show is a faint pale line, the least legible element in the frame.",
+   "fix": "Draw the split as a bold red line across the top and hold it until the voice says 'crack'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:06",
+   "severity": "minor",
+   "problem": "'Screw it down hard and it will crack itself trying' has no quoted source behind it.",
+   "fix": "Cite a source for it or soften it to 'can split'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'End grain splits out worst of all' ranks the damage, but the source only says the unsupported fibres at the end of a cross-grain cut are likely to blow out.",
+   "fix": "Drop 'worst of all', or cite a source that ranks it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "The label '1 side frames' reads as a count of one, but the 1, 2 and 3 are step numbers and there are two side frames.",
+   "fix": "Use 'step 1: side frames' or 'first: side frames'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:57",
+   "severity": "minor",
+   "problem": "The saw-blade icon sits on top of the 'rabbeted block' label and hides part of it.",
+   "fix": "Move the blade icon off the label.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "The 'sand first: lowered to the dent' label sits over the grey sander graphic, and the red band above the board at about 1:54 is not explained.",
+   "fix": "Clear the label from the sander and label the red band, or drop it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The torn-corner chip that carries the point is about 20 px on the stage and too small to read.",
+   "fix": "Enlarge the chip or zoom in on the corner for the torn-corner beat.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 0:51 to 1:04: the twelve cuts sort into three runs, and the reset counter drops from 11 to 2 with the same cubes. The picture carries the whole idea with no caption needed, and the number is shown changing rather than just stated.",
+ "confidence": "High for visual, sync and on-stage text: I read every page and all the per-second sheets for all four chapters. Medium for accuracy: I checked each line against the quotes in the evidence and the diagonal figures by geometry, but did not open the sources or the 1,027-word article, so 'the advice in the article is one line long' (ch3 0:42) is untested. Medium for sound: I judged it from the measurements only, so I cannot say whether the slowed lines sound processed.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims trace to their quotes, and the numbers check out: at ch4 0:31 the 24.8 and 26.2 in diagonals match an 18 in frame that leans 1 in, and the 25.5 in square diagonal is right. Held back by ch2 0:14, where 'stronger than the wood on either side' goes beyond the cited 'equal to or greater than', and by ch4 0:59 and 1:40, where 'end grain splits out worst' and 220 grit as a rule have no support in the cited text.",
+   "depth": "The mechanisms are explained: the triangle as a group check, the lean read from diagonals, crushed versus torn fibres, and the button fixed at the centre line. There are almost no numbers beyond 18 in and 220 grit, and the 12-cut example is a toy. The seasonal-movement section at ch4 2:06 gives no clearance figure, which an expert would expect.",
+   "clarity": "The short 'X, not Y' beats and the speakable sentences suit a newcomer, and labels such as 'loose tenon = separate tongue' and 'caul = stiff bar' help. Held back by undefined terms: ch3 0:00 never says what a Domino is, and mortise, rabbet and grit are never defined in the voice.",
+   "story": "The arc holds: ch1's triangle returns as the icon in ch4, ch2's 'only fast if you use it in the right order' is paid off in ch3, ch3's 'the top attached later' is paid off in ch4, and the closing 'decide the order before you start' ties the four chapters together. It stops short of 8 because each chapter is a separate tip, not a problem that tightens across the book.",
+   "visual": "The stage is clean, captions are legible, nothing is clipped, and the pictures carry their ideas: the triangle breaking in ch1 at 1:11, the dent and iron in ch4 at 1:32. Held back by the saw icon sitting over 'rabbeted block' in ch4 at 1:59, the abstract token rows in ch3, and a few static holds.",
+   "sync": "Labels appear 0.2 to 0.5 s after their words, and motion lands on the words: ch1 0:32 'one mark', ch2 1:08 'bead', ch3 1:20 'loose parts: slots miss'. Held back by long holds with nothing moving: ch4 1:06 to 1:13 holds the torn corner for about seven seconds, and ch4 1:44 to 1:54 leaves the sanding block still.",
+   "sound": "Loudness is steady across the chapters at -17.3 LUFS, with no slips and pauses of 1.4 to 1.6 s. Chapter pace sits inside the band (151 to 158 wpm), but most lines run at the top, about 168 wpm, and 5 to 9 lines per chapter had to be sped up and then slowed back, so the audio is time-stretched.",
+   "curiosity": "The button design (fixed on the centre line, everything else slides) and the reversed-board test leave a clear model to take to the bench. Nothing in the book leaves a sharp open question for the viewer."
+  },
+  {
+   "accuracy": "Most claims trace to their quotes, and the figures check out: the diagonals of 24.8 and 26.2 in are right for 18 in sides with a 1 in lean (ch4 0:31), and 12 cuts give 11 resets, or 2 once grouped (ch3 0:37, 0:59). It is held back by ch2 0:14, where 'stronger than the wood' overstates a source that says 'equal to or greater'; by ch4 1:40, where 220 grit is spoken as the rule while the source gives 180 and says it depends; and by ch4 0:46 and 2:06, where 'end grain splits worst' and 'crack itself trying' have no quote behind them.",
+   "depth": "Most chapters explain the mechanism: why a reversed board breaks the triangle (ch1 1:02–1:14), why cauls hold a cupped panel (ch2 0:28–0:51), why end grain is routed first (ch4 0:46–1:26), and why buttons let a wide top move (ch4 2:06–2:33). It is held back by what is left out: no clamp pressure, no glue open time, no grain orientation in the edge glue-up. The damp-cloth versus scraping question (ch2 1:17–1:31) is shown as a trade-off but never settled for the viewer.",
+   "clarity": "Each beat carries one idea, and the stage defines 'caul' and 'loose tenon' on screen. It is held back by terms never defined: 'mortise' (ch3 1:17), 'apron' (ch3 0:05), 'rabbeted' (ch4 1:57) and 'grit' (ch4 1:40). Also, ch3 1:36 names 'upper aprons and the back' for the slots, while ch4 2:19 puts the centre screws in 'each short apron', so a newcomer has to work out which apron is which.",
+   "story": "The arc is real: the triangle from ch1 returns in the ch4 icon list, and the 10 mm slots planted in ch3 at 1:36 are paid off as the button slots in ch4 at 1:57. The closing line 'decide the order before you start' (ch4 2:43) ties back to the sort in ch3 at 0:51. It is held back a little by the ch4 dent and sanding steps, which sit apart from the order theme until the closing card.",
+   "visual": "Frames are clean and legible at stage size, labels sit beside the parts they name, and the ch3 reset counter (0:31–0:59) carries the idea without words. The weakest frames are a camera zoom in ch2 0:57–1:02 that cuts the lower caul and clamp foot at the caption edge, the saw icon in ch4 1:57–2:01 covering 'rabbeted block', and a faint crack line at ch4 2:12 that is hard to see.",
+   "sync": "Labels land within about half a second of the word, and no number arrives before it is spoken (25.5 in at ch4 0:36; 16 in and 20 in at 0:41). The reset counter steps with each cut (ch3 0:31–0:37), and the dent, router and button sequences match their narration. It is held back by 'skins over → chisel or scrape' appearing at ch2 1:19 against a line that starts at 1:17, and by a static hold at ch2 1:30–1:36 with only the panel on the stage.",
+   "sound": "Pace is 141–181 wpm line by line, usually 168, in every chapter; loudness is -17.3 LUFS with peaks near -1.5 dB; pauses run 1.4–1.6 s; and no word was lost or added. Identifiers are spoken for the ear ('one-by-eight', 'ten millimetre', 'two hundred and twenty'), and 'caul' is defined on screen. It is held back by the 5 to 9 lines per chapter that the voice ran fast and had to be slowed before timing, which may leave processing I did not test, and by 'rabbeted' and 'cabinetmaker's' being left unexplained for the ear.",
+   "curiosity": "Each chapter closes on a rule the viewer can carry into the shop, such as why a dent is crushed rather than missing (ch4 1:26) and why the top is screwed in at one centre line (ch4 2:21). The sharpest hook is 'Screw it down hard and it will crack itself trying' (ch4 2:06), which invites the wood-movement question. It is held back because the last chapter ends on a recap card rather than a new question."
+  },
+  {
+   "accuracy": "Most claims trace to quotes that carry them. The leaning frame's 24.8 in and 26.2 in recompute from the 18-in sides and 1-in lean, and the trapezoid's 25.5 in diagonals fit 18-in legs. Held back by ch3 0:42, where 'the advice in the article is one line long' cites nothing that says it; by ch3 1:07 'almost never line up', which the Domino source does not say; by ch2 0:14, 'stronger than the wood' where the source says 'equal to or greater'; and by ch4 2:06, 'crack itself trying', which has no quote behind it.",
+   "depth": "Mechanisms are named and shown: cauls against cupping, blow-out at the exit of a cross-grain cut, glue squeeze-out, and the button's cross-grain movement. None goes past the first-order idea. An expert would want why cupping follows from clamp pressure, why steam raises a dent, and why cross-grain movement sets the fixing points. The strongest depth is the sequencing argument, not the mechanics.",
+   "clarity": "Each beat carries one idea, the diagrams carry the sequence, and the narration is speakable. Held back by terms used before they are shown: 'mortises' at ch3 1:20 and 'rabbeted block' at ch4 1:57 are never defined. The ch4 0:04 label '1 side frames' reads as a count of one, though it is a step number and there are two side frames.",
+   "story": "A clear arc. The triangle from ch1 becomes the 'marked' icon at ch4 2:35, and ch4 closes on 'decide the order before you start', which turns the marking idea into the whole book. The 10 mm slots planted at ch3 1:36 are paid at ch4 1:53 to 2:20. Each chapter ends on a 'next:' label that the next chapter answers.",
+   "visual": "Most ideas are drawn rather than captioned: the failed triangle at ch1 1:02, the cupped panel and cauls at ch2 0:39 to 0:51, and the diagonals at ch4 0:31 to 0:37. Held back by the crack that ch4 2:12 says happens, which is never drawn; the torn-corner chip at ch4 0:55, about 20 px on the stage; the caption band that covers the clamp foot at ch2 0:59 to 1:03; and the saw icon that sits on the 'rabbeted block' label at ch4 1:57.",
+   "sync": "Labels mostly appear 0 to 0.5 s after their word, and the motion lands on the word. The clamp at ch3 1:21 arrives about 1 to 2 s late. Nothing shows a number before it is said. Still stretches are short: 0% of each chapter.",
+   "sound": "Pace is inside the band: 151 to 158 wpm over each chapter, with lines between 141 and 193 before stretching. There are no slips, pauses run 1.4 to 1.6 s, and the level is about -17 LUFS. Held back only by the 5 to 9 hurried lines per chapter that were time-stretched to 168, which I cannot hear and so cannot rule out as audible.",
+   "curiosity": "The triangle gives a reusable test: one mark checks a whole group. 'A dent is crushed wood, not missing wood' changes how a viewer sees damage. The book ends by asking the viewer to apply the order idea to their own build. Nothing points past the four steps, though, so the open question is weak."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.19,
+   "scores": {
+    "accuracy": 6,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

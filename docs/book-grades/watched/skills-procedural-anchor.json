@@ -1,0 +1,467 @@
+{
+ "slug": "skills-procedural-anchor",
+ "title": "The Procedural Anchor",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "1dc081ec3b4ed370",
+ "watchedAt": "2026-12-29T12:09:47.601Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.44,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers on the stage match the narration and the quoted sources: 8,135, 240→238, 528 triples, 88.3→76.9, 29.6→3.3, 36.4→39.3, 55.9→61.9, +6.06 with CI [+0.76, +11.36], 10.0 vs 0.8. Held back by ch1 0:53, 'Only the representation changes', which the same frames contradict: Workflow Memory sits in the task instruction and the skill sits in the environment, and the source says 'made available' too. Also ch2 0:27 says 'of tasks' while the stage says '(task, setting) pairs'; ch2 0:27 never shows raw runs at 59.1%, which is above Workflow Memory's 55.9%; and ch4 0:44 gives 10.0% with no base (52 of 528 is 9.8%).",
+  "depth": "Real mechanisms and figures: the bootstrap interval on the gain, the 83-task token match, the three independent retrieval arms, and the sufficient/necessary counterexamples. Held back by ch4 0:31–0:34, where twelve modes are drawn as unlabeled bars and never named, and by ch2 0:27–0:35, where the 6-point gain is shown without the raw baseline it is measured against.",
+  "clarity": "The narration is speakable and the main terms are defined on screen (token, arm, procedure card, skill card). Held back by 'top-one precision' (ch3 0:13), which is never defined, and by the teal-on-teal 'knowledge injection' and 'procedural anchor' slices (ch2 0:36–0:53), which are hard to tell apart. Ch2 0:14–0:22 puts +95K and −34K on bars with no absolute values or labelled baseline. Chapter 2 also packs about seven figures into one minute.",
+  "story": "A clear arc: trace, card, representation, retrieval, audit. Ch4 at 0:50 retraces the chain and calls back to Ch3's retrieval test. The planted question, whether the card earns its result, gets an honest 'only just' in Ch2 at 0:53, and Ch3 at 0:31 and Ch4's closing line complicate it. The closing line is memorable. It is held back by the title 'The Representation Earns Six Points', which is stronger than the chapter's own statistics.",
+  "visual": "Most frames are clean and the 22 px captions read on the stage. Held back by ch2 0:14–0:22 (unlabelled token bars), ch3 0:20–0:31 (an 'an example run' frame carrying a percentage that is pooled across runs, while the opened balls do not show the right skill), ch4 0:41–0:50 (the red crack runs through the 'assumption no longer holds' label), ch4 0:02–0:34 (the 8,135 and 528 dot grids are texture, not picture), and ch1 0:53 (the mini skill card sits on the container's bottom border).",
+  "sync": "Labels land 0.1–0.4 s after their word, no number appears early, and the picture stays within 39 ms of the sound. Held back by a blank stage of roughly 1.5–2 s at ch4 0:51–0:53, when 'Now retrace the evidence' plays over nothing before the trajectory card appears.",
+  "sound": "Overall pace is 116–128 wpm, line-by-line 103–168, with no slips, -17.5 LUFS, and pauses of at most 1.16 s. Held back by ch3 0:00–1:07, where the measurement says three lines were hurried and had to be slowed to 168 wpm (the lines are not identified), and by ch2 0:22–0:35, where percentages and token counts are read as strings of figures.",
+  "curiosity": "'Retrieval is not use' and 'exact ground-truth invocation is neither sufficient nor necessary' give a sharp new model, and the cited scripts invite a look at the code. Held back by the unnamed modes (ch4 0:31) and the unexplained fits/breaks categories, so the viewer cannot see what the 'guidance and limits' group contains."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The narration says 'Only the representation changes', but the frames show Workflow Memory 'in the task instruction' and the skill 'in the environment', where the agent must go and find it. The source also says the variable is how experience is 'represented and made available'. A viewer leaves thinking the two arms differ only in format.",
+   "fix": "Say 'Only the representation and how the agent reaches it change', or keep 'only' and add the access difference as its own beat.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "The skill card is drawn as grey placeholder bars from start to finish. The viewer never sees a single step, precondition or check, so the central object of the book is never shown.",
+   "fix": "Show one short, real card excerpt for a few seconds, such as a step, a precondition and a verify line, so the viewer sees what a procedure looks like.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "Says 'Only the representation changes', but the source says the manipulated variable is how the experience is 'represented and made available to the agent'. The frame shows Workflow Memory in the task instruction and the skill card in the environment, and ch2 0:00 says the arms differ in how they reach the agent. Ch1 and ch2 contradict each other.",
+   "fix": "Say 'Only the representation and how it is delivered change', to match ch2.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "'The procedure card can now earn its result instead of borrowing it' claims a result the book has not shown. No source gives a 'borrowing' comparison, and ch2 then shows the gain only just clears zero and spans zero against raw runs. The ch2 title 'The Representation Earns Six Points' repeats the overclaim.",
+   "fix": "Drop 'earn its result instead of borrowing it' and pose the question instead ('does the card beat the memory block, and by how much?'). Let ch2 answer it, and retitle ch2 to something the interval supports, e.g. 'The Representation Adds About Six Points'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "The token bars show +95K and −34K against unlabeled baselines. The raw-runs bar has no value, and Workflow Memory's token count is never shown, so the viewer cannot tell what the numbers are measured from.",
+   "fix": "Label each bar with its absolute tokens per task, or draw a labelled zero line for Workflow Memory and raw runs.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "Workflow Memory's 55.9% is shown as the baseline for the 6-point gain, but raw runs succeed 59.1% of the time, which is higher. The viewer never sees that the skill's 61.9% is only 2.84 points above raw, until the interval at 1:02.",
+   "fix": "Show raw runs at 59.1% beside Workflow Memory at 0:27, before the skill's bar rises.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:13",
+   "severity": "major",
+   "problem": "'Raw runs' is used as the comparison in the token and success claims and is never defined. It is not among the arms introduced in Chapter 1, so a newcomer cannot tell what the 'vs raw' interval is measured against.",
+   "fix": "Define raw runs on first use, for example as a run with no memory or skill, and add it to the arms list in Chapter 1.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "This line says a model labeled each of the 528 skill runs. Chapter 4 says a model labeled 240 sampled trials and that the 528 were paired afterwards. The book never explains where the 528 mechanism labels come from, so the 65.7 / 16.5 / 4.5% figures look inconsistent with the method.",
+   "fix": "State both steps explicitly: 240 trials were open-coded to build the taxonomy, then every one of the 528 skill runs was assigned a mechanism. Put the 528 labeling into Chapter 4's narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The title 'The Representation Earns Six Points' and Chapter 1's 'the procedure card can now earn its result' claim more than the chapter's own statistics support. The interval starts at +0.76, and the raw comparison spans zero.",
+   "fix": "Retitle along the lines of 'A Six-Point Gain That Only Just Clears Zero', and change Chapter 1's last line to something the data supports, such as 'the card may earn its result'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "65.7%, 16.5% and 4.5% are shown as settled shares of all 528 skill runs. The narration says 'a model labeled each skill run', and neither the stage nor the narration says whether a person checked those labels. The source ties the human check to the 238 raw labels only, so these shares rest on one model's judgement with no described check.",
+   "fix": "Label these as one model's classifications, state whether and how a person checked them, and say that the check covered only a sample if that is the case.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The frame labelled 'an example run' shows two opened skills, neither of them the right one, next to the headline 29.6% → 3.3%. Those figures are pooled across all runs, so the example cannot show them.",
+   "fix": "Drop 'an example run' from the frame, or label the percentage 'across all runs' and show one run per figure.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The frame shows 'opened skills that are right 29.6%' over two opened spheres, neither of which is the gold right skill, so the picture does not show what the share measures.",
+   "fix": "Show the opened set with the right skill inside it, and mark which opened skills were right, so the 29.6% and 3.3% have a visible count behind them.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "The narration describes 'one side' and 'the other', but the stage shows three categories. The middle group of six execution-failure modes is never named or explained, and 'succeeds with or without an anchor' is never mentioned in the narration.",
+   "fix": "Name the three categories in the narration, say what each contains, and tie the six execution failures to the 'breaks' card.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "Says a model labeled 240 sampled trials, a person checked them, and raw, workflow and skill runs were 'paired afterwards' in 528 sets. Ch2 says a model labeled each of the 528 skill runs. A viewer cannot tell which label set the 528-run figures come from or how many labels there are.",
+   "fix": "Reconcile the two: say which runs were labeled, by whom, and how the 240-trial sample relates to the 528 paired runs.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The mini skill card in the 'same evidence' frame sits on the container's bottom border, so it looks clipped at the edge of its box.",
+   "fix": "Add padding so the card sits inside its container.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The dashed '?' circle beside the skill card is never explained, so the viewer cannot tell what it stands for.",
+   "fix": "Label it, for example 'agent may or may not open it', or remove it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The last frame has a dashed '?' circle and a cursor beside the skill card. The viewer is not told what the '?' means, so the last frame is not clean.",
+   "fix": "Replace the '?' with the outcome the line describes, or remove it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The narration says Workflow Memory 'succeeds on fifty-five point nine percent of tasks', but the stage says '295 of 528 (task, setting) pairs, one run each'. The unit is not the task.",
+   "fix": "Say 'of paired runs' or 'of task-setting pairs' in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The narration says Workflow Memory succeeds on 55.9% 'of tasks', but the stage then shows 295 of 528 '(task, setting) pairs, one run each'.",
+   "fix": "Say 'of paired runs' in the narration to match the on-stage unit.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The '61.9%' label overlaps a bullet and text line on the skill card, so the figure sits on top of the card's content.",
+   "fix": "Move the figure into the card's clear area or put it on a plain panel.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'A six point zero six point gain' is awkward to hear and easy to lose.",
+   "fix": "Say 'a gain of six point zero six points'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'Procedural anchor' is used as a category name but is never defined beyond the on-stage 'a set order to follow', and the book's title term has no earlier introduction.",
+   "fix": "Define 'procedural anchor' once in full, in narration, before the 65.7% figure.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Against raw runs, it spans zero' does not say which gain 'it' is. The stage shows +2.84 against raw runs, but the narration never gives that number, so a viewer may read the 6.06 gain as spanning zero against raw runs.",
+   "fix": "Say: 'Against raw runs, the gain is two point eight four, and its range spans zero.'",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'Raw runs' appears on stage and in the narration without a definition, and ch1's list of arms omits it, so a newcomer cannot tell what the baseline is.",
+   "fix": "Define raw runs once, at first use: the agent with no memory or skill.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'A six point zero six point gain' is awkward to say and to follow by ear, and the stage shows +6.06.",
+   "fix": "Say 'a gain of about six points' or 'a gain of six point oh six points'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The 88.3% → 76.9% embedding figure is an average over distractor regimes, as the source says. The stage shows it as a single pool result, and 'top-one precision' is never defined for a newcomer.",
+   "fix": "Add 'averaged over distractor settings' on screen, and define top-one precision as 'the one pick is the right skill' the first time it appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The recording notes that three lines were hurried and had to be slowed to 168 wpm before timing, but the measurement does not say which lines. The delivery is uneven in this chapter, and the stretch is audible.",
+   "fix": "Find the three lines and trim their wording, or re-record them at a steady pace.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The 88.3 to 76.9 figure is stated without the source's qualifier that it is averaged over distractor regimes, and the stage draws it as a single pool-size curve.",
+   "fix": "Add 'averaged across distractor settings' to the narration or a caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The source says 'neither sufficient nor strictly necessary', and the narration drops 'strictly', which makes the claim stronger than the paper's.",
+   "fix": "Restore 'strictly necessary' in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The 'at 5 skills / at 100 skills' headers sit above the 36.4% to 39.3% task-success figures. A viewer may read these as pool-size comparisons, which the quoted sources do not establish.",
+   "fix": "Give the task-success pair its own label, or state which pool sizes it compares.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The narration says 'similar curves do not make a serial pipeline', but no curves are drawn on the stage.",
+   "fix": "Draw the three arms' curves, or reword to 'similar results'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The 76.9% label appears at about 0:17 while the narrator is still on 'eighty-eight point three' (highlight on 'three' at 17.1 s). 'Seventy-six point nine' is spoken around 18 s, so the number shows about a second early, which the measured 'no number early' does not reflect.",
+   "fix": "Hold the 76.9% label until 'seventy-six point nine' is spoken.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The success arrow 36.4% to 39.3% has no 'at 5 skills / at 100 skills' labels, unlike the 29.6 to 3.3 arrow above it. A viewer cannot tell what it spans, and the narration says only 'success moves only from ...'.",
+   "fix": "Label the success figures with the pool sizes or the comparison they span.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "'The output of one arm is not passed into the next' generalises the source, which says that no selection output is transferred from either offline diagnostic into the execution experiment. Section 3.3 supports the independence claim, but the narration reads as a claim about every pair.",
+   "fix": "Say 'No offline selection output is passed into the real-execution experiment'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "Narration says exact ground-truth invocation is 'neither sufficient nor necessary'. The source says 'neither sufficient nor strictly necessary'. Dropping 'strictly' turns a qualified claim into an absolute one.",
+   "fix": "Restore 'strictly' in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The measurements say three lines were hurried and then time-stretched to 168 wpm before timing. The stretch may be audible as an artifact, and the chapter's usual pace of 163 wpm sits near the top of the band.",
+   "fix": "Re-record those lines at a natural pace with shorter sentences instead of stretching the audio.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The twelve skill-use modes are drawn as twelve unlabelled bars in three groups (3, 6 and 3). No mode is named, so the taxonomy the chapter promises is never shown.",
+   "fix": "Name three or four modes under their bars, including the one the chapter later uses, 'guidance misapplied or ignored'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The 10.0% share has no base on screen. The report counts (52 of 528) give 9.8%, so the 10.0% implies a denominator of about 520, which the viewer cannot see.",
+   "fix": "State the base on screen (for example '52 of 520 skill cases') or check the denominator and correct the figure.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The red zigzag crack is drawn across the 'assumption no longer holds' label, and the word 'no' is hard to read in the frames from 0:43 to 0:50.",
+   "fix": "Draw the crack behind the card text, or move it off the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The stage goes almost blank for about 1.5–2 s, from the end of the guidance chart until the trajectory card appears, while 'Now retrace the evidence' plays over nothing.",
+   "fix": "Fade the chart out in about half a second and bring the trajectory card in on the word 'trajectory'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The 8,135 and 528 dot grids are texture: the dots carry no information and the raw/workflow/skill legend is too small to read on the stage.",
+   "fix": "Show fewer dots, or replace the grids with a count-up and a labelled legend at a readable size.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The lightning-bolt overlay crosses the 'assumption no longer holds' label, which makes the words hard to read.",
+   "fix": "Move the bolt behind the label or shorten it so it stops at the card edge.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The stage is nearly blank for about 2 s while the narration says 'Now retrace the evidence'.",
+   "fix": "Start the trajectory element when the narration begins, or hold the previous card on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The guidance-misapplied share is given as 10.0% of skill-arm cases and 0.8% for raw runs. The source row shows 52 and 4 counts. Against the 528 denominator used elsewhere, 52 would be 9.8%, so the denominator should be checked.",
+   "fix": "Confirm the skill-arm denominator from the source and state it on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The title 'one score hides what changed' is drawn under 'one score' for about a second, so the two labels overlap. The measured overlap check reported none.",
+   "fix": "Fade the first title out before the second one appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The stage is empty for about 1 to 2 seconds (the frame at 52.3 s is blank except for the caption) between the raw-audit diagram and the retrace diagram.",
+   "fix": "Keep the previous element on screen until the next one arrives, or shorten the gap.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 1:03–1:07: the ground-truth sphere with 'right skill opened: can still fail' on the left and 'right skill unopened: can still pass' on the right. Two small pictures carry the whole claim that exact invocation is neither sufficient nor necessary, and the pair is exactly the counterexample a careful viewer would ask for.",
+ "confidence": "medium. I looked at every page and small-picture sheet for all four chapters. I judged the audio only from the measured pace, loudness, pauses and transcript, not by listening. I judged the sources only from the quoted excerpts, not from the papers or code. The 10.0% denominator issue is an inference from two report counts, not a check against the source.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 7,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers on the stage match the narration and the quoted sources: 8,135, 240→238, 528 triples, 88.3→76.9, 29.6→3.3, 36.4→39.3, 55.9→61.9, +6.06 with CI [+0.76, +11.36], 10.0 vs 0.8. Held back by ch1 0:53, 'Only the representation changes', which the same frames contradict: Workflow Memory sits in the task instruction and the skill sits in the environment, and the source says 'made available' too. Also ch2 0:27 says 'of tasks' while the stage says '(task, setting) pairs'; ch2 0:27 never shows raw runs at 59.1%, which is above Workflow Memory's 55.9%; and ch4 0:44 gives 10.0% with no base (52 of 528 is 9.8%).",
+   "depth": "Real mechanisms and figures: the bootstrap interval on the gain, the 83-task token match, the three independent retrieval arms, and the sufficient/necessary counterexamples. Held back by ch4 0:31–0:34, where twelve modes are drawn as unlabeled bars and never named, and by ch2 0:27–0:35, where the 6-point gain is shown without the raw baseline it is measured against.",
+   "clarity": "The narration is speakable and the main terms are defined on screen (token, arm, procedure card, skill card). Held back by 'top-one precision' (ch3 0:13), which is never defined, and by the teal-on-teal 'knowledge injection' and 'procedural anchor' slices (ch2 0:36–0:53), which are hard to tell apart. Ch2 0:14–0:22 puts +95K and −34K on bars with no absolute values or labelled baseline. Chapter 2 also packs about seven figures into one minute.",
+   "story": "A clear arc: a noisy trace becomes a card (ch1), the card's gain is measured and shown to be marginal against raw runs (ch2), retrieval is split into three questions (ch3), and the mechanism is audited (ch4). The ch1 'the card can earn its result' promise is paid off in ch2's interval that spans zero, and the closing line 'the procedure must fit the world' (ch4 1:04) is memorable.",
+   "visual": "Most frames are clean and the 22 px captions read on the stage. Held back by ch2 0:14–0:22 (unlabelled token bars), ch3 0:20–0:31 (an 'an example run' frame carrying a percentage that is pooled across runs, while the opened balls do not show the right skill), ch4 0:41–0:50 (the red crack runs through the 'assumption no longer holds' label), ch4 0:02–0:34 (the 8,135 and 528 dot grids are texture, not picture), and ch1 0:53 (the mini skill card sits on the container's bottom border).",
+   "sync": "Labels land 0.1–0.4 s after their word, no number appears early, and the picture stays within 39 ms of the sound. Held back by a blank stage of roughly 1.5–2 s at ch4 0:51–0:53, when 'Now retrace the evidence' plays over nothing before the trajectory card appears.",
+   "sound": "Overall pace is 116–128 wpm, line-by-line 103–168, with no slips, -17.5 LUFS, and pauses of at most 1.16 s. Held back by ch3 0:00–1:07, where the measurement says three lines were hurried and had to be slowed to 168 wpm (the lines are not identified), and by ch2 0:22–0:35, where percentages and token counts are read as strings of figures.",
+   "curiosity": "'Retrieval is not use' and 'exact ground-truth invocation is neither sufficient nor necessary' give a sharp new model, and the cited scripts invite a look at the code. Held back by the unnamed modes (ch4 0:31) and the unexplained fits/breaks categories, so the viewer cannot see what the 'guidance and limits' group contains."
+  },
+  {
+   "accuracy": "Almost every number and quote checks out against the cited sources: 55.9 / 61.9 / +6.06, the interval +0.76 to +11.36, 347, 87 and 24 of 528, 88.3 to 76.9, 29.6 to 3.3, 240 to 238, and 12 modes. It is held back by four things. Ch2 at 0:53 and Ch1 at 0:52 say the card 'earns' its result, yet Ch2's own interval starts at 0.76 and the raw comparison spans zero. Ch2 at 0:35 says a model labeled each of the 528 skill runs, while Ch4 at 0:07 says it labeled 240 sampled trials and the book never reconciles the two. Ch2 at 0:24 says 'of tasks' for 295 of 528 (task, setting) pairs. Ch3 at 0:13 drops the 'averaged over distractor regimes' qualifier.",
+   "depth": "The numbers are real and layered: a 95K token cost against 34K saved, bootstrap intervals, paired triples, a precision drop as the pool grows, and a 0.8% versus 10.0% failure contrast. It is held back because the mechanism is never shown concretely. No real step, tool order or broken assumption is ever given (Ch1 at 0:36, Ch4 at 1:03), so 'procedural anchor' and 'brittle assumption' stay labels. The knowledge-injection minority (Ch2 at 0:47) is named but never described.",
+   "clarity": "Short, speakable beats in a logical order. It is held back by three things. 'Raw runs' appears at Ch2 at 0:13 and is never defined, and it is not one of the arms introduced in Ch1. Ch4 at 0:34 speaks of 'one side' and 'the other', while the stage shows three categories, and the middle group of six execution-failure modes is never named. 'Procedural anchor' (Ch2 at 0:39) is never explained beyond 'a set order to follow'.",
+   "story": "A clear arc: trace, card, representation, retrieval, audit. Ch4 at 0:50 retraces the chain and calls back to Ch3's retrieval test. The planted question, whether the card earns its result, gets an honest 'only just' in Ch2 at 0:53, and Ch3 at 0:31 and Ch4's closing line complicate it. The closing line is memorable. It is held back by the title 'The Representation Earns Six Points', which is stronger than the chapter's own statistics.",
+   "visual": "A clean, consistent palette, big legible numbers, and graphics that match their arithmetic (347 ÷ 528 and so on). The interval is drawn on a true zero line. It is held back by: the skill card drawn as grey placeholder bars through all of Ch1 (0:31 to 0:52), so no step is ever shown; the dashed '?' in Ch1 at 0:53 is never explained; Ch3 at 0:25 shows 'opened skills that are right 29.6%' while no opened skill is the gold right one, so the share has nothing under it; Ch2 at 0:32 has '61.9%' sitting on a card bullet; Ch3 at 0:56 says 'similar curves' with no curves drawn.",
+   "sync": "Labels land about 0.1 to 0.4 s after their words, and numbers never appear before they are said. The 528 bar and the 65.7% build with the voice, the Codex 35.4 to 42.0 figures arrive with their words, and the Ch4 retrace follows the narration. The one gap is Ch4 at 0:50 to 0:53, where the stage is nearly blank for about 2 s during 'Now retrace the evidence'. Early names such as 'Workflow Memory' at 0:00 are acceptable.",
+   "sound": "A clean read: 116 to 128 wpm over the chapters, lines from 103 to 168, no slips, and steady loudness near -17.5 LUFS. Numbers are spoken as words, which suits the ear. It loses a little for 'a six point zero six point gain' (Ch2 at 0:30), which is hard to hear. Three Ch3 lines ran hurried, which the measurements do not identify. There is no music or effects, so nothing needs balancing.",
+   "curiosity": "Sharp hooks: 'retrieval is not use', the pair 'right skill opened: can still fail / unopened: can still pass' (Ch3 at 1:00), and the 0.8% versus 10.0% failure boundary (Ch4 at 0:45). It leaves a real question about which boundary breaks. The stage never points at a concrete trajectory or code, so the pull to look at the code comes only from the sources panel."
+  },
+  {
+   "accuracy": "Most figures match their quotes: 55.9, 61.9, +6.06 with its interval, 88.3 to 76.9, 29.6 to 3.3, 36.4 to 39.3, 10.0 against 0.8. Three things hold it back. Ch1 0:57 says the card can 'earn its result instead of borrowing it', which the source does not show and ch2 undercuts. Ch1 0:53 says 'only the representation changes', but the source says the experience is 'represented and made available', and ch2 0:00 concedes the arms differ in how they reach the agent. Ch2 0:35 presents the 65.7/16.5/4.5 shares of all 528 runs as settled without saying how they were checked.",
+   "depth": "Good mechanism and caveat content: the procedural anchor against knowledge injection (ch2 0:35 to 0:53), the token cost of the skill arm (ch2 0:13), the interval against zero (ch2 0:55 to 1:06), pool size on top-one and opened-precision (ch3 0:13 to 0:31), and the twelve modes split into fits and breaks (ch4 0:28 to 0:50). What it leaves out holds it back: how the labels were validated, what 'paired' means, and how the 240-trial sample relates to the 528 runs.",
+   "clarity": "The narration is speakable and each line makes one claim. 'Raw runs' is used from ch2 0:13 without being defined. The '95% range' is never explained as the span of plausible gains, so a newcomer may not see why zero matters. Ch3 0:34 shows an arrow (36.4 to 39.3) without saying what it spans. Ch4 0:28 introduces three categories and then uses only two sides, fits and breaks, without mapping them.",
+   "story": "A clear arc: set-up in ch1, the gain with its caveat in ch2, the three-way retrieval split in ch3, and the audit closing on 'the procedure must fit the world', which calls back to the ch1 retrace. The ch2 'only just clears zero' turn is the book's best beat. It is held back by the ch1 promise that the card can 'earn its result', which ch2 then undercuts, and by the ch2 title, 'The Representation Earns Six Points', which the interval does not support.",
+   "visual": "Strong abstraction: the pool cloud grows from 5 to 100 (ch3 0:06 to 0:13), the bars and interval line are readable (ch2 0:55 to 1:06), the opened/unopened pair is clear (ch3 1:00 to 1:07), and the fits/breaks card works (ch4 0:59 to 1:07). Small defects keep it at a competent level: an empty shared-workflow box before its steps appear (ch1 0:24), an unexplained '?' in the final frame (ch1 1:00), overlapping titles (ch4 0:01), a blank stage (ch4 0:52), and a crack line drawn across the 'assumption no longer holds' label (ch4 0:43 to 0:50).",
+   "sync": "Most labels land within a few tenths of a second of their words: the skill card builds on 'execution-ready steps' (ch1 0:30 to 0:36), the benchmark lock appears on 'benchmark' (ch1 0:44), and the interval crosses zero as 'spans zero' is said (ch2 1:04). Held back by 76.9% appearing about a second before 'seventy-six point nine' (ch3 0:17), which contradicts the measured 'no number early', and by the blank gap before the retrace diagram (ch4 0:52).",
+   "sound": "The recording measures clean: no slips, loudness within 0.2 LU across the four chapters, pauses under 1.2 s, and most lines in the 110 to 170 band. Ch3 averages 163 wpm, near the top of the band, and three of its lines were time-stretched to 168 wpm, which a listener may hear as an artifact. 'A six point zero six point gain' (ch2 0:29) is hard to say and hard to follow by ear.",
+   "curiosity": "Each chapter closes on a specific question: whether a 6-point gain survives its interval (ch2 1:02 to 1:06), how success moves at all when the right skill is opened only 3.3% of the time (ch3 0:20 to 0:34), and whether a right skill that is never opened can still pass (ch3 1:03 to 1:07). The linked sources invite a look at the code."
+  }
+ ]
+}

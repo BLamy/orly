@@ -1,0 +1,695 @@
+{
+ "version": 1,
+ "slug": "skills-procedural-anchor",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "From Trace to Card",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Raw trajectories are noisy, with irrelevant exploration, failed branches and verbose process noise, and each trial ends in one verifier-based success or failure.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "carries irrelevant exploration, failed branches, and verbose process noise"
+      },
+      {
+       "label": "Appendix A.2, manifest construction",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Success and failure are derived from the verifier reward rather than from free-form logs."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The clean pipeline selects status-qualified raw and collected traces, successes and failures, before any workflow is written.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, Workflow induction",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "pm2s-clean/README.md",
+       "lines": "151",
+       "quote": "It selects status-qualified raw and collected traces"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The workflow exporter keeps each trial's steps in the order they ran, with an exit code on each command that has one.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_parse_codex_workflow and _parse_trajectory_workflow: step_index",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "pm2s-clean/scripts/export_workflows.py",
+       "lines": "204",
+       "quote": "\"step_index\": len(steps) + 1,"
+      },
+      {
+       "label": "_parse_trajectory_workflow: exit status on a command step",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "pm2s-clean/scripts/export_workflows.py",
+       "lines": "332",
+       "quote": "step[\"exec_status\"] = \"completed\" if exit_code == 0 else \"failed\""
+      },
+      {
+       "label": "trial payload: status is per trial",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "pm2s-clean/scripts/export_workflows.py",
+       "lines": "682",
+       "quote": "\"status\": rec.status,"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Workflow Memory and Skill are both built from one shared set of selected traces, so the later arms start from the same experience.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, Workflow induction",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "pm2s-clean/README.md",
+       "lines": "163",
+       "quote": "The workflow input is the shared source for normal skills, no-hint skills, and compact procedural baselines."
+      },
+      {
+       "label": "Appendix A.4, RQ1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "This shared pool serves as the common source for all subsequent Workflow Memory and Skill conditions."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The skill generator is asked to write steps, preconditions, a failure-recovery section and a verification section from the workflow.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "skill format",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "pm2s-clean/configs/skill_generator_system_prompt.txt",
+       "lines": "23",
+       "quote": "## Preconditions"
+      },
+      {
+       "label": "skill format, recovery",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "pm2s-clean/configs/skill_generator_system_prompt.txt",
+       "lines": "35",
+       "quote": "## If A Failure Happens"
+      },
+      {
+       "label": "Appendix B.1, skill-creator prompt",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "how to confirm the skill completed successfully"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The no-hint variant uses the same workflows but hides success and failure labels from the skill generator.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6, workflow to SKILL.md",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "pm2s-clean/README.md",
+       "lines": "186",
+       "quote": "No-hint skills use the same workflows but hide outcome labels:"
+      },
+      {
+       "label": "no-hint rules",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "pm2s-clean/configs/skill_generator_system_prompt_no_hint.txt",
+       "lines": "48",
+       "quote": "Do not assume whether any trace is successful or failed unless the evidence supports it."
+      },
+      {
+       "label": "Appendix A.5, RQ2",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "explicit outcome annotations are removed while the underlying trajectories"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "In one controlled comparison the benchmark, task set, model, provider, pool, seed and trial count are held fixed across arms.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, end-to-end map",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "pm2s-clean/README.md",
+       "lines": "24-25",
+       "quote": "keep the following fields fixed across arms: benchmark, task set, ground-truth skill set, candidate-pool mode, pool size, seed, agent, model, provider, and trial count"
+      },
+      {
+       "label": "Appendix A.4, RQ1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "we keep the benchmark interface, task definition, model, agent scaffold, and trial budget constant"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Only the representation differs between the workflow and skill arms, since both are built from the same trajectories.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.4, RQ1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "the manipulated variable is only how that experience is represented and made available to the agent"
+      },
+      {
+       "label": "Appendix A.1, pairings and benchmarks",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "rather than fully inlined into the initial context"
+      },
+      {
+       "label": "Appendix A.2, Table 6 notes",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "the task instruction may contain the injected workflow memory"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Representation Earns Six Points",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The workflow and skill arms share trajectories and target tasks, but differ in representation and in how they reach the agent.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.4, RQ1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "the manipulated variable is only how that experience is represented and made available to the agent"
+      },
+      {
+       "label": "Appendix A.1, pairings and benchmarks",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "rather than fully inlined into the initial context"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Workflow Memory is a text block of prior attempts, each with its status and workflows, placed in the task for the next run.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "render_task_memory",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "src/procmem2skills/runtime/workflow_memory.py",
+       "lines": "92",
+       "quote": "Workflow memory below was induced from previous trajectories of the same task."
+      },
+      {
+       "label": "Table 5, experimental arms",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Cleaned prior workflows are appended as procedural memory"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "On 83 matched tasks, a skill uses about 95K more tokens per task than Workflow Memory and about 34K fewer than raw runs.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.9, Table 13",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Skill vs Workflow Memory | +4.8 pp | +93.8K | +1.5K | +95.3K"
+      },
+      {
+       "label": "Appendix A.9, Table 13",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Skill vs Raw | +5.5 pp | -29.8K | -4.4K | -34.2K"
+      },
+      {
+       "label": "Appendix A.9",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "it trades additional context relative to Workflow Memory for stronger execution performance"
+      },
+      {
+       "label": "Appendix A.9",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "We report token usage on a matched intersection of 83 tasks for which Raw, Workflow Memory, and Skill runs all contain usable token metadata."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Workflow Memory succeeded in 295 of 528 paired runs, which is 55.9 percent; the unit is one run per task, setting and arm.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, overall success rate",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "research/failure-taxonomy/outputs/report_v1.md",
+       "lines": "10",
+       "quote": "| workflow | 295 | 528 | 55.9% |"
+      },
+      {
+       "label": "header",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "research/failure-taxonomy/outputs/report_v1.md",
+       "lines": "3",
+       "quote": "Analyzed 528 (task, setting) triples across raw / workflow / skill arms."
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "compared to 59.1% for raw execution and 55.9% for workflow memory"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The skill arm succeeds on 61.9 percent of the same paired runs, a gain of 6.06 points over Workflow Memory.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Skill-augmented runs achieve the highest oracle-status success rate, with 61.9% success"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "skill improves over workflow memory by +6.06 percentage points"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A model labeled each skill run: sixty-five point seven percent procedural anchors, a set order to follow, and sixteen point five percent counterproductive.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "procedural_anchor accounts for 65.7% of skill mechanisms"
+      },
+      {
+       "label": "Section 8, mechanism distribution (skill_mechanism)",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "research/failure-taxonomy/outputs/report_v1.md",
+       "lines": "103",
+       "quote": "- procedural_anchor: 347"
+      },
+      {
+       "label": "Section 8, mechanism distribution (skill_mechanism)",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "research/failure-taxonomy/outputs/report_v1.md",
+       "lines": "104",
+       "quote": "- counterproductive: 87"
+      },
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "an LLM judge assigns a taxonomy mode to each arm"
+      },
+      {
+       "label": "Appendix A.2, mode definitions",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "| counterproductive | The artifact misleads the agent or makes the run worse. |"
+      },
+      {
+       "label": "Section 3.3, Table 2",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "The artifact gives a usable procedure, ordering, checklist, tool sequence, or verification plan."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Only 4.5 percent of skill runs (24 of 528) are labeled explicit knowledge injection, so skills mostly stabilize action.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "knowledge_injection accounts for only 4.5%"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "They work by stabilizing action"
+      },
+      {
+       "label": "Section 8, mechanism distribution (skill_mechanism)",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "research/failure-taxonomy/outputs/report_v1.md",
+       "lines": "106",
+       "quote": "- knowledge_injection: 24"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "It clears zero, only just: +6.06 points, with a 95% interval from +0.76 to +11.36. Skill against raw runs spans zero, from -2.27 to +7.95.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "with a 95% bootstrap confidence interval of [+0.76, +11.36]"
+      },
+      {
+       "label": "Section 2, paired success-rate delta",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "research/failure-taxonomy/outputs/report_v1.md",
+       "lines": "18",
+       "quote": "skill_vs_raw | +0.0284 | [-0.0227, +0.0795]"
+      },
+      {
+       "label": "skill vs raw",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "research/failure-taxonomy/HANDOFF.md",
+       "lines": "19",
+       "quote": "| skill vs raw 均值 delta | +2.84pp（CI [-2.27, +7.95]，**不显著**） |"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Retrieval Is Not Use",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Retrieval is measured in three separate experiments: offline embedding ranking, explicit agent selection, and real execution.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.7, RQ4",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "RQ4 comprises three independent experiments over matched candidate pools"
+      },
+      {
+       "label": "Section 3.3, RQ4",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "They are compared as independent measurements rather than as sequential stages"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Candidate pools range from 5 to 100 skills, and pool size contributes to the difficulty of identifying the right one.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, RQ4",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "pool size ranges from 5 to 100"
+      },
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "pool size contributes to the difficulty"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Averaged over distractor regimes, embedding top-one precision falls from 88.3% at pool size 5 to 76.9% at pool size 100.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "decreasing from 88.3% at pool size 5 to 76.9% at pool size 100"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Count every skill the agent opened, and the share that were right falls from twenty-nine point six to three point three percent. A different test from the single pick.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "while actual-use precision falls from 29.6% to 3.3%"
+      },
+      {
+       "label": "Appendix A.7, Arm 1",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "The strict setting returns the single nearest skill and reports top-1 precision."
+      },
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "agents often inspect or invoke multiple candidates"
+      },
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Moreover, Arm 3 recall remains 54.3–73.6% at $k=100$ , despite precision being only 0.7–8.1%."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Averaged over two pairings, success moves only from thirty-six point four to thirty-nine point three percent. Codex alone climbs from thirty-five point four to forty-two.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "its task success instead increases from 35.4% to 42.0%"
+      },
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Averaged across the two reported pairings, downstream success changes only from 36.4% to 39.3%"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Offline ranking, explicit agent selection and real execution are run as three independent experiments, not as stages.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.7, RQ4",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "RQ4 comprises three independent experiments over matched candidate pools"
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Outputs from (A) and (B) are not passed to (C)."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "No selection output from the offline diagnostics is passed into the execution experiment.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3, RQ4",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "no selection output is transferred from either offline diagnostic to the execution experiment"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Using the annotated ground-truth skill is neither sufficient nor required for task success.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "exact ground-truth skill invocation is neither sufficient nor strictly necessary for success"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Audit the Anchor",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The study normalizes 8,135 trial records into one manifest, because aggregate success rates do not show what changes when a skill is loaded.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "We first normalize heterogeneous benchmark outputs into a shared manifest of 8,135 trial records"
+      },
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Aggregate success rates show whether skills help, but do not explain what changes when a skill is available."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A model labeled 240 sampled trials one at a time; a human annotator checked the labels; the paired raw/workflow/skill comparison is a separate stage over 528 triples.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.2, open coding",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Each sampled trajectory is passed to Claude Sonnet 4.6 through a headless command-line interface."
+      },
+      {
+       "label": "Appendix A.2, paired labeling",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "The current paired dataset contains 528 triples."
+      },
+      {
+       "label": "header, stage 2",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "research/failure-taxonomy/02_sample_label.py",
+       "lines": "7",
+       "quote": "Stratified sample N trials across (benchmark, setting, arm, outcome)"
+      },
+      {
+       "label": "Section 4, human validation",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "For each of the 238 valid raw labels, a human annotator inspected three supporting trajectories"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Of the 240 open-coded records, 238 remain as valid unique labels; the two that do not are dropped from the analysis.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.2, open coding",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "This stage produced 240 raw-label records, of which 238 were retained as valid unique labels for taxonomy induction."
+      },
+      {
+       "label": "make_input_records",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "research/failure-taxonomy/03_aggregate_modes.py",
+       "lines": "132",
+       "quote": "if \"labels\" not in r or r.get(\"labels\") is None:"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The 238 labels group into 12 canonical modes, and the modes group into three skill-use categories.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.2, canonical taxonomy",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "The final merge produced 12 canonical modes."
+      },
+      {
+       "label": "Section 4, Table 11 caption",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "The three SCs group the 12 fine-grained modes summarized in Table 11"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A procedural anchor gives an ordering, checklist, tool sequence or verification plan, while brittle context carries assumptions that no longer hold.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3, Table 2",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "The artifact gives a usable procedure, ordering, checklist, tool sequence, or verification plan."
+      },
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "carries over assumptions that no longer hold"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Misapplied or ignored guidance creates a new failure boundary that raw execution rarely had.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "The mode skill_guidance_misapplied_or_ignored appears in 10.0% of skill-arm cases, compared with only 0.8% in raw execution"
+      },
+      {
+       "label": "Section 5, skill vs raw paired delta",
+       "repo": "zhiyuanjiang04/demystify-agent-skills@e4abe2464c3325f1ef0c8e39dd0e919377cc9efa",
+       "path": "research/failure-taxonomy/outputs/report_v1.md",
+       "lines": "65",
+       "quote": "skill_guidance_misapplied_or_ignored | 4 | 52 | -48"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Skills work when the distilled procedure fits the context, and fail when brittle assumptions or incompatible contexts meet a different task.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Skills fail under brittle assumptions, incompatible contexts, or insufficient adaptation."
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2608.14036",
+       "quote": "Skills work when prior experience is distilled into reusable procedural anchors that are retrieved and invoked in compatible contexts."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

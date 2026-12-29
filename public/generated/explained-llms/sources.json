@@ -1,0 +1,808 @@
+{
+ "version": 1,
+ "slug": "explained-llms",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Tokenization: Byte Pair Encoding",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Most language models chop text into tokens before the network sees it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "ByT5 introduction: token-free models",
+       "url": "https://arxiv.org/abs/2105.13626",
+       "quote": "token-free models that operate directly on raw text (bytes or characters)"
+      },
+      {
+       "label": "ByT5 introduction: how text reaches a model",
+       "url": "https://arxiv.org/abs/2105.13626",
+       "quote": "A given piece of text is thus converted into a sequence of tokens by a tokenizer before being fed into a model"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Characters make sequences longer, and a word-level vocabulary has no good way to handle out-of-vocabulary words.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "ByT5 introduction: lengths",
+       "url": "https://arxiv.org/abs/2105.13626",
+       "quote": "Since byte or character sequences are longer than token sequences"
+      },
+      {
+       "label": "character n-gram segmentation: sequence length",
+       "url": "https://arxiv.org/abs/1508.07909",
+       "quote": "The increase in sequence length is substantial"
+      },
+      {
+       "label": "related work: word-level out-of-vocabulary words",
+       "url": "https://arxiv.org/abs/1508.07909",
+       "quote": "For word-level NMT models, the translation of out-of-vocabulary words has been addressed through a back-off to a dictionary look-up"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "BPE is a compression technique that repeatedly replaces the most frequent adjacent pair with a single new symbol.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "BPE definition in the method section",
+       "url": "https://arxiv.org/abs/1508.07909",
+       "quote": "is a simple data compression technique that iteratively replaces the most frequent pair of bytes in a sequence with a single, unused byte"
+      },
+      {
+       "label": "BPE merge loop",
+       "url": "https://arxiv.org/abs/1508.07909",
+       "quote": "replace each occurrence of the most frequent pair"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "On this sentence the pair a-t occurs six times (cat, sat, mat, bat, sat, cat), more than any other pair (four), so merging it first turns 49 characters into 43 tokens.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "BPE merge loop",
+       "url": "https://arxiv.org/abs/1508.07909",
+       "quote": "replace each occurrence of the most frequent pair"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "After the first merge the new at-token followed by a space is the top pair (five times), then t-h (tied at four with h-e and e-space, first in the text), then t-h plus e.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "BPE merge loop",
+       "url": "https://arxiv.org/abs/1508.07909",
+       "quote": "replace each occurrence of the most frequent pair"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The merges then produce the_ (four times), _the_ (three times), at_s and at_o, n_the_, and finally at_sat_on_the_, which appears twice; that is the repeated phrase.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "BPE merge loop",
+       "url": "https://arxiv.org/abs/1508.07909",
+       "quote": "replace each occurrence of the most frequent pair"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The eleven merges remove 6+5+4+4+4+3+2+2+2+2+2 = 36 tokens, so 49 characters end as 13 tokens, with frequent words short and rare pieces split.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "abstract: rare words as subword units",
+       "url": "https://arxiv.org/abs/1508.07909",
+       "quote": "encoding rare and unknown words as sequences of subword units"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "That is why a model can spell a word it never saw: worst case, it falls back to single bytes. A byte-level vocabulary can encode any text.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "discussion of unknown symbols at test time",
+       "url": "https://arxiv.org/abs/1508.07909",
+       "quote": "The only symbols that will be unknown at test time are unknown characters"
+      },
+      {
+       "label": "input representation: byte-level BPE",
+       "url": "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4",
+       "quote": "BPE only requires a base vocabulary of size 256"
+      },
+      {
+       "label": "input representation: any Unicode string",
+       "url": "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4",
+       "quote": "any Unicode string, this allows us to evaluate our LMs on"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Most language models put tokenization before the network, and the tokens are the units it predicts. Token-free models that read raw bytes or characters exist too.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ByT5, introduction: token-free models",
+       "url": "https://arxiv.org/abs/2105.13626",
+       "quote": "token-free models that operate directly on raw text (bytes or characters)"
+      },
+      {
+       "label": "ByT5, introduction: subword tokenizers",
+       "url": "https://arxiv.org/abs/2105.13626",
+       "quote": "subword tokenizers to become the de facto way to tokenize text over the past few years"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Predicting the next token is the objective of pretraining; supervised fine-tuning, a reward model and reinforcement learning come after it.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "InstructGPT, figure 2: the three steps after pretraining",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "(1) supervised fine-tuning (SFT), (2) reward model (RM) training, and (3) reinforcement learning via proximal policy optimization (PPO) on this reward model"
+      },
+      {
+       "label": "Scaling laws, section 1",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "The test loss of a Transformer trained to autoregressively model language can be predicted using a power-law"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Next-Token Prediction as Compression",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A language model's pretraining objective is to predict the next token given the text so far. Later training steps build on it.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "InstructGPT, figure 2: the three steps after pretraining",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "(1) supervised fine-tuning (SFT), (2) reward model (RM) training, and (3) reinforcement learning via proximal policy optimization (PPO) on this reward model"
+      },
+      {
+       "label": "Scaling laws, section 1",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "The test loss of a Transformer trained to autoregressively model language can be predicted using a power-law"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Predictive models can be turned into lossless compressors and back, so predicting well and compressing well are linked.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "introduction",
+       "url": "https://arxiv.org/abs/2309.10668",
+       "quote": "It has long been established that predictive models can be transformed into lossless compressors and vice versa"
+      },
+      {
+       "label": "section 2: prediction and compression",
+       "url": "https://arxiv.org/abs/2309.10668",
+       "quote": "compressing optimally is equivalent to predicting optimally and vice versa"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Take a tiny model that just counts which character follows which. After the letter h, it puts about half its bet on e, the most likely next letter. Here it is right.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "bigram model: one word into the past",
+       "url": "https://web.stanford.edu/~jurafsky/slp3/3.pdf#page=3",
+       "quote": "which looks one word into the past"
+      },
+      {
+       "label": "Laplace (add-one) smoothing",
+       "url": "https://web.stanford.edu/~jurafsky/slp3/3.pdf#page=14",
+       "quote": "The simplest way to do smoothing is to add one to all the n-gram counts"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The cost of a correct guess is measured in bits: minus the base-two logarithm of the probability it assigned. A correct e, given about even odds, costs about one bit. A confident correct guess is cheap.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "section 2: source coding and bits",
+       "url": "https://arxiv.org/abs/2309.10668",
+       "quote": "the expected message length in bits of an optimal entropy encoder is equal to the negative"
+      },
+      {
+       "label": "section 2: bits per message",
+       "url": "https://arxiv.org/abs/2309.10668",
+       "quote": "minimizing the number of bits required per message"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "After a space, add-one gives b (of brown) probability 4/189, about 0.021: the pair occurs three times in the corpus, plus one for smoothing, out of 189 counts; so the bits are log2(189/4), about 5.6, which is over five.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "bigram probability: normalize by the first word's bigrams",
+       "url": "https://web.stanford.edu/~jurafsky/slp3/3.pdf#page=4",
+       "quote": "and normalize by the sum of all the bigrams that share the same first word"
+      },
+      {
+       "label": "section 2: source coding and bits",
+       "url": "https://arxiv.org/abs/2309.10668",
+       "quote": "the expected message length in bits of an optimal entropy encoder is equal to the negative"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A blind model gives each of 28 symbols probability 1/28, so each character costs log2(28), about 4.81 bits, which is almost five.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "section 2: entropy",
+       "url": "https://arxiv.org/abs/2309.10668",
+       "quote": "is the Shannon entropy"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "On this sentence, close to its training text, the counting model pays two point three bits a character. Blind guessing pays almost five.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "training and test sets",
+       "url": "https://web.stanford.edu/~jurafsky/slp3/3.pdf#page=8",
+       "quote": "The test set is a different, held-out set of data, not overlapping with the training"
+      },
+      {
+       "label": "training on the test set",
+       "url": "https://web.stanford.edu/~jurafsky/slp3/3.pdf#page=8",
+       "quote": "Training on the test set introduces a bias that makes the probabilities"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Compressing optimally is the same as predicting optimally, so every regularity a predictor picks up saves bits. The ladder from spelling to reasoning is a teaching picture, not a measured order.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "section 2: prediction and compression",
+       "url": "https://arxiv.org/abs/2309.10668",
+       "quote": "compressing optimally is equivalent to predicting optimally and vice versa"
+      },
+      {
+       "label": "section 2: maximum-compression objective",
+       "url": "https://arxiv.org/abs/2309.10668",
+       "quote": "current language model training protocols use a maximum-compression objective"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Predicting optimally and compressing optimally are equivalent. That compressing rich text takes something like understanding is an argument, not a result of the paper.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "section 2: prediction and compression",
+       "url": "https://arxiv.org/abs/2309.10668",
+       "quote": "compressing optimally is equivalent to predicting optimally and vice versa"
+      },
+      {
+       "label": "section 2: maximum-compression objective",
+       "url": "https://arxiv.org/abs/2309.10668",
+       "quote": "current language model training protocols use a maximum-compression objective"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Scaling Laws",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "A power law L = (C_c/C)^alpha drops steeply at first and then flattens, so its plot on linear axes is an elbow.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "section 1: power laws",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "The test loss of a Transformer trained to autoregressively model language can be predicted using a power-law"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Taking logs of L = (C_c/C)^alpha gives log L = alpha (log C_c - log C), a straight line on log-log axes across the range the paper fits.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "section 1: smooth power laws",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "trends spanning more than six orders of magnitude"
+      },
+      {
+       "label": "section 1: power laws",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "The test loss of a Transformer trained to autoregressively model language can be predicted using a power-law"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Kaplan et al. 2020 report loss falling as a power law in compute, with exponent about 0.050, over trends spanning more than six orders of magnitude.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "section 1: smooth power laws",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "trends spanning more than six orders of magnitude"
+      },
+      {
+       "label": "section 5: compute power law",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "\\alpha_{C}^{\\rm min}\\sim 0.050"
+      },
+      {
+       "label": "ByT5 experiments: citing Kaplan et al. 2020",
+       "url": "https://arxiv.org/abs/2105.13626",
+       "quote": "as recommended by Kaplan et al. (2020)"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The slope is the exponent, about minus point zero five. Shallow, but it keeps paying across the range measured. Every tenfold increase in compute cuts the loss by the same fraction, about eleven percent.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "section 5: compute power law",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "\\alpha_{C}^{\\rm min}\\sim 0.050"
+      },
+      {
+       "label": "section 1: smooth power laws",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "performance must flatten out eventually before reaching zero loss"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A fitted power law can be extended to predict the loss of a model much larger than those measured, before training it.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "section 6: predictive framework",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "Our scaling laws provide a predictive framework for the performance of language modeling"
+      },
+      {
+       "label": "section 1: extrapolating training curves",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "By extrapolating the early part of a training curve, we can roughly predict the loss that would be achieved if we trained for much longer"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Not forever. The paper works out that loss would fall more slowly once data is the limit, with an exponent of about −0.03 in compute, and that this line meets the compute line at about 10⁴ PF-days and 1.7 nats per token. It expects its laws to break down at or before that point.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Scaling laws, section 6.3: the data-limited slope",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "once we are data-limited"
+      },
+      {
+       "label": "Scaling laws, section 6.3: where the limits cross",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "L^{*}\\sim 1.7\\penalty\\ \\text{nats/token}"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Scaling laws gave a predictable, smooth improvement from scale that could be planned around.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "section 6: conclusion",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "language modeling performance improves smoothly and predictably as we appropriately scale up model size, data, and compute"
+      },
+      {
+       "label": "section 6: predictive framework",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "Our scaling laws provide a predictive framework for the performance of language modeling"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "GPT-3 was trained only to predict text, and larger models made increasingly efficient use of in-context examples, so the new-task ability appeared with scale.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "figure 1.2: larger models use context better",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "Larger models make increasingly efficient use of in-context information"
+      },
+      {
+       "label": "section 1: autoregressive language modeling",
+       "url": "https://arxiv.org/abs/2001.08361",
+       "quote": "The test loss of a Transformer trained to autoregressively model language can be predicted using a power-law"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "In-Context Learning",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "GPT-3 learned new tasks from a few examples in the prompt with no gradient updates, so its weights were not changed.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "few-shot results table caption",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "GPT-3 few-shot is given a total of 32 examples within the context of each task and performs no gradient updates"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "One example in the prompt. From one point the slope is not fixed, so a flat guess is only one assumption. The query prediction is way off.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "section 4: noisy data and the prior",
+       "url": "https://arxiv.org/abs/2211.15661",
+       "quote": "the learner cannot be certain about the target function with any number of examples"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Each added pair pulls the fit toward the hidden rule, so the query error tends to fall as examples are added.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "section 4: noisy data and the prior",
+       "url": "https://arxiv.org/abs/2211.15661",
+       "quote": "the learner cannot be certain about the target function with any number of examples"
+      },
+      {
+       "label": "section 4: noiseless data",
+       "url": "https://arxiv.org/abs/2211.15661",
+       "quote": "ICL matches ordinary least squares predictions on noiseless datasets"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Worked out here: the least-squares line through these five made-up examples answers 8.6 at x = 4, where the rule gives 9, because one example is off by one.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "section 4: noiseless data",
+       "url": "https://arxiv.org/abs/2211.15661",
+       "quote": "ICL matches ordinary least squares predictions on noiseless datasets"
+      },
+      {
+       "label": "section 4: model size",
+       "url": "https://arxiv.org/abs/2211.15661",
+       "quote": "In-context learners behaviorally match ordinary least squares predictors if there is enough number of layers and hidden sizes"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The weights stay fixed, and a transformer's forward computation can implement a step of gradient descent on the prompt's examples, so the adaptation happens inside the forward pass.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "few-shot results table caption",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "performs no gradient updates"
+      },
+      {
+       "label": "abstract: constructions",
+       "url": "https://arxiv.org/abs/2211.15661",
+       "quote": "a transformer can implement a single step of gradient descent"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "One line of research tests the hypothesis that some in-context learning works like a known learning algorithm. On noise-free linear regression, trained models matched ordinary least squares; on real datasets they might implement other algorithms.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "introduction: the hypothesis",
+       "url": "https://arxiv.org/abs/2211.15661",
+       "quote": "some instances of ICL can be understood as implicit implementation of known learning algorithms"
+      },
+      {
+       "label": "section 4: noiseless data",
+       "url": "https://arxiv.org/abs/2211.15661",
+       "quote": "ICL matches ordinary least squares predictions on noiseless datasets"
+      },
+      {
+       "label": "conclusion: real datasets",
+       "url": "https://arxiv.org/abs/2211.15661",
+       "quote": "When trained on real datasets, however, in-context learners might implement other learning algorithms"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "In-context learning lets the model adapt to a task from examples in the prompt, weights frozen, and it improves with model size.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "figure 1.2: larger models use context better",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "Larger models make increasingly efficient use of in-context information"
+      },
+      {
+       "label": "few-shot results table caption",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "performs no gradient updates"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "A model trained only to predict text can produce untruthful, toxic or unhelpful output, so it needs aligning with what people want.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "abstract: why alignment is needed",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "large language models can generate outputs that are untruthful, toxic, or simply not helpful to the user"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "RLHF: Learning from Human Feedback",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "A model trained only to predict text can be untruthful, toxic or not helpful, and closing that gap is called alignment.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "abstract: why alignment is needed",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "large language models can generate outputs that are untruthful, toxic, or simply not helpful to the user"
+      },
+      {
+       "label": "related work: what alignment means",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "The question of what it means for language models to be aligned"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "InstructGPT avoids writing a reward formula: labelers rank several candidate answers for each prompt, and a reward model learns from those rankings.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "reward model data: ranking K responses",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "we present labelers with anywhere between"
+      },
+      {
+       "label": "labeling interface: rank the outputs",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "labelers rank all the outputs for a given prompt"
+      },
+      {
+       "label": "related work: misspecified objectives",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "including producing harmful content and gaming misspecified objectives"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The reward model is trained on comparisons between answers to the same prompt. The labelers of InstructGPT also gave each answer a score from 1 to 7, which the reward model does not learn from.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "reward model data: comparisons per prompt",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "comparisons for each prompt shown to a labeler"
+      },
+      {
+       "label": "labeling interface: scores and rankings",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "labelers give a Likert score for overall quality on a 1-7 scale"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The loss is minus log sigmoid of the winner's reward minus the loser's, so each comparison raises the winner's score and lowers the loser's.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "reward model loss",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "\\log\\left(\\sigma\\left(r_{\\theta}\\left(x,y_{w}\\right)-r_{\\theta}\\left(x,y_{l}\\right)\\right)\\right)"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The accuracy curve tracks how often the learned reward agrees with human ranking. Toy runs climb from a coin flip past ninety percent; on real data, about seven in ten. The reward model is now a stand-in judge.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "reward model accuracy",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "These RMs have an accuracy of 69.6"
+      },
+      {
+       "label": "reward model accuracy, held-out labelers",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "on predicting the preferences of labelers in the held-out group"
+      },
+      {
+       "label": "labeler agreement",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "training labelers agree with each-other $72.6\\pm 1.5\\%$ of the time"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Now the reinforcement step. Treat that reward as the signal, and shift the model's own odds toward answers the judge scores highly. The blue bars are the model learning to prefer good answers.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "figure 2: step 3",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "reinforcement learning via proximal policy optimization (PPO) on this reward model"
+      },
+      {
+       "label": "figure 2: the three steps",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "(1) supervised fine-tuning (SFT), (2) reward model (RM) training, and (3)"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "On the toy run, average quality rises from about 0.2 to almost the best answer's 0.95, while the reward model is fit only to comparisons.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "labeling interface: rank the outputs",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "labelers rank all the outputs for a given prompt"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Past a point the true score falls. InstructGPT also found its RL step hurt other skills, and mixing pretraining updates into that step eased the drop.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "overoptimization: gold reward",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "when we optimize for a learned proxy of the gold reward, the gold reward initially increases and later decreases"
+      },
+      {
+       "label": "alignment tax",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "as its performance on several public NLP datasets decreases"
+      },
+      {
+       "label": "PPO-ptx mitigation",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "adding pretraining updates to our PPO fine-tuning (PPO-ptx) mitigates these performance regressions on all datasets"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Learning from human feedback turns comparisons into a reward and then reinforces toward it, and it is one of the steps from raw predictor to assistant.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "figure 2: the three steps",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "(1) supervised fine-tuning (SFT), (2) reward model (RM) training, and (3) reinforcement learning via proximal policy optimization (PPO) on this reward model"
+      },
+      {
+       "label": "overoptimization: gold reward",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "when we optimize for a learned proxy of the gold reward, the gold reward initially increases and later decreases"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

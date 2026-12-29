@@ -1,0 +1,387 @@
+{
+ "slug": "statem-durable-runbooks",
+ "title": "The Runbook Remembers",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "06294b5565775914",
+ "watchedAt": "2026-12-29T11:59:00.482Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 7.5,
+  "clarity": 6.5,
+  "story": 7.5,
+  "visual": 7,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.25,
+ "pass": false,
+ "notes": {
+  "accuracy": "Chapters 1–3 are tightly sourced and the mechanisms match the quoted code and paper. Chapter 4 frames its numbers too strongly: at 0:00 it says 'hold the model fixed' and shows 92.1 on GPT-5.5, but the profile was developed on GPT-5.5, and the 83.1 baseline is not rerun. At 1:47 the closing card shows '+9.0 StateM, same model' without that caveat. The arithmetic holds (424/445 = 95.28, 420/445 = 94.38, 415/445 = 93.26, 392/445 = 88.09).",
+  "depth": "Chapters 1–3 explain real mechanisms: the ordered goto protocol at 0:09–0:20 of chapter 2, goto_blocked keeping the same entry, the stop hook's terminal, needs-input and unfinished cases in chapter 3, and the recovery boundary at 1:21 of chapter 3. Trade-offs are stated (agent-written receipts remain fallible at 1:17 of chapter 2). Chapter 4 gives the numbers but not what the benchmark tests or what the profile contains, so its depth is thinner.",
+  "clarity": "Sentences are short and speakable, and the stage labels define 'entry' and 'phase' well. 'Goto', 'hook' and 'predicate' are used without definition (chapter 2 from 0:00). Chapter 4 never names the benchmark (Terminal-Bench 2.1 appears only in the sources) and never says what 'review flagged' means at 0:23. A newcomer cannot tell what 92.1, 95.28 or 88.09 are scores of.",
+  "story": "The arc works: a question the trace cannot answer (chapter 1, 'where am I?'), a gate that refuses (chapter 2), a restart that the ledger survives (chapter 3), then evidence and a closing line worth keeping ('one runbook does not fit every workflow', chapter 4 at 2:01). Chapter 4 changes genre to a results section, and its victory-lap closing card weakens the thread that chapter 2 set up with honest limits.",
+  "visual": "Chapters 1 and 2 carry their ideas in pictures: the 'not allowed' arc (ch1 0:48), the one-run ledger filling in (ch1 1:04), the red gate that closes on a missing receipt (ch2 0:22–0:30), and the 'free inside a phase' scribble. The ch4 charts are clean and legible. It is held back by the ch3 stop-hook panel (1:17–1:22), trace labels laid over trace text (ch3 0:24–0:34), and the 'agent's own word' label running into the verify box (ch2 1:26–1:30).",
+  "sync": "Tight. Labels appear a median 0.2–0.5 s after the word (ch1 0.5 s, ch3 0.2 s, ch4 0.3 s), with no number early and none late. The gate closes as 'missing' is said (ch2 0:22–0:28), the phase flips to verify on 'only now' (ch2 0:58), and 95.28, 94.38 and 88.09 appear as they are named. Nothing sits still for long in the frames checked.",
+  "sound": "No slips in any chapter, loudness steady at -17.3 to -17.4 LUFS with peaks at -1.8 dB, the longest pause 1.68 s, and no music competing with the voice. It is held back by pace: ch1 lines typically run at 159 wpm (up to 168), which is at the top of the band for a newcomer, and three ch2 lines were time-stretched to 168 wpm, which a listener may hear as hurried.",
+  "curiosity": "The chapter 2 question 'could the agent write the receipt?' and the chapter 3 'not restored: unsaved work, outside effects' both leave a sharp model in the head. The cited repo and the design doc make a viewer want to read the code. The weaker part is that the chapter 4 claims make the reader want the benchmark, which the book never names."
+ },
+ "issues": [
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The 'explain, then stop' bubble sits beside 'unfinished' after 'needs input' fades, so the panel reads as unfinished runs explaining and stopping. The narration says the opposite: 'Others get their phase and obligations back.'",
+   "fix": "Keep all three branches on screen, each with an arrow to its outcome, and put 'explain, then stop' beside 'needs input'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The stop-hook panel shows 'may stop' and 'explain, then stop' together with 'unfinished' (from about 1:13 to 1:22), while the 'terminal' and 'needs input' pills fade out. The three outcomes (terminal, needs input, unfinished) cannot be told apart on screen.",
+   "fix": "Give each case its own row with its outcome beside it, and light only the row being described at that moment.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'Hold the model fixed' presents 92.1 against the published 83.1 as a like-for-like comparison. The developed profile was built with GPT-5.5 (paper section 4.1), so the 92.1 is in-sample, and the 83.1 was not rerun. Only the 'not rerun' part is voiced.",
+   "fix": "Say in narration that the profile was developed on GPT-5.5 and that the 83.1 baseline is a published figure, not a rerun, and show the same caveat on the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:47",
+   "severity": "major",
+   "problem": "The closing card shows '+9.0 harness change, StateM same model, 83.1 → 92.1' beside '+1.8 model upgrade'. The paper's footnote says this is not a rerun, agent-version-matched A/B, and the caveat is dropped here.",
+   "fix": "Either drop the +9.0 bar or label it 'vs published reference, not rerun' and say so aloud before the bars appear.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The held-out average is shown as +0.55 (84.67 → 85.22), but the narration calls the task transfer 'strong' and never says the aggregate gain is small. The paper calls it 'positive but modest'.",
+   "fix": "Voice the +0.55 and say the aggregate gain is modest, or remove the average from the chart.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "Frozen profile 82.0 is set against adapted 88.09 'under standard timeouts', and the narration ties the lift to adapting the practices. Nothing says the 82.0 run used the same timeouts, so the gain may mix two changes.",
+   "fix": "State the timeout condition for the 82.0 run, or say the two numbers are not under the same conditions and the gain is not attributed to adaptation alone.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "major",
+   "problem": "The benchmark (Terminal-Bench 2.1, 445 tasks) is never named on the stage or in the voice, and 'review flagged as zero' at 0:23 is never explained. A viewer cannot tell what the scores measure.",
+   "fix": "Name the benchmark and its size once, and say in a line who flagged the four and nine runs and why they count as zero.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:47",
+   "severity": "major",
+   "problem": "'+9.0, StateM, same model, 83.1 → 92.1' is presented as a same-model comparison, but the 83.1 was not rerun (ch4 0:00) and the paper's footnote 3 says the comparison is not an agent-version-matched A/B.",
+   "fix": "Label the baseline 'published 83.1, not rerun' on the bar and say the caveat in the line that introduces the +9.0.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The 92.1 comes from a profile developed on GPT-5.5 (paper section 4.1), the same model it is measured on. Neither the narration nor the stage says this, so the result looks like an out-of-sample test.",
+   "fix": "Add 'developed on GPT-5.5' to the opening line and mark the 92.1 as in-sample.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:47",
+   "severity": "major",
+   "problem": "The closing card says '+9.0 harness change, StateM same model' and compares the developed profile (built on GPT-5.5) with the published 83.1 baseline, which was not rerun. The caveat given at 0:08 is gone by the end, and the paper's footnote 3 says the comparison is not an agent-version-matched A/B.",
+   "fix": "Keep 'published, not rerun' and 'profile developed on GPT-5.5' on the closing card, or say '+9.0 against a published, not rerun baseline'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "The narration says 'mismatched profiles regress on other families' and 'task transfer follows the same rule', but the held-out average gain is only +0.55 points (84.67 to 85.22), which the paper calls modest. The word 'mismatched' is not in the quoted text.",
+   "fix": "Say that the held-out average moves only +0.55 points, quote the paper's word 'modest', and tie the regressions to a cause the source actually states.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The chapter never defines a 'developed profile' or a 'frozen profile', never names the benchmark (Terminal-Bench 2.1, 445 tasks), and never says who 'review' is when it says 'the four runs review flagged as zero' (0:23). A newcomer cannot tell what 92.1 measures.",
+   "fix": "Add one sentence early in ch4 naming the benchmark and the 445 tasks, one sentence defining a profile, and one saying who flagged which runs and why.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The 'not allowed' label is crossed by the arc line that is meant to show the illegal jump.",
+   "fix": "Move the label above the arc or end the arc before the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The 'made-up id' pills appear beside the example ids (e3a1, f902, run-a) on every chapter. They read like an authoring note on screen.",
+   "fix": "Drop the pills and say 'example id' once in the voice.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'made-up id' tags sit on the entry ids and the narration never says why, so they read like an error.",
+   "fix": "Have the narration say once that the ids are illustrative.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00 to 1:29",
+   "severity": "minor",
+   "problem": "Lines run typically at 159 wpm and up to 168, at the top of the 110–170 band for a newcomer.",
+   "fix": "Slow chapter 1 to about 140 wpm.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "Labels such as 'made-up id' and 'made-up ids' (and 'made-up run names' in ch3 at 0:04) appear on the stage in every chapter and are never explained. A viewer reads them as the author's disclaimer.",
+   "fix": "Say once, on screen or in narration, that the ids are examples, or drop the tag.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "'Goto' is on the stage ('goto verify') and in the narration's later lines, but it is never defined. 'Hook' and 'predicate' are also used without a gloss.",
+   "fix": "Add one spoken definition of goto (the runtime's transition call) and a short gloss for hook and predicate at first use.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The 'host-run predicate' label touches the execute box edge, and 'agent's own word' runs into the verify box at 1:21–1:30.",
+   "fix": "Move both labels clear of the node boxes or shorten them.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The 'agent's own word' label runs into the verify box at the right edge of the stage.",
+   "fix": "Shift the checks row left or stack the label above it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'out hook' and 'edge hook' appear before 'hook' is defined anywhere in the chapter.",
+   "fix": "Define a hook once, in the line before the first one appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "not recorded",
+   "severity": "minor",
+   "problem": "Three lines were time-stretched to 168 wpm, which a listener may hear as hurried or processed.",
+   "fix": "Shorten those lines or re-record them at a slower rate rather than stretching the audio.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The label 'agent's own word' runs into the verify box, and its last letters are partly hidden (about 1:25 to 1:30).",
+   "fix": "Shorten the label to 'own word' or move it left of the gate column.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The repair step says 'the shared rule stays as written', but the paper says changes to blocking checks should need a privileged policy decision, and design.md allows the agent to rewrite its own check file. The tension is not shown.",
+   "fix": "Add one line: the agent can rewrite its own check, but a change to a blocking check should need someone else's approval.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three ch2 lines were spoken faster than the 168 wpm limit, so the sound had to be time-stretched before timing. A listener hears altered audio on those lines. Ch1 and ch4 each also have one line at 104 wpm, below the 110 band.",
+   "fix": "Re-record the fast lines at a steady pace and trim the slow lines so each stays inside 110 to 170 wpm without stretching.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The 'history' label is struck through by the first timeline row, and 'useful evidence' and 'not the only copy of the place' sit over the trace glyphs at 0:24–0:30.",
+   "fix": "Give the labels a background or move them off the trace graphic.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The 'needs input' pill is hidden behind the stop-hook slider while the 'explain, then stop' bubble is shown.",
+   "fix": "Space the stop-hook states so each pill is clear of the slider.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'useful evidence', 'not the only copy of the place' and 'compaction: old chat summarized' are set over the trace text and are hard to read.",
+   "fix": "Put the labels on a dark backing or move them clear of the trace.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The labels 'useful evidence' and 'restart / compaction' sit on top of the trace text lines, which reduces their legibility.",
+   "fix": "Give the labels a dark background plate so they read over the trace.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "Thin vertical tick marks sit beside the GPT-5.6 Sol dot from 0:32 onward, and 93.26 and 95.28 crowd each other. The ticks are never explained.",
+   "fix": "Remove the ticks or label them as the flagged-as-zero scores; separate the two value labels.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'4 flagged as zero' and 'all 9 flagged as zero' appear with no word on what flagged the runs, so the 94.38 and 93.26 figures cannot be judged.",
+   "fix": "Add one line naming the review and what it flagged (rewarded trajectories).",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The 82.7 baseline has no timeout condition on screen, while the 88.09 is labelled 'standard timeouts'. The book does not say the two are matched.",
+   "fix": "State the baseline's timeout setting, or say the comparison is not like for like.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The 'held-out average +0.55' bar is the paper's 'modest' aggregate, but the narration says nothing about it. The label also differs from the paper's 'equal-family macro average'.",
+   "fix": "Say in the narration that the average moves only 0.55 points, and use the paper's label.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The 93.26, 95.28 and 94.38 labels crowd each other on the GPT-5.6 Sol row.",
+   "fix": "Stagger the labels vertically.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "Unlabelled × marks are scattered over the chart while the narration talks about failures. Nothing says what they stand for.",
+   "fix": "Label them as failures or remove them.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "For about 14 s the bar chart holds still while the closing line runs; only the strike-through line moves.",
+   "fix": "Animate the bars or split the closing line into two beats so the picture keeps moving.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch2 1:20–1:30, 'Could the agent write the receipt? Partly.' The host-run command and predicate tags appear on the gate, then 'checklist: agent's own word', and an agent-written receipt gets a green tick and passes. It shows the book's own limit on screen and pays off a question the chapter set up at its start.",
+ "confidence": "High on visuals, timing and layout: I read every frame page and per-second sheet for all four chapters. Medium on accuracy: I checked the arithmetic and the quotes as given in the evidence, not against the papers or code. I could not hear the audio, so the sound scores rest on the recording measurements and the speech-to-text match.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Chapters 1–3 are tightly sourced and the mechanisms match the quoted code and paper. Chapter 4 frames its numbers too strongly: at 0:00 it says 'hold the model fixed' and shows 92.1 on GPT-5.5, but the profile was developed on GPT-5.5, and the 83.1 baseline is not rerun. At 1:47 the closing card shows '+9.0 StateM, same model' without that caveat. The arithmetic holds (424/445 = 95.28, 420/445 = 94.38, 415/445 = 93.26, 392/445 = 88.09).",
+   "depth": "Chapters 1–3 explain real mechanisms: the ordered goto protocol at 0:09–0:20 of chapter 2, goto_blocked keeping the same entry, the stop hook's terminal, needs-input and unfinished cases in chapter 3, and the recovery boundary at 1:21 of chapter 3. Trade-offs are stated (agent-written receipts remain fallible at 1:17 of chapter 2). Chapter 4 gives the numbers but not what the benchmark tests or what the profile contains, so its depth is thinner.",
+   "clarity": "Sentences are short and speakable, and the stage labels define 'entry' and 'phase' well. 'Goto', 'hook' and 'predicate' are used without definition (chapter 2 from 0:00). Chapter 4 never names the benchmark (Terminal-Bench 2.1 appears only in the sources) and never says what 'review flagged' means at 0:23. A newcomer cannot tell what 92.1, 95.28 or 88.09 are scores of.",
+   "story": "The arc works: a question the trace cannot answer (chapter 1, 'where am I?'), a gate that refuses (chapter 2), a restart that the ledger survives (chapter 3), then evidence and a closing line worth keeping ('one runbook does not fit every workflow', chapter 4 at 2:01). Chapter 4 changes genre to a results section, and its victory-lap closing card weakens the thread that chapter 2 set up with honest limits.",
+   "visual": "Frames are clean, legible and consistent, and the diagrams carry the ideas: the gate row, the ledger, the stop hook and the bar chart. Label collisions recur: 'agent's own word' runs into the verify box, 'host-run predicate' touches the execute box, 'history' sits on the first timeline row, and 'useful evidence' and 'not the only copy' sit over trace glyphs. Chapter 4 has unexplained tick marks beside the Sol dot.",
+   "sync": "Labels appear about 0.2–0.5 s after the word they show, and the motion lands on the spoken noun: the trace vanishes at 0:37 of chapter 3 as 'trace: gone' is said, and the stop hook appears as it is named. No number appears early. Nothing sits still for long (0% still in every chapter), and the played picture stayed within 36 ms of the sound.",
+   "sound": "Pace is 123–138 wpm per chapter, and no slip was heard. Numbers are spoken for the ear ('model five point five', 'ninety-two point one'). Three lines in chapter 2 had to be slowed to reach the band, which the measure discloses. 'DeepSeek-V4 Flash' is never spoken and is called 'the other provider model', which a listener may find vague.",
+   "curiosity": "The chapter 2 question 'could the agent write the receipt?' and the chapter 3 'not restored: unsaved work, outside effects' both leave a sharp model in the head. The cited repo and the design doc make a viewer want to read the code. The weaker part is that the chapter 4 claims make the reader want the benchmark, which the book never names."
+  },
+  {
+   "accuracy": "Almost every number and quote holds up: 424/445 = 95.28, 420/445 = 94.38, 415/445 = 93.26, 392/445 = 88.09, and the ch4 deltas (+12.21, +9.21, -2.78, -3.70, +0.55) match the paper. It is held back at ch4 1:47, where '+9.0, StateM, same model, 83.1 → 92.1' is shown as a same-model comparison, although ch4 0:00 says the 83.1 was not rerun and the paper's footnote 3 says it is not an agent-matched A/B. Ch4 0:00 also never says the 92.1 comes from a profile developed on GPT-5.5, the same model it is measured on.",
+   "depth": "Real mechanisms are explained: the goto check order (ch2 0:09–0:20), the goto_blocked event (ch2 0:36), resume with a spec-hash pin (ch3 0:40–0:50), and the recovery boundary (ch3 1:21–1:33). Ch4 gives numbers with their denominators and a transfer hierarchy. It is held back because the agent-written receipt is named as a weakness (ch2 1:20–1:30) without any mechanism for closing it, and the 'flagged as zero' runs (ch4 0:30) are never explained.",
+   "clarity": "Each beat carries one idea and the sentences are speakable. It is held back by terms used before they are defined: 'edge' (ch1 1:10, 'legal next edges'), 'hook' (ch2 0:49, 'out hook' and 'edge hook'), and 'review flagged' (ch4 0:23) with no explanation. The ch3 stop-hook branches (1:10–1:22) are hard to follow on screen.",
+   "story": "The arc is clear: a plan drowns in its own trace (ch1), a gate guards the handoff (ch2), a ledger survives a restart (ch3), and ch4 asks what transfers. Planted questions are paid off: 'where am I?' (ch1 1:11) is answered by the current-state query (ch3 0:50), and 'could the agent write the receipt?' (ch2 1:17) is answered in its own line. The ch4 retrace (1:34) ties the threads together. The switch to benchmark tables at ch4 0:00 changes the voice, and the closing line lands softly.",
+   "visual": "Chapters 1 and 2 carry their ideas in pictures: the 'not allowed' arc (ch1 0:48), the one-run ledger filling in (ch1 1:04), the red gate that closes on a missing receipt (ch2 0:22–0:30), and the 'free inside a phase' scribble. The ch4 charts are clean and legible. It is held back by the ch3 stop-hook panel (1:17–1:22), trace labels laid over trace text (ch3 0:24–0:34), and the 'agent's own word' label running into the verify box (ch2 1:26–1:30).",
+   "sync": "Tight. Labels appear a median 0.2–0.5 s after the word (ch1 0.5 s, ch3 0.2 s, ch4 0.3 s), with no number early and none late. The gate closes as 'missing' is said (ch2 0:22–0:28), the phase flips to verify on 'only now' (ch2 0:58), and 95.28, 94.38 and 88.09 appear as they are named. Nothing sits still for long in the frames checked.",
+   "sound": "No slips in any chapter, loudness steady at -17.3 to -17.4 LUFS with peaks at -1.8 dB, the longest pause 1.68 s, and no music competing with the voice. It is held back by pace: ch1 lines typically run at 159 wpm (up to 168), which is at the top of the band for a newcomer, and three ch2 lines were time-stretched to 168 wpm, which a listener may hear as hurried.",
+   "curiosity": "Each chapter ends on something a viewer will carry: 'Could the agent write the receipt? Partly.' (ch2 1:17) and the transfer hierarchy (ch4 1:00). The ch4 retrace leaves a model worth testing: a durable phase, a checked gate and a ledger (ch4 1:34). It is held back because the book never says how a reader would check the harness claims (ch4 0:00), so the question stays abstract."
+  },
+  {
+   "accuracy": "Most claims match their quotes, and the numbers reconcile: 424/445 = 95.28, 393/445 = 88.09, 83.1 to 92.1 = +9.0, and the task deltas match the paper. Held back by the closing card in ch4 at 1:47, which shows '+9.0 harness change' with the caveat dropped: the 83.1 baseline was 'not rerun' (ch4 at 0:08; paper footnote 3), and the developed profile was built on the GPT-5.5 it scores (ch4 at 0:00). Also ch4 at 1:14 says 'mismatched profiles regress', but the held-out average gains only +0.55 points, which the paper calls modest and the book never says.",
+   "depth": "Ch2 gives the real order of the gate (before_transfer, dynamic check, edge condition, out hook, edge hook, commit) and says plainly what it cannot do (ch2 at 1:17 to 1:30). Ch3 gives the recovery boundary and the three stop-hook outcomes, and ch4 gives per-family numbers (1:14 to 1:34). Held back by the absence of trade-offs (what an extra gate costs in latency or friction) and by the repair step at ch2 0:47, which leaves out the paper's requirement that changes to blocking checks need a privileged decision.",
+   "clarity": "Ch1 to ch3 are clean: one idea per beat, and each term (plan, trace, runbook, entry, phase) appears before it is used. Ch4 breaks that: 'developed profile' (0:00) is never defined, 'review flagged as zero' (0:23) never says who reviewed or why, 'raw' is unexplained, and the benchmark (Terminal-Bench 2.1, 445 tasks) is never named. 'Hook' in ch2 (0:49 to 1:07) is used without definition.",
+   "story": "A clear arc: a trace that forgets (ch1), a gate that refuses (ch2), recovery after a restart (ch3), then evidence about transfer (ch4). The planted 'where am I?' is answered in ch1 at 1:11 and again after the restart in ch3 at 0:50, and ch2 answers its own question ('Could the agent write the receipt?') with 'partly'. The ch4 recap at 1:34 and the closing line at 1:46 tie it together. Held back by the turn in ch4 to benchmark tables, which does not connect back to the run itself.",
+   "visual": "The gates in ch2, the ledger in ch3 and the bars in ch4 carry their ideas, and the stage is never clipped off. Held back by the ch3 stop-hook panel (1:10 to 1:22), where 'may stop' and 'explain, then stop' appear together with 'unfinished', and the 'terminal' and 'needs input' pills fade, so the three outcomes can't be told apart. Labels also run into other objects: ch2 'agent's own word' (1:25) meets the verify box, and ch3 'useful evidence' (0:24) sits on top of the trace text.",
+   "sync": "Labels appear about 0.2 to 0.5 s after their word, no number arrives early, and state changes land with the voice: the pointer moves at 1:04, the resume event at 0:48, goto_blocked at 0:36. Held back by ch4 at 1:47 to 2:01, where the same bar chart sits for about 14 s and only the strike-through line moves while the narration runs.",
+   "sound": "Chapter pace is 123 to 138 wpm, every word was heard as written, and loudness is steady at -17.3 to -17.4 LUFS across all four chapters. Held back by lines below the 110 wpm band (one each in ch1 and ch4, at 104 wpm), and three ch2 lines that were spoken too fast and then time-stretched to 168 wpm, so the listener hears altered audio.",
+   "curiosity": "Ch2's 'a receipt it writes passes whatever the predicate reads' and ch4's 'remember the boundary, revise, remove' each give a viewer a new way to think about agent control. The sources under the video link the design doc and core.py, so a curious viewer can check the claims against the code."
+  }
+ ]
+}

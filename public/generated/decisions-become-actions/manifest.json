@@ -5,6 +5,43 @@
   "subtitle": "Turning a model choice into a checked browser move",
   "animal": "animal.webp",
   "accent": "#34d399",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,15 +51,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        8.278,
-        19.145,
-        29.338,
-        41.54,
-        50.863,
-        62.915,
-        73.585
+        10.595,
+        22.928,
+        34.36,
+        48.762,
+        59.242,
+        72.9,
+        84.972
       ],
-      "duration": 82.106
+      "duration": 95.599
     },
     {
       "number": 2,
@@ -32,15 +69,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        8.324,
-        17.462,
-        30.268,
-        40.554,
-        51.549,
-        61.104,
-        71.356
+        9.889,
+        21.051,
+        35.693,
+        47.506,
+        60.616,
+        74.709,
+        86.324
       ],
-      "duration": 81.503
+      "duration": 98.609
     },
     {
       "number": 3,
@@ -50,16 +87,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        7.79,
-        18.17,
-        27.899,
-        37.292,
-        47.322,
-        55.971,
-        65.944,
-        75.546
+        8.902,
+        20.708,
+        31.688,
+        41.925,
+        53.338,
+        64.992,
+        76.944,
+        88.99
       ],
-      "duration": 85.682
+      "duration": 106.35
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

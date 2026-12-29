@@ -5,6 +5,44 @@
   "subtitle": "Six shop techniques, one kitchen side table",
   "animal": "animal.webp",
   "accent": "#2f6f74",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,16 +52,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        10.066,
-        20.515,
-        31.544,
-        40.879,
-        52.141,
-        62.195,
-        69.359,
-        81.723
+        12.089,
+        24.142,
+        36.541,
+        47.915,
+        62.137,
+        74.183,
+        82.833,
+        94.471
       ],
-      "duration": 86.239
+      "duration": 101.593
     },
     {
       "number": 2,
@@ -33,16 +71,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        11.111,
-        20.909,
-        30.742,
-        41.598,
-        52.024,
-        61.416,
-        71.83,
-        79.144
+        14.977,
+        28.187,
+        42.081,
+        51.301,
+        63.401,
+        77.149,
+        90.252,
+        101.593
       ],
-      "duration": 85.681
+      "duration": 111.979
     },
     {
       "number": 3,
@@ -52,16 +90,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        10.542,
-        22.105,
-        33.39,
-        44.28,
-        53.881,
-        64.992,
-        76.486,
-        86.18
+        13.919,
+        27.063,
+        42.363,
+        55.498,
+        67.974,
+        81.497,
+        96.475,
+        109.807
       ],
-      "duration": 93.855
+      "duration": 118.921
     },
     {
       "number": 4,
@@ -71,20 +109,20 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        10.844,
-        21.734,
-        32.032,
-        43.444,
-        55.17,
-        63.367,
-        75.046,
-        85.483,
-        95.874,
-        106.787,
-        117.155,
-        125.317
+        13.964,
+        28.189,
+        38.094,
+        46.581,
+        62.224,
+        73.569,
+        86.441,
+        100.771,
+        113.895,
+        126.306,
+        139.835,
+        153.296
       ],
-      "duration": 136.996
+      "duration": 167.585
     }
   ]
 }

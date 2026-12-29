@@ -1,437 +1,788 @@
-// One request, several questions, one action
-//
-// Book 3 "Decisions Become Actions", chapter 2 — how the PUBLIC Jev Ultrafast
-// repository asks for an operation and its target in one request. Sources
-// (commit 1231850): model.py choose (one POST body: state + questions
-// {operation, click_target, type_text_target, select_target}; the operation
-// answer picks `answers[operation.lower() + "_target"]`; "Unused target heads
-// cannot cause an action"; targets[operation][target]["id"] maps the index back
-// to an observed action) and validate_choice (choice offered, probabilities
-// cover exactly the offered ids, finite 0…1, sum within 0.02 of 1, choice is
-// the max → otherwise ValueError, no action executed); questions.py TARGET
-// ("if the next operation is the one specified in this question").
-// The flight page, indices and every probability are ILLUSTRATIVE — not a
-// captured run. The remote service's inference internals are not in the
-// repository and are drawn as opaque.
-//
-// ONE persistent mechanism: the observed state (left) fans into four question
-// lanes (right). The lanes fill with answers, one target lane is selected by the
-// operation answer, the rest are discarded, the survivor is validated and its
-// index is mapped back to the observed fill action on the real To field.
-//
-// BEATS (captions are parent-authored and fixed verbatim)
-//  1 two sequential asks vs one request carrying both kinds of question
-//  2 the request leaves; four question lanes open
-//  3 spotlight type_text_target: a conditional question
-//  4 answers return: TYPE_TEXT + [2] To; click_target answered but inert
-//  5 the operation answer selects one lane; the others are discarded
-//  6 validate_choice on the selected answer; invalid stops before input
-//  7 index "2" → targets["TYPE_TEXT"]["2"] → action e3 → the real To field
-//  8 one model round trip for operation + target; the service stays opaque
-import { range } from 'd3';
-import { Camera, Timeline, cameraInterp, colors, ease } from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { MONO, ROLE, captionPlan } from '../next-useful-action/shared/profile-page';
-import { Chip, clamp01, lerp, tri } from './shared/kit';
+// Decisions Become Actions, chapter 2: one request carries the menu to the sealed TypeSafe box, four answer strips
+// slide out of it, only the one that matches the chosen operation passes a shape check and walks back to the To field.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-2.voice.json';
+import {
+  Backlight,
+  C,
+  Check,
+  FlightPage,
+  MONO,
+  MenuRow,
+  Packet,
+  Pill,
+  ServiceBox,
+  StopBar,
+  T,
+  Thread,
+  UI,
+  bez,
+  clamp01,
+  knot,
+  lerp,
+  pillW,
+  seg,
+  smooth,
+  stag,
+  tw,
+} from './cast';
+import type { Ctl } from './cast';
 
-/* ------------------------------------------------------------- narration */
-const CAPTIONS = [
-  'A usual sequence would first ask what operation to perform, then ask which element to use. Jev puts both kinds of question into one request.',
-  'The shared state goes to the TypeSafe service with an operation question and separate target questions for clicking, typing, and selection when available.',
-  'Each target question is conditional: if we were going to type, which editable field would we choose? It can be answered before the operation result comes back.',
-  'Imagine the response chooses typing, with destination as the typing target. A click target may also be returned, but its answer is not an instruction to click.',
-  'The operation selects exactly one matching target answer. The other target answers are discarded for execution, so speculative questions do not become speculative browser actions.',
-  'The code checks that the selected answer belongs to the offered choices and that its probability data is valid. Invalid output stops before any browser input.',
-  'The selected index maps back to an action from the snapshot. The model does not invent a selector or coordinates, and its output is never executed as code.',
-  "This saves a sequential model round trip for choosing the operation and target. The repository calls a remote service; it does not expose that service's inference internals.",
-] as const;
-const PLAN = captionPlan(CAPTIONS);
-const AT = PLAN.at;
+const voice = voiceTrack(recording);
+const ID = 'decisions-become-actions-2';
 
-/* ---------------------------------------------------------------- layout */
-const ST = { x: 40, y: 100, w: 360, h: 330 };
-const STATE_ROWS = [
-  { idx: '[1]', label: 'From', value: '"Zurich"' },
-  { idx: '[2]', label: 'To', value: '""' },
-  { idx: '[3]', label: 'Ticket type', value: '"Round trip"' },
-  { idx: '[4]', label: 'Search', value: '' },
-];
-const SVC = { x: 460, y: 180, w: 200, h: 170 };
-const LANE = { x: 720, w: 520, h: 96, y0: 100, pitch: 118 };
-// illustrative probabilities — each lane sums to 1
-const LANES = [
-  { key: 'operation', cond: 'what to do next', color: colors.TEXT, cw: 80, cands: [['CLICK', 0.06], ['TYPE_TEXT', 0.88], ['SELECT', 0.04], ['WAIT', 0.01], ['DONE', 0.0], ['BLOCKED', 0.01]] as [string, number][], pick: 1 },
-  { key: 'type_text_target', cond: 'IF TYPE_TEXT → which field?', color: ROLE.MODEL, cw: 160, cands: [['[1] From', 0.08], ['[2] To', 0.92]] as [string, number][], pick: 1 },
-  { key: 'click_target', cond: 'IF CLICK → which control?', color: ROLE.OBSERVE, cw: 160, cands: [['[1] Open From', 0.1], ['[2] Open To', 0.25], ['[4] Search', 0.65]] as [string, number][], pick: 2 },
-  { key: 'select_target', cond: 'IF SELECT → which pair?', color: ROLE.PENDING, cw: 160, cands: [['3:1 One way', 0.95], ['3:2 Multi-city', 0.05]] as [string, number][], pick: 0 },
-];
-const laneY = (i: number) => LANE.y0 + i * LANE.pitch;
-// per-focus lane opacity: 0 all · 1 type only · 2 op+type · 3 click only · 4 selected pair + discards · 5 type only, rest gone · 6 mapping · 7 ending
-// select_target is hidden (not dimmed) whenever the zoomed camera would crop it under the captions
-const LIT = [
-  [1, 1, 1, 1],
-  [0.3, 1, 0.3, 0],
-  [1, 1, 0.3, 0],
-  [0.3, 0.3, 1, 0],
-  [1, 1, 0.5, 0.5],
-  [0.3, 1, 0, 0],
-  [0, 1, 0, 0],
-  [1, 1, 0, 0],
-];
-const CHECKS = ['✓ choice is an offered id', '✓ keys = offered ids', '✓ each finite, 0…1', '✓ sum ≈ 1 (±0.02)', '✓ choice holds the max'];
-const VAL = { x: 430, y: 170, w: 276, h: 250 };
-const CHAIN = [
-  { text: 'choice "2"', x: 720 },
-  { text: 'targets["TYPE_TEXT"]["2"]', x: 850 },
-  { text: 'e3 · fill · node n2', x: 1100 },
-];
-const NEVER = ['✕ selector', '✕ coordinates', '✕ code to run'];
-const SEQ = { x0: 470, x1: 1100, y: [210, 300], yOne: 430 };
+// ------------------------------------------------------------------ layout
+type Rect = { x: number; y: number; w: number; h: number };
+const BOX_BIG: Rect = { x: 960, y: 130, w: 260, h: 360 };
+const BOX_MED: Rect = { x: 1040, y: 230, w: 180, h: 240 };
+const BOX_END: Rect = { x: 900, y: 150, w: 290, h: 330 };
 
-const CAM_SEQ: CameraState = { x: 620, y: 320, k: 1.06 };
-const CAM_HOME: CameraState = { x: 640, y: 360, k: 1 };
-const CAM_LANE: CameraState = { x: 980, y: 285, k: 1.35 };
-const CAM_LANES: CameraState = { x: 960, y: 330, k: 1.15 };
-const CAM_VALID: CameraState = { x: 900, y: 300, k: 1.3 };
-const CAM_MAP: CameraState = { x: 960, y: 380, k: 1.25 };
+const MENU_X = 60;
+const MENU_W = 480;
+const MENU_Y = [200, 268, 336, 404];
+const MENU: { name: string; value?: string }[] = [
+  { name: 'From', value: 'Zurich' },
+  { name: 'To', value: '' },
+  { name: 'Ticket type', value: 'Round trip' },
+  { name: 'Search' },
+];
 
-/* -------------------------------------------------------------- timeline */
-export function buildScene() {
+/** a trip: out along the top of a loop, back along its bottom */
+const loopPath = (yc: number, x0 = 540, x1 = 960, bulge = 62): string =>
+  `M${x0} ${yc}C${x0 + 120} ${yc - bulge} ${x1 - 120} ${yc - bulge} ${x1} ${yc}C${x1 - 120} ${yc + bulge} ${x0 + 120} ${yc + bulge} ${x0} ${yc}`;
+const onLoop = (yc: number, u: number, x0 = 540, x1 = 960, bulge = 62): [number, number] => {
+  if (u <= 0.45) {
+    const t = u / 0.45;
+    return [bez(x0, x0 + 120, x1 - 120, x1, t), bez(yc, yc - bulge, yc - bulge, yc, t)];
+  }
+  if (u < 0.55) return [x1, yc];
+  const t = (u - 0.55) / 0.45;
+  return [bez(x1, x1 - 120, x0 + 120, x0, t), bez(yc, yc + bulge, yc + bulge, yc, t)];
+};
+const LOOP1 = 228;
+const LOOP2 = 404;
+const LOOPM = 316;
+
+// the four answer strips
+const LANE_X = 160;
+const LANE_Y = [192, 272, 352, 432];
+const LANE_H = 64;
+const LANES = ['operation', 'type_text_target', 'click_target', 'select_target'];
+/** voice order of the questions on the packet: operation, click, typing, select */
+const TAG_ORDER = [0, 2, 1, 3];
+const TAG_Y = [236, 292, 348, 404];
+const ANS_X = 420;
+const BAR_X = 640;
+const BAR_W = 240;
+const ANSWERS: { text: string; p: number; pText: string }[] = [
+  { text: 'TYPE_TEXT', p: 0.88, pText: '0.88' },
+  { text: '[2] To', p: 0.92, pText: '0.92' },
+  { text: '[4] Search', p: 0.65, pText: '0.65' },
+  { text: '3:1 One way', p: 0.95, pText: '0.95' },
+];
+
+// the gate (line 5)
+const GATE_X = 480;
+const PATH_Y = 350;
+
+// the chain (line 6)
+const PAGE_K = 0.84;
+const PAGE_X = 40;
+const PAGE_Y = 236;
+const PAGE_CROP = 246;
+const TG_X = 560;
+const TG_W = 270;
+const CHOICE_X = 940;
+
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_SEQ, cameraInterp);
-  const stateU = tl.channel('stateU', 0);
-  const stateDim = tl.channel('stateDim', 0);
-  const seqVis = tl.channel('seqVis', 0);
-  const seqU = tl.channel('seqU', 0);
-  const oneU = tl.channel('oneU', 0);
-  const svcU = tl.channel('svcU', 0);
-  const svcDim = tl.channel('svcDim', 0);
-  const svcOff = tl.channel('svcOff', 0);
-  const reqU = tl.channel('reqU', 0);
-  const lanesU = tl.channel('lanesU', 0);
-  const focus = tl.channel('focus', 0);
-  const ansType = tl.channel('ansType', 0);
-  const respU = tl.channel('respU', 0);
-  const ansAll = tl.channel('ansAll', 0);
-  const inertU = tl.channel('inertU', 0);
-  const armU = tl.channel('armU', 0);
-  const discardU = tl.channel('discardU', 0);
-  const checkVis = tl.channel('checkVis', 0);
-  const checkU = tl.channel('checkU', 0);
-  const stopU = tl.channel('stopU', 0);
-  const chainU = tl.channel('chainU', 0);
-  const chainVis = tl.channel('chainVis', 0);
-  const neverU = tl.channel('neverU', 0);
-  const tripsU = tl.channel('tripsU', 0);
-  const opaqueU = tl.channel('opaqueU', 0);
+  voice.captions(tl);
+  const D = voice.duration;
+  const ch = (name: string, v = 0) => tl.channel(name, v);
+  const box = tl.channel<Rect>('box', BOX_BIG);
 
-  CAPTIONS.forEach((text, i) => tl.caption({ at: AT[i], dur: PLAN.dur[i], text }));
+  const life = ch('life');
+  tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
 
-  /* — beat 1 · two asks, or one — */
-  let b = AT[0];
-  tl.tween(stateU, 1, { at: b + 0.3, dur: 0.7, ease: ease.enter });
-  tl.tween(seqVis, 1, { at: b + 0.8, dur: 0.6, ease: ease.enter });
-  tl.tween(seqU, 2, { at: b + 1.4, dur: 5.2, ease: ease.linear });
-  tl.tween(oneU, 1, { at: b + 7.4, dur: 2.6, ease: ease.linear });
+  // line 0 — two trips, then one
+  const menuIn = ch('menuIn');
+  tl.tween(menuIn, 1, { at: 0, dur: 0.5, ease: ease.enter });
+  const boxIn = ch('boxIn');
+  tl.tween(boxIn, 1, { at: 0.1, dur: 0.6, ease: ease.enter });
+  const rewind = ch('rewind');
+  tl.tween(rewind, 1, { at: 0, dur: 0.4, ease: ease.enter });
+  const trip1 = ch('trip1');
+  const t1 = voice.on(0, 'first ask');
+  tl.tween(trip1, 1, { at: t1, dur: 2.3, ease: ease.linear });
+  const trip1L = ch('trip1L');
+  tl.tween(trip1L, 1, { at: t1, dur: 0.5, ease: ease.enter });
+  const trip2 = ch('trip2');
+  const t2 = voice.on(0, 'then ask');
+  tl.tween(trip2, 1, { at: t2, dur: 2.3, ease: ease.linear });
+  const trip2L = ch('trip2L');
+  tl.tween(trip2L, 1, { at: t2, dur: 0.5, ease: ease.enter });
+  const merge = ch('merge');
+  tl.tween(merge, 1, { at: voice.on(0, 'both kinds'), dur: 1.1, ease: ease.move });
+  const oneReq = ch('oneReq');
+  tl.tween(oneReq, 1, { at: voice.on(0, 'one request'), dur: 0.5, ease: ease.enter });
 
-  /* — beat 2 · the request and its questions — */
-  b = AT[1];
-  tl.tween(seqVis, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(cam, CAM_HOME, { at: b + 0.2, dur: 1.3, ease: ease.move });
-  tl.tween(svcU, 1, { at: b + 0.8, dur: 0.7, ease: ease.enter });
-  tl.tween(reqU, 1, { at: b + 1.8, dur: 1.6, ease: ease.linear });
-  tl.tween(lanesU, 4, { at: b + 3.8, dur: 4.4, ease: ease.linear });
+  // line 1 — the shared state goes to TypeSafe with four questions
+  const fold = ch('fold');
+  tl.tween(fold, 1, { at: voice.on(1, 'shared state'), dur: 0.7, ease: ease.move });
+  tl.tween(rewind, 0, { at: voice.on(1, 'shared state'), dur: 0.4, ease: ease.move });
+  const fly = ch('fly');
+  tl.tween(fly, 1, { at: voice.on(1, 'goes'), dur: 1.1, ease: ease.move });
+  tl.tween(oneReq, 0, { at: voice.on(1, 'goes'), dur: 0.4, ease: ease.move });
+  const boxSub = ch('boxSub');
+  tl.tween(boxSub, 1, { at: voice.on(1, 'remote model service'), dur: 0.5, ease: ease.enter });
+  tl.tween(boxSub, 0, { at: voice.at(3) - 0.5, dur: 0.5, ease: ease.move });
+  const tags = ch('tags');
+  [voice.on(1, 'operation question'), voice.on(1, 'clicking'), voice.on(1, 'typing'), voice.on(1, 'selection')].forEach((at, i) =>
+    tl.tween(tags, i + 1, { at, dur: 0.45, ease: ease.linear }),
+  );
+  const enter = ch('enter');
+  tl.tween(enter, 1, { at: voice.on(1, 'available'), dur: 0.7, ease: ease.move });
+  const lanes = ch('lanes');
+  tl.tween(lanes, 1, { at: voice.on(1, 'available') + 0.45, dur: 1.2, ease: ease.linear });
+  const hum = ch('hum');
+  tl.tween(hum, 1, { at: voice.on(1, 'available') + 0.3, dur: 0.6, ease: ease.enter });
 
-  /* — beat 3 · a conditional question — */
-  b = AT[2];
-  tl.tween(focus, 1, { at: b + 0.2, dur: 0.7, ease: ease.enter });
-  tl.tween(stateDim, 1, { at: b + 0.2, dur: 0.7, ease: ease.enter });
-  tl.tween(svcDim, 1, { at: b + 0.2, dur: 0.7, ease: ease.enter });
-  tl.tween(svcOff, 1, { at: b + 0.2, dur: 0.7, ease: ease.enter });
-  tl.tween(cam, CAM_LANE, { at: b + 0.3, dur: 1.4, ease: ease.move });
-  tl.tween(ansType, 1, { at: b + 6.4, dur: 1.2, ease: ease.enter });
+  // line 2 — a conditional target question, answered without waiting
+  const spot = ch('spot');
+  tl.tween(spot, 1, { at: voice.on(2, 'target question'), dur: 0.5, ease: ease.move });
+  const q1 = ch('q1');
+  tl.tween(q1, 1, { at: voice.on(2, 'if'), dur: 1.1, ease: ease.linear });
+  const q2 = ch('q2');
+  tl.tween(q2, 1, { at: voice.on(2, 'which'), dur: 0.6, ease: ease.linear });
+  const cands = ch('cands');
+  tl.tween(cands, 1, { at: voice.on(2, 'editable'), dur: 0.9, ease: ease.linear });
+  const answered = ch('answered');
+  tl.tween(answered, 1, { at: voice.on(2, 'answered'), dur: 0.5, ease: ease.enter });
+  const qOff = voice.at(3) - 0.35;
+  tl.tween(q1, 0, { at: qOff, dur: 0.01 });
+  const qO = ch('qO', 1);
+  tl.tween(qO, 0, { at: qOff - 0.4, dur: 0.4, ease: ease.move });
 
-  /* — beat 4 · the response — */
-  b = AT[3];
-  tl.tween(cam, CAM_LANES, { at: b + 0.1, dur: 1.3, ease: ease.move });
-  tl.tween(svcOff, 0, { at: b + 0.1, dur: 0.3, ease: ease.enter });
-  tl.tween(svcDim, 0, { at: b + 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(respU, 1, { at: b + 0.6, dur: 1.2, ease: ease.linear });
-  tl.tween(focus, 2, { at: b + 1.6, dur: 0.6, ease: ease.enter });
-  tl.tween(ansAll, 1, { at: b + 1.8, dur: 1.2, ease: ease.enter });
-  tl.tween(focus, 3, { at: b + 6.2, dur: 0.7, ease: ease.enter });
-  tl.tween(inertU, 1, { at: b + 7.4, dur: 0.6, ease: ease.pop });
+  // line 3 — an example response, every strip answered
+  const note2 = ch('note2');
+  tl.tween(note2, 1, { at: voice.on(3, 'Imagine'), dur: 0.5, ease: ease.enter });
+  tl.tween(spot, 0, { at: voice.on(3, 'response'), dur: 0.5, ease: ease.move });
+  const a0 = ch('a0');
+  tl.tween(a0, 1, { at: voice.on(3, 'chooses typing'), dur: 0.8, ease: ease.move });
+  const a1 = ch('a1');
+  tl.tween(a1, 1, { at: voice.on(3, 'destination'), dur: 0.8, ease: ease.move });
+  tl.tween(answered, 0, { at: voice.on(3, 'destination'), dur: 0.4, ease: ease.move });
+  const a2 = ch('a2');
+  tl.tween(a2, 1, { at: voice.on(3, 'click target'), dur: 0.8, ease: ease.move });
+  const a3 = ch('a3');
+  tl.tween(a3, 1, { at: voice.on(3, 'returned'), dur: 0.8, ease: ease.move });
+  const stamp = ch('stamp');
+  tl.tween(stamp, 1, { at: voice.on(3, 'not an instruction'), dur: 0.45, ease: ease.linear });
 
-  /* — beat 5 · one lane selected, the rest discarded — */
-  b = AT[4];
-  tl.tween(svcDim, 1, { at: b + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(inertU, 0, { at: b + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, CAM_HOME, { at: b + 0.2, dur: 1.2, ease: ease.move });
-  tl.tween(focus, 4, { at: b + 0.6, dur: 0.7, ease: ease.enter });
-  tl.tween(armU, 1, { at: b + 1.4, dur: 1.0, ease: ease.draw });
-  tl.tween(discardU, 1, { at: b + 4.6, dur: 1.2, ease: ease.move });
+  // line 4 — the operation picks one target answer, the others are discarded
+  const sel = ch('sel');
+  tl.tween(sel, 1, { at: voice.on(4, 'selects'), dur: 0.9, ease: ease.draw });
+  const selHead = ch('selHead');
+  tl.tween(selHead, 1, { at: voice.on(4, 'exactly one'), dur: 0.5, ease: ease.enter });
+  const disc = ch('disc');
+  tl.tween(disc, 1, { at: voice.on(4, 'discarded'), dur: 0.5, ease: ease.move });
+  const guess = ch('guess');
+  tl.tween(guess, 1, { at: voice.on(4, 'speculative'), dur: 0.5, ease: ease.enter });
+  const off4 = voice.end(4) + 0.25;
+  const retract = ch('retract');
+  tl.tween(retract, 1, { at: off4, dur: 0.8, ease: ease.move });
+  tl.tween(selHead, 0, { at: off4, dur: 0.4, ease: ease.move });
+  tl.tween(guess, 0, { at: off4, dur: 0.4, ease: ease.move });
 
-  /* — beat 6 · validate the selected answer — */
-  b = AT[5];
-  tl.tween(focus, 5, { at: b + 0.2, dur: 0.7, ease: ease.enter });
-  tl.tween(armU, 0, { at: b + 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, CAM_VALID, { at: b + 0.3, dur: 1.3, ease: ease.move });
-  tl.tween(checkVis, 1, { at: b + 1.0, dur: 0.6, ease: ease.enter });
-  tl.tween(checkU, 5, { at: b + 1.8, dur: 5.0, ease: ease.linear });
-  tl.tween(stopU, 1, { at: b + 8.0, dur: 0.6, ease: ease.pop });
+  // line 5 — the shape check
+  const a5 = voice.at(5);
+  const card = ch('card');
+  tl.tween(card, 1, { at: a5, dur: 1.1, ease: ease.move });
+  tl.tween(box, BOX_MED, { at: a5, dur: 1.1, ease: ease.move });
+  const gate = ch('gate');
+  tl.tween(gate, 1, { at: a5 + 0.4, dur: 0.6, ease: ease.enter });
+  const tick1 = ch('tick1');
+  tl.tween(tick1, 1, { at: voice.on(5, 'offered choice'), dur: 0.45, ease: ease.linear });
+  const tick2 = ch('tick2');
+  tl.tween(tick2, 1, { at: voice.on(5, 'probabilities'), dur: 0.45, ease: ease.linear });
+  const bad = ch('bad');
+  tl.tween(bad, 1, { at: voice.on(5, 'Bad output') - 0.1, dur: 0.6, ease: ease.move });
+  const stop = ch('stop');
+  tl.tween(stop, 1, { at: voice.on(5, 'stops'), dur: 0.45, ease: ease.move });
+  const badOut = ch('badOut');
+  const but = voice.on(5, 'But');
+  tl.tween(badOut, 1, { at: but - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(stop, 0, { at: but, dur: 0.5, ease: ease.move });
+  const pass = ch('pass');
+  tl.tween(pass, 1, { at: voice.on(5, 'well-formed'), dur: 1.2, ease: ease.move });
+  const warn = ch('warn');
+  tl.tween(warn, 1, { at: voice.on(5, 'wrong'), dur: 0.45, ease: ease.linear });
+  const off5 = voice.end(5) + 0.2;
+  tl.tween(gate, 0, { at: off5, dur: 0.5, ease: ease.move });
+  tl.tween(warn, 2, { at: off5, dur: 0.5, ease: ease.move });
 
-  /* — beat 7 · the index maps back to an observed action — */
-  b = AT[6];
-  tl.tween(checkVis, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(focus, 6, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(cam, CAM_MAP, { at: b + 0.3, dur: 1.3, ease: ease.move });
-  tl.tween(chainVis, 1, { at: b + 0.8, dur: 0.5, ease: ease.enter });
-  tl.tween(chainU, 4, { at: b + 1.2, dur: 4.8, ease: ease.linear });
-  tl.tween(neverU, 3, { at: b + 6.6, dur: 2.4, ease: ease.linear });
+  // line 6 — the index walks back to the real control
+  const a6 = voice.at(6);
+  const chain = ch('chain');
+  tl.tween(chain, 1, { at: a6 - 0.15, dur: 1.0, ease: ease.move });
+  const pageIn = ch('pageIn');
+  tl.tween(pageIn, 1, { at: a6 - 0.15, dur: 0.8, ease: ease.enter });
+  const walk1 = ch('walk1');
+  tl.tween(walk1, 1, { at: voice.on(6, 'maps back'), dur: 0.8, ease: ease.move });
+  const fill = ch('fill');
+  tl.tween(fill, 1, { at: voice.on(6, 'action'), dur: 0.5, ease: ease.enter });
+  const thread = ch('thread');
+  tl.tween(thread, 1, { at: voice.on(6, 'snapshot'), dur: 0.9, ease: ease.draw });
+  const xs = ch('xs');
+  [voice.on(6, 'selector'), voice.on(6, 'coordinates'), voice.on(6, 'executed')].forEach((at, i) =>
+    tl.tween(xs, i + 1, { at, dur: 0.45, ease: ease.linear }),
+  );
 
-  /* — beat 8 · one round trip; an opaque service — */
-  b = AT[7];
-  tl.tween(chainVis, 0, { at: b + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(cam, CAM_HOME, { at: b + 0.3, dur: 1.4, ease: ease.move });
-  tl.tween(focus, 7, { at: b + 0.4, dur: 0.7, ease: ease.enter });
-  tl.tween(stateDim, 0, { at: b + 0.4, dur: 0.7, ease: ease.enter });
-  tl.tween(svcDim, 0, { at: b + 0.4, dur: 0.7, ease: ease.enter });
-  tl.tween(tripsU, 1, { at: b + 1.6, dur: 0.7, ease: ease.enter });
-  tl.tween(opaqueU, 1, { at: b + 6.0, dur: 0.8, ease: ease.enter });
-  tl.hold(PLAN.end, 0.8);
+  // line 7 — one round trip saved, the service stays closed
+  const a7 = voice.at(7);
+  const end7 = ch('end7');
+  tl.tween(end7, 1, { at: a7 - 0.3, dur: 1.0, ease: ease.move });
+  tl.tween(box, BOX_END, { at: a7 - 0.3, dur: 1.0, ease: ease.move });
+  const barA = ch('barA');
+  tl.tween(barA, 1, { at: voice.on(7, 'saves'), dur: 1.0, ease: ease.move });
+  const barB = ch('barB');
+  tl.tween(barB, 1, { at: voice.on(7, 'saves') + 0.5, dur: 0.7, ease: ease.move });
+  const saved = ch('saved');
+  tl.tween(saved, 1, { at: voice.on(7, 'round trip'), dur: 0.5, ease: ease.enter });
+  const closed = ch('closed');
+  tl.tween(closed, 1, { at: voice.on(7, 'repository'), dur: 0.5, ease: ease.enter });
+  tl.tween(hum, 0, { at: voice.on(7, 'repository'), dur: 0.8, ease: ease.move });
 
   return {
-    tl, cam, stateU, stateDim, seqVis, seqU, oneU, svcU, svcDim, svcOff, reqU, lanesU, focus, ansType, respU, ansAll, inertU, armU, discardU,
-    checkVis, checkU, stopU, chainU, chainVis, neverU, tripsU, opaqueU,
+    tl,
+    box,
+    c: {
+      life, menuIn, boxIn, rewind, trip1, trip1L, trip2, trip2L, merge, oneReq, fold, fly, boxSub, tags, enter, lanes, hum,
+      spot, q1, q2, qO, cands, answered, note2, a0, a1, a2, a3, stamp, sel, selHead, disc, guess, retract, card, gate,
+      tick1, tick2, bad, stop, badOut, pass, warn, chain, pageIn, walk1, fill, thread, xs, end7, barA, barB, saved, closed,
+    },
   };
 }
-
 const scene = buildScene();
 
-/* ---------------------------------------------------- local subcomponents */
-function Txt({ x, y, text, size = 14, color = colors.TEXT, mono = false, weight = 500, anchor = 'start', u = 1 }: { x: number; y: number; text: string; size?: number; color?: string; mono?: boolean; weight?: number; anchor?: 'start' | 'middle' | 'end'; u?: number }) {
-  if (u <= 0.002) return null;
+type Ch = typeof scene.c;
+type Vals = { [K in keyof Ch]: number };
+function sample(s: SceneState): Vals {
+  const out = {} as Vals;
+  (Object.keys(scene.c) as (keyof Ch)[]).forEach((k) => {
+    out[k] = s.get(scene.c[k]) as number;
+  });
+  return out;
+}
+
+const typed = (text: string, u: number): string => text.slice(0, Math.round(text.length * clamp01(u)));
+
+/** a probability bar: track = 1.0, fill = p */
+function Bar({ x, y, p, u, color, o = 1, label }: { x: number; y: number; p: number; u: number; color: string; o?: number; label: string }) {
+  if (o <= 0.01) return null;
   return (
-    <text x={x} y={y} fill={color} fontSize={size} fontFamily={mono ? MONO : undefined} fontWeight={weight} textAnchor={anchor} opacity={u}>
-      {text}
-    </text>
+    <g opacity={o}>
+      <rect x={x} y={y - 7} width={BAR_W} height={14} rx={7} fill="rgba(148,163,184,0.16)" />
+      <rect x={x} y={y - 7} width={BAR_W * p * u} height={14} rx={7} fill={color} />
+      <T x={x + BAR_W + 14} y={y + 9} size={24} mono weight={700} color={color} o={seg(u, 0.6, 1)}>
+        {label}
+      </T>
+    </g>
   );
 }
 
-/** out-and-back position of a packet along a track; u in 0..1 covers the whole round trip */
-const roundTrip = (u: number): number => (u < 0.5 ? u * 2 : 2 - u * 2);
-
-/* ------------------------------------------------------------ the frame */
 export function Render({ s }: { s: SceneState }) {
-  const stateU = s.get(scene.stateU);
-  const stateDim = s.get(scene.stateDim);
-  const seqVis = s.get(scene.seqVis);
-  const seqU = s.get(scene.seqU);
-  const oneU = s.get(scene.oneU);
-  const svcU = s.get(scene.svcU);
-  const svcDim = s.get(scene.svcDim);
-  const svcOff = s.get(scene.svcOff);
-  const reqU = s.get(scene.reqU);
-  const lanesU = s.get(scene.lanesU);
-  const focus = s.get(scene.focus);
-  const ansType = s.get(scene.ansType);
-  const respU = s.get(scene.respU);
-  const ansAll = s.get(scene.ansAll);
-  const inertU = s.get(scene.inertU);
-  const armU = s.get(scene.armU);
-  const discardU = s.get(scene.discardU);
-  const checkVis = s.get(scene.checkVis);
-  const checkU = s.get(scene.checkU);
-  const chainU = s.get(scene.chainU);
-  const chainVis = s.get(scene.chainVis);
-  const neverU = s.get(scene.neverU);
-  const tripsU = s.get(scene.tripsU);
-  const opaqueU = s.get(scene.opaqueU);
+  const v = sample(s);
+  const B = s.get(scene.box);
+  const flow = v.life * 0.35;
+  const lifeT = v.life;
 
-  const lit = (i: number) => LIT.reduce((a, row, f) => a + tri(focus, f) * row[i], 0);
-  const rowHot = chainU > 3 && chainVis > 0.5;
+  // menu → packet
+  const foldU = smooth(v.fold);
+  const packetFrom: [number, number] = [MENU_X + MENU_W / 2, 302];
+  const hover: [number, number] = [700, 320];
+  const flyU = smooth(v.fly);
+  const enterU = smooth(v.enter);
+  const boxMid: [number, number] = [B.x + B.w / 2, B.y + B.h / 2];
+  const pkX = lerp(lerp(packetFrom[0], hover[0], flyU), boxMid[0], enterU);
+  const pkY = lerp(lerp(packetFrom[1], hover[1], flyU), boxMid[1], enterU) - Math.sin(Math.PI * flyU) * 40;
+  const pkS = lerp(lerp(0.6, 1.5, flyU), 0.5, enterU);
+
+  // lanes
+  const laneX1 = B.x;
+  const laneU = [0, 1, 2, 3].map((i) => smooth(stag(v.lanes, i, 4, 1.6)));
+  const retractU = smooth(v.retract);
+  const laneLen = (i: number) => (laneX1 - LANE_X) * laneU[i] * (i >= 2 ? 1 - retractU : 1);
+  const cardU = smooth(v.card);
+  const laneO = (i: number): number => {
+    let o = laneU[i] > 0 ? 1 : 0;
+    if (i >= 2) o *= 1 - seg(retractU, 0.7, 1);
+    else o *= 1 - seg(cardU, 0, 0.5);
+    return o;
+  };
+  const dimOf = (i: number): number => {
+    const spotDim = i === 1 ? 1 : i === 0 ? 1 - 0.35 * v.spot : 1 - 0.6 * v.spot;
+    return spotDim;
+  };
+  const discU = v.disc;
+  const greyed = (i: number) => (i >= 2 ? discU : 0);
+
+  // line 5: the answer card
+  const passU = smooth(v.pass);
+  const cardRect: Rect = {
+    x: lerp(lerp(LANE_X, 640, cardU), 70, passU),
+    y: lerp(LANE_Y[0] - LANE_H / 2, PATH_Y - 56, cardU),
+    w: lerp(laneX1 - LANE_X, 290, cardU),
+    h: lerp(LANE_Y[1] - LANE_Y[0] + LANE_H, 112, cardU),
+  };
+  const chainU = smooth(v.chain);
+  const end7U = smooth(v.end7);
+  // in line 6 the card becomes the choice: "2"
+  const choice: Rect = { x: CHOICE_X - 72, y: 306, w: 144, h: 120 };
+  const cr: Rect = {
+    x: lerp(cardRect.x, choice.x, chainU),
+    y: lerp(cardRect.y, choice.y, chainU),
+    w: lerp(cardRect.w, choice.w, chainU),
+    h: lerp(cardRect.h, choice.h, chainU),
+  };
+  const cardO = v.card > 0.01 ? (1 - end7U) : 0;
+
+  const badU = smooth(v.bad);
+  const badOutU = smooth(v.badOut);
+
+  // page and its To field (lines 6–7)
+  const pageX = lerp(PAGE_X - 80, PAGE_X, smooth(v.pageIn));
+  const pageY = lerp(PAGE_Y, 90, end7U);
+  const [kx, ky] = knot('to', pageX, pageY, PAGE_K);
+  const tgRowY = [334, 398];
+  const pageShow: Partial<Record<Ctl, number>> = { ticket: 0, search: 0, sug: 0 };
+
+  const corner = v.note2 > 0.5 ? 'an example · made-up numbers' : 'an example';
 
   return (
-    <>
-    <Camera {...s.get(scene.cam)}>
-      {/* THE STATE — what chapter 1 built, carried in every request */}
-      {stateU > 0.002 && (
-        <g opacity={stateU * (1 - stateDim)}>
-          <rect x={ST.x} y={ST.y} width={ST.w} height={ST.h} rx={14} fill="#0a1020" stroke="#22304d" strokeWidth={1.5} />
-          <Txt x={ST.x + 16} y={ST.y + 26} text="state · this observation" size={14} color={ROLE.OBSERVE} mono weight={700} />
-          {STATE_ROWS.map((r, i) => {
-            const y = ST.y + 42 + i * 46;
-            const hot = rowHot && i === 1;
-            return (
-              <g key={r.idx}>
-                <rect x={ST.x + 14} y={y} width={ST.w - 28} height={38} rx={8} fill="#0b1324" stroke={hot ? colors.WARM : ROLE.OBSERVE} strokeWidth={hot ? 2.6 : 1.2} />
-                <Txt x={ST.x + 26} y={y + 25} text={r.idx} size={16} mono weight={800} color={colors.WARM} />
-                <Txt x={ST.x + 72} y={y + 25} text={r.label} size={16} weight={700} />
-                <Txt x={ST.x + ST.w - 26} y={y + 25} text={r.value} size={14} mono anchor="end" color={colors.MUTED} />
-              </g>
-            );
-          })}
-          <Chip x={ST.x + 14} y={ST.y + 236} text="page.text" color={ROLE.OBSERVE} u={1} size={13} />
-          <Chip x={ST.x + 132} y={ST.y + 236} text="recent_actions: []" color={ROLE.CHECKED} u={1} size={13} />
-          <Txt x={ST.x + 16} y={ST.y + 300} text="+ the goal, inside every question" size={13} color={colors.MUTED} />
-        </g>
-      )}
+    <g>
+      <Backlight id={`${ID}-a`} x={B.x + B.w / 2 - 300 + 30 * Math.sin(lifeT * 0.2)} y={330} r={520} color="#94a3b8" />
+      <T x={44} y={50} size={20} color={C.muted} o={v.menuIn}>
+        {corner}
+      </T>
 
-      {/* beat 1 — sequential asking vs one request */}
-      {seqVis > 0.002 && (
-        <g opacity={seqVis}>
-          {SEQ.y.map((y, i) => {
-            const u = clamp01(seqU - i);
-            const px = lerp(SEQ.x0, SEQ.x1 - 70, roundTrip(u));
-            return (
-              <g key={y} opacity={0.15 + 0.85 * clamp01((seqU - i) * 8)}>
-                <Txt x={SEQ.x0} y={y - 26} text={i === 0 ? '1 · which operation?' : '2 · then: which element?'} size={17} weight={700} />
-                <line x1={SEQ.x0} x2={SEQ.x1 - 70} y1={y} y2={y} stroke="#2a3754" strokeWidth={2} strokeDasharray="4 6" />
-                <rect x={SEQ.x1 - 60} y={y - 24} width={110} height={48} rx={10} fill="#15122e" stroke={ROLE.MODEL} strokeWidth={1.5} />
-                <Txt x={SEQ.x1 - 5} y={y + 5} text="model" size={14} mono anchor="middle" color={ROLE.MODEL} />
-                {u > 0.002 && u < 0.998 && <circle cx={px} cy={y} r={10} fill={u < 0.5 ? colors.TEXT : ROLE.MODEL} />}
-                <Txt x={SEQ.x0} y={y + 30} text={i === 0 ? '→ TYPE_TEXT' : '→ [2] To'} size={14} mono color={ROLE.MODEL} u={clamp01(u * 8 - 7)} />
-              </g>
-            );
-          })}
-          <g opacity={clamp01(oneU * 6)}>
-            <Txt x={SEQ.x0} y={SEQ.yOne - 28} text="Jev · one request, both kinds of question" size={17} weight={700} color={ROLE.CHECKED} />
-            <line x1={SEQ.x0} x2={SEQ.x1 - 70} y1={SEQ.yOne} y2={SEQ.yOne} stroke={ROLE.CHECKED} strokeWidth={2} strokeDasharray="4 6" opacity={0.6} />
-            <rect x={SEQ.x1 - 60} y={SEQ.yOne - 24} width={110} height={48} rx={10} fill="#15122e" stroke={ROLE.MODEL} strokeWidth={1.5} />
-            <Txt x={SEQ.x1 - 5} y={SEQ.yOne + 5} text="service" size={14} mono anchor="middle" color={ROLE.MODEL} />
-            {oneU > 0.002 && oneU < 0.998 && (
-              <g transform={`translate(${lerp(SEQ.x0, SEQ.x1 - 70, roundTrip(oneU))} ${SEQ.yOne})`}>
-                <rect x={-22} y={-11} width={22} height={22} rx={5} fill={colors.TEXT} />
-                <rect x={0} y={-11} width={22} height={22} rx={5} fill={ROLE.MODEL} />
-              </g>
-            )}
-            <Txt x={SEQ.x0} y={SEQ.yOne + 32} text="→ TYPE_TEXT  +  [2] To" size={14} mono color={ROLE.CHECKED} u={clamp01(oneU * 8 - 7)} />
-          </g>
-        </g>
-      )}
+      {/* the service */}
+      <ServiceBox
+        id={`${ID}-svc`}
+        x={B.x}
+        y={B.y}
+        w={B.w}
+        h={B.h}
+        o={v.boxIn}
+        hum={v.hum + (v.trip1 > 0.4 && v.trip1 < 0.6 ? 1 : 0) + (v.trip2 > 0.4 && v.trip2 < 0.6 ? 1 : 0)}
+        life={lifeT}
+        size={lerp(30, 40, clamp01((B.w - 180) / 80))}
+        sub={v.closed > 0.01 ? ['inside the service:', 'not in the repository'] : ['a remote', 'model service']}
+        subO={v.closed > 0.01 ? v.closed : v.boxSub * (1 - seg(B.w, 255, 180) * 0) * (B.w > 200 ? 1 : 0)}
+        subColor={v.closed > 0.01 ? C.text : '#cbd5e1'}
+      />
 
-      {/* the remote service — drawn opaque on purpose */}
-      {/* hidden from validation (focus 5) through the mapping beat; returns with the trips reveal */}
-      {svcU > 0.002 && (
-        <g opacity={svcU * (1 - 0.5 * svcDim) * Math.max(1 - svcOff, tripsU) * (1 - clamp01((focus - 4.5) * 2) * (1 - tripsU))}>
-          <rect x={SVC.x} y={SVC.y} width={SVC.w} height={SVC.h} rx={14} fill="#15122e" stroke={ROLE.MODEL} strokeWidth={1.8} />
-          <Txt x={SVC.x + SVC.w / 2} y={SVC.y + 38} text="TypeSafe" size={22} weight={800} anchor="middle" />
-          <Txt x={SVC.x + SVC.w / 2} y={SVC.y + 62} text="remote service" size={15} anchor="middle" color={colors.MUTED} />
-          <Txt x={SVC.x + SVC.w / 2} y={SVC.y + 94} text="POST /v1/systemone" size={14} mono anchor="middle" color={ROLE.MODEL} />
-          {range(5).map((i) => (
-            <line key={i} x1={SVC.x + 22 + i * 32} y1={SVC.y + SVC.h - 14} x2={SVC.x + 48 + i * 32} y2={SVC.y + SVC.h - 50} stroke={ROLE.MODEL} strokeWidth={5} opacity={0.12 + 0.5 * opaqueU} />
+      {/* line 0: the menu, from before London */}
+      <T x={MENU_X} y={150} size={26} weight={700} color={C.gold} o={v.rewind * v.menuIn}>
+        rewind: before London
+      </T>
+      {v.fold < 0.999 && (
+        <g
+          transform={`translate(${packetFrom[0]} ${packetFrom[1]}) scale(${1 - 0.85 * foldU}) translate(${-packetFrom[0]} ${-packetFrom[1]})`}
+          opacity={v.menuIn * (1 - seg(foldU, 0.3, 0.75))}
+        >
+          {MENU.map((r, i) => (
+            <MenuRow key={r.name} id={`${ID}-m${i}`} x={MENU_X} y={MENU_Y[i]} w={MENU_W} h={56} num={String(i + 1)} name={r.name} value={r.value} />
           ))}
         </g>
       )}
-      <Txt x={SVC.x + SVC.w / 2} y={SVC.y + SVC.h + 26} text="inference internals:" size={14} anchor="middle" weight={650} u={opaqueU} />
-      <Txt x={SVC.x + SVC.w / 2} y={SVC.y + SVC.h + 46} text="not in this repository" size={14} anchor="middle" weight={650} color={ROLE.PENDING} u={opaqueU} />
-      {reqU > 0.002 && reqU < 0.998 && (
-        <g transform={`translate(${lerp(ST.x + ST.w, SVC.x, reqU)} ${SVC.y + SVC.h / 2})`}>
-          <rect x={-26} y={-16} width={52} height={32} rx={6} fill="#0b1324" stroke={colors.TEXT} strokeWidth={1.6} />
-          {range(4).map((i) => (
-            <rect key={i} x={-20 + i * 11} y={-8} width={8} height={16} rx={2} fill={LANES[i].color} />
-          ))}
-        </g>
-      )}
-      {respU > 0.002 && respU < 0.998 && <circle cx={lerp(SVC.x + SVC.w, LANE.x, respU)} cy={SVC.y + SVC.h / 2} r={10} fill={ROLE.MODEL} />}
 
-      {/* THE QUESTION LANES — persistent through beats 2–8 */}
-      {LANES.map((lane, i) => {
-        const enter = clamp01(lanesU - i);
-        const o = enter * lit(i);
-        if (o <= 0.002) return null;
-        const y = laneY(i);
-        const ans = i === 1 ? Math.max(ansType, ansAll) : ansAll;
-        const gone = i >= 2 ? discardU : 0;
+      {/* the two trips, then one */}
+      {[
+        { yc: LOOP1, u: v.trip1, L: v.trip1L, text: 'trip 1: what operation?', ly: 150 },
+        { yc: LOOP2, u: v.trip2, L: v.trip2L, text: 'trip 2: which element?', ly: 494 },
+      ].map((t, i) => {
+        if (t.L <= 0.01) return null;
+        const m = smooth(v.merge);
+        const yc = lerp(t.yc, LOOPM, m);
+        const o = t.L * (1 - seg(m, 0.75, 1));
+        const [x, y] = onLoop(yc, t.u);
         return (
-          <g key={lane.key} opacity={o} transform={`translate(${gone * 26 + (1 - enter) * 20} 0)`}>
-            <rect x={LANE.x} y={y} width={LANE.w} height={LANE.h} rx={12} fill="#0b1324" stroke={lane.color} strokeWidth={1.4} strokeDasharray={gone > 0.5 ? '6 5' : undefined} />
-            <Txt x={LANE.x + 14} y={y + 24} text={lane.key} size={15} mono weight={800} color={lane.color} />
-            <Txt x={LANE.x + LANE.w - 14} y={y + 24} text={gone > 0.5 ? 'discarded · never executed' : i === 2 && inertU > 0.5 ? 'an answer, not an instruction to click' : lane.cond} size={13} anchor="end" color={gone > 0.5 ? ROLE.INVALID : i === 2 && inertU > 0.5 ? ROLE.PENDING : colors.MUTED} weight={gone > 0.5 || (i === 2 && inertU > 0.5) ? 700 : 500} />
-            {lane.cands.map(([label, p], j) => {
-              const cx = LANE.x + 10 + j * (lane.cw + 4);
-              const picked = j === lane.pick && ans > 0.6;
-              return (
-                <g key={label}>
-                  <rect x={cx} y={y + 38} width={lane.cw} height={48} rx={7} fill={picked ? '#1a1633' : '#0d1526'} stroke={picked ? lane.color : '#2a3754'} strokeWidth={picked ? 2.2 : 1} />
-                  <Txt x={cx + lane.cw / 2} y={y + 58} text={label} size={i === 0 ? 13 : 14} mono anchor="middle" weight={picked ? 800 : 500} />
-                  <rect x={cx + 8} y={y + 68} width={(lane.cw - 16) * p * ans} height={7} rx={3} fill={lane.color} opacity={0.9} />
-                  {i > 0 && <Txt x={cx + lane.cw - 8} y={y + 82} text={p.toFixed(2)} size={12} mono anchor="end" color={colors.MUTED} u={ans} />}
-                </g>
-              );
-            })}
+          <g key={i} opacity={o}>
+            <path d={loopPath(yc)} fill="none" stroke={C.req} strokeWidth={2} strokeOpacity={0.55} strokeDasharray="7 6" />
+            {t.u > 0.002 && t.u < 0.998 && !(t.u > 0.45 && t.u < 0.55) && <Packet x={x} y={y} s={0.55} />}
+            <T x={750} y={lerp(t.ly, i === 0 ? 236 : 420, m)} size={26} weight={650} color={C.req} anchor="middle" o={1 - m}>
+              {t.text}
+            </T>
           </g>
         );
       })}
-      <Txt x={LANE.x + 346} y={laneY(1) + 58} text="answerable without" size={13.5} color={ROLE.MODEL} weight={650} u={tri(focus, 1) * clamp01(lanesU - 3)} />
-      <Txt x={LANE.x + 346} y={laneY(1) + 77} text="the operation result" size={13.5} color={ROLE.MODEL} weight={650} u={tri(focus, 1) * clamp01(lanesU - 3)} />
-
-      {/* beat 5 — the operation answer picks its lane */}
-      {armU > 0.002 && (
-        <g opacity={clamp01(armU * 3)}>
-          <line x1={LANE.x + 140} y1={laneY(0) + 86} x2={LANE.x + 140} y2={lerp(laneY(0) + 86, laneY(1), armU)} stroke={colors.WARM} strokeWidth={3} />
-          <Txt x={LANE.x + 154} y={laneY(1) - 6} text={'answers[operation.lower() + "_target"]'} size={12.5} mono color={colors.WARM} u={clamp01(armU * 2 - 1)} />
+      {v.merge > 0.7 && v.fly < 0.3 && (
+        <g opacity={seg(v.merge, 0.7, 1) * (1 - seg(v.fly, 0, 0.3))}>
+          <path d={loopPath(LOOPM)} fill="none" stroke={C.req} strokeWidth={2.6} strokeOpacity={0.8} />
         </g>
       )}
+      <T x={750} y={242} size={30} weight={750} color={C.req} anchor="middle" o={v.oneReq}>
+        1 request, both questions
+      </T>
 
-      {/* beat 6 — validate_choice */}
-      {checkVis > 0.002 && (
-        <g opacity={checkVis}>
-          <rect x={VAL.x} y={VAL.y} width={VAL.w} height={VAL.h} rx={12} fill="#07110d" stroke={ROLE.CHECKED} strokeWidth={1.6} />
-          <Txt x={VAL.x + 16} y={VAL.y + 28} text="validate_choice(answer, ids)" size={13.5} mono weight={700} color={ROLE.CHECKED} />
-          {CHECKS.map((c, i) => (
-            <Txt key={c} x={VAL.x + 16} y={VAL.y + 60 + i * 28} text={c} size={14.5} mono u={clamp01(checkU - i)} />
-          ))}
-          <g opacity={s.get(scene.stopU)}>
-            <line x1={VAL.x + 16} x2={VAL.x + VAL.w - 16} y1={VAL.y + 190} y2={VAL.y + 190} stroke={ROLE.INVALID} strokeWidth={1.2} opacity={0.6} />
-            <Txt x={VAL.x + 16} y={VAL.y + 212} text="✕ otherwise: ValueError" size={14} mono color={ROLE.INVALID} weight={700} />
-            <Txt x={VAL.x + 16} y={VAL.y + 234} text="  no action executed" size={14} mono color={ROLE.INVALID} />
+      {/* line 1: the packet and its four questions */}
+      {v.fold > 0.3 && v.enter < 0.999 && <Packet x={pkX} y={pkY} s={pkS} o={seg(v.fold, 0.3, 0.7) * (1 - seg(enterU, 0.8, 1))} glow={v.fly} />}
+      {[0, 1, 2, 3].map((k) => {
+        const lane = TAG_ORDER[k];
+        const u = clamp01(v.tags - k);
+        if (u <= 0.01) return null;
+        // ride on the packet, then become the lane's name
+        const toLane = laneU[lane];
+        const x = lerp(612, LANE_X + 18, smooth(toLane));
+        const y = lerp(TAG_Y[k], LANE_Y[lane], smooth(toLane));
+        const anchorEnd = toLane < 0.5;
+        const w = pillW(LANES[lane], 22);
+        const o = clamp01(u * 2) * laneO(lane) ** (toLane > 0 ? 1 : 0) * (toLane > 0 ? dimOf(lane) : 1);
+        if (toLane > 0.999) return null;
+        return (
+          <g key={k} opacity={o}>
+            {toLane < 0.01 && <path d={`M612 ${y}L${pkX - 40 * pkS} ${pkY}`} stroke={C.req} strokeOpacity={0.4} strokeWidth={1.4} />}
+            <Pill x={anchorEnd ? x : x} y={y} text={LANES[lane]} size={22} color={C.req} fill="#2a1f0a" anchor={anchorEnd ? 'end' : 'start'} dashed={lane === 3} />
+            {false && w}
           </g>
-          <line x1={VAL.x + VAL.w} y1={laneY(1) + 48} x2={LANE.x} y2={laneY(1) + 48} stroke={ROLE.CHECKED} strokeWidth={2} strokeDasharray="4 4" />
+        );
+      })}
+
+      {/* the four strips */}
+      {LANES.map((name, i) => {
+        const len = laneLen(i);
+        const o = laneO(i) * dimOf(i);
+        if (len < 2 || o <= 0.01) return null;
+        const y = LANE_Y[i];
+        const g = greyed(i);
+        const x0 = laneX1 - len;
+        const glow = i === 1 ? Math.max(v.spot, v.sel) : 0;
+        const col = g > 0.5 ? C.muted : C.text;
+        const ans = ANSWERS[i];
+        const au = [v.a0, v.a1, v.a2, v.a3][i];
+        const showContent = laneU[i] > 0.999 && (i < 2 || retractU < 0.01);
+        return (
+          <g key={name} opacity={o}>
+            <defs>
+              <linearGradient id={`${ID}-lane${i}`} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#151c28" />
+                <stop offset="1" stopColor="#1e2633" />
+              </linearGradient>
+            </defs>
+            {glow > 0.01 && <rect x={x0 - 6} y={y - LANE_H / 2 - 6} width={len + 6} height={LANE_H + 12} rx={16} fill={C.menu} opacity={0.12 * glow} />}
+            <rect x={x0} y={y - LANE_H / 2} width={len + 14} height={LANE_H} rx={12} fill={`url(#${ID}-lane${i})`} stroke={glow > 0.01 ? C.menu : C.svc} strokeOpacity={0.5 + 0.5 * glow} strokeWidth={1.5 + glow} strokeDasharray={i === 3 ? '8 6' : undefined} />
+            {showContent && (
+              <>
+                <text x={LANE_X + 18} y={y + 8} fontSize={22} fontFamily={MONO} fontWeight={650}>
+                  <tspan fill={g > 0.5 ? C.muted : C.req}>{name}</tspan>
+                  {au > 0.01 && (
+                    <tspan x={ANS_X} y={y + 10} fontSize={28} fontWeight={750} fill={col} fillOpacity={au}>
+                      {ans.text}
+                    </tspan>
+                  )}
+                </text>
+                {/* line 2: the operation strip still waiting */}
+                {i === 0 && au < 0.5 && (
+                  <g opacity={1 - au * 2}>
+                    {[0, 1, 2].map((d) => (
+                      <circle key={d} cx={ANS_X + 14 + d * 26} cy={y} r={6} fill={C.muted} opacity={0.35 + 0.65 * Math.max(0, Math.sin(lifeT * 4 - d * 0.9))} />
+                    ))}
+                  </g>
+                )}
+                {/* line 2: two candidates in the typing strip */}
+                {i === 1 && v.cands > 0.01 && au < 0.999 && (
+                  <g>
+                    <Pill x={ANS_X} y={y} text="[1] From" size={22} color={C.text} stroke={C.menu} o={stag(v.cands, 0, 2, 1) * (1 - au)} />
+                    <Pill x={ANS_X + pillW('[1] From', 22) + 12} y={y} text="[2] To" size={22} color={C.text} stroke={C.menu} o={stag(v.cands, 1, 2, 1) * (1 - au)} />
+                    <T x={ANS_X + pillW('[1] From', 22) + pillW('[2] To', 22) + 30} y={y + 8} size={21} weight={650} color={C.menu} o={v.answered}>
+                      answered without waiting
+                    </T>
+                  </g>
+                )}
+                {au > 0.01 && (
+                  <g opacity={au}>
+                    <Bar x={BAR_X} y={y} p={ans.p} u={au} color={g > 0.5 ? C.muted : i === 0 ? C.req : C.text} label={ans.pText} />
+                  </g>
+                )}
+              </>
+            )}
+          </g>
+        );
+      })}
+      {/* stamps on the unused strips */}
+      {v.stamp > 0.01 && retractU < 0.99 && (() => {
+        const s1 = 1 + 0.6 * (1 - clamp01(v.stamp));
+        const words = discU > 0.5 ? 'discarded' : 'not an instruction';
+        const len = laneLen(2);
+        return (
+          <g opacity={clamp01(v.stamp * 2) * (1 - seg(retractU, 0, 0.5))} transform={`translate(${laneX1 - len + 600} ${LANE_Y[2]}) scale(${s1})`}>
+            <rect x={-122} y={-21} width={244} height={42} rx={8} fill="#1b2230" stroke="#e2e8f0" strokeWidth={2} />
+            <T x={0} y={8} size={24} weight={800} anchor="middle" color="#e2e8f0">
+              {words}
+            </T>
+          </g>
+        );
+      })()}
+      {discU > 0.01 && retractU < 0.99 && (
+        <g opacity={discU * (1 - seg(retractU, 0, 0.5))} transform={`translate(${laneX1 - laneLen(3) + 600} ${LANE_Y[3]})`}>
+          <rect x={-122} y={-21} width={244} height={42} rx={8} fill="#1b2230" stroke="#e2e8f0" strokeWidth={2} />
+          <T x={0} y={8} size={24} weight={800} anchor="middle" color="#e2e8f0">
+            discarded
+          </T>
         </g>
       )}
 
-      {/* beat 7 — index → observed action → the real control */}
-      {chainVis > 0.002 && (
-        <g opacity={chainVis}>
-          {CHAIN.map((c, i) => (
-            <g key={c.text}>
-              <Chip x={c.x} y={360} text={c.text} color={i === 2 ? ROLE.OBSERVE : colors.WARM} size={13} u={clamp01(chainU - i)} />
-              {i > 0 && <Txt x={c.x - 16} y={378} text="→" size={16} anchor="middle" color={colors.MUTED} u={clamp01(chainU - i)} />}
+      {/* line 2 header: the conditional question */}
+      {(v.q1 > 0.01 || v.q2 > 0.01) && (
+        <text x={LANE_X + 18} y={112} fontSize={34} fontFamily={MONO} fontWeight={750} opacity={v.qO}>
+          <tspan fill={C.req}>{typed('IF TYPE_TEXT → ', v.q1)}</tspan>
+          <tspan fill={C.text}>{typed('which field?', v.q2)}</tspan>
+        </text>
+      )}
+      {/* line 4 header and the one arrow */}
+      <T x={LANE_X + 18} y={112} size={32} mono weight={750} color={C.menu} o={v.selHead}>
+        TYPE_TEXT → use type_text_target
+      </T>
+      {v.sel > 0.01 && (
+        <g opacity={1 - seg(cardU, 0, 0.4)}>
+          <path
+            d={`M${LANE_X} ${LANE_Y[0]}C${LANE_X - 70} ${LANE_Y[0]} ${LANE_X - 70} ${LANE_Y[1]} ${LANE_X - 6} ${LANE_Y[1]}`}
+            fill="none"
+            stroke={C.menu}
+            strokeWidth={3.5}
+            pathLength={1}
+            strokeDasharray={`${v.sel} 2`}
+            strokeLinecap="round"
+          />
+          {v.sel > 0.95 && <path d={`M${LANE_X - 18} ${LANE_Y[1] - 9}L${LANE_X - 4} ${LANE_Y[1]}L${LANE_X - 18} ${LANE_Y[1] + 9}`} fill="none" stroke={C.menu} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />}
+        </g>
+      )}
+      <T x={LANE_X + 18 + (laneX1 - LANE_X) / 2} y={500} size={28} weight={700} anchor="middle" color={C.text} o={v.guess}>
+        guesses never reach the browser
+      </T>
+
+      {/* line 5: the gate */}
+      {v.gate > 0.01 && (
+        <g opacity={v.gate}>
+          <defs>
+            <linearGradient id={`${ID}-post`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#334155" />
+              <stop offset="1" stopColor="#1e293b" />
+            </linearGradient>
+          </defs>
+          {[GATE_X - 70, GATE_X + 52].map((gx) => (
+            <g key={gx}>
+              <rect x={gx - 8} y={PATH_Y - 128} width={34} height={256} rx={12} fill={v.stop > 0.05 ? C.stop : C.menu} opacity={0.1 * Math.max(v.tick2, v.stop)} />
+              <rect x={gx} y={PATH_Y - 120} width={18} height={240} rx={6} fill={`url(#${ID}-post)`} stroke={v.stop > 0.05 ? C.stop : v.tick2 > 0.5 ? C.menu : '#64748b'} strokeOpacity={0.8} />
             </g>
           ))}
-          <line x1={LANE.x + 254} y1={laneY(1) + 86} x2={CHAIN[1].x + 24} y2={360} stroke={colors.WARM} strokeWidth={1.8} strokeDasharray="5 4" opacity={clamp01(chainU)} />
-          <g opacity={clamp01(chainU - 3)}>
-            <Txt x={720} y={436} text="To" size={13} color={colors.MUTED} />
-            <rect x={720} y={444} width={330} height={46} rx={8} fill="#0d1526" stroke={colors.WARM} strokeWidth={2.6} />
-            <Txt x={734} y={473} text="City or airport" size={17} color="#4b5b78" />
-            <rect x={1006} y={432} width={34} height={20} rx={10} fill="#1e1b4b" stroke={ROLE.MODEL} strokeWidth={1.2} />
-            <Txt x={1023} y={446.5} text="n2" size={12} mono anchor="middle" color={ROLE.MODEL} weight={700} />
-            <Txt x={720} y={516} text="the observed control, kept by the executor" size={14} color={colors.TEXT} />
-            <line x1={1120} y1={386} x2={1030} y2={444} stroke={ROLE.OBSERVE} strokeWidth={1.8} strokeDasharray="5 4" />
+          <rect x={GATE_X - 80} y={PATH_Y - 132} width={160} height={16} rx={6} fill="#334155" stroke="#64748b" />
+          <T x={GATE_X} y={PATH_Y - 146} size={22} weight={700} anchor="middle" color={C.muted}>
+            shape check
+          </T>
+          <Check x={GATE_X - 250} y={116} s={popScale(v.tick1)} o={clamp01(v.tick1 * 2)} />
+          <T x={GATE_X - 222} y={125} size={26} weight={650} o={clamp01(v.tick1 * 2)}>
+            choice is an offered id
+          </T>
+          <Check x={GATE_X - 250} y={160} s={popScale(v.tick2)} o={clamp01(v.tick2 * 2)} />
+          <T x={GATE_X - 222} y={169} size={26} weight={650} o={clamp01(v.tick2 * 2)}>
+            probabilities add up to 1 (±0.02)
+          </T>
+        </g>
+      )}
+      {/* the bad answer and the stop */}
+      {v.bad > 0.01 && v.badOut < 0.999 && (
+        <g opacity={clamp01(v.bad * 2) * (1 - badOutU)} transform={`translate(0 ${lerp(-200, 0, badU) + badOutU * 120})`}>
+          <rect x={GATE_X - 95} y={PATH_Y - 44} width={190} height={88} rx={14} fill="#2a1418" stroke={C.stop} strokeWidth={2} />
+          <text x={GATE_X} y={PATH_Y - 6} textAnchor="middle" fontFamily={MONO} fontSize={26} fontWeight={750} fill={C.stop}>
+            <tspan>choice "9"</tspan>
+            <tspan x={GATE_X} dy={30} fontFamily={UI} fontSize={21} fontWeight={600}>
+              not offered
+            </tspan>
+          </text>
+        </g>
+      )}
+      <StopBar x={GATE_X - 120} y={PATH_Y + 64} w={240} drop={v.stop} text="no action executed" />
+
+      {/* the answer card: two strips merged, then the choice "2" */}
+      {cardO > 0.01 && (() => {
+        const u = chainU;
+        return (
+          <g opacity={cardO}>
+            <rect x={cr.x - 6} y={cr.y - 6} width={cr.w + 12} height={cr.h + 12} rx={20} fill={C.menu} opacity={0.08 + 0.08 * u} />
+            <rect x={cr.x} y={cr.y} width={cr.w} height={cr.h} rx={16} fill="#0f2c25" stroke={C.menu} strokeWidth={2} />
+            {u < 0.5 && cardU > 0.5 && (
+              <text x={cr.x + 22} y={cr.y + 46} fontFamily={MONO} fontSize={26} fontWeight={750} opacity={1 - u * 2}>
+                <tspan fill={C.req}>TYPE_TEXT</tspan>
+                <tspan x={cr.x + cr.w - 22} textAnchor="end" fill={C.req}>
+                  0.88
+                </tspan>
+                <tspan x={cr.x + 22} dy={40} fill={C.text}>
+                  [2] To
+                </tspan>
+                <tspan x={cr.x + cr.w - 22} textAnchor="end" fill={C.text}>
+                  0.92
+                </tspan>
+              </text>
+            )}
+            {u > 0.5 && (
+              <g opacity={(u - 0.5) * 2}>
+                <T x={cr.x + cr.w / 2} y={cr.y - 16} size={24} weight={650} anchor="middle" color={C.muted}>
+                  choice
+                </T>
+                <T x={cr.x + cr.w / 2} y={cr.y + cr.h / 2 + 24} size={66} mono weight={800} anchor="middle" color={C.gold}>
+                  "2"
+                </T>
+              </g>
+            )}
           </g>
-          <Txt x={1100} y={444} text="the model never supplies" size={13} color={colors.MUTED} u={clamp01(neverU * 3)} />
-          {NEVER.map((n, i) => (
-            <Chip key={n} x={1100} y={454 + i * 30} text={n} color={ROLE.INVALID} fill="#2a0c14" size={13} u={clamp01(neverU - i)} />
-          ))}
+        );
+      })()}
+      {/* amber warning: the shape, not the truth */}
+      {v.warn > 0.01 && v.warn < 1.99 && (() => {
+        const o = clamp01(v.warn * 2) * (1 - clamp01(v.warn - 1));
+        const sc = 1 + 0.5 * (1 - clamp01(v.warn));
+        const cx = 70 + 145;
+        return (
+          <g opacity={o} transform={`translate(${cx} ${PATH_Y + 118}) scale(${sc})`}>
+            <rect x={-160} y={-36} width={320} height={78} rx={12} fill="#2a1f0a" stroke={C.req} strokeWidth={2.2} />
+            <text x={0} y={-6} textAnchor="middle" fontSize={25} fontWeight={750} fontFamily={UI} fill={C.req}>
+              <tspan>checks the shape</tspan>
+              <tspan x={0} dy={31}>
+                not whether it is right
+              </tspan>
+            </text>
+          </g>
+        );
+      })()}
+
+      {/* line 6: the chain back to the page */}
+      {v.pageIn > 0.01 && (
+        <FlightPage
+          id={`${ID}-page`}
+          x={pageX}
+          y={pageY}
+          k={PAGE_K}
+          crop={PAGE_CROP}
+          show={pageShow}
+          o={v.pageIn}
+          lit={{ to: v.thread }}
+          toGlow={v.thread}
+          life={lifeT}
+        />
+      )}
+      {v.chain > 0.01 && (() => {
+        const o = clamp01(v.chain * 2) * (1 - end7U);
+        const top = 280;
+        return (
+          <g opacity={o}>
+            <rect x={TG_X} y={top} width={TG_W} height={164} rx={16} fill="#0c1a17" stroke={C.menu} strokeOpacity={0.7} strokeWidth={1.6} />
+            <T x={TG_X + 18} y={top - 14} size={22} mono weight={700} color={C.menu}>
+              TYPE_TEXT targets
+            </T>
+            {[0, 1].map((r) => {
+              const lit = r === 1 ? v.walk1 : 0;
+              return (
+                <g key={r}>
+                  <rect x={TG_X + 12} y={tgRowY[r] - 24} width={TG_W - 24} height={48} rx={10} fill={lit > 0.01 ? '#13372d' : 'transparent'} stroke={C.gold} strokeOpacity={0.9 * lit} strokeWidth={2} />
+                  <text x={TG_X + 28} y={tgRowY[r] + 10} fontFamily={UI} fontSize={28}>
+                    <tspan fontFamily={MONO} fontWeight={800} fill={C.gold}>{`[${r + 1}]`}</tspan>
+                    <tspan dx={14} fontWeight={600} fill={C.text}>
+                      {r === 0 ? 'From' : 'To'}
+                    </tspan>
+                  </text>
+                </g>
+              );
+            })}
+            <T x={TG_X + TG_W / 2} y={top + 164 + 40} size={26} weight={700} anchor="middle" color={C.text} o={v.fill}>
+              → action: fill To
+            </T>
+          </g>
+        );
+      })()}
+      {/* the "2" walks from the choice to entry 2 */}
+      {v.walk1 > 0.01 && v.walk1 < 0.999 && (() => {
+        const u = smooth(v.walk1);
+        const x = lerp(CHOICE_X, TG_X + TG_W - 40, u);
+        const y = lerp(366, tgRowY[1], u) - Math.sin(Math.PI * u) * 50;
+        return (
+          <T x={x} y={y + 14} size={40} mono weight={800} anchor="middle" color={C.gold}>
+            2
+          </T>
+        );
+      })()}
+      {v.walk1 > 0.01 && v.end7 < 0.999 && (
+        <path d={`M${CHOICE_X - 76} 366L${TG_X + TG_W + 10} ${tgRowY[1]}`} stroke={C.gold} strokeWidth={2.4} strokeDasharray="6 6" opacity={seg(v.walk1, 0.6, 1) * (1 - end7U)} />
+      )}
+      {v.thread > 0.01 && (
+        <Thread x1={kx} y1={ky} x2={TG_X} y2={tgRowY[1]} p={v.thread} flow={flow} o={1 - end7U} bright={0.6} />
+      )}
+      {v.xs > 0.01 && (
+        <g opacity={1 - end7U}>
+          {['selector', 'coordinates', 'code to run'].map((w, i) => {
+            const u = clamp01(v.xs - i);
+            if (u <= 0.01) return null;
+            const x = [330, 620, 940][i];
+            const yy = 150;
+            return (
+              <g key={w} opacity={clamp01(u * 2)}>
+                <circle cx={x - 22} cy={yy} r={15} fill={C.stop} opacity={0.16} />
+                <path d={`M${x - 29} ${yy - 7}l14 14M${x - 15} ${yy - 7}l-14 14`} stroke={C.stop} strokeWidth={3.2} strokeLinecap="round" />
+                <T x={x} y={yy + 9} size={28} weight={650} color="#cbd5e1">
+                  {w}
+                </T>
+                <path d={`M${x - 4} ${yy}H${x + tw(w, 28) + 4}`} stroke={C.stop} strokeWidth={2.4} opacity={seg(u, 0.4, 1)} />
+              </g>
+            );
+          })}
         </g>
       )}
 
-      {/* beat 8 — counts, not timings */}
-      <g opacity={tripsU}>
-        <Txt x={LANE.x} y={372} text="asked one after the other" size={16} color={colors.MUTED} />
-        <Txt x={LANE.x + 300} y={372} text="2 model round trips" size={16} mono color={colors.MUTED} />
-        <line x1={LANE.x + 296} x2={LANE.x + 470} y1={367} y2={367} stroke={ROLE.INVALID} strokeWidth={2} />
-        <Txt x={LANE.x} y={408} text="operation + target, together" size={16} weight={700} />
-        <Txt x={LANE.x + 300} y={408} text="1 request" size={16} mono weight={800} color={ROLE.CHECKED} />
-        <Txt x={LANE.x} y={444} text="a count of calls · latency is not measured here" size={13} mono color={colors.MUTED} />
-      </g>
-    </Camera>
-      {/* goal + honesty label — fixed stage coordinates, outside the camera, so a focus move never clips them */}
-      <Chip x={40} y={30} text="goal: find a one-way flight from Zurich to London" color={ROLE.PENDING} fill="#1a1405" size={15} u={stateU} />
-      <Txt x={40} y={78} text="illustrative state and probabilities · not a captured run" size={13} color={colors.MUTED} mono u={stateU} />
-    </>
+      {/* line 7: two trips against one */}
+      {v.barA > 0.01 && (() => {
+        const X0 = 230;
+        const SEG = 250;
+        const yA = 400;
+        const yB = 480;
+        const uA = smooth(v.barA);
+        const uB = smooth(v.barB);
+        const segRect = (x: number, y: number, w: number, color: string, o: number, key: string) => (
+          <g key={key} opacity={o}>
+            <rect x={x} y={y - 20} width={Math.max(0, w)} height={40} rx={10} fill={color} opacity={0.85} />
+          </g>
+        );
+        return (
+          <g>
+            <T x={X0 - 20} y={yA + 10} size={28} weight={700} anchor="end" color={C.text} o={uA}>
+              2 trips
+            </T>
+            {segRect(X0, yA, SEG * clamp01(uA * 2) - 4, C.svc, 1, 'a1')}
+            {segRect(X0 + SEG + 4, yA, SEG * clamp01(uA * 2 - 1) - 4, C.svc, 1, 'a2')}
+            <T x={X0 - 20} y={yB + 10} size={28} weight={700} anchor="end" color={C.req} o={uB}>
+              1 trip
+            </T>
+            {segRect(X0, yB, SEG * uB - 4, C.req, 1, 'b1')}
+            {v.saved > 0.01 && (
+              <g opacity={v.saved}>
+                <rect x={X0 + SEG + 4} y={yB - 20} width={SEG - 4} height={40} rx={10} fill="none" stroke={C.menu} strokeWidth={2} strokeDasharray="7 6" />
+                <T x={X0 + SEG + SEG / 2 + 2} y={yB + 8} size={22} weight={700} anchor="middle" color={C.menu}>
+                  saved: 1 round trip
+                </T>
+              </g>
+            )}
+          </g>
+        );
+      })()}
+    </g>
   );
+}
+
+function popScale(u: number): number {
+  const c = 1.9;
+  const v = clamp01(u) - 1;
+  return 1 + (c + 1) * v * v * v + c * v * v;
 }
 
 export const vizScene = () => scene;

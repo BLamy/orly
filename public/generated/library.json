@@ -2475,17 +2475,17 @@
         {
           "number": 1,
           "title": "Anticipation without taking over",
-          "duration": 69.101
+          "duration": 87.787
         },
         {
           "number": 2,
           "title": "Learn from the person, not the echo",
-          "duration": 75.465
+          "duration": 93.545
         },
         {
           "number": 3,
           "title": "The first useful version",
-          "duration": 76.905
+          "duration": 90.169
         }
       ],
       "createdAt": "2026-09-30T06:21:16.872Z"
@@ -2661,17 +2661,17 @@
         {
           "number": 1,
           "title": "From the page to a numbered action space",
-          "duration": 82.106
+          "duration": 95.599
         },
         {
           "number": 2,
           "title": "One request, several questions, one action",
-          "duration": 81.503
+          "duration": 98.609
         },
         {
           "number": 3,
           "title": "Type, validate, act, observe again",
-          "duration": 85.682
+          "duration": 106.35
         }
       ],
       "createdAt": "2026-09-18T17:26:58.131Z"
@@ -3274,22 +3274,22 @@
         {
           "number": 1,
           "title": "From Trace to Card",
-          "duration": 49.319
+          "duration": 60.591
         },
         {
           "number": 2,
           "title": "The Representation Earns Six Points",
-          "duration": 47.091
+          "duration": 66.773
         },
         {
           "number": 3,
           "title": "Retrieval Is Not Use",
-          "duration": 46.115
+          "duration": 67.778
         },
         {
           "number": 4,
           "title": "Audit the Anchor",
-          "duration": 52.245
+          "duration": 67.665
         }
       ],
       "createdAt": "2026-08-20T14:51:13.559Z",
@@ -3451,22 +3451,22 @@
         {
           "number": 1,
           "title": "When the Trace Forgets",
-          "duration": 77.834
+          "duration": 89.835
         },
         {
           "number": 2,
           "title": "The Gate Before Goto",
-          "duration": 75.464
+          "duration": 90.899
         },
         {
           "number": 3,
           "title": "Crash, Resume, Rebind",
-          "duration": 90.42
+          "duration": 105.912
         },
         {
           "number": 4,
           "title": "What the Harness Learns",
-          "duration": 106.023
+          "duration": 121.915
         }
       ],
       "createdAt": "2026-08-19T11:54:04.846Z",
@@ -3630,22 +3630,22 @@
         {
           "number": 1,
           "title": "Mark Before You Mill",
-          "duration": 86.239
+          "duration": 101.593
         },
         {
           "number": 2,
           "title": "Wide From Narrow",
-          "duration": 85.681
+          "duration": 111.979
         },
         {
           "number": 3,
           "title": "One Setting, Every Cut",
-          "duration": 93.855
+          "duration": 118.921
         },
         {
           "number": 4,
           "title": "Square, Round and Flat",
-          "duration": 136.996
+          "duration": 167.585
         }
       ],
       "createdAt": "2026-08-06T22:50:54.586Z"
@@ -5240,27 +5240,27 @@
         {
           "number": 1,
           "title": "The Compounding Dream",
-          "duration": 90.651
+          "duration": 107.361
         },
         {
           "number": 2,
           "title": "The Loop, on a Toy Agent",
-          "duration": 85.589
+          "duration": 94.039
         },
         {
           "number": 3,
           "title": "The Measured Answer",
-          "duration": 84.009
+          "duration": 99.496
         },
         {
           "number": 4,
           "title": "Failure Modes and the Bill",
-          "duration": 80.851
+          "duration": 82.167
         },
         {
           "number": 5,
           "title": "Verified, Not Remembered",
-          "duration": 89.676
+          "duration": 96.731
         }
       ],
       "createdAt": "2026-07-17T17:44:58.392Z"
@@ -5439,27 +5439,27 @@
         {
           "number": 1,
           "title": "Tests Sample, Proofs Cover",
-          "duration": 123.158
+          "duration": 145.316
         },
         {
           "number": 2,
           "title": "The Kernel Says Yes",
-          "duration": 126.085
+          "duration": 146.464
         },
         {
           "number": 3,
           "title": "Propose, Check, Retry",
-          "duration": 136.812
+          "duration": 156.639
         },
         {
           "number": 4,
           "title": "A Judge You Cannot Charm",
-          "duration": 143.127
+          "duration": 136.165
         },
         {
           "number": 5,
           "title": "The Unnegotiable Verifier",
-          "duration": 137.833
+          "duration": 144.081
         }
       ],
       "createdAt": "2026-07-17T17:21:08.219Z"
@@ -5638,27 +5638,27 @@
         {
           "number": 1,
           "title": "The Lifespan of a Benchmark",
-          "duration": 110.667
+          "duration": 116.378
         },
         {
           "number": 2,
           "title": "The Three Ways Evals Die",
-          "duration": 129.799
+          "duration": 140.205
         },
         {
           "number": 3,
           "title": "SWE-bench: A Case Study in Repair",
-          "duration": 137.23
+          "duration": 142.032
         },
         {
           "number": 4,
           "title": "Humanity's Last Exam: Adversarial Sourcing",
-          "duration": 132.631
+          "duration": 145.154
         },
         {
           "number": 5,
           "title": "Designing for Durability",
-          "duration": 127.525
+          "duration": 127.421
         }
       ],
       "createdAt": "2026-07-17T10:27:02.036Z"
@@ -6253,27 +6253,27 @@
         {
           "number": 1,
           "title": "Opening the Black Box: Features as Directions",
-          "duration": 103.329
+          "duration": 119.453
         },
         {
           "number": 2,
           "title": "Superposition: More Features than Neurons",
-          "duration": 104.815
+          "duration": 117.629
         },
         {
           "number": 3,
           "title": "Sparse Autoencoders: Unmixing the Stream",
-          "duration": 103.748
+          "duration": 111.621
         },
         {
           "number": 4,
           "title": "Circuits: Algorithms You Can Read",
-          "duration": 108.763
+          "duration": 119.135
         },
         {
           "number": 5,
           "title": "Ablation: Proof by Removal",
-          "duration": 114.057
+          "duration": 123.574
         }
       ],
       "createdAt": "2026-07-16T23:28:37.739Z"
@@ -6408,27 +6408,27 @@
         {
           "number": 1,
           "title": "Tokenization: Byte Pair Encoding",
-          "duration": 116.285
+          "duration": 130.442
         },
         {
           "number": 2,
           "title": "Next-Token Prediction as Compression",
-          "duration": 123.297
+          "duration": 131.744
         },
         {
           "number": 3,
           "title": "Scaling Laws",
-          "duration": 114.105
+          "duration": 124.666
         },
         {
           "number": 4,
           "title": "In-Context Learning",
-          "duration": 100.079
+          "duration": 122.59
         },
         {
           "number": 5,
           "title": "RLHF: Learning from Human Feedback",
-          "duration": 134.212
+          "duration": 143.859
         }
       ],
       "createdAt": "2026-07-16T22:31:46.979Z"
@@ -6448,27 +6448,27 @@
         {
           "number": 1,
           "title": "Density: Learning a Distribution",
-          "duration": 117.494
+          "duration": 136.155
         },
         {
           "number": 2,
           "title": "The Autoencoder: Compress, Then Reconstruct",
-          "duration": 127.523
+          "duration": 144.699
         },
         {
           "number": 3,
           "title": "The VAE: a Latent Space You Can Walk",
-          "duration": 115.682
+          "duration": 127.859
         },
         {
           "number": 4,
           "title": "The GAN Game: Forger versus Detective",
-          "duration": 131.891
+          "duration": 141.45
         },
         {
           "number": 5,
           "title": "Diffusion, Revisited From Here",
-          "duration": 142.664
+          "duration": 164.301
         }
       ],
       "createdAt": "2026-07-16T22:17:06.090Z"
@@ -6568,22 +6568,22 @@
         {
           "number": 1,
           "title": "Ill-Conditioning",
-          "duration": 122.881
+          "duration": 140.778
         },
         {
           "number": 2,
           "title": "Learning-Rate Schedules",
-          "duration": 111.782
+          "duration": 138.161
         },
         {
           "number": 3,
           "title": "Batch Size and Noise",
-          "duration": 117.399
+          "duration": 144.413
         },
         {
           "number": 4,
           "title": "Bias and Variance",
-          "duration": 123.762
+          "duration": 144.39
         }
       ],
       "createdAt": "2026-07-16T21:37:23.698Z"

@@ -1,0 +1,483 @@
+{
+ "slug": "explained-formal-verification",
+ "title": "Proof or It Didn't Happen",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "0ed23ca8d16750d4",
+ "watchedAt": "2026-12-29T11:56:02.051Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.44,
+ "pass": false,
+ "notes": {
+  "accuracy": "Almost every number checks out: 65,536 pairs, 32,640 failing (49.8%, ch1 1:19 to 1:22), 60 ÷ 65,536 ≈ 0.09%, and the 1 + 255 = 256 → 0 walk-through. The book contradicts itself on its central object: ch2 (1:57) says you trust 'about fifty lines of checker', then ch4 (1:41) says 'the kernel itself: several hundred lines' for the same kernel. The ch3 simulation figures (417, 14, 98.5%, 54.7%) have no source line, and they sit beside a 'published systems: a trained model (GPT-f)' label (ch3 1:19 to 1:35).",
+  "depth": "Real mechanisms and numbers: the search budget, the five-move toy logic, the recompute-then-compare kernel loop (ch2 0:57–1:25), and the Lean kernel soundness bug (ch3 1:46, ch5 1:16). Held back by ch4 (0:27–1:10), a seeded stub with a built-in slope (0.08 + 0.72 × persuasion) that the book itself disowns; it fills about a third of the chapter. The trusted-base size is 'about fifty lines' in ch2 (1:57) and 'several hundred' in ch4 (1:41), and no real checker is examined.",
+  "clarity": "Sentences are short and speakable, and each chapter makes one move: test sample, kernel rerun, search, judge, ladder. Most terms are defined on screen. The gaps: 'conjunction' is never defined (ch2 0:25), 'Metamath' is introduced with no explanation (ch4 1:46), and 'Goodhart's law' is named without a sentence of explanation (ch4 1:30).",
+  "story": "The arc is strong: a sample (ch1), a checker (ch2), a search (ch3), a judge (ch4), and a ladder (ch5) that returns to the opening question. The question planted at ch3 2:33 ('why can't a judge match it?') is answered in ch4, and the closing line 'Proof, or it did not happen.' (ch5 2:12) lands. Ch5 recaps ch1 and ch4 at length, which costs a little momentum.",
+  "visual": "Most big frames carry the idea: the red wrap triangle (ch1 1:05 to 1:22), the Fitch table with its REJECTED stamp (ch2 1:27 to 1:57), and the search tiles (ch3 1:36 to 1:51). It is held back by the empty tab in ch2 (0:33 to 0:50), the proof card covering the 80% label in ch4 (1:05), and the Goodhart panel's two unlabelled curves (ch4 1:30 to 1:41).",
+  "sync": "Labels land about 0.2 s after the word, numbers never come early, and counters track the spoken counts (ch2 1:13 to 1:25, ch3 0:52). The gaps are the ch2 tab, which fills about 20 s after 'goes on your tab' (0:30 to 0:51), and a 4 s hold while the rerun is narrated (ch2 1:32 to 1:36).",
+  "sound": "Measured pace runs 125 to 176 wpm per line and is mostly 150 to 170. The three hurried lines in ch4 and ch5 were slowed to 168 and sit in the band. Loudness is steady at about -17 LUFS, no slips were heard, and numbers are spelled out for the ear ('two hundred fifty six'). The one cost is the time-stretching those hurried lines needed.",
+  "curiosity": "The hooks are sharp: 'a bug is a move too' (ch5 1:16 to 1:28), a fluent one-liner rejected with 'no partial credit' (ch2 1:41 to 1:57), and a link to the 50-line ProofKernel source so a viewer can read the checker. It is held back because the central checker is a toy, and the ending recaps the argument rather than opening a new question."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "The narration says the assumption 'goes on your tab' at about 0:30. The A∧B chip sits on the page while the tab stays empty from about 0:33 to 0:50. It flashes in the tab at 0:32 and fills only at about 0:51, when line 1 is written.",
+   "fix": "Move A∧B into the tab at the moment it is assumed, keep it there until the discharge line (about 0:57), and empty it then.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:57",
+   "severity": "major",
+   "problem": "'You had to trust about fifty lines of checker' is the size of the scene's toy checker, but the sentence reads as the size of real kernels. Ch4 then says several hundred lines, and the Lean kernel in the book's sources is never sized. Two numbers for the trusted base contradict each other on screen.",
+   "fix": "Say the 50 lines belong to the toy in this scene, and give the size of a real kernel with a source, in line with ch4.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:41",
+   "severity": "major",
+   "problem": "The 'retrun x; syntax error' tag sits beside the kernel's real verdict ('join ∧ needs two premises'), and the narration says both verdicts are the checker's real output. The kernel rejects a rule applied with the wrong number of premises, not a syntax error, and the typo can read as a mistake in the book. The narration also says 'the rule does not produce that line' instead of naming the reason shown.",
+   "fix": "Remove the 'retrun x;' gag, or label it as an analogy; have the narration name the on-screen reason: join ∧ needs two premises.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "2:07",
+   "severity": "major",
+   "problem": "'Usually the model's fluency is the risk. Here fluency is pure upside' is attached to a GPT-f quote about lower-level proof steps causing compounding errors, which says nothing about fluency. 'Every other use of a language model on this shelf' has no source.",
+   "fix": "Cite a source that supports the fluency point, or present it openly as the book's argument. Drop or source the claim about other books on the shelf.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The simulation figures (200 searches, budget 5,000, median 417 → 14, 98.5% rejected, 21 of 200 never finish, 54.7%) have no line in the source list. The only disclosure is the on-stage label 'this book's own simulation'. The 'published systems: a trained model (GPT-f)' caption sits beside the rule policy that produces the 14, so a viewer may read 14 as GPT-f's result.",
+   "fix": "Add a source line for the simulation with its code link and say in the narration that these are this book's runs. Move the GPT-f caption so it does not read as the source of the 14.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "major",
+   "problem": "The median 417 → 14, 98.5% and 54.7% figures have no source line. The policy panel beside them is labelled 'published systems: a trained model (GPT-f)', so a viewer may read 14 as GPT-f's result.",
+   "fix": "Cite the simulation code for these numbers, or cite GPT-f's published results. Move the GPT-f label off the toy policy and say on screen that the five-rule run is a toy.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "Simulation figures are shown as results with no source: 200 searches, median 417, 98.5% rejected, 21 of 200 never finish, median 417 → 14, 54.7% rejected. The sources list has nothing for lines 2–5; the only support is the on-screen label 'this book's own simulation'.",
+   "fix": "Add the simulation code, seed, budget and rule set to the sources for lines 2–5, or say in the narration that these are a five-rule toy's numbers.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "2:07",
+   "severity": "major",
+   "problem": "Line 8 cites the GPT-f quote about lower-level proof steps compounding errors. It does not support 'usually the model's fluency is the risk; here fluency is pure upside'.",
+   "fix": "Cite a source for the fluency-versus-verification point, or present it as the book's argument.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "major",
+   "problem": "The purple pointing-hand glyph stands for the language model in ch2–4 and for the claimant in ch5 ('tests: the claimant picks the samples', 0:14–0:27). Nothing defines it, so two different roles look the same.",
+   "fix": "Give the language model its own labelled icon at first appearance, and draw the claimant as a person or label the hand.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The narration says a flawed proof always has a line whose rule does not produce it, and that zero flaws get through by arithmetic. For this checker that is false: a proof whose every line checks but which leaves an assumption open is rejected by the tab rule (ch2 1:19 to 1:25) with no bad line. The cited sources (a type_checker line and a Lean bug note) do not establish 'exactly zero'.",
+   "fix": "State both ways a proof can fail (a line whose rule does not produce it, or an assumption left open on the tab), and tie the zero claim to the checker's rule set rather than to line-by-line recomputation alone.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:41",
+   "severity": "major",
+   "problem": "Ch4 says 'the kernel itself: several hundred lines' for the chapter-two kernel, but ch2 (1:57) said you 'had to trust about fifty lines of checker'. The book gives two sizes for one object.",
+   "fix": "Say the chapter-two checker is about fifty lines and that real kernels run to several hundred or thousands of lines. Drop 'even for a Metamath verifier' unless a source and a definition for Metamath are added.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:52",
+   "severity": "minor",
+   "problem": "The label 'Dijkstra: tests can't show absence' presents a paraphrase of EWD 249 as Dijkstra's own line.",
+   "fix": "Quote his actual words ('...to show the presence of bugs, but never to show their absence') or mark the label as a paraphrase.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "During the slide to b = 200 the 'a = 40' label collides with a moving orange 'b = 60' marker for a moment.",
+   "fix": "Stagger the labels or hide the moving marker's label until it settles.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The cited Rust docs describe wrapping, but Rust's default debug build panics on overflow for a + b. The 'addition wraps' claim holds for the hypothetical 8-bit machine, but the citation does not show that.",
+   "fix": "Say it is a hypothetical 8-bit machine, or cite the wrapping_add documentation.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "Mid-animation, the 'a = 40' label sits on an orange 'avg' label for about a second. The measurement reported no overlaps, so the sampling missed it.",
+   "fix": "Hold the avg label until it clears the 'a' label, or offset it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The zoomed dot grid has no axis labels or values, so a viewer cannot tell what the dots are or where a = 1 and b = 255 sit.",
+   "fix": "Label the axes and mark the first failing pair on the grid.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "The number line rescales to 0 to 6 with an arrow to 'b = 255 →' and no label saying the scale changed, so 'between a and b' appears to run from 1 to 5.",
+   "fix": "Add a 'zoomed' label or an axis break mark.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The 'checking every pair' label is clipped at the top edge and overlaps the 'b' axis label while it animates in.",
+   "fix": "Place the label inside the plot.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The rejection shown is 'join ∧ needs two premises', which is a premise-count error. The narration says the rule 'does not produce that line', which suggests a mismatched conclusion.",
+   "fix": "Narrate the actual reason: the rule needs two premises and this line has none.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "For about 4 s (92.0 s to 96.0 s) nothing moves on stage while the narration says the kernel reruns the rule. The rerun chips appear only at about 1:38.",
+   "fix": "Start the rerun animation as the narration says 'reruns', so the picture moves under the words.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The narration says the rule 'does not produce that line', but the screen rejects it because join-and needs two premises. The rule never runs.",
+   "fix": "Say the rule cannot apply with one premise. Keep the 'rerun' wording for lines that do run.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The rejection snippet 'retrun x;' is misspelled and reads like a typo in the book, not a compiler error.",
+   "fix": "Show a correct line of code with a real syntax error message, or drop the snippet.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "'Real proof assistants scale this same shape to all of mathematics' names no system on screen; the background is decorative bars. 'All of mathematics' overreaches the cited paper.",
+   "fix": "Name one system (Lean, Coq or HOL Light), say what it has checked, and cite it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:10",
+   "severity": "minor",
+   "problem": "The 'language model' icon is a purple hand or pen shape, and the kernel is an arcade-joystick icon. Neither reads as what it names without the label, and both recur in every chapter.",
+   "fix": "Use a clearer icon for the model and a checker symbol for the kernel, or say once what each icon stands for.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The narration says the kernel compares 'symbol by symbol'. The Lean kernel line it cites (is_def_eq) compares up to definitional equality, which is not symbol-by-symbol.",
+   "fix": "Say that symbol-by-symbol is the toy's rule, and that real kernels compare up to definitional equality.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Discharge' and 'Fitch-style' are never defined. The only gloss is 'discharging an assumption buys you an implication'.",
+   "fix": "Add one sentence defining discharge: the assumption is closed off and becomes an if-then.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The theorem symbols appear 3–4 s after 'if A and B both hold' is spoken.",
+   "fix": "Show each symbol as its words are said.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The state stack of green checks overlaps the 'accepts or rejects' label of the kernel.",
+   "fix": "Move the state stack or the label so they do not touch.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:51",
+   "severity": "minor",
+   "problem": "'Hallucinations bounce off' overstates what the kernel does. It rejects a bad step for the goal it is given, not a bad goal, and ch4 (1:59) concedes the theorem can still be wrong.",
+   "fix": "Say the kernel rejects bad steps, not bad goals, and pair the line with the ch4 caveat.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:07",
+   "severity": "minor",
+   "problem": "Line 8 ('fluency is the risk') has no source for its claim. The quote attached to it (lower-level proof steps, GPT-f) is about proof length, not fluency.",
+   "fix": "Attach a source for the fluency claim, or mark it as the book's own opinion.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The pile of rejected cards is stacked over the kernel base and the track from 0:54 to 1:05, covering both.",
+   "fix": "Cap the pile height or move it below the track.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The red-cross pile overlaps the kernel base and the state line (0:57–1:20), and the green check stack covers the 'accepts or rejects' label (1:21–1:35).",
+   "fix": "Cap the pile's height or move the labels.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The narration says 'a handful of rules conditioned on the state', but the stage shows a single rule, 'a conjunction? split it'.",
+   "fix": "Show the handful, or say 'a rule'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The proof card covers the 80% label on the stub chart, and the red caption 'a line its rule can't produce' sits over the orange bars, which hurts legibility.",
+   "fix": "Move the card below the bars or fade the bars while it shows, and keep the 80% label clear.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The Goodhart panel shows two curves with no axes or legend, so a viewer cannot tell which is the proxy and which is the true score the narration describes.",
+   "fix": "Label the curves 'proxy' and 'true score' and add axes with a short caption.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "A flat '0%' sits beside the simulated stub chart. No kernel is run in the book, so the zero is asserted by construction. The 'if the checker is right' hedge is spoken but not on screen until 1:21, and the cited Lean release says a meta program got past the kernel.",
+   "fix": "Put the hedge on screen with the 0% ('if the checker is sound') and say the zero is a claim, not a measurement.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The cited verbosity-bias paper supports only length bias. The list 'tone, structure, plausibility, with validity as one signal among several' is not in the quote.",
+   "fix": "Cite a source for the list, or narrow the claim to verbosity bias.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The red caption 'a line its rule can't produce' sits over the orange bars at low contrast.",
+   "fix": "Put the caption on a dark panel.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The kernel's 0% is a drawn line beside the stub's bars. No run of the checker on a flawed proof is shown, so 'exactly zero' is asserted rather than demonstrated.",
+   "fix": "Label the kernel line as the argument being made, or show one flawed proof failing its recomputation on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The proof card sits on the chart, covering the 80% label and the bars, and its red caption runs over the bars.",
+   "fix": "Move the card below the plot or shrink it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "'Several hundred lines, even for a Metamath verifier': the quoted GPT-f text supports 'several hundreds lines of code' but not the Metamath part. It also sits beside ch2's 'about fifty lines' with no reconciliation.",
+   "fix": "Cite a source for a Metamath verifier's size, and say the fifty-line checker is a toy.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "Line 1's source is about verbosity bias only. It does not support 'tone, structure, plausibility' as what a judge reads.",
+   "fix": "Cite a source on judges responding to surface features such as tone and structure.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "Three lines were hurried and time-stretched to 168 wpm to fit the picture; the measure does not say which lines.",
+   "fix": "Rewrite the longest lines for speaking pace instead of stretching the audio.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:20",
+   "severity": "minor",
+   "problem": "The compromises bracket labels the tests 'tests: arithmetic', which reads as if the tests were exact. The chapter's whole point is that tests are samples.",
+   "fix": "Label the tests 'tests: a sample' or 'tests: 0.09% of the space'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "'Most of what agents claim cannot be [formal], yet' has no source. The cited Harrison line supports only that formal proofs need a precise language.",
+   "fix": "Cite a source for the claim about agent claims, or soften it to 'much of what agents claim'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:57",
+   "severity": "minor",
+   "problem": "The 'fluent!' chip sits over the word 'proof' in the 'spec → proof' row for about a second.",
+   "fix": "Place the chip beside the row, not on the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:20",
+   "severity": "minor",
+   "problem": "'tests: arithmetic' is the compromise listed for the bottom rung, but ch1 shows tests as sampling (60 of 65,536). It reads as though tests are arithmetic.",
+   "fix": "Use 'tests: a sample, 0.09%' or similar.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:57",
+   "severity": "minor",
+   "problem": "The narration says the agent's fluency 'stops mattering'; the stage says 'fluency matters less'. The narration's wording is an overclaim.",
+   "fix": "Use the stage wording and present the stronger claim as the book's view.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1 from 1:05 to 1:22: the red wrap triangle fills in as the sum passes 255, the count climbs to 32,640, and the caption reads 49.8%, about half. The picture, the narration and the labels land together, and a vague worry about tests becomes a number you can see.",
+ "confidence": "High on what the frames and per-second sheets show: I viewed every page and sheet for all five chapters. Medium on the accuracy judgments that rest on outside facts: I did not measure the size of the Lean kernel, re-run the simulation figures (417, 98.5%, 14, 54.7%), or listen to the audio, and I worked from the measured figures only. I did not open the grader-*.jsonl files in the same folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 6,
+   "depth": 7,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The arithmetic is right: 65,536 pairs, 32,640 failing (49.8%), 60 ÷ 65,536 ≈ 0.09%, and 1 + 255 wraps to an average of 0 (ch1 0:41 to 1:40). It is held back by ch4 0:53, which says a flawed proof always has a line whose rule does not produce it. That is false for this checker: a proof whose lines all check but leaves an assumption open is rejected with no bad line (ch2 tab rule, 1:19 to 1:25). Ch3 2:07 backs its fluency claim with a GPT-f quote about proof-step granularity, and the ch3 simulation figures (0:30 to 1:22) have no source line at all.",
+   "depth": "The mechanisms are specific: the Fitch-style rerun (ch2 1:00 to 1:25), the wrap at 256 (ch1 1:05 to 1:22), and the propose-and-check search loop (ch3). An expert would notice that the open-assumption failure the checker enforces is missing from the ch4 argument for zero accepted flaws (0:53 to 1:10). The search numbers (ch3 0:30 to 1:22) come from a small unexplained simulation, so the depth stops short of a trade-off an expert would weigh.",
+   "clarity": "Terms are introduced before they are used (kernel, tab, discharge, state, proposer), and each beat carries one idea that the on-screen labels land on. Held back a little at ch2 1:39, where the rejection shown ('join ∧ needs two premises') is a premise-count error, but the narration calls it a rule that does not produce the line.",
+   "story": "The arc is strong: a sample (ch1), a checker (ch2), a search (ch3), a judge (ch4), and a ladder (ch5) that returns to the opening question. The question planted at ch3 2:33 ('why can't a judge match it?') is answered in ch4, and the closing line 'Proof, or it did not happen.' (ch5 2:12) lands. Ch5 recaps ch1 and ch4 at length, which costs a little momentum.",
+   "visual": "Most big frames carry the idea: the red wrap triangle (ch1 1:05 to 1:22), the Fitch table with its REJECTED stamp (ch2 1:27 to 1:57), and the search tiles (ch3 1:36 to 1:51). It is held back by the empty tab in ch2 (0:33 to 0:50), the proof card covering the 80% label in ch4 (1:05), and the Goodhart panel's two unlabelled curves (ch4 1:30 to 1:41).",
+   "sync": "Labels land about 0.2 s after the word, numbers never come early, and counters track the spoken counts (ch2 1:13 to 1:25, ch3 0:52). The gaps are the ch2 tab, which fills about 20 s after 'goes on your tab' (0:30 to 0:51), and a 4 s hold while the rerun is narrated (ch2 1:32 to 1:36).",
+   "sound": "Measured pace runs 125 to 176 wpm per line and is mostly 150 to 170. The three hurried lines in ch4 and ch5 were slowed to 168 and sit in the band. Loudness is steady at about -17 LUFS, no slips were heard, and numbers are spelled out for the ear ('two hundred fifty six'). The one cost is the time-stretching those hurried lines needed.",
+   "curiosity": "The hooks are sharp: 'a bug is a move too' (ch5 1:16 to 1:28), a fluent one-liner rejected with 'no partial credit' (ch2 1:41 to 1:57), and a link to the 50-line ProofKernel source so a viewer can read the checker. It is held back because the central checker is a toy, and the ending recaps the argument rather than opening a new question."
+  },
+  {
+   "accuracy": "Almost every number checks out: 65,536 pairs, 32,640 failing (49.8%, ch1 1:19 to 1:22), 60 ÷ 65,536 ≈ 0.09%, and the 1 + 255 = 256 → 0 walk-through. The book contradicts itself on its central object: ch2 (1:57) says you trust 'about fifty lines of checker', then ch4 (1:41) says 'the kernel itself: several hundred lines' for the same kernel. The ch3 simulation figures (417, 14, 98.5%, 54.7%) have no source line, and they sit beside a 'published systems: a trained model (GPT-f)' label (ch3 1:19 to 1:35).",
+   "depth": "The toy natural-deduction kernel (ch2 0:45 to 1:25) gives a real mechanism: rerun each named rule, compare symbol by symbol, and accept only with an empty tab. The rest stays shallow. The ch3 search numbers come from one toy run, and the ch4 stub judge's curve is typed in ('accept chance = 0.08 + 0.72 × persuasion', ch4 0:43), so the chart only shows its own setup. Nothing explains how real kernels stay small or how a statement is checked against intent.",
+   "clarity": "Sentences are short and speakable, and each chapter makes one move: test sample, kernel rerun, search, judge, ladder. Most terms are defined on screen. The gaps: 'conjunction' is never defined (ch2 0:25), 'Metamath' is introduced with no explanation (ch4 1:46), and 'Goodhart's law' is named without a sentence of explanation (ch4 1:30).",
+   "story": "The arc is strong. Ch1 plants 'the kernel that says yes' and 'incomplete, not wrong'. Ch3 ends on a question ('why can't a judge match it?', 2:33) that ch4 answers. Ch5 turns the chapters into a ladder and returns to the title line ('Proof, or it did not happen', 2:12). The kernel-size contradiction between ch2 and ch4 is the one thing that dents it.",
+   "visual": "Frames are clean and consistent, with 22 px captions that stay legible. Ch1 0:27 to 0:37 (the square fills to 65,536 pairs) and ch1 1:07 (the red triangle) carry the idea in the picture itself. Weaker spots: the unlabeled dot zoom at ch1 1:23, the pile of red cards that covers the kernel at ch3 0:54 to 1:05, joystick and purple-hand icons that don't read as the kernel and the model without their labels, and a misspelled 'retrun x;' at ch2 1:41 that looks like a typo.",
+   "sync": "Labels land 0.2 to 0.4 s after the word, and the picture is never more than 39 ms from the sound. Motion is timed to the narration: the red triangle at 1:07, the count going from 3/5 to 5/5 at 1:15 to 1:16, and the THEOREM stamp at ch2 1:25. The misses are small: a transient 'avg' label sitting on 'a = 40' at ch1 0:16, and the 'fluent!' chip over 'proof' at ch5 1:57.",
+   "sound": "Each chapter's narration runs 139 to 151 words a minute, inside the 110 to 170 band, with no slips in any line. Loudness is about -17 LUFS with peaks at -1.6 to -1.8 dB. The script is written for the ear: the symbols (∧, →, avg8) stay on screen, and 'Dijkstra' and 'GPT-f' are never spoken. Some lines run to 174 to 179 wpm, and in ch4 and ch5 three lines were time-stretched to 168 wpm, which I could not hear.",
+   "curiosity": "Each chapter ends on a sharp question or a new picture: why a green check is weak (ch1), a kernel that rejects a fluent one-liner without arguing (ch2), 'why can't a judge match it?' (ch3), and 'a bug is a move too' (ch5). The trust ladder in ch5 is a usable mental model. The narration never points at the code, so the urge to look at it has to come from the visuals."
+  },
+  {
+   "accuracy": "The core arithmetic is exact and traceable: 65,536 pairs, 32,640 failing (49.8%), 60 ÷ 65,536 ≈ 0.09%, and the 1 + 255 → 0 counterexample in ch1 (1:22–1:40) all check out. Held back by ch3 (0:30–1:22), where the simulation figures (median 417, 98.5% rejected, 21 of 200 never finish, median 14, 54.7%) have no source or code link, and by ch3 line 8 (2:07–2:25), which cites a GPT-f quote about lower-level steps that does not support the fluency claim.",
+   "depth": "Real mechanisms and numbers: the search budget, the five-move toy logic, the recompute-then-compare kernel loop (ch2 0:57–1:25), and the Lean kernel soundness bug (ch3 1:46, ch5 1:16). Held back by ch4 (0:27–1:10), a seeded stub with a built-in slope (0.08 + 0.72 × persuasion) that the book itself disowns; it fills about a third of the chapter. The trusted-base size is 'about fifty lines' in ch2 (1:57) and 'several hundred' in ch4 (1:41), and no real checker is examined.",
+   "clarity": "The on-screen glosses help ('∧ = and', '→ = if … then'), and the ladder metaphor carries from ch5 back to ch1. Held back by terms never explained ('discharge' and 'Fitch-style' in ch2 0:25–0:43; 'Goodhart's law' and 'Metamath' in ch4 1:25–1:55), by a purple pointing-hand glyph that means a language model in ch2–4 and the claimant in ch5, and by long spoken sentences (ch4 0:53 'Zero. At every pressure level…', ch3 2:07).",
+   "story": "Each chapter names the last: ch2 opens 'Last chapter ended at a promise' (0:00), ch3 opens 'The kernel from last chapter' (0:00), and ch5 names the judge chapter. The title's 'Proof, or it did not happen' closes the book on the sentence the first chapter set up. The planted question in ch3 (2:25–2:36, why a judge can't match the kernel) is answered in ch4 through a stub the book admits is an assumption, so that payoff rests on the assumption.",
+   "visual": "The picture carries the idea in ch1 (the 256 × 256 square with the red triangle, 1:05–1:22) and ch2 (the 5/5 proof table and the REJECTED stamp, 1:12–1:57). Held back by the red-cross pile in ch3 (0:52–1:35), which covers the kernel and the 'accepts or rejects' label; by the ch4 proof card (1:05–1:10), which covers the 80% label and the bars; and by the purple hand glyph, which has no fixed meaning.",
+   "sync": "Labels land 0.2–0.4 s after their words, no number arrives early, and the picture stayed within 27–39 ms of the sound in every chapter. Lapses are small: the ch2 theorem symbols appear 3–4 s after 'if A and B both hold' (0:13 → 0:17), and the picture is static for 4 s at 1:32–1:36 while the one-line proof is explained.",
+   "sound": "Pace is steady at 139–151 words a minute per chapter, loudness is even at -17.3 to -17.4 LUFS, there are no slips, and the longest pause is 1.9 s. Held back by line-level spread (125–179 wpm in ch2 and ch4) and by three lines in each of ch4 and ch5 that were time-stretched to 168 wpm to fit the picture.",
+   "curiosity": "Each chapter ends on a question the next one answers (ch2 2:10 'letting a model propose'; ch3 2:25 'what makes the kernel hard to game'). The ladder gives a usable model for every verifier on the shelf, and the sources point to the Lean release notes, GPT-f and the Lean type checker source, which makes a viewer want to open the code."
+  }
+ ]
+}

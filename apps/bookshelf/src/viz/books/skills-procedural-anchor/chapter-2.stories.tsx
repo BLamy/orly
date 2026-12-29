@@ -1,4 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'; import { Player } from '../../core'; import { vizScene, Render } from './chapter-2';
-function Chapter(){const sc=vizScene();return <div style={{padding:'4vh 4vw'}}><Player timeline={sc.tl} loop>{(s)=><Render s={s}/>}</Player></div>};
-const meta:Meta<typeof Chapter>={title:'Books/The Procedural Anchor/Chapter 2',component:Chapter}; export default meta;
-export const RepresentationEarnsSixPoints:StoryObj<typeof Chapter>={};
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Player } from '../../core';
+import { Render, vizScene } from './chapter-2';
+
+function Chapter() {
+  return (
+    <div style={{ padding: '4vh 4vw' }}>
+      <Player timeline={vizScene().tl} loop>{(s) => <Render s={s} />}</Player>
+    </div>
+  );
+}
+
+const meta: Meta<typeof Chapter> = { title: "Books/The Procedural Anchor/Chapter 2", component: Chapter };
+export default meta;
+export const Scene: StoryObj<typeof Chapter> = {};

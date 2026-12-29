@@ -1,0 +1,403 @@
+{
+ "slug": "explained-generative",
+ "title": "Generative Models",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "9baf9994f80e9128",
+ "watchedAt": "2026-12-29T11:18:03.497Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims are traceable and correct: the EM log-likelihood rises and flattens (ch1 1:05–1:28), the decoder matches PCA within half a degree (ch2 1:22, 0.849/0.528 vs 0.844/0.536), 0.81² + 0.59² ≈ 1 (ch3 1:09), and the 11-parameter count checks. Held back by ch5 1:12, which says every branch 'differs mainly in where it spends its compute' while ch5 1:40 and 2:29 say the adversarial family plays a different game. Ch1 2:01 calls diffusion 'the same game with a richer family of shapes', which its cited quote does not support. Ch5 0:33 shows ᾱ = 0.88 at t = 0.23 and 0.56 at step 538; the cited DDPM linear schedule gives roughly 0.58 and 0.05 there, so the values follow an unnamed cosine schedule.",
+  "depth": "The mechanisms are real and measured: EM iterations with the log-likelihood going from −1051 to −698 and then 'stopped improving' (ch1 1:11–1:28), the PCA equivalence (ch2 1:16–1:31), total variance (ch3 1:04–1:13), and a mode collapse that the stage shows as a jump, a wobble and a permanent home (ch4 1:30–1:44). Held back because neither the VAE objective nor the GAN objective is written: ch3 0:52 says 'loss = error + penalty' and never gives the KL term, and ch4 has no min-max line. Diffusion gets one sentence of mechanism (ch5 0:50–1:13) with no denoising loss, so an expert must take the VAE and diffusion mechanics on trust.",
+  "clarity": "The sentences are short and speakable, and terms are defined on screen ('log-likelihood: how probable the data is'; 'the prior: a standard bell curve'). It loses ground on 'adversary' (ch 3, 1:13), which is used before ch 4 explains the fight; on 'closed-form' (ch 5, 0:24), which is never explained; on the noise level t, shown from 0 to 1 with no unit beside a 1000-step count; and on 'This shelf' (ch 5, 0:13), which a newcomer cannot see.",
+  "story": "The arc is clear. Ch1 opens on 'some process we do not get to see' and ch5 returns to the same family and the same question. Each chapter ends on a hand-off that the next answers: 'nothing organizes the codes' (ch2 2:10), 'a fight' (ch3 1:57), 'walk noise backward' (ch4 2:10). Ch5 pays off the 'still missing' member at 0:00. The final line (ch5 2:29) recaps more than it lands.",
+  "visual": "The frames are clean and mostly legible, and several pictures carry the idea without the caption: the PCA line under the decoder (ch 2, 1:14), the prior bell with its 0.81 and 0.59 bars (ch 3, 1:04), and the forger's centre chart that shows a jump, a wobble and a permanent home (ch 4, 1:32). It is held back by collisions. In ch 4 at 0:36–0:41 the 'forger: a clueless blob' label is crossed by the verdict line. In ch 4 at 1:32–1:36 the chart title sits on the −2 and 0 tick labels. In ch 5 at 1:30–1:47 the sample thumbnails sit on the 'passes per sample' axis, so VAE and GAN look as if they take hundreds of passes.",
+  "sync": "Measured labels appear about 0.3–0.5 s after their word and none is early. The EM 'iteration' and the 'step' counters move on the words they answer, and the encoder, bottleneck and decoder names land as they are spoken. The one visible lag is in ch5, where the family rows arrive about 2 s after 'So here is the family in one frame' (1:12 to 1:14).",
+  "sound": "Recorded pace is 131–145 words a minute per chapter, and most lines run 146–161, inside the band. In ch 1–3, four or five hurried lines per chapter were time-stretched down to 168 wpm before timing. No slips in any chapter, loudness is steady at −17.3 to −17.4 LUFS, and the longest pause is 1.52 s (ch 5). It is held back by the 'This shelf' line and by the time-stretching, which may be audible in those lines. I did not hear the audio.",
+  "curiosity": "The chapters leave specific questions a viewer will want to chase: why a fit can stop short of the best one (ch1 1:19), why the PCA loss settles at the noise floor (ch2 1:37), why the VAE's widths add to one (ch3 1:09), and why the forger settles in one mode (ch4 1:30). The diffusion tease in ch5 is a good hook. The book does not point at code, so the 'go read the code' pull is weaker."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "2:01",
+   "severity": "major",
+   "problem": "'Most models here, from the VAE to diffusion, play this same game with a richer family of shapes' presents a contested framing as fact. Diffusion does not fit a family of shapes, and the cited GAN-paper quote does not back it.",
+   "fix": "Say the VAE and diffusion both optimize a likelihood or a bound on it, and that the adversarial family gives up the likelihood entirely.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The VAE objective is spoken as 'reconstruction error plus that penalty', and the stage shows 'loss = error + penalty' with no formula for the penalty. The cited paper gives the KL term, and the GAN objective is never written, so the two central mechanisms rest on pictures.",
+   "fix": "Show the KL term on screen at 0:52 (the divergence of the code distribution from N(0, I)), and add the GAN min-max line in ch4 around 0:41.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "'The forger has stopped listening' is the wrong mechanism. The forger is one narrow Gaussian at +2 with width 0.5, so its mass at −2 is about exp(−32). The detective's signal from the −2 hump never gives the forger a usable gradient toward it. The limit comes from the family, which cannot cover both humps, not from a forger ignoring the detective.",
+   "fix": "Say the forger cannot reach the −2 hump: its mass there is exp(−32), so no step toward it is ever taken. Drop 'stopped listening'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "Line 6 says every branch 'differs mainly in where it spends its compute'. Lines 8 and 12 say the adversarial family differs by having no likelihood and plays a different game, and the stage's 'trades' panel shows stability differences too. The cited quote does not support the compute claim.",
+   "fix": "Say the branches answer the same question, how to turn noise into data, and differ in what they optimize as well as where they spend compute.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "The stage's ᾱ values (0.88 at t = 0.23; 0.56 at step 538) fit an unnamed cosine schedule. The DDPM paper the book cites uses a linear schedule over T = 1000, which gives about 0.58 and 0.05 at those points. The narration calls this 'the exact closed-form recipe', so a viewer who checks the cited paper will get different numbers.",
+   "fix": "Name the schedule on screen and compute the ᾱ values from it, or use the linear schedule's values. (Medium confidence: inferred from the displayed numbers, not from the code.)",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "Says every branch 'answers the same question, how do you turn noise into data, and differs mainly in where it spends its compute'. At 1:36 and 2:29 the book says the adversarial family differs by giving up the likelihood, and autoregressive models do not start from noise. The quote cited for the line ('there is no explicit') does not support it.",
+   "fix": "Say the families share the job of making samples but differ in what they optimise (a likelihood, a bound, a critic) and in where they spend compute. Drop 'turn noise into data' for autoregressive models or qualify it.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:29",
+   "severity": "major",
+   "problem": "'Most of them are the same move as chapter one: make the data likely' is sourced to a GAN-paper quote ('there is no explicit') that supports only the adversarial family's lack of a likelihood. The same weak source backs 'every branch answers the same question' at 1:12, and the diagram puts diffusion under 'make the data likely' with nothing cited for that.",
+   "fix": "Cite the diffusion paper's variational-bound objective (already the source for line 5) for the likelihood claim, or soften to 'the VAE and diffusion both train on a likelihood bound'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Thirteen lines across ch1–ch3 (five in ch1, four each in ch2 and ch3) were hurried and then time-stretched down to the 168 wpm ceiling. A careful listener may hear the stretch.",
+   "fix": "Re-read those lines a little slower or trim words so the stretch is not needed.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "2:01",
+   "severity": "minor",
+   "problem": "Calls diffusion 'the same game with a richer family of shapes'. Diffusion is not a mixture of shapes, and the cited quotes (a GAN paper fragment and a VAE sentence) do not say it.",
+   "fix": "Say the likelihood-based families (VAE, diffusion) are sampled through a bound, and that the adversarial family gives up the likelihood.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:17",
+   "severity": "minor",
+   "problem": "'You may land nowhere near the data' is shown with a code just past the last of the 160 codes, at the sparse tail of the line. That is the edge of the data, not 'nowhere near' it.",
+   "fix": "Place the random code in a real gap, or reword to 'may land off the data'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The PCA dashed line sits under the orange decoder line, so the two show only as a thin green fringe. The claim 'the trained decoder lies on top of it' is hard to see; the 'same line' label carries it.",
+   "fix": "Draw the PCA line wider or offset, or add a small inset showing the two angles (0.844 vs 0.849).",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "'Stops exactly at the noise floor' and 'same line' are stated as exact. The PCA residual is never shown beside the 0.06, and the decoder (0.849, 0.528) differs from PCA (0.844, 0.536) by about half a degree. The sources list paraphrases this line as 'near the floor'.",
+   "fix": "Show the PCA residual beside 0.06 and say 'within half a degree' instead of 'same line', or say 'near the floor'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The worked example's numbers (z 0.65, rebuilt −0.20 and 0.52) vanish when training starts and never return, so the viewer never sees the example rebuilt by the trained line.",
+   "fix": "Keep the example on screen. Projecting (1.31, 1.05) onto the PCA direction gives about (1.42, 0.88), a visible before-and-after.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "'It stops exactly at the noise floor' is not shown: the stage gives the loss (0.06) but never the floor value. The decoder (0.849, 0.528) and PCA (0.844, 0.536) are labelled 'same line', but their angles differ by about half a degree.",
+   "fix": "Show the PCA residual as the floor, and say the decoder matches PCA to about half a degree.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "'The autoencoder learns the shape the data actually lives on' overstates the source, which says deep autoencoders 'aim to learn the structure of the manifold'. The chapter itself marks the deep case as a sketch.",
+   "fix": "Say the autoencoder is trained to find a shape the data lies near.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Pace drifts: the chapter runs from 113 to 168 wpm, and four lines were hurried to 168 before timing. Chapters 1 and 3 have the same problem on four or five lines each.",
+   "fix": "Re-render the hurried lines near 150 wpm so each chapter delivers at an even pace.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "'A smooth morph from one example into the other' is shown as dots on a straight line. No example pictures morph, so the viewer sees points, not a morph.",
+   "fix": "Reword to 'a smooth path of points between them', or show the nearest example beside each decoded midpoint.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'An adversary matching the whole code cloud to the prior fixes that' describes an adversarial autoencoder. At 1:57 the book says 'the next chapter solves it with a fight', but ch 4's GAN never touches the codes, so the viewer will expect ch 4 to fix VAE gaps.",
+   "fix": "Name the adversarial autoencoder here and say ch 4's fight works on samples, not codes. Or cut the 'solves it' line at 1:57.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'Their squares add to one, so the codes match the prior's spread.' For this run 0.81² + 0.59² = 1.004. The total-variance identity makes the sum equal the aggregate spread, but that the sum is 1 is a fact about this run; the penalty does not enforce it. Line 6 (1:13) then says gaps remain.",
+   "fix": "Say the sum is a check on this run, or say the variance matches while the shape may not.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The dashed arc runs through the 'a gap in the codes' and 'a guess into the dark' labels, and the 'straight-line decoder' label sits on the decoder line at 1:28.",
+   "fix": "Move the labels off the path.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The label 'the prior' appears and 'likelihood bound' appears in ch5 at 1:33, but neither term is explained in the voice.",
+   "fix": "Say 'the prior, a fixed standard bell curve' when it first appears, and gloss 'likelihood bound' in one clause.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The narration says 'the rose curve below is the detective's verdict', but the verdict is drawn on the same axes above the humps. The flat 0.5 verdict line first appears at 0:36.",
+   "fix": "Say 'the rose line over the plot' and time it to the first appearance.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "The caption 'real: two humps, at −2 and +2' runs across the −2 hump's outline and dots, and the detective icon crosses it at 0:20–0:24.",
+   "fix": "Move the caption above the humps and keep the icons clear of it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The 'forger's center, round by round' caption sits on the axis tick labels −2, 0 and +2 at 1:32–1:34.",
+   "fix": "Move the chart below the axis or the caption below the chart.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "'Watch where this forger settles... partly fools the detective' presents a wide blur as where training ends up, but the game's target is never stated. At the GAN optimum the detective scores one half everywhere, so the blur is one stalled run of a flexible toy.",
+   "fix": "Show the target (detective at 0.5 everywhere) and label the blur as where this run stalled.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "A forger with a frozen narrow width is presented as the cause of mode collapse ('It must commit', then 'This is mode collapse'). The screen says 'a made-up example' but the voice does not, and real mode collapse has other causes.",
+   "fix": "Have the voice say this is a toy with the width frozen, and that real mode collapse comes from the training dynamics.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The orange label 'forger: a clueless blob' is crossed by the detective's verdict line and stacked on the 'detective's verdict' label, from 0:36 to 0:41.",
+   "fix": "Move the orange label under the curve, or the verdict label above its line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The chart title 'forger's center, round by round' sits on the density's x-axis, over the −2 and 0 tick labels, from 1:32 to 1:36.",
+   "fix": "Move the chart above or below the density baseline so its title clears the tick labels.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "'Watch where this forger settles' shows a 400-round snapshot of a blur, but the GAN target is the data itself. A viewer could take a blur as where GAN training ends.",
+   "fix": "Say the run has not converged after 400 rounds, and that the target is the real humps.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'The rose curve below is the detective's verdict' does not match the stage, where the verdict is drawn across the humps rather than below them.",
+   "fix": "Change to 'the rose curve over the humps', or draw it below the axis.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The pink verdict line runs through the 'forger: a clueless blob' label, and the 'detective's verdict' label is stacked on it for about six seconds. The measurement reported no overlapping text.",
+   "fix": "Move both labels above the humps and off the verdict line.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "'It buys the best of both, stable training and sharp output' overclaims. The stage's own diffusion row shows the cost (up to 1000 passes, later 20–100), which is the trade.",
+   "fix": "Say it trades sampling time for stable training and sharp output.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The x₀ and ε labels sit on top of the dots, and the caption 'the exact formula, not a sketch' overlaps the cloud at 0:37–0:41.",
+   "fix": "Move the caption above the formula and offset the labels from the points.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The family rows appear about 2 s after the narration introduces them ('So here is the family in one frame', 1:12; rows at 1:14).",
+   "fix": "Bring the rows in as the line begins, or start the line when the rows appear.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The sample thumbnails at the right end of the VAE and GAN rows sit on the 'passes per sample' axis around 300–1000, so they read as hundreds of passes. The 'modes can vanish' mark at 1:47 is too small to read.",
+   "fix": "Move the thumbnails into a separate 'sample look' column, and enlarge the modes mark or drop it.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The noise level t runs from 0.00 to 1.00 with no unit, while the reverse process counts 1000 steps. The formula also sits over the points from 0:33 to 0:41.",
+   "fix": "Label t as a fraction of the 1000 steps (t = step/1000) and move the formula above the cloud.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'This shelf already has a whole chapter on diffusion' refers to a shelf that a reader of this book cannot see.",
+   "fix": "Say 'diffusion has its own chapter elsewhere', or name the source.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The alpha-bar values (for example t = 0.23 gives 0.88) sit under 'the exact formula' but the schedule is never given, and t is a 0 to 1 scale rather than a step count. A viewer cannot reproduce the numbers.",
+   "fix": "State the schedule, or label the values as illustrative.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 5, about 0:41–0:50. The spiral melts, and a purple ring and a yellow smiley dissolve beside it until the three shapes are one cloud, with the noise level at 1.00. The caption 'every dataset ends as the same cloud' arrives at 0:45. The book's thesis is visible in one motion, and it needs no narration to land.",
+ "confidence": "High on the visuals, labels and timing: I read all 41 pages and the 16 per-second sheets. Medium on accuracy: I judged the claims against the quoted lines, not the papers, and I did not verify the loss values (1.65 to 0.06, −1051 to −698) or the t-to-ᾱ schedule. Low on sound: I judged the recording from its measured figures and did not hear it.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 8.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims are traceable and correct: the EM log-likelihood rises and flattens (ch1 1:05–1:28), the decoder matches PCA within half a degree (ch2 1:22, 0.849/0.528 vs 0.844/0.536), 0.81² + 0.59² ≈ 1 (ch3 1:09), and the 11-parameter count checks. Held back by ch5 1:12, which says every branch 'differs mainly in where it spends its compute' while ch5 1:40 and 2:29 say the adversarial family plays a different game. Ch1 2:01 calls diffusion 'the same game with a richer family of shapes', which its cited quote does not support. Ch5 0:33 shows ᾱ = 0.88 at t = 0.23 and 0.56 at step 538; the cited DDPM linear schedule gives roughly 0.58 and 0.05 there, so the values follow an unnamed cosine schedule.",
+   "depth": "The mechanisms are real and measured: EM iterations with the log-likelihood going from −1051 to −698 and then 'stopped improving' (ch1 1:11–1:28), the PCA equivalence (ch2 1:16–1:31), total variance (ch3 1:04–1:13), and a mode collapse that the stage shows as a jump, a wobble and a permanent home (ch4 1:30–1:44). Held back because neither the VAE objective nor the GAN objective is written: ch3 0:52 says 'loss = error + penalty' and never gives the KL term, and ch4 has no min-max line. Diffusion gets one sentence of mechanism (ch5 0:50–1:13) with no denoising loss, so an expert must take the VAE and diffusion mechanics on trust.",
+   "clarity": "Every term arrives with a picture before the word is used: bumps, code, bottleneck, prior, forger and detective. Each beat carries one idea, and the sentences are speakable. Two small snags: ch4 0:24 calls the detective's verdict 'the rose curve below', but it is drawn on the same axes; and ch3 1:39 promises a 'smooth morph from one example into the other' when the stage shows only dots on a line.",
+   "story": "The arc is clear. Ch1 opens on 'some process we do not get to see' and ch5 returns to the same family and the same question. Each chapter ends on a hand-off that the next answers: 'nothing organizes the codes' (ch2 2:10), 'a fight' (ch3 1:57), 'walk noise backward' (ch4 2:10). Ch5 pays off the 'still missing' member at 0:00. The final line (ch5 2:29) recaps more than it lands.",
+   "visual": "The picture carries most of the ideas: the EM run with vote lines (ch1 0:40–0:57), the decoder on the PCA line (ch2 1:22), the bell prior with its cloud (ch3 1:04–1:13), and the forger-centre chart (ch4 1:30). It is held back by some clutter: the ch4 0:06 caption runs across the −2 hump, the ch4 1:32 chart sits on the axis tick labels, the ch5 0:37 formula sits over the points, and in ch2 1:16–1:31 the dashed PCA line is hidden under the orange decoder line. No frame clips off the stage, and the last frames are clean.",
+   "sync": "Measured labels appear about 0.3–0.5 s after their word and none is early. The EM 'iteration' and the 'step' counters move on the words they answer, and the encoder, bottleneck and decoder names land as they are spoken. The one visible lag is in ch5, where the family rows arrive about 2 s after 'So here is the family in one frame' (1:12 to 1:14).",
+   "sound": "Pace is 131–145 wpm per chapter, and no line is outside 113–168. Every word was heard as written in all five chapters. Loudness is −17.3 to −17.4 LUFS with peaks near −1.7 dB, there is no music to fight the voice, and symbols are spoken as words. Held back by 13 lines (five in ch1, four each in ch2 and ch3) that were hurried and then time-stretched down to the 168 wpm ceiling, and by pauses up to 1.5 s in ch5.",
+   "curiosity": "The chapters leave specific questions a viewer will want to chase: why a fit can stop short of the best one (ch1 1:19), why the PCA loss settles at the noise floor (ch2 1:37), why the VAE's widths add to one (ch3 1:09), and why the forger settles in one mode (ch4 1:30). The diffusion tease in ch5 is a good hook. The book does not point at code, so the 'go read the code' pull is weaker."
+  },
+  {
+   "accuracy": "The checkable numbers hold: 0.81² + 0.59² ≈ 1.00 (ch 3, 1:01), 3 × (2 + 1) + 3 − 1 = 11 (ch 1, 0:38), and exp(−32) for the frozen-width forger (ch 4, 1:17). The problems are in the framings. Ch 5 at 1:12 says every family answers the same question and 'differs mainly in where it spends its compute', which 1:36 and 2:29 contradict. Ch 1 at 2:01 calls diffusion 'the same game with a richer family of shapes', which its quotes don't say. Several quotes are fragments (for example 'there is no explicit') stretched over claims they don't carry.",
+   "depth": "The book gives real mechanisms with numbers: EM's never-decreasing likelihood and its plateau (ch 1, 1:05–1:19), a linear autoencoder reaching PCA (ch 2, 1:14), and the closed-form noising step with 1000 sampler steps versus 20–100 (ch 5, 0:24–0:57). Only one equation is written (the DDPM forward step). The VAE penalty, the EM updates and the GAN objective are described but never stated, and the GAN optimum (detective at one half everywhere) is never named. An expert would want one more layer on the VAE and the GAN.",
+   "clarity": "The sentences are short and speakable, and terms are defined on screen ('log-likelihood: how probable the data is'; 'the prior: a standard bell curve'). It loses ground on 'adversary' (ch 3, 1:13), which is used before ch 4 explains the fight; on 'closed-form' (ch 5, 0:24), which is never explained; on the noise level t, shown from 0 to 1 with no unit beside a 1000-step count; and on 'This shelf' (ch 5, 0:13), which a newcomer cannot see.",
+   "story": "The arc holds. The three bumps of ch 1 return as the 'fit rings' tile in ch 5. Ch 2 closes on 'nowhere near the data', and ch 3 opens by answering it ('Last chapter ended with a confession'). Ch 4 ends teasing 'walk noise backward', which ch 5 pays off, and 'one famous family member is still missing' (ch 5, 0:00) is answered by diffusion from 0:13. It is held back by the ch 3 handoff, which points the fix for VAE gaps at the next chapter's GAN, and by ch 5's closing framing, which changes what the families are.",
+   "visual": "The frames are clean and mostly legible, and several pictures carry the idea without the caption: the PCA line under the decoder (ch 2, 1:14), the prior bell with its 0.81 and 0.59 bars (ch 3, 1:04), and the forger's centre chart that shows a jump, a wobble and a permanent home (ch 4, 1:32). It is held back by collisions. In ch 4 at 0:36–0:41 the 'forger: a clueless blob' label is crossed by the verdict line. In ch 4 at 1:32–1:36 the chart title sits on the −2 and 0 tick labels. In ch 5 at 1:30–1:47 the sample thumbnails sit on the 'passes per sample' axis, so VAE and GAN look as if they take hundreds of passes.",
+   "sync": "This is the best-synced book of the set. Labels land 0.3–0.5 s after the word they name, and none is measured early. Motion matches the voice in every chapter: the long-axis bracket (ch 2, 1:04–1:14), the 'encode both, decode the midpoints' points (ch 3, 1:39–1:45), and the 'a permanent home' chart (ch 4, 1:38–1:44). The still stretches are short, and I found no place where the picture falls behind the narration.",
+   "sound": "Recorded pace is 131–145 words a minute per chapter, and most lines run 146–161, inside the band. In ch 1–3, four or five hurried lines per chapter were time-stretched down to 168 wpm before timing. No slips in any chapter, loudness is steady at −17.3 to −17.4 LUFS, and the longest pause is 1.52 s (ch 5). It is held back by the 'This shelf' line and by the time-stretching, which may be audible in those lines. I did not hear the audio.",
+   "curiosity": "Each chapter ends on a question or a handoff: 'a random code?' (ch 2), 'a forger and a detective' (ch 3), the sharpness-versus-stability seesaw (ch 4, 1:58–2:00) and 'walk noise backward' (ch 4, 2:19). The seesaw is a usable mental model. The book closes on a recap line (ch 5, 2:29) rather than a question, so the last chapter leaves the viewer with a summary."
+  },
+  {
+   "accuracy": "Most figures check out: 11 numbers (3 × (2 + 1) + 3 − 1), a log-likelihood that never falls (ch1 1:05–1:28), the variance identity 0.81² + 0.59² ≈ 1 (ch3 1:04–1:13), exp(−32) for the narrow forger's mass at −2 (ch4 1:17), and DDIM's 20–100 steps (ch5 0:58). It is held back by the mode-collapse gloss at ch4 1:29 and by the unsourced 'same move' claims at ch5 1:12 and 2:14–2:29, whose quoted source only supports the GAN's lack of an explicit likelihood.",
+   "depth": "Concrete where it counts: the PCA equivalence with numbers (ch2 1:17–1:31), the EM caveat that a run that has stopped improving is not proof of the best fit (ch1 1:19–1:28), and the VAE's reconstruction-versus-penalty trade (ch3 0:48–1:01). Elsewhere it is glossy: the GAN mechanism is reduced to a metaphor (ch4 1:29), and the ch5 trade-off table (2:14–2:44) gives 'stable · sharp' and 'exact · slow' with no mechanism behind either, so an expert learns little from the last chapter.",
+   "clarity": "Good scaffolding: 'Eleven numbers to learn', 'compress, rebuild, punish the gap' and 'a forger and a detective' each name the idea before the math. A newcomer loses the thread in ch5, where 'likelihood bound, not exact probabilities' (1:33–2:15) is never explained, and in ch3 the label 'the prior' (0:43) is never defined in the voice.",
+   "story": "A clean arc: ch1 teases the VAE and diffusion, ch2 ends on 'a random code?' and ch3 opens by paying it off, ch3 ends on 'a forger and a detective' and ch4 opens on it, and ch5 calls back 'three circles' (0:00) and closes on the adversarial family from ch1. The closing line leans on a claim that is not sourced (see accuracy).",
+   "visual": "The frames are clean and legible, and the picture carries each idea: the bumps claiming their clusters (ch1 0:55–1:05), the line swinging onto the PCA axis (ch2 1:01–1:17), and the wide blur against the narrow forger (ch4 0:58, 1:09). It is held back by collisions the measurement missed: the pink verdict line runs through 'forger: a clueless blob' (ch4 0:35–0:41), and the dashed arc crosses 'a gap in the codes' (ch3 0:20–0:25).",
+   "sync": "Labels land about 0.3–0.5 s after their word, and motion lands on the words: the line hits the data cloud (ch2 0:36–0:50), 'half of reality: gone' crosses out the −2 hump (ch4 1:23–1:30), and the ch5 thumbnails arrive on 'bottleneck' and 'forgery game' (0:06–0:09). The only clear mismatch is ch4 0:24, where the rose curve is called 'below' but is drawn across the humps.",
+   "sound": "Level and consistency are good: −17.3 to −17.4 LUFS, peaks under −1.6 dB, no slips, and identifiers are spoken as words ('minus two', 'expectation maximization'). Pace drifts, though: ch2 runs from 113 to 168 wpm, and four or five lines in each of ch1 to ch3 had to be slowed after a hurried read.",
+   "curiosity": "The questions stick: why EM gives only a local fit (ch1 1:19), why a linear autoencoder ends on PCA (ch2 1:17), why a fixed-width forger drops a whole hump (ch4 1:17), and the one-line family picture at ch5 2:14. It does not point to the code or to the next paper to open."
+  }
+ ]
+}

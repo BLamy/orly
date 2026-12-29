@@ -1,0 +1,719 @@
+{
+ "version": 1,
+ "slug": "explained-formal-verification",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Tests Sample, Proofs Cover",
+   "claims": [
+    {
+     "id": "c1-2",
+     "claim": "An 8-bit value runs from 0 to 255, so a pair of them has 256 × 256 = 65,536 possible combinations.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "u8, Rust standard library",
+       "url": "https://doc.rust-lang.org/std/primitive.u8.html",
+       "quote": "The smallest value that can be represented by this integer type"
+      },
+      {
+       "label": "u8, Rust standard library",
+       "url": "https://doc.rust-lang.org/std/primitive.u8.html",
+       "quote": "The largest value that can be represented by this integer type"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "const TOTAL = 256 * 256; // 65,536"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "8-bit machine: avg wraps at 256"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "With both inputs under 128 the sum is at most 254, so it never wraps; the average then lies between the inputs, and all sixty tests pass whatever the seed.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "u8, Rust standard library",
+       "url": "https://doc.rust-lang.org/std/primitive.u8.html",
+       "quote": "wrapping around at the boundary of the type"
+      },
+      {
+       "label": "u8, Rust standard library",
+       "url": "https://doc.rust-lang.org/std/primitive.u8.html",
+       "quote": "The largest value that can be represented by this integer type"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "The test suite: 60 seeded"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "const TESTS_PASSED = TESTS.filter((t) => t.ok).length; // 60"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "60 seeded cases · typical values (a, b &lt; 128)"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Sixty tested pairs out of 65,536 possible pairs leave 65,476 pairs that the tests never run.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "u8, Rust standard library",
+       "url": "https://doc.rust-lang.org/std/primitive.u8.html",
+       "quote": "The largest value that can be represented by this integer type"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "const TOTAL = 256 * 256; // 65,536"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "The test suite: 60 seeded"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A sum of two values from 0 to 255 wraps once it reaches 256; that happens for 1 + 2 + … + 255 = 32,640 pairs, 49.8 percent of the 65,536, so about half.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "u8, Rust standard library",
+       "url": "https://doc.rust-lang.org/std/primitive.u8.html",
+       "quote": "wrapping around at the boundary of the type"
+      },
+      {
+       "label": "u8, Rust standard library",
+       "url": "https://doc.rust-lang.org/std/primitive.u8.html",
+       "quote": "The largest value that can be represented by this integer type"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "8-bit machine: avg wraps at 256"
+      },
+      {
+       "label": "u8, Rust standard library",
+       "url": "https://doc.rust-lang.org/std/primitive.u8.html",
+       "quote": "assert_eq! (u8::MAX, 255 );"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "exhaustive: {VIOLATIONS.toLocaleString()} / {TOTAL.toLocaleString()} pairs fail"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "1 + 255 = 256 wraps around to 0, and 0 shifted right is 0, which is below both inputs, 1 and 255.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "u8, Rust standard library",
+       "url": "https://doc.rust-lang.org/std/primitive.u8.html",
+       "quote": "wrapping around at the boundary of the type"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "8-bit machine: avg wraps at 256"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Testing can show that a bug is present, but never that it is absent: a sample reports only on the cases it ran.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "EWD 249, Notes on Structured Programming (Dijkstra, 1970)",
+       "url": "https://www.cs.utexas.edu/~EWD/transcriptions/EWD02xx/EWD249/EWD249.html",
+       "quote": "Program testing can be used to show the presence of bugs, but never to show"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A proof that a statement holds for every case covers the whole space; if one case disproves it, the statement does not hold.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Proof by exhaustion, Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Proof_by_exhaustion",
+       "quote": "dividing the argument into several distinct cases and proving that the statement holds in each case"
+      },
+      {
+       "label": "Proof by exhaustion, Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Proof_by_exhaustion",
+       "quote": "If one of the cases disproves the statement, it does not hold"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Kernel Says Yes",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A formal proof is a data structure that a small, independent program can check, not an argument meant to convince a reader.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "de Bruijn criterion, Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/De_Bruijn_criterion",
+       "quote": "allowing them to be checked by small independently developed computer programs"
+      },
+      {
+       "label": "Formal Proof: Theory and Practice (Harrison, Notices AMS 2008)",
+       "url": "https://www.cl.cam.ac.uk/~jrh13/papers/notices.pdf#page=11",
+       "quote": "a small logical kernel: only this is allowed to create"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Conjunction is commutative: if A and B both hold, then B and A both hold; Lean's core library proves A ∧ B ↔ B ∧ A.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Init/Core.lean, Lean 4 core library",
+       "url": "https://raw.githubusercontent.com/leanprover/lean4/master/src/Init/Core.lean",
+       "quote": "theorem And.comm : a ∧ b ↔ b ∧ a"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "This toy logic has five moves. Assume a formula, and it goes on your tab. From a conjunction, take either half. From two facts, build their conjunction. And discharging an assumption buys you an implication.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Natural Deduction Systems in Logic, Stanford Encyclopedia of Philosophy",
+       "url": "https://plato.stanford.edu/entries/natural-deduction/",
+       "quote": "a conjunction may be inferred from its two"
+      },
+      {
+       "label": "Natural Deduction Systems in Logic, Stanford Encyclopedia of Philosophy",
+       "url": "https://plato.stanford.edu/entries/natural-deduction/",
+       "quote": "a conjunct may be inferred from a"
+      },
+      {
+       "label": "Natural Deduction Systems in Logic, Stanford Encyclopedia of Philosophy",
+       "url": "https://plato.stanford.edu/entries/natural-deduction/",
+       "quote": "after a subproof having"
+      },
+      {
+       "label": "Natural Deduction Systems in Logic, Stanford Encyclopedia of Philosophy",
+       "url": "https://plato.stanford.edu/entries/natural-deduction/",
+       "quote": "a disjunction may be inferred from either"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "In Fitch-style natural deduction each line names its rule and points at earlier lines, and a proof is that numbered list.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Natural Deduction Systems in Logic, Stanford Encyclopedia of Philosophy",
+       "url": "https://plato.stanford.edu/entries/natural-deduction/",
+       "quote": "described in Fitch-style terminology"
+      },
+      {
+       "label": "type_checker.cpp, Lean 4 kernel",
+       "url": "https://raw.githubusercontent.com/leanprover/lean4/master/src/kernel/type_checker.cpp",
+       "quote": "expr a_type = infer_type_core(arg, false);"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A kernel reruns the rule each proof step names, on its premises, and checks that the result matches the stated conclusion.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "type_checker.cpp, Lean 4 kernel",
+       "url": "https://raw.githubusercontent.com/leanprover/lean4/master/src/kernel/type_checker.cpp",
+       "quote": "expr a_type = infer_type_core(arg, false);"
+      },
+      {
+       "label": "type_checker.cpp, Lean 4 kernel",
+       "url": "https://raw.githubusercontent.com/leanprover/lean4/master/src/kernel/type_checker.cpp",
+       "quote": "if (!is_def_eq(a_type, d_type))"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A derivation is accepted when every recomputed line matches its stated judgment and no assumptions remain open, since implication introduction removes the discharged assumption.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ProofKernel.tsx, the scene's own checker",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-kernel/ProofKernel.tsx",
+       "quote": "hyps: p.hyps.filter((h) => !eq(h, arg))"
+      },
+      {
+       "label": "ProofKernel.tsx, the scene's own checker",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-kernel/ProofKernel.tsx",
+       "quote": "const ok = sameJudgment(got, ln.stated);"
+      },
+      {
+       "label": "Natural Deduction Systems in Logic, Stanford Encyclopedia of Philosophy",
+       "url": "https://plato.stanford.edu/entries/natural-deduction/",
+       "quote": "Rules of supposition, which discharge assumptions"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Conjunction introduction needs two premises, so a single line that names it with none cannot be derived by that rule, and the kernel rejects it.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Natural Deduction Systems in Logic, Stanford Encyclopedia of Philosophy",
+       "url": "https://plato.stanford.edu/entries/natural-deduction/",
+       "quote": "a conjunction may be inferred from its two"
+      },
+      {
+       "label": "ProofKernel.tsx, the scene's own checker",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-kernel/ProofKernel.tsx",
+       "quote": "if (!p || !q) return 'and-intro needs two premises';"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "You had to trust about fifty lines of checker, and the theorem you wrote down. Not the proof search, not the author. Real proof assistants scale this same shape to all of mathematics.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Formal Proof: Theory and Practice (Harrison, Notices AMS 2008)",
+       "url": "https://www.cl.cam.ac.uk/~jrh13/papers/notices.pdf#page=11",
+       "quote": "a small logical kernel: only this is allowed to create"
+      },
+      {
+       "label": "ProofKernel.tsx, the scene's checker",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-kernel/ProofKernel.tsx",
+       "quote": "function applyRule(rule: Line['rule'], prems: Judgment[], arg?: Form): Judgment | string {"
+      },
+      {
+       "label": "ProofKernel.tsx, the scene's checker",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-kernel/ProofKernel.tsx",
+       "quote": "const sameJudgment = (a: Judgment, b: Judgment) =>"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Some systems can output a proof that a much simpler program checks, so the proof can come from anyone and only the small kernel decides what is a theorem.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Formal Proof: Theory and Practice (Harrison, Notices AMS 2008)",
+       "url": "https://www.cl.cam.ac.uk/~jrh13/papers/notices.pdf#page=11",
+       "quote": "can output a proof that is checkable by a much"
+      },
+      {
+       "label": "Formal Proof: Theory and Practice (Harrison, Notices AMS 2008)",
+       "url": "https://www.cl.cam.ac.uk/~jrh13/papers/notices.pdf#page=11",
+       "quote": "a small logical kernel: only this is allowed to create"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Propose, Check, Retry",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Automated theorem proving systems can quickly check proofs, so finding proofs is a separate search problem.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Generative Language Modeling for Automated Theorem Proving (GPT-f), arXiv 2009.03393",
+       "url": "https://arxiv.org/abs/2009.03393",
+       "quote": "Automated theorem proving systems can quickly check the correctness of proofs"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A language model is trained to generate the next proof step given the goal, and a formal verifier checks the steps within the proof search.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "GPT-f, arXiv 2009.03393",
+       "url": "https://arxiv.org/abs/2009.03393",
+       "quote": "a conditional language modeling objective that is asked to generate the PROOFSTEP given a GOAL"
+      },
+      {
+       "label": "GPT-f, arXiv 2009.03393",
+       "url": "https://arxiv.org/abs/2009.03393",
+       "quote": "Collectively, this proof search procedure and the formal verifier tied with it are what we refer to as the GPT-f automated prover"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A kernel can have bugs: Lean's kernel accepted a proof of False until a 2026 fix, and the release says the project will invest in more independent kernels and checkers.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Lean 4.32.2 release notes",
+       "url": "https://lean-lang.org/doc/reference/stable/releases/v4.32.2/",
+       "quote": "This point release fixes a soundness bug in the kernel"
+      },
+      {
+       "label": "Lean 4.32.2 release notes",
+       "url": "https://lean-lang.org/doc/reference/stable/releases/v4.32.2/",
+       "quote": "more independent implementations of kernels and checkers"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A language model proposes proof steps, and a formal verifier checks them within a proof search that ties the two together.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "GPT-f, arXiv 2009.03393",
+       "url": "https://arxiv.org/abs/2009.03393",
+       "quote": "Collectively, this proof search procedure and the formal verifier tied with it are what we refer to as the GPT-f automated prover"
+      },
+      {
+       "label": "GPT-f, arXiv 2009.03393",
+       "url": "https://arxiv.org/abs/2009.03393",
+       "quote": "a conditional language modeling objective that is asked to generate the PROOFSTEP given a GOAL"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Lower-level proof steps mean longer proofs with a greater chance of compounding errors during search, so wrong steps cost search time.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "GPT-f, arXiv 2009.03393",
+       "url": "https://arxiv.org/abs/2009.03393",
+       "quote": "Lower level proof steps mean longer proofs with greater chance of compounding errors during search"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "A Judge You Cannot Charm",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Two verifiers walk into this chapter. A model asked to judge a proof, and the small kernel from chapter two. From a distance, the same job.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ProofKernel.tsx, the scene's checker",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-kernel/ProofKernel.tsx",
+       "quote": "function applyRule(rule: Line['rule'], prems: Judgment[], arg?: Form): Judgment | string {"
+      },
+      {
+       "label": "ProofKernel.tsx, the scene's checker",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-kernel/ProofKernel.tsx",
+       "quote": "const sameJudgment = (a: Judgment, b: Judgment) =>"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "An LLM judge can favour longer, more verbose answers even when they are less accurate, so it reads more than validity.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena, arXiv 2306.05685",
+       "url": "https://arxiv.org/abs/2306.05685",
+       "quote": "Verbosity bias is when an LLM judge favors longer, verbose responses, even if they are not as clear, high-quality, or accurate as shorter alternatives"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Now model the attack. A stub judge accepts each flawed proof with a chance that rises with persuasion: ten steps, 2,000 seeded draws each. Height shows how often it accepts.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "KernelTrust.tsx, the scene's own disclosure and code",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/kernel-trust/KernelTrust.tsx",
+       "quote": "simulated judge (seeded stub): persuasion weight is built in"
+      },
+      {
+       "label": "KernelTrust.tsx, the scene's own disclosure and code",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/kernel-trust/KernelTrust.tsx",
+       "quote": "const pAccept = 0.08 + 0.72 * p;"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "In a seeded stub, persuasion raises the accept chance by design, so false accepts climb steeply. That shows the stub's assumption, not how real judges behave.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "KernelTrust.tsx, the scene's own disclosure",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/kernel-trust/KernelTrust.tsx",
+       "quote": "A miniature, not a measured LLM"
+      },
+      {
+       "label": "KernelTrust.tsx, the scene's own disclosure",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/kernel-trust/KernelTrust.tsx",
+       "quote": "simulated judge (seeded stub): persuasion weight is built in"
+      },
+      {
+       "label": "KernelTrust.tsx, the scene's own disclosure and code",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/kernel-trust/KernelTrust.tsx",
+       "quote": "const pAccept = 0.08 + 0.72 * p;"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Zero. At every pressure level, exactly zero — not measured luck, but arithmetic, if the checker is right: a flawed proof has a line whose rule does not produce it, and recomputation visits every line.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "type_checker.cpp, Lean 4 kernel",
+       "url": "https://raw.githubusercontent.com/leanprover/lean4/master/src/kernel/type_checker.cpp",
+       "quote": "if (!is_def_eq(a_type, d_type))"
+      },
+      {
+       "label": "Lean 4.32.2 release notes",
+       "url": "https://lean-lang.org/doc/reference/stable/releases/v4.32.2/",
+       "quote": "A malicious meta program can trick the kernel into accepting a proof of False"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The judge scores text the adversary writes. The kernel reruns each rule on the proof the adversary writes, and no wording changes that rerun. A checker bug is the other way in.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Lean 4.32.2 release notes",
+       "url": "https://lean-lang.org/doc/reference/stable/releases/v4.32.2/",
+       "quote": "A malicious meta program can trick the kernel into accepting a proof of False"
+      },
+      {
+       "label": "Formal Proof: Theory and Practice (Harrison, Notices AMS 2008)",
+       "url": "https://www.cl.cam.ac.uk/~jrh13/papers/notices.pdf#page=11",
+       "quote": "a small logical kernel: only this is allowed to create"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Optimizing against a learned proxy of the goal first raises the true score and later lowers it, which is Goodhart's law in action.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Scaling Laws for Reward Model Overoptimization, arXiv 2210.10760",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "when we optimize for a learned proxy of the gold reward, the gold reward initially increases and later decreases"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "You must trust the kernel itself: several hundred lines, even for a Metamath verifier. Everything else, the model included, stays untrusted, except the theorem you state.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GPT-f, arXiv 2009.03393",
+       "url": "https://arxiv.org/abs/2009.03393",
+       "quote": "Verification is fast and can be implemented in several hundreds lines of code"
+      },
+      {
+       "label": "Lean 4.32.2 release notes",
+       "url": "https://lean-lang.org/doc/reference/stable/releases/v4.32.2/",
+       "quote": "This point release fixes a soundness bug in the kernel"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The kernel certifies only the statement you wrote. Proving the wrong theorem is of limited use, so the statement is itself a point of trust.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Natural Language Specifications in Proof Assistants (Gordon and Matskevich), arXiv 2205.07811",
+       "url": "https://arxiv.org/abs/2205.07811",
+       "quote": "one of the unavoidable points of trust for even a carefully-implemented proof assistant is the specifications themselves"
+      },
+      {
+       "label": "Natural Language Specifications in Proof Assistants (Gordon and Matskevich), arXiv 2205.07811",
+       "url": "https://arxiv.org/abs/2205.07811",
+       "quote": "proving the wrong theorem is of limited use"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Unnegotiable Verifier",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "Sixty passing tests cover 60 of 65,536 input pairs; 32,640 pairs fail, 49.8 percent of the space, so about half.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "u8, Rust standard library",
+       "url": "https://doc.rust-lang.org/std/primitive.u8.html",
+       "quote": "The largest value that can be represented by this integer type"
+      },
+      {
+       "label": "u8, Rust standard library",
+       "url": "https://doc.rust-lang.org/std/primitive.u8.html",
+       "quote": "wrapping around at the boundary of the type"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "The test suite: 60 seeded"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "const TOTAL = 256 * 256; // 65,536"
+      },
+      {
+       "label": "ProofSpectrum.tsx, the scene's own arithmetic",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/proof-spectrum/ProofSpectrum.tsx",
+       "quote": "exhaustive: {VIOLATIONS.toLocaleString()} / {TOTAL.toLocaleString()} pairs fail"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "One rung up: benchmarks and model judges. Someone else picks the questions, but the verdict reads a surface the claimant can optimize. Chapter four's judge was a stub built to bend, not a measurement.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "KernelTrust.tsx, the scene's own disclosure",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/kernel-trust/KernelTrust.tsx",
+       "quote": "A miniature, not a measured LLM"
+      },
+      {
+       "label": "KernelTrust.tsx, the scene's own disclosure",
+       "url": "https://raw.githubusercontent.com/blamy/orly/main/apps/bookshelf/src/viz/explainers/kernel-trust/KernelTrust.tsx",
+       "quote": "const JUDGE_FIRST = JUDGE_CURVE[0]; // ~0.09"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "A kernel offers no samples to pick and no surface to optimize. But a bug is a move too: a malicious program once got Lean's kernel to accept a proof of False.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Lean 4.32.2 release notes",
+       "url": "https://lean-lang.org/doc/reference/stable/releases/v4.32.2/",
+       "quote": "A malicious meta program can trick the kernel into accepting a proof of False"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "A formal proof is written in a precise artificial language, so only claims that can be stated in such a language can be checked this way.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Formal Proof: Theory and Practice (Harrison, Notices AMS 2008)",
+       "url": "https://www.cl.cam.ac.uk/~jrh13/papers/notices.pdf#page=1",
+       "quote": "precise artificial language that admits"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "An agent's word is a prediction. Tests sample it, judges grade it, critics attack it. At the limit, a small kernel checks rules instead.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GPT-f, arXiv 2009.03393",
+       "url": "https://arxiv.org/abs/2009.03393",
+       "quote": "Verification is fast and can be implemented in several hundreds lines of code"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "Proof, or it did not happen. Everything below the top rung is an engineering compromise with that sentence — and now you know exactly what is being compromised.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Lean 4.32.2 release notes",
+       "url": "https://lean-lang.org/doc/reference/stable/releases/v4.32.2/",
+       "quote": "This point release fixes a soundness bug in the kernel"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

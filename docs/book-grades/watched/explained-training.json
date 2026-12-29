@@ -1,0 +1,499 @@
+{
+ "slug": "explained-training",
+ "title": "Training",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "22542eb567775ca1",
+ "watchedAt": "2026-12-29T11:57:54.942Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6,
+  "depth": 8,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "Ch2 1:54–2:08 says warming up to η=0.6 makes a run work on the same bowl that Ch2 1:54 just showed diverging (0.6 × 6.9 ≈ 4.1 > 2). The warm run stays in a bounded jitter cloud, so a viewer learns something false. Ch2 1:38–1:44 says a rate 25× smaller cuts the loss floor 25-fold, yet the bars show 0.063 against 0.026 with no mention that the low run is still on the slope. Smaller misses: the 'third of a unit' at Ch2 0:50 has no source or defined unit, and the source notes disagree with the stage (curvature 7.8 vs 6.9 at Ch2 1:54; spreads 2.72/0.93/0.34 vs 2.39/0.83/0.27 at Ch3 0:48).",
+  "depth": "Mechanisms and numbers throughout: the condition number as the slowdown (ch1 0:59 to 1:34), the 2/λ divergence threshold (ch1 0:38), 1/√B noise (ch3 0:42), a bias-variance split that adds up to the third decimal (ch4 1:46 to 1:58), and the warmup as the answer to a divergence (ch2 1:43 to 2:08). It is held back by a few sketches standing in for results (the critical batch curve at ch3 1:54, the double-descent curve at ch4 2:08), and by Adam and momentum being treated only at the surface.",
+  "clarity": "The narration is short, speakable and one idea per beat, and the bowl, valley and noise cloud are introduced before they are used. Held back by terms that appear before they are explained: 'loss floor' (Ch2 0:58) and 'minibatch' (Ch3 0:32), and 'Adam' (Ch1 1:58) is never said to be an optimizer. The stiff model is called 'a plain parabola' (Ch4 0:52) but drawn as a straight line.",
+  "story": "There is a clean arc: 'still crawling toward the minimum' is planted at Ch1 0:25 and paid off by momentum at Ch1 1:34, and the schedule, batch and bias–variance chapters reuse the same bowl. The recap at Ch4 2:12–2:24 ties the ideas together. Held back by Ch4 turning from optimization to model capacity with no bridge sentence, and by the closing hook 'huge models can beat that trade' (Ch4 2:08) ending on an unexplained sketch.",
+  "visual": "Many frames carry the idea without the caption: the bowl and zigzag (ch1 0:38 to 0:50), the jitter cloud (ch2 0:46), and the one-slice bias-variance picture (ch4 1:24 to 1:35). Held back by the divergent zigzag, which runs off the top of the stage and through the caption (ch1 0:48 to 0:50); by the 'noise ÷ 8' ring, which shrinks only about a quarter (ch3 2:07 to 2:12); and by the dashed truth vanishing during the mean reveal (ch4 0:45 to 0:51).",
+  "sync": "Measured sync is excellent: picture within 27 to 29 ms of the voice, labels 0.2 to 0.4 s after their word, no number early, and no stretch of stillness. It is held back by ch4 0:45 to 0:51, where the narration says the mean 'hugs the hidden truth' while the truth curve is no longer drawn, so the comparison cannot be made on screen.",
+  "sound": "Line pace is 129–180 wpm and the chapters run 136–152 wpm, all inside the band, with no slips in any line. Loudness is even at about −17 LUFS and the longest pause is 1.55 s. Held back only by a few long, dash-broken sentences (Ch1 1:31; Ch3 1:33) and by the 'a little noise' line (Ch3 2:12) playing over the chart's noisiest line.",
+  "curiosity": "It ends on a sharp, open question: huge models can beat the bias-variance trade (ch4 2:08). The opening question 'why is this so hard?' (ch1 0:59) and the batch-size reversal (ch3 1:21) each set up a new mental model. Nothing points to the code or to the experiment behind the numbers, so the viewer has no way into the implementation."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "The divergent zigzag runs off the top of the stage and down through the caption text (0:48 to 0:50). It is clipped and overlaps the words the viewer is reading.",
+   "fix": "Stop the path at the stage edge, or scale the view so the divergence stays inside the stage and clear of the caption.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "'The shallow axis barely moves. Two hundred steps later, we're still crawling' is shown against a ball about 87% of the way to the minimum at step 200 (the source note says 13% is left). The claim is false by the scene's own numbers.",
+   "fix": "Say the shallow axis is still well short of the minimum after 200 steps, or change the rate so the stall is real, e.g. 'still about 13% of the way off'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:38",
+   "severity": "major",
+   "problem": "The step-300 bars read high 0.063 and low 0.026, about 2.4 times apart, but line 6 promises a 25-fold lower loss floor. The low run is still on the slope, and nothing on screen says so, so the viewer sees a contradiction.",
+   "fix": "Label the low run as still descending at step 300, or draw each run's floor bound beside its bar so the 25-fold ratio is visible.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:54",
+   "severity": "major",
+   "problem": "The frame '0.6 × 6.9 ≈ 4.1 > 2' says η=0.6 diverges on this bowl. The 'warmup to 0.6' run on the same bowl (1:57–2:08) then stays in a bounded jitter cloud. A viewer learns that warming up makes a diverging rate workable.",
+   "fix": "Make the post-warmup rate sit under 2/6.9 ≈ 0.29 (for example, warm up to 0.25) so the picture matches the math, and keep the cold-start 0.6 run diverging.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:38",
+   "severity": "major",
+   "problem": "The bars show high 0.063, low 0.026 and cosine 0.0046. Earlier the narration says the low rate's floor falls 25-fold (0:58–1:07), but the measured gap is 2.4×. The low run is still on the slope at step 300 (1:09–1:15), which explains the gap, but the chapter never says so, and no source line covers these numbers.",
+   "fix": "Say on screen and in the narration that the low run is still on the slope at step 300, so its number measures slow descent rather than the floor. Or measure both at convergence. Add a source or 'in this example run' to the sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:33",
+   "severity": "major",
+   "problem": "The bars 'average loss at step 300' show low = 0.026 and call it a final result, but the low-rate run is still on the slope at step 300 (1:09–1:15). The 25× smaller floor is not reflected (0.063 vs 0.026 is about 2.4×). Viewers will take 0.026 as where the low rate settles.",
+   "fix": "Run the low rate long enough to reach its floor before comparing, or label the bars as 'loss at step 300, still descending' and drop the implication that 0.026 is the floor.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:50",
+   "severity": "major",
+   "problem": "The chapter shows that a rate of 0.6 diverges on the steep rim (0.6 × 6.9 ≈ 4.1 > 2), then says warmup fixes it by running 'at full speed' at 0.6, and the warmed run stays bounded near the minimum. Nothing on screen explains why 0.6 is now safe.",
+   "fix": "Show that the bottom of the bowl is flatter than the rim, or add a line on how sharpness changes during training, so 0.6 is safe only where the curvature has dropped.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The low-rate run (η = 0.008) is painted in the high-rate red, over the high run's trail and jitter cloud, until the purple run appears at 1:08. The viewer cannot tell which run is on screen during the 'same start, low rate' line.",
+   "fix": "Clear the high-rate trail before the low run starts, and give the low run its own colour from its first step (as the purple run does later).",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "2:07",
+   "severity": "major",
+   "problem": "The label says 'batch 64: noise ÷ 8', but the noise ring shrinks only about a quarter (about 13 px to 10 px). The picture does not carry the factor the label states.",
+   "fix": "Scale the ring by 1/√B, so the batch-64 ring is one eighth the batch-1 radius.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The chapter's pace is typically 173 words a minute and reaches 180, above the 110 to 170 band. No slowing was applied to this chapter, unlike ch2 and ch4.",
+   "fix": "Re-read or lengthen the pauses so the typical line is at or under 170 words a minute.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:41",
+   "severity": "major",
+   "problem": "'Batch 1 races ahead' is drawn on a trace that spikes, while the batch-8 trace is already at the floor, so the picture shows batch 8 ahead, not batch 1. The narration's ordering (batch 1 ahead, batch 8 in between) is not what the chart shows.",
+   "fix": "Plot a smoothed or cumulative loss per example, or show loss at matched example counts, so the ordering of the three runs is visible and matches the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The label 'same truth, same noise' sits on sample 2, which is a fresh draw, while the narration says 'same noise, a fresh sample'. A viewer would take away that a fresh sample shares its noise.",
+   "fix": "Change the label to 'same truth, new noise' and say 'new noise' in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "The stiff fits are labelled 'degree 2, a parabola' but are drawn as straight lines across the whole range. A degree-2 fit to this S-shaped truth should bend. (Medium confidence at this resolution.)",
+   "fix": "Draw the actual degree-2 fits, or label them as straight lines (degree 1) and drop 'parabola'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "The narration says the mean 'hugs the hidden truth' from 0:42 to 0:51, but the dashed truth curve is no longer drawn; only the word 'truth' remains at the right edge, so the comparison cannot be seen.",
+   "fix": "Keep the dashed truth curve drawn under the white mean while the narration makes the comparison.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "Every 'stiff = degree 2, a parabola' fit is drawn as a straight line from 0:52 to 1:05. The bend the label promises never shows, so the bias argument rests on a line.",
+   "fix": "Use a truth and x-range where a degree-2 fit visibly bends, or relabel it 'degree 2 (almost a line here)' and say why.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "The stiff model is labelled 'degree 2, a parabola' and narrated as 'a plain parabola', but every fit and the average are drawn as straight lines (0:55–1:05). A viewer learns the wrong shape for a degree-2 fit.",
+   "fix": "Draw the actual degree-2 fits with their curvature, or relabel them as a degree-1 line and recompute the stiff bias and variance figures to match what is drawn.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The label 'same truth, same noise' and the narration 'same noise, a fresh sample of twelve' contradict each other. Resampling changes the noise, which is the whole source of variance.",
+   "fix": "Say 'same truth, new noise' on the label and in the line, and keep 'same noise' only for the ch2 schedule comparison, where it is meant.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "During the transition the '25 ÷ 1 = 25' label overlaps the 'learning rate' gauge and its label for about a second.",
+   "fix": "Fade the condition-number label out before the gauge fades in, or move the gauge.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The diverging zigzag crosses the caption text 'critical threshold'.",
+   "fix": "Draw the path behind the caption band, or fade it out where it reaches the caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "2:12",
+   "severity": "minor",
+   "problem": "The last frame stacks three trajectories (momentum, Adam, the 'crawl' curve) and four labels over the same bowl, and the 'crawl' label sits on the yellow path. The closing frame is hard to read.",
+   "fix": "End on a single trajectory with one label, or fade the earlier paths before the final caption.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "'Momentum shrinks the effective gap from the condition number down to its square root' reads as if the gap itself becomes √κ. The result is about the number of steps, (√κ−1)/(√κ+1) against (κ−1)/(κ+1).",
+   "fix": "Say 'the number of steps needed scales with the square root of the condition number' and put the rate formula on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:50",
+   "severity": "minor",
+   "problem": "The stage shows '0.6 × 6.9 ≈ 4.1 > 2', but the sourced check uses a curvature of 7.8 (0.6 × 7.8 ≈ 4.7). The conclusion holds, but the number on screen does not match the checked one.",
+   "fix": "Use the same curvature figure as the sourced check, or state where 6.9 comes from.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'Averaged over the last hundred steps, it sits about a third of a unit from the bottom' has no source line and an undefined unit.",
+   "fix": "Define the unit (for example, 'a third of the bowl's radius') and add a source or computation.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:54",
+   "severity": "minor",
+   "problem": "Source line 11 gives the rim curvature as about 7.8 (so 0.6 × 7.8 ≈ 4.7), but the stage shows 6.9 and 0.6 × 6.9 ≈ 4.1.",
+   "fix": "Make the source and the stage use the same curvature.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The 'distance to go' bar fills to only about a fifth by step 24, while the line says most of the distance is gone. The label and the fill point in opposite directions.",
+   "fix": "Rename it 'distance covered' and fill it toward full at the point the claim holds.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:07",
+   "severity": "minor",
+   "problem": "The 'epoch = one pass over the data' label sits beside the ball and jitter trail, so both are hard to read.",
+   "fix": "Move the label clear of the trail.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:50",
+   "severity": "minor",
+   "problem": "The stage shows the steep-rim curvature as 6.9 (0.6 × 6.9 ≈ 4.1), but the source note for the same line uses 7.8 (4.7). The on-stage arithmetic is self-consistent, yet the cited figure disagrees with it.",
+   "fix": "Confirm the curvature the scene actually uses, then make the stage number and the source note agree.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The rings are labelled 'mean distance, last 100 steps' and the bars 'average loss at step 300', but both use the same values (0.063, 0.026, 0.0046). The two quantities differ, and the chapter uses both.",
+   "fix": "Use one quantity throughout, or label the rings and the bars with their own units and say how they relate.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:57",
+   "severity": "minor",
+   "problem": "'ImageNet: warmup for 5 epochs' and 'epoch = one pass over the data' sit on top of the yellow trajectory and the ball, which makes them harder to read.",
+   "fix": "Move the labels off the path, to the margin of the bowl.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'Spread' is never defined on screen or in the narration. The on-stage values 2.39, 0.83, 0.27 also differ from the checked note's 2.72, 0.93, 0.34.",
+   "fix": "Define spread (for example, the standard deviation of the batch estimate) and make the sourced values match the scene.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "'640 × 1 = 80 × 8 = 10 × 64' packs three counts into one line; a newcomer cannot follow what each factor means.",
+   "fix": "Write '640 examples: 640 steps of 1, 80 steps of 8, 10 steps of 64'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The loss traces for batch 1, 8 and 64 are single runs with no '(an example)' or 'sketch' tag, while the bowl and critical-size charts are tagged. A viewer may read one run as measured data.",
+   "fix": "Tag the loss chart as an example run, as the other charts are tagged.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "At the start the three runner balls overlap, and later the 'batch 1' label is partly hidden under a ball (1:14).",
+   "fix": "Offset the three start positions slightly and move the labels off the balls and paths.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:51",
+   "severity": "minor",
+   "problem": "'ImageNet: batches of 8,000' appears on the stage, but no source for that figure is cited in this chapter.",
+   "fix": "Cite the source for the 8,000 batch size, or remove the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The sources give measured spreads of 2.72, 0.93 and 0.34. The stage shows 2.39, 0.83 and 0.27 for batches 1, 8 and 64.",
+   "fix": "Update the source note to the stage values, or the stage to the measured ones.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:54",
+   "severity": "minor",
+   "problem": "Source line 8 says the turning point is 'about batch 64 early in training', but the quoted caption does not give that number. The critical-size sketch sits on 64.",
+   "fix": "Remove the number from the paraphrase, or cite where it comes from.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:51",
+   "severity": "minor",
+   "problem": "'ImageNet: batches of 8,000' is a factual-looking number with no source in this chapter.",
+   "fix": "Cite a source (for example, Goyal et al., arXiv 1706.02677) or label it as illustrative.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "The chart is headed '640 examples each', but its axis stops at 128 without saying it is a zoom.",
+   "fix": "Label the axis 'first 128 examples', or show all 640.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:03",
+   "severity": "minor",
+   "problem": "The noise ring is a hollow circle that does not visibly change between batch 35 and batch 64. The 'noise ÷ 8' claim rests only on its label.",
+   "fix": "Scale the ring's radius with the noise (÷8), or drop the ring.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The 'batch 1' runner label is covered by the batch 8 ball.",
+   "fix": "Offset the runner labels from the balls.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The on-stage spreads (2.39, 0.83, 0.27) differ from the measured values in the source note (2.72, 0.93, 0.34). The stage roughly follows 1/√B, but the two sets of numbers disagree.",
+   "fix": "Re-run the spread measurement once and use the same figures on the stage and in the notes.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:51",
+   "severity": "minor",
+   "problem": "'ImageNet: batches of 8,000' is drawn on the stage with no narration and no matching source for that line.",
+   "fix": "Add a source for the 8,000 figure (or say 'batches of thousands'), or remove the label.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The ball covers the 'batch 1' label while the batch-64 and batch-8 labels overlap the paths, so the run names are partly hidden during the 'same start' section.",
+   "fix": "Offset the three run labels from the balls and give each its own leader line.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The caption says '64 points → 64 tugs' but only about 20 gradient arrows are drawn, so the picture undercounts the example.",
+   "fix": "Draw all 64 arrows, or draw a representative sample and label it as one.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The bars sum to 0.0678 (stiff) and 0.0292 (flexible), but the checkmarks say 'measured 0.0677' and 'measured 0.0293'. The narration's 'add up to the third decimal' is honest, but the check reads as an exact match.",
+   "fix": "Show the measured values at the same rounding as the bars, or label the check as agreement to the third decimal.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The degree-9 curves run flat along the top edge of the plot panel and beyond its right edge, so they are clipped at the plot boundary.",
+   "fix": "Clamp the plotted curves to the panel, or widen the y-range so the spikes fit.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The degree-9 curves leave the plot and are cut flat along its top edge, which reads as a rendering glitch.",
+   "fix": "Fade them out at the edge, or mark them 'off chart'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The stiff stack totals 0.0678, but the check mark beside it says 'measured 0.0677 ✓'.",
+   "fix": "Show the measured values to four decimals, or drop the check mark.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:12",
+   "severity": "minor",
+   "problem": "'Batches trade noise for speed' conflicts with Ch3's point that steps are not the honest cost. Batches trade noise for fewer steps, at the price of examples.",
+   "fix": "Change the line to 'batches trade noise for steps, and cost examples'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The degree-9 spaghetti runs off the top and bottom of the plot box at the edges, so the curves appear flattened along the box border in several frames.",
+   "fix": "Clip the curves to a slightly larger box, or limit the plotted x-range so the wild edge fits stay inside the frame.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1 at 1:20 to 1:34. The round bowl is shown as 'round bowl: 1 step' beside the steep axis's '1 step', with the gentle axis at '97 steps', and then 'κ = 25 measures the slowdown'. One picture carries the condition number as the cost of stretching, and the timing lands with the words.",
+ "confidence": "High for what the frames, the on-stage text and the measurements show, since I read all 36 pages and the 9 small-picture sheets. Medium on two visual calls: the straight 'parabola' fits (ch4 0:55) and the size of the noise ring (ch3 2:07). I did not hear the recording, so the judgement of the time-stretched lines and the pace is from measurements, not by ear.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 8,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6,
+   "depth": 8,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines carry a quote that supports them, and the inferred arithmetic holds: ch1 0:09 to 1:20 gives 50 steps at 2/26 and 97 steps at 1/25 under the same 0.05 tolerance, and ch4 1:46 gives 0.0169 + 0.0028 + 0.0481 = 0.0678. It is held back by ch2 1:38 (the bars read 0.063 and 0.026, about 2.4 times apart, but line 6 promises a 25-fold lower floor and nothing on screen connects the two), by ch4 0:55 (the stiff fits are labelled 'a parabola' and drawn straight), and by ch3 0:52 (the on-stage spreads 2.39, 0.83, 0.27 differ from the checked note's 2.72, 0.93, 0.34).",
+   "depth": "Mechanisms and numbers throughout: the condition number as the slowdown (ch1 0:59 to 1:34), the 2/λ divergence threshold (ch1 0:38), 1/√B noise (ch3 0:42), a bias-variance split that adds up to the third decimal (ch4 1:46 to 1:58), and the warmup as the answer to a divergence (ch2 1:43 to 2:08). It is held back by a few sketches standing in for results (the critical batch curve at ch3 1:54, the double-descent curve at ch4 2:08), and by Adam and momentum being treated only at the surface.",
+   "clarity": "Short, speakable lines, one idea per beat, and the stage text carries the symbols with words beside them. Held back by ch4 0:20, where the label 'same truth, same noise' sits on a fresh sample that the narration calls 'a fresh sample'; by ch3 1:33, where '640 × 1 = 80 × 8 = 10 × 64' is cryptic for a newcomer; by 'spread' (ch3 0:52) and 'eigenvalue' (ch1 0:11), which are never explained beyond a label.",
+   "story": "Four chapters build in order: an ill-conditioned valley, then schedules, then batch noise, then bias and variance. Planted questions get paid off: 'Why is this so hard?' (ch1 0:59) is answered by the split into two axes; 'So bigger batches win? Careful.' (ch3 1:21) is answered by charging examples, not steps; 'One honest wrinkle remains' (ch2 1:43) gets its warmup at 1:54. The closing recap reuses the valley and the bias-variance icons from earlier. Held back because the recap is a list of the four lessons rather than one last idea.",
+   "visual": "Many frames carry the idea without the caption: the bowl and zigzag (ch1 0:38 to 0:50), the jitter cloud (ch2 0:46), and the one-slice bias-variance picture (ch4 1:24 to 1:35). Held back by the divergent zigzag, which runs off the top of the stage and through the caption (ch1 0:48 to 0:50); by the 'noise ÷ 8' ring, which shrinks only about a quarter (ch3 2:07 to 2:12); and by the dashed truth vanishing during the mean reveal (ch4 0:45 to 0:51).",
+   "sync": "Measured sync is excellent: picture within 27 to 29 ms of the voice, labels 0.2 to 0.4 s after their word, no number early, and no stretch of stillness. It is held back by ch4 0:45 to 0:51, where the narration says the mean 'hugs the hidden truth' while the truth curve is no longer drawn, so the comparison cannot be made on screen.",
+   "sound": "The recording is clean: about -17 LUFS, peaks at -1.6 to -1.8 dB, no slips, pauses under 1.6 s, and numbers and symbols spoken as words. It is held back by pace: ch3 runs at 173 words a minute typically and up to 180, above the 110 to 170 band, with no slowing applied. ch2 and ch4 each had four lines time-stretched to 168, which can colour the voice; I did not hear the recording, so I cannot judge that by ear.",
+   "curiosity": "It ends on a sharp, open question: huge models can beat the bias-variance trade (ch4 2:08). The opening question 'why is this so hard?' (ch1 0:59) and the batch-size reversal (ch3 1:21) each set up a new mental model. Nothing points to the code or to the experiment behind the numbers, so the viewer has no way into the implementation."
+  },
+  {
+   "accuracy": "Ch2 1:54–2:08 says warming up to η=0.6 makes a run work on the same bowl that Ch2 1:54 just showed diverging (0.6 × 6.9 ≈ 4.1 > 2). The warm run stays in a bounded jitter cloud, so a viewer learns something false. Ch2 1:38–1:44 says a rate 25× smaller cuts the loss floor 25-fold, yet the bars show 0.063 against 0.026 with no mention that the low run is still on the slope. Smaller misses: the 'third of a unit' at Ch2 0:50 has no source or defined unit, and the source notes disagree with the stage (curvature 7.8 vs 6.9 at Ch2 1:54; spreads 2.72/0.93/0.34 vs 2.39/0.83/0.27 at Ch3 0:48).",
+   "depth": "Momentum is worked out properly: the optimal settings (α = 1/9, β = 4/9) do reach the 0.05 band in about 16 steps (Ch1 1:34–1:57, checked by hand), and the bias–variance split adds up (Ch4 1:46). Held back by the warm-up and critical-batch-size mechanisms being asserted over a sketch (Ch2 1:54; Ch3 1:54–2:01), and by Adam and batch normalization being named but not explained (Ch1 1:58; Ch1 2:12).",
+   "clarity": "The narration is short, speakable and one idea per beat, and the bowl, valley and noise cloud are introduced before they are used. Held back by terms that appear before they are explained: 'loss floor' (Ch2 0:58) and 'minibatch' (Ch3 0:32), and 'Adam' (Ch1 1:58) is never said to be an optimizer. The stiff model is called 'a plain parabola' (Ch4 0:52) but drawn as a straight line.",
+   "story": "There is a clean arc: 'still crawling toward the minimum' is planted at Ch1 0:25 and paid off by momentum at Ch1 1:34, and the schedule, batch and bias–variance chapters reuse the same bowl. The recap at Ch4 2:12–2:24 ties the ideas together. Held back by Ch4 turning from optimization to model capacity with no bridge sentence, and by the closing hook 'huge models can beat that trade' (Ch4 2:08) ending on an unexplained sketch.",
+   "visual": "Frames are clean, consistent and legible, and the bowl, zigzag, jitter cloud and bullseye carry their ideas without the caption (Ch1 0:38–0:50; Ch2 0:40–0:50; Ch4 1:24–1:35). Held back by the stiff 'parabola' drawn as a straight line (Ch4 0:52–1:05), a noise ring that does not visibly change (Ch3 2:03–2:09), a 'distance to go' bar that fills as the distance is covered (Ch2 0:34–0:38), and overlaps and clipping at Ch1 0:50, Ch2 2:07 and Ch4 0:28.",
+   "sync": "Labels land about 0.2–0.4 s after the word in every chapter, and the three loss bars arrive on 'six hundredths', 'three hundredths' and 'five thousandths' (Ch2 1:38–1:44). Motion is continuous with no long dead stretch. Held back slightly by the step counter reading 63 while the ball is already at the minimum (Ch1 1:26), and by the 'batch 1' label hidden behind a ball (Ch3 1:14).",
+   "sound": "Line pace is 129–180 wpm and the chapters run 136–152 wpm, all inside the band, with no slips in any line. Loudness is even at about −17 LUFS and the longest pause is 1.55 s. Held back only by a few long, dash-broken sentences (Ch1 1:31; Ch3 1:33) and by the 'a little noise' line (Ch3 2:12) playing over the chart's noisiest line.",
+   "curiosity": "Two sharp hooks leave a question to chase: 'adaptive methods can generalize worse' (Ch1 2:01) and 'huge models can beat that trade' (Ch4 2:08). The square-root momentum result (Ch1 1:46–1:57) is a memorable mental model. Held back because the double-descent hook is a numberless sketch, and a viewer has no way to check the claims from the book."
+  },
+  {
+   "accuracy": "Much of the sourcing holds up: the momentum result (16 steps, √25 = 5, step 1/9, momentum 4/9), the 0.077 rate against the 0.08 limit, and the stacked bars (0.0481 + 0.0028 + 0.0169 = 0.0678) all check out. Four on-stage claims are contradicted by the picture or by the chapter itself: ch1 0:25 says the shallow axis 'barely moves' while the ball is about 87% of the way to the minimum at step 200; ch2 1:33 reads the low-rate bar (0.026) as a floor though that run is still on the slope; ch2 1:50 calls 0.6 safe after warmup right after showing 0.6 × 6.9 diverging; ch3 1:41 says 'batch one races ahead' while the batch-8 trace is already at the floor. ch4 0:55 labels a straight-line fit as 'degree 2, a parabola'.",
+   "depth": "Mechanisms with numbers throughout: eigenvalues and the 2/λ stability limit (ch1 0:38–0:59), the momentum closed form (ch1 1:34–1:58), the cosine floor argument (ch2 0:50–1:33), 1/√B noise with examples-per-step accounting (ch3 0:42–1:33), and the bias–variance decomposition with stacked numbers (ch4 1:34–1:58). It is thinner on why warmup works (ch2 1:50–2:08) and on what the batch-size loss traces actually show (ch3 1:33–2:24), which an expert would ask about.",
+   "clarity": "Terms are defined on screen before they are used (eigenvalue = curvature, learning rate = how far each step moves, epoch = one pass over the data). Lines are short and speakable, and numbers are spelled out. Gaps: 'cosine' is never explained for a newcomer (ch2 0:12), and ch3 1:46 jumps to 'batch eight lands in between' with no setup.",
+   "story": "Chapter 1 poses 'Why is this so hard?' (ch1 1:00) and answers it, and the closing line of ch4 ('balance the two habits of error') is memorable and recaps the valley, schedule and batch threads. The weak joint is the move at ch4 0:00 from optimisation to generalisation, which has no bridge. Ch2's warmup thread is also left unresolved (see accuracy).",
+   "visual": "Most frames carry the idea: the bowl with its trail, the schedule plot beside the ball, the target rings for bias and variance, and the stacked error bar. Weak frames: ch2 1:00–1:07, where the low-rate run is drawn in the high-rate red over the old trail; ch3 1:14 and 1:41, where the loss traces are spikes that cannot show the claim; ch1 2:12–2:20, where three trajectories and their labels crowd the last frame. The 'noise ÷ 8' and 'cost × 64' icons in ch3 are labels rather than pictures.",
+   "sync": "Labels arrive with their words: 'twenty-five' and 'eigenvalue' within about 0.2 s (ch1 0:09–0:14), '16 steps' at ch1 1:46, 'cosine' at ch2 0:20, 'batch 64' at ch3 0:58. The measured lag is a median of 0.2–0.4 s and no number comes early. The problems are content, not timing: the ch3 1:41 label and the ch2 1:09 'still on the slope' frame both sit against pictures that say something different.",
+   "sound": "Per-line pace runs 127–180 wpm, with whole-chapter rates of 136–152 wpm, which sits inside the band. No slips in any chapter, loudness is about -17 LUFS with peaks under -1.6 dB, and the longest pause is 1.55 s. Numbers are spoken as words ('twenty-five', 'ninety-seven') and the scripts read well aloud. Four lines in ch2 and ch4 were sped up and then slowed, which a listener hears only as a normal pace.",
+   "curiosity": "The momentum result (ch1 1:46, 'square root of the condition number') and the double-descent sketch (ch4 2:00) both leave a sharp question that makes a viewer want the code or the papers. 'Steps are not the honest unit of cost' (ch3 1:21) is a mental model that transfers. The warmup ('our ramp: 25 steps') is the one hook left hanging."
+  }
+ ]
+}
