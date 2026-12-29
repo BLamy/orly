@@ -72,8 +72,8 @@ function buildScene() {
   const postLbl = vis(tl, 'postLbl', voice.on(1, 'post-training') - 0.1, voice.at(2) - 0.1);
   const question = vis(tl, 'question', voice.on(1, 'asks') - 0.1, voice.at(2) - 0.1);
   const fid = tl.channel('fid', 0);
-  tl.tween(fid, 1, { at: voice.on(1, 'fidelity#2') - 0.05, dur: 1.4, ease: ease.move });
-  const fidVis = vis(tl, 'fidVis', voice.on(1, 'fidelity#2') - 0.1, voice.at(2) - 0.1);
+  tl.tween(fid, 1, { at: voice.on(1, 'fidelity') - 0.05, dur: 1.4, ease: ease.move });
+  const fidVis = vis(tl, 'fidVis', voice.on(1, 'fidelity') - 0.1, voice.at(2) - 0.1);
 
   // line 2: five things fixed, one changes
   const locks = LOCKS.map((w, i) => vis(tl, `lock${i}`, voice.on(2, w) - 0.1, voice.at(3) - 0.2, 0.5, 0.6));

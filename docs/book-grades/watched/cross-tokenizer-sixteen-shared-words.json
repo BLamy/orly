@@ -1,0 +1,422 @@
+{
+ "slug": "cross-tokenizer-sixteen-shared-words",
+ "title": "Sixteen Shared Words",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "b03c3c57db9508e0",
+ "watchedAt": "2026-12-29T15:24:32.368Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 8,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.81,
+ "pass": false,
+ "notes": {
+  "accuracy": "Every figure I recomputed from the quoted table rows holds: 93.56 (ch1 0:57), 109,567 ÷ 170,354 = 64.32 (ch1 1:08), 6.44 (ch1 1:17), 93.92 / 93.54 / 97.67 (ch2 1:02), 96.3 / 96.1 / 98.4 gain ratios (ch2 1:16), 32.86 → 31.84 and 18 of 18 below (ch3 0:46–1:11), and the log arithmetic (ch3 0:19–0:26: −1.3863, −1.6094, gap 0.2231, gap² 0.0498). Held back by an unlabelled '= 0.01' loss at ch2 0:51, by the ch2 1:24–1:34 curve, and by 'at least 93.54 … on average' at ch2 1:01, which describes the lowest of three pair averages.",
+  "depth": "Ch1 covers the real traps: equal length is not enough, mismatch groups get no strict loss, and end markers are paired per sample with the byte count restarting. Ch2 gives the top-16 gather, re-normalisation and reverse-KL formula with real numbers, and ch3 reports the negative span-loss result across all 18 settings. Held back because k is never defined, reverse KL's behaviour on a truncated support is not discussed, and the gradient 'agreement' (0.030 → −0.021) is shown but never explained, so an expert still does not learn what the top-16 truncation costs the teacher.",
+  "clarity": "Ch1 is the model for the rubric: short beats, terms defined before use, speakable sentences. Ch2 and ch3 lose ground: 'k' appears on the stage at 1:27 with no definition, the bar numbers 6, 1, 13 … at ch2 0:19–0:35 are vocabulary column ids that read like a ranking, and 'agreement' and 'step 100' in ch3 1:12–1:23 are never defined.",
+  "story": "A real arc. Ch1 ends on a question ('which next tokens do we compare?'), ch2 answers it with the top-16 support, and ch3 returns to the mismatch groups that ch1 set aside and closes with 'more coverage alone is not the goal', the book's sharpest line. Held back a little because ch1 at 1:15–1:25 already says that adding the loss lowered scores at every setting, so ch3's 'what if' is pre-empted.",
+  "visual": "Chapter 1's byte ruler (0:08–0:24), chapter 2's top-16 and mass bars, and chapter 3's λ dial and 18-setting chart carry their ideas without the caption. Held back by: the faded 'teacher's own favourite' column (ch2 0:27), a gradient diagram titled Qwen → Llama that carries a Granite → Qwen value (ch3 1:16–1:23), yellow and green reverse-KL bars with no legend (ch2 0:46–0:52), and about three seconds of blank stage under chapter 1 line 7 (0:58–1:01).",
+  "sync": "Labels arrive about 0.1 to 0.4 s after their spoken number, nothing comes early, and motion lands on the named thing (the boundary at byte 2 at 0:26, 'strict match' at 0:31, 'end markers paired' at 0:50). It is held back by ch2 1:23–1:25, where '16 = the example script's setting' appears about two seconds after the narration names it.",
+  "sound": "Measured at 140, 122 and 133 words a minute overall, with line reads mostly 145–168 and no slips in any chapter. Costs: one chapter 2 line reads at 106 words a minute, under the 110 floor, and seven lines (four in chapter 1, three in chapter 3) were hurried and then slowed to 168 before timing, which can colour the voice. 'Ninety-three point five four percent' (ch2 1:01) is a clumsy number to hear.",
+  "curiosity": "The chapter 3 finding, that every added span loss lowers the full average, comes with a gradient reason and the instruction to judge added supervision by learning, which makes a viewer want the span-loss code and the sweep. Chapter 1's question about what the skipped 6.44 percent contains is sharp, but the book never comes back to it."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:51",
+   "severity": "major",
+   "problem": "A '= 0.01' value sits under the reverse-KL formula, labelled as 'add up the sixteen = the loss', and this frame has no 'made-up bars' tag. The paper gives no such number, so a viewer may take it as a real loss.",
+   "fix": "Tag the card 'made-up', or remove the number and keep only the summing bars.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "major",
+   "problem": "The k = 4…128 curve plots teacher probability mass, a probe with no training, but the narration says the compact comparison 'can preserve most of the measured gain'. Gain was measured only at k = 16 (and k = 128); 'k' is never defined on screen or in speech.",
+   "fix": "Define k on screen ('k = entries kept'), say 'keeps most of the teacher's probability' in the narration, and state that only k = 16 and k = 128 were trained.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "The label 'teacher's own favourite: not picked' points at a short, faded column. The teacher's favourite should be its tallest entry, but the tallest bars (1 and 2) are picked, so the picture shows a false favourite.",
+   "fix": "Draw the teacher's highest-scoring entry outside the student's 16, at the top of the teacher's bars, or relabel the faded column 'a low-scoring entry the student leaves out'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "major",
+   "problem": "The line 'not a universal optimum … preserve most of the measured gain' sits over a curve of teacher probability mass from before training (k = 4 to 128). It shows no training result and no gain, so the viewer cannot see the claim the line makes.",
+   "fix": "Show the trained full-average gain for k = 16 and k = 128 that the source cites, or say only what the curve shows: 'before training, 128 keeps 95.63 percent of teacher mass and 16 keeps 93.92'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "major",
+   "problem": "The closing chart shows teacher probability mass kept, which is measured before training, but the narration says a compact comparison 'can preserve most of the measured gain'. The curve also rises steadily with k, so a viewer reads bigger as better, the opposite of 'not a universal optimum'.",
+   "fix": "Change the last line to 'keeps most of the teacher's probability'. If 'gain' stays, show trained gains only for the two k values that were trained (16 and 128).",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "major",
+   "problem": "The gradient diagram is titled 'Qwen → Llama' but carries 'Granite → Qwen starts at −0.360', a value from another pair. That −0.360 is also far stronger than the 0.030 the line calls weak, and a viewer will read it as Qwen to Llama.",
+   "fix": "Label the annotation with its pair, or show all three pairs, and say in the line that one pair starts clearly against the strict signal.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "The accuracy axis runs from 31% to 33%, so the 1.02-point drop from 32.86 to 31.84 fills half the plot and reads as a much larger effect than it is.",
+   "fix": "Start the axis at 0, or mark it clearly as truncated and print the drop beside the line.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The 18 positive-weight drops range from 0.27 to 1.20 points, each from a single comparison on a two-task average, and the book presents them as settled. The title 'More Coverage, Less Learning' goes further than that. No spread or seed variance is shown.",
+   "fix": "State whether the paper reports variance or seeds. If it does not, say the drops are small and come from single runs, and soften the title or the claim to match.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The red '!' and ✗ sit on the final token of each row, but the mismatch that 'same length is not enough' describes is in the middle, over bytes 2–8.",
+   "fix": "Outline the bytes 2–8 span in red instead of the last token.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'The vocabularies overlap much less' is not shown against anything on screen, and the 64.32% figure is a Jaccard index that is never named.",
+   "fix": "Say 'about two-thirds of the combined entries are shared (109,567 of 170,354)'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "Ch1 states the ch3 result before ch3 asks the question: adding a loss on the 6.44% lowered the score at every setting tried. The ch3 'what if' reveal is pre-empted.",
+   "fix": "Keep the question in ch1 and hold the outcome for ch3's sweep, or reframe ch3 as explaining a known result.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The label '16 bytes = 16 bytes · same text ✓' puts the check mark on the equal-length count that the narration says is not enough, and the ✗ a second later contradicts it.",
+   "fix": "Show the ✓ only after the byte comparison, and keep the length count neutral ('16 = 16 bytes').",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The stage is blank for about three seconds while line 7 is spoken; the 93.56% bar does not start until 1:00.",
+   "fix": "Bring the bar in on the first word of line 7, or keep the end-marker picture on screen until 'ninety-four'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'The vocabularies overlap much less' sets a 64.32% vocabulary Jaccard beside a 93.56% share of student tokens. These are different measures, and 'much less' has no referent.",
+   "fix": "Say 'a set count of dictionary entries gives 64.32 percent' and drop 'much less', or name what is being compared.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'Benchmark score' is used before anyone says what it is; chapter 3 defines it as the mean of Math and Code.",
+   "fix": "Say 'the average of Math and Code' the first time, or move the definition earlier.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'Benchmark score' is used without saying it is the Math and Code average, and the claim that the added loss lowered it 'at every setting tried' gives no range or metric.",
+   "fix": "Say 'the average of the Math and Code scores' and give the range of drops on screen or in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The chapter closes by stating the chapter 3 result (added loss lowers scores) before its mechanism is shown, which removes the reveal from chapter 3.",
+   "fix": "Keep the question 'which next tokens do we compare?' and cut the result from this line.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "'Byte' and the ␣ space marker are never explained, so a newcomer cannot read the ruler or the tokens with confidence.",
+   "fix": "Add one line early on: 'byte = one unit of text; ␣ = a space'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Four lines in ch1 and three in ch3 were time-stretched to 168 wpm to fit their slots. That is the top of the band and can sound strained.",
+   "fix": "Shorten those lines so they fit at natural pace.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'Retain at least 93.54 percent … on average' is the lowest of three pair averages, not an average across pairs (which is about 95.0). The wording reads as a floor on the typical case.",
+   "fix": "Say that the lowest of the three pairs keeps 93.54 percent on average.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The bar labels 6, 1, 13, 3, 9, 16 … are vocabulary column ids, but they are not explained, and '1' sitting on a bar that is not the tallest reads like a rank.",
+   "fix": "Caption the labels 'column id' or drop them.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The stage-text sampler logged an unseparated run of digits, '61133916241171451015812', during 0:22–0:35, and no frame shows it. If it is rendered invisibly, it should not be on the stage.",
+   "fix": "Check the DOM for a hidden element; remove it or confirm it is not visible.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'Normalized again' is never explained; the bars just rescale, with no sign that each row now sums to one.",
+   "fix": "Say 'rescaled so each row adds up to one' and show the 'student = 1.00' and 'teacher = 1.00' labels during the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The yellow and green reverse-KL bars have no legend, so a viewer cannot tell which sign means the student's term is larger.",
+   "fix": "Add a two-item legend: 'student larger' and 'teacher larger'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The '= 0.01' sum appears with no 'made-up' tag on that frame and no source, so it reads as a real loss value.",
+   "fix": "Keep the 'made-up bars' tag on the frame, or write 'toy value' beside the number.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "not reported",
+   "severity": "minor",
+   "problem": "One chapter 2 line reads at 106 words a minute, under the 110 floor. Seven lines across chapters 1 and 3 were hurried and then slowed to 168 before timing, which can colour the voice.",
+   "fix": "Re-record the slowest line at a steadier pace, and re-record the hurried lines rather than time-stretching them.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The numbers 1 to 16 on the bars are ranks by score, but the stage never says so. Read as positions or IDs, they look arbitrary.",
+   "fix": "Label them 'rank 1 = highest score' the first time they appear.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The toy shows 16 of 28 entries, which looks like a large share, while the claim is about 16 of 109,567 real shared entries. The picture overstates how compact the comparison is.",
+   "fix": "Show '16 of 28 (toy)' next to '16 of 109,567 (real)', or drop the toy count from the frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The 96.1% lowest value for Granite to Phi cannot be checked on screen, because its full-vocabulary gain (5.94 points) and the Granite to Qwen gains are never printed.",
+   "fix": "Print each pair's full and top-16 gain, or add the arithmetic to the caption.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The '16 = the example script's setting' label appears about two seconds after the narration names the setting.",
+   "fix": "Move the label to the moment the narration says 'sixteen', or lengthen the pause before the chart.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The gold and green bars and the '= 0.01' total have no legend, and the 0.01 is illustrative, not from the paper.",
+   "fix": "Add a legend for the two colours and mark the bars and total as illustrative, as the 'made-up bars' label does elsewhere.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The Base row is labelled 'untrained: 26.96', which the quoted sources do not say. Base might mean something else, such as the model before distillation.",
+   "fix": "Cite the definition of Base, or use the paper's own term with a short gloss.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "At least one line in ch2 reads at 106 wpm, below the 110 floor, and the measure does not say which line it is.",
+   "fix": "Identify the slow line from the timing data and trim it, or tighten its pauses.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The vector diagram is titled 'Qwen → Llama' but carries a 'Granite → Qwen starts at −0.360' annotation, mixing two pairs. 'Agreement' (the cosine) and 'step 0 / step 100' are never defined.",
+   "fix": "Label the pair on the annotation or drop it, and define agreement as the cosine between the span and strict gradients.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The accuracy axis runs from 31 to 33 percent, so the 1.02-point drop looks steep. The on-screen '−1.02 points' helps, but the axis exaggerates the effect.",
+   "fix": "Start the axis at 30 percent or lower, or set the 1.02-point difference beside the baseline.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'Agreement' and 'span size ÷ strict size' are shown as numbers (0.030 to −0.021, 0.294 to 1.942) but never defined, so a viewer cannot tell what a value of 1.9 means.",
+   "fix": "Add one line defining each measure before its first number.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1, 0:16 to 0:41: both tokenizations sit on one byte ruler, the student's boundaries at 0, 2, 8, 15 and 16 against the teacher's, with its extra cut at 5. A viewer sees why the group at 2 is a strict match and why the group at 8 is not before any loss is named, which is the clearest picture of the whole idea.",
+ "confidence": "High on the visual, sync and arithmetic checks: I read all 19 frame pages and the six per-second sheets, and recomputed the table ratios, logs and sums. Medium on source accuracy: I checked the numbers against the excerpts given, not the paper or the code. I could not judge how the audio sounds beyond the measured figures (pronunciation, breath, the time-stretched lines), or whether the paper trains only at k = 16 and 128 as line 9 says.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 9,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Every figure I recomputed from the quoted table rows holds: 93.56 (ch1 0:57), 109,567 ÷ 170,354 = 64.32 (ch1 1:08), 6.44 (ch1 1:17), 93.92 / 93.54 / 97.67 (ch2 1:02), 96.3 / 96.1 / 98.4 gain ratios (ch2 1:16), 32.86 → 31.84 and 18 of 18 below (ch3 0:46–1:11), and the log arithmetic (ch3 0:19–0:26: −1.3863, −1.6094, gap 0.2231, gap² 0.0498). Held back by an unlabelled '= 0.01' loss at ch2 0:51, by the ch2 1:24–1:34 curve, and by 'at least 93.54 … on average' at ch2 1:01, which describes the lowest of three pair averages.",
+   "depth": "Ch1 covers the real traps: equal length is not enough, mismatch groups get no strict loss, and end markers are paired per sample with the byte count restarting. Ch2 gives the top-16 gather, re-normalisation and reverse-KL formula with real numbers, and ch3 reports the negative span-loss result across all 18 settings. Held back because k is never defined, reverse KL's behaviour on a truncated support is not discussed, and the gradient 'agreement' (0.030 → −0.021) is shown but never explained, so an expert still does not learn what the top-16 truncation costs the teacher.",
+   "clarity": "Ch1 is the model for the rubric: short beats, terms defined before use, speakable sentences. Ch2 and ch3 lose ground: 'k' appears on the stage at 1:27 with no definition, the bar numbers 6, 1, 13 … at ch2 0:19–0:35 are vocabulary column ids that read like a ranking, and 'agreement' and 'step 100' in ch3 1:12–1:23 are never defined.",
+   "story": "A real arc. Ch1 ends on a question ('which next tokens do we compare?'), ch2 answers it with the top-16 support, and ch3 returns to the mismatch groups that ch1 set aside and closes with 'more coverage alone is not the goal', the book's sharpest line. Held back a little because ch1 at 1:15–1:25 already says that adding the loss lowered scores at every setting, so ch3's 'what if' is pre-empted.",
+   "visual": "The picture carries the idea in each chapter: the byte ruler with the group brackets snapping onto shared boundaries (ch1 0:12–0:48), the log-space bars that visibly sum to −1.6094 (ch3 0:19–0:26), and the λ chart whose points match Table 11. Held back by a red '!' and ✗ on the final token at ch1 0:21–0:24, which does not point at the mismatched middle span, and by the unlabelled 0.01 card at ch2 0:51.",
+   "sync": "Labels land on their words: the three timed ch1 labels appear 0.1 s after the word, and the bars in ch1 1:00–1:17 and ch3 1:02–1:12 arrive as the numbers are spoken. Picture and sound stayed within 30 ms. Held back by thin sampling (three timed labels in ch1, one each in ch2 and ch3), by the one ch2 label that appears 1.6 s before its word, and by stretches where little moves while the voice builds a point (ch2 0:52–0:58, ch3 0:37–0:44).",
+   "sound": "Measured recording: no slips in any chapter, loudness around −17.5 LUFS, no music to compete with the voice, and line-by-line pace of 145–168 wpm in ch1, 106–168 in ch2 and 133–168 in ch3. Held back because seven lines the voice had hurried through were slowed to 168 wpm before timing, so they sit at the fast edge of the band, and one ch2 line runs at 106 wpm with a 1.84 s pause.",
+   "curiosity": "Sharp, repeatable claims: 'Counting dictionary entries does not tell you which tokens the student actually uses', 'the teacher's own favourite: not picked', 'more coverage alone is not the goal'. It names the source files, but a viewer is never shown a line of token_alignment.py, which would make the byte check tangible."
+  },
+  {
+   "accuracy": "Every number I could recompute holds: 109,567 ÷ 170,354 = 64.32%, ln 0.25 + ln 0.4 = −1.6094 with a gap of 0.2231, 5.68 ÷ 5.90 = 96.3%, and 31.84 − 32.86 = −1.02. Two chapter 2 claims outrun what is drawn: the 'not a universal optimum … measured gain' line at 1:23 sits over a teacher-probability curve from before training, and the 'teacher's own favourite' label at 0:27 points at a short, faded bar.",
+   "depth": "Goes past an overview: the 1:2 mismatch group and why it gets no strict loss (ch1 0:34–0:41), the top-k renormalisation that changes which distribution is compared (ch2 0:34–0:43), and the span loss worked through in logs (ch3 0:17–0:26). It stops short where an expert would press: the gradient evidence is shown only for Qwen to Llama (ch3 1:16–1:23), and the chapter 2 mass probe is never linked to the training results it is meant to explain.",
+   "clarity": "A newcomer gets the byte ruler at a glance (ch1 0:08–0:24), and each beat carries one idea. Several terms arrive before they are explained: 'normalized' (ch2 0:34), 'reverse KL' (ch2 0:45), 'structural gap' (ch3 0:26), and 'benchmark score' (ch1 1:15), which only chapter 3 defines as the mean of Math and Code. Chapter 1 at 1:05 sets a 64.32% vocabulary Jaccard beside a 93.56% token share with 'much less' and no shared measure.",
+   "story": "Chapter 1 plants 'which next tokens do we compare?' at 1:26, and chapter 2 answers it with the student's top 16 at 0:19. Chapter 3 opens with 'what if we supervise the groups that strict matching skips?' (0:00), and closes on 'more coverage alone is not the goal' over a three-stage pipeline (1:23–1:35), the strongest line in the book. Chapter 2 ends weakest, on an unlabelled curve.",
+   "visual": "Chapter 1's byte ruler (0:08–0:24), chapter 2's top-16 and mass bars, and chapter 3's λ dial and 18-setting chart carry their ideas without the caption. Held back by: the faded 'teacher's own favourite' column (ch2 0:27), a gradient diagram titled Qwen → Llama that carries a Granite → Qwen value (ch3 1:16–1:23), yellow and green reverse-KL bars with no legend (ch2 0:46–0:52), and about three seconds of blank stage under chapter 1 line 7 (0:58–1:01).",
+   "sync": "Measured labels arrive a median 0.1 s after their word in chapters 1 and 3, and none is late. Motion lands on the words: the 1:1 and 1:2 groups (ch1 0:29 and 0:36), the squared gap (ch3 0:23), and the 31.84% label (ch3 0:58). The one gaps are the blank stage in chapter 1 at 0:58–1:01 and the 109,567 label in chapter 2 at 0:16, which the narration never mentions; the one timed chapter 2 label appears 1.6 s before its word, which is allowed for a name.",
+   "sound": "Measured at 140, 122 and 133 words a minute overall, with line reads mostly 145–168 and no slips in any chapter. Costs: one chapter 2 line reads at 106 words a minute, under the 110 floor, and seven lines (four in chapter 1, three in chapter 3) were hurried and then slowed to 168 before timing, which can colour the voice. 'Ninety-three point five four percent' (ch2 1:01) is a clumsy number to hear.",
+   "curiosity": "The chapter 3 finding, that every added span loss lowers the full average, comes with a gradient reason and the instruction to judge added supervision by learning, which makes a viewer want the span-loss code and the sweep. Chapter 1's question about what the skipped 6.44 percent contains is sharp, but the book never comes back to it."
+  },
+  {
+   "accuracy": "Every figure I could recompute from the quoted tables holds: 109,567 ÷ 170,354 = 64.32% (ch1 1:08–1:16); teacher mass kept 93.92 / 93.54 / 97.67% (ch2 1:02–1:14); gain retained 96.3 / 96.1 / 98.4% (ch2 1:16–1:23); log 0.25 = −1.3863 and gap² = 0.0498 (ch3 0:19–0:26); all 18 positive-weight settings below baseline (ch3 1:02–1:11). It is held back by ch3 0:52–1:11, which presents drops of 0.27 to 1.20 points, each from a single comparison with no spread shown, as settled, and by ch1 1:15, where 'benchmark score' is never defined (it is the Math and Code average).",
+   "depth": "The mechanisms are real and traceable: byte-offset alignment, strict 1:1 groups, top-k selection with re-normalised reverse KL, the mass probe taken before normalisation, the log-squared span loss, and a 6-by-3 sweep. It is held back by the explanation of why extra supervision hurts, which is one gradient sentence at ch3 1:11–1:23 with no account of why a log-probability MSE term would pull against the strict loss. The per-task split is also missing: Table 11 at λ = 1.5 gives Math 26.60 to 25.44 and Code 39.11 to 38.24, which would show whether both tasks fall.",
+   "clarity": "The narration is one idea per beat, and the ch1 question 'which next tokens do we compare?' is answered in ch2. It is held back by terms that drift: 'mismatch group' in ch1, 'span' and 'skipped' in ch3 for the same objects. The byte ruler and the ␣ space marker in ch1 (0:08–0:31) are never explained. The bar numbers 1 to 16 in ch2 (0:21–1:34) are ranks, but nothing says so. The gradient 'agreement' in ch3 (1:12–1:23) is never defined.",
+   "story": "The arc is clear: ch1 finds the mismatch and plants a question, ch2 answers it with top-k selection, and ch3 tests supervising the skipped groups and reverses the expectation. The closing line 'more coverage alone is not the goal' is memorable. It is held back by ch1 1:15–1:28, which states the ch3 result ('lowered the benchmark score at every setting tried') before any mechanism is shown, so the ch3 'better?' at 0:35–0:44 has no reveal left to deliver.",
+   "visual": "The frames are clean and legible at stage size, colour is consistent (student blue, teacher purple, strict green, mismatch amber dashes), and the byte ruler carries chapter 1 well. It is held back by the ch3 accuracy axis running 31% to 33% (0:41–1:02), so a 1.02-point drop fills half the plot and exaggerates the effect. Also, ch2 1:14 shows full-vocabulary outlines with no numbers for the Granite pairs, and the 16-of-28 toy at ch2 0:24–1:34 looks like a far larger share than 16 of 109,567.",
+   "sync": "Labels arrive about 0.1 to 0.4 s after their spoken number, nothing comes early, and motion lands on the named thing (the boundary at byte 2 at 0:26, 'strict match' at 0:31, 'end markers paired' at 0:50). It is held back by ch2 1:23–1:25, where '16 = the example script's setting' appears about two seconds after the narration names it.",
+   "sound": "Overall pace is 140 wpm in ch1, 122 in ch2 and 133 in ch3, with most lines at 145 to 168. Ch2 has at least one line at 106 wpm, below the 110 floor, though the measure does not say which line. Seven lines (four in ch1, three in ch3) had to be time-stretched to 168, the top of the band, which can sound strained. There are no slips, the loudness is about −17 LUFS, numbers are spelled out for the ear, and λ and k are never spoken.",
+   "curiosity": "It ends on a sharp, testable claim and a line worth repeating. The sources point to specific files (token_alignment.py, topk_byte_align_ctkd.py, run script), which invites a viewer to read the code. It is held back a little because the gradient section points at a reason without showing it."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.88,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 8,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.81,
+   "scores": {
+    "accuracy": 8,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

@@ -1,0 +1,406 @@
+{
+ "slug": "arxiv-filler-tokens",
+ "title": "Reading Between the Dots",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "8d5572457ded6f9b",
+ "watchedAt": "2026-12-29T15:19:26.465Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.81,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most figures match their quotes: 54 to 72, 31 to 61, 15.8 to 3-4, 94.3, 39.2 and 28.2, and 14 + 62 = 76. Three claims overreach. Ch3 1:22 calls the toy's full flip 'the same causal pull at scale', but the paper only moves the donor answer from rank 96 to rank 11. Ch4 0:37 places an equations value of 82.1%, which the paper gives with no judge, inside the 'with a judge' 82-93% bracket. Ch4 1:22 presents 'tested by its own authors' as a caveat 'from the paper' with no source for it.",
+  "depth": "The controls are the strength: ablation, transplant, the 96 to 11 rank move, the judge's fall to 28-39% on random addends, and the early-layer noise caveat are the edge cases an expert wants. Held back by the toy, a two-layer, six-position machine that never explains why filler positions can carry serial steps at all. The two-fact result of 21% to 24% (ch1 0:35) bounds the claim but is left unexplained on screen.",
+  "clarity": "Most beats are speakable, and the on-screen terms (hidden state, residual stream, rank, transplant) are defined as they arrive. The gaps are 'attention' and 'softmax' at ch2 0:10, which are never explained; the unnarrated 21 to 24 caption at ch1 0:35; and 'early layers', which means early filler positions in the narration but early network layers on the ch4 sketch, and the next caveat calls those noisy.",
+  "story": "The arc runs from question (ch1) to a built toy (ch2) to fingerprints (ch3) to real results (ch4) to implications (ch5). The planted questions pay off: 'do the dots do work?' is answered in ch1 and ch4, 'is a trillion parameter model this tidy?' gets 'mostly yes' at ch4 0:22, and 14 + 62 = 76 returns in ch5. The closing line, 'you cannot verify what you cannot see', lands on a clean last frame.",
+  "visual": "The toy frames are clean and legible. The relay grids, the red ablation crosses, and the transplant panel (ch3 1:14-1:22) carry the idea without the caption. Held back by low-contrast or overlapping text: 'behavioral oversight' is nearly invisible on the dark stage (ch1 1:06), 'mostly yes' is teal over a teal heatmap (ch4 0:22), and in ch5 0:57 the 'not its claims' bubble overlaps the fading meter while 'the recording of its computation' crosses the dot track. The ch4 heatmaps are generic sketches, which are labelled as such.",
+  "sync": "Labels land on their words: 0.1 to 0.5 s after the word for the timed labels in most chapters (ch1 0:22, ch2 0:49, ch4 0:37). Numbers appear with their words: 72% at ch1 0:28, the rank labels 96 and 11 at ch3 1:36 to 1:39, and the random-addend bar at ch4 1:51. The one late label is 'oversight follows the full trace' at ch5 1:05, about 1.5 s after the words are said.",
+  "sound": "The recording is clean: no slips, even loudness at -17.3 LUFS with a -1.8 dB peak, and most lines read at 150-168 wpm. Held back by ch5 (153-174, usually 167) and ch3 (up to 173), where lines press the ceiling of the band, and by ch2, where three lines were time-stretched to fit the picture. Some long dash-filled sentences, such as ch1 0:36, are hard to say in one breath.",
+  "curiosity": "The relay-versus-scenery pair is a memorable model: the same answer from different wiring, and an ablation that tells them apart. 'The model fails by failing to compose' (ch4 1:02) and 'a closed model can't be checked this way' (ch5 1:09) leave sharp questions. Nothing points to the paper's code or released pipeline, so the viewer has no next step to take the question further."
+ },
+ "issues": [
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The toy's reading slot is labelled 'question', and its operands are also part of the question. The paper's relay runs answer to filler to question, where 'question' means the prompt. A viewer can take the two relays for different mechanisms or lose track of which 'question' is meant.",
+   "fix": "Label the reading slot 'answer' and the operands 'question' in the toy, and state once on screen that the toy mirrors the paper's answer-to-filler-to-question relay.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "The narration calls the toy's transplant 'the same causal pull at scale'. In the paper the donor answer moves from rank 96 to rank 11, not to the top, so the toy's full flip to 7 overstates it. 'Up to rank eleven' also reads as a rise when the rank number falls.",
+   "fix": "Say the donor answer climbs from rank 96 to rank 11, still not the top answer. Describe the change as the rank number falling, and show the rank scale before the numbers.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "The '82-93%' bracket is labelled as judged results on the harder tasks, but it spans DeepSeek's equations bar, which is grey (no-judge only). The quoted source for that bar (section 6.4) is the no-judge top-2 figure of 82.1%, so the judge claim mixes measures.",
+   "fix": "Drop equations from the bracket, or label that bar 'no judge' and say so in the narration (for example: 'with a judge on the first two; top-2 without one on equations').",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "major",
+   "problem": "'Intermediates' is the chapter's central term and is never defined. 'Judge' is used without being said to be a model. Both are used as if the viewer already knows them.",
+   "fix": "Add a plain gloss on first use, such as 'intermediates: the partial results on the way, like 7 and 6 before 13', and 'a judge: a second model that picks from the list'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "The 'Sonnet judge, correct answers only' chart shows the equations bar in grey only, with no teal judge value. Its one value, 82.1%, is the top-2 numeric-token figure the paper gives without a judge. The 82-93% bracket that the narration calls 'with a judge' includes it.",
+   "fix": "Show the equations judge value, or mark the equations bar as no-judge and keep it out of the judge bracket.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "Introduced under 'Now the caveats, from the paper', the 'biggest' caveat that the work was tested by its own authors is the book's own judgment. None of the quoted sources says it, and the stage repeats it as a label on the open-weights panel.",
+   "fix": "Cite a source for the caveat, or present it as the narrator's view and drop the 'from the paper' framing for this line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "The bracket 'with a judge … 82–93%' covers DeepSeek's 2-fact (82.3), letters (92.7) and equations (82.1). The equations figure is the top-2 result with no judge, drawn as a grey no-judge bar inside the judged bracket. The narration says all of it is with a judge.",
+   "fix": "Take equations out of the judged bracket and show its 82% as a labelled no-judge figure, or say 'with a judge on two-fact and letters, 82 to 93 percent; equations is 82 percent without a judge'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'The work must be happening in the hidden states' overstates the evidence. The accuracy gain and the causal results show that filler positions carry task information, not that all the work sits there.",
+   "fix": "Soften to 'the work has to be happening in the hidden states behind them' or 'most likely'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The caption 'two-fact addition: only 21% to 24%' sits under the small-equations chart with no narration. It reads as the equations result, and it is a different task with a different setting.",
+   "fix": "Narrate it (for example: 'on two-fact addition the gain is only 21 to 24'), or move it out of the equations chart.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The 'behavioral oversight' label and its eye-with-cross are dim grey on the near-black stage, and at this size they are close to invisible.",
+   "fix": "Raise the contrast to match the other labels.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "An unnarrated caption, 'two-fact addition: only 21% → 24%', sits between the 'fact + arithmetic' and 'small equations' bars. It is a different task, and it reads as part of the equations result.",
+   "fix": "Narrate it, or give it its own labelled panel.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The example uses ten dots, and the chart at 0:28 says '100-500 dots'. Neither the narration nor the screen connects the two, so a viewer may take ten dots as the paper's setup.",
+   "fix": "Add a short note that the example uses ten dots for clarity and the paper uses 100 to 500.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The on-stage caption 'two-fact addition: only 21% → 24%' is never narrated. It is the one result that undercuts the 'dots help' thread, and a viewer sees it with no words to explain it.",
+   "fix": "Add it to line 2 of the narration, e.g. 'On two-fact addition the gain is small: twenty-one to twenty-four percent.'",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says 'the paper' about fifteen times, but the video never names it. The title and authors appear only in the sources panel.",
+   "fix": "Name the paper once in line 0, and put its title on the stage in chapter 1.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The layer-one relay arrows are still on screen when the narration says 'Layer two is the reader'. The question-to-slot arrows arrive about 3 s later.",
+   "fix": "Swap the arrows as soon as the layer-two line starts.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "'Softmax' and 'attention' are used without a plain definition. 'Renormalize' at ch3 0:41 is also undefined.",
+   "fix": "Gloss attention as 'which earlier spot a position reads from' on first use, and define renormalize in a few words.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "In the layer frames the lock icon overlaps the top-right corner of the 'known answer 13' box.",
+   "fix": "Move the lock off the box edge, or inset it inside the box.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The 15.8% and 3-4% bars are labelled 'no dots' and 'with dots', but the quoted sentences do not state the condition, so the labels are unverified.",
+   "fix": "Quote the paper's own condition wording in the sources, or label the bars with the paper's terms.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The stage says 'copy the dots' notes over' and the narration says 'hidden states', but the paper's 96-to-11 result is a KV-cache transplant. The narration then says 'the same causal pull' without noting the difference on screen.",
+   "fix": "Before the 96-to-11 line, put on screen that the paper transplants the KV cache and this toy copies hidden states.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The narration says the toy splices hidden states and then says the paper reports the same effect. The paper transplants the donor's KV cache at the filler positions, and the difference is not stated on screen.",
+   "fix": "Say once that the paper splices the attention cache, not hidden states.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The labels 'hop 1: question → dots' and 'hop 2: dots → operands' sit between the two matrices. The direct model's bottom row is beside 'hop 1', but its bold cells point at the operands.",
+   "fix": "Put the hop labels under the relay matrix only.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The bars label 15.8% 'no dots' and 3-4% 'with dots'. The quoted sentences give 'peaks at 15.8% at layer 40' and 'drops to 3-4% at the same layer' but do not name the conditions.",
+   "fix": "Check the paper's figure for the conditions. If they are not confirmed, label the bars with the quoted wording.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The 'relay' and 'lens' rings sit on top of the matrix cells they name and hide those cells during the closing summary.",
+   "fix": "Move the rings beside the matrix, or outline the cells without covering them.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The narration says 'the same causal pull at scale'. The paper transplants the donor's KV cache at the filler positions; the toy copies hidden states. The difference appears only in the source notes, not in the video.",
+   "fix": "Add a clause to line 5 or 6: 'The paper splices the cache at those positions; the toy copies the hidden states.'",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "'Mostly yes' is teal text on a teal heatmap, so it is faint and partly lost in the grid.",
+   "fix": "Place the label on a dark plate or outline it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "'77 the judge's pick' is on screen for about 13 seconds and is never identified. The later sketch shows A1 and A2 without numbers, so the figure has no referent.",
+   "fix": "When the number first appears, say that the paper's first addend is 77, the second is 35, and their sum is 112.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The anatomy sketch puts the retrieved fact A1 in the top rows, labelled 'early layers', which the next caveat calls noisy. The narration means early filler positions, but the sketch has no position axis. The 'wrong answer' tag sits over the filler dots, not the answer.",
+   "fix": "Label both axes (filler position across, layer down), say 'early in the filler' for the position claim, and move the 'wrong answer' tag to the answer.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The 'sketch of the paper's Figure 3' is a drawn blob diagram with an invented sum region in late layers. The caption says 'sketch', but the narration presents its anatomy as a finding and the picture has no scale.",
+   "fix": "Label it 'illustration, not data' on the stage, or show the paper's own figure with its layer range marked.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The 'not its claims' bubble overlaps the fading 'lens + judge' meter, and 'the recording of its computation' is drawn across the dot track and the magnifier. This is the chapter's key phrase, and it is hard to read.",
+   "fix": "Fade the meter out before the bubbles appear, and move the phrase above the track with clear space around it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The chapter runs fast, usually about 167 wpm with lines up to 174, which is at or past the top of the pace band. The closing lines are the ones that need room.",
+   "fix": "Slow the closing lines to about 160 wpm, or let the 'keep the access' beat breathe.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "Line 2, the argument that a claim of failure is cheap to check and a claim of success needs evidence, has no source. The moral at 1:18, 'keep the traces, keep the access', is the book's policy advice. The quoted source supports only 'not safe', 'partially closable' and 'opaque is not unauditable'.",
+   "fix": "Mark line 2 as the narrator's argument, and frame the 1:18 moral as a recommendation rather than the paper's conclusion.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The narration says 'oversight follows the full trace', where the paper says monitorability is a property of the full computational trace. The on-screen line 'oversight follows the full trace' also arrives 1.5 s after its word, at 1:05.",
+   "fix": "Use the paper's term, and bring the on-screen line up to the word.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The label 'oversight follows the full trace' appears about 1.5 s after the words are spoken, so it lands after the phrase.",
+   "fix": "Bring the label in on the word 'oversight', or fade it in across the start of the phrase.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapter reads at 153 to 174 wpm (usually 167), at or above the 170 top of the band. The rest of the book averages 136 to 149. A newcomer has less room to follow the closing argument.",
+   "fix": "Slow the read by about 10% or add a pause between the sentences of lines 4 to 6, then re-time.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch3 1:22 to 1:39: the donor's notes are copied into the relay model, and it answers 7 on the same prompt that gives 13 in the direct model. The table flips from 13 to 7 in one step while the direct model stays at 13. It shows in one picture that the dots carry the answer, and it makes the transplant idea concrete.",
+ "confidence": "High on the visuals, on-stage text timing and sync, which I checked frame by frame and against the measured numbers. Medium on the paper figures: I checked them against the quotes in the brief, not the paper. I could not judge which dot each layer-one arrow starts from in ch2 at 0:31 to 0:35, because I couldn't zoom into the frames. I could not judge the audio beyond the measured pace, loudness and slips. I did not open the grader-*.jsonl files in the watched folder, so this grade is my own.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 9,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every line traces to a quote, and the headline numbers check out: 54 to 72, 31.1 to 61.0, 15.8 to 3-4, rank 96 to 11, and 39.2 and 28.2 for random addends. Held back by ch4 0:37, where the 82-93% bracket is labelled as judged, but the DeepSeek equations bar is the no-judge top-2 figure (82.1%). Also ch3 0:36 labels 15.8% 'no dots' and 3-4% 'with dots', which the quoted sentences do not say. Ch1 0:36 says the work 'must be happening in the hidden states', which the paper's causal result does not establish.",
+   "depth": "The controls are the strength: ablation, transplant, the 96 to 11 rank move, the judge's fall to 28-39% on random addends, and the early-layer noise caveat are the edge cases an expert wants. Held back by the toy, a two-layer, six-position machine that never explains why filler positions can carry serial steps at all. The two-fact result of 21% to 24% (ch1 0:35) bounds the claim but is left unexplained on screen.",
+   "clarity": "The sentences are short and speakable, and each toy step is one beat, so ch2 and ch3 are followable. Terms pile up without definition: 'intermediates' first appears at ch4 0:16 and is never glossed, 'judge' is never said to be a model, and 'softmax' (ch2 0:12) and 'renormalize' (ch3 0:41) go unexplained. In ch3 0:25 the toy's reading slot is labelled 'question', while the paper uses 'question' for the prompt.",
+   "story": "The arc is clear: ch1 asks whether the dots do work, ch2 and ch3 build a machine and its fingerprints, ch4 gives the findings at honest size, and ch5 turns to oversight. The planted 'Is a trillion parameter model this tidy?' (ch2 1:29) is paid off by ch4's caveats. ch5's 'you cannot verify what you cannot see' (1:29-1:33) returns to ch1's 'reasoning you can read = oversight' (0:51).",
+   "visual": "The toy frames are clean and legible. The relay grids, the red ablation crosses, and the transplant panel (ch3 1:14-1:22) carry the idea without the caption. Held back by low-contrast or overlapping text: 'behavioral oversight' is nearly invisible on the dark stage (ch1 1:06), 'mostly yes' is teal over a teal heatmap (ch4 0:22), and in ch5 0:57 the 'not its claims' bubble overlaps the fading meter while 'the recording of its computation' crosses the dot track. The ch4 heatmaps are generic sketches, which are labelled as such.",
+   "sync": "Labels land on the words, mostly within half a second, and the picture stays within 33 ms of the sound. The transplant flip (ch3 1:22) lands with the narration. Small lags: ch2 0:38 still shows the layer-one arrows when the narration has moved to layer two, the 54% bar in ch1 0:27 arrives after 'fifty four', and in ch5 1:05 'oversight follows the full trace' appears about 1.5 s after its words.",
+   "sound": "The recording is clean: no slips, even loudness at -17.3 LUFS with a -1.8 dB peak, and most lines read at 150-168 wpm. Held back by ch5 (153-174, usually 167) and ch3 (up to 173), where lines press the ceiling of the band, and by ch2, where three lines were time-stretched to fit the picture. Some long dash-filled sentences, such as ch1 0:36, are hard to say in one breath.",
+   "curiosity": "The relay-versus-scenery pair is a memorable model: the same answer from different wiring, and an ablation that tells them apart. 'The model fails by failing to compose' (ch4 1:02) and 'a closed model can't be checked this way' (ch5 1:09) leave sharp questions. Nothing points to the paper's code or released pipeline, so the viewer has no next step to take the question further."
+  },
+  {
+   "accuracy": "Most figures match their quotes: 54 to 72, 31 to 61, 15.8 to 3-4, 94.3, 39.2 and 28.2, and 14 + 62 = 76. Three claims overreach. Ch3 1:22 calls the toy's full flip 'the same causal pull at scale', but the paper only moves the donor answer from rank 96 to rank 11. Ch4 0:37 places an equations value of 82.1%, which the paper gives with no judge, inside the 'with a judge' 82-93% bracket. Ch4 1:22 presents 'tested by its own authors' as a caveat 'from the paper' with no source for it.",
+   "depth": "Ch3 separates the relay, the ablation and the transplant as three tests, and ch4 gives real intermediates together with their failure modes and caveats, which is more than a glossy overview. It stops short in places. The 77 at ch4 0:12 is never tied to the paper's A1, the LLM judge is never described, and ablation exists only in the toy.",
+   "clarity": "Most beats are speakable, and the on-screen terms (hidden state, residual stream, rank, transplant) are defined as they arrive. The gaps are 'attention' and 'softmax' at ch2 0:10, which are never explained; the unnarrated 21 to 24 caption at ch1 0:35; and 'early layers', which means early filler positions in the narration but early network layers on the ch4 sketch, and the next caveat calls those noisy.",
+   "story": "The arc runs from question (ch1) to a built toy (ch2) to fingerprints (ch3) to real results (ch4) to implications (ch5). The planted questions pay off: 'do the dots do work?' is answered in ch1 and ch4, 'is a trillion parameter model this tidy?' gets 'mostly yes' at ch4 0:22, and 14 + 62 = 76 returns in ch5. The closing line, 'you cannot verify what you cannot see', lands on a clean last frame.",
+   "visual": "The toy frames are clear and the large pages read at stage size. The ch2 lens grid and the ch5 wall and lock carry their ideas without relying on captions. What holds it back is ch3's dense attention grids, where the relay ring at 1:45 covers the cells it names, and the hop labels at 0:25, which sit beside the direct model's operand cells. The ch4 sketch is labelled as a sketch but has no position axis.",
+   "sync": "The labels that could be timed appear 0.1 to 0.5 s from their words, and motion lands on the marked words (ch1 0:41 'identical', ch3 1:00 the '0'). The one real lag is ch5 1:05, where 'oversight follows the full trace' arrives 1.5 s after its words. Nothing is cut off at the end of any chapter.",
+   "sound": "The pace is 126 to 173 words a minute, with most lines between 146 and 167, every word was heard, there are no slips, and there is no music to fight the voice. The script is written for the ear. It is heavy going at ch3 0:41, where 'forbid the final layer from reading the filler positions and renormalize' asks a lot of a listener, and 'softmax' is spoken with no gloss.",
+   "curiosity": "The hooks are strong: 'is a trillion parameter model this tidy?' and 'you cannot verify what you cannot see' both leave a sharp question open, and the closed-model point is left unresolved at 1:08. The sources are the paper, a blog post and Wikipedia, with no link to code, so the book pulls harder toward reading the paper than toward looking at the code."
+  },
+  {
+   "accuracy": "Most lines match their quotes: ch1 0:12 to 0:36 (54→72, 31→61, nearly doubles), ch3 1:22 (rank 96→11), ch5 0:53 (silicon 14, 14+62=76). The weak point is ch4 0:37: 'with a judge … eighty two to ninety three percent' covers the equations figure of 82.1%, which the source gives as a top-2 result with no judge. The grey no-judge bar in that column shows it, but the bracket and narration present it as judged. In ch3 1:22 the narration says 'the same causal pull at scale' without saying the paper transplants a KV cache while the toy copies hidden states.",
+   "depth": "The mechanisms are concrete: a two-hop attention relay (ch3 0:12), a logit lens over every layer and position (ch2 0:49), ablation and transplant (ch3 0:41 to 1:22), and a judge that only chooses among surfaced candidates (ch4 1:35). The caveats are real: noisy early layers (ch4 1:09), the two-fact gain of only 21%→24% (ch1 0:35), and closed models that cannot be read (ch5 1:08). It stops short of 8 because the decoder is only described (top-50 list, judge) and the 21%→24% result is never explained.",
+   "clarity": "Terms are defined on screen as they arrive: 'residual stream = each spot's running notes' (ch2 0:53), 'rank 1 = the model's top choice' (ch3 1:36), 'open weights = anyone can download it' (ch1 0:20). Lines are speakable and numbers are said as words. Held back by 'the paper' being spoken throughout but never named on the stage (from ch1 0:00), and by ch4 0:26 to 0:43, which packs four figures and three methods into one line.",
+   "story": "The arc is clear: a question (ch1 0:48, 'a reasoning trace you can read is oversight'), a machine built to answer it (ch2), fingerprints (ch3), the verdict at its honest size (ch4), then what can and cannot be verified (ch5). The 13 toy is reused, ch4 calls its sketch 'our toy', and ch5's silicon example echoes ch1's 14 + 62. The closing line, 'you cannot verify what you cannot see' (ch5 1:29), lands after the closed-model panel.",
+   "visual": "The frames are legible at 776 px, and the diagrams carry the idea without the caption: the relay matrices and the 0-vs-13 ablation table (ch3 0:56 to 1:11), and the lens grid filling with 7, 6 and 13 (ch2 1:00 to 1:16). The weaker frames are the ch4 'sketch of the paper's Figure 3' (ch4 0:44 to 1:10), a drawn blob diagram with no data behind it, and a lock icon that overlaps the answer box in the ch2 layer frames (0:11). Last frames are clean.",
+   "sync": "Labels land on their words: 0.1 to 0.5 s after the word for the timed labels in most chapters (ch1 0:22, ch2 0:49, ch4 0:37). Numbers appear with their words: 72% at ch1 0:28, the rank labels 96 and 11 at ch3 1:36 to 1:39, and the random-addend bar at ch4 1:51. The one late label is 'oversight follows the full trace' at ch5 1:05, about 1.5 s after the words are said.",
+   "sound": "The recording is clean: -17.3 LUFS, no slips, no music, longest pause 1.62 s. The chapter averages run 136 to 149 wpm, but ch5 runs 153 to 174 (usually 167), at or above the 170 top of the band, and three lines in ch2 were squeezed to 168 to fit the picture. Held back by ch5 hurrying the closing argument (ch5 0:00 to 1:33).",
+   "curiosity": "The closing question, whether this can read a closed model (ch5 1:09, answer no), is a sharp one a viewer will carry away. The logit lens, the relay and the transplant are reusable mental models (ch2 1:00, ch3 1:36). It never shows the code or how the decoder is run, so the pull to go and look at the code is weaker than the pull to go and read the paper."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 9,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.81,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

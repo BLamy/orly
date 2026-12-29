@@ -506,7 +506,7 @@ export function Render({ s }: { s: SceneState }) {
       {/* head glyph and hands */}
       {headPath > 0.01 && <HeadGlyph x={hP[0]} y={hP[1]} opacity={headPath} />}
       {s.get(S.sensors) > 0.01 && (
-        <Label x={hP[0]} y={hP[1] + 66} size={26} color={SOFT} opacity={s.get(S.sensors)}>
+        <Label x={Math.min(hP[0], 1010)} y={hP[1] + 66} size={26} color={SOFT} opacity={s.get(S.sensors)}>
           stereo cameras + inertial sensor
         </Label>
       )}

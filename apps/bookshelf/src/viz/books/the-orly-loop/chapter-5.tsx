@@ -108,7 +108,7 @@ function buildScene() {
   tl.tween(approval, 1, { at: voice.on(1, 'merging'), dur: 0.5, ease: ease.enter });
   tl.tween(approval, 0, { at: voice.at(2) + 0.6, dur: 0.4, ease: ease.move });
   const waiting = tl.channel('waiting', 0);
-  tl.tween(waiting, 1, { at: voice.on(1, 'nothing'), dur: 0.5, ease: ease.enter });
+  tl.tween(waiting, 1, { at: voice.on(1, 'production'), dur: 0.5, ease: ease.enter });
   const waitOut = tl.channel('waitOut', 0);
   tl.tween(waitOut, 1, { at: voice.at(4), dur: 0.5, ease: ease.move });
 

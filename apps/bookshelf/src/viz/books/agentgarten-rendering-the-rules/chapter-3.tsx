@@ -1,536 +1,700 @@
-// Rendering the Rules — Chapter 3: A bounded memory for a long stream
-//
-// Backing (AgentGarten, https://github.com/MirroS-Lab/AgentGarten @ 06bb4621deb9b380c34abb6dac42fe0b31eec2e3;
-// local checkout verified at that commit):
-//   wm/networks/cosmos3/streaming.py           StreamPolicy (block_frames=4, sink_frames=5, history_frames=44,
-//                                              train_frames=61; capacity = sink + history = 49);
-//                                              StreamPolicy.positions (TOP_ALIGNED: shift = max(0, next_frame
-//                                              + block_frames − train_frames); sink keeps f < sink_frames);
-//                                              Cosmos3Stream.start (prefill C0, record=True, reference=True),
-//                                              denoise (record=False), commit (record=True → frame_ids, _trim),
-//                                              _trim (keep range(sink) + the last capacity−sink frames; a
-//                                              frame-major retain of both token kinds)
-//   wm/networks/cosmos3/streaming_attention.py StreamAttentionCache
-//   paper arxiv:2610.12374 §3.5, Appendix C; README inference loop
-//
-// Illustrative data: the bead schedule below is exact StreamPolicy arithmetic for the production
-// defaults — at s=57 recent IDs 13…56 (positions 13…56); at s=61 recent IDs 17…60 → positions
-// 13…56 and the active block 61…64 → 57…60; at s=65 recent IDs 21…64 → 13…56. It is policy
-// arithmetic, not measured model output; the noisy "denoising states" and key angles are display
-// only. Remapping rotary coordinates never rewinds the simulated world: frame IDs keep advancing.
-//
-// Machine: ONE train of frame beads on two calibrated rulers (true frame IDs above, rotary
-// positions below). Five gold sink beads never move, 44 blue recent beads slide, a four-bead
-// active block sits outside the budget until committed. Each bead carries paired R/G tokens, a
-// key glyph that re-rotates with its position, and a value dot that only translates.
-import type { ReactElement } from 'react';
-// Standalone blog sections load these scenes without ChapterPlayer's math stylesheet.
-import 'katex/dist/katex.min.css';
-import { CAMERA_HOME, Camera, MathLabel, Timeline, cameraInterp, colors, ease, mulberry32 } from '../../core';
+// Rendering the Rules, chapter 3: a row of frame beads in a fixed tray of 49 slots: one gold reference, a block of
+// four committed beside it, five gold sink beads that never move and 44 blue recent ones that slide; the oldest
+// leave with their geometry, rotary positions stop at the training horizon, keys turn while values slide, and in
+// training the old beads are roughened while the reference stays locked.
+import { Camera, Timeline, cameraInterp, ease, mulberry32, voiceTrack } from '../../core';
 import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { Brace } from '../../primitives';
+import recording from './chapter-3.voice.json';
+import {
+  BEAD_H,
+  BEAD_W,
+  BLUE,
+  BLUE_LIT,
+  Bead,
+  BraceH,
+  CastDefs,
+  DIM,
+  GEO,
+  GEO_LIT,
+  GOLD,
+  GOLD_LIT,
+  IMG,
+  IMG_LIT,
+  INK,
+  Label,
+  Lock,
+  SOFT,
+  Speckle,
+  arrowHead,
+  bump,
+  clamp01,
+  lerp,
+  smooth,
+  stag,
+  mono,
+} from './cast';
 
-const { ACCENT, SECONDARY, POSITIVE, WARM, NEGATIVE, MUTED, TEXT, PANEL, font } = colors;
+const voice = voiceTrack(recording);
+const UID = 'agentgarten-rendering-the-rules-3';
+const WRONG = '#ff6a4d';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+// ── policy (StreamPolicy defaults) ─────────────────────────────────────────
+const SINK = 5;
+const RECENT = 44;
+const BLOCK = 4;
+const HORIZON = 61;
 
-export const CAPTIONS = [
-  'A live renderer cannot keep every earlier frame forever. The stream needs useful history without a growing memory bill.',
-  'The stream starts by publishing one clean reference frame with its matching geometry and text context.',
-  'Four latent frames form the next block. Denoising reads the completed history without adding unfinished predictions to it.',
-  'Only a clean block is committed. Its image and geometry keys and values then become history for the next block.',
-  'The default policy keeps five sink frames and forty-four recent frames. The current block sits outside that retained budget.',
-  'When the budget fills, older recent frames leave together with their geometry tokens. The sink prefix remains in place.',
-  "Beyond the training horizon, the next block's rotary coordinates stop advancing, while recent history shifts to precede it.",
-  'Retained keys are rotated into their new coordinates. Values move without rotation, and geometry still follows the true simulation time.',
-  'Geometry guides the frame, replay trains its history encoding, and a bounded cache carries that history forward as rendering continues.',
+// ── layout ─────────────────────────────────────────────────────────────────
+const BY = 250;
+const X0 = 74;
+const P = 21;
+const slotX = (s: number) => X0 + P * s;
+const blockX = (j: number) => 1134 + 21 * j;
+const TRAY = { x0: 58, x1: 1094, y0: 204, y1: 278 };
+const RULER_Y = 314;
+const POS_Y = 384;
+const POS_LABEL_Y = 420;
+const PP = (1197 - X0) / 64;
+const posX = (p: number) => X0 + PP * p;
+const HORIZON_X = posX(HORIZON - 0.5);
+
+// ── training perturbations of history beads: one of four, equally likely (an example draw) ──
+const rand = mulberry32(17);
+/** 0 none, 1 contrast, 2 noise, 3 blur, for tray slots 0..48 (slot 0, the reference, is never changed) */
+const PERTURB = Array.from({ length: 49 }, (_, s) => {
+  const r = Math.floor(rand() * 4);
+  return s === 0 ? 0 : r;
+});
+const firstOf = (k: number) => PERTURB.findIndex((v, s) => v === k && s > 6);
+
+// ── timeline ───────────────────────────────────────────────────────────────
+const NAMES = [
+  'life', 'train', 'tray', 'cut', 'gauge', 'growLabel', 'fixedLabel', 'l0Out', 'empty',
+  'refDrop', 'rg', 'textCard', 'refTag', 'l1Out',
+  'blockIn', 'denoise', 'reads', 'gate', 'l2Out',
+  'commit', 'committedLabel', 'saved', 'gloss', 'nextIn', 'l3Out',
+  'fill', 'tick1', 'sinkGold', 'sinkBrace', 'recentBrace', 'sum', 'outside', 'l4Out', 'rulerTop',
+  'cleanB', 'evict', 'shift', 'commit2', 'block3In', 'tick2', 'sinkStay', 'l5Out',
+  'posRuler', 'horizon', 'stuck', 'shiftPos', 'trueLabel', 'l6Out',
+  'keyR', 'keyG', 'geoIncl', 'vals', 'content', 'l7Out',
+  'pC', 'pN', 'pB', 'alone', 'gaze', 'refLock', 'trainLabel',
 ] as const;
+type Num = (typeof NAMES)[number];
 
-// ---------------------------------------------------------------------------
-// Module-scope data — the real StreamPolicy defaults and their exact arithmetic.
-// ---------------------------------------------------------------------------
+const HOME: CameraState = { x: 640, y: 360, k: 1 };
+const ZOOM_REF: CameraState = { x: 180, y: 272, k: 2.8 };
+const ZOOM_BEAD: CameraState = { x: slotX(5), y: 280, k: 3.0 };
 
-export const POLICY = { block_frames: 4, sink_frames: 5, history_frames: 44, train_frames: 61 } as const;
-export const CAPACITY = POLICY.sink_frames + POLICY.history_frames; // 49
-/** Stream states the scene steps through: next_frame s after each commit. */
-export const S_LIST = [1, 5, 57, 61, 65, 69, 73] as const;
-const MAX_F = 80;
-
-/** StreamPolicy.positions, TOP_ALIGNED. */
-export const rotaryPos = (f: number, s: number): number => {
-  const shift = Math.max(0, s + POLICY.block_frames - POLICY.train_frames);
-  return f < POLICY.sink_frames ? f : f - shift;
-};
-/** Cosmos3Stream._trim: which committed frames survive at next_frame = s. */
-export const retainedIds = (s: number): number[] => {
-  const all = Array.from({ length: s }, (_, f) => f);
-  if (s <= CAPACITY) return all;
-  return [...all.slice(0, POLICY.sink_frames), ...all.slice(s - (CAPACITY - POLICY.sink_frames))];
-};
-
-interface Place { slot: number; present: number; pos: number; current: boolean }
-/** Where frame f sits when the stream's next_frame is s (slot ≥ 49 = the active block area). */
-function place(f: number, s: number): Place {
-  const pos = rotaryPos(f, s);
-  if (f >= s + POLICY.block_frames) return { slot: CAPACITY + (f - s), present: 0, pos, current: false };
-  if (f >= s) return { slot: CAPACITY + (f - s), present: 1, pos, current: true };
-  if (f < POLICY.sink_frames) return { slot: f, present: 1, pos, current: false };
-  const lo = Math.max(POLICY.sink_frames, s - POLICY.history_frames);
-  const slot = POLICY.sink_frames + (f - lo);
-  return { slot, present: f >= lo ? 1 : 0, pos, current: false };
-}
-/** PLACES[k][f] for every state and frame — precomputed, sampled purely. */
-const PLACES: Place[][] = S_LIST.map((s) => Array.from({ length: MAX_F }, (_, f) => place(f, s)));
-
-/** Which frame occupies a slot at state s (for ruler labels); −1 = empty. */
-function frameAtSlot(slot: number, s: number): number {
-  if (slot >= CAPACITY) return s + (slot - CAPACITY);
-  if (slot < POLICY.sink_frames) return slot < s ? slot : -1;
-  const lo = Math.max(POLICY.sink_frames, s - POLICY.history_frames);
-  const f = lo + (slot - POLICY.sink_frames);
-  return f < s ? f : -1;
-}
-
-const rand = mulberry32(7);
-const JITTER = Array.from({ length: MAX_F }, () => ({ dy: (rand() - 0.5) * 2, dx: (rand() - 0.5) * 2 }));
-const keyAngle = (pos: number) => pos * 23; // illustrative rotary phase per position
-
-// ---------------------------------------------------------------------------
-// Layout. Tape at y = 330; rulers at 268 / 392; braces and labels within y ≤ 580.
-// ---------------------------------------------------------------------------
-
-const X0 = 90;
-const SP = 19;
-const GAP = 34;
-const TAPE_Y = 330;
-const BEAD_W = 14;
-const BEAD_H = 26;
-const slotX = (slot: number) =>
-  slot < CAPACITY ? X0 + slot * SP : X0 + CAPACITY * SP + GAP + (slot - CAPACITY) * SP;
-const TRAY = { x0: X0 - 8, x1: slotX(CAPACITY - 1) + BEAD_W + 8 };
-const CUR = { x0: slotX(CAPACITY) - 8, x1: slotX(CAPACITY + 3) + BEAD_W + 8 };
-const RULER_UP = TAPE_Y - 62;
-const RULER_DN = TAPE_Y + 62;
-const LABEL_SLOTS = [0, 4, 5, 12, 20, 28, 36, 44, 48, 49, 52];
-const TRAIN_N = 70;
-
-// ---------------------------------------------------------------------------
-// Timeline — nine fixed caption windows (0.5 + 8i, dur 8; the last 7.5 so it ends at 72), 72 authored seconds.
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const n = (k: string, v = 0) => tl.channel(k, v);
-  const to = (ch: ChannelRef<number>, v: number, at: number, dur = 0.6, e = ease.enter) =>
-    tl.tween(ch, v, { at, dur, ease: e });
-  const B = (i: number) => 0.5 + 8 * (i - 1);
+  voice.captions(tl);
+  const cam = tl.channel<CameraState>('cam', HOME, cameraInterp);
+  const ch = {} as Record<Num, ChannelRef<number>>;
+  for (const n of NAMES) ch[n] = tl.channel(n, 0);
+  const go = (n: Num, at: number, dur = 0.6, e = ease.enter, to = 1) => tl.tween(ch[n], to, { at, dur, ease: e });
+  const D = voice.duration;
+  go('life', 0, D, ease.linear);
 
-  const trainO = n('trainO'); // beat 1: the unbounded train
-  const trainU = n('trainU');
-  const trayU = n('trayU'); // bounded tray + rulers draw-on
-  const beadO = n('beadO'); // the retained beads
-  const curO = n('curO'); // the active block
-  const phase = n('phase'); // index into S_LIST (fractional = mid-commit)
-  const noiseLvl = n('noiseLvl'); // denoising state of the active block
-  const startLbl = n('startLbl');
-  const legendO = n('legendO');
-  const denoiseLbl = n('denoiseLbl');
-  const countO = n('countO');
-  const commitLbl = n('commitLbl');
-  const ffLbl = n('ffLbl');
-  const braceU = n('braceU');
-  const capLbl = n('capLbl');
-  const trimLbl = n('trimLbl');
-  const rulerLblO = n('rulerLblO');
-  const horizonLbl = n('horizonLbl');
-  const rotLbl = n('rotLbl');
-  const badgeO = n('badgeO');
-  const finalO = n('finalO');
-  const chipO = n('chipO');
+  // line 0: every frame kept grows memory without end; a fixed tray instead
+  go('train', 0.05, voice.on(0, 'useful') - 0.05, ease.linear);
+  go('gauge', 0.05, 0.5);
+  go('growLabel', voice.on(0, 'cannot') - 0.1, 0.5);
+  go('tray', voice.on(0, 'useful') - 0.05, 0.8, ease.move);
+  go('cut', voice.on(0, 'without') - 0.05, 0.9, ease.move);
+  go('growLabel', voice.on(0, 'without') - 0.1, 0.4, ease.enter, 0);
+  go('fixedLabel', voice.on(0, 'without') + 0.1, 0.5);
+  go('l0Out', voice.end(0) + 0.6, 0.5);
 
-  CAPTIONS.forEach((text, i) => tl.caption({ at: B(i + 1), dur: i < 8 ? 8 : 7.5, text }));
+  // line 1: the reference, with its geometry and text
+  go('empty', voice.at(1) - 0.1, 0.6);
+  tl.tween(cam, ZOOM_REF, { at: voice.at(1), dur: 1.1, ease: ease.move });
+  go('refDrop', voice.on(1, 'publishing') - 0.05, 0.7, ease.move);
+  go('refTag', voice.on(1, 'reference') - 0.1, 0.5);
+  go('rg', voice.on(1, 'matching') - 0.05, 0.6, ease.pop);
+  go('textCard', voice.on(1, 'text') - 0.1, 0.6, ease.move);
+  go('l1Out', voice.end(1) + 0.4, 0.5);
+  tl.tween(cam, HOME, { at: voice.end(1) + 0.4, dur: 1.0, ease: ease.move });
 
-  // 1 — the train grows toward the edge; the camera follows, then the tray is revealed
-  to(trainO, 1, 0.5, 0.6);
-  to(chipO, 1, 0.8);
-  to(trainU, 1, 0.8, 3.2, ease.linear);
-  tl.tween(cam, { x: 780, y: 330, k: 1.18 }, { at: 1.4, dur: 1.6, ease: ease.move });
-  tl.tween(cam, CAMERA_HOME, { at: 4.2, dur: 1.4, ease: ease.move });
-  to(trainO, 0, 4.6, 1.0, ease.move);
-  to(trayU, 1, 4.8, 1.4, ease.draw);
-  tl.hold(B(1) + 7, 0.8);
+  // line 2: a block of four outside, denoised, reading the history but not added to it
+  go('blockIn', voice.on(2, 'four') - 0.05, 0.8, ease.move);
+  go('denoise', voice.on(2, 'denoising'), 1.6, ease.linear);
+  go('reads', voice.on(2, 'reads') - 0.05, 0.9, ease.draw);
+  go('gate', voice.on(2, 'without') - 0.05, 0.5, ease.pop);
+  go('l2Out', voice.end(2) + 0.35, 0.5);
 
-  // 2 — s = 1: the clean reference bead enters at the permanent left end
-  // a gentle push that keeps the whole tray, both ruler names and the sink end in frame
-  tl.tween(cam, { x: 610, y: 330, k: 1.2 }, { at: B(2), dur: 1.2, ease: ease.move });
-  to(beadO, 1, B(2) + 0.6, 0.8);
-  to(startLbl, 1, B(2) + 1.8);
-  to(legendO, 1, B(2) + 2.8);
-  tl.hold(B(2) + 7, 0.8);
+  // line 3: only a clean block is committed: 1 + 4 = 5; image and geometry together; next block
+  go('commit', voice.on(3, 'only'), voice.after(3, 'committed') - voice.on(3, 'only'), ease.move);
+  go('committedLabel', voice.on(3, 'committed') - 0.1, 0.5);
+  go('saved', voice.on(3, 'image') - 0.05, 1.4, ease.linear);
+  go('gloss', voice.on(3, 'keys') - 0.1, 0.5);
+  go('nextIn', voice.on(3, 'next') - 0.1, 0.6, ease.move);
+  go('l3Out', voice.end(3) + 0.45, 0.5);
 
-  // 3 — the active block glows outside the cache; sampled denoising states
-  to(startLbl, 0, B(3));
-  to(legendO, 0, B(3)); // fully hidden: beats 3–4 put their own labels in this band
-  // whole tray stays in view (reference at the left end, active block at the right), slight push right
-  tl.tween(cam, { x: 620, y: 330, k: 1.1 }, { at: B(3), dur: 1.3, ease: ease.move });
-  to(curO, 1, B(3) + 0.6, 0.8);
-  tl.set(noiseLvl, 1, B(3) + 0.6);
-  tl.set(noiseLvl, 0.65, B(3) + 2.0);
-  tl.set(noiseLvl, 0.35, B(3) + 3.2);
-  tl.set(noiseLvl, 0.12, B(3) + 4.4);
-  to(countO, 1, B(3) + 1.4);
-  to(denoiseLbl, 1, B(3) + 1.8);
-  tl.hold(B(3) + 7, 0.8);
+  // line 4: fast forward to frame 57; 5 sink + 44 recent = 49; the block sits outside
+  go('fill', voice.on(4, 'default'), voice.on(4, 'five') - voice.on(4, 'default') - 0.05, ease.linear);
+  go('tick1', voice.on(4, 'default'), voice.on(4, 'five') - voice.on(4, 'default') - 0.05, ease.linear);
+  go('sinkGold', voice.on(4, 'five') - 0.05, 0.6);
+  go('sinkBrace', voice.on(4, 'five') - 0.05, 0.6);
+  go('rulerTop', voice.on(4, 'five') - 0.05, 0.5);
+  go('recentBrace', voice.on(4, 'forty-four') - 0.05, 0.6);
+  go('sum', voice.on(4, 'frames#2') - 0.05, 0.6, ease.pop);
+  go('outside', voice.on(4, 'outside') - 0.05, 0.6);
+  go('l4Out', voice.end(4) + 0.6, 0.5);
 
-  // 4 — commit: the clean block slides into the tape (s: 1 → 5)
-  to(denoiseLbl, 0, B(4));
-  tl.set(noiseLvl, 0, B(4));
-  tl.tween(cam, { x: 640, y: 330, k: 1.1 }, { at: B(4), dur: 1.3, ease: ease.move });
-  to(phase, 1, B(4) + 0.8, 1.5, ease.move);
-  to(commitLbl, 1, B(4) + 2.6);
-  tl.hold(B(4) + 7, 0.8);
+  // line 5: the oldest four recent beads leave with their geometry; the sink stays; still 49
+  go('cleanB', voice.on(5, 'budget') - 0.1, 0.9, ease.linear);
+  go('evict', voice.on(5, 'older') - 0.05, 1.6, ease.move);
+  go('shift', voice.on(5, 'together') + 0.1, 1.0, ease.move);
+  go('commit2', voice.on(5, 'together') + 0.3, 1.0, ease.move);
+  go('tick2', voice.on(5, 'together') + 0.3, 0.9, ease.linear);
+  go('block3In', voice.on(5, 'tokens') + 0.1, 0.6, ease.move);
+  go('sinkStay', voice.on(5, 'sink') - 0.05, 0.6);
+  go('l5Out', voice.end(5) + 0.6, 0.5);
 
-  // 5 — fast-forward to s = 57; the full 5 + 44 + 4 view with braces
-  to(commitLbl, 0, B(5));
-  tl.tween(cam, CAMERA_HOME, { at: B(5), dur: 1.2, ease: ease.move });
-  to(beadO, 0.12, B(5) + 0.2, 0.4, ease.move);
-  to(countO, 0, B(5) + 0.2, 0.4); // the braces + capacity formula carry the count from here on
-  to(ffLbl, 1, B(5) + 0.2, 0.3);
-  tl.set(phase, 2, B(5) + 0.7);
-  to(beadO, 1, B(5) + 0.8, 0.7, ease.move);
-  to(ffLbl, 0, B(5) + 2.2, 0.5);
-  to(braceU, 1, B(5) + 1.6, 1.2, ease.draw);
-  to(capLbl, 1, B(5) + 3.0);
-  tl.hold(B(5) + 7, 0.8);
+  // line 6: a rotary ruler; the next block's positions stop at 57; recent history shifts left
+  go('posRuler', voice.at(6) - 0.1, 1.0, ease.draw);
+  go('horizon', voice.on(6, 'training') - 0.1, 0.6, ease.move);
+  go('trueLabel', voice.on(6, 'next') - 0.05, 0.5);
+  go('stuck', voice.on(6, 'stop') - 0.05, 0.9, ease.move);
+  go('shiftPos', voice.on(6, 'shifts') - 0.1, 1.0, ease.move);
+  go('l6Out', voice.at(7) - 0.3, 0.5);
 
-  // 6 — s: 57 → 61: the four oldest recent beads leave; the sink never moves
-  to(capLbl, 0.55, B(6)); // stays readable: the 5 + 44 = 49 budget is what this beat is about
-  to(phase, 3, B(6) + 1.0, 1.7, ease.move);
-  to(trimLbl, 1, B(6) + 2.9);
-  tl.hold(B(6) + 7, 0.8);
+  // line 7: one bead up close: keys turn (geometry too), values slide, content from the true frame
+  tl.tween(cam, ZOOM_BEAD, { at: voice.at(7) - 0.3, dur: 1.2, ease: ease.move });
+  go('keyR', voice.on(7, 'rotated') - 0.05, 1.1, ease.move);
+  go('geoIncl', voice.on(7, 'geometry') - 0.1, 0.5);
+  go('keyG', voice.on(7, 'geometry') - 0.05, 1.1, ease.move);
+  go('vals', voice.on(7, 'values') - 0.05, 1.0, ease.move);
+  go('content', voice.on(7, 'content') - 0.1, 0.6);
+  go('l7Out', voice.end(7) + 0.3, 0.5);
+  tl.tween(cam, HOME, { at: voice.end(7) + 0.3, dur: 1.1, ease: ease.move });
 
-  // 7 — two-ruler close-up: s: 61 → 65; rotary start stays at 57
-  to(trimLbl, 0, B(7));
-  to(capLbl, 0, B(7));
-  to(braceU, 0, B(7), 0.6);
-  tl.tween(cam, { x: 610, y: 330, k: 1.2 }, { at: B(7), dur: 1.3, ease: ease.move });
-  to(rulerLblO, 1, B(7) + 0.6);
-  to(horizonLbl, 1, B(7) + 1.2);
-  to(phase, 4, B(7) + 2.4, 1.7, ease.move);
-  tl.hold(B(7) + 7, 0.8);
-
-  // 8 — close on the boundary: keys re-rotate, values translate, content IDs keep counting
-  to(horizonLbl, 0, B(8));
-  // the beat-7 framing holds: the boundary stays at the right, the sink end stays in frame
-  tl.tween(cam, { x: 610, y: 330, k: 1.2 }, { at: B(8), dur: 1.3, ease: ease.move });
-  to(badgeO, 1, B(8) + 1.0);
-  to(phase, 5, B(8) + 1.8, 1.7, ease.move);
-  to(rotLbl, 1, B(8) + 3.0);
-  tl.hold(B(8) + 7, 0.8);
-
-  // 9 — home; one more commit under three quiet mechanism labels
-  to(rotLbl, 0, B(9));
-  to(badgeO, 0, B(9));
-  to(rulerLblO, 0.15, B(9));
-  tl.tween(cam, CAMERA_HOME, { at: B(9), dur: 1.4, ease: ease.move });
-  to(finalO, 1, B(9) + 1.4, 0.8);
-  to(phase, 6, B(9) + 2.6, 1.7, ease.move);
-  tl.hold(B(9) + 7, 0.5); // ends at 72.0
-
-  return {
-    tl, cam, trainO, trainU, trayU, beadO, curO, phase, noiseLvl, startLbl, legendO, denoiseLbl, countO,
-    commitLbl, ffLbl, braceU, capLbl, trimLbl, rulerLblO, horizonLbl, rotLbl, badgeO, finalO, chipO,
-  };
+  // line 8: in training, old beads get contrast, noise or blur, or nothing; the reference is locked
+  go('trainLabel', voice.at(8) + 0.1, 0.5);
+  go('pC', voice.on(8, 'contrast') - 0.05, 0.5);
+  go('pN', voice.on(8, 'noise') - 0.05, 0.5);
+  go('pB', voice.on(8, 'blur') - 0.05, 0.5);
+  go('alone', voice.on(8, 'left') - 0.05, 0.5);
+  go('gaze', voice.on(8, 'sees') - 0.1, 1.6, ease.move);
+  go('refLock', voice.on(8, 'never') - 0.1, 0.5, ease.pop);
+  return { tl, cam, ch };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Local SVG helpers
-// ---------------------------------------------------------------------------
-
-function Code({ x, y, text, o = 1, color = TEXT, size = 13, anchor = 'start' }: {
-  x: number; y: number; text: string; o?: number; color?: string; size?: number;
-  anchor?: 'start' | 'middle' | 'end';
-}) {
-  if (o <= 0) return null;
-  return (
-    <text x={x} y={y} fill={color} opacity={o} fontFamily={font.mono} fontSize={size} textAnchor={anchor}>
-      {text}
-    </text>
-  );
-}
-
-function Note({ x, y, text, o = 1, color = MUTED, size = 13, anchor = 'start' }: {
-  x: number; y: number; text: string; o?: number; color?: string; size?: number;
-  anchor?: 'start' | 'middle' | 'end';
-}) {
-  if (o <= 0) return null;
-  return (
-    <text x={x} y={y} fill={color} opacity={o} fontFamily={font.ui} fontSize={size} textAnchor={anchor}>
-      {text}
-    </text>
-  );
-}
-
-function Chip({ x, text, o, color = MUTED }: { x: number; text: string; o: number; color?: string }) {
-  if (o <= 0) return null;
-  const w = text.length * 7.2 + 18;
-  return (
-    <g opacity={o}>
-      <rect x={x} y={88} width={w} height={24} rx={12} fill={PANEL} stroke={color} strokeOpacity={0.6} />
-      <text x={x + w / 2} y={104} fill={color} fontFamily={font.mono} fontSize={12} textAnchor="middle">
-        {text}
-      </text>
-    </g>
-  );
-}
-
-/** One frame bead: R token (top) + G token (bottom), a rotating key glyph and a value dot. */
-function Bead({ x, y, o, sink, current, angle, noise }: {
-  x: number; y: number; o: number; sink: boolean; current: boolean; angle: number; noise: number;
-}) {
-  if (o <= 0) return null;
-  const stroke = sink ? WARM : current ? POSITIVE : ACCENT;
-  const cx = x + BEAD_W / 2;
-  const ry = y + 7; // R token center
-  return (
-    <g opacity={o}>
-      {current && <rect x={x - 3} y={y - 3} width={BEAD_W + 6} height={BEAD_H + 6} rx={5} fill={POSITIVE} opacity={0.18} />}
-      <rect x={x} y={y} width={BEAD_W} height={12} rx={2.5} fill={ACCENT} fillOpacity={lerp(0.55, 0.15, noise)} stroke={stroke} strokeWidth={sink ? 1.6 : 1} />
-      <rect x={x} y={y + 14} width={BEAD_W} height={12} rx={2.5} fill={SECONDARY} fillOpacity={0.55} stroke={stroke} strokeWidth={sink ? 1.6 : 1} />
-      {noise > 0 && (
-        <>
-          <line x1={x + 2} y1={y + 10} x2={x + 6} y2={y + 2} stroke={NEGATIVE} strokeOpacity={noise} />
-          <line x1={x + 7} y1={y + 11} x2={x + 12} y2={y + 2} stroke={NEGATIVE} strokeOpacity={noise} />
-        </>
-      )}
-      {/* key glyph: orientation = rotary position */}
-      <line x1={cx - 5} y1={ry} x2={cx + 5} y2={ry} stroke={TEXT} strokeWidth={1.6} strokeLinecap="round"
-        transform={`rotate(${angle} ${cx} ${ry})`} opacity={0.9} />
-      {/* value dot: moves, never rotates */}
-      <circle cx={cx} cy={y + 20} r={2.4} fill={TEXT} opacity={0.9} />
-    </g>
-  );
-}
-
+// ── render ─────────────────────────────────────────────────────────────────
 export function Render({ s }: { s: SceneState }) {
-  const g = <T,>(ch: ChannelRef<T>) => s.get(ch);
-  const trainO = g(scene.trainO);
-  const trainU = g(scene.trainU);
-  const trayU = g(scene.trayU);
-  const beadO = g(scene.beadO);
-  const curO = g(scene.curO);
-  const phase = g(scene.phase);
-  const noiseLvl = g(scene.noiseLvl);
-  const braceU = g(scene.braceU);
-  const rulerLblO = g(scene.rulerLblO);
-  const badgeO = g(scene.badgeO);
+  const v = (n: Num) => s.get(scene.ch[n]);
+  const cam = s.get(scene.cam);
+  const life = v('life');
+  const step = Math.floor(life * 300);
+  const toS = (x: number, y: number) => ({ x: 640 + (x - cam.x) * cam.k, y: 360 + (y - cam.y) * cam.k });
 
-  const k0 = Math.min(S_LIST.length - 1, Math.floor(phase));
-  const k1 = Math.min(S_LIST.length - 1, k0 + 1);
-  const frac = clamp01(phase - k0);
-  const sNow = S_LIST[frac < 0.5 ? k0 : k1]; // labels switch at the midpoint of a commit
-  const sFrom = S_LIST[k0];
-  const sTo = S_LIST[k1];
-  const retainedCount = Math.min(sNow, CAPACITY);
+  const train = v('train');
+  const cut = v('cut');
+  const l0Out = v('l0Out');
+  const empty = v('empty');
+  const commit = smooth(v('commit'));
+  const fill = v('fill');
+  const sinkGold = v('sinkGold');
+  const evict = v('evict');
+  const shift = smooth(v('shift'));
+  const commit2 = smooth(v('commit2'));
+  const posRuler = v('posRuler') * (1 - v('l6Out'));
+  const stuck = smooth(v('stuck'));
+  const shiftPos = smooth(v('shiftPos'));
+  const pert = { 1: v('pC'), 2: v('pN'), 3: v('pB') } as Record<number, number>;
 
-  // ---- the bead train, every frame a pure function of (phase, noiseLvl) ----
-  const beads: ReactElement[] = [];
-  for (let f = 0; f < MAX_F; f++) {
-    const a = PLACES[k0][f];
-    const b = PLACES[k1][f];
-    if (a.present === 0 && b.present === 0) continue;
-    const x = lerp(slotX(a.slot), slotX(b.slot), frac);
-    const present = lerp(a.present, b.present, frac);
-    const current = frac < 0.5 ? a.current : b.current;
-    const sink = f < POLICY.sink_frames;
-    const angle = lerp(keyAngle(a.pos), keyAngle(b.pos), frac);
-    const noise = current ? noiseLvl : 0;
-    const jit = current ? JITTER[f] : { dx: 0, dy: 0 };
-    const vis = current ? curO : beadO;
-    beads.push(
-      <Bead key={f} x={x + jit.dx * 4 * noise} y={TAPE_Y - BEAD_H / 2 + jit.dy * 6 * noise} o={present * vis}
-        sink={sink} current={current} angle={angle} noise={noise} />,
-    );
+  // ── beads in the tray ────────────────────────────────────────────────
+  type B = { key: string; x: number; y: number; kind: 'gold' | 'blue' | 'grey' | 'block'; o: number; noise?: number; slot?: number; rT?: number };
+  const beads: B[] = [];
+
+  // line 0: the train of every frame
+  if (l0Out < 1 && empty < 1) {
+    const n = Math.floor(train * 62);
+    for (let i = 0; i < Math.min(n, 62); i++) {
+      const x = slotX(i);
+      if (x > 1300) break;
+      const beyond = i >= SINK + RECENT;
+      const fall = beyond ? smooth(cut) : 0;
+      const o = (1 - fall) * (1 - empty) * clamp01((train * 62 - i) * 2);
+      if (o <= 0.01) continue;
+      beads.push({ key: `t${i}`, x, y: BY + 80 * fall, kind: 'grey', o });
+    }
+  }
+  // the reference, slot 0
+  const refDrop = smooth(v('refDrop'));
+  if (refDrop > 0.01) beads.push({ key: 'ref', x: slotX(0), y: lerp(BY - 140, BY, refDrop), kind: 'gold', o: clamp01(refDrop * 3), slot: 0, rT: v('rg') * (1 - v('l1Out')) });
+  // block A: frames 1..4, committed into slots 1..4
+  const blockIn = smooth(v('blockIn'));
+  const denoiseA = 1 - Math.min(4, Math.floor(v('denoise') * 4 + 1e-4)) / 4;
+  for (let j = 0; j < BLOCK; j++) {
+    if (blockIn <= 0.01) break;
+    const u = smooth(stag(commit, j, BLOCK, 1.5));
+    const x = lerp(blockX(j) + 160 * (1 - blockIn), slotX(1 + j), u);
+    const y = BY - 70 * bump(u);
+    const gold = sinkGold;
+    beads.push({ key: `a${j}`, x, y, kind: commit > 0.5 ? (gold > 0.5 ? 'gold' : 'blue') : 'block', o: blockIn, noise: commit > 0.01 ? 0 : denoiseA, slot: 1 + j });
+  }
+  // recent beads: slots 5..48 (after line 4); in line 5 the first four leave and the rest slide left by four
+  for (let r = 0; r < RECENT; r++) {
+    const u = stag(fill, r, RECENT, 3);
+    if (u <= 0) break;
+    if (r < 4) {
+      const e = smooth(evict);
+      const o = clamp01(u * 2) * (1 - e);
+      if (o <= 0.01) continue;
+      beads.push({ key: `r${r}`, x: slotX(5 + r) - 70 * e, y: BY - 120 * e, kind: 'blue', o, slot: 5 + r });
+    } else {
+      beads.push({ key: `r${r}`, x: slotX(5 + r) - 4 * P * shift, y: BY, kind: 'blue', o: clamp01(u * 2), slot: 5 + r - 4 });
+    }
+  }
+  // block B: the next block (line 3), the current block (line 4), committed into slots 45..48 (line 5)
+  const nextIn = smooth(v('nextIn'));
+  const denoiseB = 1 - smooth(v('cleanB'));
+  for (let j = 0; j < BLOCK; j++) {
+    if (nextIn <= 0.01) break;
+    const u = smooth(stag(commit2, j, BLOCK, 1.5));
+    const x = lerp(blockX(j) + 160 * (1 - nextIn), slotX(45 + j), u);
+    const y = BY - 60 * bump(u);
+    beads.push({ key: `b${j}`, x, y, kind: u > 0.5 ? 'blue' : 'block', o: nextIn, noise: u > 0.01 ? 0 : 0.95 * denoiseB, slot: 45 + j });
+  }
+  // block C: frames 61..64, outside, noisy
+  const block3 = smooth(v('block3In'));
+  for (let j = 0; j < BLOCK; j++) {
+    if (block3 <= 0.01) break;
+    beads.push({ key: `c${j}`, x: blockX(j) + 140 * (1 - block3), y: BY, kind: 'block', o: block3, noise: 0.9 });
   }
 
-  // ruler labels (true IDs above, rotary positions below) at the labelled slots
-  const diverged = sNow + POLICY.block_frames > POLICY.train_frames;
-  // beat-8 badges: width follows the text so the label never spills out of its box
-  const badgeTop = `content: frames ${sNow}…${sNow + 3}`;
-  const badgeBot = `positions ${rotaryPos(sNow, sNow)}…${rotaryPos(sNow + 3, sNow)}`;
-  const badgeTopW = badgeTop.length * 7.6 + 20;
-  const badgeBotW = badgeBot.length * 7.6 + 20;
-  const badgeRight = CUR.x1 + 2;
+  // ── labels and numbers ───────────────────────────────────────────────
+  const tick = Math.round(lerp(5, 57, v('tick1')) + 4 * v('tick2'));
+  const trayO = Math.max(v('tray'), 0);
+  const ticker = v('fill') > 0.001 || v('tick1') > 0;
+
+  const gaugeO = v('gauge') * (1 - l0Out);
+  const nTrain = Math.min(62, Math.floor(train * 62));
+  const gaugeFill = lerp(nTrain / 62, 49 / 62, smooth(cut));
+
+  // close-up (line 7): screen positions of the zoomed bead
+  const zb = toS(slotX(5), BY);
+  const keyR = smooth(v('keyR'));
+  const keyG = smooth(v('keyG'));
+  const vals = smooth(v('vals'));
+  const l7Out = v('l7Out');
+  const l7 = clamp01((cam.k - 1.6) / 1.2) * (1 - l7Out) * (v('l6Out') > 0.5 ? 1 : 0);
+  const angOf = (p: number) => ((p * 15 - 90) * Math.PI) / 180;
 
   return (
-    <g>
-      <Camera {...g(scene.cam)}>
-        {/* ---------------- beat 1: the unbounded train ---------------- */}
-        {trainO > 0 && (
-          <g opacity={trainO}>
-            {Array.from({ length: TRAIN_N }, (_, i) => {
-              const x = 60 + i * SP + trainU * 420;
-              const fade = clamp01((1240 - x) / 80) * clamp01(trainU * TRAIN_N * 1.3 - i);
-              return (
-                <rect key={i} x={x} y={TAPE_Y - BEAD_H / 2} width={BEAD_W} height={BEAD_H} rx={3} fill={ACCENT}
-                  fillOpacity={0.35} stroke={ACCENT} opacity={fade} />
-              );
-            })}
-            <Note x={640} y={TAPE_Y - 60} text="every frame kept forever → memory grows with the stream" color={NEGATIVE} size={14} anchor="middle" />
+    <g transform="translate(0,44)">
+      <Camera {...cam}>
+        <CastDefs uid={UID} />
+
+        {/* ── the tray ─────────────────────────────────────────────── */}
+        {trayO > 0.01 && (
+          <g opacity={trayO}>
+            <rect
+              x={lerp(TRAY.x0 + 500, TRAY.x0, smooth(v('tray')))}
+              y={TRAY.y0}
+              width={lerp(40, TRAY.x1 - TRAY.x0, smooth(v('tray')))}
+              height={TRAY.y1 - TRAY.y0}
+              rx={18}
+              fill="#121722"
+              stroke="#4a5570"
+              strokeWidth={3}
+            />
+            {Array.from({ length: 49 }, (_, k) => (
+              <rect key={k} x={slotX(k) - 11} y={BY - 19} width={22} height={38} rx={10} fill="#0b0f17" opacity={smooth(v('tray'))} />
+            ))}
+          </g>
+        )}
+        {/* the gate between the tray and the unfinished block (line 2) */}
+        {v('gate') * (1 - commit) > 0.01 && (
+          <g opacity={v('gate') * (1 - commit)}>
+            <rect x={1104} y={TRAY.y0 - 4} width={8} height={TRAY.y1 - TRAY.y0 + 8} rx={4} fill={WRONG} />
           </g>
         )}
 
-        {/* ---------------- the bounded tray + the two rulers ---------------- */}
-        {trayU > 0 && (
-          <g>
-            <rect x={TRAY.x0} y={TAPE_Y - 26} width={(TRAY.x1 - TRAY.x0) * trayU} height={52} rx={10} fill={PANEL} stroke={MUTED} strokeOpacity={0.6} />
-            <rect x={CUR.x0} y={TAPE_Y - 26} width={CUR.x1 - CUR.x0} height={52} rx={10} fill="none" stroke={POSITIVE} strokeOpacity={0.6 * clamp01(trayU * 3 - 2)} strokeDasharray="5 4" />
-            {/* rulers */}
-            <line x1={TRAY.x0} y1={RULER_UP} x2={lerp(TRAY.x0, CUR.x1, trayU)} y2={RULER_UP} stroke={MUTED} strokeOpacity={0.7} />
-            <line x1={TRAY.x0} y1={RULER_DN} x2={lerp(TRAY.x0, CUR.x1, trayU)} y2={RULER_DN} stroke={MUTED} strokeOpacity={0.7} />
-            {/* ruler names sit at the right end (visible in every close-up), clear of the tick numbers */}
-            <Code x={CUR.x1} y={RULER_UP + 18} text="true simulation frame ID · frame_ids" color={MUTED} size={12} anchor="end" o={clamp01(trayU * 2 - 1)} />
-            <Code x={CUR.x1} y={RULER_DN + 32} text="rotary position · StreamPolicy.positions (TOP_ALIGNED)" color={MUTED} size={12} anchor="end" o={clamp01(trayU * 2 - 1)} />
-            {LABEL_SLOTS.map((slot) => {
-              const f = frameAtSlot(slot, sNow);
-              const x = slotX(slot) + BEAD_W / 2;
-              const shown = f >= 0 && (slot < CAPACITY ? beadO : curO) > 0.3;
-              const pos = f >= 0 ? rotaryPos(f, sNow) : 0;
-              const differs = shown && pos !== f;
-              return (
-                <g key={slot} opacity={clamp01(trayU * 3 - 2)}>
-                  <line x1={x} y1={RULER_UP - 4} x2={x} y2={RULER_UP + 4} stroke={MUTED} />
-                  <line x1={x} y1={RULER_DN - 4} x2={x} y2={RULER_DN + 4} stroke={MUTED} />
-                  {shown && (
-                    <>
-                      <Code x={x} y={RULER_UP - 8} text={`${f}`} color={slot >= CAPACITY ? POSITIVE : TEXT} size={12} anchor="middle"
-                        o={0.8 + 0.2 * rulerLblO} />
-                      <Code x={x} y={RULER_DN + 16} text={`${pos}`} color={differs ? WARM : TEXT} size={12} anchor="middle" o={0.8 + 0.2 * rulerLblO} />
-                    </>
-                  )}
+        {/* ── reading lines from the block to the history (line 2) ─── */}
+        {v('reads') * (1 - v('l2Out')) > 0.01 &&
+          [0, 1, 2, 3].map((j) => {
+            const x0 = blockX(j);
+            const x1 = slotX(0);
+            const y = BY - 40;
+            const d = `M ${x0} ${y} C ${x0 - 200} ${y - 170 - j * 8}, ${x1 + 200} ${y - 170 - j * 8}, ${x1} ${y - 14}`;
+            const L = 1300;
+            return (
+              <path key={j} d={d} fill="none" stroke={GOLD_LIT} strokeWidth={2.5} opacity={0.75 * (1 - v('l2Out'))} strokeDasharray={L} strokeDashoffset={L * (1 - v('reads'))} />
+            );
+          })}
+
+        {/* ── position connectors (line 6) ───────────────────────────── */}
+        {posRuler > 0.01 && (
+          <g opacity={posRuler}>
+            <line x1={posX(0) - 10} y1={POS_Y} x2={posX(0) - 10 + (posX(64) - posX(0) + 20) * v('posRuler')} y2={POS_Y} stroke={SOFT} strokeWidth={3} />
+            {beads
+              .filter((b) => b.key === 'ref' || b.key.startsWith('a') || (b.key.startsWith('r') && Number(b.key.slice(1)) >= 4) || b.key.startsWith('b') || b.key.startsWith('c'))
+              .map((b) => {
+                let p = 0;
+                let col = GOLD;
+                if (b.key === 'ref') p = 0;
+                else if (b.key.startsWith('a')) p = 1 + Number(b.key.slice(1));
+                else if (b.key.startsWith('r')) {
+                  const i = Number(b.key.slice(1)) - 4; // 0..39 → frames 17..56
+                  p = 17 + i - 4 * shiftPos;
+                  col = BLUE_LIT;
+                } else if (b.key.startsWith('b')) {
+                  const j = Number(b.key.slice(1)); // frames 57..60
+                  p = 57 + j - 4 * shiftPos;
+                  col = BLUE_LIT;
+                } else {
+                  const j = Number(b.key.slice(1)); // frames 61..64
+                  p = 61 + j - 4 * stuck;
+                  col = stuck > 0.5 ? IMG_LIT : WRONG;
+                }
+                const mx = posX(p);
+                const u = clamp01((v('posRuler') * 1.2 - (b.x - X0) / 1300) * 3);
+                return (
+                  <g key={`p${b.key}`} opacity={u}>
+                    <line x1={b.x} y1={BY + BEAD_H / 2 + 4} x2={mx} y2={POS_Y - 6} stroke={col} strokeWidth={1.4} opacity={0.55} />
+                    <path d={`M ${mx} ${POS_Y - 7} L ${mx + 6} ${POS_Y} L ${mx} ${POS_Y + 7} L ${mx - 6} ${POS_Y} Z`} fill={col} />
+                  </g>
+                );
+              })}
+            {v('horizon') > 0.01 && (
+              <g opacity={v('horizon')}>
+                <line x1={HORIZON_X} y1={POS_Y - 40} x2={HORIZON_X} y2={POS_Y + 48} stroke={WRONG} strokeWidth={4} strokeDasharray="8 6" />
+              </g>
+            )}
+          </g>
+        )}
+
+        {/* ── the beads ─────────────────────────────────────────────── */}
+        {beads.map((b) => {
+          const slot = b.slot ?? -1;
+          const pk = slot >= 0 && slot < 49 ? PERTURB[slot] : 0;
+          const pa = pk > 0 && (b.kind === 'blue' || b.kind === 'gold') && slot > 0 ? pert[pk] : 0;
+          return (
+            <g key={b.key}>
+              {pk === 3 && pa > 0.01 && (
+                <g opacity={pa * b.o}>
+                  <rect x={b.x - BEAD_W / 2 - 4} y={b.y - BEAD_H / 2 - 3} width={BEAD_W + 8} height={BEAD_H + 6} rx={12} fill={BLUE} opacity={0.35} />
+                  <rect x={b.x - BEAD_W / 2 - 8} y={b.y - BEAD_H / 2 - 6} width={BEAD_W + 16} height={BEAD_H + 12} rx={16} fill={BLUE} opacity={0.18} />
                 </g>
-              );
-            })}
+              )}
+              <Bead
+                uid={UID}
+                x={b.x}
+                y={b.y}
+                kind={b.kind}
+                opacity={b.o * (pk === 3 ? 1 - 0.45 * pa : 1)}
+                noise={b.noise ?? 0}
+                step={step}
+                seed={b.key.length * 13 + (b.key.charCodeAt(1) || 0)}
+                rTile={b.rT ?? 0}
+              />
+              {pk === 1 && pa > 0.01 && <rect x={b.x - BEAD_W / 2} y={b.y - BEAD_H / 2} width={BEAD_W} height={BEAD_H} rx={BEAD_W * 0.45} fill="#ffffff" opacity={0.55 * pa * b.o} />}
+              {pk === 2 && pa > 0.01 && (
+                <g opacity={pa * b.o}>
+                  <Speckle x={b.x - BEAD_W / 2 + 2} y={b.y - BEAD_H / 2 + 3} w={BEAD_W - 4} h={BEAD_H - 6} amount={1} seed={slot * 3 + 1} step={step} n={8} r={1.8} />
+                </g>
+              )}
+            </g>
+          );
+        })}
+
+        {/* the reference's text card (line 1) */}
+        {v('textCard') * (1 - v('l1Out')) > 0.01 && (
+          <g opacity={v('textCard') * (1 - v('l1Out'))}>
+            <rect x={slotX(0) - 20} y={lerp(BY + 70, BY + 34, smooth(v('textCard')))} width={40} height={20} rx={4} fill="#e9edf3" stroke="#9aa4b4" strokeWidth={1} />
+            <rect x={slotX(0) - 15} y={lerp(BY + 70, BY + 34, smooth(v('textCard'))) + 5} width={28} height={3} rx={1.5} fill="#6b7588" />
+            <rect x={slotX(0) - 15} y={lerp(BY + 70, BY + 34, smooth(v('textCard'))) + 11} width={18} height={3} rx={1.5} fill="#6b7588" />
           </g>
         )}
+        {/* lock on the reference (line 8) */}
+        {v('refLock') > 0.01 && <ellipse cx={slotX(0)} cy={BY} rx={30} ry={40} fill={`url(#${UID}-glow-gold)`} opacity={v('refLock')} />}
+        <Lock x={slotX(0)} y={BY - BEAD_H / 2 - 30} size={22} opacity={v('refLock')} color="#e6eaf0" />
 
-        {/* the train of beads */}
-        {beads}
-
-        {/* ---------------- beat 2 ---------------- */}
-        <g opacity={g(scene.startLbl)}>
-          <Code x={X0} y={TAPE_Y - 112} text="Cosmos3Stream.start(anchor, condition)  · record=True, reference=True" color={POSITIVE} size={12} />
-          <Note x={X0 + BEAD_W / 2} y={TAPE_Y + 48} text="C0" color={WARM} size={12} anchor="middle" />
-          <Note x={X0 + 30} y={TAPE_Y + 48} text="frame 0 — permanent left end" size={12} />
-        </g>
-        <g opacity={g(scene.legendO)}>
-          {/* legend rows sit between the start() line and the upper ruler, right of the "0" tick label */}
-          <rect x={X0 + 240} y={TAPE_Y - 100} width={BEAD_W} height={12} rx={2.5} fill={ACCENT} fillOpacity={0.55} stroke={ACCENT} />
-          <Code x={X0 + 260} y={TAPE_Y - 90} text="R  image tokens (K/V)" color={ACCENT} size={12} />
-          <rect x={X0 + 240} y={TAPE_Y - 84} width={BEAD_W} height={12} rx={2.5} fill={SECONDARY} fillOpacity={0.55} stroke={SECONDARY} />
-          <Code x={X0 + 260} y={TAPE_Y - 74} text="G  geometry tokens (K/V) — one unit per frame" color={SECONDARY} size={12} />
-          <rect x={X0 - 8} y={TAPE_Y + 100} width={184} height={24} rx={6} fill={PANEL} stroke={MUTED} strokeOpacity={0.5} />
-          <Code x={X0 + 84} y={TAPE_Y + 116} text="text context · separate" color={MUTED} size={12} anchor="middle" />
-        </g>
-
-        {/* ---------------- beat 3 ---------------- */}
-        <g opacity={g(scene.denoiseLbl)}>
-          <Code x={CUR.x0 - 20} y={TAPE_Y - 98} text="denoise(noisy, sigma, condition) · record=False" color={POSITIVE} size={12} anchor="end" />
-          <Note x={CUR.x0 - 20} y={TAPE_Y - 80} text="reads the completed history; writes nothing into it" size={12} anchor="end" />
-          <Note x={CUR.x1} y={TAPE_Y + 48} text="4 latent frames · outside the cache" color={POSITIVE} size={12} anchor="end" />
-        </g>
-        {/* count chip sits in the gap between the tray's bottom edge and the lower ruler, clear of both */}
-        <g opacity={g(scene.countO)}>
-          <rect x={640 - 90} y={TAPE_Y + 34} width={180} height={22} rx={6} fill={PANEL} stroke={ACCENT} strokeOpacity={0.6} />
-          <Code x={640} y={TAPE_Y + 49} text={`retained frames: ${retainedCount}`} color={ACCENT} size={12} anchor="middle" />
-        </g>
-
-        {/* ---------------- beat 4 ---------------- */}
-        <g opacity={g(scene.commitLbl)}>
-          <Code x={X0} y={TAPE_Y - 104} text="commit(clean, condition) · record=True → frame_ids += 1…4; _trim" color={ACCENT} size={12} />
-          <Note x={X0} y={TAPE_Y + 48} text="R and G keys/values of the clean block become history for the next block" size={12} />
-        </g>
-
-        {/* ---------------- beat 5 ---------------- */}
-        <Note x={640} y={TAPE_Y - 104} text="… thirteen more commits · next_frame s = 57" color={MUTED} size={13} anchor="middle" o={g(scene.ffLbl)} />
-        {braceU > 0 && (
+        {/* the gaze of the model over imperfect history (line 8) */}
+        {v('gaze') > 0.01 && v('gaze') < 0.999 && (
           <g>
-            {/* shallow braces so their labels end above the lower ruler line (y = 392) */}
-            <Brace x0={slotX(0)} x1={slotX(4) + BEAD_W} y={TAPE_Y + 28} depth={9} below u={braceU} color={WARM} label="sink · 5" fontSize={12} />
-            <Brace x0={slotX(5)} x1={slotX(48) + BEAD_W} y={TAPE_Y + 28} depth={9} below u={braceU} color={ACCENT} label="recent · 44" fontSize={12} />
-            <Brace x0={slotX(49)} x1={slotX(52) + BEAD_W} y={TAPE_Y + 28} depth={9} below u={braceU} color={POSITIVE} label="current · 4" fontSize={12} />
+            <rect x={lerp(1110, 60, v('gaze')) - 30} y={TRAY.y0 - 8} width={60} height={TRAY.y1 - TRAY.y0 + 16} rx={14} fill={`url(#${UID}-glow-white)`} opacity={bump(v('gaze'))} />
           </g>
         )}
-        <g opacity={g(scene.capLbl)}>
-          <MathLabel tex={'\\text{capacity} = \\text{sink\\_frames} + \\text{history\\_frames} = 5 + 44 = 49'} x={X0} y={TAPE_Y + 118} fontSize={15} color={TEXT}
-            anchor="start" boxWidth={620} />
-          <Code x={X0} y={TAPE_Y + 152} text="StreamPolicy(block_frames=4, sink_frames=5, history_frames=44, train_frames=61)" color={MUTED} size={12} />
-          <Note x={CUR.x1} y={TAPE_Y + 122} text="current block: outside the retained budget" color={POSITIVE} size={12} anchor="end" />
-        </g>
 
-        {/* ---------------- beat 6 ---------------- */}
-        <g opacity={g(scene.trimLbl)}>
-          <Code x={X0} y={TAPE_Y - 104} text={`_trim: kept = range(5) + range(${sNow - 44}, ${sNow}) · frame-major retain of R and G together`} color={ACCENT} size={12} />
-          {/* the leaving beads sit just above their slots, clear of the brace labels below the tape */}
-          <Note x={slotX(5)} y={TAPE_Y - 40} text={`oldest recent (${sNow - 48}…${sNow - 45}) leave with their geometry tokens`} color={NEGATIVE} size={12} />
-          <Note x={slotX(0)} y={TAPE_Y - 40} text="sink stays" color={WARM} size={12} />
-        </g>
-
-        {/* ---------------- beat 7 ---------------- */}
-        <g opacity={g(scene.horizonLbl)}>
-          <MathLabel tex={'p_{\\text{start}} = \\min(s,\\; H - b),\\qquad H = 61,\\; b = 4'} x={700} y={TAPE_Y + 118} fontSize={15} color={TEXT}
-            anchor="start" boxWidth={420} />
-          <Code x={700} y={TAPE_Y + 152} text="shift = max(0, next_frame + block_frames − train_frames)" color={MUTED} size={11} />
-          <Code x={700} y={TAPE_Y - 110} text={`true start s: ${sNow}`} color={TEXT} size={12} />
-          <Code x={700} y={TAPE_Y - 92} text={`rotary start: ${Math.min(sNow, POLICY.train_frames - POLICY.block_frames)}`} color={diverged ? WARM : TEXT} size={12} />
-          <Note x={900} y={TAPE_Y - 110} text="57 → 61 → 65" size={12} />
-          <Note x={900} y={TAPE_Y - 92} text="57 → 57 → 57" color={WARM} size={12} />
-          <Note x={slotX(5)} y={TAPE_Y + 48} text={diverged ? `recent IDs ${sNow - 44}…${sNow - 1} → positions 13…56` : 'positions = frame IDs until the horizon'} color={WARM} size={12} />
-          {/* the training horizon on the rotary ruler: the block's last position (60) ends at H = 61 */}
-          <line x1={1130} y1={RULER_DN - 6} x2={1130} y2={RULER_DN + 6} stroke={WARM} strokeWidth={2} />
-          <Note x={CUR.x1} y={RULER_DN - 12} text="training horizon H = 61" color={WARM} size={12} anchor="end" />
-          {/* positions 5–12 are never used: a leader from the gap between the sink's 4 and the recent 13 */}
-          <line x1={182} y1={RULER_DN + 6} x2={182} y2={RULER_DN + 26} stroke={WARM} strokeOpacity={0.8} />
-          <Note x={X0} y={RULER_DN + 36} text="5–12 skipped: sink ends at 4, recent resumes at 13" color={WARM} size={12} />
-        </g>
-
-        {/* ---------------- beat 8 ---------------- */}
-        <g opacity={badgeO}>
-          {/* badges are sized to their text and sit clear of both rulers: above the upper ruler, below the lower one */}
-          <rect x={badgeRight - badgeTopW} y={TAPE_Y - 126} width={badgeTopW} height={24} rx={6} fill={PANEL} stroke={POSITIVE} strokeOpacity={0.8} />
-          <Code x={badgeRight - badgeTopW / 2} y={TAPE_Y - 110} text={badgeTop} color={POSITIVE} size={12} anchor="middle" />
-          <rect x={badgeRight - badgeBotW} y={TAPE_Y + 104} width={badgeBotW} height={24} rx={6} fill={PANEL} stroke={WARM} strokeOpacity={0.8} />
-          <Code x={badgeRight - badgeBotW / 2} y={TAPE_Y + 120} text={badgeBot} color={WARM} size={12} anchor="middle" />
-        </g>
-        <g opacity={g(scene.rotLbl)}>
-          {/* both notes sit in clear bands: keys between the upper ruler and the tape, values between the tape and the lower ruler */}
-          <Note x={slotX(20)} y={TAPE_Y - 36} text="keys: re-rotated to new coordinates (glyph turns)" color={TEXT} size={12} />
-          <Note x={slotX(20)} y={TAPE_Y + 50} text="values: translated, never rotated (dot slides)" color={TEXT} size={12} />
-          <Note x={CUR.x1} y={TAPE_Y + 146} text="geometry content follows the true frame ID — the world does not rewind" color={POSITIVE} size={12} anchor="end" />
-        </g>
-
-        {/* ---------------- beat 9 ---------------- */}
-        {g(scene.finalO) > 0 && (
-          <g opacity={g(scene.finalO)}>
-            <rect x={160} y={470} width={290} height={34} rx={8} fill={PANEL} stroke={SECONDARY} strokeOpacity={0.7} />
-            <Code x={305} y={492} text="geometry → what the frame depicts" color={SECONDARY} size={12} anchor="middle" />
-            <rect x={495} y={470} width={290} height={34} rx={8} fill={PANEL} stroke={NEGATIVE} strokeOpacity={0.7} />
-            <Code x={640} y={492} text="replay → trains the history encoding" color={NEGATIVE} size={12} anchor="middle" />
-            <rect x={830} y={470} width={290} height={34} rx={8} fill={PANEL} stroke={ACCENT} strokeOpacity={0.7} />
-            <Code x={975} y={492} text="bounded cache → carries it forward" color={ACCENT} size={12} anchor="middle" />
-            <Note x={640} y={540} text="5 sink + 44 recent + 4 current, rendering continues · no promise of perfect consistency" size={12} anchor="middle" />
+        {/* ── the close-up of one bead (line 7) ──────────────────────── */}
+        {l7 > 0.01 && (
+          <g opacity={l7}>
+            <rect x={slotX(5) - BEAD_W / 2 - 3} y={BY - BEAD_H / 2 - 3} width={BEAD_W + 6} height={BEAD_H + 6} rx={12} fill="none" stroke="#ffffff" strokeWidth={1.2} />
           </g>
         )}
       </Camera>
 
-      {/* HUD — outside the camera transform */}
-      <text x={48} y={64} fill={TEXT} fontFamily={font.ui} fontSize={24} fontWeight={600}>A bounded memory for a long stream</text>
-      <Chip x={48} text="Illustrative values; no model inference" o={g(scene.chipO)} color={WARM} />
-      <Chip x={372} text="exact StreamPolicy arithmetic · defaults" o={g(scene.chipO)} color={MUTED} />
+      {/* ── screen-space words and parts ───────────────────────────────── */}
+
+      {/* line 0 */}
+      {gaugeO > 0.01 && (
+        <g opacity={gaugeO}>
+          <rect x={1166} y={62} width={34} height={124} rx={10} fill="#121722" stroke={gaugeFill > 0.97 && cut < 0.5 ? WRONG : '#4a5570'} strokeWidth={3} />
+          <rect x={1171} y={67 + 114 * (1 - gaugeFill)} width={24} height={114 * gaugeFill} rx={7} fill={gaugeFill > 0.9 && cut < 0.5 ? WRONG : BLUE_LIT} />
+          <Label x={1148} y={134} size={28} anchor="end" color={SOFT}>memory</Label>
+        </g>
+      )}
+      <Label x={60} y={150} size={30} anchor="start" opacity={v('growLabel') * (1 - l0Out)}>
+        every frame kept → <tspan fill={WRONG}>memory keeps growing</tspan>
+      </Label>
+      <Label x={60} y={150} size={30} anchor="start" opacity={v('fixedLabel') * (1 - l0Out)}>
+        a <tspan fill={SOFT}>fixed-size</tspan> tray instead
+      </Label>
+
+      {/* line 1: the reference up close */}
+      {(() => {
+        const o = (1 - v('l1Out')) * clamp01((cam.k - 1.5) / 1.2) * (v('l2Out') > 0 ? 0 : 1);
+        if (o <= 0.01 || v('refDrop') < 0.01) return null;
+        const b = toS(slotX(0), BY);
+        const g = toS(slotX(0), BY - BEAD_H / 2 - BEAD_W * 0.52);
+        const t = toS(slotX(0), BY + 44);
+        return (
+          <g opacity={o}>
+            <Label x={b.x + 70} y={b.y - 150} size={32} anchor="start" color={GOLD} opacity={v('refTag')}>
+              reference: frame 0
+            </Label>
+            <line x1={g.x + 24} y1={g.y} x2={b.x + 62} y2={g.y} stroke={GEO_LIT} strokeWidth={2.5} opacity={v('rg')} />
+            <Label x={b.x + 72} y={g.y + 10} size={30} anchor="start" opacity={v('rg')}>
+              <tspan fill={GEO_LIT}>G</tspan> = geometry
+            </Label>
+            <line x1={b.x + 18} y1={b.y} x2={b.x + 62} y2={b.y} stroke={IMG_LIT} strokeWidth={2.5} opacity={v('rg')} />
+            <Label x={b.x + 72} y={b.y + 10} size={30} anchor="start" opacity={v('rg')}>
+              <tspan fill={IMG_LIT}>R</tspan> = image
+            </Label>
+            <Label x={b.x + 72} y={t.y + 10} size={30} anchor="start" opacity={v('textCard')}>
+              text
+            </Label>
+          </g>
+        );
+      })()}
+
+      {/* line 2 */}
+      {(() => {
+        const o = 1 - v('l2Out');
+        return (
+          <g>
+            <BraceH x0={blockX(0) - 10} x1={blockX(3) + 10} y={194} opacity={v('blockIn') * o} />
+            <Label x={1166} y={170} size={28} opacity={v('blockIn') * o}>block: 4 frames</Label>
+            <Label x={600} y={112} size={28} color={GOLD_LIT} opacity={v('reads') * o}>reads the history</Label>
+            <Label x={1206} y={RULER_Y + 30} size={28} anchor="end" opacity={v('gate') * o}>
+              unfinished: <tspan fill={WRONG}>kept out</tspan>
+            </Label>
+          </g>
+        );
+      })()}
+
+      {/* line 3 */}
+      {(() => {
+        const o = 1 - v('l3Out');
+        const n = 1 + Math.round(4 * commit);
+        return (
+          <g>
+            <Label x={60} y={168} size={30} anchor="start" opacity={v('committedLabel') * o}>
+              committed: 1 + 4 = <tspan fill={BLUE_LIT}>{n}</tspan> frames
+            </Label>
+            <Label x={60} y={RULER_Y + 24} size={28} anchor="start" opacity={v('saved') > 0 ? clamp01(v('saved') * 3) * o : 0}>
+              <tspan fill={IMG_LIT}>image</tspan> + <tspan fill={GEO_LIT}>geometry</tspan> saved together
+            </Label>
+            <Label x={60} y={RULER_Y + 58} size={24} anchor="start" color={DIM} weight={500} opacity={v('gloss') * o}>
+              keys and values: what a frame saves for later frames
+            </Label>
+            {v('saved') > 0.01 &&
+              v('saved') < 0.999 &&
+              [1, 2, 3, 4].map((sl) => {
+                const u = stag(v('saved'), sl - 1, 4, 1.5);
+                return (
+                  <g key={sl} opacity={bump(u)}>
+                    <rect x={slotX(sl) - 13} y={BY - BEAD_H / 2 - 22} width={26} height={BEAD_H + 26} rx={12} fill="none" stroke="#ffffff" strokeWidth={2.5} />
+                  </g>
+                );
+              })}
+            <Label x={1166} y={160} size={28} opacity={v('nextIn') * o}>next block</Label>
+            {v('nextIn') * o > 0.01 && (
+              <g opacity={v('nextIn') * o}>
+                <line x1={1166} y1={172} x2={1166} y2={206} stroke={SOFT} strokeWidth={3} />
+                <path d={arrowHead(1166, 210, Math.PI / 2, 10)} fill="none" stroke={SOFT} strokeWidth={3} />
+              </g>
+            )}
+          </g>
+        );
+      })()}
+
+      {/* line 4 and 5: ticker, braces, the sum */}
+      {ticker && (
+        <Label x={1206} y={84} size={30} anchor="end" family={mono} color={SOFT} opacity={1 - v('l6Out') * 0 - (v('trueLabel') > 0.5 ? 1 : 0)}>
+          frame {tick}
+        </Label>
+      )}
+      <Label x={1206} y={84} size={28} anchor="end" opacity={v('trueLabel') * (1 - v('l6Out'))}>
+        true frame: <tspan fill={IMG_LIT}>61</tspan> and counting
+      </Label>
+      {(() => {
+        const o4 = 1 - v('l4Out');
+        const o5 = 1 - v('l5Out');
+        return (
+          <g>
+            <BraceH x0={slotX(0) - 9} x1={slotX(4) + 9} y={194} color={GOLD} opacity={v('sinkBrace') * o5} />
+            <Label x={60} y={140} size={28} anchor="start" color={GOLD} opacity={v('sinkBrace') * o4}>sink: the first 5</Label>
+            <Label x={60} y={170} size={24} anchor="start" opacity={v('sinkBrace') * o4}>kept for good</Label>
+            <BraceH x0={slotX(5) - 9} x1={slotX(48) + 9} y={194} color={BLUE_LIT} opacity={v('recentBrace') * o5} />
+            <Label x={slotX(26.5)} y={170} size={28} color={BLUE_LIT} opacity={v('recentBrace') * o5}>recent: 44 frames</Label>
+            <Label x={slotX(26.5)} y={108} size={64} weight={800} opacity={v('sum') * o5}>
+              <tspan fill={GOLD}>5</tspan> + <tspan fill={BLUE_LIT}>44</tspan> = 49
+            </Label>
+            <Label x={1206} y={170} size={28} anchor="end" color={IMG_LIT} opacity={v('outside') * o4}>current block: outside</Label>
+            {v('outside') * o4 > 0.01 && (
+              <rect x={blockX(0) - 16} y={TRAY.y0} width={blockX(3) - blockX(0) + 32} height={TRAY.y1 - TRAY.y0} rx={16} fill="none" stroke={IMG_LIT} strokeWidth={3} strokeDasharray="8 6" opacity={v('outside') * o4} />
+            )}
+            {/* line 5 words */}
+            <Label x={60} y={140} size={28} anchor="start" opacity={smooth(clamp01(evict * 3)) * o5}>
+              4 oldest leave, <tspan fill={GEO_LIT}>geometry too</tspan>
+            </Label>
+            <Label x={60} y={172} size={26} anchor="start" color={WRONG} opacity={clamp01(evict * 2 - 0.6) * o5}>gone for good</Label>
+            <Label x={60} y={RULER_Y + 64} size={28} anchor="start" color={GOLD} opacity={v('sinkStay') * o5}>sink: stays</Label>
+            {v('sinkStay') * o5 > 0.01 && (
+              <rect x={slotX(0) - 14} y={TRAY.y0 + 4} width={slotX(4) - slotX(0) + 28} height={TRAY.y1 - TRAY.y0 - 8} rx={14} fill="none" stroke={GOLD} strokeWidth={3} opacity={v('sinkStay') * o5} />
+            )}
+          </g>
+        );
+      })()}
+
+      {/* top ruler: true frame numbers */}
+      {(() => {
+        const o = v('rulerTop') * (1 - v('l6Out'));
+        if (o <= 0.01) return null;
+        const after = shift > 0.5;
+        const recentText = after ? '17–60' : '13–56';
+        const blockText = block3 > 0.5 ? '61–64' : '57–60';
+        const blockO = block3 > 0.5 ? block3 : 1 - commit2;
+        return (
+          <g opacity={o}>
+            <Label x={slotX(2)} y={RULER_Y} size={24} color={GOLD}>0–4</Label>
+            <Label x={slotX(26.5)} y={RULER_Y} size={24} color={BLUE_LIT}>frames {recentText}</Label>
+            <Label x={blockX(1.5)} y={RULER_Y} size={24} color={IMG_LIT} opacity={blockO}>{blockText}</Label>
+          </g>
+        );
+      })()}
+
+      {/* line 6: rotary positions */}
+      {posRuler > 0.01 &&
+        (() => {
+          const recentPos = shiftPos > 0.5 ? '13–56' : '17–60';
+          const blockPos = stuck > 0.5 ? '57–60' : '61–64';
+          return (
+            <g opacity={posRuler}>
+              <Label x={60} y={POS_Y - 18} size={24} anchor="start" color={DIM} weight={500}>position</Label>
+              <Label x={posX(2)} y={POS_LABEL_Y + 8} size={24} color={GOLD}>0–4</Label>
+              <Label x={posX(lerp(38.5, 34.5, shiftPos))} y={POS_LABEL_Y + 8} size={24} color={BLUE_LIT}>{recentPos}</Label>
+              <Label x={posX(lerp(62.5, 58.5, stuck))} y={POS_LABEL_Y + 8} size={24} color={stuck > 0.5 ? IMG_LIT : WRONG}>{blockPos}</Label>
+              <Label x={HORIZON_X + 10} y={POS_Y + 82} size={26} anchor="end" color={WRONG} opacity={v('horizon')}>
+                training horizon: 61 frames
+              </Label>
+              <Label x={640} y={150} size={30} opacity={stuck}>
+                position label: stuck at <tspan fill={IMG_LIT}>57</tspan>
+              </Label>
+              <Label x={640} y={106} size={56} weight={800} opacity={stuck}>
+                61 − 4 = <tspan fill={IMG_LIT}>57</tspan>
+              </Label>
+            </g>
+          );
+        })()}
+
+      {/* line 7: the close-up of frame 17 */}
+      {l7 > 0.01 &&
+        (() => {
+          const gC = { x: zb.x - 200, y: zb.y - 80 };
+          const rC = { x: zb.x - 200, y: zb.y + 70 };
+          const vG = { x: zb.x + 190 - 60 * vals, y: gC.y };
+          const vR = { x: zb.x + 190 - 60 * vals, y: rC.y };
+          const posNow = Math.round(lerp(17, 13, keyR));
+          const tileSz = 76;
+          const needle = (c: { x: number; y: number }, u: number, color: string) => {
+            const a = lerp(angOf(17), angOf(13), u);
+            return (
+              <g>
+                <circle cx={c.x} cy={c.y} r={30} fill="none" stroke="#0b0f16" strokeOpacity={0.35} strokeWidth={2} />
+                <line x1={c.x} y1={c.y} x2={c.x + Math.cos(a) * 30} y2={c.y + Math.sin(a) * 30} stroke="#0b0f16" strokeWidth={6} strokeLinecap="round" />
+                <circle cx={c.x + Math.cos(a) * 30} cy={c.y + Math.sin(a) * 30} r={5} fill={color} stroke="#0b0f16" strokeWidth={2} />
+                <circle cx={c.x} cy={c.y} r={5} fill="#0b0f16" />
+              </g>
+            );
+          };
+          return (
+            <g opacity={l7}>
+              <Label x={zb.x} y={zb.y - 128} size={30}>frame 17</Label>
+              <Label x={zb.x} y={zb.y + 100} size={28}>
+                position {posNow === 17 ? '17' : `17 → ${posNow}`}
+              </Label>
+              {/* key tiles: G above, R below, each with its key needle */}
+              <line x1={gC.x + tileSz / 2} y1={gC.y} x2={zb.x - 22} y2={zb.y - 60} stroke={GEO_LIT} strokeWidth={2} opacity={0.7} />
+              <line x1={rC.x + tileSz / 2} y1={rC.y} x2={zb.x - 22} y2={zb.y + 10} stroke={IMG_LIT} strokeWidth={2} opacity={0.7} />
+              <rect x={gC.x - tileSz / 2} y={gC.y - tileSz / 2} width={tileSz} height={tileSz} rx={12} fill={GEO} stroke={GEO_LIT} strokeWidth={3} />
+              {/* the geometry content: the true frame's blob, in small */}
+              <ellipse cx={gC.x + 12} cy={gC.y + 10} rx={20} ry={18} fill="#0f6e69" opacity={0.6 + 0.4 * v('content')} />
+              {needle(gC, keyG, GEO_LIT)}
+              <rect x={rC.x - tileSz / 2} y={rC.y - tileSz / 2} width={tileSz} height={tileSz} rx={12} fill={IMG} stroke={IMG_LIT} strokeWidth={3} />
+              {needle(rC, keyR, IMG_LIT)}
+              <Label x={gC.x - tileSz / 2 - 14} y={gC.y + 10} size={34} anchor="end" weight={800} color={GEO_LIT}>G</Label>
+              <Label x={rC.x - tileSz / 2 - 14} y={rC.y + 10} size={34} anchor="end" weight={800} color={IMG_LIT}>R</Label>
+              <Label x={zb.x - 84} y={gC.y - 64} size={28} anchor="end" opacity={keyR > 0.01 ? 1 : 0}>
+                keys turn to the new position
+              </Label>
+              <Label x={gC.x - 64} y={rC.y + 80} size={26} anchor="start" color={GEO_LIT} opacity={v('geoIncl')}>
+                geometry too
+              </Label>
+              {/* values: they only slide */}
+              {[vG, vR].map((c, k) => (
+                <g key={k} opacity={v('vals') > 0 ? 1 : 0.0001 + clamp01(keyR * 3)}>
+                  <line x1={zb.x + 100} y1={c.y} x2={zb.x + 220} y2={c.y} stroke={SOFT} strokeWidth={2} strokeDasharray="4 6" opacity={0.6} />
+                  <rect x={c.x - 18} y={c.y - 18} width={36} height={36} rx={18} fill={k === 0 ? GEO : IMG} stroke="#ffffff" strokeWidth={2.5} />
+                  <line x1={c.x - 10} y1={c.y} x2={c.x + 10} y2={c.y} stroke="#0b0f16" strokeWidth={4} strokeLinecap="round" />
+                </g>
+              ))}
+              <Label x={zb.x + 92} y={gC.y - 64} size={28} anchor="start" opacity={v('vals')}>
+                values only slide
+              </Label>
+              <Label x={zb.x + 160} y={rC.y + 80} size={26} opacity={v('content')}>
+                content: <tspan fill={GEO_LIT}>still the true frame</tspan>
+              </Label>
+            </g>
+          );
+        })()}
+
+      {/* line 8 */}
+      {(() => {
+        const items: { k: number; word: string; o: number }[] = [
+          { k: 1, word: 'contrast', o: v('pC') },
+          { k: 2, word: 'noise', o: v('pN') },
+          { k: 3, word: 'blur', o: v('pB') },
+          { k: 0, word: 'left alone', o: v('alone') },
+        ];
+        return (
+          <g>
+            <Label x={60} y={112} size={26} anchor="start" color={DIM} weight={500} opacity={v('trainLabel')}>
+              in training, old frames get
+            </Label>
+            {items.map(({ k, word, o }, idx) => {
+              const sl = k === 0 ? PERTURB.findIndex((pv, s2) => pv === 0 && s2 > 30) : firstOf(k);
+              if (sl < 0 || o <= 0.01) return null;
+              const x = slotX(sl < 9 ? sl : sl - 4 * 0) ;
+              const lx = 200 + idx * 250;
+              return (
+                <g key={word} opacity={o}>
+                  <line x1={lx} y1={170} x2={x} y2={BY - BEAD_H / 2 - 22} stroke={SOFT} strokeWidth={2} opacity={0.7} />
+                  <Label x={lx} y={160} size={28} color={k === 0 ? SOFT : INK}>{word}</Label>
+                </g>
+              );
+            })}
+            <Label x={60} y={RULER_Y + 30} size={30} anchor="start" color={GOLD} opacity={v('refLock')}>
+              reference: never changed
+            </Label>
+          </g>
+        );
+      })()}
     </g>
   );
 }

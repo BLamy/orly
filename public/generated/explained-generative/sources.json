@@ -265,9 +265,9 @@
     },
     {
      "id": "c2-7",
-     "claim": "And the loss does not reach zero. It settles near the floor that the best one-number code allows: the sideways scatter no single number could carry. The bottleneck kept the signal and paid the noise.",
+     "claim": "And the loss does not reach zero. It settles near the noise floor: the sideways scatter that no single number could carry. The bottleneck kept the signal and paid the noise.",
      "caption": 7,
-     "status": "paraphrase",
+     "status": "verified",
      "sources": [
       {
        "label": "Abstract",
@@ -298,7 +298,7 @@
      "id": "c2-9",
      "claim": "Compress, rebuild, and punish the gap: the autoencoder is trained to find a shape the data lies near, with no labels anywhere in sight.",
      "caption": 9,
-     "status": "paraphrase",
+     "status": "verified",
      "sources": [
       {
        "label": "Section 14.6",

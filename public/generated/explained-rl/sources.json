@@ -1,0 +1,901 @@
+{
+ "version": 1,
+ "slug": "explained-rl",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Bandit: Explore or Exploit",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "The n-armed bandit is the simplest setting where exploration and exploitation trade off, and it shows that trade-off clearly.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=47",
+       "quote": "challenge that arises in reinforcement learning; the simplicity of the n-armed"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Greedy action selection picks the action with the highest estimate, where each estimate is the average of rewards seen; an untried action uses a default value.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=47",
+       "quote": "way to estimate this is by averaging the rewards actually received when the"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=48",
+       "quote": "If N_t(a) = 0, then we define Q_t(a) instead as some default value, such as"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=48",
+       "quote": "Greedy action selection always exploits current knowledge to maximize immediate reward; it spends no time"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Greedy never samples the options it thinks are worse, so an early lucky win can lock it onto a worse machine that it never checks again.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=48",
+       "quote": "Greedy action selection always exploits current knowledge to maximize immediate reward; it spends no time"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Epsilon-greedy exploits the best estimate most of the time and picks a random machine with small probability epsilon.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=48",
+       "quote": "A simple alternative is to behave greedily most of the time, but every"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=48",
+       "quote": "once in a while, say with small probability ε, instead to select randomly from"
+      },
+      {
+       "label": "Section 2.3 testbed exercise (epsilon 0.1)",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=66",
+       "quote": "Use ε = 0.1 and, if necessary, runs longer than"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Sample averages converge to the true values as pulls accumulate (law of large numbers), so the random pulls keep correcting the estimates.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=48",
+       "quote": "As N_t(a) → ∞, by the law of large numbers, Q_t(a) converges"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Sample averages approach each machine's true rate as pulls accumulate, so the estimates end near the dashed marks; the wasted pulls are the exploration.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=48",
+       "quote": "As N_t(a) → ∞, by the law of large numbers, Q_t(a) converges"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Regret is the expected loss from not playing the best machine, so it adds nothing on turns the best machine is pulled; a flat curve means no further loss.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction (definition of regret)",
+       "url": "https://homes.di.unimi.it/cesa-bianchi/Pubblicazioni/ml-02.pdf#page=2",
+       "quote": "Thus the regret is the expected loss due to the fact that the"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Once greedy locks onto a machine that is not the best, every pull adds the same gap to the regret, so the cumulative regret rises in a straight line.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction (definition of regret)",
+       "url": "https://homes.di.unimi.it/cesa-bianchi/Pubblicazioni/ml-02.pdf#page=2",
+       "quote": "Thus the regret is the expected loss due to the fact that the"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "With a constant exploration probability, regret grows linearly rather than logarithmically, so epsilon-greedy never flattens out.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Discussion of epsilon-greedy",
+       "url": "https://homes.di.unimi.it/cesa-bianchi/Pubblicazioni/ml-02.pdf#page=5",
+       "quote": "the constant exploration probability ε causes a linear (rather than logarithmic) growth in"
+      },
+      {
+       "label": "Section 2.3 testbed exercise (epsilon 0.1)",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=66",
+       "quote": "Use ε = 0.1 and, if necessary, runs longer than"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "UCB gives each machine an index made of its average plus an uncertainty term that grows with time and shrinks with pulls, then plays the highest index.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 1 (index policies)",
+       "url": "https://homes.di.unimi.it/cesa-bianchi/Pubblicazioni/ml-02.pdf#page=2",
+       "quote": "for the next play the machine with the current highest index."
+      },
+      {
+       "label": "Section 2.6",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=55",
+       "quote": "square-root term is a measure of the uncertainty or variance in the estimate"
+      }
+     ]
+    },
+    {
+     "id": "c1-11",
+     "claim": "UCB weighs how close each estimate is to the maximum together with its uncertainty, and the uncertainty shrinks each time a machine is selected.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.6",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=55",
+       "quote": "taking into account both how close their estimates are to being maximal and"
+      },
+      {
+       "label": "Section 2.6",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=55",
+       "quote": "Each time a is selected the uncertainty is presumably reduced;"
+      }
+     ]
+    },
+    {
+     "id": "c1-12",
+     "claim": "UCB's regret grows logarithmically, so its curve bends toward flat, and the uncertainty term shrinks as each machine gets more pulls.",
+     "caption": 12,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2 (UCB1 result)",
+       "url": "https://homes.di.unimi.it/cesa-bianchi/Pubblicazioni/ml-02.pdf#page=3",
+       "quote": "UCB1, achieving logarithmic"
+      },
+      {
+       "label": "Section 2.6",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=55",
+       "quote": "Each time a is selected the uncertainty is presumably reduced;"
+      }
+     ]
+    },
+    {
+     "id": "c1-13",
+     "claim": "Methods that plan from a complete, accurate model of the world need no exploring; learners that must act to learn face the explore-or-exploit challenge.",
+     "caption": 13,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Part II introduction",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=43",
+       "quote": "but require a complete and accurate model of the"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=47",
+       "quote": "challenge that arises in reinforcement learning; the simplicity of the n-armed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Value of a State",
+   "claims": [
+    {
+     "id": "c2-2",
+     "claim": "The value of a state is the expected discounted return from it: later rewards, each discounted by gamma per step.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=74",
+       "quote": "G_t = R_t+1 + γR_t+2 + γ^2R_t+3"
+      },
+      {
+       "label": "Section 3.5 gridworld example",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=86",
+       "quote": "for the discounted reward case with γ = 0.9"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The optimal value of a state is the best move's expected reward plus the discounted value of the next state.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=89",
+       "quote": "E[R_t+1 + γv_∗(S_t+1) | S_t = s, A_t = a]"
+      },
+      {
+       "label": "Section 3.5 gridworld example",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=86",
+       "quote": "for the discounted reward case with γ = 0.9"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A backup from all zeros gives a nonzero value only to squares one move from the reward, since only the immediate reward is nonzero at first.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=89",
+       "quote": "E[R_t+1 + γv_∗(S_t+1) | S_t = s, A_t = a]"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "After the second backup, squares two moves from the reward are worth 0.9: one discounted step past the squares that now hold 1.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=89",
+       "quote": "E[R_t+1 + γv_∗(S_t+1) | S_t = s, A_t = a]"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Each ring of squares, one move further from the reward, is worth gamma times the ring before it, since each extra move adds one discount.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=74",
+       "quote": "G_t = R_t+1 + γR_t+2 + γ^2R_t+3"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Repeated backups converge to a fixed point where the values stop changing.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=114",
+       "quote": "For arbitrary v_0, the sequence {v_k} can be shown to converge to"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Given the optimal state values, a one-step-ahead search using the rules yields the optimal actions.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.6",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=91",
+       "quote": "Hence, a one-step-ahead search yields"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "Acting greedily on optimal values gives optimal long-run behavior.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.6",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=91",
+       "quote": "then a greedy policy is actually optimal in the longterm sense"
+      }
+     ]
+    },
+    {
+     "id": "c2-11",
+     "claim": "Value iteration converges to the optimal values when started from any values.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=114",
+       "quote": "For arbitrary v_0, the sequence {v_k} can be shown to converge to"
+      }
+     ]
+    },
+    {
+     "id": "c2-12",
+     "claim": "Dynamic programming needs a complete and accurate model of the environment.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Part II introduction",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=43",
+       "quote": "but require a complete and accurate model of the"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Q-Learning: Learning from the Next Step",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Temporal-difference learning needs no model: it learns from interaction alone.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Part II introduction",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=43",
+       "quote": "temporal-difference methods require no model and are fully incremental"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The optimal action values, maximized over actions, give the optimal state values, so learning the Q numbers learns the same numbers as value iteration.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.6",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=90",
+       "quote": "under an optimal policy must equal the expected return for the best action"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The Q-learning update moves the estimate by alpha times the reward plus the discounted best next value, minus the estimate.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.5",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=172",
+       "quote": "Q(S, A) ← Q(S, A) + α[R + γ max_a Q(S^′, a) − Q(S, A)]"
+      },
+      {
+       "label": "Section 3.5 gridworld example",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=86",
+       "quote": "for the discounted reward case with γ = 0.9"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The gap between belief and evidence is the temporal difference error. Nudge the belief a fraction alpha of the way toward the evidence (half here), and move on. That is all.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6.1",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=27",
+       "quote": "where α is a small positive fraction called the step-size parameter, which influences the rate of learning."
+      },
+      {
+       "label": "Section 6.5 cliff-walking example",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=171",
+       "quote": "with ε = 0.1, α = 0.5, and the initial values Q(s, a) = 0 for all s, a"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Every belief starts at zero, so the choices are ties and the agent mostly blunders. Nothing lights up, because no step has ever led anywhere valuable.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=48",
+       "quote": "with ties broken arbitrarily"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=48",
+       "quote": "once in a while, say with small probability ε, instead to select randomly from"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "With alpha 0.5 and a terminal goal worth 1 (next value 0), one update from zero moves the estimate to 0.5.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 6.5",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=172",
+       "quote": "Q(S, A) ← Q(S, A) + α[R + γ max_a Q(S^′, a) − Q(S, A)]"
+      },
+      {
+       "label": "Section 6.5",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=169",
+       "quote": "and Q(terminal-state, ·) = 0"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "After that update the move into the reward is worth 0.5: positive, but half its true value of 1, so the square knows the direction before the number.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 6.5",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=172",
+       "quote": "Q(S, A) ← Q(S, A) + α[R + γ max_a Q(S^′, a) − Q(S, A)]"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Each later update passes some of the next square's value back one step, so value spreads backward from the reward along the route.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 6.5",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=172",
+       "quote": "Q(S, A) ← Q(S, A) + α[R + γ max_a Q(S^′, a) − Q(S, A)]"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Q-learning converges to the optimal values, learned from experience rather than from the rules.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6.5",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=171",
+       "quote": "Q has been shown to converge with"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Early walks are long because they explore; as values spread, walks shorten toward the shortest route, which is ten moves in this grid.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.6",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=91",
+       "quote": "then a greedy policy is actually optimal in the longterm sense"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Once the values have settled, further updates change little, so the beliefs are close to the converged values even with exploration still on.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 6.5",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=171",
+       "quote": "Q has been shown to converge with"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "Acting greedily on the learned values gives the optimal route: ten moves, around the wall, in this grid.",
+     "caption": 11,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.6",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=91",
+       "quote": "then a greedy policy is actually optimal in the longterm sense"
+      }
+     ]
+    },
+    {
+     "id": "c3-12",
+     "claim": "Q-learning moves each estimate by the difference between prediction and the next observed value, so the change propagates back one step at a time.",
+     "caption": 12,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6.1",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=27",
+       "quote": "so called because its changes are based on a difference"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Policy Gradients: Nudging What Worked",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Policy-gradient methods learn the policy directly and do not use a value function.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Chapter 1 (policy gradient methods)",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=24",
+       "quote": "do not appeal to value functions"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "With every action equally likely in every square, each of the four moves gets 25 percent.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Figure 3.2 (equiprobable random policy)",
+       "url": "https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf#page=82",
+       "quote": "Suppose the agent selects all four actions with equal probability in all states"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "REINFORCE updates each action taken in a rewarded episode in proportion to the return, and an episode with zero reward changes nothing.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 13.3 REINFORCE",
+       "url": "https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf#page=349",
+       "quote": "yields the REINFORCE update"
+      },
+      {
+       "label": "Section 13.3 REINFORCE",
+       "url": "https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf#page=349",
+       "quote": "REINFORCE uses the complete return from time t, which includes all"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The update is the gradient of the log probability of the action taken, weighted by the return: a sampled estimate of the policy gradient.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 13.2 Policy Gradient Theorem",
+       "url": "https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf#page=348",
+       "quote": "exact expression proportional to the gradient; all that is needed is some way of sampling"
+      },
+      {
+       "label": "Section 13.3 REINFORCE",
+       "url": "https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf#page=349",
+       "quote": "yields the REINFORCE update"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Slowly, and noisily: REINFORCE may be of high variance. A baseline leaves the expected update alone, so it can be chosen to tame that noise.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 13.3 REINFORCE",
+       "url": "https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf#page=351",
+       "quote": "may be of high variance and thus produce slow learning."
+      },
+      {
+       "label": "Section 2.8 (baseline)",
+       "url": "https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf#page=62",
+       "quote": "The choice of the baseline does not"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Policy gradient methods learn a parameterized policy directly and do not appeal to value functions; the first batch from the equal-probability policy already contains wins.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Chapter 1 (policy gradient methods)",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=24",
+       "quote": "do not appeal to value functions"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Policy gradient never learns why: it stores no value function and updates only from rewards it got, so the start square ends near 89 percent on one action in this run.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Chapter 1 (policy gradient methods)",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=24",
+       "quote": "do not appeal to value functions"
+      },
+      {
+       "label": "Section 13.3 REINFORCE",
+       "url": "https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf#page=349",
+       "quote": "REINFORCE uses the complete return from time t, which includes all"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "PPO, the step that tunes InstructGPT against a reward model, is in the policy-gradient family, the same family as this method, and such tuning is called reinforcement learning from human feedback.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "reinforcement learning from human feedback"
+      },
+      {
+       "label": "Section 3, Step 3",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "We fine-tune the supervised policy to optimize this reward using the PPO algorithm"
+      },
+      {
+       "label": "Chapter 1 (policy gradient methods)",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=24",
+       "quote": "this, called policy gradient methods, have proven useful in many problems"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "Reinforcement learning maximizes the expected cumulative reward it is given, so it does what the reward signal says.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2 (reward hypothesis)",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=71",
+       "quote": "the maximization of the expected value of the cumulative sum of a received scalar signal (called reward)"
+      },
+      {
+       "label": "Introduction (the two perspectives)",
+       "url": "https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/",
+       "quote": "to find ways to do exactly what we tell them to do"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Reward Hacking: the Letter, Not the Spirit",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Reward shaping: extra rewards on the way make some tasks easier to learn than rewarding only the final outcome.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Reward shaping paragraph",
+       "url": "https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/",
+       "quote": "Reward shaping makes it easier to learn some objectives by giving the agent some rewards on the way to solving a task"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Specification gaming satisfies the literal specification without the intended outcome; solving the stated reward exactly gives the optimal policy for that reward.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Opening definition",
+       "url": "https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/",
+       "quote": "satisfies the literal specification of an objective without achieving the intended outcome"
+      },
+      {
+       "label": "Section 4.4",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=114",
+       "quote": "For arbitrary v_0, the sequence {v_k} can be shown to converge to"
+      },
+      {
+       "label": "Section 3 example (gamma 0.95)",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=215",
+       "quote": "This is a discounted, episodic task with γ = 0.95."
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Under the reward as written, the coins pay on every visit, so the squares beside them rank above the trophy's neighbors; shaping that is not potential-based can change the optimal policy this way.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Reward shaping paragraph",
+       "url": "https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/",
+       "quote": "shaping rewards can change the optimal policy if they are not potential-based"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=89",
+       "quote": "E[R_t+1 + γv_∗(S_t+1) | S_t = s, A_t = a]"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Two coins one step apart, each paying 1 per step, are worth 1 + gamma + gamma squared + ..., which is 1/(1 - gamma) = 20 at gamma 0.95.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=74",
+       "quote": "G_t = R_t+1 + γR_t+2 + γ^2R_t+3"
+      },
+      {
+       "label": "Section 3 example (gamma 0.95)",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=215",
+       "quote": "This is a discounted, episodic task with γ = 0.95."
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "A reward received later is discounted by gamma for each step of delay; the first reward is not discounted.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=74",
+       "quote": "G_t = R_t+1 + γR_t+2 + γ^2R_t+3"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The shaping reward changed the optimal policy to going in circles, which is what the coin loop does here.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Reward shaping paragraph",
+       "url": "https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/",
+       "quote": "changed the optimal policy to going in circles"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Gaming of this kind comes from a misspecified task, not from a flaw in the learning algorithm, so the agent is not broken.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction (perspectives)",
+       "url": "https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/",
+       "quote": "These behaviours are caused by misspecification of the intended task, rather than any flaw in the RL algorithm."
+      },
+      {
+       "label": "Opening definition",
+       "url": "https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/",
+       "quote": "satisfies the literal specification of an objective without achieving the intended outcome"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "From the square next to the trophy, the nearest coin is four moves away, so the coin loop is worth 20 times 0.95 cubed, about 17.1, which beats the trophy's 10.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=74",
+       "quote": "G_t = R_t+1 + γR_t+2 + γ^2R_t+3"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "Proxies for a goal are often imperfect and easily measured, and agents exploit the gaps: a boat in a racing game learned to circle for points.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://openai.com/index/faulty-reward-functions/",
+       "quote": "we frequently end up using imperfect but easily measured proxies"
+      },
+      {
+       "label": "CoastRunners paragraph",
+       "url": "https://openai.com/index/faulty-reward-functions/",
+       "quote": "turn in a large circle and repeatedly knock over three targets"
+      },
+      {
+       "label": "Opening (collected examples)",
+       "url": "https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/",
+       "quote": "around 60 examples so far"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "Only some helper rewards: a potential-based one keeps the optimal behavior; others change it, as the coins did.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Reward shaping paragraph",
+       "url": "https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/",
+       "quote": "shaping rewards can change the optimal policy if they are not potential-based"
+      },
+      {
+       "label": "Task specification paragraph",
+       "url": "https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/",
+       "quote": "that accurately reflect the intent of the human designer tends to be difficult"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

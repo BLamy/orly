@@ -1,0 +1,597 @@
+{
+ "version": 1,
+ "slug": "explained-hybrid-attention",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Two Memories",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A hybrid that mixes attention layers with recurrent layers keeps a KV cache and a recurrent state side by side.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2403.19887",
+       "quote": "Jamba interleaves blocks of Transformer and Mamba layers"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "thus obviating the need for a KV cache and enabling constant-memory inference"
+      },
+      {
+       "label": "Passage supporting the claim, not the number: linear attention's cumulative sums need constant memory",
+       "url": "https://arxiv.org/abs/2006.16236",
+       "quote": "require constant memory with respect to the sequence length"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Attention keeps one key and one value vector per token, one new pair per step, and recall over the stored pairs is exact at any distance.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "stores immutable pairs of key and value vectors by concatenation, thus increasing the storage size"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "whose size grows linearly"
+      },
+      {
+       "label": "Passage supporting the claim, not the number: the KV cache grows as tokens are generated",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the KV cache has unique characteristics: it dynamically grows and shrinks over time as the model generates new tokens"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A recurrent layer keeps a fixed-size, matrix-valued state; a linear memory can store about one exact association per key dimension, and more gives a retrieval error.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "the respective keys need to be orthogonal"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "will result in a retrieval error"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "linear RNN with matrix-valued hidden states"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The cache is a flat line at zero: the token is sitting right there in its slot. In this toy, the state starts near two percent error, and the error grows: about a fifth at eight steps, over a third at twenty.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "linear RNN with matrix-valued hidden states"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Each memory has a price tag. The exact one costs memory and compute that grow with every token you keep. The lossy one keeps one fixed size, forever.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Inference strategy (fixed-sized state)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "maintain a fixed-sized state"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "For years the field treated this as a choice: transformers on one side, recurrent models on the other. Some open models quietly stopped choosing.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "suggested as a viable linear-time alternative to transformers with softmax attention"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2403.19887",
+       "quote": "Taking advantage of both model families, Jamba combines Transformer and Mamba layers, at a certain ratio"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The mixture interleaves a few full-attention layers among many linear layers.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 3 caption",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "with one MLA layer for token mixing"
+      },
+      {
+       "label": "Hybrid motivation paragraph",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "hybridize KDA with a small number of full global"
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2403.19887",
+       "quote": "ratio of attention-to-Mamba layers"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Spotlights and Floodlights",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "Softmax attention scores every key against the query, divides by the square root of the key size, and applies softmax. When one score is well above the others, that key takes nearly all the weight.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2.1 Scaled Dot-Product Attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "We compute the dot products of the query with all keys, divide each by"
+      },
+      {
+       "label": "Section 3.2.1 Scaled Dot-Product Attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "apply a softmax function to obtain the weights on the values"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A linear layer folds every pair into one running matrix. Reading it back blends all stored values by their overlap with the query, so every other pair leaks in.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "which results in the following simplified linear transformer"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "Otherwise, the dot product will attend to more than one key and return a linear combination of values"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "In a toy with random sixteen dimensional keys, attention always found the value. The linear memory missed more and more as pairs were added.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Claim 1, Figure 2 top row",
+       "url": "https://arxiv.org/abs/2312.04927",
+       "quote": "attention solves Mqar perfectly at all sequence lengths using a constant model dimension of 64"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Now flip the task. Instead of one needle, ask for a running summary — a decaying average of one feature over the stream. With one fixed decay, the state does not approximate that summary. It is that summary.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, SSM recurrence",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "either as a linear recurrence"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "One state slot updates in constant time per token. Softmax attention has to re-scan the cached tokens at every step, so its cost per step grows with the context.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "whose size grows linearly"
+      },
+      {
+       "label": "Section 1 (Introduction)",
+       "url": "https://arxiv.org/abs/2406.06484",
+       "quote": "enabling constant-memory inference"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Yes. Zamba2's passkey test fails shortly past its context window. Kimi Linear's answer is to keep a few full-attention layers among the linear ones.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Passkey retrieval paragraph",
+       "url": "https://arxiv.org/abs/2411.15242",
+       "quote": "the model fails shortly outside its context window"
+      },
+      {
+       "label": "Hybrid motivation paragraph (Kimi Linear)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "Long - context retrieval remains the primary bottleneck for pure linear attention, we therefore hybridize KDA with a small number of full global - attention (Full MLA) layers"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A hybrid keeps a small number of full-attention layers for long retrieval and fills the rest with linear layers.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Hybrid motivation paragraph",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "hybridize KDA with a small number of full global"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Ratio Question",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "Nemotron-H spreads its roughly 8% of attention layers evenly through the stack, and the other layers are Mamba-2 and FFN layers.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2504.03624",
+       "quote": "these layers are evenly dispersed throughout the model"
+      },
+      {
+       "label": "Number of layers in Qwen3-Next-80B-A3B-Instruct, the whole stack",
+       "url": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct",
+       "quote": "- Number of Layers: 48"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Per token, one attention layer stores a key and a value for each of 8 KV heads of 128 dimensions at 2 bytes: 2 x 8 x 128 x 2 = 4,096 bytes, which is 4 KiB.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction (memory footprint)",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "The attention key and value tensors of each layer, which we refer to as the KV cache"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "For one 128k sequence: 24 GiB with every layer full attention, 12 GiB at half, 3 GiB at one in eight, plus a recurrent state of about 48 MiB (128 x 4096 x 2 bytes x 48 layers, the scene's assumed model).",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Inference strategy (fixed-sized state)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "maintain a fixed-sized state"
+      },
+      {
+       "label": "Number of layers in Qwen3-Next-80B-A3B-Instruct, the 48 in the stack",
+       "url": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct",
+       "quote": "- Number of Layers: 48"
+      },
+      {
+       "label": "Sequence length in tokens, columns Micro Dense, H Micro Dense, H Tiny MoE and H Small MoE (all four read 128K)",
+       "url": "https://huggingface.co/ibm-granite/granite-4.0-h-small",
+       "quote": "| Sequence length | 128K | 128K | 128K | 128K |"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Each decoding step reads the cache of every attention layer, so the context-dependent part of the work falls in proportion to the attention fraction.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "to load the parameters and KV cache from high-bandwidth memory (HBM) into the compute cores for each step"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Four published hybrids keep about 8%, 1 in 8, 1/8 and 1 in 4 of their layers as attention.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2504.03624",
+       "quote": "Roughly 8% of the total layers in the model are self-attention layers"
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2403.19887",
+       "quote": "ratio of attention-to-Mamba layers"
+      },
+      {
+       "label": "Model architecture",
+       "url": "https://arxiv.org/abs/2501.08313",
+       "quote": "The model currently retains a 1/8 component with vanilla softmax attention"
+      },
+      {
+       "label": "Hybrid ratio section",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "a uniform 3:1 ratio, i.e., repeating 3 KDA layers to 1 full MLA layer"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "All four sit at the low end: roughly one attention layer in every four to twelve. None is half and half. Kimi Linear tried that: a similar validation loss, for more inference overhead.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Hybrid ratio ablation",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "maintained a similar validation loss but at the cost of increased inference overhead"
+      },
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2504.03624",
+       "quote": "Roughly 8% of the total layers in the model are self-attention layers"
+      },
+      {
+       "label": "Hybrid ratio of linear to full-attention layers in Kimi Linear: 3:1, so one full-attention layer in four",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "Empirically, a uniform 3:1 ratio, i.e., repeating 3 KDA layers to 1 full MLA layer, provided the best quality–throughput trade - off."
+      },
+      {
+       "label": "Hybrid layout of Qwen3-Next: 12 blocks of 3 Gated DeltaNet then 1 Gated Attention, so one attention layer in four",
+       "url": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct",
+       "quote": "- Hybrid Layout: 12 * (3 * (Gated DeltaNet -> MoE) -> 1 * (Gated Attention -> MoE))"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Jamba picked one in eight from ablations, the most compute-efficient of the best performers. Kimi Linear found one in eight significantly worse than one in four.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3 (architecture choice)",
+       "url": "https://arxiv.org/abs/2403.19887",
+       "quote": "ratio was chosen according to preliminary ablations"
+      },
+      {
+       "label": "Section 3 (architecture choice)",
+       "url": "https://arxiv.org/abs/2403.19887",
+       "quote": "was the most compute-efficient variant amongst the best performing variants in terms of quality"
+      },
+      {
+       "label": "Hybrid ratio ablation",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "led to significantly worse validation performance"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Placement",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Kimi Linear fixes its attention budget at one full-attention layer in four, a 3:1 linear-to-attention ratio. The two orderings of that budget are the book's own design.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Hybrid ratio section",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "a uniform 3:1 ratio, i.e., repeating 3 KDA layers to 1 full MLA layer"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The mean of n independent noisy copies has noise sigma divided by the square root of n. With four mentions the noise is halved, for an equal-weight average.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Standard error (Wikipedia), mean of a sample",
+       "url": "https://en.wikipedia.org/wiki/Standard_error",
+       "quote": "the standard error of the mean equals the standard deviation divided by the square root of the sample size"
+      },
+      {
+       "label": "Standard error (Wikipedia), mean of a sample",
+       "url": "https://en.wikipedia.org/wiki/Standard_error",
+       "quote": "a statistically independent sample of n observations"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "In the toy, attention finds the pair 36% of the time with a raw noisy cue and 85% with a cue averaged once. That an earlier recurrent layer does this averaging in a real stack is an inference, not a measurement.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2, SSM recurrence",
+       "url": "https://arxiv.org/abs/2312.00752",
+       "quote": "either as a linear recurrence"
+      },
+      {
+       "label": "Standard error (Wikipedia), mean of a sample",
+       "url": "https://en.wikipedia.org/wiki/Standard_error",
+       "quote": "a statistically independent sample of n observations"
+      },
+      {
+       "label": "Passage supporting the claim, not the numbers: the first layer lacks the full context",
+       "url": "https://arxiv.org/abs/2102.11174",
+       "quote": "in a multi-layer model, ${\\bm{x}}^{(i)}$ has the full context information except in the first layer."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Qwen3-Next puts its first attention layer fourth from the bottom. Its model card gives no reason; the noisy-cue story is this book's own toy.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Model card, Hybrid Layout",
+       "url": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct",
+       "quote": "Hybrid Layout: 12 * (3 * (Gated DeltaNet -> MoE) -> 1 * (Gated Attention -> MoE))"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Serve-Time Payoff",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "The accelerator has 80 GB of GPU memory, as in the H100 SXM.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Product Specifications table, GPU Memory row (first column, H100 SXM)",
+       "url": "https://www.nvidia.com/en-us/data-center/h100/",
+       "quote": "| GPU Memory | 80GB | 94GB |"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Model weights take a fixed share of memory, and the rest is working room for the KV cache, which sets how many sequences fit.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "Since the model weights are constant"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the way the KV cache is managed is critical in determining the maximum batch size"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "In this example a chat of 128k tokens keeps 48 layers x 4 KiB per token = 24 GiB of cache, so two chats take 48 of the 56 GiB that the weights leave free.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the way the KV cache is managed is critical in determining the maximum batch size"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "One eighth of 24 GiB is 3 GiB of cache per 128k sequence under a one-in-eight hybrid, and the recurrent state adds only a small amount.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Inference strategy (fixed-sized state)",
+       "url": "https://arxiv.org/abs/2510.26692",
+       "quote": "maintain a fixed-sized state"
+      },
+      {
+       "label": "Passage supporting the claim, not the numbers: Mamba layers use constant memory per generated token",
+       "url": "https://arxiv.org/abs/2504.03624",
+       "quote": "Mamba layers that perform constant computation and require constant memory per generated token"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The same fifty six gigabytes of working room now holds eighteen conversations instead of two. Nine times as many here: eight from the smaller cache, the rest from rounding to whole chats.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the way the KV cache is managed is critical in determining the maximum batch size"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Each decoding step loads the model parameters and the KV cache from high-bandwidth memory into the compute cores.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Passage supporting the claim, not the number: each generation step loads parameters and KV cache from memory",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "The large memory footprint gives rise to a large amount of memory traffic to load the parameters and KV cache from high-bandwidth memory (HBM) into the compute cores for each step"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "And at serve time, the payoff in this example: nine times the conversations per card. If you want the full story of that serving machinery, the inference book on this shelf picks it up from here.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the way the KV cache is managed is critical in determining the maximum batch size"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

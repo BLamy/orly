@@ -1,0 +1,454 @@
+{
+ "slug": "arxiv-gated-deltanet-2",
+ "title": "Erase, Then Write",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "dd183aac8fb36402",
+ "watchedAt": "2026-12-29T15:20:56.362Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.88,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers recompute. Chapter 3's scalar sweep gives 0.83/0.89 at beta 0.6, 0.50 at beta 1 and a best of 0.86 near beta 0.55. Chapter 4's decay gives 0.948^60 = 4% and half-lives of about 4, 13 and 350 steps. Chapter 5's table values match the quotes (16.40/15.90, 87.2/93.0, 27.8/37.8, 60.6/31.8, S5 2.8% against 0.8% chance). It loses points at 1:30 and 1:36 of chapter 5, where 'spent it best' and 'than KDA' are not in any quoted line, and at 1:03 of chapter 1, where 'forgetting itself was wired wrong' overstates the source.",
+  "depth": "Chapter 2 is the strongest part: the delta rule is written out, and the one-gradient-step claim is right. The book's own contribution, separate erase and write gates, is never written as an update, so the decoupled point in chapter 3 at 1:21 (new 1.00, old 0.95) cannot be checked from the screen. Decay gets its mechanism, its numbers and the caveats (1.3B parameters, synthetic tests).",
+  "clarity": "Terms are mostly introduced before use and the narration is written for the ear. The ch4 pivot is unanchored, though: 'the second version' (ch4 0:20) is labelled 'version 1/2' on screen and never named, and 'Gated DeltaNet-2' is never said aloud anywhere in the book. 'Beta' (ch2 0:30) and 'recall' (ch1 0:53) are used before they are explained.",
+  "story": "The question planted in chapter 1 at 1:05 ('what gets forgotten? on whose terms?') is paid off in chapter 3 at 1:35 ('erase on the key's terms, write on the value's terms'). 'Why one decision?' is answered by the weld in chapter 2. Chapter 5 closes on cost and budget rather than on the idea, and its 'one control at a time' frame does not fit a model that adds two channel-wise gates at once.",
+  "visual": "Frames are clean and legible, and the picture carries the idea: the grid fill (ch1 0:31-0:41), the beta sweep (ch3 0:36-0:56), and the erase and write gates on the key and value axes (ch3 0:56-1:08). It is held back by charts that rescale mid-explanation (ch4 0:58-1:09, x-axis 60 to 169 to 400 to 60 steps; ch5 1:23-1:30, y-axis 0-4% to 0-100%), a readout that overlaps the S5 tiles for about a second (ch5 1:18), and a glyph that looks clipped at the left of the first grid (ch5 0:13-0:23).",
+  "sync": "Labels land a median 0.2-0.4 s after their word, no number arrives early, and the picture stays within 29 ms of the voice. Recall falls to 0.50 as it is spoken (ch3 0:31-0:35) and 2.8% appears on the word (ch5 1:28). It is held back by the ch1 counter that runs 48 then 96 while the voice says nothing about it (0:28-0:30), and by the chart rescales in ch4 and ch5 that move the scale under the voice.",
+  "sound": "Loudness is steady across chapters (about -17.3 LUFS), there are no slips, pauses stay under 1.6 s, and identifiers are spoken in full (Kimi delta attention, 1.3 billion, 100 billion). Pace is mostly inside 110 to 170 wpm, but some lines in chapters 2, 4 and 5 run at 175 to 178 wpm. With no music or effects the voice carries everything.",
+  "curiosity": "It ends on open questions a listener wants answered: whether the same-key limit still binds (ch5 0:23), why S5 stays near chance (ch5 1:17-1:30), and what more competing memories would do, which the book flags as expected but not tested (ch5 1:13). The sources point straight at gdn2.py, which invites reading the code. It is held back by a final line that gives a cost figure rather than a sharp question."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The toy recall curve (1.00 falling to 0.35) and the 'about a third' claim are labelled 'verified' against quotes that support only the mechanism (add-only writes). No code or link lets a viewer reproduce the 0.35. The same applies to the toy numbers in ch2 (0.58 to 4.52, about 0.1), and ch3 (0.50, 0.86, 0.95).",
+   "fix": "Link the toy script (or a gist) and state the toy's settings on screen. Retag these lines as 'toy, computed by the author' rather than 'verified' against the paper.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:08 to 1:24",
+   "severity": "major",
+   "problem": "The erase and write gates appear as bars with no update formula. The decoupled point (new 1.00, old 0.95) cannot be reproduced from anything on screen, and the book never puts the paper's gated update next to the delta-rule equation it started from in chapter 2.",
+   "fix": "After the chapter 2 equation, show the gated update with separate erase and write terms, with the toy's gate values plugged in, so the 0.95 and 1.00 can be checked.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The book's central idea, the decoupled update with a separate erase gate on the key side and a write gate on the value side, is never written as an equation. The chapter shows the gates only as dials and bars, so a specialist can't see what the 'two gates' toy computes.",
+   "fix": "After the delta formula (ch2 0:30), show the update with separate erase and write terms, as the paper writes it, and map each symbol to the on-screen gates.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "'Here is the difference the second version makes' refers to 'version 1' and 'version 2' on screen, which are never named in speech. Gated DeltaNet and Kimi delta attention are first named in ch5 at 0:10, after the viewer has needed the mapping.",
+   "fix": "Name both designs on the chart labels and in the 0:20 line: one scalar decay per head is Gated DeltaNet; channel-wise decay is Kimi delta attention, which Gated DeltaNet-2 keeps.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:28 to 1:31",
+   "severity": "major",
+   "problem": "The S5 chart switches its axis from 0 to 4% (1:20 to 1:26) to 0 to 100% (1:28 to 1:31), so the 2.8% bar becomes a sliver under the 'perfect' box and the chapter's one limit barely reads.",
+   "fix": "Keep one 0 to 4% axis for both bars, label 2.8% above its bar, and drop the 100% 'perfect' box or move it into a note.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:30 to 1:45",
+   "severity": "major",
+   "problem": "'Separate erase and write gates spent it best' and 'best in the paper's tests' are not in any quoted line. The quotes give only a modeled 4.3 to 6.5% decoding-latency overhead and a frontier gain, and the 'than KDA' baseline is not in the quote either.",
+   "fix": "Say what the paper reports: a modeled 4.3 to 6.5% decoding overhead against a named baseline, for a model that improves the recurrent frontier. Drop 'best' unless a budget-matched comparison is quoted.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:17 to 1:31",
+   "severity": "major",
+   "problem": "'Tracking shuffles', 'S5' and 'erase range 0 to 2' are never defined. A viewer sees tiles reshuffle and a range bar with no stated meaning.",
+   "fix": "Add one plain sentence each: tracking a shuffle means following where each item ends up after a sequence of swaps; S5 is the set of all orderings of five items; an erase range of 0 to 2 lets the erase gate scale up to 2 instead of 1.",
+   "grader": 2
+  },
+  {
+   "chapter": 0,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration was hurried on 17 lines (4 in ch1, 3 in ch2, 7 in ch3, 3 in ch4) and then time-stretched to 168 wpm. This may leave an audible artefact the measured pace and loudness don't capture.",
+   "fix": "Regenerate the hurried lines at a natural pace and fit the pictures to them, rather than stretching the audio.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The linear-attention panel's counter reads 48 and then 96 tokens (0:28-0:30), with 'made-up counts, same size' on screen. The voice then says 'the same twenty four tokens' at 0:30, and the counter restarts at 1 at 0:34. The numbers on stage and in speech disagree at the point the viewer is meant to follow the grid.",
+   "fix": "Either drop the made-up count from the token counter or say in the narration that the matrix stays 64 cells however many tokens arrive, so the 96 is explained before it appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:03 to 1:09",
+   "severity": "minor",
+   "problem": "'Argues the forgetting itself was wired wrong' overstates the source. The quoted line says the one scalar that ties erasing to writing is a modeling restriction.",
+   "fix": "Say that one scalar ties erasing to writing, and that the paper calls that tie a restriction.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00 to 0:09",
+   "severity": "minor",
+   "problem": "'A transformer answers every question the same way' generalizes from softmax-attention decoders to all transformers.",
+   "fix": "Say 'softmax attention', which the stage already labels.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The narration says 'the same twenty four tokens' land in the grid, but the stage shows '96' tokens, labelled 'made-up counts, same size', for a few seconds before the counter reaches 24.",
+   "fix": "Say 'ninety-six tokens would fit the same grid' in the narration, or drop the 96 counter and show it only as a size comparison.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'Beta' appears on screen (beta = 0.55) and in the update rule without being said aloud or defined as the step size. 'Recall' (ch1 0:53) is also used before it is defined, so the toy's numbers have no stated meaning for a newcomer.",
+   "fix": "Add one clause at the first use of each: beta is how far each token moves the state toward the new value, and recall is how closely the read matches the stored value.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The chapter 2 toy shows a 10 x 10 state ('10 x 10' at 0:55-0:58), while chapters 1, 3, 4 and 5 use 8 x 8 = 64 cells, and ch5 presents 64 as the fixed budget. The 'same state size' claim is therefore inconsistent across the book.",
+   "fix": "Use an 8 x 8 state in the chapter 2 toy, or say why this toy is larger.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:14 to 0:16",
+   "severity": "minor",
+   "problem": "The 'answer for pair 1' legend and the 'error = distance' label overprint the pairs panel for about two seconds during the crossfade.",
+   "fix": "Fade the pairs out before the legend fades in.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "whole chapter (lines not located)",
+   "severity": "minor",
+   "problem": "Several lines in chapters 2, 4 and 5 run at 175 to 178 wpm, above the 110 to 170 band.",
+   "fix": "Trim a few words from the fastest lines, or stretch them to 170 or below.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The toy grid is 10 × 10 here, while ch1 (0:01), ch3 and ch4 (0:24, 1:24) describe the fixed block as 8 × 8 = 64 and ch5 says '64 cells'. The 'same state size' claim doesn't match the size shown.",
+   "fix": "Use 8 × 8 for the ch2 toy, or add a line that the ch2 toy is a separate 10 × 10 example.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:21 to 0:26",
+   "severity": "minor",
+   "problem": "'Memory B lands perfectly' is said while B's recall still reads 0.00, and the 1.00 arrives two to three seconds later.",
+   "fix": "Start B's recall climb on 'lands' rather than after 'erasing'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:48 and 0:51",
+   "severity": "minor",
+   "problem": "The 'beta = 0.80' and 'beta = 0.84' labels overprint the recall readouts at the top of the bar (0.68 and 0.64).",
+   "fix": "Offset the readouts above the bar.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The 'per key channel' caption runs over the top-left corner of the grid frame for about eight seconds. During the sweep at 0:48 to 0:52, the '0.68' and '0.64' value labels collide with 'beta = 0.80' and 'beta = 0.84'.",
+   "fix": "Move the axis captions outside the grid frame, and offset the recall value labels from the beta readout.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The 0.95 recall of the old memory appears on the chart at about 1:24, several seconds before the narration says 'zero point nine five' (about 1:30). Its 'two gates' label also appears before the gates are explained.",
+   "fix": "Hold the 0.95 label and the 'two gates' marker until the narration reaches the number.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The erase gate shows values (1.0 and 0.4), but the write gate row has no values, even though the narration describes it as a per-value-channel gate that the model learns.",
+   "fix": "Label the write gate values or say that the write gate values are not shown in this toy.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The retention chart's x-axis rescales from 60 to 169 to 400 steps and back to 60 within about ten seconds (frames at 58.9 s, 66.8 s and 68.9 s), so the same plot changes scale while the narration explains it.",
+   "fix": "Hold the 0-60 axis and mark the 350-step point with a label or inset, or do one animated rescale with a caption that says the axis has changed.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:58 to 1:00",
+   "severity": "minor",
+   "problem": "The x-axis changes from 60 to 169 to 400 steps in about two seconds, so 'about 350 steps' lands on a scale the viewer has seen only briefly.",
+   "fix": "Start the chart on 0 to 400, or hold the 60-step axis and mark the slow curve as off the chart.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The narration says decay multiplies the state by something 'strictly below one', but the on-screen formula is alpha = e^g with g ≤ 0, which allows alpha = 1 at g = 0.",
+   "fix": "Show g < 0 on screen (the softplus form in the code is strictly negative) or say 'at most one'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The model is never named in speech. The chapter says 'the paper' and 'the authors' throughout, so 'Gated DeltaNet-2' exists only as stage text.",
+   "fix": "Say 'Gated DeltaNet-2' aloud at ch5 0:00, and name it in the ch1 1:03 line ('A paper from May twenty twenty six') so the viewer can connect the title card to the method.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "Ch3 ends on 'two decisions, finally allowed to disagree' (ch3 1:35), but ch5 says 'erase and write still address the same key, though.' The book never says what that still constrains, so the decoupling looks partial without explanation.",
+   "fix": "Add one sentence at ch5 0:23 saying the gates now weight different channels, but the erase still reads along the same key direction, and say why that matters.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The S5 bar chart runs on a 0-4% scale until about 1:27, then switches to 0-100%, so the 2.8% bar that the narration stresses shrinks to a sliver. The 0 to 2 bar stands above chance from about 1:26 with no number until 1:28.",
+   "fix": "Keep one scale (0-4%) and mark 'perfect' as an off-scale note, or label the bar as it grows so the viewer sees the value before the axis changes.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The S5 tiles appear over the previous chart's headers ('authors' own model', 'mostly 1.3B') for about a second, because the old labels end at 1:19 while the tiles start at 1:18.",
+   "fix": "Fade the old headers out before the tiles fade in, or start the tiles after the headers have cleared.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "'Two memories, one fixed state' pictures the multi-key test as two competing memories, but the sources give no count for that test. The narration says 'competing associations', so the picture adds a number the source does not support.",
+   "fix": "Label the picture 'several memories, one fixed state', or cite the number of associations used in MK-NIAH-1.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "'A fixed memory is a budget... spent it best, at a modeled 4.3 to 6.5 percent more decoding time' blends a memory budget with a compute cost. Both models use the same 64 cells, so the extra cost is decoding time, not memory.",
+   "fix": "Say plainly: the same memory, a few percent more decoding time against KDA, which is the price of the separate gates.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "A small dial glyph appears partly hidden at the left edge of the first grid while the diagram builds (frames at 13.1 s, 16.3 s, 19.7 s and 23.4 s). It reads as a clipped icon, not a deliberate element.",
+   "fix": "Move the glyph clear of the grid or draw it whole before the grids appear.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The narration says multi-key retrieval 'gains ten to fifteen points', but the screen shows only +10.0 (4K). The 1K and 2K gains of about +14.6 and +14.4 are in the table but never shown.",
+   "fix": "Show all three sizes, or say 'about ten points at 4K'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00 to 0:10",
+   "severity": "minor",
+   "problem": "The 'one control at a time' frame does not hold: Gated DeltaNet-2 adds channel-wise erase and write gates in one step.",
+   "fix": "Say that Gated DeltaNet-2 adds two channel-wise gates at once.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:32 to 0:46",
+   "severity": "minor",
+   "problem": "The book never mentions the 31.6B-parameter run the paper also reports. 'Mostly 1.3B' is accurate, but the larger test is left out.",
+   "fix": "Add one line noting the larger run and what it showed.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The narration says widening the erase range to two 'fixes much of it'. The stage shows only the S5 result, which goes from 0.9% to 2.8% against a perfect 100%. The S3 and S4 results that would support 'much of it' are never on screen.",
+   "fix": "Show the S3 and S4 bars next to S5, or say 'helps on the easier sets' and keep the 2.8% line as the limit.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The narration says multi-key retrieval 'gains ten to fifteen points', but the stage shows only the 4K gain of +10.0. The 1K and 2K gains (about +14.6 and +14.4) that give the upper end are not on screen.",
+   "fix": "Show the 1K and 2K pairs, or say 'gains ten points at 4K'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The S-NIAH-3 fall (60.6 to 31.8), which the narration calls 'nearly half', appears only as a line of text. The bar chart shows only the gains, so the one test that falls is not drawn.",
+   "fix": "Add a before-and-after bar pair for S-NIAH-3 so the fall is seen as well as read.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3, 1:21 to 1:35: the decoupled point lands off the frontier that every scalar setting traced, and 'erase on the key's terms, write on the value's terms' pays off the question the film asked in chapter 1.",
+ "confidence": "High for the numbers I recomputed (scalar sweep, decay rates, table values) and for the sync and visual readings from the pages and sheets. Medium on whether the decoupled toy values are right, since their gate formula is not on screen. I could not judge the sound by ear (only the measured figures), the paper beyond the quoted lines, the 'than KDA' baseline, or the linked code.",
+ "each": [
+  {
+   "accuracy": 8.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every number traces to a quote or table and reconciles: the S-NIAH and MK-NIAH figures and the +10.0, +5.8 and -0.50 deltas (ch5 0:47-0:57), 0.948^60 = 4% left and the 4- and 350-step half-lives (ch4 0:33-1:07), and the dashed 13-step scalar. It is held back by the ch1 counter that reads 48 and then 96 tokens at 0:28-0:30 while the voice says 'twenty four' at 0:30, and by the 'two memories' picture for multi-key retrieval (ch5 0:54), whose count no source gives.",
+   "depth": "The book goes past an overview: the delta rule is one gradient step with the loss on screen (ch2 0:39-0:50), the beta sweep turns into a trade-off curve (ch3 0:34-0:56), and ch5 carries the paper's own limits (synthetic tests, mostly 1.3B, S5 at 2.8%, 4.3-6.5% modeled latency). It is held back because the decoupled update is never written out; the erase and write gates in ch3 0:56-1:08 stay labelled boxes, so an expert gets the toy but not the mechanism.",
+   "clarity": "Terms are mostly introduced before use and the narration is written for the ear. The ch4 pivot is unanchored, though: 'the second version' (ch4 0:20) is labelled 'version 1/2' on screen and never named, and 'Gated DeltaNet-2' is never said aloud anywhere in the book. 'Beta' (ch2 0:30) and 'recall' (ch1 0:53) are used before they are explained.",
+   "story": "A clear arc: a fixed box (ch1), the delta rule (ch2), the weld (ch2 1:23), decoupling (ch3), decay (ch4), then the field and its caveats (ch5). The planted question 'what gets forgotten? on whose terms?' (ch1 1:05) pays off in 'erase on the key's terms, write on the value's terms' (ch3 1:35), and 'Why one decision?' is answered in ch2. It is held back because ch3's 'finally allowed to disagree' sits against ch5 0:23 'erase and write still address the same key' with no reconciliation, and the book closes on a cost figure (ch5 1:30-1:45) rather than its central idea.",
+   "visual": "Frames are clean and legible, and the picture carries the idea: the grid fill (ch1 0:31-0:41), the beta sweep (ch3 0:36-0:56), and the erase and write gates on the key and value axes (ch3 0:56-1:08). It is held back by charts that rescale mid-explanation (ch4 0:58-1:09, x-axis 60 to 169 to 400 to 60 steps; ch5 1:23-1:30, y-axis 0-4% to 0-100%), a readout that overlaps the S5 tiles for about a second (ch5 1:18), and a glyph that looks clipped at the left of the first grid (ch5 0:13-0:23).",
+   "sync": "Labels land a median 0.2-0.4 s after their word, no number arrives early, and the picture stays within 29 ms of the voice. Recall falls to 0.50 as it is spoken (ch3 0:31-0:35) and 2.8% appears on the word (ch5 1:28). It is held back by the ch1 counter that runs 48 then 96 while the voice says nothing about it (0:28-0:30), and by the chart rescales in ch4 and ch5 that move the scale under the voice.",
+   "sound": "Every word was heard as written with no slips, loudness is steady near -17.3 LUFS, and the longest pause is 1.6 s. It is held back by pace: lines run above the 110-170 band, up to 172 (ch1), 176 (ch2), 178 (ch4) and 175 (ch5), and 17 lines in ch1-4 were time-stretched to 168 to fit the picture. The voice sits near the ceiling for much of the book, and the stretching is not checked for artifacts.",
+   "curiosity": "It ends on open questions a listener wants answered: whether the same-key limit still binds (ch5 0:23), why S5 stays near chance (ch5 1:17-1:30), and what more competing memories would do, which the book flags as expected but not tested (ch5 1:13). The sources point straight at gdn2.py, which invites reading the code. It is held back by a final line that gives a cost figure rather than a sharp question."
+  },
+  {
+   "accuracy": "Most numbers recompute. Chapter 3's scalar sweep gives 0.83/0.89 at beta 0.6, 0.50 at beta 1 and a best of 0.86 near beta 0.55. Chapter 4's decay gives 0.948^60 = 4% and half-lives of about 4, 13 and 350 steps. Chapter 5's table values match the quotes (16.40/15.90, 87.2/93.0, 27.8/37.8, 60.6/31.8, S5 2.8% against 0.8% chance). It loses points at 1:30 and 1:36 of chapter 5, where 'spent it best' and 'than KDA' are not in any quoted line, and at 1:03 of chapter 1, where 'forgetting itself was wired wrong' overstates the source.",
+   "depth": "Chapter 2 is the strongest part: the delta rule is written out, and the one-gradient-step claim is right. The book's own contribution, separate erase and write gates, is never written as an update, so the decoupled point in chapter 3 at 1:21 (new 1.00, old 0.95) cannot be checked from the screen. Decay gets its mechanism, its numbers and the caveats (1.3B parameters, synthetic tests).",
+   "clarity": "Plain sentences, one idea per beat, and a colour code (blue key, gold value, red erase, green write, purple decay) that holds across chapters. It loses points in chapter 5 from 1:17 to 1:31, where 'tracking shuffles', 'S5' and 'erase range 0 to 2' are never defined. Chapter 5 at 0:53 also says 'gains ten to fifteen points' over a screen that shows only +10.0.",
+   "story": "The question planted in chapter 1 at 1:05 ('what gets forgotten? on whose terms?') is paid off in chapter 3 at 1:35 ('erase on the key's terms, write on the value's terms'). 'Why one decision?' is answered by the weld in chapter 2. Chapter 5 closes on cost and budget rather than on the idea, and its 'one control at a time' frame does not fit a model that adds two channel-wise gates at once.",
+   "visual": "Legible at stage size, and most frames carry the idea: the subtraction bars in chapter 2 at 0:36, the point that lands off the frontier in chapter 3 at 1:21, and the family of decay curves in chapter 4 at 0:44. It loses points to chapter 5's S5 chart, where the axis jumps from 0 to 4% to 0 to 100% and the chapter's key 2.8% becomes a sliver, and to a two-second overprint in chapter 2 at 0:14.",
+   "sync": "Audio and picture were never more than 29 ms apart, labels trail their words by 0.2 to 0.4 s, and no number arrives early. Motion lands on the words throughout. The one slip I found is chapter 3 at 0:21: B's recall still reads 0.00 for about two seconds after 'Memory B lands perfectly' is said.",
+   "sound": "Loudness is steady across chapters (about -17.3 LUFS), there are no slips, pauses stay under 1.6 s, and identifiers are spoken in full (Kimi delta attention, 1.3 billion, 100 billion). Pace is mostly inside 110 to 170 wpm, but some lines in chapters 2, 4 and 5 run at 175 to 178 wpm. With no music or effects the voice carries everything.",
+   "curiosity": "The hook ('two decisions that need not agree') and the weld in chapter 2 give a clear mental model to carry away. The closing caveat leaves a sharp open question: do gains grow with the number of competing memories? The paper calls that 'expected, not tested', and the link to gdn2.py invites a look at the code."
+  },
+  {
+   "accuracy": "The paper numbers in ch5 (0:46 to 1:12) match the quoted tables exactly: 16.40/15.90, 87.2/93.0, 27.8/37.8, 60.6 to 31.8, 2.8% against 0.8% chance, and 4.3 to 6.5%. The ch4 arithmetic also holds: 0.948^60 is about 4%, half-life is about 13 steps, and 0.998 gives about 350. Held back by the toy numbers in ch1 (0:53 to 1:04, 1.00 to 0.35), ch2 (0:18 to 1:11, 0.58 to 4.52, about 0.1) and ch3 (0:21 to 1:36, 0.50, 0.86, 0.95). They are labelled 'computed', but the sources tagged 'verified' support only the mechanism, and no toy code is linked. ch4 0:10 says 'strictly below one' while the on-stage formula reads g ≤ 0.",
+   "depth": "The mechanisms are real. The delta update and its gradient reading (ch2 0:30 to 0:50) are the paper's own form, and the decay half-lives are worked out on screen (ch4 0:54 to 1:07). The book's central idea, the decoupled erase and write update, never appears as an equation. ch3 (0:46 to 1:36) shows the gates as dials and bars, and the frontier is only a toy. The layer's cost stops at the 4.3 to 6.5% latency figure, and the throughput drop from 38.0 to 36.1 kt/s, which is in the sources, is left out.",
+   "clarity": "Most terms are defined on screen before they are used: state, key, value and outer product (ch1 0:31 to 0:41), sigmoid (ch4 0:04), and decay as 'less than 1 each step' (ch4 0:11). Narration lines are speakable, one idea per beat. Held back by 'softmax attention' on screen (ch1 0:01) with no explanation, and by 'channels' used without definition until ch3 0:00. ch2 (0:55) shows a 10 × 10 grid as 'same state size', while ch1, ch4 and ch5 describe the fixed block as 8 × 8 = 64.",
+   "story": "A clear arc: the fixed-state problem (ch1), the delta rule (ch2), decoupling erase from write (ch3), decay as a third control (ch4), and the budget (ch5). The question planted in ch1 ('what gets forgotten? on whose terms?', 1:05 to 1:09) is paid off in ch3 ('erase on the key's terms, write on the value's terms', 1:35). ch5 closes on 'a fixed memory is a budget' (1:30), which calls back to the 64-cell block in ch4 (1:24).",
+   "visual": "Almost every line has a picture that carries it: the grid filling with the first pair outlined (ch1 0:48), the loss parabola with one step downhill (ch2 0:44 to 0:50), the sweep to the frontier (ch3 0:34 to 0:53), and the retention curves with the scalar's dashed line (ch4 0:45 to 1:18). The last frames are clean. Held back by the 'per key channel' caption running over the grid border (ch3 0:58 to 1:08), the beta value labels colliding with 'beta = 0.80' and 'beta = 0.84' during the sweep (ch3 0:48 to 0:52), the '96 tokens' counter beside a narration that says twenty-four (ch1 0:27 to 0:30), and the ch5 perplexity bars, where 16.40 and 15.90 look the same length (0:47 to 0:53).",
+   "sync": "Motion lands on the words: the first-pair outline under 'the very first pair' (ch1 0:48), the parabola step with 'one step downhill' (ch2 0:43), the drop to 0.50 on 'zero point five' (ch3 0:31 to 0:34), and the 4% and 350-step figures as they are spoken (ch4 0:35 and 1:01). Held back by the 0.95 point appearing at about 1:24, roughly five seconds before the narrator says 'zero point nine five' (ch3 1:21 to 1:30), and by labels that appear before their words, such as 'naive write' at 0:51 in ch2.",
+   "sound": "Every chapter sits inside the 110 to 170 wpm band (131 to 149 overall; lines 127 to 176), loudness is steady at about -17.3 LUFS, there are no slips, and the longest pause is 1.6 s. Numbers and years are written for the ear ('zero point nine five', 'twenty twenty six'). Held back only by lines that were hurried and then slowed to fit: 4 in ch1, 3 in ch2, 7 in ch3 and 3 in ch4. That time-stretching may leave an audible artefact I could not hear.",
+   "curiosity": "It leaves sharp questions: what gets forgotten, and on whose terms (ch1), and the shuffle limit, where the erase range stays near chance (ch5 1:17 to 1:31). The toy result that two gates beat one scalar (ch3 1:36) makes you want the paper. The gdn2.py code link is used only for the sigmoid and decay lines (ch4). The erase and write gate, the book's subject, has no code link, which weakens the pull to read the code."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.25,
+   "scores": {
+    "accuracy": 6,
+    "depth": 7,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.19,
+   "scores": {
+    "accuracy": 5.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.88,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

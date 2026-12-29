@@ -1,0 +1,387 @@
+{
+ "slug": "agentgarten-rendering-the-rules",
+ "title": "Rendering the Rules",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "abcde1a1726612f5",
+ "watchedAt": "2026-12-29T14:04:50.916Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 8.5,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.81,
+ "pass": false,
+ "notes": {
+  "accuracy": "The numbers match the quoted code and paper: 28 and 390 tokens (ch1 0:46), 5 sink and 44 recent frames (ch3 0:35), a 61-frame horizon, and the position label stuck at 57 (ch3 0:58). The one soft claim is ch1 0:00, where the renderer 'turns that geometry into the next visible frame'. That leaves out the visual history and the reference, which the book itself uses later. The 'fixed color path' at ch1 0:16 is shown as a formula but never described as a path.",
+  "depth": "Chapter 1 gives real mechanism: 4x4 pooling, the 390-to-28 grid arithmetic, and a coarse grid that can drop thin structures (ch1 1:03). Chapter 2 explains the mask and the replay ordering well, but never says why there are two passes. The source gives the reason, a substantial memory cost of keeping the graph across blocks, and the narration omits it (ch2 0:08). Chapter 3 covers eviction and re-rotation, but not what is forgotten when frames 5 to 12 leave, or what the 61-frame horizon constrains.",
+  "clarity": "Most beats are one idea, and each line is speakable. It is held to 7 by the ch2 attention matrices (0:29–0:55), where U1, Z1 and C0 are never defined and their meaning must be inferred from captions, and by the ch3 rotation frames (1:03–1:13), which put dials, minus marks and labels into one strip that a newcomer has to decode in one pass.",
+  "story": "The hand-offs work. Chapter 1 ends on the planted question 'earlier frames?' (1:22), chapter 2 answers it, and chapter 2 ends on 'must also fit into a live stream' (1:15), which opens chapter 3. The book has no closing takeaway, though. It ends on a technical detail ('the reference frame is never touched', 3:24 of the clip, ch3 1:24), and the title 'Rendering the Rules' is never paid off.",
+  "visual": "Several frames carry the idea without the caption: the crossed-out 'arbitrary labels' grid (ch1 0:25), the 390 ÷ 28 overlay (ch1 0:59), the sphere changing from grey geometry to orange reference (ch1 1:16–1:19), and the 5 + 44 = 49 tray (ch3 0:35–0:52). It is held to 7.5 by the ch3 tray running off the right edge of the stage (0:12–0:17 and 1:03–1:13), by the contrast, noise and blur treatments looking alike at stage scale (ch3 1:16–1:26), and by a cut-off disc at the top edge near ch3 0:11.",
+  "sync": "Labels land on their words (median 0.1 s in ch1, 0.2 s in ch2, 0.5 s in ch3), no number appears early, and the picture stayed within 30 ms of the sound. The ch1 counters lag: the geometry count shows 26 when 'twenty-eight' is said at 0:50.6, and the image count reaches 390 only at about 0:55, after 'three hundred' at 0:53. In ch3 the stage is almost empty from 0:25.5 to 0:28 while the block moves into the tray.",
+  "sound": "Pace is inside the band for all three chapters (128, 124 and 128 wpm overall; 119–168 per line), with no slips, a steady -17 LUFS and a longest pause of 1.6 s. Numbers are spelled for the ear ('twenty-eight', 'three hundred and ninety'), and the formula and pixel sizes stay off the voice. It is held to 8 by long, dense sentences such as ch2 0:37 and ch3 1:04–1:13 that a listener must hold in one breath.",
+  "curiosity": "The hooks are sharp: 'matching an attention mask is not enough' (ch2 0:37), 'sampling steps: not kept' crossed out (ch2 1:13), and 'position label: stuck at 57' (ch3 0:58). Each one sends a viewer to the code. It stops at 8 because no chapter leaves a measurable open question, such as what breaks once the stream runs past frame 61."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "The matrix row for U3 is lit at its own column, and the label reads 'U3 reads: text, C0, Z1, Z2, U3'. The narration says queries read 'earlier publications', and the source says a block never reads its own clean target. A viewer cannot tell whether the diagonal is the block's noisy input or its clean output.",
+   "fix": "Add a legend: 'noisy input (own block)' on the diagonal, 'clean publication' on the other columns, plus a line noting that a block never reads its own clean target.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "The blocks U1, Z1, U2, Z2, U3, Z3 and the reference C0 are never named. 'Gradient graph' is never defined. A newcomer can tell noisy from clean only by the speckle texture.",
+   "fix": "Add a legend: U marks a noisy block, Z a clean one, C0 the reference. Gloss 'gradient graph' as the record training uses to send error backward.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "The narration never says why there are two passes. The source states that keeping the graph across every block has a substantial memory cost, and the book leaves that out, so the trade-off is not explained.",
+   "fix": "After 'without keeping a gradient graph', add a line such as: keeping it across every block would cost a great deal of memory.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:09",
+   "severity": "major",
+   "problem": "U1, Z1 and C0 appear on stage from 0:00 and are never defined. The narration says 'noisy query' and 'clean publication' only from 0:28, and the tan, pale and dark cells in the attention grids (0:29–0:37) have no colour key.",
+   "fix": "Add a one-line key when U1 first appears at 0:09, e.g. 'U = noisy block, Z = clean block, C0 = reference frame', and a colour key on the grid at 0:29.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "The bracket '4 oldest leave, geometry too / gone for good' is drawn over the five sink frames 0–4, and then 'sink: stays' appears under the same cells at 0:50–0:52. The eviction is labelled on the frames that are kept.",
+   "fix": "Put the bracket on the four recent frames (13–16) as they leave, and show them exiting. Remove 'gone for good' from the sink.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "The frame tray runs off the right edge of the stage through the rotation section (about 0:12–0:17 and 1:03–1:13), so frame 17 and the later frames are cropped while the labels that describe them are shown.",
+   "fix": "Zoom or pan so the tray fits the stage, or shorten the drawn tray to the frames the narration names.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:12",
+   "severity": "major",
+   "problem": "The reference tray runs off the right edge of the stage from 0:12 until line 2 starts at 0:17. The settled last frame at 17.3 s is cut off at the stage edge, so the picture looks clipped for five seconds.",
+   "fix": "Start the tray at the left margin and keep the reference at its left end, or hold the tray short until the block arrives, so nothing leaves the stage.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "major",
+   "problem": "The book ends on 'the reference frame is never touched'. It does not restate the three problems or pay off the title 'Rendering the Rules', so the viewer gets no closing takeaway.",
+   "fix": "Add a closing beat of one or two sentences: the simulator says where things go, the reference says how they look, and the history carries it forward. Tie the title's 'rules' to the simulator.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The horizon beat never says why it matters: the model was trained on 61 positions and never saw higher ones. 'Position labels, called rotary coordinates' is an unglossed term, so the stop at 57 reads as arbitrary.",
+   "fix": "Add a sentence before 'stop advancing': the model only learned positions up to 61, so the next block's label is held at 57 and recent history moves down to sit before it.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The geometry and image counters count up through the spoken numbers: the stage reads 26 when 'twenty-eight' is said (0:50.6), and 229 when 'three hundred' is said (0:53.4).",
+   "fix": "Let the count land on the word, or start the count after the word is spoken.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The label 'average 4 × 4 cells → 1' sits over six tiles in a 2 × 3 layout, so the 4 × 4 pooling is never drawn.",
+   "fix": "Draw one 4 × 4 block of cells collapsing into a single patch, matching the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The near-to-far colour key and the formula are on screen for about 2 s only, and nothing says what the blue background means.",
+   "fix": "Keep the key on screen for the whole line, and label the background as far or near.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The reference and text cards slide out of the right edge as line 1 ends, so the reference card is cut off in the last frame of its own line.",
+   "fix": "Hold the reference card fully on stage until the line ends, then fade it rather than sliding it off.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The counters lag the words. The geometry count shows 26 when 'twenty-eight' is said at 0:50.6, and the image count reaches 390 only at about 0:55, after 'three hundred' is said at 0:53.",
+   "fix": "Finish each count before its number is spoken, or let the count run in the gap after the number.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'The renderer's job is to turn that geometry into the next visible frame' suggests geometry is the only input. The source says the renderer generates from visual history and the reference, and chapters 2 and 3 rely on both.",
+   "fix": "Say that the renderer turns the geometry, together with the frames already shown, into the next visible frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "'Geometry can't show spin or colour' appears for one second, is not narrated, and is too brief to read.",
+   "fix": "Narrate it, or hold it on screen for about three seconds.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The on-stage limit 'coarse: can drop thin structures' (1:03–1:05) is the chapter's one trade-off, and the narration never says it.",
+   "fix": "Speak it: 'The coarse grid can lose thin structures and small contact changes.'",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'Nearby and distant surfaces move along a fixed color path' suggests physical motion, when the stage only maps depth to colour. The on-stage formula t = 1 − (1 + d/10)^−2 leaves the unit of d unstated and drops the code's per-clip scale factor.",
+   "fix": "Say 'map to a fixed colour path', and label d as depth in the scene's units or name the normalisation.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The count-up counters show 7 (0:50), 26 (0:50), 229 (0:53) and 364 (0:54) while the narrator is still saying the final numbers, so the stage briefly shows values the narration never says.",
+   "fix": "Start each counter when its number is spoken, or hold a placeholder until the count lands on 28 and 390.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'average 4 × 4 cells → 1' sits over six tiles that do not come from the depth grid, and no 4×4 block is drawn, so the pooling is labelled but not shown.",
+   "fix": "Draw one 4×4 block of depth cells collapsing into one teal cell, then show the tile grid.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "U1, Z1 and C0 are never defined on the stage or in the narration. 'Noisy' and 'clean' appear only in captions, so the matrices are hard to decode.",
+   "fix": "Define the labels once, e.g. 'U = noisy input, Z = clean output, C0 = reference', then keep them on screen for the matrix.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The narration says a loss 'reaches the parameters that encoded earlier history', but the arrow ends at a 'history encoding' pill under the strip, with no parameters drawn.",
+   "fix": "Label the target as the layers or weights that wrote the history, or change the narration to match the pill.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The attention-mask grids label their columns but not their rows. Each row is identified only by a thumbnail-sized icon, so the grid is hard to read.",
+   "fix": "Put the block name (U1, Z1, U2 and so on) at the start of each row, using the same tags as the film strip.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'That learned history must also fit into a live stream' is shown as a dashed slot on an unlabelled strip of tokens. Nothing says what the strip is or why it has a limit.",
+   "fix": "Label the strip 'live stream, one block at a time' and draw the bounded budget on it, so chapter 3 can pick it up.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "'Replay preserves blockwise attention calls, key and value order, and projection grouping to match the rollout's execution' asks the ear to hold three items in one line.",
+   "fix": "Split it: 'Replay keeps the same blocks and the same key and value order. It also keeps the projection grouping.'",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The staircase of blocks at 0:53–0:56 has no key, and 'projection grouping' is spoken while nothing on stage shows a grouping.",
+   "fix": "Label the staircase as the rollout's call order, or cut it and keep the grouping checkmark with a short visual of the grouping.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The stage is almost black from 1:15 to 1:16 as line 8 starts, before 'the frame: fixed' appears at 1:17.",
+   "fix": "Start the Z1 frame at the first word of line 8 so the stage never goes dark.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "Contrast, noise and blur look almost identical at stage scale, so the four treatments the narration names are hard to tell apart.",
+   "fix": "Show each treatment on its own frame, or enlarge one example for each, before the 'left alone' case.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "A brown disc is partly visible at the top edge of the stage around 11 s. Nothing in the narration or labels explains it, and it looks like a stray element.",
+   "fix": "Remove it, or make the transition it belongs to explicit.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "Four long leader lines for contrast, noise, blur and left alone cross over a row of small tiles. Each label points at a region rather than a frame, and the effects are too small to tell apart.",
+   "fix": "Show one enlarged example of each perturbation next to its label, or tag the affected frames directly instead of using long leader lines.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "Frames 5 to 12 leave the window before the first recent-frame shot, so the tray jumps from 0 to 4 straight to 13 to 56. The eviction is never shown, and the viewer has to work out that eight frames are missing.",
+   "fix": "Show the eight frames leaving, or add a label under the sink such as 'frames 5 to 12 already gone'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "From 0:25.5 to 0:28.0 the stage is almost empty while the clean block moves into the tray, and nothing labels the move.",
+   "fix": "Keep the tray and its label on screen during the move, or add a short 'commit' label as the block lands.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The recent-history tray runs off the right edge of the stage for the whole 1:04–1:13 shift, so the 44-frame budget is cropped exactly when it moves. The last frame of the line is cropped too.",
+   "fix": "Zoom out to fit the 44 frames, or show an inset of frames 13–17 before the shift.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The stage is almost empty from 0:25 to 0:28 as the unfinished block leaves and before the commit appears, a two-second dead spot.",
+   "fix": "Keep the block visible until it is committed, then fade the tray in place.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "Frames 5–12 are dropped from history before frame 57, but the stage only shows 0–4 and 13–56, so the eviction never appears. 'frame 57' is also never explained as the index of the block being made.",
+   "fix": "Show the eight frames leaving as the budget fills, and add 'frame 57: the block being made' on first use.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The closing line 'The reference frame is never touched' is a technical fact. It does not return to the idea that ties the three chapters together: geometry, replayed history and bounded memory.",
+   "fix": "End on a sentence that links the chapters, for example: 'Geometry sets what the frame shows, replay trains its memory, and a bounded window keeps it live.'",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch3 0:58–1:02: '61 − 4 = 57' with 'position label: stuck at 57' beside 'true frame: 61 and counting'. A friend sees, in numbers that match the paper, why a stream past its trained length has to freeze the position clock rather than let it run.",
+ "confidence": "medium: I read all 18 pages and all 6 per-second sheets, and checked the measured timings and text against them. I took the code and paper quotes as given, and could not hear the recording or watch the eviction between seconds, so I judged the audio only from the measured numbers.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 8,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 7,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The numbers check out on the stage: 5 + 44 = 49 (ch3 0:35), 61 − 4 = 57 (ch3 0:58), 390 ÷ 28 ≈ 14 (ch1 0:59), and the depth formula at ch1 0:23 matches colorize_depth. It is held to 8 by three places where the picture says something the narration does not: the eviction bracket in ch3 0:46–0:52 sits on the sink frames that the stage says stay, the ch2 0:35 matrix shows each noisy query reading its own block, which the narration never mentions, and the ch1 0:50 and 0:53 counters are still counting while the number is spoken.",
+   "depth": "The mechanisms are specific and real: 4× pooling to 28 geometry tokens, the fixed colour path, the two-pass replay and why matching kernels matter (ch2 0:37–0:55), the 5-sink and 44-recent budget, and the rotary clamp at 57 past the 61-frame horizon (ch3 0:52–1:02). It is held back because nothing quantifies the cost of the no-gradient pass (the paper's 'substantial memory cost' is only named), and the book never says what the stream loses once frames fall out of the window.",
+   "clarity": "Most beats are one idea, and each line is speakable. It is held to 7 by the ch2 attention matrices (0:29–0:55), where U1, Z1 and C0 are never defined and their meaning must be inferred from captions, and by the ch3 rotation frames (1:03–1:13), which put dials, minus marks and labels into one strip that a newcomer has to decode in one pass.",
+   "story": "The three chapters chain tightly: ch1 ends on the planted question 'earlier frames?' (1:22), ch2 answers it with history that is trained (0:00 to 1:26), and ch3 opens on the cost of keeping that history (0:00). The closing line 'the reference frame is never touched' is precise, but it reads as a rule rather than a resonant final beat, which keeps this from a 9.",
+   "visual": "Several frames carry the idea without the caption: the crossed-out 'arbitrary labels' grid (ch1 0:25), the 390 ÷ 28 overlay (ch1 0:59), the sphere changing from grey geometry to orange reference (ch1 1:16–1:19), and the 5 + 44 = 49 tray (ch3 0:35–0:52). It is held to 7.5 by the ch3 tray running off the right edge of the stage (0:12–0:17 and 1:03–1:13), by the contrast, noise and blur treatments looking alike at stage scale (ch3 1:16–1:26), and by a cut-off disc at the top edge near ch3 0:11.",
+   "sync": "Labels land 0.1–0.2 s after their words, nothing is shown before it is named except the 'replayed prediction' card, and motion matches the narration. It is held to 8 by counters still counting when the number is spoken (ch1 0:50 shows 26 for 'twenty-eight'; 0:53 shows 229 for 'three hundred'), and by a 2.5 s stretch of near-stillness at ch3 0:25–0:28 while the block is committed.",
+   "sound": "Pace is inside the band for all three chapters (128, 124 and 128 wpm overall; 119–168 per line), with no slips, a steady -17 LUFS and a longest pause of 1.6 s. Numbers are spelled for the ear ('twenty-eight', 'three hundred and ninety'), and the formula and pixel sizes stay off the voice. It is held to 8 by long, dense sentences such as ch2 0:37 and ch3 1:04–1:13 that a listener must hold in one breath.",
+   "curiosity": "The hooks are sharp: 'matching an attention mask is not enough' (ch2 0:37), 'sampling steps: not kept' crossed out (ch2 1:13), and 'position label: stuck at 57' (ch3 0:58). Each one sends a viewer to the code. It stops at 8 because no chapter leaves a measurable open question, such as what breaks once the stream runs past frame 61."
+  },
+  {
+   "accuracy": "The numbers match the quoted code and paper: 28 and 390 tokens (ch1 0:46), 5 sink and 44 recent frames (ch3 0:35), a 61-frame horizon, and the position label stuck at 57 (ch3 0:58). The one soft claim is ch1 0:00, where the renderer 'turns that geometry into the next visible frame'. That leaves out the visual history and the reference, which the book itself uses later. The 'fixed color path' at ch1 0:16 is shown as a formula but never described as a path.",
+   "depth": "Chapter 1 gives real mechanism: 4x4 pooling, the 390-to-28 grid arithmetic, and a coarse grid that can drop thin structures (ch1 1:03). Chapter 2 explains the mask and the replay ordering well, but never says why there are two passes. The source gives the reason, a substantial memory cost of keeping the graph across blocks, and the narration omits it (ch2 0:08). Chapter 3 covers eviction and re-rotation, but not what is forgotten when frames 5 to 12 leave, or what the 61-frame horizon constrains.",
+   "clarity": "Chapter 1 is the clearest: one idea per beat, numbers spoken as words, and labels that match the narration. Chapter 2 uses U1, Z1 and C0 with no legend, and 'gradient graph' is never defined (ch2 0:08 to 0:17). In chapter 3, frames 5 to 12 drop out between 0:35 and 0:44 with no picture of it, so the viewer has to work out why the window jumps from 0 to 4 to 13.",
+   "story": "The hand-offs work. Chapter 1 ends on the planted question 'earlier frames?' (1:22), chapter 2 answers it, and chapter 2 ends on 'must also fit into a live stream' (1:15), which opens chapter 3. The book has no closing takeaway, though. It ends on a technical detail ('the reference frame is never touched', 3:24 of the clip, ch3 1:24), and the title 'Rendering the Rules' is never paid off.",
+   "visual": "Chapter 1 carries its ideas in pictures: the 4x4 pooling, the depth colour ramp with its formula, and the teal-over-orange overlay at 0:59 showing 390 against 28. Chapter 3's reference tray runs off the right edge of the stage from 0:12 to 0:17, including the settled last frame at 17.3 s. Chapter 2's attention-mask rows are identified only by thumbnail icons, so the grids are hard to read. In chapter 3 the leader lines for contrast, noise, blur and left alone cross each other (1:13 to 1:26).",
+   "sync": "Labels land on their words (median 0.1 s in ch1, 0.2 s in ch2, 0.5 s in ch3), no number appears early, and the picture stayed within 30 ms of the sound. The ch1 counters lag: the geometry count shows 26 when 'twenty-eight' is said at 0:50.6, and the image count reaches 390 only at about 0:55, after 'three hundred' at 0:53. In ch3 the stage is almost empty from 0:25.5 to 0:28 while the block moves into the tray.",
+   "sound": "Pace is 124 to 128 wpm per chapter and 119 to 168 per line, all within the band. There are no slips, the loudness is even, and the longest pause is 1.6 s. Identifiers are spoken as words ('twenty-eight', 'three hundred and ninety'), and C0, G and R stay off the voice. The weak spot is density: 'Replay preserves blockwise attention calls, key and value order, and projection grouping' (ch2 0:46) is a long three-item list for the ear.",
+   "curiosity": "The planted question works: 'earlier frames?' at ch1 1:22 is answered in chapters 2 and 3. 'The frame stays fixed as evidence, while the way the model remembers it can improve' (ch2 1:15) is a sharp mental model. Beyond the sources panel nothing points a curious viewer to the code or the paper. The one on-screen line that adds a limit, 'geometry can't show spin or colour' (ch1 1:20), shows for one second and is not narrated."
+  },
+  {
+   "accuracy": "Every claim I checked traces to the quoted code or paper, and the numbers agree across chapters: 390 image and 28 geometry tokens (ch1 0:48–0:56), 5 sink and 44 recent frames (ch3 0:35–0:52), and the 61 − 4 = 57 position clamp (ch3 0:58–1:02). It is held back by count-up counters that show 7, 26, 229 and 364 before the spoken value (ch1 0:50–0:54), and by the on-stage formula at ch1 0:22–0:25, which drops the code's per-clip scale and leaves the unit of d unstated.",
+   "depth": "The book shows real mechanisms: the depth-to-colour formula, the pooling and token arithmetic (ch1 0:22–0:56), the two-pass replay (ch2 0:08–0:28), the mask-matching point (ch2 0:38–0:56), and the sink/recent eviction with re-rotated keys (ch3 0:35–1:13). It is held back by trade-offs the sources supply but the narration drops: 'coarse: can drop thin structures' is on stage at ch1 1:03 and never spoken, and ch3 never says what is lost when frames leave the window. The claim that replay must match the rollout's floating-point order also comes without an example.",
+   "clarity": "Chapter 1 is easy to follow, with terms set up before use (latent patches, geometry tokens, a frozen encoder). Chapter 2 leans on labels the narration never defines: U1, Z1 and C0 appear from 0:00–0:09, and the attention grids at 0:29–0:37 have no colour key. Chapter 3 at 0:52–1:02 says 'position labels, called rotary coordinates, stop advancing' without saying why the horizon matters, namely that the model was only trained on 61 positions.",
+   "story": "The chapters chain well: chapter 1 ends on the planted question 'earlier frames?' (1:22), chapter 2 answers it and ends by pointing at a live stream (1:15–1:26), and chapter 3 opens on the memory gauge. Motifs recur, including the teal G, the orange R and the lock on fixed frames. It is held back by the close: 'The reference frame is never touched' (ch3 1:24) is a technical fact and does not return to the three-part idea of geometry, replay and bounded memory.",
+   "visual": "Most frames carry the idea: the same sphere changes colour while its geometry stays put (ch1 1:14–1:24), the memory gauge and budget bracket (ch3 0:01–0:06 and 0:35–0:52), and '61 − 4 = 57' (ch3 0:58–1:02). It is held back by unlabelled grids in chapter 2 (the tan, pale and dark cells at 0:30–0:37 and the staircase at 0:53–0:56), by a '4 × 4 → 1' label on six tiles that never show a 4×4 block (ch1 0:27–0:29), and by chapter 3 trays cropped at the stage edge through 1:04–1:13, just where the budget shifts.",
+   "sync": "Labels land 0.1–0.5 s after their word and none arrives early on a number. Motion and narration agree (ch1 0:58–1:05 'same extent', ch3 1:04 'position 17 → 13'), and measured playback stayed within 25–28 ms of the voice. The gaps are small: the stage nearly empties at ch3 0:25–0:28 before the commit, and goes near-black at ch2 1:15–1:16 before 'the frame: fixed' appears at 1:17.",
+   "sound": "The pace is 124–128 words a minute over the whole book and 119–168 per line, with no slips, about −17.4 LUFS, no music and no pause longer than 1.6 s. It is held back by sentences that ask the ear to hold several terms at once, such as 'blockwise attention calls, key and value order, and projection grouping' (ch2 0:48) and 'position labels, called rotary coordinates, stop advancing' (ch3 0:52), the latter with no gloss.",
+   "curiosity": "Several beats leave a sharp question: 'Matching an attention mask is not enough' (ch2 0:38–0:46) makes you ask why the same mask gives different sums, and 'the memory of it: can improve' (ch2 1:19–1:26) sets up chapter 3. The source links to specific lines of code make you want to read the code."
+  }
+ ]
+}

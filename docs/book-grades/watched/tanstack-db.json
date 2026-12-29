@@ -1,0 +1,422 @@
+{
+ "slug": "tanstack-db",
+ "title": "TanStack DB",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "77aac45d445cf39a",
+ "watchedAt": "2026-12-29T13:39:16.735Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 8,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to a quoted line, and the stage numbers match the narration (10,000 rows, 50,000 rows, under 1 ms, 15 s). Chapter 4 at 0:48 says 'a row that stopped coming back becomes a delete', dropping the source's 'unless another query still owns it'. Chapter 4 at 0:00 says 'most collections... sync it' and cites LocalOnly docs that describe client-only collections, which does not support 'most'. Chapter 5 at 1:29 says the other browsers' live queries update 'in the same breath', which the cited Electric line does not say.",
+  "depth": "The mechanisms are real: delta multiplicities (ch2 0:55 to 1:08), the join index and its memory cost (ch2 1:16 to 1:29), the two-layer read rule and rollback recompute (ch3), and the txid wait (ch5). Several points are only named. Chapter 1 at 1:06 leaves the 10,000 to 50,000 row range unaddressed. Chapter 2 at 1:08 states 'under a millisecond' for a 10,000-row example while the only benchmark (100,000 items) sits in small type. Chapter 5 at 2:05 says the handler decides but not how to choose.",
+  "clarity": "Most terms arrive before use: delta is defined as '+1 or −1' (ch2 0:57), optimistic and synced by their layers (ch3 0:11–0:24), and shape as 'a filtered slice of one table' (ch5 0:24). What slows a newcomer is the delta contradiction above and the same Postgres stream called 'change log' and then 'replication log' (ch5 0:00–0:21). 'Normalized collections' (ch1 0:58) is never explained.",
+  "story": "The arc holds. Chapter 1's 'hold that shape' is paid off chapter by chapter, chapter 2 opens and closes on 'write once', and chapter 5's claim ticket links back to chapter 3's layers. Two set-ups are dropped. 'The same rows, twice' (ch1 0:29) and 'endpoint sprawl' (ch1 0:37) are never answered by name, and the source says duplicate requests collapse, which the stage never shows. The final beat (ch5 2:05) is a 15-second default rather than a closing line.",
+  "visual": "Each chapter's idea is drawn: the waterfall staircase (ch1 0:20), the two store layers (ch3 0:20 to 0:37), the same, changed, new and gone diff (ch4 0:34 to 0:50), and the ticket swap (ch5 0:53 to 1:18). Last frames are settled and captions are not clipped. The weakest frames are chapter 3 at 1:47 to 1:50, where two pending lines cross the list and synced layers, and chapter 2 at 0:42, where the delta dots run over the operator labels.",
+  "sync": "Motion lands on its words. Labels measured at 0.1 to 0.6 s after the word, and the sheets show the ch4 diff, the ch5 ticket and the ch3 layer moves starting on their lines. Chapter 3 at 1:53 ('same row = same fate') is four seconds after 'same row' but lands with 'share a key'. The chapter 4 'sync engine' figure of 10.6 s matches the word at 1:35 to a later callout; the callout appears with 'wait for sync' at about 1:46 to 1:51, so I do not count it as late.",
+  "sound": "Chapter pace is 144 to 149 wpm overall, with lines between 130 and 182 wpm, a longest pause near 1.2 s, even loudness near -17 LUFS, and every word heard as written. The script reads well aloud, and signs are spoken as 'minus one' and 'plus one'. It is held back only by the lines time-stretched to 168 wpm, which I could not hear, so any artifacts there are unjudged.",
+  "curiosity": "The hooks land: 'differential dataflow, running in your browser tab' (ch2 1:52), one row out of ten thousand (ch2 0:48), two pending transactions on one row sharing one fate (ch3 1:45), and the claim ticket (ch5 0:53). Each one names something a viewer would go and check in the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "The book sets up two problems, 'the same rows, twice' (0:29) and 'endpoint sprawl' (0:37), and never names how the store answers them. The source says duplicate requests collapse into one, but the narration and stage never show it. This holds the story dimension below 8.",
+   "fix": "Add a beat near 1:06 where two components read the one loaded copy and the duplicate request is shown to disappear, and name the fix in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "A checked-off todo is shown entering the pipeline as one 'this row, minus one'. The update path the book cites sends a minus one for the old row and a plus one for the new row, and ch2 at 1:29 says an edit is two deltas, so a viewer learns the wrong model of updates.",
+   "fix": "Show the old row leaving as -1 and the new row arriving as +1 at the input, then show the where filter dropping the +1 so only the -1 reaches the join. Use the same picture for the edit at 1:29.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "A checked-off todo is shown entering the pipeline as one delta, 'this row, minus one' (0:55, with the stage label at 0:59). The cited update branch sends two deltas, −1 for the old row and +1 for the new, and the book says so at 1:29. The chapter's own example never shows the update case correctly.",
+   "fix": "Show the check-off as an edit: the old row goes in as −1 and the new row as +1, and the 'not done' filter drops the +1, so the list sees only the −1. Keep the 'minus one only' picture for removals.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "The walk-dog checkbox has been checked in the optimistic layer since about 0:20. The 'edit goes out' at 1:27 shows no change to that row, and at 1:37 to 1:45 it reverts to unchecked with no line saying the rejected write was the opening one.",
+   "fix": "Make the rejected write visibly start at 1:27 (for example, the walk-dog check pulses as the edit is sent), or say in the narration that the opening check is still unconfirmed and is the write the server refuses.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "The narration says a row that stops coming back becomes a delete. The cited source says that holds only 'unless another query still owns it', and the book's own source line states that qualifier, but the narration drops it. In a collection shared by two queries, a viewer would learn something false.",
+   "fix": "Add 'unless another query still returns that row' to the line, and show the case on screen or drop the claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Sound: lines run 147 to 182 words a minute, the widest spread in the set. Five lines were sped up and then slowed back to 168 to fit their slots, so the recorded voice is too dense for the time allotted. The evidence does not say which lines, so this is chapter-wide. Chapters 1 to 3 and 5 have the same pattern at smaller scale.",
+   "fix": "Trim the script or lengthen the slots for the lines that exceed 170 words a minute, then re-record them rather than time-stretching the voice.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "'Every other browser subscribed to that shape gets the same message, and their live queries update in the same breath' is cited only to a generic Electric overview sentence about real-time sync. Neither the per-browser delivery nor the timing is supported by the quote.",
+   "fix": "Cite the shape-stream delivery doc or code, or soften to 'each subscribed browser gets the change on its own stream'. On screen, show the same txid arriving in B and C instead of unlabeled bars.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The eager (under 10,000 rows) and on-demand (over 50,000 rows) labels leave the 10,000 to 50,000 band unaddressed, while the narration says 'big sets use on-demand'.",
+   "fix": "Say where the 10,000 to 50,000 band falls, or state that the two rules are approximate.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "On-screen captions spell the brand 'Tan Stack' (ch1 at 0:50, ch4 at 0:10), which reads like a typo.",
+   "fix": "Use 'TanStack' in the on-screen captions; keep the spaced form only if it helps the voice.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'Eager under 10,000 rows; big sets use on-demand.' The stage says on-demand is '>50k rows', so the 10k–50k range is never addressed, and on-demand's mechanism is not explained.",
+   "fix": "Say the thresholds as heard: under 10,000 rows load everything; over 50,000 load each query's rows; in between is a judgment call.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'Usually < 1 ms' sits beside '1 of 10,000', but the only benchmark (100,000 items, about 0.7 ms) is in small type at 1:12 to 1:16. A viewer would take the claim as measured on the 10,000-row example.",
+   "fix": "Put '100,000 items' on screen with the claim, or write the claim as a benchmark result.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The checked-off todo is shown leaving the list as a minus one, but the viewer is never told that its new copy fails the 'where not done' filter, so the single minus one looks unexplained.",
+   "fix": "Add one sentence: the new copy is done, so 'where not done' drops it and only the minus one gets through.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The delta dots stream across the operator labels 'where', 'join' and 'select' while the first run plays, so the labels are hard to read for about a second.",
+   "fix": "Draw the stream below the operator row, or fade the labels while the dots pass.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'A query you will write once and never run again' contradicts the live pipeline the chapter goes on to describe.",
+   "fix": "Change to 'never re-run'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "'Title: before -1' and 'title: after +1' float over the pipeline with no row drawn, so the edit is never seen as a row changing.",
+   "fix": "Draw the row leaving the source and re-entering it, so the edit shows as a row.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The 'z' sleep marks on the unchanged rows are unexplained and can read as stray or glitched text.",
+   "fix": "Label them 'idle' or drop them.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "Pending transactions A and B first point at walk dog and pay rent, then both converge on pay rent. The lines cross the list and synced layers, so the 'same row' point is hard to follow.",
+   "fix": "Draw both lines to the same row from the start, and fade the rolled-back row after the lines settle.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The narration calls the flag 'hidden', but the stage shows a labelled box reading 'hidden flag: pending local write? no'.",
+   "fix": "Show the flag as a field on the row, or change 'hidden' to 'the flag'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "The 'same row = same fate' label appears about four seconds after 'touched the same row' is spoken.",
+   "fix": "Bring the label in on the spoken words, about 1:49.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:56",
+   "severity": "minor",
+   "problem": "'The truth always catches up — one way or the other' overclaims. A handler that never settles leaves the optimistic row in place, and chapter 5 itself describes the 15-second wait that the handler must handle.",
+   "fix": "Say 'the truth catches up once the handler settles, one way or the other.'",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "The 'same row = same fate' label arrives about four seconds after 'same row' is said, with the conclusion landing only at 'share a key'.",
+   "fix": "Put the 'same fate' label on screen when 'same row' is said, and let 'share a key' explain it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Most collections do not invent data, they sync it' is cited to LocalOnly docs, which describe client-only collections. The source does not support 'most'.",
+   "fix": "Soften to 'many collections sync' or cite a source that gives the share.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The 'optimistic' label is clipped by the collection border from 1:05 to 1:10.",
+   "fix": "Move the label outside the border.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Most collections do not invent data, they sync it' is cited to the local-only collection doc, which describes in-memory client data and does not support 'most'.",
+   "fix": "Cite a source for the share of collections backed by a server, or soften to 'many collections'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'A row that stopped coming back becomes a delete' drops the source's caveat that the delete happens only when no other query still owns the row.",
+   "fix": "Add 'unless another query still holds it' to the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The red 'replace' X arrow sits over the 'made-up rows' label.",
+   "fix": "Move the arrow below the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "Says a row that stops coming back becomes a delete. The cited code deletes only when no other query still owns the row, which is the shared-row case chapter 1 raised at 0:29.",
+   "fix": "Add the qualifier: 'a row that no query still needs becomes a delete.'",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Most collections do not invent data — they sync it' is cited to the LocalOnly doc, which says only that local-only collections hold client data or UI state. It supports neither 'most' nor the claim.",
+   "fix": "Say 'many collections sync data rather than invent it', or cite a source for the frequency.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The snapshot drains row by row, so at 1:17–1:20 the frame shows an empty snapshot while the line says 'the fresh snapshot contains your row'.",
+   "fix": "Keep the full snapshot on screen, including the new todo, until the diff runs, then move the rows across.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The second 'sync engine' legend appears about ten seconds after the phrase it tags (the plug was named at 1:35), so it reads as a late repeat rather than a label.",
+   "fix": "Show the handler legend when 'wait for sync' is said, or drop the second 'sync engine' box.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "'Every other browser gets the same message... live queries update in the same breath' is cited to an Electric overview line that does not say it. 'Multiplayer' is claimed without support.",
+   "fix": "Cite the shape-subscription behaviour that produces the update, or soften the line to what the diagram shows.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The stage says 'change log' until about 0:18, then 'replication log' from 0:21, and the narration uses both terms.",
+   "fix": "Use 'replication log' from the start of the chapter.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The 'insert-transaction' title sits on the dashed border of the app server box.",
+   "fix": "Pad the box title so it clears the border.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:05",
+   "severity": "minor",
+   "problem": "The book ends on the 15-second timeout, a detail, after the 1:41 recap has already made the closing point.",
+   "fix": "Move the timeout earlier and close on the machine the book built: load once, query, write, let sync settle.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The same Postgres stream is called a 'change log' in the narration and on screen until 0:21, then a 'replication log'.",
+   "fix": "Use 'replication log' throughout, as the rest of the chapter does.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:54",
+   "severity": "minor",
+   "problem": "The closing line is procedural ('the wait gives up after 15 seconds… your handler decides'), so the book ends on a detail rather than its strongest hook.",
+   "fix": "End on the callback the book set up, such as 'load once, query locally, sync in the background', or on 'you wrote none of it'.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 5, 0:53 to 1:29: 'That number is a claim ticket.' The txid 123 tag rides on the new todo, the shape stream carries headers.txids 123 back, the ticket matches and the row turns solid, then the no-ticket and with-ticket panels show the blink and the seamless swap. It puts the whole optimistic-write idea into one visual, and each step lands on its word.",
+ "confidence": "High on the visuals: I read all 37 frame pages and all 15 per-second sheets. Medium on sound: judged from the measured figures, and I did not listen to the recording. Accuracy was checked against the quoted lines only; I did not open the linked source files. I did not open evidence.json or the grader-*.jsonl files in the same folder. The evidence does not say which lines were sped up, so the sound issue is given chapter-wide.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims trace to a quoted line, and the stage numbers match the narration (10,000 rows, 50,000 rows, under 1 ms, 15 s). Chapter 4 at 0:48 says 'a row that stopped coming back becomes a delete', dropping the source's 'unless another query still owns it'. Chapter 4 at 0:00 says 'most collections... sync it' and cites LocalOnly docs that describe client-only collections, which does not support 'most'. Chapter 5 at 1:29 says the other browsers' live queries update 'in the same breath', which the cited Electric line does not say.",
+   "depth": "The mechanisms are real: delta multiplicities (ch2 0:55 to 1:08), the join index and its memory cost (ch2 1:16 to 1:29), the two-layer read rule and rollback recompute (ch3), and the txid wait (ch5). Several points are only named. Chapter 1 at 1:06 leaves the 10,000 to 50,000 row range unaddressed. Chapter 2 at 1:08 states 'under a millisecond' for a 10,000-row example while the only benchmark (100,000 items) sits in small type. Chapter 5 at 2:05 says the handler decides but not how to choose.",
+   "clarity": "Terms appear on screen before they are used (delta, shape, optimistic, txid), the sentences are short and speakable, and each chapter carries one idea. Two spots lose a viewer. Chapter 2 at 0:55 shows the minus one for a checked-off todo without saying that the new copy fails 'where not done'. Chapter 3 at 1:22 calls the flag 'hidden' but shows it as a labelled box.",
+   "story": "The arc holds. Chapter 1's 'hold that shape' is paid off chapter by chapter, chapter 2 opens and closes on 'write once', and chapter 5's claim ticket links back to chapter 3's layers. Two set-ups are dropped. 'The same rows, twice' (ch1 0:29) and 'endpoint sprawl' (ch1 0:37) are never answered by name, and the source says duplicate requests collapse, which the stage never shows. The final beat (ch5 2:05) is a 15-second default rather than a closing line.",
+   "visual": "Each chapter's idea is drawn: the waterfall staircase (ch1 0:20), the two store layers (ch3 0:20 to 0:37), the same, changed, new and gone diff (ch4 0:34 to 0:50), and the ticket swap (ch5 0:53 to 1:18). Last frames are settled and captions are not clipped. The weakest frames are chapter 3 at 1:47 to 1:50, where two pending lines cross the list and synced layers, and chapter 2 at 0:42, where the delta dots run over the operator labels.",
+   "sync": "Motion lands on its words. Labels measured at 0.1 to 0.6 s after the word, and the sheets show the ch4 diff, the ch5 ticket and the ch3 layer moves starting on their lines. Chapter 3 at 1:53 ('same row = same fate') is four seconds after 'same row' but lands with 'share a key'. The chapter 4 'sync engine' figure of 10.6 s matches the word at 1:35 to a later callout; the callout appears with 'wait for sync' at about 1:46 to 1:51, so I do not count it as late.",
+   "sound": "Loudness is steady at -17.3 to -17.4 LUFS, pauses stay near one second, no word slipped, and the identifiers are spoken as words (transaction id, Tan Stack). The fault is pace. Chapter 4 runs 147 to 182 words a minute, and four or five lines per chapter were sped up and then slowed back to 168 to fit their slots, so the script is too dense for the time given.",
+   "curiosity": "The hooks land: 'differential dataflow, running in your browser tab' (ch2 1:52), one row out of ten thousand (ch2 0:48), two pending transactions on one row sharing one fate (ch3 1:45), and the claim ticket (ch5 0:53). Each one names something a viewer would go and check in the code."
+  },
+  {
+   "accuracy": "Most claims carry a quote that supports them, and the mechanisms match the cited code. Ch2 at 0:55 shows a checked-off todo entering as one 'this row, minus one', which contradicts the update branch the book cites and its own line at 1:29 ('an edit is two deltas'). Ch5 at 1:29 says every other subscribed browser gets the change 'in the same breath', but the only cited line is a generic overview sentence. Smaller gaps: ch4 at 0:00 cites a local-only collection doc for 'most collections sync it', and ch4 at 0:38 drops the source's caveat that a row is deleted only if no other query still owns it.",
+   "depth": "The mechanisms are real and checkable: the sign flip of deltas in ch2 at 0:57 and 1:29, the join index that grows with the data at 1:17 to 1:29, the two-layer read rule and rollback of conflicting transactions in ch3 at 0:24 and 1:45, and the 15-second txid wait in ch5 at 2:05. It is held back by the checkbox model in ch2 at 0:55, and ch1 and ch4 stay at overview level.",
+   "clarity": "Each beat carries one idea and most terms are shown on screen. But ch3 at 1:27 calls the walk-dog change 'an edit goes out', though that check has been the pending write since 0:20, so a viewer cannot tell which change the server rejected. Ch2 at 0:00 says the query is 'never run again', which contradicts the live pipeline the chapter describes, and 'transaction' arrives in ch3 at 0:48 without a definition.",
+   "story": "The arc holds: an ordinary app (ch1 at 0:00) becomes one store that is loaded, queried, written to, fed from an API, and then kept live in production. The planted 'hold that shape' at ch1 1:42 is paid off in ch3 and ch5. The weak points are ch3, where the opening walk-dog write is never tied to the rejected edit, and an ending (ch5 at 2:05) that closes on a timeout detail instead of the machine the book has built.",
+   "visual": "The frames are clean and legible, and most pictures carry the idea without their captions: the waterfall in ch1 at 0:22 to 0:29, the join index filling in ch2 at 1:17 to 1:29, the txid ticket moving from the POST into the stream in ch5 at 0:43 to 1:18, and the yes and no arrows in ch3 at 2:01 to 2:04. It is held back by a floating 'title: before -1 / after +1' pair with no row drawn in ch2 at 1:30 to 1:40, unlabeled bars standing for browsers B and C in ch5 at 1:29 to 1:43, and a 'replace' arrow over a label in ch4 at 0:34.",
+   "sync": "Labels land within about 0.1 to 0.5 s of their word in most chapters (ch1 'network waterfall' at 0:22; ch5 'synced row' at 1:06 and 'ticket matched' at 1:14). The one clear lag is ch3 'same row = same fate' at 1:53, about four seconds after 'touched the same row' at about 1:49. Nothing is cut off, and the live measurement stayed within 33 ms of the sound.",
+   "sound": "Chapter pace is 144 to 149 wpm overall, with lines between 130 and 182 wpm, a longest pause near 1.2 s, even loudness near -17 LUFS, and every word heard as written. The script reads well aloud, and signs are spoken as 'minus one' and 'plus one'. It is held back only by the lines time-stretched to 168 wpm, which I could not hear, so any artifacts there are unjudged.",
+   "curiosity": "The book sets up checkable hooks: 'compare, don't replace' in ch4, 'a claim ticket' for the txid in ch5, and the rollback of one transaction taking another with it because they share a key in ch3 at 1:45. The 15-second wait in ch5 at 2:05 raises a real question about what a handler should do."
+  },
+  {
+   "accuracy": "Most claims trace to a quote, but the chapter 2 example misstates the core mechanism: at 0:55 a checked-off todo enters as 'this row, minus one', yet the cited update branch sends −1 and +1, and the book says so itself at 1:29. Chapter 4 opens on an unsupported generalisation at 0:00 (the cited LocalOnly doc says nothing about 'most collections'), and at 0:38 it drops the source's caveat that a row missing from one query is kept if another query still owns it, the shared-row case chapter 1 raised at 0:29.",
+   "depth": "Strong on mechanisms an practitioner would check: the delta arithmetic (ch2 0:55–1:29), the join's memory trade-off (ch2 1:16), the two-layer read rule and rollback that spreads to pending writes on the same key (ch3 1:45), the refresh gate (ch4 1:20) and the txid ticket with its 15 s timeout (ch5 1:54). It thins where an expert would look next: on-demand gets a threshold and no mechanism (ch1 1:06), and the optimizer's join-semantics caveat (ch2 0:28–0:39) is left out.",
+   "clarity": "Most terms arrive before use: delta is defined as '+1 or −1' (ch2 0:57), optimistic and synced by their layers (ch3 0:11–0:24), and shape as 'a filtered slice of one table' (ch5 0:24). What slows a newcomer is the delta contradiction above and the same Postgres stream called 'change log' and then 'replication log' (ch5 0:00–0:21). 'Normalized collections' (ch1 0:58) is never explained.",
+   "story": "The arc holds: waterfall, engine, writes, loading, production. The promise at ch1 1:42 ('Hold that shape — the rest of this book is the machinery that makes it safe') is paid off at ch5 1:41 ('And that is the whole machine'), and ch4 ends on write handlers waiting for sync, which ch5 opens with. The book closes on a procedural line at ch5 1:54 ('your handler decides') rather than the stronger hooks it set up, such as 'you wrote none of it' or 'the truth catches up'.",
+   "visual": "Each chapter has a picture that carries its idea: the staircase and endpoint sprawl (ch1 0:20–0:49), the two layers with rows crossing (ch3 0:11–0:37), the compare-don't-replace diff (ch4 0:29–0:50), and the txid ticket (ch5 0:43–1:18). Frames are legible and each chapter's last frame is clean. Weak spots: in ch4 the snapshot drains row by row at 1:17–1:20, so the frame shows an empty snapshot while the line says it 'contains your row'; the 'z' sleep marks in ch2 at 1:06 are unexplained and can read as stray text; and the rolled-back walk-dog check in ch3 at 1:45 is a faded ghost that is hard to parse.",
+   "sync": "Motion lands on the words almost everywhere: 'this row, minus one' at 0:57–0:59, 'usually < 1 ms' at 1:10, the 'synced data wins' swap at 1:13–1:18, and the txid waiting at 1:00–1:10. Nothing sits still for long, and the main labels land within about half a second. Two lags: the 'same row = same fate' conclusion in ch3 (1:53) arrives about four seconds after 'same row' is said, and the second 'sync engine' legend in ch4 (1:46–1:54) arrives about ten seconds after the phrase it tags.",
+   "sound": "The narration sits in the band across the chapters (144–149 wpm overall), with no slips, even loudness (−17.3 to −17.4 LUFS) and pauses up to 1.2 s. Some lines were hurried to 175–182 wpm and time-stretched to 168 before measurement, and I can't judge what that stretching does to the voice from the numbers. The weakest line for the ear is ch1 1:06 ('big sets use on-demand'), which is vague because the threshold is never spoken.",
+   "curiosity": "The join that 'keeps every row it has ever seen' (ch2 1:16), the rollback that takes a second pending write down with it (ch3 1:45), and the claim ticket (ch5 0:43) each leave a sharp question. The source links and file paths point to real code, which invites reading it. 'Differential dataflow, running in your browser tab' (ch2 1:50) is a good closing hook."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 7,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 8,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

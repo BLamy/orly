@@ -1,0 +1,339 @@
+{
+ "slug": "one-read-many-decisions",
+ "title": "One Read, Many Decisions",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "76af87904aed6f52",
+ "watchedAt": "2026-12-29T14:42:56.332Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 8,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 7,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "The claims trace to the quoted code and papers, and the stage arithmetic holds: at ch4 0:30 the path to B adds to -3.6 (-0.4 -0.9 -2.3) and the path to C to -1.6 (-0.4 -1.2), so greedy picks the worse answer. It is held back by ch3 0:58, where a boolean `needs_reply: true` appears and is never named in the narration, and by ch1 1:04, a grammar claim the book itself labels as inferred rather than sourced.",
+  "depth": "Real mechanisms and numbers: prefill and the KV cache (ch2 0:00 to 0:20), batched suffixes with masks (ch3 0:10 to 0:34), greedy decoding against whole-answer scoring (ch4 0:20 to 0:30), and the silent first-choice fallback (ch4 0:39 to 0:52). It is held back because the gain the book says it is investigating (ch2 1:11) is never costed, the extra continuations and per-field copies are never counted, and the padding bug has no stated effect on scores (ch3 0:38 to 0:49).",
+  "clarity": "The narration is short and speakable, and most terms are defined before use: token, prefill, KV, padding, greedy. Left undefined: 'softmax' on stage (ch3 0:33), 'confidence' (ch4 0:42–0:52, never said to be a product of probabilities), and 'the contract' in the ch4 title, which the narration never explains. Ch4 0:00 says 'two allowed answers begin with the same token', but A (ending at 17, shown at 0:16) makes three.",
+  "story": "The arc works: the ch1 question at 1:14 ('which parts can we replace with decisions?') is answered in ch3 at 1:04 to 1:11 (model selects values, code builds structure), and each chapter builds on the last. It is held back because the ch2 1:11 'gain we are investigating' never gets a verdict, and the book ends on a fallback caveat at 0:59 rather than returning to the question it opened with.",
+  "visual": "Frames are clean and legible at stage size. The strongest are ch1 0:30–0:41 (2 decisions / 8 structure), ch3 0:36–0:49 (PAD visible in red), and the ch4 tree, which carries the greedy-versus-total argument. Weaker spots: the 'instructions 5' label in ch2 0:22–0:27 is nearly invisible; 'request state ~30%' (ch2 0:58) sits teal on the teal bar; and the ch3 dependency diagram is made of '?' boxes.",
+  "sync": "Picture and sound stay within 30 ms of each other, and the frames agree with the narration: the step counters (4, 7, 10) arrive with their words at 0:22–0:28, and 'greedy picks B' lands at 0:24 as the narrator says 'best'. Ch4 labels come about 0.6 s after their word, which is small. I found no long still stretch in the frames I checked.",
+  "sound": "The recording is clean: every word was heard as written, no slips, -17.3 LUFS, and no music competing with the voice. It is held back by pace: per-line rates reach 168 wpm, and ch1 (3 lines) and ch2 (4 lines) were rushed and then time-stretched to fit, so several lines run at the fast top of the band. The whole-chapter rate of 135 to 143 wpm, pauses included, is comfortable, so the density is the issue, not the total.",
+  "curiosity": "Each chapter ends on a point a viewer can check against the code: 'PAD is visible' (ch3 0:48), 'it reports one pass' (ch4 0:36), 'no silent default' (ch4 0:57). A curious viewer wants to open the engine file. It stops short of a 9 because the bug claims are stated as settled, and the book never shows what a test would look like."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "Chapter 2 closes on 'the gain we are investigating' and shows 'measure, don't assume', but no chapter reports a measured gain, a pass count from real runs, or a verdict on whether the approach pays. The planted question stays open.",
+   "fix": "Add one measured result, even a pass or memory count from the public code, or state in the final chapter's closing line that the gain is still unmeasured and say what would settle it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "The narration states as verified that in the public code a short row's continuation 'can see its padding' and runs with no attention mask. The quoted lines show one continuation call with no mask argument and a padded row, but not that no mask is applied anywhere along the path. An inference is presented as a verified fact about shipped code.",
+   "fix": "Say what the quoted lines show ('the continuation call passes no mask argument') and cite that call. Or test it: run a short row with and without the mask and compare the continuation's output.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "major",
+   "problem": "The chapter's final idea, that urgency depends on topic, is drawn as '?' boxes under the label 'a made-up dependency'. Nothing shows what changes, such as which urgency answers stay allowed once topic is export. A viewer leaves the chapter without a case to test the idea on.",
+   "fix": "Show one concrete case with made-up answer lists that change with the topic, and say which step of the code enforces the restriction.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "A boolean field `needs_reply: \"true\"` appears with 'a real boolean (made-up field)', but the narration never names it and the field vanishes by about 1:01. The next beat, '2 values by the model / 8 pieces by code', then counts only export and high, so the boolean example is left dangling.",
+   "fix": "Either keep needs_reply in the object and count it in the 2 and 8 totals, or drop it and say in the narration that a boolean would be written by code the same way.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "major",
+   "problem": "'Public code: PAD is visible' is the chapter's main finding, but the book never says what the visible padding does to the continuation's scores or whether it changes the chosen answer.",
+   "fix": "State the consequence the padded positions have on the continuation, or say plainly that its effect on scores has not been measured.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "major",
+   "problem": "The closing promise, 'we must represent that dependency', is shown only as dashed '?' placeholders. No allowed-set change and no representation is shown, so the promise is never paid off.",
+   "fix": "Show one concrete case, such as the urgency options changing when topic is export, and how the code would represent that dependency.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "major",
+   "problem": "The scores (-0.4, -0.9, -2.3, -1.2, -1.6) are summed to -3.6 and -1.6 and ranked as 'best total', but the book never says they are log-probabilities, so the sum-as-product logic is invisible to a viewer.",
+   "fix": "Add one line naming the values as log-probabilities, saying the total is the sum, and that the largest total is the most probable whole answer.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "major",
+   "problem": "The book ends on a fallback caveat and does not return to the ch1 question or to the 'gain we are investigating' promised at ch2 1:11, so the arc has no verdict.",
+   "fix": "Close with one sentence answering the ch1 question for the support-note example, such as which fields can share a pass and what must be fixed first, then end on 'no silent default'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The label 'new each step: 1 stack' uses 'stack', which the narration never explains.",
+   "fix": "Say what is added each step (one new cache entry per layer) or drop the word.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The complete output is on screen at 0:54, then clears at 0:55 and rebuilds from the first token while the narration is still on the dependency point, which reads as a regeneration.",
+   "fix": "Keep the output on screen and draw the dependency arcs over it.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The topic and urgency question boxes do not move for about 6 seconds (79.4 to 85.8 s) while the narration continues.",
+   "fix": "Animate a small change in the boxes, or shorten the hold.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The 'instructions 5' label is dark grey on near-black and close to invisible, and the five instruction pieces never get a visible bracket, although the narration names them.",
+   "fix": "Brighten the label and bracket the five pieces the way the note's 13 are bracketed.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'request state ~30%' is set in teal on the teal part of the memory bar, and it is hard to read at the moment the 30% is the point.",
+   "fix": "Put the label outside the bar, or use dark text on a lighter fill.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "'Part of that state is a cache of keys and values' is spoken around 0:08, but the K and V table only appears about 4 s later, at 0:12.",
+   "fix": "Show the K and V labels on the words 'keys and values', or narrate 'the table shows keys and values' when it appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The dark 'request state ~30%' label sits on the bright teal bar and is hard to read, and the 'request' word is nearly lost in the early frames.",
+   "fix": "Use a light label on the teal segment, or place the label above the bar in the same colour as 'model weights'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "During the fade from 'instructions 5' to 'shared: 5 + 13 = 18 pieces', the old label ghosts across the new one for about a second.",
+   "fix": "Cross-fade the labels in sequence, or hold the old label until the new one is fully in.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Several lines in chapters 1 and 2 were rushed by the voice and then time-stretched to 168 wpm to fit the timing, so they run at the fast top of the band.",
+   "fix": "Shorten the rushed lines or split them, so the voice reads them at around 150 wpm without stretching.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The 'request state ~30%' label is dark-teal text on a teal fill and is hard to read; the 13B / 40 GB / vLLM source and the 65% and 30% figures are on screen only and are not spoken.",
+   "fix": "Put the label on a dark background with light text, and say the source and the two percentages in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Four lines of ch2 and three of ch1 were time-stretched to fit their cues, which can alter the voice; most lines run at 160 to 168 wpm.",
+   "fix": "Re-record those lines at about 150 to 155 wpm, or shorten the script so the cues fit the natural pace.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'The model need not type that structure into existence' rests on the code's own banner, '5. Programmatic Assembly: 100% typed, validated JSON', rather than on a shown behaviour.",
+   "fix": "Cite the code path that builds and validates the output object, not the banner line.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The on-stage rule 'softmax over the allowed answers' stays up for about 2 s, but 'softmax' is never spoken or explained.",
+   "fix": "Narrate it: softmax turns the scores into probabilities over the permitted answers only, and they add to one.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "A third field, 'needs_reply', appears for about 3 s with a hard-coded \"true\" becoming true. The narration never names it, and it is the only boolean in the book, so it reads as a model decision when it is not.",
+   "fix": "Name it in the narration and say the code writes it, or cut it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The line 'when two choices share a first piece, a short row's continuation can see its padding' plays before the continuation node appears, which is not drawn until about 0:39.",
+   "fix": "Bring the continuation node in on the words 'a short row's continuation'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The rule panel reads 'softmax over the allowed answers', but 'softmax' is never spoken or defined, so a newcomer sees a term with no explanation.",
+   "fix": "Add a narration clause such as 'turned into probabilities that add to one' at the moment the rule appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The needs_reply boolean floats outside the written-by-code object, so a viewer cannot see where that field would sit in the JSON.",
+   "fix": "Place needs_reply inside the braces of the code-built object, with its true value.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The 'confidence of at least 0.75' is shown, but the narration never says what confidence means here. The quoted code computes it from probs_prod, a product of probabilities the viewer never sees.",
+   "fix": "Say that the confidence is a product of the probabilities the engine used, and that the 0.75 is a clamp, not a measurement.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says 'two allowed answers begin with the same token'. A (ending at 17, shown at 0:16) is a third allowed answer that also begins with 17, and it is introduced without being counted.",
+   "fix": "Say three answers, two of which go on past 17, and introduce A in the same breath.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapter title promises 'the contract', but the narration never says what the contract is.",
+   "fix": "Add one line defining it, for example: every answer is one of the listed values, every step stays inside that list, and an answer that stops early needs an explicit end.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The cost of the extra continuations is called 'real model work' (up to 4 per field), but no count is worked through against the single prefill, so the trade-off is asserted rather than shown.",
+   "fix": "Add one worked line: for example, two fields with one collision means one prefill, one batch and up to four continuation calls, and state which of those the public code counts.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:03",
+   "severity": "minor",
+   "problem": "During the opening transition the two '17' nodes and the B and C labels overlap for about a second, which looks like a rendering fault.",
+   "fix": "Finish the layout transition before the narration starts, or fade the labels in after the nodes settle.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4, 0:21–0:30. The greedy path takes 42 and then 5, and the book adds the scores on screen (−0.4, −0.9, −2.3 → B −3.6) against C at −1.6. The sums check out, the tree shows the choice, and the point lands in about ten seconds.",
+ "confidence": "medium-high. I read all 22 frame pages and all 8 one-per-second sheets, and I checked the arithmetic: the ch4 scores sum correctly, and the 13-piece note count matches the ch1 tokenization. I judged sourcing only from the quoted lines. I could not open the public code or the papers, so I can't confirm the padding claim (ch3 0:34) or the scope of the 0.75 clamp. If the mask is applied somewhere the quotes don't show, that claim is false and becomes critical. I could not listen: the sound scores rest on the measured pace, loudness, slips and pauses, plus the slowed lines (three in ch1, four in ch2), whose effect on the voice I can't judge.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8,
+   "depth": 8,
+   "clarity": 7,
+   "story": 6.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims are tied to quotes that say what the line says: the KV-cache and prefill lines in ch1 0:21–0:40 and ch2 0:00–0:19, and the vLLM memory figures in ch2 0:50–1:02, which are labelled and match the quoted figure. Held back by ch3 0:34–0:49, which states as verified fact that the public continuation 'can see its padding', while the quoted lines only show a continuation call with no mask argument. Ch3 0:49–1:01 also leans on the code's own banner ('100% typed, validated JSON') as proof. Made-up numbers are labelled as made-up.",
+   "depth": "The real mechanisms are there: prefill and KV reuse (ch2 0:00–0:19), the attention mask and padding (ch3 0:10–0:24), greedy search against the whole-answer score (ch4 0:20–0:30), and the 0.75 floor (ch4 0:42–0:52). It is held at 7 because nothing puts a cost on the extra continuation passes, and the 'gain we are investigating' (ch2 1:11) is never sized. The copy-on-write point in the sources (ch2 1:00–1:11) is cited but never explained.",
+   "clarity": "The narration is short and speakable, and most terms are defined before use: token, prefill, KV, padding, greedy. Left undefined: 'softmax' on stage (ch3 0:33), 'confidence' (ch4 0:42–0:52, never said to be a product of probabilities), and 'the contract' in the ch4 title, which the narration never explains. Ch4 0:00 says 'two allowed answers begin with the same token', but A (ending at 17, shown at 0:16) makes three.",
+   "story": "The arc is clear: the problem (ch1), the shared prefill (ch2), batching and code assembly (ch3), then the failure cases (ch4). The question planted in ch1 1:14 ('which parts can we replace with decisions?') is answered in ch3 1:00–1:20, and the '1 pass' counter in ch4 echoes ch2's 'one read'. It is held back by an ending that lists defects without returning to ch2's promised gain, and by an abstract dependency example in ch3 1:20.",
+   "visual": "Frames are clean and legible at stage size. The strongest are ch1 0:30–0:41 (2 decisions / 8 structure), ch3 0:36–0:49 (PAD visible in red), and the ch4 tree, which carries the greedy-versus-total argument. Weaker spots: the 'instructions 5' label in ch2 0:22–0:27 is nearly invisible; 'request state ~30%' (ch2 0:58) sits teal on the teal bar; and the ch3 dependency diagram is made of '?' boxes.",
+   "sync": "Picture and sound stay within 30 ms of each other, and the frames agree with the narration: the step counters (4, 7, 10) arrive with their words at 0:22–0:28, and 'greedy picks B' lands at 0:24 as the narrator says 'best'. Ch4 labels come about 0.6 s after their word, which is small. I found no long still stretch in the frames I checked.",
+   "sound": "Every chapter is inside the 110–170 wpm band (135, 143, 140, 137 wpm overall; lines 123–168), loudness is steady at about −17.3 LUFS, every word was heard as written, and the longest pause is 2.28 s. It is held at 8 because three lines in ch1 and four in ch2 were hurried and the audio was slowed to 168 wpm, which may colour the voice. I could not listen to check that.",
+   "curiosity": "Each chapter ends on a point a viewer can check against the code: 'PAD is visible' (ch3 0:48), 'it reports one pass' (ch4 0:36), 'no silent default' (ch4 0:57). A curious viewer wants to open the engine file. It stops short of a 9 because the bug claims are stated as settled, and the book never shows what a test would look like."
+  },
+  {
+   "accuracy": "The claims trace to the quoted code and papers, and the stage arithmetic holds: at ch4 0:30 the path to B adds to -3.6 (-0.4 -0.9 -2.3) and the path to C to -1.6 (-0.4 -1.2), so greedy picks the worse answer. It is held back by ch3 0:58, where a boolean `needs_reply: true` appears and is never named in the narration, and by ch1 1:04, a grammar claim the book itself labels as inferred rather than sourced.",
+   "depth": "The mechanisms are real and specific: prefill and the KV cache, padding with an attention mask (ch3 0:10 to 0:24), softmax over the allowed answers, greedy search against whole-path scores, an uncounted first-choice fallback, and a 0.75 confidence floor. It stops short of 9 because it never sizes the cost: ch4 0:31 says each continuation is 'real model work' with up to 4 per field, but no worked count of passes is set against the single prefill.",
+   "clarity": "Most terms are defined on the stage: prefill (ch2 0:00), KV as keys and values (ch2 0:08), continuation and the end rule (ch4 0:10 and 0:19). It loses ground in ch3, where a boolean field appears at 0:58 with no setup and vanishes by 1:01, and where 'softmax' is written in the rule panel at 0:33 but never spoken or explained.",
+   "story": "The four chapters build in order: tokens, then one shared prefill, then one batch with code assembly, then the collision cases. The planted question about gain is left open, though: ch2 1:11 says 'the gain we are investigating' and ch2 1:07 says 'measure, don't assume', but no chapter reports a measurement or a verdict. The closing 'no silent default' (ch4 0:57) lands well.",
+   "visual": "Most frames carry their idea without the caption: the token row over stacked caches, the path tree with its scores, the mask grid, the bracket that colours model and code. Weak spots are the dark 'request state ~30%' label on the bright teal bar (ch2 0:57 to 1:02), 'instructions 5' ghosting across 'shared: 5 + 13 = 18 pieces' during the fade (ch2 0:24 to 0:27), and the B and C labels colliding with the moving 17 node (ch4 0:03).",
+   "sync": "Most beats land on their words: 'decision' labels at ch1 0:32, 'reported: 1 pass' at ch4 0:36, the '≥ 0.75' label at ch4 0:48. Two named things arrive late: at ch2 0:08 the K and V labels appear about 4 s after 'keys and values' is spoken, and at ch3 0:34 the continuation node is not drawn until about 0:39, after 'share a first piece' is spoken.",
+   "sound": "The recording is clean: every word was heard as written, no slips, -17.3 LUFS, and no music competing with the voice. It is held back by pace: per-line rates reach 168 wpm, and ch1 (3 lines) and ch2 (4 lines) were rushed and then time-stretched to fit, so several lines run at the fast top of the band. The whole-chapter rate of 135 to 143 wpm, pauses included, is comfortable, so the density is the issue, not the total.",
+   "curiosity": "The book points at specific code: the first-choice fallback (`matched = fdef.choices[0]`), the 0.75 floor, and the continuation call with no attention mask. Each gives a viewer a concrete thing to go and check, and the closing question about which decisions are independent is sharp."
+  },
+  {
+   "accuracy": "Nearly every claim is tied to a quoted source, and the figures reconcile: ch4 0:24 to 0:30 sums to -0.4 - 0.9 - 2.3 = -3.6 and -0.4 - 1.2 = -1.6, and ch2 0:58 to 1:02 shows 65% and 30%, matching the vLLM figure. It is held below 9 because the ch4 0:42 to 0:52 claim that 'any field whose answers share a first token' gets a 0.75 floor is narrower than the quoted code line, which applies max(..., 0.75) with no visible collision condition, and the ch3 0:34 to 0:49 bug claim is stated flatly without showing what it changes.",
+   "depth": "Real mechanisms and numbers: prefill and the KV cache (ch2 0:00 to 0:20), batched suffixes with masks (ch3 0:10 to 0:34), greedy decoding against whole-answer scoring (ch4 0:20 to 0:30), and the silent first-choice fallback (ch4 0:39 to 0:52). It is held back because the gain the book says it is investigating (ch2 1:11) is never costed, the extra continuations and per-field copies are never counted, and the padding bug has no stated effect on scores (ch3 0:38 to 0:49).",
+   "clarity": "Ch1 and ch2 define their terms before use (token, prefill, cache of keys and values). Ch3 0:34 to 0:49 is a dense chain of clauses for the ear. The ch4 scores (-0.4, -0.9, B -3.6) are never named as log-probabilities, so a newcomer cannot see why adding negatives picks the best answer (0:24 to 0:30). The needs_reply field sits outside the object it belongs to (ch3 0:58 to 1:01).",
+   "story": "The arc works: the ch1 question at 1:14 ('which parts can we replace with decisions?') is answered in ch3 at 1:04 to 1:11 (model selects values, code builds structure), and each chapter builds on the last. It is held back because the ch2 1:11 'gain we are investigating' never gets a verdict, and the book ends on a fallback caveat at 0:59 rather than returning to the question it opened with.",
+   "visual": "Frames are clean and legible, and the counts agree across chapters: the 13-piece note, 18 shared pieces, 4- and 5-piece questions, and the 10-piece output. Last frames are uncluttered. It is held back by the ch3 1:20 to 1:31 dependency frames, where '?' placeholders do not show what changes, by the ch1 0:55 output that vanishes and rebuilds from the first token, and by the low-contrast 'request state ~30%' label at ch2 0:58 to 1:02.",
+   "sync": "Strong throughout. Ch2 0:21 to 0:27 'note 13' and 'shared: 5 + 13 = 18' land on the words; ch3 0:46 to 0:49 'no mask passed' appears on the spoken clause; ch4 0:39 to 0:41 'no match' and 'matched = first choice' come as the narration says 'quietly takes the first choice'. It is held back by a static stretch of about 6 s on the question boxes (ch1 1:19 to 1:25) and by the ch4 confidence gauge arriving 1 to 2 s after the word 'confidence'.",
+   "sound": "The recording is clean: no slips, -17.3 LUFS, no music to compete with the voice, and pauses under 2.3 s. It is held back because most lines run 150 to 168 wpm, at the top of the 110 to 170 band; four lines of ch2 and three of ch1 had to be time-stretched to fit, and the ch3 0:34 to 0:49 sentence is hard to follow by ear.",
+   "curiosity": "The padding and fallback findings each point to specific code and make a viewer want to check it. The greedy-versus-whole-answer example leaves a sharp question about how often the two disagree. Held just short of 9 because the book does not say how large the padding effect is or whether anyone has measured it."
+  }
+ ]
+}

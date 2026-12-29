@@ -44,7 +44,7 @@ The check serves the built shelf and, for every chapter, confirms the scene is m
 
 The run opens a pull request and leaves it open. A person reviews a live preview and merges.
 
-{% viz scene="books/the-orly-loop/chapter-5" section="chapter-5" cue="0" from="0.000" to="114.331" title="The Loop Closes" %}
+{% viz scene="books/the-orly-loop/chapter-5" section="chapter-5" cue="0" from="0.000" to="114.652" title="The Loop Closes" %}
 {% endviz %}
 
 If generation dies partway, a pull request is still opened with the partial work. The preview workflow is dispatched by the pipelines right after they push, and it uploads a non-production Cloudflare version with a stable per-branch alias. Merging deploys to production, though the deploy workflow can also be started by hand. A reply that mentions the bot, from the owner or an added collaborator, starts an edit run that pushes whatever changed, even if the edit errored partway. That edit run has no browser check of its own. One cost to know: the branch is rebuilt with a force push so that a re-run resets it, so a new run replaces whatever was on that branch, including a reviewer's own edits.

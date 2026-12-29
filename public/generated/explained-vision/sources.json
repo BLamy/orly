@@ -1,0 +1,758 @@
+{
+ "version": 1,
+ "slug": "explained-vision",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Bank of Detectors",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The input to a convolutional network is an image of numbers, one value per pixel and colour channel, such as a 32 by 32 by 3 RGB image.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "CS231n, Convolutional Networks: the input volume",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "suppose that the input volume has size [32x32x3]"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The Sobel vertical kernel is a 3×3 array of weights. Its response is positive for a vertical edge lighter on the right, which needs negative weights on the left column and positive weights on the right.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Sobel operator: the two kernels",
+       "url": "https://en.wikipedia.org/wiki/Sobel_operator",
+       "quote": "uses two 3 × 3 kernels which are convolved with the original image"
+      },
+      {
+       "label": "Sobel operator: the gradient direction",
+       "url": "https://en.wikipedia.org/wiki/Sobel_operator",
+       "quote": "for a vertical edge which is lighter on the right side"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Slide it across the image, multiply and add at every stop, and it draws a map: bright wherever the picture changes sideways, in either direction.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CS231n: the convolution as a dot product at each location",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "each computing a dot product between their weights and a small region they are connected to in the input volume"
+      },
+      {
+       "label": "Sobel operator: the gradient direction",
+       "url": "https://en.wikipedia.org/wiki/Sobel_operator",
+       "quote": "for a vertical edge which is lighter on the right side"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The vertical kernel subtracts the left column from the right, so a window whose two side columns match gives zero; a flat interior therefore stays dark.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Sobel operator: kernels as differences",
+       "url": "https://en.wikipedia.org/wiki/Sobel_operator",
+       "quote": "Since the Sobel kernels can be decomposed as the products of an averaging and a differentiation"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A second Sobel kernel responds to horizontal changes, so the top and bottom walls of the square light up.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sobel operator: the two kernels",
+       "url": "https://en.wikipedia.org/wiki/Sobel_operator",
+       "quote": "one for horizontal changes, and one for vertical"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The checker kernel's dot product gives 5a − 4b on a checkerboard window (4.4 with a = 0.95, b = 0.08) and 1.0 on the flat square, so the square reads at about a quarter of the checker.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CS231n: each filter is a dot product with the region",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "each computing a dot product between their weights and a small region they are connected to in the input volume"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Notice the quiet trick: inside the checkerboard, both edge detectors read exactly zero. Its alternation cancels their weights. Only its border shows up.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sobel operator: kernels as differences",
+       "url": "https://en.wikipedia.org/wiki/Sobel_operator",
+       "quote": "Since the Sobel kernels can be decomposed as the products of an averaging and a differentiation"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "And here is the part that matters: nobody designs a trained network's weights. They start as random noise, and training nudges them until detectors emerge. These three, though, we wrote by hand.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sobel operator: how the kernels were defined",
+       "url": "https://en.wikipedia.org/wiki/Sobel_operator",
+       "quote": "He defined the operators as neighborhood masks"
+      },
+      {
+       "label": "Goodfellow et al., Deep Learning, ch. 9: initialisation",
+       "url": "https://www.deeplearningbook.org/contents/convnets.html",
+       "quote": "One is to simply initialize them randomly"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "A convolution layer is a set of learned filters, and it outputs one map for each filter.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CS231n: one output volume per filter count",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "This may result in volume such as [32x32x12] if we decided to use 12 filters"
+      },
+      {
+       "label": "Zeiler and Fergus 2014, section 3",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "The convnet uses learned filters to"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "Each entry of a convolution layer's output volume is the output of a neuron that looks at a small region of the input, so the next layer reads maps, not the original pixels.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "CS231n: the output volume of a conv layer",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "every entry in the 3D output volume can also be interpreted as an output of a neuron that looks at only a small region in the input"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Keep What Fires",
+   "claims": [
+    {
+     "id": "c2-2",
+     "claim": "Max pooling slides a 2 by 2 window over the map and keeps the largest value in each window; it is the common choice because it works better in practice.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CS231n: max pooling",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "each max is taken over 4 numbers (little 2x2 square)"
+      },
+      {
+       "label": "CS231n: pooling in general",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "which has been shown to work better in practice"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A 2×2 max pool with stride 2 takes 10 by 10 to 5 by 5: each output keeps one of four values, so 25 of 100 remain and three quarters are gone.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CS231n: max pooling",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "each max is taken over 4 numbers (little 2x2 square)"
+      },
+      {
+       "label": "Share of activations discarded by 2x2 max pooling with stride 2",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "discards exactly 75% of the activations"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The feature map takes the hit: ten of its one hundred cells change value, as one more column lights up.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CS231n: sliding the filter one pixel",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "When the stride is 1 then we move the filters one pixel at a time"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "After pooling, the shifted bar leaves all 25 cells unchanged, because its new column falls in the same 2-wide window as the old one and the window maxima are equal (the scene's computed count).",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CS231n: max pooling over each 2×2 window",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "each max is taken over 4 numbers (little 2x2 square)"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Pooling forgives only some shifts: it is not invariant, and a shift across a window boundary still changes the pooled map.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Azulay and Weiss 2018, section 3: subsampling",
+       "url": "https://arxiv.org/abs/1805.12177",
+       "quote": "We cannot literally expect translation invariance in a system based on convolution and subsampling"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Each 3×3 convolution adds two pixels to the window a cell sees, and each 2×2 pooling with stride 2 doubles the spacing, so a cell deep in the stack summarises a wide patch.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CS231n: VGG case study",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "POOL layers that perform 2x2 max pooling with stride 2"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Each pooled value is the largest of four, so the other three values in each window are dropped, and the place of the maximum inside its window is forgotten.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CS231n: max pooling",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "each max is taken over 4 numbers (little 2x2 square)"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "Subsampling gives tolerance only to some shifts, so a centred object in training does not guarantee the same answer for one in the corner.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Azulay and Weiss 2018, section 3: subsampling",
+       "url": "https://arxiv.org/abs/1805.12177",
+       "quote": "unless the translation is a multiple of each of the subsampling factors in the system"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Edges Become Shapes",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Stacked layers of detectors build a feature hierarchy in which each layer reads the maps of the layer below and the features grow more complex.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4: the projections (figure 2)",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "The projections from each layer show the hierarchical nature of the features in the network."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The first layer runs two edge detectors over the pixels: one for vertical changes and one for horizontal changes.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sobel operator: the two kernels",
+       "url": "https://en.wikipedia.org/wiki/Sobel_operator",
+       "quote": "one for horizontal changes, and one for vertical"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The second layer multiplies the strongest vertical response by the strongest horizontal response in each 3×3 window, so it fires only where both kinds of edge are present.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4: the projections (figure 2)",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "Layer 2 responds to corners and other edge/color conjunctions"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A cut-off that keeps only values above a set level turns a smeared response into isolated confident hits, as a ReLU does with its cut-off at zero.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CS231n: the CONV-RELU pattern",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "stacks a few CONV-RELU layers, follows them with POOL layers"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Four clean clusters survive: the four corners. We wrote this unit by hand: strongest vertical times strongest horizontal, then a cut-off.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4: the projections (figure 2)",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "Layer 2 responds to corners and other edge/color conjunctions"
+      },
+      {
+       "label": "Zeiler and Fergus 2014, section 2.1: the deconvnet",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "The convnet uses learned filters to"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A template is a dot product: one weight of 1 on each of four corner positions, offset 7 apart. Its response is high only where four corners sit in a square.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CS231n: a filter is a dot product with a region",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "each computing a dot product between their weights and a small region they are connected to in the input volume"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "On the 3×3 shape map, the centre cell scores 1.00 and the next best is 0.38, because the four corner peaks line up exactly with the template's taps. The verdict is the largest value on that map.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CS231n: a filter is a dot product with a region",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "each computing a dot product between their weights and a small region they are connected to in the input volume"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Higher layers see a wider window of the image and respond to more invariant features, so each layer is more abstract than the one below.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, figure 2 caption",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "greater invariance at higher layers"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "A trained network climbs the same ladder with richer rungs: corners become textures, and textures become dog faces. Our rungs were set by hand and its rungs are learned, but the stacking is the same.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4: the projections (figure 2)",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "Layer 3 has more complex invariances, capturing similar textures"
+      },
+      {
+       "label": "Zeiler and Fergus 2014, section 4: the projections (figure 2)",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "Layer 4 shows significant variation, but is more class-specific: dog faces"
+      },
+      {
+       "label": "Zeiler and Fergus 2014, section 2.1: the deconvnet",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "The convnet uses learned filters to"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Higher layers reuse the maps of lower layers, so the features of the network form a hierarchy.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4: the projections (figure 2)",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "The projections from each layer show the hierarchical nature of the features in the network."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Image Becomes a Sentence",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A convolution sees only its kernel's neighbourhood, and the longest path between far positions grows with the number of layers needed to reach them.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Vaswani et al. 2017, section 4: maximum path length",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "increasing the length of the longest paths between any two positions in the network"
+      },
+      {
+       "label": "CS231n: a convolution sees a small region",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "a small region they are connected to in the input volume"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Vision transformers cut the image into patches and let self-attention connect all of them within one layer.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dosovitskiy et al. 2020, section 3.1: the model",
+       "url": "https://arxiv.org/abs/2010.11929",
+       "quote": "into a sequence of flattened 2D patches"
+      },
+      {
+       "label": "Vaswani et al. 2017, section 4: maximum path length",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A 12 by 12 image cut into 4 by 4 patches gives N = 12 × 12 / 4² = 9 patches, each holding 4 × 4 = 16 pixel values.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dosovitskiy et al. 2020, section 3: the number of patches",
+       "url": "https://arxiv.org/abs/2010.11929",
+       "quote": "is the resulting number of patches, which also serves as the effective input sequence length for the Transformer"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Attention alone does not know where a patch came from, so each patch gets a position embedding, which is learned from scratch.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dosovitskiy et al. 2020, section 3.1: position embeddings",
+       "url": "https://arxiv.org/abs/2010.11929",
+       "quote": "the position embeddings at initialization time carry no information about the 2D positions of the patches and all spatial relations between the patches have to be learned from scratch"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Attention takes dot products of each query with all keys, and a softmax turns the scores into weights on the values.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Vaswani et al. 2017, section 3.2.1: scaled dot-product attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "apply a softmax function to obtain the weights on the values"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The two identical checker patches (0 and 8) score each other as highly as themselves, so each gives its twin 0.47 of its attention (the scene's computed value, from 54.6 against seven patches at 1 each).",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Vaswani et al. 2017, section 4: one hop",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The two vertical-edge patches (2 and 4) are identical after centring, so they also give each other 0.47; attention here depends on content and not on distance.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Vaswani et al. 2017, section 4: one hop",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "And the blank sky patches? They have no pattern to match, so they spread their attention almost evenly across the board.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Vaswani et al. 2017, section 3.2.1: softmax",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "apply a softmax function to obtain the weights on the values"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Transformers lack the locality and translation equivariance that CNNs build in, so they generalise poorly when trained on too little data.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dosovitskiy et al. 2020, section 1: inductive bias",
+       "url": "https://arxiv.org/abs/2010.11929",
+       "quote": "Transformers lack some of the inductive biases inherent to CNNs, such as translation equivariance and locality, and therefore do not generalize well when trained on insufficient amounts of data."
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "With enough training data, a vision transformer learns some local attention in its low layers, attends globally in others, and its attention distance grows with depth.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dosovitskiy et al. 2020, section 4.5: attention distance",
+       "url": "https://arxiv.org/abs/2010.11929",
+       "quote": "Other attention heads have consistently small attention distances in the low layers"
+      },
+      {
+       "label": "Dosovitskiy et al. 2020, section 4.5: attention distance",
+       "url": "https://arxiv.org/abs/2010.11929",
+       "quote": "the attention distance increases with network depth"
+      },
+      {
+       "label": "Dosovitskiy et al. 2020, section 1: scale",
+       "url": "https://arxiv.org/abs/2010.11929",
+       "quote": "We find that large scale training trumps inductive bias."
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "Patches become tokens, and one self-attention layer lets any token relate to any other in a single step.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dosovitskiy et al. 2020, section 3.1: patches",
+       "url": "https://arxiv.org/abs/2010.11929",
+       "quote": "into a sequence of flattened 2D patches"
+      },
+      {
+       "label": "Vaswani et al. 2017, section 4: one hop",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Where the Network Looks",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "The network can be probed by occluding parts of its input and watching how its output changes.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4.2: occlusion sensitivity",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "systematically occluding different portions of the input image with a grey square, and monitoring the output of the classifier"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Covering the top left corner and running the network again lowers the score from 1.00 to 0.75.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4.2: the grey square",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "systematically occluding different portions of the input image with a grey square"
+      },
+      {
+       "label": "Zeiler and Fergus 2014, section 4.2 and figure 7",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "the probability of the correct class drops significantly when the object is occluded"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The verdict is the average of four corner taps, so silencing one of the four takes the score from 1.00 to 0.75: a quarter of the verdict.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4.2 and figure 7",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "the probability of the correct class drops significantly when the object is occluded"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A 4×4 occluder moved in steps of 2 across a 14×14 image has (14 − 4) / 2 + 1 = 6 positions each way, so 6 × 6 = 36 runs.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, figure 7 caption",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "for each position of the gray scale, we record the total activation"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "The map of score drops over occluder positions is an occlusion sensitivity map: large where covering the input hurts the correct class, small where it does not.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4.2",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "Occlusion Sensitivity"
+      },
+      {
+       "label": "Zeiler and Fergus 2014, section 4.2 and figure 7",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "the probability of the correct class drops significantly when the object is occluded"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Each piece of outline lies in one corner's window, and hiding it silences that corner, so each costs the same quarter (the scene's computed result; the left and top walls were checked by hand).",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4.2 and figure 7",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "the probability of the correct class drops significantly when the object is occluded"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "A patch painted with the background's own value, placed over empty background, leaves the image unchanged, so the score cannot move.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4.2: occlusion sensitivity",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "systematically occluding different portions of the input image with a grey square, and monitoring the output of the classifier"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "No single occluder silences more than one corner, so the score never falls below 0.75 and the evidence is spread across the four corners.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Zeiler and Fergus 2014, section 4.2: several feature maps",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "since it uses multiple feature maps"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "Another part can take over, so a part that shows no drop may still be in use; a small drop proves less than it seems.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Meyes et al. 2019, abstract",
+       "url": "https://arxiv.org/abs/1901.08644",
+       "quote": "some of these representations are redundant, awarding the network a certain robustness to structural damages"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "Kernels found the edges, pooling forgave some shifts, layers built the shape, and now occlusion showed us the receipt. That is computer vision, end to end.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sobel operator: how the kernels were defined",
+       "url": "https://en.wikipedia.org/wiki/Sobel_operator",
+       "quote": "He defined the operators as neighborhood masks"
+      },
+      {
+       "label": "Azulay and Weiss 2018, section 3: subsampling",
+       "url": "https://arxiv.org/abs/1805.12177",
+       "quote": "We cannot literally expect translation invariance in a system based on convolution and subsampling"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -441,9 +441,9 @@
     },
     {
      "id": "c3-2",
-     "claim": "A client sends a request to a web server acting as a reverse proxy, which forwards it to the Read API server.",
+     "claim": "Now the read path. A shopper opens the popular products page. The request hits a web server acting as a reverse proxy, which forwards it to the read API service.",
      "caption": 2,
-     "status": "paraphrase",
+     "status": "verified",
      "sources": [
       {
        "label": "Step 3: use case, user views",

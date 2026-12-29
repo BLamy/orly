@@ -1,0 +1,454 @@
+{
+ "slug": "explained-transformers",
+ "title": "Transformers",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "43cabd859c5c2212",
+ "watchedAt": "2026-12-29T15:17:42.099Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.88,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to their quotes and the numbers check out: ch1 cosines 0.60 and 0.24; ch2 chart points 0.95, 0.84 and 0.74, with the low point 0.56 at distance 9; ch5 at T=0.2 gives mat 99.96%, and top-k gives 74.8 / 15.1 / 10.1. Held back by ch5 1:47 (the Holtzman quote supports the quality-versus-diversity trade-off, not 'cold for facts and code, warm for stories'), ch2 0:22 ('this is the actual fingerprint table' is a 32-by-24 example on screen), and ch4 1:28 (the sum omits the final normalization the source mentions).",
+  "depth": "Real numbers appear where they matter: the 512-dimension table and its wavelengths (ch2 0:23 to 0:42), temperature as a divisor before the exponential (ch5 0:27 to 0:37), and top-k renormalisation (ch5 1:31 to 1:47). It is held back because ch1 and ch3 rest on hand-built toys, the feed-forward layer is only 'a computation on this one token's own vector' (ch4 1:18 to 1:36), and the book never says how the final vector becomes a score for each word (ch5 0:00) or how any weight is learned.",
+  "clarity": "Each narration beat carries one idea and speaks well, and the toy arithmetic in ch1 0:52 to 1:14 is easy to follow. Held back by ch3 0:05 to 0:06, where 'key = what a word offers' shows for about one second before crossfading into 'weights add up to 1', and 'value' is first defined only at ch3 1:48. Ch4 1:07 shows a six-number vector even though ch1 said this book uses four numbers per word.",
+  "story": "A clear arc from vector (ch1) to order (ch2) to split attention (ch3) to a shared stream (ch4) to a final choice (ch5). Ch4 0:00 asks how anything survives the depth and ch4 0:30 answers it with the plus sign. Ch2 1:15 plants the paper's unverified guess, and the ch5 recap at 1:56 ties the chapters together. The closing line 'the next word is never looked up' lands.",
+  "visual": "Most frames carry the idea: the king minus man plus woman arrow landing on queen (ch1 0:57 to 1:14), the fingerprint grid and its waves (ch2 0:22 to 0:45), the 8-by-8 matrix matching the arcs (ch3 1:30 to 1:50), and the highway with editors (ch4 0:49 to 1:50). Held back by the three crossing colour weaves in ch3 1:59 to 2:20, the nearly blank stage in ch4 0:26 to 0:30, and a meter sitting on the bars in ch4 0:38 to 0:41.",
+  "sync": "Measured at 40 ms or less, and every label I checked lands on its word: queen at ch1 1:07, the 1.00 and 0.74 chart points at ch2 1:10 to 1:15, '70%' at ch3 0:16, and 'so to tired, 74%' at ch3 1:17. The only long still stretch is ch4 0:26 to 0:30, and the x plus edit meter is still counting when line 4 starts at 0:41.",
+  "sound": "The recording is even: about -17 LUFS, peaks near -1.5 dB, no slips, pauses up to 1.6 s, and chapter pace of 133 to 144 words a minute. The script is written for the ear ('cosine of about zero point six', 'query times key over root d'). Held back by 17 lines that were time-stretched to 168 words a minute to fit the picture, and one ch1 line measured at 182, above the 170 top of the band. I could only judge from measurements, not by listening.",
+  "curiosity": "Ends on sharp questions: ch2 1:15 says the paper only hypothesised that the model reads distance from the fingerprint, and ch5 ends on 'the next word is never looked up'. The sources link straight to the nanoGPT generate loop, so a curious viewer has a next step. The book never explicitly invites the viewer to read that code or to try the toy."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:31",
+   "severity": "major",
+   "problem": "'The paper's model' is shown with 300 numbers per word and 'about 60 of 100' exact matches. Both come from the 2013 word2vec paper, but the book never names it, and ch2 then labels the transformer paper '512' and 'the paper's guess'.",
+   "fix": "Name each source on screen (for example 'word2vec, 2013: 300') and say 'the transformer paper' in ch2, so 'the paper' has one referent.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "17 of 66 lines (ch1 4, ch2 5, ch3 5, ch5 3) came out of the voice faster than 168 wpm and were time-stretched down to it. The stretched lines are not identified in the measurement.",
+   "fix": "Set the voice rate so every line lands at 130–165 wpm before any stretching, or re-record the rushed lines and list them.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:05",
+   "severity": "major",
+   "problem": "'key = what a word offers' shows for about one second (0:05 to 0:06) and crossfades into 'weights add up to 1' at 0:07. 'Value' is first defined only at 1:48 to 1:50, for about two seconds. A newcomer cannot learn the vocabulary the chapter depends on.",
+   "fix": "Hold the key and value definitions for about three seconds each, with a small query, key and value legend near the first use. Avoid crossfading one label into another at the same spot.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Opens 'You already know the trick' and uses softmax, but chapters 1 and 2 never introduce query, key or softmax, and softmax is only explained in chapter 5 (0:16). The 'key = what a word offers' label is up for about one second (0:05 to 0:06).",
+   "fix": "Define softmax in one line where chapter 3 first uses it, and drop 'you already know the trick' or make the back-reference explicit. Hold the key label for the length of its sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:47",
+   "severity": "major",
+   "problem": "'Cold for facts and code, warm for stories and brainstorms' is presented as following from the cited Holtzman passage, but the quote only says lower temperature improves quality at the cost of diversity. The use-case mapping has no source.",
+   "fix": "Say it is a rule of thumb, or cite a source that makes the mapping. Otherwise state the trade-off the quote supports: cold keeps answers reliable, warm makes them varied.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:41",
+   "severity": "major",
+   "problem": "The top-k screen shows mat 60.8%, floor 12.3% and chair 8.2%, which sum to 81.3%, beside 'cut 20.6%, left 79.4%'. Three seconds later the same bars read mat 59.3%. The T=1 shares are 59.3, 12.0 and 8.0.",
+   "fix": "Show 59.3 / 12.0 / 8.0 in the first frame too, so the pre-cut shares sum to the 79.4% kept.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The sixteen dots are unlabelled apart from three group ellipses, so a viewer cannot match cat or dog to a dot before the cosine arc names them.",
+   "fix": "Name the members of each group on the map as the narration lists them.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The 300-bar histogram, labelled 'a sketch, not data', still reads like a data plot beside the real count of 4.",
+   "fix": "Replace it with a single '300 numbers per word' label, or drop it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "In the flat view, unlabelled grey dots (man and woman) sit among the animals, while the narration names only animals, royals and foods.",
+   "fix": "Label or fade the grey dots until they are named at 1:42.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The narration says 'this is the actual fingerprint table', but the grid is labelled 'an example: 32 positions by 24 numbers, the paper: 512'.",
+   "fix": "Say 'this is the fingerprint table, shrunk to 32 positions and 24 numbers; the paper uses 512'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The source note gives dimensions 0, 4 and 10 with periods of about 6.3, 29 and 292. The stage labels columns 0, 3 and 23, and column 3 has a period of about 15, so a reader who checks finds different numbers.",
+   "fix": "Make the source note match the columns shown, or label the stage columns with their periods.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The article's source note says dimensions 0, 4 and 10 (periods 6.3, 29 and 292), but the frames label columns 0, 3 and 23. The 'medium' wave is column 3 (period about 13) and the 'slow' one is column 23 (period about 29,000).",
+   "fix": "Label the pulled columns 0, 4 and 10 on screen, or change the note to match the columns shown and their periods.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The per-word fingerprint squares are very small and cannot be read as 24 numbers each.",
+   "fix": "Enlarge them, or show one example fingerprint at full size first.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "Line 5 cites dimensions 0, 4 and 10 (periods about 6.3, 29 and 292), but the stage draws columns 0, 3 and 23. Column 3 has a period near 13.5, and column 23 is effectively flat, so the sources and the picture describe different columns.",
+   "fix": "Cite the drawn columns, or draw dimensions 0, 4 and 10 and label them the same way in the sources.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:59",
+   "severity": "minor",
+   "problem": "The 'one stream again' frames show three colour waves crossing above the tokens. The position, reference and description meaning is hard to read in that tangle.",
+   "fix": "Show one lane at a time, or simplify the weave to one wave per head.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The formula 'softmax of query times key over root d' uses d, which is never defined.",
+   "fix": "Say that d is the key dimension, or leave the formula unspoken where the picture already shows it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The fading 'key = what a word offers' label overlaps 'weights add up to 1' in the 0:07 frame.",
+   "fix": "Clear the key label before the weights caption fades in.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The head-1 heat map is drawn in orange, the colour of head 2, while head 1's arcs are blue.",
+   "fix": "Draw the heat map in head 1's blue.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "'key = what a word offers' cross-fades into 'weights add up to 1', so the two labels overlap for about half a second.",
+   "fix": "Sequence the two fades so they do not overlap.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "'Tiny learned projections' and 'learned matrix' are said several times, but the book never says that learning sets these values from text, and it never says the chapter's heads are hand-built.",
+   "fix": "Add one sentence: these values are set by training on text, and here the example is hand-built.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "'The vector that arrives at the end is the sum of the input and every edit' omits the final layer normalization that the model applies before its output. The source line itself says 'before any final normalization'.",
+   "fix": "Add 'before the model's final normalization', or say 'the running sum that the model then normalizes'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'Real plain stacks had trouble too: deeper ones trained worse' is spoken over a nearly empty stage, which holds still for 4.5 s (0:26 to 0:30). The real-network result is never shown.",
+   "fix": "Show a brief training-error curve for a shallow and a deep plain network, or cut the still stretch short.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The x plus edit strength meter is still counting (1.66 at 0:41, 1.81 a second earlier) when line 4 starts at 0:41, so the settled value is never shown. The meter sits on top of the bars, and 'amended, not replaced' is clipped behind them.",
+   "fix": "Let the meter settle before the cut; the arithmetic gives about 2.00. Move the meter off the bars.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The residual toy uses six-number vectors (x = 0.9, -0.55, 0.7, -0.8, 0.45, -0.35), and the 'cat' label sits on one. Ch1 said this book uses four numbers per word, so the two chapters seem to disagree.",
+   "fix": "Label the residual toy as a separate six-number hidden state, or use four numbers to match ch1.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The picture holds still for 4.5 s on the replace toy at 0.02, while the narration says 'real plain stacks had trouble too'.",
+   "fix": "Give that stretch a motion beat, such as a deeper toy stack running alongside, or shorten the hold to the length of the sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The 'amended, not replaced' caption is half-hidden behind the bars during the crossfade.",
+   "fix": "Move the caption clear of the bars, or hold it until the bars settle.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The block row reads feed forward then attention, repeated. In a GPT block (nanoGPT's Block) attention runs first.",
+   "fix": "Put attention before feed forward in each pair, or label the row generically.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "'The sum of the input and every edit' leaves out the final-normalization caveat that the book's own source includes.",
+   "fix": "Add 'before the final normalization'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:54",
+   "severity": "minor",
+   "problem": "A red diagonal slash crosses the 'replace six times' toy for about two seconds with no caption, so it reads as an unexplained strike-through.",
+   "fix": "Caption it (for example 'signal lost') or remove it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Same squashing layers' sets six replacements (1.6 → 0.02) beside four added edits (1.6 → about 2.4). The layer counts differ, so the two sides are not the same toy.",
+   "fix": "Use six edits on the residual side, or change the narration to say 'the same starting vector'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The one-edit meter reads 1.60, then 1.66, then 1.81 as the next line starts, and it never settles on the stage. The chapter's own example x + edit = (1.1, −0.65, 1.0, −1.0, 0.55, −0.25) has length 2.0. Ghosted bars also overlap the 'amended, not replaced' label at 41.1.",
+   "fix": "Hold the readout until it reaches 2.0 and clear the label before the bars arrive.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "From about 21 s to 30 s the stage is a near-flat 0.02 line with faint dashed outlines. Nothing changes for 4.5 s while the narration covers deep plain stacks.",
+   "fix": "Cut the hold, or show a real plain stack's strength falling layer by layer.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'A score for every word it could say next' is imprecise: the model scores every token in its vocabulary. Ch1 defines a token as 'a word, or a piece of one'.",
+   "fix": "Say 'every token it could say next'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The narration calls the ten draws 'real draws', but nothing on screen shows they are live random draws rather than a fixed example. The counts (mat 8, floor 2) cannot be checked from the video.",
+   "fix": "Say 'ten sampled draws' and note whether they are simulated or seeded, or show the run that produced them.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "For about a second the draw counter reads 'mat x 0, floor x 0', and the previous run's text ghosts over the new sentence, so the frame looks like a reset bug.",
+   "fix": "Keep the counter until the new run replaces it, and fade the old sentence out before the new one fades in.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:13",
+   "severity": "minor",
+   "problem": "The earlier draws and dial use T = 0.7, but the closing frames show T = 0.8 with the bars re-scaled to match, and nothing explains the change.",
+   "fix": "Keep T = 0.7 for the closing frames, or add a short label that the dial was changed for the final example.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'Ten real draws' are simulated from invented scores, and the on-screen label says so.",
+   "fix": "Say 'ten simulated draws'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "'Cold for facts and code, warm for stories and brainstorms' is not in the cited temperature paper, which supports only the quality-against-diversity trade-off.",
+   "fix": "Present the mapping as the author's advice, or cite a source for it.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The tokens slide in as 'on', 'sat', 'cat' from left to right, so for about two seconds the sentence reads backwards.",
+   "fix": "Have the tokens arrive in sentence order.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:09",
+   "severity": "minor",
+   "problem": "The 'weighed' and 'warmed' labels under the chart have no bar or pointer. Only 'chosen' lines up with mat.",
+   "fix": "Attach each label to the step it names, or drop the two that have no referent.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch1 at 1:04: the king − man + woman arrows land on the queen marker, and the 'gender' label sits on the king-to-queen arrow. It is the moment the geometry visibly carries a meaning, which is the claim the book is built on.",
+ "confidence": "High on the visuals and the numbers: I recomputed the cosines, softmax shares, top-k renormalization, the position-similarity values at 0, 2, 3, 9 and 12 steps, and the residual lengths, and they match except where noted. Medium on sound, judged from the measured figures and not by listening. I could not check the quotes against the papers themselves, only the matches in the evidence. I did not open the grader-*.jsonl files in the folder, because they are other graders' work and would bias this grade.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims trace to their quotes and the numbers check out: ch1 cosines 0.60 and 0.24; ch2 chart points 0.95, 0.84 and 0.74, with the low point 0.56 at distance 9; ch5 at T=0.2 gives mat 99.96%, and top-k gives 74.8 / 15.1 / 10.1. Held back by ch5 1:47 (the Holtzman quote supports the quality-versus-diversity trade-off, not 'cold for facts and code, warm for stories'), ch2 0:22 ('this is the actual fingerprint table' is a 32-by-24 example on screen), and ch4 1:28 (the sum omits the final normalization the source mentions).",
+   "depth": "Real mechanisms are present: cosine, softmax of query times key over root d, sinusoid wavelengths, the residual sum, temperature before softmax, top-k renormalization, and the memory trade-off of shared keys and values. But the feed-forward block is a box with no explanation, root d and the causal mask get one phrase each, and layer norm never appears, so an expert would call this a clear overview rather than a mechanism-level account. The deepest moments are ch2 1:10 to 1:28 (the similarity curve) and ch5 1:17 to 1:30 (greedy versus sampling).",
+   "clarity": "Each narration beat carries one idea and speaks well, and the toy arithmetic in ch1 0:52 to 1:14 is easy to follow. Held back by ch3 0:05 to 0:06, where 'key = what a word offers' shows for about one second before crossfading into 'weights add up to 1', and 'value' is first defined only at ch3 1:48. Ch4 1:07 shows a six-number vector even though ch1 said this book uses four numbers per word.",
+   "story": "A clear arc from vector (ch1) to order (ch2) to split attention (ch3) to a shared stream (ch4) to a final choice (ch5). Ch4 0:00 asks how anything survives the depth and ch4 0:30 answers it with the plus sign. Ch2 1:15 plants the paper's unverified guess, and the ch5 recap at 1:56 ties the chapters together. The closing line 'the next word is never looked up' lands.",
+   "visual": "Most frames carry the idea: the king minus man plus woman arrow landing on queen (ch1 0:57 to 1:14), the fingerprint grid and its waves (ch2 0:22 to 0:45), the 8-by-8 matrix matching the arcs (ch3 1:30 to 1:50), and the highway with editors (ch4 0:49 to 1:50). Held back by the three crossing colour weaves in ch3 1:59 to 2:20, the nearly blank stage in ch4 0:26 to 0:30, and a meter sitting on the bars in ch4 0:38 to 0:41.",
+   "sync": "Measured at 40 ms or less, and every label I checked lands on its word: queen at ch1 1:07, the 1.00 and 0.74 chart points at ch2 1:10 to 1:15, '70%' at ch3 0:16, and 'so to tired, 74%' at ch3 1:17. The only long still stretch is ch4 0:26 to 0:30, and the x plus edit meter is still counting when line 4 starts at 0:41.",
+   "sound": "The recording is even: about -17 LUFS, peaks near -1.5 dB, no slips, pauses up to 1.6 s, and chapter pace of 133 to 144 words a minute. The script is written for the ear ('cosine of about zero point six', 'query times key over root d'). Held back by 17 lines that were time-stretched to 168 words a minute to fit the picture, and one ch1 line measured at 182, above the 170 top of the band. I could only judge from measurements, not by listening.",
+   "curiosity": "Ends on sharp questions: ch2 1:15 says the paper only hypothesised that the model reads distance from the fingerprint, and ch5 ends on 'the next word is never looked up'. The sources link straight to the nanoGPT generate loop, so a curious viewer has a next step. The book never explicitly invites the viewer to read that code or to try the toy."
+  },
+  {
+   "accuracy": "The chapter 2 similarity values (0.95, 0.84 and 0.74 at offsets 1 to 3, a low near 0.56 at about 9, 0.74 again at about 12) and the periods 6.3, 29 and 292 recompute correctly from the formula. The chapter 5 shares (nearly all of the mass at T 0.2, 21% and 3% at T 3, 74.8% after top k) and the chapter 4 sums (0.9 + 0.2 = 1.1, and so on) also check out. It is held back by three small points: 'cold for facts and code' (ch5 1:47) is not in the cited temperature paper, which supports only the quality-against-diversity trade-off; 'the sum of the input and every edit' (ch4 1:28) drops the final-normalization caveat its own source includes; and the 'ten real draws' (ch5 1:05) are simulated from invented scores.",
+   "depth": "Real numbers appear where they matter: the 512-dimension table and its wavelengths (ch2 0:23 to 0:42), temperature as a divisor before the exponential (ch5 0:27 to 0:37), and top-k renormalisation (ch5 1:31 to 1:47). It is held back because ch1 and ch3 rest on hand-built toys, the feed-forward layer is only 'a computation on this one token's own vector' (ch4 1:18 to 1:36), and the book never says how the final vector becomes a score for each word (ch5 0:00) or how any weight is learned.",
+   "clarity": "Most beats are one idea and speakable, and the cat thread helps a newcomer follow. It is held back at ch3 0:00 and 1:40: 'You already know the trick' assumes query, key and softmax from earlier, but chapters 1 and 2 never introduce them. Softmax is only explained in ch5 (0:16), and the 'd' in 'softmax of query times key over root d' is never defined. The 'key = what a word offers' label is up for about one second (0:05 to 0:06).",
+   "story": "Strong arc: ch1 gives meaning as geometry, ch2 adds order, ch3 adds parallel lanes, and ch4 answers the question it raises at 0:04 ('how does anything survive?') with the residual stream. Ch5 returns to ch2's 'the cat sat on the mat' and ends on 'chosen', which pays the whole machine off in one word. It is held back a little by the dog-and-kitten arithmetic in ch1 (1:15 to 1:27), which nothing later uses.",
+   "visual": "Most ideas are drawn rather than captioned: the cosine arc (ch1 0:38 to 0:51), the king minus man plus woman arrow (ch1 0:57 to 1:14), the x-plus-edit bars (ch4 0:36 to 0:49) and the top-k cut (ch5 1:31 to 1:47) carry their line without help, and the last frames are clean. It is held back by a set of small faults, the largest being the unlabelled points in the ch1 map (0:17 to 0:33), the tiny fingerprint squares under each word (ch2 0:18 to 0:22), and the head-1 heat map drawn in head 2's orange (ch3 1:30).",
+   "sync": "Cues land 0.1 to 0.4 s after the word they name, arcs and bars grow as the voice describes them, and nothing is cut off at a chapter's end. It is held back by ch2 0:42, where the pictured columns (0, 3 and 23) are not the dimensions the article names (0, 4 and 10), and by ch4 0:26 to 0:30, where the picture holds still for 4.5 s while the narrator talks about real plain stacks.",
+   "sound": "Delivery is clean. Narration runs 133 to 144 words a minute by chapter, line-level pace stays inside 110 to 170 once the hurried lines are slowed before timing, every word was heard as written, pauses stay under 1.7 s, and the picture never runs more than 40 ms from the voice. Identifiers are spoken as sounds ('root d', 'temperature zero point two'), so nothing needs a second listen.",
+   "curiosity": "Strong hooks: ch2 1:06 to 1:28 shows the similarity between position fingerprints dip and climb back, and says the paper only guessed the model would use that; ch4 0:04 asks how anything survives the depth; ch5 closes on 'the next word is never looked up'. It is held back because the book never shows a line of code. The sources link nanoGPT's model.py, so the pull to read the code depends on the links, not on the film."
+  },
+  {
+   "accuracy": "Most numbers hold when recomputed: cat·dog cosine 0.60 and cat·apple 0.24 (ch1 0:45–0:51), softmax shares at T=1 and T=0.2 (ch5 0:24–0:47), top-k renormalization to 74.8 / 15.1 / 10.1 (ch5 1:44), and the position-similarity curve at 2, 3, 9 and 12 steps (ch2 1:10–1:28). It is held back by 'the paper': ch1 1:31 gives a 300-dimension model and a 60% figure from the 2013 word-vector paper, but ch2 0:23 labels the 2017 transformer paper as 512, so a viewer reads one paper with two sizes. The top-k screen at ch5 1:41 also shows mat 60.8%, floor 12.3% and chair 8.2% beside 'cut 20.6%, left 79.4%', which is inconsistent.",
+   "depth": "The mechanisms are real and shown: dot-product scores, softmax, temperature as division before the exponential (ch5 0:32), concatenate-then-project for heads (ch3 1:50) and the residual sum (ch4 1:28). It stays at toy scale, since the embeddings and attention are hand-built, and 'learned' recurs (ch3 1:40) without saying how those values come about. There is no training, no layer norm, and the feed-forward block is described rather than shown.",
+   "clarity": "A newcomer can follow the chain: token, vector, query and key, head and residual stream are each defined on screen before use (ch3 0:02–0:05, ch4 0:49), and the narration is short and speakable. The main loss is the two referents of 'the paper' (ch1 1:31 and ch2 0:23), which would confuse a careful viewer.",
+   "story": "The arc is clean. The question planted in ch2 ('order is invisible' at 0:06) is answered by positional encoding. The ch4 question 'how does anything survive?' (0:04) is answered by the residual sum, and ch5 closes the loop with the recap at 1:56 and 'the next word is never looked up' at 2:09.",
+   "visual": "Frames are clean and carry the idea: the king − man + woman arrows land on queen (ch1 1:04), the binary and clock pairing (ch2 0:51–0:59), the 8×8 heat map matching the arcs (ch3 1:27–1:40), and the softmax slices and dial (ch5 0:17–0:47). It is held back by a 0.02 line that is nearly invisible for four seconds (ch4 0:26–0:30), 'weighed' and 'warmed' labels that float with no pointer (ch5 2:09), and a transient label collision at ch3 0:07.",
+   "sync": "Labels land within about 0.1–0.4 s of their word, and no number arrives early. The 90%, 70% and 74% figures appear on the lines that describe them (ch3 0:56, 1:07, 1:17). Two holds weaken it: the one-edit readout is still climbing when the next line starts (ch4 0:41, 1.60 → 1.66 → 1.81), and the flat stretch at ch4 0:26–0:30.",
+   "sound": "Recorded pace is in band overall (133–142 wpm per chapter), with no slips and a longest pause of 1.64 s. The script is written for the ear ('zero point six', 'king, subtract man, add woman'). But 17 of 66 lines came out faster than 168 wpm and were time-stretched down to it, which a listener can hear as rushed delivery.",
+   "curiosity": "The hooks are sharp: why attention cannot see order (ch2 0:06), dog − puppy + kitten ≈ cat (ch1 1:16), the paper's own untested guess that the model would learn to read distance (ch2 1:28), and the closing 'the next word is never looked up' (ch5 2:09). The book makes you want to look at the code, but the nanoGPT and paper references never appear on screen, so a viewer has no way to find them."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 6,
+    "depth": 7,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.88,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

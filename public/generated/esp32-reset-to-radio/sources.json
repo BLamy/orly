@@ -232,7 +232,7 @@
     },
     {
      "id": "c2-3",
-     "claim": "Free R T O S, the chip's small operating system, starts the scheduler. It runs the highest-priority ready task that is allowed on that core.",
+     "claim": "FreeRTOS, the chip's small operating system, starts the scheduler. It runs the highest-priority ready task that is allowed on that core.",
      "caption": 3,
      "status": "verified",
      "sources": [

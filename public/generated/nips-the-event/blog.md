@@ -17,7 +17,7 @@ The id is the SHA-256 hash of the event written out in a fixed form: a JSON arra
 
 A nostr identity is a keypair, not an account. The secret key is a number picked at random; the public key is a point on the curve y² = x³ + 7, found by adding a fixed point G to itself d times. Going from d to P is quick. Going back is the hard direction.
 
-{% viz scene="books/nips-the-event/chapter-2" section="chapter-2" cue="0" from="0.000" to="109.223" title="Keys and Signatures" %}
+{% viz scene="books/nips-the-event/chapter-2" section="chapter-2" cue="0" from="0.000" to="109.069" title="Keys and Signatures" %}
 {% endviz %}
 
 The curve is secp256k1, and the real arithmetic is done on integers modulo a prime just below 2^256, which is why the smooth curve in the animation is only a picture. In BIP-340 the secret key is 32 random bytes, the public key is the 32-byte x coordinate of the point, and a signature is 64 bytes: a pair r and s. Checking it means testing s·G = R + e·P, where e is a tagged hash of r, the pubkey and the message. One libsecp256k1 benchmark puts k·G at about 15 microseconds. No efficient way is known on ordinary computers to go from P back to d, but Shor's algorithm could do it on a large enough quantum computer. The bech32 forms nsec and npub are for people; events use hex.
@@ -26,7 +26,7 @@ The curve is secp256k1, and the real arithmetic is done on integers modulo a pri
 
 A client and a relay talk over one websocket, and every message is a short JSON list. The client can publish an event, ask for events with a request, and close a request. The relay answers with events, an OK, a marker for the end of stored events, a close, or a notice.
 
-{% viz scene="books/nips-the-event/chapter-3" section="chapter-3" cue="0" from="0.000" to="111.846" title="The Wire Protocol" %}
+{% viz scene="books/nips-the-event/chapter-3" section="chapter-3" cue="0" from="0.000" to="112.184" title="The Wire Protocol" %}
 {% endviz %}
 
 NIP-01 defines three client messages (EVENT, REQ, CLOSE) and five relay messages (EVENT, OK, EOSE, CLOSED, NOTICE). Other NIPs add more: NIP-42 defines AUTH and NIP-45 defines COUNT. The OK and CLOSED messages carry a reason that starts with a machine-readable prefix: duplicate, pow, blocked, rate-limited, invalid, restricted, mute, or error. A subscription id is any non-empty string up to 64 characters. After EOSE the relay keeps sending new matching events down the same websocket until the connection is closed.
@@ -44,7 +44,7 @@ NIP-01's filter attributes are ids, authors, kinds, tags named by a single lette
 
 The kind number also hints at how long relays keep an event. Regular events are kept. Replaceable events keep only the newest per author and kind. Ephemeral events are not expected to be stored. Addressable events keep the newest per author, kind and d tag.
 
-{% viz scene="books/nips-the-event/chapter-5" section="chapter-5" cue="0" from="0.000" to="99.899" title="Kind Ranges" %}
+{% viz scene="books/nips-the-event/chapter-5" section="chapter-5" cue="0" from="0.000" to="100.619" title="Kind Ranges" %}
 {% endviz %}
 
 The ranges are: regular 1000 to 9999 plus 4 to 44, 1 and 2; replaceable 10000 to 19999 plus 0 and 3; ephemeral 20000 to 29999; addressable 30000 to 39999. For replaceable and addressable events the latest must be stored and older versions may be discarded. If two replaceable events share a timestamp, the one with the lowest id in lexical order is kept. Kind 30023 is an addressable event for long-form articles in NIP-23. NIP-01 says these ranges are only conventions and relay implementations may differ.

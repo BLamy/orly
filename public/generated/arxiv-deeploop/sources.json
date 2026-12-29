@@ -511,7 +511,7 @@
    "claims": [
     {
      "id": "c4-0",
-     "claim": "So does Deep Loop pay off at real scale? The authors trained G P T two small and medium on fifty billion tokens, at loop counts one, three, five, and seven. These are their reported numbers, not ours.",
+     "claim": "So does DeepLoop pay off at real scale? The authors trained GPT-2 small and medium on fifty billion tokens, at loop counts one, three, five, and seven. These are their reported numbers, not ours.",
      "caption": 0,
      "status": "verified",
      "sources": [

@@ -54,11 +54,11 @@ A new cloud of 160 grey dots tilted along a diagonal, and one orange line throug
    The line [settles] along the cloud. The cloud's [long axis] is highlighted as a long ellipse around the line, with a short sideways arrow marked 'small spread'. A tag along the line: [position along the direction where the data varies most].
 6. “The dashed line is principal component analysis, computed exactly. The trained decoder lies on top of it. A linear autoencoder rediscovers the classic method, purely from the reconstruction game.”
    A green [dashed line] draws in: principal component analysis, computed exactly. The orange decoder line [lies on top] of it. The word 'PCA' appears with 'same line'.
-7. “And the loss does not reach zero. It stops exactly at the noise floor: the sideways scatter that no single number could ever carry. The bottleneck kept the signal and paid the noise.”
+7. “And the loss does not reach zero. It settles near the noise floor: the sideways scatter that no single number could carry. The bottleneck kept the signal and paid the noise.”
    The loss curve flattens at about 0.07 and does [not reach zero]. The leftover red segments, now short and all sideways, are bracketed as [the sideways scatter] that one number cannot carry.
 8. “Here is the idea that scales. The code is a coordinate on a learned shape inside the data space. Deep autoencoders bend this line into curved surfaces; the principle never changes.”
    The orange line gently [bend]s into a curve, then a curved sheet drawn as a thin surface, labelled 'a sketch, not computed'. A dot slides along it showing the code as a [coordinate].
-9. “Compress, rebuild, and punish the gap: the autoencoder learns the shape the data actually lives on, with no labels anywhere in sight.”
+9. “Compress, rebuild, and punish the gap: the autoencoder is trained to find a shape the data lies near, with no labels anywhere in sight.”
    Last frame of the chapter: cloud, orange line on top of the dashed PCA line, short red segments, and the 2 → 1 → 2 diagram at the corner. The words [Compress, rebuild, and punish the gap] stamp across the bottom. The line is labelled 'the learned line'.
 10. “But there is a catch we glossed over: nothing organizes the codes themselves. Sample a random code and decode it, and you may land nowhere near the data. Fixing that is the next chapter.”
    The latent ruler appears under the cloud. A random pointer jumps to a number [random code] far from the codes the cloud used. Its decoded point lands on the orange line [nowhere near the data], beyond the end of the cloud, marked with a red '?'.

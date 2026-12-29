@@ -1,0 +1,1153 @@
+{
+ "version": 1,
+ "slug": "explained-distributed",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Consistent Hashing: the ring that keeps its keys",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A classical hash function gives each key a server that depends on the range of the hash, so when the number of servers changes the mapping changes too.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Karger et al., Consistent Hashing and Random Trees (1997)",
+       "url": "https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf#page=5",
+       "quote": "If the distribution was done with a classical hash function"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Then you add one server. N becomes 4 — and three keys in four suddenly hash somewhere else.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Karger et al., Consistent Hashing and Random Trees (1997)",
+       "url": "https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf#page=5",
+       "quote": "When the range of the hash function (p in the example) changed, almost every item would be"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "With keys assigned by hash mod N, going from N to N+1 servers moves N/(N+1) of the keys, which is 3/4 for three to four: 9 of 12.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Karger et al., Consistent Hashing and Random Trees (1997)",
+       "url": "https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf#page=5",
+       "quote": "When the range of the hash function (p in the example) changed, almost every item would be"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Consistent hashing puts servers and keys on one circular range that wraps around from the largest value back to the smallest.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo, partitioning",
+       "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf#page=5",
+       "quote": "the output range of a hash function is treated as a fixed circular space or “ring”"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Each key walks clockwise around the ring and belongs to the first server it meets.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo, partitioning",
+       "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf#page=5",
+       "quote": "walking the ring clockwise to find the first node with a position larger than"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Each server owns the region of the ring between it and its predecessor, so ownership settles into arcs.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo, partitioning",
+       "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf#page=6",
+       "quote": "Thus, each node becomes responsible for the region in the ring between it and its predecessor node on the ring"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "When a node arrives, only its immediate neighbours on the ring are affected; the other nodes remain unaffected.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo, partitioning",
+       "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf#page=6",
+       "quote": "departure or arrival of a node only affects its immediate neighbors and other nodes remain unaffected"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Adding a server moves only the keys in the arc it claims: here 13 of 40 keys move, so the other 27 stay where they were.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dynamo, partitioning",
+       "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf#page=6",
+       "quote": "departure or arrival of a node only affects its immediate neighbors and other nodes remain unaffected"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "When a server leaves, its keys walk clockwise on to the next server still on the ring.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dynamo, partitioning",
+       "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf#page=5",
+       "quote": "walking the ring clockwise to find the first node with a position larger than"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "No: each key is also copied to the next N−1 servers clockwise, so a neighbour still has it.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo, replication",
+       "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf#page=6",
+       "quote": "the coordinator replicates these keys at the N-1 clockwise successor nodes in the ring"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "Single dots carve lopsided arcs: poor D ends up with more than half the keys. So give each server four virtual nodes.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo, partitioning",
+       "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf#page=6",
+       "quote": "the random position assignment of each node on the ring leads to non-uniform data and load distribution"
+      }
+     ]
+    },
+    {
+     "id": "c1-11",
+     "claim": "With several points per server the load evens out, and a change moves about K/n keys: the minimum needed to keep the load balanced across n servers.",
+     "caption": 11,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Karger et al., Consistent Hashing and Random Trees (1997)",
+       "url": "https://www.cs.princeton.edu/courses/archive/fall09/cos518/papers/chash.pdf#page=6",
+       "quote": "the expected fraction of objects that must be moved to a new cache is the minimum needed to maintain a balanced load across the caches"
+      },
+      {
+       "label": "Dynamo, partitioning",
+       "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf#page=6",
+       "quote": "each node gets assigned to multiple points in the ring"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Bloom Filters: definitely not, probably yes",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A Bloom filter is an array of m bits, all 0 at the start, and it keeps no copy of the items themselves.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=2",
+       "quote": "described by an array of m bits, initially all set to 0"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "To insert an item, hash it with k hash functions and set each bit that the hashes point to.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=3",
+       "quote": "Each item in the set x_i is hashed k times, with each hash yielding a bit location; these bits are set to 1"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Insertion only sets k bits of the array; the word itself is not stored, because the filter holds nothing but its bits.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=9",
+       "quote": "hash the element k times and set the bits to 1"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Different items can hash to the same bit; setting a bit that is already 1 has no further effect.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=3",
+       "quote": "A location can be set to 1 multiple times, but only the first change has an effect"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "To query an item, hash it with the same k hash functions and check whether those bits are all set.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=3",
+       "quote": "To check if an element y is in the set, hash it k times and check the corresponding bits"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "If all k bits are 1, the item is probably in the set, and it may be a false positive.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=3",
+       "quote": "If all h_i(y) are set to 1, we assume that y is in S, although we are wrong with some probability"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Query fox: bit 17 checks out… but bits 4 and 11 are still 0.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=3",
+       "quote": "since a 0 is found at one of the bits"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A single 0 bit proves the item was never inserted, because the filter allows no false negatives.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=3",
+       "quote": "since a 0 is found at one of the bits"
+      },
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=6",
+       "quote": "allows no false negatives"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "A word that was never inserted can find all its bits set by other words: cow's bits 2, 5 and 13 were lit by cat, dog and fish.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=3",
+       "quote": "although we are wrong with some probability"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "A false positive. cat, dog and fish each lit one of cow’s bits — together they happen to spell “yes”.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=3",
+       "quote": "although we are wrong with some probability"
+      }
+     ]
+    },
+    {
+     "id": "c2-11",
+     "claim": "That’s the deal: tune m and k. Eight bits per word keeps the leak near two in a hundred, while “no” stays certain.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=7",
+       "quote": "when m = 8n, the false positive probability is just over 0.02"
+      },
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=5",
+       "quote": "In this case the false positive rate f is"
+      },
+      {
+       "label": "Broder & Mitzenmacher, Network Applications of Bloom Filters: A Survey",
+       "url": "https://www.eecs.harvard.edu/~michaelm/postscripts/im2005b.pdf#page=5",
+       "quote": "(1/2)^k ≈\n(0.6185)^m/n"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Conflict-free Counting: merging without a referee",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Each device keeps working on its own copy while offline, with no central server needed to reconcile the copies.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Kleppmann et al., Local-first software (Ink & Switch)",
+       "url": "https://www.inkandswitch.com/essay/local-first/",
+       "quote": "Users can view and modify the application state on their local device, even while offline"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A grow-only counter keeps one entry per replica, and its value is the sum of those entries.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Shapiro et al., A comprehensive study of CRDTs (INRIA RR-7506, 2011), spec. 6, section 3.1.2",
+       "url": "https://reed.cs.depaul.edu/lperkovic/csc536/lecture10/techreport.pdf#page=18",
+       "quote": "One entry per replica"
+      },
+      {
+       "label": "Shapiro et al., A comprehensive study of CRDTs (INRIA RR-7506, 2011), spec. 6, section 3.1.2",
+       "url": "https://reed.cs.depaul.edu/lperkovic/csc536/lecture10/techreport.pdf#page=18",
+       "quote": "let v = ∑ i P [i]"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "While offline, each device keeps changing its copy, and the changes are synchronised with the others later when a connection returns.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Kleppmann et al., Local-first software (Ink & Switch)",
+       "url": "https://www.inkandswitch.com/essay/local-first/",
+       "quote": "It is then synchronized with other devices sometime later, when a network connection is available"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Each replica's counter counts only the taps it has seen, so one replica's 2 and the other's 3 are both right about different taps.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Shapiro et al., A comprehensive study of CRDTs (INRIA RR-7506, 2011), spec. 6, section 3.1.2",
+       "url": "https://reed.cs.depaul.edu/lperkovic/csc536/lecture10/techreport.pdf#page=18",
+       "quote": "One entry per replica"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "When back online, a replica sends its state to the other, and the sync takes no locks and no coordination.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Shapiro et al., A comprehensive study of CRDTs (INRIA RR-7506, 2011), section 2.2.1",
+       "url": "https://reed.cs.depaul.edu/lperkovic/csc536/lecture10/techreport.pdf#page=10",
+       "quote": "then propagates by transmitting the modified payload between replicas"
+      },
+      {
+       "label": "Kleppmann et al., Local-first software (Ink & Switch)",
+       "url": "https://www.inkandswitch.com/essay/local-first/",
+       "quote": "syncs the changes with other devices in the background when a network connection is available"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Merging two grow-only counters takes the bigger number in every slot, and the merge is max for each entry.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Shapiro et al., A comprehensive study of CRDTs (INRIA RR-7506, 2011), spec. 6, section 3.1.2",
+       "url": "https://reed.cs.depaul.edu/lperkovic/csc536/lecture10/techreport.pdf#page=18",
+       "quote": "Z.P [i] = max(X.P [i], Y.P [i])"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Merging the slots 2 and 3 gives 5 on both screens; the essay's point is that the merge happens automatically.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Kleppmann et al., Local-first software (Ink & Switch)",
+       "url": "https://www.inkandswitch.com/essay/local-first/",
+       "quote": "the CRDT automatically merges the states so that both changes take effect"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The merge is commutative and idempotent, so the order of merges, and merging twice, give the same result.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Shapiro et al., A comprehensive study of CRDTs (INRIA RR-7506, 2011), section 2.3.1",
+       "url": "https://reed.cs.depaul.edu/lperkovic/csc536/lecture10/techreport.pdf#page=13",
+       "quote": "Since merge is idempotent and commutative"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The merge is commutative, associative and idempotent, which together make replicas converge.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Shapiro et al., A comprehensive study of CRDTs (INRIA RR-7506, 2011), section 2.3.1",
+       "url": "https://reed.cs.depaul.edu/lperkovic/csc536/lecture10/techreport.pdf#page=13",
+       "quote": "and associative"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "A last-writer-wins register orders its assignments by the timestamp on each update.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Shapiro et al., A comprehensive study of CRDTs (INRIA RR-7506, 2011), section 3.2.1",
+       "url": "https://reed.cs.depaul.edu/lperkovic/csc536/lecture10/techreport.pdf#page=22",
+       "quote": "creates a total order of assignments by associating a timestamp with each update"
+      }
+     ]
+    },
+    {
+     "id": "c3-12",
+     "claim": "Merge compares clocks: t=12 beats t=10. “Draft” bows out, dashed. The later write wins, and the other is lost.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Shapiro et al., A comprehensive study of CRDTs (INRIA RR-7506, 2011), section 3.2",
+       "url": "https://reed.cs.depaul.edu/lperkovic/csc536/lecture10/techreport.pdf#page=20",
+       "quote": "concurrent updates do not commute; two major approaches are that one takes precedence"
+      }
+     ]
+    },
+    {
+     "id": "c3-13",
+     "claim": "Merging never asks, but a last-writer-wins register keeps one value and drops the other.",
+     "caption": 13,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Kleppmann et al., Local-first software (Ink & Switch)",
+       "url": "https://www.inkandswitch.com/essay/local-first/",
+       "quote": "the CRDT automatically merges the states so that both changes take effect"
+      },
+      {
+       "label": "Shapiro et al., A comprehensive study of CRDTs (INRIA RR-7506, 2011), section 3.2",
+       "url": "https://reed.cs.depaul.edu/lperkovic/csc536/lecture10/techreport.pdf#page=20",
+       "quote": "two major approaches are that one takes precedence over the other"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Raft: five servers elect a leader",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "When servers start up they begin as followers, each waiting on an election timer.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.2",
+       "url": "https://raft.github.io/raft.pdf#page=5",
+       "quote": "When servers start up, they begin as followers"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Election timeouts are chosen at random, so in most cases one server times out first and wins.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.2",
+       "url": "https://raft.github.io/raft.pdf#page=6",
+       "quote": "in most cases only a single server will time out"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A follower whose timer runs out becomes a candidate, increments its term, votes for itself and asks the others for votes.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.2",
+       "url": "https://raft.github.io/raft.pdf#page=6",
+       "quote": "It then votes for itself and issues RequestVote RPCs in parallel"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A candidate wins an election with votes from a majority of the servers for the same term.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.2",
+       "url": "https://raft.github.io/raft.pdf#page=6",
+       "quote": "A candidate wins an election if it receives votes from a majority of the servers in the full cluster for the same term"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The leader's heartbeats keep the followers from starting new elections.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.2",
+       "url": "https://raft.github.io/raft.pdf#page=6",
+       "quote": "to all followers in order to maintain their authority"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Clients send all their requests to the leader.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Raft paper, section 8",
+       "url": "https://raft.github.io/raft.pdf#page=13",
+       "quote": "Clients of Raft send all of their requests to the leader"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The leader sends the new entry to the followers and counts how many have stored it; until a majority has, it is not committed.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.3",
+       "url": "https://raft.github.io/raft.pdf#page=7",
+       "quote": "A log entry is committed once the leader that created the entry has replicated it on a majority of the servers"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "An entry is committed once a majority of the servers have stored it, and committed entries are durable.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.3",
+       "url": "https://raft.github.io/raft.pdf#page=7",
+       "quote": "A log entry is committed once the leader that created the entry has replicated it on a majority of the servers"
+      },
+      {
+       "label": "Raft paper, section 5.3",
+       "url": "https://raft.github.io/raft.pdf#page=7",
+       "quote": "Raft guarantees that committed entries are durable"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The leader includes its commit index in later AppendEntries messages, heartbeats included, so the followers learn what is committed.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.3",
+       "url": "https://raft.github.io/raft.pdf#page=7",
+       "quote": "so that the other servers eventually find out"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "A client asks S3: set x = 7. S3 appends it, but replication dies at the wall. Two copies is not a majority — nothing commits.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.3",
+       "url": "https://raft.github.io/raft.pdf#page=7",
+       "quote": "A log entry is committed once the leader that created the entry has replicated it on a majority of the servers"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "A follower that hears nothing for its election timeout assumes there is no leader and begins an election.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.2",
+       "url": "https://raft.github.io/raft.pdf#page=6",
+       "quote": "then it assumes there is no viable leader and begins an election"
+      }
+     ]
+    },
+    {
+     "id": "c4-12",
+     "claim": "A commit needs a majority, and the side with S3 has only two of five servers, so only the side with S4 can commit.",
+     "caption": 12,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.3",
+       "url": "https://raft.github.io/raft.pdf#page=7",
+       "quote": "A log entry is committed once the leader that created the entry has replicated it on a majority of the servers"
+      },
+      {
+       "label": "Raft paper, section 5.2",
+       "url": "https://raft.github.io/raft.pdf#page=6",
+       "quote": "The majority rule ensures that at most one candidate can win the election for a particular term"
+      }
+     ]
+    },
+    {
+     "id": "c4-13",
+     "claim": "A client whose request times out tries again with another server, and the new leader takes the request.",
+     "caption": 13,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Raft paper, section 8",
+       "url": "https://raft.github.io/raft.pdf#page=13",
+       "quote": "clients then try again with randomly-chosen servers"
+      }
+     ]
+    },
+    {
+     "id": "c4-14",
+     "claim": "Three of five servers have the entry, which is a majority, so it commits.",
+     "caption": 14,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.3",
+       "url": "https://raft.github.io/raft.pdf#page=7",
+       "quote": "A log entry is committed once the leader that created the entry has replicated it on a majority of the servers"
+      }
+     ]
+    },
+    {
+     "id": "c4-15",
+     "claim": "Not on its own: before answering a read, a leader must hear back from a majority, which shows it has not been replaced.",
+     "caption": 15,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Raft paper, section 8",
+       "url": "https://raft.github.io/raft.pdf#page=13",
+       "quote": "with no additional measures, this would run the risk of returning stale data"
+      },
+      {
+       "label": "Raft paper, section 8",
+       "url": "https://raft.github.io/raft.pdf#page=13",
+       "quote": "Raft handles this by having the leader exchange heartbeat messages with a majority of the cluster before responding to read-only requests"
+      }
+     ]
+    },
+    {
+     "id": "c4-16",
+     "claim": "A leader or candidate that learns of a higher term steps down to follower at once, so the higher term wins.",
+     "caption": 16,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.1",
+       "url": "https://raft.github.io/raft.pdf#page=5",
+       "quote": "it immediately reverts to follower state"
+      }
+     ]
+    },
+    {
+     "id": "c4-17",
+     "claim": "An entry that was never committed can be overwritten by a later leader, and a client is told of success only after its entry commits.",
+     "caption": 17,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Raft paper, section 5.4",
+       "url": "https://raft.github.io/raft.pdf#page=9",
+       "quote": "yet can still be overwritten by a future leader"
+      },
+      {
+       "label": "Raft paper, section 8",
+       "url": "https://raft.github.io/raft.pdf#page=13",
+       "quote": "if the leader crashes after committing the log entry but before responding to the client"
+      }
+     ]
+    },
+    {
+     "id": "c4-18",
+     "claim": "One leader per term, one log everyone agrees on. That's Raft.",
+     "caption": 18,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Raft paper, Figure 3 (Election Safety)",
+       "url": "https://raft.github.io/raft.pdf#page=5",
+       "quote": "Election Safety: at most one leader can be elected in a"
+      },
+      {
+       "label": "Raft paper, section 5.3",
+       "url": "https://raft.github.io/raft.pdf#page=7",
+       "quote": "will eventually be executed by all of the available state machines"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "PageRank: the random surfer settles down",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "PageRank, the 1998 Google method, ranks pages using the link graph itself, not counting every link equally.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Brin & Page, The Anatomy of a Large-Scale Hypertextual Web Search Engine (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=3",
+       "quote": "not counting links from all pages equally"
+      },
+      {
+       "label": "Brin & Page, Computer Networks and ISDN Systems 30 (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=1",
+       "quote": "Computer Networks and ISDN Systems 30 ( 1998) 107- 117"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "A link counts as a vote, and a link from an important page is worth more; the definition refers to itself through the pages that link in.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Brin & Page, The Anatomy of a Large-Scale Hypertextual Web Search Engine (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=3",
+       "quote": "We assume page A has pages"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "A random surfer starts on a page, keeps clicking on links, and never stops.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Brin & Page, The Anatomy of a Large-Scale Hypertextual Web Search Engine (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=4",
+       "quote": "keeps clicking on links"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The probability that the random surfer visits a page is that page's PageRank.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Brin & Page, The Anatomy of a Large-Scale Hypertextual Web Search Engine (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=4",
+       "quote": "The probability that the random surfer visits a page is its PageRank"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "PageRank can be computed with a simple iterative algorithm, so the rank of every page can be moved along its links in each pass.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Brin & Page, The Anatomy of a Large-Scale Hypertextual Web Search Engine (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=4",
+       "quote": "can be calculated using a simple iterative algorithm"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Each pass multiplies by the normalised link matrix, and the ranks settle on its principal eigenvector.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Brin & Page, The Anatomy of a Large-Scale Hypertextual Web Search Engine (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=4",
+       "quote": "corresponds to the principal eigenvector of the normalized link matrix"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The surfer sometimes gets bored and starts on another random page.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Brin & Page, The Anatomy of a Large-Scale Hypertextual Web Search Engine (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=4",
+       "quote": "eventually gets bored and starts on another random page"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "With d = 0.85 the formula leaves 1 − d = 0.15 for a jump to a random page, so no dead end or trap can hold the surfer.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Brin & Page, The Anatomy of a Large-Scale Hypertextual Web Search Engine (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=3",
+       "quote": "We usually Set d to 0.85"
+      },
+      {
+       "label": "Brin & Page, The Anatomy of a Large-Scale Hypertextual Web Search Engine (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=4",
+       "quote": "PR(A) = (I -d)"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Iterating with damping settles to a fixed distribution, and that distribution is the rank of each page.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Brin & Page, The Anatomy of a Large-Scale Hypertextual Web Search Engine (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=4",
+       "quote": "The probability that the random surfer visits a page is its PageRank"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "The surfer's long-run share of visits is the same from any start page, and that share is the PageRank.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Brin & Page, The Anatomy of a Large-Scale Hypertextual Web Search Engine (1998)",
+       "url": "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf#page=4",
+       "quote": "corresponds to the principal eigenvector of the normalized link matrix"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "title": "Differential Dataflow: ship the change, not the world",
+   "claims": [
+    {
+     "id": "c6-0",
+     "claim": "A differential dataflow query is written as a pipeline of operators such as map, join and reduce over collections.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "differential-dataflow README",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "8",
+       "quote": "Differential dataflow programs are written as functional transformations of collections of data"
+      }
+     ]
+    },
+    {
+     "id": "c6-2",
+     "claim": "Recomputing from scratch costs work in proportion to all the input, not to the change.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "McSherry et al., Differential dataflow (CIDR 2013)",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=3",
+       "quote": "as opposed to the |A_t| that"
+      }
+     ]
+    },
+    {
+     "id": "c6-4",
+     "claim": "Differential dataflow works on records of the form (data, time, diff), one per change.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "differential-dataflow README",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "89",
+       "quote": "observed: ((3, 1), 1, -1)"
+      }
+     ]
+    },
+    {
+     "id": "c6-5",
+     "claim": "A diff of +1 records an arrival of a row and −1 its departure.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "differential-dataflow README",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "111",
+       "quote": "meaning just arrival and departure of records rather than changes"
+      }
+     ]
+    },
+    {
+     "id": "c6-6",
+     "claim": "On a new run only the change enters the pipeline, because the system acts only where the collections change and does no work elsewhere.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "differential-dataflow README",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "33",
+       "quote": "Differential dataflow can react quickly because it only acts where changes in collections occur, and does no work elsewhere"
+      }
+     ]
+    },
+    {
+     "id": "c6-7",
+     "claim": "Each operator transforms, filters or negates the records it receives and passes them on; the rows that did not change do no work.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "McSherry et al., Differential dataflow (CIDR 2013)",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=7",
+       "quote": "respectively transforming, filtering, repeating and negating the input records"
+      }
+     ]
+    },
+    {
+     "id": "c6-8",
+     "claim": "Microseconds for one update in a measured run. Work is roughly proportional to the change, not to all the data.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "McSherry et al., Differential dataflow (CIDR 2013)",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=3",
+       "quote": "can usually be computed in time"
+      },
+      {
+       "label": "differential-dataflow README",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "217",
+       "quote": "This averages to about five microseconds on average"
+      },
+      {
+       "label": "differential-dataflow README",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "155",
+       "quote": "we get our changes in about 230 microseconds"
+      },
+      {
+       "label": "differential-dataflow README",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "155",
+       "quote": "Although the initial computation took about fifteen seconds"
+      }
+     ]
+    },
+    {
+     "id": "c6-9",
+     "claim": "Zoom into the join. It keeps an arrangement: every update it has seen, indexed by key, until old history is consolidated.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "McSherry et al., Differential dataflow (CIDR 2013)",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=2",
+       "quote": "maintains an index of individual updates"
+      },
+      {
+       "label": "McSherry et al., Differential dataflow (CIDR 2013)",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=6",
+       "quote": "can be consolidated into the equivalent of"
+      }
+     ]
+    },
+    {
+     "id": "c6-10",
+     "claim": "A new +1 for one key joins directly with the stored matches on the other side, so each stored match gives one output delta.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "McSherry et al., Differential dataflow (CIDR 2013)",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=8",
+       "quote": "can be directly joined with the non-zero elements of"
+      }
+     ]
+    },
+    {
+     "id": "c6-11",
+     "claim": "A join keeps its input trace resident and combines each new update with it, rather than recomputing the whole join.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "McSherry et al., Differential dataflow (CIDR 2013)",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=8",
+       "quote": "must still keep its input difference trace resident"
+      }
+     ]
+    },
+    {
+     "id": "c6-12",
+     "claim": "A retraction is an update with diff −1, and the operators handle it the same way they handle any other update, negating the records.",
+     "caption": 12,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "McSherry et al., Differential dataflow (CIDR 2013)",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=7",
+       "quote": "respectively transforming, filtering, repeating and negating the input records"
+      }
+     ]
+    },
+    {
+     "id": "c6-13",
+     "claim": "The count changes by the diffs of the updates applied to it, and nothing is recomputed.",
+     "caption": 13,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "differential-dataflow README",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "33",
+       "quote": "Differential dataflow can react quickly because it only acts where changes in collections occur, and does no work elsewhere"
+      }
+     ]
+    },
+    {
+     "id": "c6-14",
+     "claim": "Every update carries a timestamp, and each input has a frontier describing the timestamps that may still arrive on it.",
+     "caption": 14,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Timely dataflow book, ch. 2.4 (frontiers)",
+       "repo": "TimelyDataflow/timely-dataflow@7e81cdeeb1588f15707e9b210b3c32c4c4fabcc1",
+       "path": "mdbook/src/chapter_2/chapter_2_4.md",
+       "lines": "170",
+       "quote": "a description of the timestamps that might arrive on that input in the future"
+      }
+     ]
+    },
+    {
+     "id": "c6-15",
+     "claim": "A time that is behind the frontier can receive no more updates, because every future time must be greater or equal to an element of the frontier.",
+     "caption": 15,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Timely dataflow book, ch. 2.4 (frontiers)",
+       "repo": "TimelyDataflow/timely-dataflow@7e81cdeeb1588f15707e9b210b3c32c4c4fabcc1",
+       "path": "mdbook/src/chapter_2/chapter_2_4.md",
+       "lines": "172",
+       "quote": "any future time must be greater or equal to some element of the list"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

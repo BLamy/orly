@@ -5,68 +5,6 @@
   "subtitle": "Reliable supervision across different tokenizers",
   "animal": "animal.webp",
   "accent": "#198a8a",
-  "chapters": [
-    {
-      "number": 1,
-      "title": "One Response, Two Rulers",
-      "blurb": "Strict byte-span matching preserves reliable positions.",
-      "scene": "books/cross-tokenizer-sixteen-shared-words/chapter-1",
-      "audio": "audio/chapter-1.mp3",
-      "cues": [
-        0,
-        7.697,
-        14.037,
-        21.339,
-        28.201,
-        35.248,
-        41.599,
-        50.167,
-        56.158,
-        64.168
-      ],
-      "duration": 71.146
-    },
-    {
-      "number": 2,
-      "title": "The Student Chooses Sixteen",
-      "blurb": "Sixteen student-selected entries define one shared comparison.",
-      "scene": "books/cross-tokenizer-sixteen-shared-words/chapter-2",
-      "audio": "audio/chapter-2.mp3",
-      "cues": [
-        0,
-        7.152,
-        15.697,
-        22.465,
-        28.433,
-        35.527,
-        42.888,
-        50.736,
-        60.942,
-        68.047
-      ],
-      "duration": 77.323
-    },
-    {
-      "number": 3,
-      "title": "More Coverage, Less Learning",
-      "blurb": "More structural coverage can lower measured learning.",
-      "scene": "books/cross-tokenizer-sixteen-shared-words/chapter-3",
-      "audio": "audio/chapter-3.mp3",
-      "cues": [
-        0,
-        6.664,
-        14.606,
-        21.363,
-        29.444,
-        36.398,
-        42.517,
-        50.585,
-        59.432,
-        68.058
-      ],
-      "duration": 77.648
-    }
-  ],
   "paper": {
     "title": "Rethinking Cross-Tokenizer On-Policy Distillation: From Alignment Coverage to Supervision Reliability",
     "authors": [
@@ -104,5 +42,105 @@
       "actual": "claude-fable-5-1",
       "provider": "firstParty"
     }
-  }
+  },
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
+  "chapters": [
+    {
+      "number": 1,
+      "title": "One Response, Two Rulers",
+      "blurb": "Strict byte-span matching preserves reliable positions.",
+      "scene": "books/cross-tokenizer-sixteen-shared-words/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        8.817,
+        16.201,
+        24.671,
+        32.768,
+        40.926,
+        48.318,
+        57.957,
+        65.534,
+        75.558
+      ],
+      "duration": 88.45
+    },
+    {
+      "number": 2,
+      "title": "The Student Chooses Sixteen",
+      "blurb": "Sixteen student-selected entries define one shared comparison.",
+      "scene": "books/cross-tokenizer-sixteen-shared-words/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        8.488,
+        19.035,
+        26.916,
+        34.829,
+        43.404,
+        51.928,
+        61.754,
+        73.869,
+        83.681
+      ],
+      "duration": 94.575
+    },
+    {
+      "number": 3,
+      "title": "More Coverage, Less Learning",
+      "blurb": "More structural coverage can lower measured learning.",
+      "scene": "books/cross-tokenizer-sixteen-shared-words/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        8.116,
+        17.675,
+        26.048,
+        35.85,
+        44.224,
+        52.002,
+        61.541,
+        71.575,
+        83.053
+      ],
+      "duration": 95.664
+    }
+  ]
 }

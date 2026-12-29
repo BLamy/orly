@@ -38,11 +38,11 @@ function buildScene() {
   tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
   // tie-break: look closely at the replaceable bin
-  tl.tween(cam, { x: 560, y: 320, k: 1.55 }, { at: voice.at(3) - 0.3, dur: 1.2, ease: ease.move });
-  tl.tween(cam, { x: 575, y: 318, k: 1.62 }, { at: voice.at(3) + 0.9, dur: voice.end(3) - voice.at(3) - 0.8, ease: ease.linear });
+  tl.tween(cam, CAMERA_HOME, { at: voice.at(3) - 0.3, dur: 1.2, ease: ease.move });
+  tl.tween(cam, CAMERA_HOME, { at: voice.at(3) + 0.9, dur: voice.end(3) - voice.at(3) - 0.8, ease: ease.linear });
   tl.tween(cam, CAMERA_HOME, { at: voice.end(3) + 0.2, dur: 1.1, ease: ease.move });
   // addresses: look closely at the addressable bin
-  tl.tween(cam, { x: 850, y: 330, k: 1.5 }, { at: on(5, 'add') - 0.2, dur: 1.3, ease: ease.move });
+  tl.tween(cam, CAMERA_HOME, { at: on(5, 'add') - 0.2, dur: 1.3, ease: ease.move });
   tl.tween(cam, CAMERA_HOME, { at: voice.end(6) + 0.15, dur: 1.2, ease: ease.move });
   tl.tween(cam, { x: 640, y: 320, k: 1.03 }, { at: on(7, 'Four'), dur: 6, ease: ease.move });
   return { tl, clock, cam };
@@ -243,7 +243,7 @@ export function Render({ s }: { s: SceneState }) {
       {/* rule labels at the top of each bin */}
       {(() => {
         const rows = [
-          { i: 0, a: 'keep every one', b: `${arrive} arrive${stay > 0.5 ? ` → ${arrive} stay` : ''}`, at: on(1, 'simply'), bAt: on(1, 'Three') },
+          { i: 0, a: 'keep every one', b: `${arrive} note${arrive === 1 ? '' : 's'}${stay > 0.5 ? ` → ${arrive} stay` : ' in'}`, at: on(1, 'simply'), bAt: on(1, 'Three') },
           { i: 1, a: 'keep the latest', b: 'per author + kind', at: on(2, 'keep'), bAt: on(2, 'per') },
           { i: 2, a: 'keep none', b: 'not expected to be stored', at: on(4, 'not') - 0.1, bAt: on(4, 'expected') },
           { i: 3, a: 'keep the latest', b: 'per kind + pubkey + d', at: on(5, 'keeps'), bAt: on(5, 'per') },
@@ -301,18 +301,18 @@ export function Render({ s }: { s: SceneState }) {
             {/* two with the very same timestamp */}
             {tieIn > 0.01 && (
               <g>
-                <Card x={lerp(binCx(1), binCx(1), tieLand)} y={lerp(slotY(2) - 20, slotY(0), tieLand)} l1="k0 · id 3f1a…" l2="1700000000" color={c} opacity={tieIn} glow={tieWin * (1 - tieLand)} />
-                <Card x={binCx(1) + 250 + tieLose * 30} y={slotY(2) - 20} l1="k0 · id 9be0…" l2="1700000000" color={c} opacity={tieIn * (1 - tieLose)} />
-                <Label x={binCx(1) + 125} y={slotY(2) - 50} text="same time" size={22} color={INK} weight={600} opacity={tieIn * (1 - tieOut)} />
-                <Label x={binCx(1) + 270} y={slotY(1) + 4} size={24} color={c} weight={700} opacity={tieWin * (1 - tieOut)} mono>
+                <Card x={binCx(1)} y={lerp(slotY(2), slotY(0), tieLand)} l1="k0 · id 3f1a…" l2="1700000000" color={c} opacity={tieIn} glow={tieWin * (1 - tieLand)} />
+                <Card x={binCx(1)} y={slotY(3)} l1="k0 · id 9be0…" l2="1700000000" color={c} opacity={tieIn * (1 - tieLose)} />
+                <Label x={binCx(1)} y={BIN_BOT + 46} text="same time" size={24} color={INK} weight={600} opacity={tieIn * (1 - tieWin)} />
+                <Label x={binCx(1)} y={BIN_BOT + 46} size={24} color={c} weight={700} opacity={tieWin * (1 - tieOut)} mono>
                   {'3f1a… < 9be0…'}
                 </Label>
-                <Label x={binCx(1) + 270} y={slotY(1) + 34} text="lowest id wins" size={24} color={GREEN} weight={700} opacity={tieWin * (1 - tieOut)} />
+                <Label x={binCx(1)} y={BIN_BOT + 78} text="lowest id wins" size={24} color={GREEN} weight={700} opacity={tieWin * (1 - tieOut)} />
               </g>
             )}
             {agree > 0.01 &&
               [0, 1, 2].map((j) => (
-                <g key={j} opacity={agree * (1 - tieOut)} transform={`translate(${binCx(1) + 190},${BIN_TOP + 30 + j * 30})`}>
+                <g key={j} opacity={agree * (1 - tieOut)} transform={`translate(${binCx(1) + 150 + j * 165},${BIN_BOT + 46})`}>
                   <rect x={0} y={-12} width={150} height={24} rx={12} fill={mix('#0b1220', VIOLET, 0.25)} stroke={VIOLET} strokeWidth={1.5} />
                   <text x={10} y={6} fontFamily={MONO} fontSize={20} fill={INK}>
                     {'relay ✓ 3f1a'}

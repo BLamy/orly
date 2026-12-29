@@ -430,7 +430,7 @@ export function Render({ s }: { s: SceneState }) {
             98%
           </Label>
           <Label x={1080} y={228} size={28} color={SOFT} opacity={s.get(S.n98sub)}>
-            98 of 100 survive
+            98 of 100 pass gate 1
           </Label>
           <Label x={1080} y={226} size={26} color={VIOLET_LIT} opacity={s.get(S.g1name)}>
             gate 1

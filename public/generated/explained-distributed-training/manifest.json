@@ -5,6 +5,44 @@
   "subtitle": "Four ways to cut a model that doesn't fit — and the communication bill each one pays",
   "animal": "animal.webp",
   "accent": "#1f6fb2",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,16 +52,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        13.92,
-        30.488,
-        40.809,
-        57.04,
-        68.661,
-        78.461,
-        92.16,
-        105.292
+        15.156,
+        33.388,
+        45.02,
+        60.54,
+        74.399,
+        86.581,
+        100.615,
+        114.939
       ],
-      "duration": 116.658
+      "duration": 130.129
     },
     {
       "number": 2,
@@ -33,16 +71,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        13.294,
-        22.222,
-        35.585,
-        44.71,
-        55.6,
-        65.074,
-        82.976,
-        94.668
+        14.904,
+        24.776,
+        39.826,
+        50.508,
+        62.646,
+        73.958,
+        84.824,
+        97.375
       ],
-      "duration": 108.112
+      "duration": 113.794
     },
     {
       "number": 3,
@@ -52,16 +90,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        12.063,
-        22.941,
-        34.609,
-        46.184,
-        57.736,
-        69.485,
-        84.74,
-        95.085
+        14.597,
+        26.865,
+        40.209,
+        55.238,
+        67.986,
+        81.449,
+        98.331,
+        109.641
       ],
-      "duration": 110.665
+      "duration": 128.484
     },
     {
       "number": 4,
@@ -71,15 +109,15 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        15.534,
-        28.537,
-        43.956,
-        55.553,
-        68.847,
-        85.728,
-        99.915
+        16.969,
+        31.858,
+        49.113,
+        62.179,
+        77.088,
+        93.287,
+        109.227
       ],
-      "duration": 114.984
+      "duration": 125.796
     },
     {
       "number": 5,
@@ -89,15 +127,15 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        13.932,
-        30.07,
-        44.153,
-        58.41,
-        75.105,
-        86.308,
-        101.529
+        15.647,
+        28.006,
+        43.489,
+        59.016,
+        68.9,
+        79.782,
+        93.612
       ],
-      "duration": 120.512
+      "duration": 116.379
     }
   ]
 }

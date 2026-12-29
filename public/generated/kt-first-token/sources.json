@@ -221,7 +221,7 @@
     },
     {
      "id": "c2-3",
-     "claim": "kt run assembles the SGLang launch command, which starts sglang.launch_server.",
+     "claim": "Then a builder assembles the real launch: the same server anyone could start by hand, flag by flag, against the SGLang runtime.",
      "caption": 3,
      "status": "verified",
      "sources": [
@@ -558,6 +558,21 @@
        "quote": "We substitute all FFNs except for the first three layers with MoE layers."
       }
      ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Weights stay home, activations travel, and the two sides overlap their work.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Overlap note",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts_base.py",
+       "lines": "40",
+       "quote": "CPU/NPU overlap works"
+      }
+     ]
     }
    ]
   },
@@ -589,7 +604,7 @@
     },
     {
      "id": "c4-1",
-     "claim": "The server exposes an OpenAI-compatible API at localhost port 30000 under /v1.",
+     "claim": "And it greets the world through the most boring door in the industry, on purpose: the OpenAI compatible chat completions interface.",
      "caption": 1,
      "status": "verified",
      "sources": [
@@ -599,6 +614,35 @@
        "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
        "lines": "223",
        "quote": "The server exposes an OpenAI-compatible API at `http://localhost:30000/v1`."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Any client that speaks the OpenAI chat API works unchanged: a curl one-liner, the standard Python client pointed at localhost, or the built-in chat command.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "curl example",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "228",
+       "quote": "curl http://localhost:30000/v1/chat/completions"
+      },
+      {
+       "label": "Python example",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "242",
+       "quote": "client = OpenAI(base_url=\"http://localhost:30000/v1\", api_key=\"none\")"
+      },
+      {
+       "label": "chat command",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/chat.py",
+       "lines": "112",
+       "quote": "base_url = f\"http://{final_host}:{final_port}/v1\""
       }
      ]
     },
@@ -614,6 +658,28 @@
        "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
        "lines": "232",
        "quote": "\"messages\": [{\"role\": \"user\", \"content\": \"Hello! What can you help me with?\"}]"
+      },
+      {
+       "label": "curl example",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "233",
+       "quote": "\"stream\": true"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The answer comes back the way you expect: a stream of little chunks, each a small piece of the reply, read as they arrive.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Python example",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "250",
+       "quote": "for chunk in response:"
       },
       {
        "label": "curl example",
@@ -665,6 +731,28 @@
        "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
        "lines": "242",
        "quote": "client = OpenAI(base_url=\"http://localhost:30000/v1\", api_key=\"none\")"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "So that is the whole first act: a model too big for the card, split across two memories, booted with two words, answering on an OpenAI-compatible door.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Option B: OpenAI-Compatible API",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "223",
+       "quote": "The server exposes an OpenAI-compatible API at `http://localhost:30000/v1`."
+      },
+      {
+       "label": "run() docstring",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "114",
+       "quote": "Examples: kt run deepseek-v3 | kt run m2"
       }
      ]
     }

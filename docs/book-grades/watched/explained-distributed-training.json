@@ -1,0 +1,350 @@
+{
+ "slug": "explained-distributed-training",
+ "title": "Distributed Training",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "d3b3c2041fc3ee45",
+ "watchedAt": "2026-12-29T13:51:58.488Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 8,
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "The arithmetic holds where I checked it: 6.57 B parameters and 98 GiB at 16 bytes (ch1 0:45 and 1:05), 34, 23 and 12 GiB in ch4 (0:44, 0:54, 1:06), 18.4 GiB and 44 ms for the ring (ch2 1:20 to 1:33), 3/11 and 3/35 for the bubbles (ch3 1:30 and 1:41), and 1,240 ÷ 1,024 ≈ 1.2 (ch5 1:30). The weak point is ch1 1:10, where 'a flagship accelerator: eighty gigabytes' is the H100's memory and 'the tower does not fit' rests on it; current flagships (H200 141 GB, B200 192 GB) would hold this tower. The 44 ms ring figure (ch2 1:24) is a best-case floor stated without that qualifier.",
+  "depth": "The mechanisms are real and quantified: reduce-scatter plus all-gather in 2(N−1) steps, 1.5× against naive 3× traffic, the bubble (p−1)/(m+p−1), ZeRO's 16 bytes split by stage, and top-2 routing with capacity and load imbalance. It is held back by the activation thread. Ch1 1:16 to 1:26 leaves activations as '?', and ch4 1:50 to 2:05 names ZeRO-R without saying what it does. Ch5 1:17 to 1:20 shows capacity and residual skips that the voice never explains.",
+  "clarity": "Each beat carries one idea and the lines are speakable. Several terms are used before, or without, definition: Adam (ch1 0:51), master copy (ch1 0:57), gradient (ch1 0:47), GeLU (ch3 0:43, on screen only), and auxiliary loss and residual (ch5 1:17 to 1:33). In ch1 the voice says gigabytes while the stage says GiB, so a listener cannot tell which unit is meant.",
+  "story": "The arc is clear: the tower (ch1), then the cuts along data, matrix and depth (ch2–3), then sharding the tower (ch4), then the experts (ch5). The planted question 'why does every device store all the moments?' (ch4, 0:16) is answered, and the closing line 'deciding which of these bills you can afford' lands. The chapter 1 question about activations (1:16) gets one sentence in chapter 4 at 1:52 and is not followed up.",
+  "visual": "The pictures carry the ideas: towers that grow and shrink, rings with the sums visible, bubble grids, and bar charts. Captions are legible at stage size, and every chapter's last frame is clean. The collisions are small: ch1 27.7 s 'feed-forward 134 M' touches 'each one a learned number'; ch1 70 s the red dashed plane crosses the '24 GiB' label; ch5 79.6 s the 'over capacity' caption sits across the bars and the fair-share line.",
+  "sync": "This is very good. Stage text appears 0.1 to 0.5 s after the word it shows, and no number comes early. Ch2 'device' labels, ch3 matrix products and ch4 stage bars change as they are named. Every line has motion, and there is no long still stretch. The measured 27 to 30 ms gap between picture and sound is consistent with the frames.",
+  "sound": "Pace is 136 to 146 wpm over each chapter, and 120 to 172 wpm per line. Three ch2 lines were slowed to 168 wpm to fit their slots, which is at the edge of the band. No slips in any chapter, pauses run to 1.66 s, loudness holds near -17.4 LUFS, and there is no music. Numbers are spelled out for the ear ('one hundred thirty one million'). The voice never names GeLU, so the on-screen term goes unexplained rather than mispronounced.",
+  "curiosity": "The closers work: 'Training at scale is deciding which of these bills you can afford' is memorable, and the expert toy makes the cost of imbalance visible (2,723 against 1,024). The 'assertion is in the code' lines invite a look at the code. The open activations question is sharp, but the book does not point to where ZeRO-R or activation memory is explained."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The voice says 'twelve gigabytes', 'forty nine', and 'ninety eight gigabytes', but the numbers are GiB (6.57e9 × 16 bytes = 98 GiB, about 105 GB). They are set against 'eighty gigabytes', a decimal GB figure. Ch4 1:17 repeats 'ninety eight, thirty four, twenty three, twelve gigabytes' the same way.",
+   "fix": "Say 'gibibytes' or 'GiB' in the voice, and state the comparison in one unit: 'about 105 gigabytes against an 80 GB chip (74.5 GiB)'. Apply the same change in ch4 1:17.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "'A flagship accelerator: eighty gigabytes' is the H100's memory, and 'the tower does not fit' rests on it. Current flagships (H200 at 141 GB, B200 at 192 GB) would hold this 98 GiB tower, so a viewer learns a false current fact and an overstated wall.",
+   "fix": "Name the chip ('an H100 has 80 GB') or show a current part's figure, and say the wall moves with each generation. The arithmetic itself is right and can stay.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "2:01",
+   "severity": "major",
+   "problem": "ZeRO-R is named as the part that 'targets' activations, buffers and fragments, but nothing says what it does. The activations '?' planted in ch1 1:16 to 1:26 is never answered, so the viewer is left with an unexplained promise.",
+   "fix": "Add one beat on what ZeRO-R does (for example, activation checkpointing or partitioning activations across devices). Or say plainly that activation memory is a later topic, so the open question is deliberate.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "Line 0 says each token goes to two of the eight experts, but the 'eleven billion' (line 1) and the stage's 'one token: 10.9 B' and '10.9 ÷ 6.6 ≈ 1.65 × the compute' (0:22–0:28) are the one-expert figures. Top-2 touches about 6.6 + 2×4.3 ≈ 15.2 B, about 2.3× the dense compute. The cited source (section 2.3: top-2 has two FFNs and larger FLOPS) contradicts the number, so a viewer learns a false compute cost.",
+   "fix": "Use the top-2 arithmetic: each token touches about 15 B, roughly 2.3× the dense compute. Correct the stage label and the narration together. Alternatively, make the toy top-1 and say 'one expert', citing Switch, and drop the 'two of them' wording.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "'Adam' (0:51 to 1:00) and 'master copy' (0:57) are used without definition in the voice. 'Gradient' at 0:47 is also undefined for a newcomer.",
+   "fix": "Add a short gloss at each first use, for example 'Adam, the usual optimizer, keeps two running averages per weight' and 'a 32-bit master copy of the weights'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "On the frame at 27.7 s the 'feed-forward 134 M' label runs into the 'each one a learned number' caption at the top right, so the two read as one line.",
+   "fix": "Move the 134 M label down or left, away from the subtitle block.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The narration says 'ninety eight gigabytes' and 'eighty gigabytes' while the stage prints 98 GiB and '80 GB = 74.5 GiB'. The spoken units do not match the on-screen ones, and 98 GiB is about 105 GB.",
+   "fix": "Say 'ninety eight gibibytes' for the tower and 'eighty gigabytes, seventy four and a half gibibytes' for the chip, or say 'about one hundred and five gigabytes'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "'Now draw the ceiling of a flagship accelerator: eighty gigabytes' cites the H100 spec table. A viewer in 2026 may take 80 GB as the top of the market, and 'beats any chip you can buy' (1:26) overstates it for a 6.6 B model.",
+   "fix": "Name the chip ('an H100's 80 GB') and add that larger-memory parts exist. Or narrow the 'any chip' line to 'any single chip' with the enough-parameters qualifier.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The 'feed-forward 134 M' label sits so close to the 'each one a learned number' caption that the two nearly touch.",
+   "fix": "Nudge the feed-forward label down or left, away from the caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Gradient' and 'backward pass' are used without definition for a newcomer, and 'transformer' (0:00) is never defined.",
+   "fix": "Add a short gloss: a gradient is how much each weight should move to lower the error, and the backward pass is the pass that computes those gradients.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "2:07",
+   "severity": "minor",
+   "problem": "The last frame puts '?' marks on every slab of the tower. That reads as missing data, not as a teaser for later chapters.",
+   "fix": "Remove the marks, or add a visible 'next' cue. The closing line already does the job.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The '44 ms a step' figure (19.7 GB ÷ 450 GB/s) assumes one ring can use the full 450 GB/s in each direction. The voice doesn't say so, and the sources cite only the 900 GB/s total.",
+   "fix": "Say 'if the ring can use the whole link each way' before the 44 ms figure.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'About forty four milliseconds a step' comes from 19.7 GB ÷ 450 GB/s, which is the time for the whole all-reduce (all six ring steps, 18.4 GiB per device in total). Beside 'step 1 of 6' on the ring diagram, 'a step' reads as one ring step (about 7 ms).",
+   "fix": "Say 'about forty four milliseconds for the whole gradient sum, per training step', and label the stage '44 ms per all-reduce'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'About forty four milliseconds a step' is a best-case floor: 19.7 GB at a full 450 GB/s per direction, with no latency and no share lost to other traffic. It is stated as the cost of a step.",
+   "fix": "Say 'at best, about forty four milliseconds' and note that real rings run slower.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "During the cross-fade, '900 GB/s', '44 ms a step', 'backward pass' and '19.7 GB ÷ 450 GB/s' sit on top of each other, so no single label reads cleanly for about a second.",
+   "fix": "Sequence the labels one per beat, or fade the old pill out before the new text appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'GeLU left out of this example' appears on screen for four seconds while the voice says nothing about GeLU, so a newcomer has no way to know what it is or why it is skipped.",
+   "fix": "Add a clause to the voice, for example 'the GeLU activation is left out here to keep the numbers small', or drop the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The 'fast link' label sits on top of the link line between devices A and B.",
+   "fix": "Place the label below the link line.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'To the last decimal' is wrong for integer products, and calling the 4×4 example 'a real one' (0:00) oversells made-up numbers.",
+   "fix": "Say 'exactly, digit for digit' and 'a small made-up one'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "Tensor and pipeline are named only in the closing summary. The 'real clusters' picture labels just stage 1 'one server' and never says the tensor pair stays inside a server while the pipeline runs across servers.",
+   "fix": "Name each cut where it is introduced, and say where each one runs.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:52",
+   "severity": "minor",
+   "problem": "ZeRO-R is named as the part that 'targets' activations and buffers, but nothing says what it does. The question planted in chapter 1 (the '?' for activations at 1:16) is never answered.",
+   "fix": "Add one sentence on what ZeRO-R does to activations (for example, partitioning or offloading them), or say plainly that activations are out of scope for this book.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "'Fifty billion needs ten chips or more': 800 GB fills ten 80 GB chips exactly, leaving no room for the activations the chapter just placed outside the 12 GiB. The slide also mixes GB (800 GB, 80 GB) with GiB (74.5 GiB chip line, 98 GiB bars).",
+   "fix": "Say 'at least ten chips, for model state alone', and use one unit on the slide.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "'About one and two-thirds times the compute' comes from the parameter ratio 10.9 ÷ 6.6 ≈ 1.65. It is labelled as verified, but the source is qualitative about FLOPs.",
+   "fix": "Say 'about 1.65 times the parameters touched per token', or cite the ratio as the book's own estimate.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Capacity', 'over capacity: skips the expert' and 'residual = shortcut past the layer' appear on screen from 1:17 to 1:20, but the voice only says 'a full expert drops extra tokens'. The residual connection is never explained.",
+   "fix": "Add one spoken sentence: the dropped token passes unchanged through the residual shortcut, and the capacity factor sets each expert's share.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "On the frame at 79.6 s the 'over capacity: skips the expert' caption sits across the hatched bars and the fair-share line, next to 'everyone waits'. The stage is crowded just where the capacity idea needs room.",
+   "fix": "Move the caption above the bar tops, or drop 'everyone waits' while the capacity note is on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The labels 'over capacity: skips the expert' and 'residual = shortcut past the layer' sit on the hatched bars and cross the fair-share dashed line. The 'capacity' tag runs into 'fair share: 1,024'. The text is hard to read at this point.",
+   "fix": "Move the two labels above the stack or into a legend, and separate the 'capacity' tag from the fair-share label.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The closing legend (data / tensor / pipeline / ZeRO / experts, each with a phrase) repeats the narration in word boxes. It is a summary list, not a picture of the idea.",
+   "fix": "Show each bill as a small per-layer flow or a single shared chart, so the closing frame carries the comparison without the word list.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The capacity line has no number, and its labels collide with the fair-share line and the hatched bars. The viewer is never told how many tokens expert 2 drops (2,723 − 1,024 = 1,699).",
+   "fix": "Label 'capacity 1,024' and show 'skips 1,699 tokens' so the overflow is concrete.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2, 0:24 to 0:52: the ring's reduce-scatter. The on-screen numbers add up exactly. I redid the three steps from the starting chunks and every device's values match the frame, ending with one finished sum per device (10, 9, 10, 11). The all-gather then spreads those sums to every device. A friend can follow it with a pencil, which is the strongest proof the book offers.",
+ "confidence": "High for the visuals, the arithmetic, and the sync: I read all 33 frame pages and all 15 per-second sheets, and recomputed the ring, matrix, bubble, ZeRO and MoE figures by hand. Medium for sound: I judged pace, slips and pauses from the measurements in the brief, not by listening. Medium for source support: I judged each quote from the text given in the brief, and did not open the papers.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 8,
+   "clarity": 8.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The arithmetic holds where I recomputed it. Ch2's ring sums match every frame (steps 1 to 3 give 3,9,9,3 / 5,5,10,6 / 6,7,3,11 / 10,8,5,1), and ch3's X·W = [[4,8,7,5],[5,3,5,3]] with row-split partials summing to [[21,15],[16,8]]. The bubble fractions 75%, 27%, 8.6%, the ZeRO sizes 34, 23 and 12 GiB, and the MoE 67 MB, 4.3 GB and 8.6 GB all check out. The units slip: ch1 1:02 to 1:05 and ch4 1:17 say 'gigabytes' for GiB values (98 GiB is about 105 GB) and set them against an 80 GB chip. Ch2 1:24 '44 ms' assumes one ring gets the full 450 GB/s each way. Ch5 0:15 'one and two-thirds times the compute' is the parameter ratio 10.9 ÷ 6.6, not a FLOP count.",
+   "depth": "The mechanisms are real and quantified: reduce-scatter plus all-gather in 2(N−1) steps, 1.5× against naive 3× traffic, the bubble (p−1)/(m+p−1), ZeRO's 16 bytes split by stage, and top-2 routing with capacity and load imbalance. It is held back by the activation thread. Ch1 1:16 to 1:26 leaves activations as '?', and ch4 1:50 to 2:05 names ZeRO-R without saying what it does. Ch5 1:17 to 1:20 shows capacity and residual skips that the voice never explains.",
+   "clarity": "Each beat carries one idea and the lines are speakable. Several terms are used before, or without, definition: Adam (ch1 0:51), master copy (ch1 0:57), gradient (ch1 0:47), GeLU (ch3 0:43, on screen only), and auxiliary loss and residual (ch5 1:17 to 1:33). In ch1 the voice says gigabytes while the stage says GiB, so a listener cannot tell which unit is meant.",
+   "story": "The arc is strong. Ch1 sets up the wall, and ch3 to ch5 follow the 'order the book takes them'. Ch4 0:16 'so why does every device store all the moments?' is answered at 0:49, ch4 2:01 'last cut: experts' opens ch5, and the closer 'deciding which of these bills you can afford' lands. The planted activations '?' from ch1 1:16 is only half paid, with one line in ch4 1:50.",
+   "visual": "The pictures carry the ideas: towers that grow and shrink, rings with the sums visible, bubble grids, and bar charts. Captions are legible at stage size, and every chapter's last frame is clean. The collisions are small: ch1 27.7 s 'feed-forward 134 M' touches 'each one a learned number'; ch1 70 s the red dashed plane crosses the '24 GiB' label; ch5 79.6 s the 'over capacity' caption sits across the bars and the fair-share line.",
+   "sync": "This is very good. Stage text appears 0.1 to 0.5 s after the word it shows, and no number comes early. Ch2 'device' labels, ch3 matrix products and ch4 stage bars change as they are named. Every line has motion, and there is no long still stretch. The measured 27 to 30 ms gap between picture and sound is consistent with the frames.",
+   "sound": "Pace is 136 to 146 wpm over each chapter, and 120 to 172 wpm per line. Three ch2 lines were slowed to 168 wpm to fit their slots, which is at the edge of the band. No slips in any chapter, pauses run to 1.66 s, loudness holds near -17.4 LUFS, and there is no music. Numbers are spelled out for the ear ('one hundred thirty one million'). The voice never names GeLU, so the on-screen term goes unexplained rather than mispronounced.",
+   "curiosity": "The closers work: 'Training at scale is deciding which of these bills you can afford' is memorable, and the expert toy makes the cost of imbalance visible (2,723 against 1,024). The 'assertion is in the code' lines invite a look at the code. The open activations question is sharp, but the book does not point to where ZeRO-R or activation memory is explained."
+  },
+  {
+   "accuracy": "Chapter 5 is wrong at 0:22. Line 0 says each token goes to two experts, but the 'eleven billion' and the '10.9 ÷ 6.6 ≈ 1.65× the compute' on the stage are one-expert numbers. Top-2 touches about 6.6 + 2×4.3 ≈ 15.2 B, roughly 2.3× the compute. Everything else I recomputed holds: 6.57 B parameters, 98 GiB against 74.5 GiB, the ring's 18.4 GiB and 1.5×, the bubble fractions 75% / 27.3% / 8.6%, the matrix products, and the 34 / 23 / 12 GiB ladder. The minor deduction is the 'forty four milliseconds a step' in chapter 2 at 1:24, which is the whole all-reduce, not one ring step.",
+   "depth": "The mechanisms are real and numeric throughout: the 16-byte optimizer accounting (ch1), the 2(N−1) ring steps (ch2), the pipeline-bubble formula (ch3), ZeRO's 16Ψ/N ladder with its 1.5× communication cost (ch4), and capacity overflow with the auxiliary loss (ch5). An expert would catch the top-1/top-2 mix-up in chapter 5, and chapter 4 names ZeRO-R without explaining what it does with activations, so depth stops short of 9.",
+   "clarity": "Terms are defined on screen before they are used (microbatch, bubble, capacity), and most narration lines are speakable with one idea per beat. Two things hold it back: the bubble formula chain in chapter 3 at 1:32 is dense for the ear, and chapter 1 at 1:00 says 'ninety eight gigabytes' and 'eighty gigabytes' while the stage shows 98 GiB and 80 GB = 74.5 GiB.",
+   "story": "The arc is clear: the tower (ch1), then the cuts along data, matrix and depth (ch2–3), then sharding the tower (ch4), then the experts (ch5). The planted question 'why does every device store all the moments?' (ch4, 0:16) is answered, and the closing line 'deciding which of these bills you can afford' lands. The chapter 1 question about activations (1:16) gets one sentence in chapter 4 at 1:52 and is not followed up.",
+   "visual": "The tower with a fixed colour code runs through chapters 1, 2 and 4, so the memory arithmetic can be seen. Chapter 3 pictures its ideas directly, with the column-split matrix and the bubble grid. Held back by the closing word-legend in chapter 5 at 1:35, which repeats the narration in boxes, and by the crowded 'over capacity' text at 1:17 that runs over the hatched bars and the fair-share line.",
+   "sync": "Labels land 0.1–0.5 s after their words, numbers never appear early, and the ring steps match the narration. Nothing is cut off. The one weak stretch is chapter 4 at 1:50–2:05, where the narration runs about 15 s while only one box and one label change on screen.",
+   "sound": "The recording is even at -17.4 LUFS with no slips, and the words per minute sit between 136 and 146 for each chapter, inside the band. The numbers are spelled out for the ear, and there is no music to fight the voice. The deduction is the GB/GiB mix in chapter 1, where the voice says 'gigabytes' for figures the stage prints in GiB.",
+   "curiosity": "The hooks are sharp: 'So why does every device store all the moments?', the repeated 'the assertion is in the code' in chapters 2 and 3, and the bubble that never reaches zero (ch3 at 1:43). The chapter 1 activations question left open and the chapter 5 error that weakens the final map keep it from the top band."
+  },
+  {
+   "accuracy": "The arithmetic holds where I checked it: 6.57 B parameters and 98 GiB at 16 bytes (ch1 0:45 and 1:05), 34, 23 and 12 GiB in ch4 (0:44, 0:54, 1:06), 18.4 GiB and 44 ms for the ring (ch2 1:20 to 1:33), 3/11 and 3/35 for the bubbles (ch3 1:30 and 1:41), and 1,240 ÷ 1,024 ≈ 1.2 (ch5 1:30). The weak point is ch1 1:10, where 'a flagship accelerator: eighty gigabytes' is the H100's memory and 'the tower does not fit' rests on it; current flagships (H200 141 GB, B200 192 GB) would hold this tower. The 44 ms ring figure (ch2 1:24) is a best-case floor stated without that qualifier.",
+   "depth": "The book reaches real mechanisms: the optimizer-state arithmetic, the ring's N−1 reduce-scatter and all-gather phases, the bubble formula at m = 8 and m = 32, ZeRO's 16 to 12 to 2 bytes per parameter, and MoE capacity overflow with an auxiliary loss. It stops short of an expert's level: there is no 1F1B schedule and no activation recomputation, and ZeRO-R is named (ch4 1:50) but never explained. In ch5 the overflow is described but not counted (2,723 − 1,024 tokens skipped).",
+   "clarity": "Most beats carry one idea, and the stage does the work. The 75%, 27% and 8.6% bars (ch3 1:14 to 1:50) and the four ZeRO bars (ch4 1:17 to 1:34) read without the words. Newcomer gaps: 'gradient', 'backward pass' and 'transformer' are never defined (ch1 0:00 and 0:45); all-reduce is shown on screen but never named in the narration (ch2 0:24 to 1:04); tensor and pipeline are named only in the ch3 summary (1:49). Ch1 line 5 and ch2 line 7 are long for the ear.",
+   "story": "The arc is clear. The 98 GiB tower from ch1 returns in ch2 (device 0 at 0:05) and ch4 (0:18). Ch1 plants 'does it fit', and ch4 answers 'fits ✓' at 0:47. The cuts promised at ch1 1:40 arrive in that order, ch2 and ch3 hand off explicitly, and ch5 closes on 'deciding which of these bills you can afford'. Ch4's 'experts ?' teaser carries the thread forward instead of breaking it.",
+   "visual": "The frames are legible, and the picture carries the idea: the stacked tower, the ring where the numbers visibly accumulate (ch2 0:22 to 1:14), the matrix tiles with partial sums (ch3 0:27 to 0:55), and the stage bars. The weak spots are small: at ch2 1:33 four labels collide mid-cross-fade, ch5 1:17 puts the capacity and auxiliary-loss labels over the fair-share line and hatched bars, and ch1 2:07 ends on '?' marks over every slab.",
+   "sync": "Measured lags are small: labels appear 0.1 s after the word in ch1 and 0.5 s in ch2, and no number arrives early. The frames agree: the tower drops to 34 GiB at ch4 0:43 as the line says 'to thirty four', and expert 2's bar appears at ch5 1:05 as the line names it. A few visuals trail the voice by a few seconds, for example ch4 still shows '98 GiB' on device 0 until 0:43 while the line names the division at 0:36. Nothing is cut off, and no chapter has a long still stretch.",
+   "sound": "Voice only, with no music, which suits the book. Whole-chapter pace runs 136 to 146 wpm, and lines land between 120 and 172 wpm, mostly 148 to 163, with no slips in five chapters. The unevenness is at the edges: one ch3 line runs at 172 wpm, above the 170 ceiling, and three ch2 lines were hurried and then slowed to 168 before timing. Identifiers are spoken in full. The ch3 line 6 bubble formula (1:21) is dense to hear, though the stage shows it.",
+   "curiosity": "Several sharp hooks: why every device stores all the moments (ch4 0:16), the 'bill changes shape' turn to experts (ch4 1:49), and the router that sends each token to two experts (ch5 0:00). The ch2 pointer 'the assertion is in the code' invites inspection, but the viewer can't find that code. The auxiliary loss is presented as the standard fix (ch5 1:19) without noting that newer systems balance load differently, which would send a curious viewer further."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 6,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

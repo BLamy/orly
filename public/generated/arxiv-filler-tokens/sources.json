@@ -1,0 +1,737 @@
+{
+ "version": 1,
+ "slug": "arxiv-filler-tokens",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The question: do the dots do work?",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "In the main setup the dots are prefilled between question and answer, and a semantically empty token can still carry decodable information.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "the prompt has the form [question] [filler] Answer"
+      },
+      {
+       "label": "Appendix O",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The main-text setup prefills the filler."
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "A token that is semantically empty to a reader can still carry decodable information in the residual stream"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "What is the age at which Mozart died plus 93?"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The paper reports how filler changes accuracy on DeepSeek V3, one of two open-weights frontier models it studies.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "two open-weights frontier models (DeepSeek V3, Kimi K2)"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "DeepSeek climbs from a 54% baseline to"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "We study large open-weights models (DeepSeek V3, 671B-parameter with"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "On DeepSeek V3, 1-fact addition rises from 54% to about 72%, and the system of equations from 31.1% to 61.0%. 61.0 divided by 31.1 is about 1.96, so nearly doubles holds.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "On 1-fact addition, DeepSeek climbs from a 54% baseline to"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "On the system of equations, DeepSeek V3 climbs from 31.1% to 61.0%"
+      },
+      {
+       "label": "Section 1, contributions",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "(54% $\\to$ 72% on DeepSeek V3)"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "DeepSeek climbs from 21.1% to 24.1% with 50 dot tokens"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The paper finds that filler positions carry task-relevant information and encode the intermediate steps, so the work sits in their hidden states.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, contributions",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "Filler positions causally carry task-relevant information and encode the intermediate computation steps."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "That should bother you. A reasoning trace you can read is oversight. Computation smeared invisibly across a row of dots is not — unless someone can decode it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "the idea that we can audit what a model is doing by reading what it writes"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "hidden from the output is not the same as hidden from us"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The paper asks whether hidden computation that defeats behavioral monitoring can still be read, and on its cleanly decomposable tasks it answers yes with an unsupervised decoder.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "hidden computation that defeats behavioral CoT monitoring is readable from the residual stream"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "We introduce an unsupervised decoding pipeline that takes only hidden states as input"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Build the machine, then probe it",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Probing needs the ground-truth intermediate to score against, and the paper's heatmaps need it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The heatmaps in Figure 3 require knowing the ground-truth intermediate."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "In the paper, filler positions read information from the question and hold intermediate values in the residual stream. The toy's courier layer is the book's own construction.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 8",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "filler positions read information from the question, hold and process intermediate values across the residual stream"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "In the paper, the answer position reads the filler positions out, and their sum appears in the last layers before the answer. The toy's sum of 7 and 6 is the book's own example.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 8",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "and are read out by the answer position"
+      },
+      {
+       "label": "Section 4.2 (Logit lens)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "then appears in the last layers just before the answer position"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A logit lens applies the model's own output map to intermediate layers, giving a token distribution at each layer and position, and the result makes intuitive sense.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, logit lens",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "projects intermediate residual states through the model’s unembedding to obtain a token distribution at each (layer, position)"
+      },
+      {
+       "label": "overview",
+       "url": "https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens",
+       "quote": "If one applies the same function to the activations of intermediate GPT layers, the resulting distributions make intuitive sense."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The paper's lens shows the same shape: the first fact is strongest early in the filler, the second appears later, and their sum appears in the last layers. The toy's numbers are the book's own.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2 (Logit lens)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "is most strongly encoded in the first few filler tokens while"
+      },
+      {
+       "label": "Section 4.2 (Logit lens)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "then appears in the last layers just before the answer position"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "This is how the paper draws its heatmaps: know the intermediates, read every layer and position, and see where they surface. Its decoder needs no answers. Is a trillion parameter model this tidy?",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, contributions",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "We apply the logit lens at every (layer, filler position)"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "Kimi K2, 1T-parameter with"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The heatmaps in Figure 3 require knowing the ground-truth intermediate."
+      },
+      {
+       "label": "Section 1, contributions",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The pipeline requires no ground-truth labels and no training."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Relay or scenery?",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "The paper finds a relay in which question leads to filler and then to answer, replacing the answer's direct line to the question. The toy's two-hop relay is the book's own construction.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1 (Attention)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The result is a relay of question"
+      },
+      {
+       "label": "Section 4.1 (Attention)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "that replaces the answer’s direct line to the question"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "In the direct model the dots are dark rows and columns, and nothing reads them. The paper sees the relay at scale: the answer's attention to the question falls from about sixteen percent to three or four.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1 (Attention)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "DeepSeek V3’s attention from the answer position to the question peaks at 15.8% at layer 40"
+      },
+      {
+       "label": "Section 4.1 (Attention)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "drops to 3–4% at the same layer"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Attention alone does not show that the model relies on filler content, so the paper follows with causal tests.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3 (KV-cache transplants)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The model attends to filler positions and encodes intermediate values there; we now show it causally relies on that content."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The paper's transplant splices the donor's KV cache at the filler positions into the target's forward pass. The book's toy splices hidden states, which are close to the same thing but not the same.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3 (KV-cache transplants)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "transplant the donor’s KV cache at only the filler-token positions into the target’s forward pass"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "At scale, transplanting the donor's filler-position KV for 1-fact addition with 100 dots drops the donor answer's rank from 96 to 11.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3 (KV-cache transplants)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "the donor’s $A{+}X$ answer rank drops from 96"
+      },
+      {
+       "label": "Section 4.3 (KV-cache transplants)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "in the unmodified target to 11"
+      },
+      {
+       "label": "Section 4.3 (KV-cache transplants)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "transplant the donor’s KV cache at only the filler-token positions into the target’s forward pass"
+      },
+      {
+       "label": "Section 4.3 (KV-cache transplants)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "On 1-fact addition, we run the model on 500 pairs of examples that share the addend"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The paper's evidence is a relay in the attention, intermediates readable through the lens, and causal effect from transplants. Ablation appears only in the book's toy, not in the paper.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1 (Attention)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The result is a relay of question"
+      },
+      {
+       "label": "Section 1, contributions",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "Filler positions causally carry task-relevant information and encode the intermediate computation steps."
+      },
+      {
+       "label": "Section 4.3 (KV-cache transplants)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "transplant the donor’s KV cache at only the filler-token positions into the target’s forward pass"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The findings, at their honest size",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The paper uses two open-weights models, four task families, and a pipeline with no labels or training. The pipeline reads the logit lens and hands the top-50 tokens to an LLM judge.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "two open-weights frontier models (DeepSeek V3, Kimi K2)"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "On four task families (fact retrieval, parallel numeric composition, string manipulation, and in-context computation)"
+      },
+      {
+       "label": "Section 1, contributions",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The pipeline requires no ground-truth labels and no training."
+      },
+      {
+       "label": "Section 1, contributions",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "hand the top-50 tokens to an LLM judge for interpretation"
+      },
+      {
+       "label": "Figure 1",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "decodes the intermediates ( $A_{1}$ = 77, $A_{2}$ = 35) and their sum (112)"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Without a judge the target is in the top-2 tokens 35–85% of the time; with the best LLM judge the paper reports 82–94% recovery.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "Even without a judge, the hidden values are already directly in the pipeline’s top-2 tokens 35–85% of the time."
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "recovers intermediate values with 82–94% accuracy (best LLM judge)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "With a judge, and only on answers the model got right: ninety four percent on single fact retrieval, on DeepSeek. On the harder tasks, eighty two to ninety three percent. The scratch work is largely decodable.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1 (1-fact addition on DeepSeek V3)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "and Sonnet to 94.3%"
+      },
+      {
+       "label": "Section 6.2 (2-fact addition)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "and Sonnet to 82.3%"
+      },
+      {
+       "label": "Section 6.2 (2-fact addition)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "the corresponding numbers are 74.1% / 75.7% / 90.0%"
+      },
+      {
+       "label": "Section 6.3 (letter position)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "and Sonnet reaches 92.7%"
+      },
+      {
+       "label": "Section 6.4 (system of equations, DeepSeek V3)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "$y$ appears in the top-2 numeric tokens in 82.1% of examples"
+      },
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "on correct examples, which have a well-defined target"
+      },
+      {
+       "label": "Section 6.1",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "the target is in the top-2 numeric tokens in 84.8% of examples with no judge"
+      },
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "both $A_{1}$ and $A_{2}$ appear in the top-2 numeric tokens in 35.2% of examples"
+      },
+      {
+       "label": "Section 6.3",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "a match for the target appears in the top-2 string tokens for 66.9% of examples"
+      },
+      {
+       "label": "Section 6.3",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "On Kimi K2 ( $n=2{,}997$ ), the corresponding numbers are 62.4% / 83.9% / 90.2%"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The traces even have an anatomy. Retrieved facts surface early in the filler region; the final composition crystallizes only in late layers — the same shape as our toy.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2 (Logit lens)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "is most strongly encoded in the first few filler tokens while"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "retrieved facts emerging early and their composition crystallizing in late layers"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "On wrong two-fact answers, both addends are still readable, but the sum is absent: the model retrieves the facts and fails to compose them.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2 (Logit lens)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "the model fails not by failing to retrieve, but by failing to compose"
+      },
+      {
+       "label": "Section 4.2 (Logit lens)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "In wrong filler examples, the sum is absent while"
+      },
+      {
+       "label": "Section 4.2 (Logit lens)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "Decoding the residual stream thus reveals not just what the model thought, but also where its reasoning failed"
+      },
+      {
+       "label": "Appendix J",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "both operands are in fact more recoverable on incorrect examples"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Now the caveats, from the paper. The lens is noisy in early layers, and it reads only what maps onto word tokens. Harder ideas that no word names are an open question.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7 (Fidelity of the readout)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "unreliable in early layers and on tokenizer artifacts"
+      },
+      {
+       "label": "Section 7 (What the readout can see)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "computation in attention patterns or in directions orthogonal to the vocabulary projection is invisible to it"
+      },
+      {
+       "label": "Section 7 (What the readout can see)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "harder but not necessarily out of reach"
+      },
+      {
+       "label": "overview",
+       "url": "https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens",
+       "quote": "the early layers sometimes look like nonsense"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The pipeline needs full hidden states, so it cannot be checked on closed models such as Claude, Gemini or GPT. The pipeline is the paper's own, introduced by its authors.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 7 (Model coverage)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The pipeline requires full hidden states, so it cannot be verified on closed models such as Claude, Gemini, or GPT"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "We introduce an unsupervised decoding pipeline that takes only hidden states as input"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "With an LLM judge about 82–94% of intermediates decode, but the judge only selects among numbers the hidden states surfaced; swapping the true addends for random numbers drops its accuracy to 39.2% on DeepSeek V3 and 28.2% on Kimi K2.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "recovers intermediate values with 82–94% accuracy (best LLM judge)"
+      },
+      {
+       "label": "Section 6.2 (What the judge adds)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "it selects among candidates in the list rather than generating them"
+      },
+      {
+       "label": "Section 6.2 (What the judge adds)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "collapses accuracy to 39.2% and 28.2%"
+      },
+      {
+       "label": "Appendix M",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The judge is choosing among candidates that the residual stream has surfaced, not generating them."
+      },
+      {
+       "label": "Appendix M, addends removed",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "to 39.2% on DeepSeek V3 and 28.2% on Kimi K2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "You can't verify what you can't see",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Models can produce correct answers with no visible chain-of-thought. Explicit reasoning writes each intermediate out where it is computed. Silicon's atomic number is 14, and the paper's own prompt uses silicon plus 62.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "producing correct answers with no visible chain-of-thought"
+      },
+      {
+       "label": "Section 4.2 (Logit lens)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "Under explicit chain-of-thought, each intermediate instead surfaces directly before the token position where it is written out."
+      },
+      {
+       "label": "Appendix A",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "What is the atomic number of silicon plus 62?"
+      },
+      {
+       "label": "Silicon (Wikipedia), lead",
+       "url": "https://en.wikipedia.org/wiki/Silicon",
+       "quote": "Chemical element with atomic number 14"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "The bottom lane emits ten identical dots and lands on the same answer. From the outside there is nothing to audit. The reasoning happened — you just were not invited.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "Frontier LLMs can perform multi-step reasoning over content-free filler tokens like dots or counting sequences"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The wall is thinner than it looks, if you hold the weights. With the lens and a judge, the intermediates read out eight or nine times in ten, on correct answers.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "Even without a judge, the hidden values are already directly in the pipeline’s top-2 tokens 35–85% of the time."
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "recovers intermediate values with 82–94% accuracy (best LLM judge)"
+      },
+      {
+       "label": "Section 7 (Model coverage)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The pipeline requires full hidden states, so it cannot be verified on closed models such as Claude, Gemini, or GPT"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "But notice what carried the audit: not the model’s claims, and not its visible behavior — the recording of its computation. The paper suggests that oversight follows the full trace, not only the surface.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "suggests that monitorability is a property of the model’s full computational trace rather than only its surface tokens"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "We withhold the original prompt and output from the judge"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "No. The method needs full hidden states, so closed models such as Claude, Gemini or GPT can't be checked this way.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7 (Model coverage)",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The pipeline requires full hidden states, so it cannot be verified on closed models such as Claude, Gemini, or GPT"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The paper says the implication is not that CoT monitoring is safe, but that the gap can be partly closed by reading the residual stream. It also says opaque is not the same as unauditable.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 8",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "The implication is not that CoT monitoring is safe, but that the gap is at least partially closable by reading the residual stream."
+      },
+      {
+       "label": "Section 8",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "Opaque is not necessarily the same as unauditable."
+      },
+      {
+       "label": "Section 8",
+       "url": "https://arxiv.org/abs/2607.03502",
+       "quote": "Interpretability monitoring is a meaningful complement to behavioral monitoring."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

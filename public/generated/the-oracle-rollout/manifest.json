@@ -5,6 +5,44 @@
   "subtitle": "How Annotations Become Training Trajectories",
   "animal": "animal.webp",
   "accent": "#D68B28",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,15 +52,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        5.747,
-        10.472,
-        16.625,
-        23.197,
-        30.906,
-        36.874,
-        43.061
+        9.105,
+        15.095,
+        22.491,
+        30.004,
+        38.921,
+        46.005,
+        53.648
       ],
-      "duration": 49.551
+      "duration": 65.546
     },
     {
       "number": 2,
@@ -32,17 +70,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        9.416,
-        16.347,
-        23.963,
-        30.952,
-        36.954,
-        44.187,
-        52.106,
-        58.735,
-        65.387
+        10.56,
+        18.337,
+        26.634,
+        34.755,
+        42.15,
+        54.076,
+        63.863,
+        71.483,
+        78.864
       ],
-      "duration": 71.006
+      "duration": 94.066
     },
     {
       "number": 3,
@@ -52,17 +90,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        6.653,
-        12.492,
-        16.487,
-        22.593,
-        29.571,
-        35.829,
-        42.993,
-        49.936,
-        56.681
+        7.874,
+        14.367,
+        20.105,
+        27.282,
+        36.143,
+        43.54,
+        51.419,
+        59.521,
+        73.672
       ],
-      "duration": 63.763
+      "duration": 83.182
     },
     {
       "number": 4,
@@ -72,16 +110,16 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        6.177,
-        12.516,
-        18.251,
-        25.798,
-        32.81,
-        38.859,
-        45.024,
-        54.834
+        7.46,
+        14.88,
+        22.3,
+        30.898,
+        39.49,
+        46.146,
+        53.297,
+        66.205
       ],
-      "duration": 63.577
+      "duration": 77.608
     }
   ]
 }

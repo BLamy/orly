@@ -1,0 +1,1262 @@
+{
+ "version": 1,
+ "slug": "tanstack-db",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Waterfall Problem",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "When each component fetches for itself, loading is tied to the component tree and its request order; collections are designed to decouple loading from binding to components.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Defining collections",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "111",
+       "quote": "designed to de-couple loading data into your app from binding data to your components"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "In a waterfall each request starts only after the previous one has loaded, and sequential request chains slow the page down.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Sequential request chains",
+       "url": "https://www.debugbear.com/docs/waterfall",
+       "quote": "Once a resource has been loaded it can start a request to load another resource."
+      },
+      {
+       "label": "Sequential request chains",
+       "url": "https://www.debugbear.com/docs/waterfall",
+       "quote": "These sequential request chains can slow down the page."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Components that want the same rows can each send the request, and TanStack DB collapses duplicate requests into one.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Sync Modes",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "149",
+       "quote": "TanStack DB automatically collapses duplicate requests"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A separate endpoint for each screen complicates the backend and leads to network waterfalls; TanStack DB's aim is to avoid that endpoint sprawl.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Overview: Remove the complexity",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "22",
+       "quote": "complicating your backend and leading to network waterfalls"
+      },
+      {
+       "label": "Overview intro",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "10",
+       "quote": "avoid endpoint sprawl and network waterfalls by loading data into normalized collections"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "TanStack DB is a reactive client store that sits between the app and its API.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Overview intro",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "8",
+       "quote": "TanStack DB is the reactive client store for your API."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Data is loaded into normalized collections, and an eager collection is loaded entirely up front.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Sync Modes",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "126",
+       "quote": "Loads entire collection upfront."
+      },
+      {
+       "label": "Overview intro",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "10",
+       "quote": "by loading data into normalized collections"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Live queries usually answer in under a millisecond. Eager loading suits small collections, under about 10,000 rows. On-demand mode suits large datasets, over 50,000 rows, where each query fetches only the rows it asks for.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Using live queries",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "157",
+       "quote": "usually sub-millisecond, even for highly complex queries"
+      },
+      {
+       "label": "Sync Modes",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "126",
+       "quote": "Best for <10k rows of mostly static data"
+      },
+      {
+       "label": "Sync Modes",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "127",
+       "quote": "Best for large datasets (>50k rows)"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Loading the whole collection up front, in one bulk load, replaces the per-screen requests, and reads after that are local.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Sync Modes",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "126",
+       "quote": "Loads entire collection upfront."
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Writes get the same treatment: they land in the store instantly, and handlers you write send them on to your backend behind the scenes. That trick has its own chapter.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Making optimistic mutations",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "172",
+       "quote": "by default they trigger the corresponding `onInsert`, `onUpdate`, `onDelete` handlers which are responsible for writing the mutation to the backend"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "The optimistic state is held until the handler resolves, at which point the data is persisted to the server and synced back.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Making optimistic mutations",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "194",
+       "quote": "The optimistic state is held until the handler resolves"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Live Queries",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A live query updates its result incrementally when the data it reads changes, rather than re-running the whole query.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Using live queries",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "155",
+       "quote": "the result is incrementally updated and returned from the query"
+      },
+      {
+       "label": "Using live queries",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "157",
+       "quote": "rather than by re-running the whole query"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The query builder chains methods such as from, where, join and select, in an API similar to SQL query builders.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Intro",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/guides/live-queries.md",
+       "lines": "8",
+       "quote": "The query system is built around an API similar to SQL query builders like Kysely or Drizzle."
+      },
+      {
+       "label": "Intro",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/guides/live-queries.md",
+       "lines": "8",
+       "quote": "You chain methods together to compose a query"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The builder does not run its calls in order; it compiles the query into a pipeline of operators, each piped to the next.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Intro",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/guides/live-queries.md",
+       "lines": "8",
+       "quote": "The builder doesn't generally perform operations in call order."
+      },
+      {
+       "label": "Intro",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/guides/live-queries.md",
+       "lines": "8",
+       "quote": "it composes the query into an incremental pipeline that gets compiled and executed efficiently"
+      },
+      {
+       "label": "compileCollectionQuery, filter stage",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/query/compiler/index.ts",
+       "lines": "515",
+       "quote": "pipeline = pipeline.pipe("
+      },
+      {
+       "label": "compileQuery: joins are wired before filters",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/query/compiler/index.ts",
+       "lines": "453",
+       "quote": "// Process JOIN clauses if they exist"
+      },
+      {
+       "label": "compileQuery: then the WHERE clause",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/query/compiler/index.ts",
+       "lines": "498",
+       "quote": "// Process the WHERE clause if it exists"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The optimizer moves single-source WHERE clauses toward their sources, ahead of a join, unless that would change join semantics (for example on the nullable side of an outer join).",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "optimizeQuery header",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/query/optimizer.ts",
+       "lines": "186",
+       "quote": "moving WHERE clauses through nested subqueries to get them as close to the data"
+      },
+      {
+       "label": "Source WHERE analysis",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/query/optimizer.ts",
+       "lines": "254",
+       "quote": "using them to pre-filter collection data would change join semantics"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Every query returns a new collection, which the first run fills by streaming the source rows through the pipeline once.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Using live queries",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "166",
+       "quote": "Every query returns another collection which can"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "One row changing among many is the case the docs benchmark: one update in a 100,000-item sorted collection takes about 0.7 ms. The book's ten thousand rows are its own example, not the benchmark's.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Using live queries, Performance",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "159",
+       "quote": "Updating one row in a sorted 100,000-item collection completes in ~0.7ms"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A change enters as a delta: a record with a multiplicity of minus one (removal) or plus one (insertion), and each operator produces its output delta from its input delta.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, Equation 1",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=3",
+       "quote": "Notice that δA_t(r) may be negative, corresponding to the"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=3",
+       "quote": "An operator can react to a new δA_t by producing the corresponding output δB_t"
+      },
+      {
+       "label": "sendChangesToInput, delete branch",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/query/live/utils.ts",
+       "lines": "137",
+       "quote": "multiSetArray.push([[key, change.value], -1])"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "That is why an update usually lands in under a millisecond: the work follows the change, not all the data.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Using live queries",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "157",
+       "quote": "usually sub-millisecond, even for highly complex queries"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=3",
+       "quote": "roughly proportional to |δA_t|, as opposed to the |A_t| that"
+      },
+      {
+       "label": "Full-source reads",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/query/live/ARCHITECTURE.md",
+       "lines": "1234",
+       "quote": "Full-source reads can be very expensive"
+      },
+      {
+       "label": "Using live queries, Performance",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "159",
+       "quote": "Updating one row in a sorted 100,000-item collection completes in ~0.7ms"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The join keeps every row it has ever seen, so its memory grows with the data, even though each change is cheap.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Join state header",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db-ivm/src/operators/join.ts",
+       "lines": "23",
+       "quote": "all left-side rows accumulated over time"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://www.cidrdb.org/cidr2013/Papers/CIDR13_Paper111.pdf#page=2",
+       "quote": "The incremental approach does require maintaining state in memory for performance"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "An update is sent as two deltas: the previous row as minus one, and the new row as plus one.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "sendChangesToInput, update branch",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/query/live/utils.ts",
+       "lines": "133",
+       "quote": "multiSetArray.push([[key, change.previousValue], -1])"
+      },
+      {
+       "label": "sendChangesToInput, update branch",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/query/live/utils.ts",
+       "lines": "134",
+       "quote": "multiSetArray.push([[key, change.value], 1])"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "A live query returns a collection, so another query can read from it.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Using live queries",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "166",
+       "quote": "Every query returns another collection which can"
+      }
+     ]
+    },
+    {
+     "id": "c2-11",
+     "claim": "This engine is differential dataflow, running in your browser tab. Write the query once; the pipeline keeps the answer fresh for as long as something is watching it.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Using live queries",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "157",
+       "quote": "a TypeScript implementation of differential dataflow"
+      },
+      {
+       "label": "Live query options",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/guides/live-queries.md",
+       "lines": "120",
+       "quote": "until it has a subscriber or a preload"
+      },
+      {
+       "label": "Live query options",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/guides/live-queries.md",
+       "lines": "121",
+       "quote": "Defaults to `5000` (5 seconds)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Optimistic Writes",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The optimistic state is applied at once, before any server answers.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Using live queries example",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "83",
+       "quote": "Instantly applies optimistic state"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A collection keeps synced rows and optimistic writes in separate layers.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Making optimistic mutations",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "192",
+       "quote": "The collection maintains optimistic state separately from synced data."
+      },
+      {
+       "label": "CollectionStateManager fields",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/state.ts",
+       "lines": "168",
+       "quote": "public syncedData: SortedMap<TKey, TOutput>"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A read checks optimistic deletes first, then optimistic upserts, and otherwise returns the synced row.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "get",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/state.ts",
+       "lines": "502",
+       "quote": "if (optimisticDeletes.has(key)) {"
+      },
+      {
+       "label": "get",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/state.ts",
+       "lines": "507",
+       "quote": "return optimisticUpserts.get(key) ?? this.syncedData.get(key)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "So when you insert a todo, it lands in the top layer and nowhere else. The list re-renders without waiting for the server, and the mutation handler starts in that same call.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "commitDirect",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/mutations.ts",
+       "lines": "271",
+       "quote": "transaction.commit().catch(() => undefined)"
+      },
+      {
+       "label": "commit",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/transactions.ts",
+       "lines": "900",
+       "quote": "await this.mutationFn({"
+      },
+      {
+       "label": "commitDirect",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/mutations.ts",
+       "lines": "254",
+       "quote": "this.applyOwnedMutations(transaction, mutations)"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A write opens a transaction that starts pending, and on commit its mutation function is called with the change.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "constructor",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/transactions.ts",
+       "lines": "535",
+       "quote": "this.state = `pending`"
+      },
+      {
+       "label": "commit",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/transactions.ts",
+       "lines": "900",
+       "quote": "await this.mutationFn({"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The transaction moves to persisting before the mutation function runs, and the optimistic row stays on screen while it does.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "commit",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/transactions.ts",
+       "lines": "890",
+       "quote": "this.setState(`persisting`)"
+      },
+      {
+       "label": "Making optimistic mutations",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "194",
+       "quote": "The optimistic state is held until the handler resolves"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "When synced rows arrive, the optimistic state is cleared, so the synced data is what remains.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sync commit",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/state.ts",
+       "lines": "1530",
+       "quote": "Clear optimistic state since sync operations will now provide the authoritative data."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The swap changes a virtual property: $hasPendingWrites goes from true to false when the row has no pending local writes, and the row does not move.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "VirtualRowProps",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/virtual-props.ts",
+       "lines": "83",
+       "quote": "Whether this row currently has pending local optimistic writes."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "When the mutation function throws, the commit rolls the transaction back and rethrows the error.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "commit catch",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/transactions.ts",
+       "lines": "925",
+       "quote": "// Roll back. The mutation error stays the reported cause."
+      },
+      {
+       "label": "commit catch",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/transactions.ts",
+       "lines": "927",
+       "quote": "this.rollback()"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "After a rollback, every collection that tracked the transaction recomputes its optimistic state from the transactions still alive.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "touchCollection",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/transactions.ts",
+       "lines": "815",
+       "quote": "Tell every Collection that tracked this transaction that it changed."
+      },
+      {
+       "label": "recomputeOptimisticState",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/state.ts",
+       "lines": "607",
+       "quote": "Recompute optimistic state from active transactions"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Rolling back a transaction also rolls back every other pending transaction that shares a global key with it.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "rollbackConflictingTransactions",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/transactions.ts",
+       "lines": "122",
+       "quote": "candidate.state === `pending` &&"
+      },
+      {
+       "label": "rollbackConflictingTransactions",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/transactions.ts",
+       "lines": "124",
+       "quote": "mutationIds.has(mutation.globalKey)"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "That is an optimistic write: the interface never waits, and the truth catches up once the handler settles, one way or the other.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Making optimistic mutations",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "194",
+       "quote": "The optimistic state is held until the handler resolves"
+      },
+      {
+       "label": "Making optimistic mutations",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "194",
+       "quote": "If the handler throws an error, the optimistic state is rolled back."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Loading from Your API",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Most collections do not invent data — they sync it. And the plainest place to sync from is the backend you already have.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Overview",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/local-only-collection.md",
+       "lines": "5",
+       "quote": "LocalOnly collections are designed for in-memory client data or UI state"
+      },
+      {
+       "label": "Defining collections",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "117",
+       "quote": "storing local data, for example"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A query collection takes a queryKey, a queryFn and a getKey, and TanStack Query does the fetching.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Options",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/query-collection.md",
+       "lines": "197",
+       "quote": "Identifies the Query cache entry"
+      },
+      {
+       "label": "Defining collections",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "143",
+       "quote": "getKey: (product) => product.id,"
+      },
+      {
+       "label": "Defining collections",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "115",
+       "quote": "fetching data, for example"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The queryFn returns an array of rows.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "queryFn example",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/query-collection.md",
+       "lines": "81",
+       "quote": "return response.json() as Promise<Array<Todo>>"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Here is the clever part: the collection does not replace its contents. It compares each incoming row with the rows it holds.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "applySuccessfulResult",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/query-db-collection/src/query-sync.ts",
+       "lines": "1133",
+       "quote": "// Diff against accepted rows: an earlier result or direct write can be"
+      },
+      {
+       "label": "applySuccessfulResult",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/query-db-collection/src/query-sync.ts",
+       "lines": "1303",
+       "quote": "} else if (oldItem && !deepEquals(oldItem, newItem)) {"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Unchanged rows write nothing; a changed row becomes an update, a new row an insert, and a row this query no longer returns a delete, unless another query still owns it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "applySuccessfulResult, update",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/query-db-collection/src/query-sync.ts",
+       "lines": "1304",
+       "quote": "write({ type: `update`, value: newItem })"
+      },
+      {
+       "label": "applySuccessfulResult, insert",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/query-db-collection/src/query-sync.ts",
+       "lines": "1334",
+       "quote": "write({ type: `insert`, value: newItem })"
+      },
+      {
+       "label": "applySuccessfulResult, delete",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/query-db-collection/src/query-sync.ts",
+       "lines": "1299",
+       "quote": "if (needToRemove) {"
+      },
+      {
+       "label": "applySuccessfulResult, delete",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/query-db-collection/src/query-sync.ts",
+       "lines": "1300",
+       "quote": "write({ type: `delete`, key })"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A refetch that changes nothing writes nothing: the diff emits no write, an empty commit returns before applying anything, and change events are published only for keys that changed.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "commitNextPendingTransactionBatch",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/state.ts",
+       "lines": "1292",
+       "quote": "if (committedSyncedTransactions.length === 0) {"
+      },
+      {
+       "label": "commit, change events",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/state.ts",
+       "lines": "1350",
+       "quote": "for (const key of changedKeys) {"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "An insert lands in the optimistic layer at once, and the insert handler sends it on to the backend.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Making optimistic mutations",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "172",
+       "quote": "by default they trigger the corresponding `onInsert`, `onUpdate`, `onDelete` handlers which are responsible for writing the mutation to the backend"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Mutation handlers must refetch themselves; the refetched snapshot is written into synced rows, and the optimistic row is cleared.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Controlling Refetch Behavior",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/query-collection.md",
+       "lines": "594",
+       "quote": "Mutation handlers do not automatically refetch."
+      },
+      {
+       "label": "Sync commit",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/state.ts",
+       "lines": "1530",
+       "quote": "Clear optimistic state since sync operations will now provide the authoritative data."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "While a write is persisting, sync transactions, including incoming refreshes, are held until it settles, so a stale refresh cannot apply over the optimistic row in that window.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "commitNextPendingTransactionBatch",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/state.ts",
+       "lines": "1296",
+       "quote": "A persisting transaction holds sync transactions until it settles."
+      },
+      {
+       "label": "commitNextPendingTransactionBatch",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/state.ts",
+       "lines": "1299",
+       "quote": "if (!hasPersistingTransaction || hasTruncateSync) {"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The loading strategy can be a sync engine such as Electric or PowerSync, a local database, or browser storage; the collection exposes the same begin, write and commit sync protocol to each.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Defining collections",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "116",
+       "quote": "using a sync engine like ElectricSQL"
+      },
+      {
+       "label": "sync config",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/sync.ts",
+       "lines": "283",
+       "quote": "begin: (options) => {"
+      },
+      {
+       "label": "sync config",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/collection/sync.ts",
+       "lines": "377",
+       "quote": "commit: (signal?: AbortSignal) => {"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "Write handlers must wait for sync, in different ways for different sources. Query collections need an awaited refetch, Electric collections need awaitTxId, and returning without waiting drops optimistic state too early.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "onInsert docs",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/electric-db-collection/src/electric.ts",
+       "lines": "374",
+       "quote": "Simply returning without waiting for sync will drop optimistic state too early, causing UI glitches."
+      },
+      {
+       "label": "Persistence Handlers",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/electric-collection.md",
+       "lines": "61",
+       "quote": "Each handler should call `await collection.utils.awaitTxId(txid)` to wait for synchronization."
+      },
+      {
+       "label": "Controlling Refetch Behavior",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/query-collection.md",
+       "lines": "594",
+       "quote": "Mutation handlers do not automatically refetch."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Sync in Production",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "So far, your backend answered when asked. In production, a sync service reads the database's change log and pushes changes to every client.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Components",
+       "url": "https://electric-sql.com/docs/guides/deployment",
+       "quote": "Your app connects to Electric over HTTP"
+      },
+      {
+       "label": "Components",
+       "url": "https://electric-sql.com/docs/guides/deployment",
+       "quote": "Electric connects to your Postgres using a DATABASE_URL"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Electric runs beside Postgres and uses logical replication; the app server keeps handling writes through the collection's mutation handlers.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Components",
+       "url": "https://electric-sql.com/docs/guides/deployment",
+       "quote": "An Electric deployment has three main components. Your Postgres database, the Electric sync service and your app."
+      },
+      {
+       "label": "Connecting to Postgres",
+       "url": "https://electric-sql.com/docs/guides/deployment",
+       "quote": "This is because Electric uses logical replication"
+      },
+      {
+       "label": "Overview",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/electric-collection.md",
+       "lines": "12",
+       "quote": "Handle persistence through customizable mutation handlers"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "A collection points at a shape, a table with an optional where clause; Electric streams that slice first, then every later change.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Proxy example",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/electric-collection.md",
+       "lines": "213",
+       "quote": "// Where clause to filter rows in the table (optional)."
+      },
+      {
+       "label": "Overview",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/electric-collection.md",
+       "lines": "10",
+       "quote": "Automatically sync data from Postgres via Electric shapes"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A write goes to the optimistic layer at once, and the insert handler posts it to the backend.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Making optimistic mutations",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "172",
+       "quote": "by default they trigger the corresponding `onInsert`, `onUpdate`, `onDelete` handlers which are responsible for writing the mutation to the backend"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The example server's insert generates the Postgres transaction id inside the write transaction and returns it with the response.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "generateTxId",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "examples/react/todo/src/api/server.ts",
+       "lines": "32",
+       "quote": "SELECT pg_current_xact_id()::xid::text as txid"
+      },
+      {
+       "label": "POST /api/todos",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "examples/react/todo/src/api/server.ts",
+       "lines": "85",
+       "quote": "txid = await generateTxId(tx)"
+      },
+      {
+       "label": "POST /api/todos",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "examples/react/todo/src/api/server.ts",
+       "lines": "94",
+       "quote": "return res.status(201).json({ todo: newTodo, txid })"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "The client keeps the optimistic row and waits for the same transaction id to appear in the Electric stream.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Using Txid (Recommended)",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/electric-collection.md",
+       "lines": "69",
+       "quote": "the client waits for that specific txid to appear in the Electric stream"
+      },
+      {
+       "label": "Txid mismatch example",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/electric-collection.md",
+       "lines": "525",
+       "quote": "In this example, the mutation happened in transaction 123"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Electric's shape messages carry the transaction ids in their headers, and a matching id releases the optimistic row.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Message headers",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/electric-db-collection/src/electric.ts",
+       "lines": "628",
+       "quote": "Array.isArray(message.headers.txids)"
+      },
+      {
+       "label": "Stream handling",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/electric-db-collection/src/electric.ts",
+       "lines": "2533",
+       "quote": "message.headers.txids?.forEach((txid) => newTxids.add(txid))"
+      },
+      {
+       "label": "Txid log example",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/electric-collection.md",
+       "lines": "530",
+       "quote": "ts/db:electric new txids synced from pg [123]"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Dropping the optimistic row before its synced copy arrives makes the UI glitch, and waiting for the transaction id prevents that.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "onInsert docs",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/electric-db-collection/src/electric.ts",
+       "lines": "374",
+       "quote": "Simply returning without waiting for sync will drop optimistic state too early, causing UI glitches."
+      },
+      {
+       "label": "Persistence Handlers & Synchronization",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/electric-collection.md",
+       "lines": "65",
+       "quote": "This prevents UI glitches where optimistic updates would be removed and then re-added."
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "And here is the payoff: every other browser subscribed to that shape gets the same change on its own stream. Multiplayer, and you wrote none of it.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Overview",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/electric-collection.md",
+       "lines": "5",
+       "quote": "enabling real-time data synchronization with your Postgres database"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "And that is the whole machine. Load your data once, into collections. Query them with pipelines that update only what changed. Write into an overlay the interface can trust instantly.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Full-source reads",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/db/src/query/live/ARCHITECTURE.md",
+       "lines": "1234",
+       "quote": "Full-source reads can be very expensive"
+      },
+      {
+       "label": "Using live queries",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/overview.md",
+       "lines": "157",
+       "quote": "rather than by re-running the whole query"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "The wait gives up after 15 seconds by default and throws. Your handler decides what happens next: roll back, or keep the optimistic row.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "awaitTxId",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/electric-db-collection/src/electric.ts",
+       "lines": "1083",
+       "quote": "timeout: number = 15000,"
+      },
+      {
+       "label": "onInsert docs",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "packages/electric-db-collection/src/electric.ts",
+       "lines": "412",
+       "quote": "Decide sync timeout policy:"
+      },
+      {
+       "label": "Custom timeout",
+       "repo": "TanStack/db@a422810215c72d841ae3bca0eb7d289879597d6a",
+       "path": "docs/collections/electric-collection.md",
+       "lines": "313",
+       "quote": "With custom timeout (default is 15 seconds)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

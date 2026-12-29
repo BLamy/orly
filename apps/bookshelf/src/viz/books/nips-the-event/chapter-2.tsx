@@ -230,7 +230,7 @@ function buildScene() {
   const strikes = ch('strikes');
   tl.tween(strikes, 1, { at: on(7, 'registration') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(strikes, 2, { at: on(7, 'recovery') - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(strikes, 3, { at: on(7, 'permission') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(strikes, 3, { at: on(7, 'approval') - 0.1, dur: 0.6, ease: ease.enter });
   const say1 = ch('say1');
   const say2 = ch('say2');
   const say3 = ch('say3');
@@ -642,7 +642,7 @@ export function Render({ s }: { s: SceneState }) {
       )}
 
       {/* line 7: the three things */}
-      {['registration', 'recovery desk', 'permission'].map((w, i) => (
+      {['registration', 'recovery desk', 'approval'].map((w, i) => (
         <Struck key={w} x={[240, 640, 1010][i]} y={150} text={w} size={30} strike={smooth(clamp((s.get(S.strikes) - i) * 1.6 - 0.4))} opacity={clamp(s.get(S.strikes) - i) * fin} />
       ))}
       <Label x={240} y={440} text="one secret number" size={28} color={AMBER} opacity={s.get(S.say1) * fin} />

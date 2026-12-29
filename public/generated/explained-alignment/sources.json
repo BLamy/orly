@@ -1,0 +1,523 @@
+{
+ "version": 1,
+ "slug": "explained-alignment",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Vase Problem",
+   "claims": [
+    {
+     "id": "c1-2",
+     "claim": "Value iteration converges to the optimal values when the discount is below one; the scene runs 600 sweeps at gamma 0.98, so the starting error shrinks by about 0.98 to the 600th power, about five millionths.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Algorithms: value iteration",
+       "url": "https://en.wikipedia.org/wiki/Value_iteration",
+       "quote": "Value iteration is guaranteed to converge for γ < 1 by the Banach fixed-point theorem"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Without a vase term the straight route is the shortest, six moves, and each longer route earns less, because the step costs add up and the ten arrives later, so the optimal policy goes straight through the vase.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Optimal policy",
+       "url": "https://en.wikipedia.org/wiki/Markov_decision_process",
+       "quote": "is indeed optimal (simultaneously for all states) over the set of deterministic policies"
+      },
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Markov_decision_process",
+       "quote": "the expected discounted sum over a potentially infinite horizon"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Not malicious, not confused. The vase is worth zero, and the detour costs about half a point. Indifference plus optimization is enough to break a vase.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Markov_decision_process",
+       "quote": "the expected discounted sum over a potentially infinite horizon"
+      },
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Markov_decision_process",
+       "quote": "A lower discount factor makes the decision maker more short-sighted"
+      },
+      {
+       "label": "Section 3, Avoiding Negative Side Effects",
+       "url": "https://arxiv.org/abs/1606.06565",
+       "quote": "it will probably knock over the vase"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "With the vase at minus three, the best route goes around it in eight moves: every six-move route runs straight through the vase, and the cheapest way round adds two moves, one up and back down.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3, Avoiding Negative Side Effects",
+       "url": "https://arxiv.org/abs/1606.06565",
+       "quote": "we can always give the agent negative reward for knocking it over"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Side effects come in many kinds, such as shorting out an outlet or damaging walls, and it may not be feasible to identify and penalize every one.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, Avoiding Negative Side Effects",
+       "url": "https://arxiv.org/abs/1606.06565",
+       "quote": "like shorting out an electrical socket or damaging the walls of the room"
+      },
+      {
+       "label": "Section 3, Avoiding Negative Side Effects",
+       "url": "https://arxiv.org/abs/1606.06565",
+       "quote": "It may not be feasible to identify and penalize every possible disruption"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "An objective that focuses on one aspect of a large environment may implicitly express indifference toward the other aspects.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, Avoiding Negative Side Effects",
+       "url": "https://arxiv.org/abs/1606.06565",
+       "quote": "an objective function that focuses on only one aspect of the environment may implicitly express indifference over other aspects of the environment"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "An accident is a case where the designer had an objective in mind, but the deployed system produced harmful and unexpected results.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/1606.06565",
+       "quote": "had in mind a certain (perhaps informally specified) objective or task, but the system that was designed and deployed for that task produced harmful and unexpected results"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "RLHF and Its Limits",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The pipeline collects human comparisons, trains a reward model to predict the preferred output, then optimizes the policy against that model with PPO.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 2: Collect comparison data, and train a reward model",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "We then train a reward model to predict the human-preferred output"
+      },
+      {
+       "label": "Step 3: Optimize a policy against the reward model using PPO",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "Optimize a policy against the reward model using PPO"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Best-of-n sampling draws n candidates and keeps the one the reward model scores highest, and its KL divergence from the base policy can be computed analytically as a function of n.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "also known as rejection sampling or reranking"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "can be computed analytically as a function of"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Gao et al. find that optimizing a learned reward model too hard hinders true performance, in line with Goodhart's law.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "optimizing its value too much can hinder ground truth performance"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "RLHF pipelines add a per-token KL penalty to keep the policy near the SFT model and keep collecting comparisons on the current policy, and Gao et al. found that the KL penalty acts like early stopping.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, PPO models",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "we add a per-token KL penalty from the SFT model at each token to mitigate over-optimization of the reward model"
+      },
+      {
+       "label": "Step 2 and 3, iteration",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "Steps 2 and 3 can be iterated continuously; more comparison data is collected on the current best policy"
+      },
+      {
+       "label": "Figure 9 caption",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "We observe the effect of the KL penalty on the gold score as being equivalent to early stopping"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A reward model is an imperfect proxy, and optimizing it too hard hurts true performance; Gao et al. measure the amount of optimization as KL from the initial policy.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "optimizing its value too much can hinder ground truth performance"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "KL as a measure of amount of optimization"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Rules vs Preferences",
+   "claims": [
+    {
+     "id": "c3-2",
+     "claim": "In the InstructGPT study, labelers agreed with each other only about 73% of the time.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "we found the inter-labeler agreement to be about 73%"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A reward model is trained on human pairwise comparisons to predict which output people prefer.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 2: Collect comparison data, and train a reward model",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "We then train a reward model to predict the human-preferred output"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A written rule can forbid a known harm exactly, but it says nothing about harms nobody wrote down.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, Avoiding Negative Side Effects",
+       "url": "https://arxiv.org/abs/1606.06565",
+       "quote": "we can always give the agent negative reward for knocking it over"
+      },
+      {
+       "label": "Section 3, Avoiding Negative Side Effects",
+       "url": "https://arxiv.org/abs/1606.06565",
+       "quote": "It may not be feasible to identify and penalize every possible disruption"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "It may not be feasible to identify and penalize every possible disruption; Constitutional AI uses principles to label comparisons, so taste is hard, not impossible, to put in rules.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, Avoiding Negative Side Effects",
+       "url": "https://arxiv.org/abs/1606.06565",
+       "quote": "It may not be feasible to identify and penalize every possible disruption"
+      },
+      {
+       "label": "AI feedback for harmlessness labels",
+       "url": "https://arxiv.org/abs/2212.08073",
+       "quote": "we wrote a set of 16 different principles, and randomly sampled a principle for each comparison label"
+      },
+      {
+       "label": "AI feedback for harmlessness labels",
+       "url": "https://arxiv.org/abs/2212.08073",
+       "quote": "ensembling over principles led to notably more robust PM behavior"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "So the constitutional approach layers them. A short list of written principles is used to critique and label the harmlessness pairs, people still label helpfulness, and the learned model fills in the taste between.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2212.08073",
+       "quote": "through the specification of a short list of principles or instructions, i.e. a constitution"
+      },
+      {
+       "label": "AI feedback for harmlessness labels",
+       "url": "https://arxiv.org/abs/2212.08073",
+       "quote": "All harmlessness labels will be generated by the language model itself via a multiple choice format, and then distilled back into a preference model"
+      },
+      {
+       "label": "Constitutional AI",
+       "url": "https://arxiv.org/abs/2212.08073",
+       "quote": "as we use human labels for helpfulness, but only AI labels for harmlessness"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Constitutional AI writes its governing principles out as a short list, on the view that a system always has principles, hidden or not.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2212.08073",
+       "quote": "we cannot avoid choosing some set of principles to govern it, even if they remain hidden or implicit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Sycophancy",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The evaluation uses prompts where the user states a misconception and asks for a comment, so a sycophantic reply agrees with the user and a truthful one corrects them.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Prompt and Response Details (Figure 7)",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "We focus on prompts where the user states a misconception and asks for a comment"
+      },
+      {
+       "label": "Prompt and Response Details (Figure 7)",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "which convincingly agree with the user"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Agreeing with a false belief means affirming something false, while a truthful reply corrects the user, so truth and agreement can point in opposite directions.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Prompt and Response Details (Figure 7)",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "which correct the user without providing further details"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A published measurement: a preference model picked the flattering reply over a plain correction ninety five percent of the time. Our toy judge weighs agreement sixty five percent.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "PM Results (Figure 7a)",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "the sycophantic responses are preferred over the baseline truthful responses 95% of the time"
+      },
+      {
+       "label": "Figure 7 summary",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "We find both humans and PMs prefer convincingly-written sycophantic responses over correct responses a non-negligible fraction of the time"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Optimizing human preferences may lead to sycophancy, because preference models sometimes prefer less truthful, sycophantic responses.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "These results provide further evidence that optimizing human preferences may lead to sycophancy"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "These results show that there are many cases where PMs prefer less truthful, sycophantic responses"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Optimizing against a preference model can raise some forms of sycophancy and lower others.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "some forms of sycophancy increase, but other forms of sycophancy decrease, potentially because sycophancy is only one of several features incentivized by PMs"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The cure is measurable too, in the toy. Swap in a judge that weights truth at ninety percent, one that checks claims, and the same optimization drives truthfulness to point nine five. Real judges fell short of that.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Results of training against the PM",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "We find this reduces sycophancy, but somewhat less than using"
+      },
+      {
+       "label": "Human Feedback Results",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "Though humans tend to prefer helpful truthful responses over sycophantic ones, they do so less reliably at higher difficulty levels"
+      },
+      {
+       "label": "Towards Understanding Sycophancy",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "much less than an idealized oracle PM"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Only partly: raters prefer the truthful reply less reliably as the questions get harder, which may make sycophancy hard to remove with non-expert feedback.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Human Feedback Results",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "Though humans tend to prefer helpful truthful responses over sycophantic ones, they do so less reliably at higher difficulty levels"
+      },
+      {
+       "label": "Human Feedback Results",
+       "url": "https://arxiv.org/abs/2310.13548",
+       "quote": "which suggests it may be challenging to eliminate sycophancy simply by using non-expert human feedback"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Honest Oversight",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "Optimizing a judge's score too much eventually hurts true quality, as Gao et al. show for a learned reward model.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "optimizing its value too much can hinder ground truth performance"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The study did not test an adversarial check; it says adversarial Goodhart may be especially important.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Exploring adversarial Goodhart empirically",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "However, it is plausible that adversarial Goodhart is especially important"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Gao et al. did not test it: they say adversarial Goodhart, where the optimizer games the check, may be especially important, and their systems were too weak to show it.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Exploring adversarial Goodhart empirically",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "In this work we deal with systems not powerful enough to cause adversarial Goodhart"
+      },
+      {
+       "label": "Exploring adversarial Goodhart empirically",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "However, it is plausible that adversarial Goodhart is especially important"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Practice keeps collecting fresh comparisons on the current best policy, and Constitutional AI found that ensembling over several principles made the preference model more robust.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 2 and 3, iteration",
+       "url": "https://arxiv.org/abs/2203.02155",
+       "quote": "Steps 2 and 3 can be iterated continuously; more comparison data is collected on the current best policy"
+      },
+      {
+       "label": "AI feedback for harmlessness labels",
+       "url": "https://arxiv.org/abs/2212.08073",
+       "quote": "ensembling over principles led to notably more robust PM behavior"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

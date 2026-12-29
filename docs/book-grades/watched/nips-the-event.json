@@ -1,325 +1,430 @@
 {
  "slug": "nips-the-event",
  "title": "The Event",
- "gradedAt": "2026-12-25",
- "fingerprint": "363428ff52005036",
- "watchedAt": "2026-12-25T17:22:19.611Z",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "e360d7cfd943b66b",
+ "watchedAt": "2026-12-29T15:15:29.558Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
+ "round": 3,
  "scores": {
   "accuracy": 7,
   "depth": 7,
   "clarity": 7.5,
   "story": 7.5,
-  "visual": 7,
+  "visual": 7.5,
   "sync": 8,
-  "sound": 8,
+  "sound": 8.5,
   "curiosity": 7.5
  },
- "mean": 7.44,
+ "mean": 7.56,
  "pass": false,
  "notes": {
-  "accuracy": "Most claims trace to the quoted NIP text, and the ch4 filter logic (0:36–0:59) and ch5 kind rules check out. Held back by ch3 0:11, 'That is the entire wire protocol', which overreaches NIP-01 (NIP-42 adds AUTH, for example). Also ch1 0:55–0:59, where the on-screen serialization has spaces while the narration says there are none, and ch2 0:45, which quotes the 15 µs figure from one library when the same source gives about 6 µs for the other.",
-  "depth": "The walk from d to P, the Schnorr equation, the SHA-256 id with its 127-bit flip, the lowest-id tie-break, limit as a first batch only, and AND-within-filter versus OR-within-list are real mechanisms with numbers. It is still a tour of NIP-01 with few trade-offs: nothing on why relays prune replaceable events, or what a malformed signature costs a relay. The ch4 0:42-0:59 walk through seven candidates is the stretch an expert would respect most.",
-  "clarity": "Chapters 1, 2 and 4 are easy to follow: terms are shown on screen before the voice uses them, and each beat carries one idea. 'Hash challenge' (ch2 1:17–1:35) is used without a definition, and R is introduced as 'a number' when it is a curve point. Ch3 is dense, and its lines were hurried to fit their time.",
-  "story": "The arc works: an object (ch1), who signed it (ch2), how it travels (ch3), how a reader asks for it (ch4), and what a relay keeps (ch5). Ch3 publishes the kind of object ch1 built, and ch4 filters the stream ch3 opened. The ch2 'without learning d' (1:34) pays off the setup. The closing line repeats ch1's 'every other proposal is built on top' and adds no new idea.",
-  "visual": "Good diagrams carry the ideas: the 256-cell grid, the one-bit flip (ch1 1:17–1:21), the curve with its equation (ch2 0:20–1:49), the client–relay wire (ch3), the gates for the filter (ch4), and the four-column retention chart (ch5). Held back by cropping and collisions. In ch5 0:37–0:47 and 1:01–1:24 the stage is zoomed so 'addressable', 'keep every one' and '3 arrive → 3 stay' are cut at the edge. In ch5 0:20 and 0:26 pills sit on top of the column headings. In ch5 0:38–0:43 the losing kind-0 card is drawn inside the ephemeral column.",
-  "sync": "Labels land on their words: '3f1a < 9be0 · lowest id wins' at ch5 0:44, 'd → P: about 15 µs' at ch2 0:45, the R and s boxes at ch2 1:08–1:09, and the 'd = my-post' card at ch5 1:02. Played live, the picture was never more than 33 ms from the sound, and no chapter is still for long. Lost points: the cut-off labels in ch5 (0:37–0:47 and 1:01–1:24). The ch4 'filters: any one' figure of 11.3 s is most likely a word-match error. The frames show that row arriving with 'any one filter' at 1:23–1:24.",
-  "sound": "Pace sits at 137–174 wpm, usually 150–168, with no slips, even loudness (-17.3 LUFS) and pauses under 1.6 s. In ch3 three lines were hurried and the audio was slowed to fit, so the usual 168 is partly a processing result. Spelled-out identifiers (S H A, R E Q, nsec) and the 'y squared' phrasing suit the ear.",
-  "curiosity": "The trust model (ch2 1:35: no registration, no recovery desk, no permission) and the four storage conventions (ch5 1:24) leave sharp mental models, and each chapter names the NIP it rests on. It stops short of an open question. Nothing points to what breaks the model, such as key loss, relay censorship, or the quantum risk that the ch2 source cites but the narration leaves out."
+  "accuracy": "Most claims match their quotes: the 256-bit SHA-256 and 64 rounds (ch1 0:59 to 1:22), the 127-of-256 bit flip (ch1 1:18), the s·G = R + e·P equation (ch2 1:08 to 1:18), and the three survivors of seven candidates (ch4 0:50, which I counted). Three claims are off. ch2 1:35 says there is 'no approval for a key', but ch3 1:27 shows a relay can answer 'blocked' and the cited NIP-01 lines describe banned and restricted keys. ch2 0:45 gives 'about 15 µs' from the slower library in the cited table (libsecp 15.4 µs; UltrafastSecp 6.0 µs) without naming it. ch2 1:05 calls R 'a number', but R is a curve point and the signature stores only its x-coordinate.",
+  "depth": "The mechanisms are real: the serialization order, the SHA-256 avalanche (127 of 256 bits at 1:16–1:22), the Schnorr check that needs only the public key (ch2 1:19–1:35), the gate rules, and in ch5 the tie-break and the d-tag address. What is missing is trade-offs. ch2 at 1:38 presents 'no recovery desk' purely as a virtue and never says what a lost key costs.",
+  "clarity": "The narration is speakable and the on-screen labels define most terms (nsec, EOSE, replaceable, filter). Some terms arrive before they are explained: 'pubkey' (ch1 0:08), 'Schnorr' (ch2 1:05), and 'hash challenge' and R (ch2 1:05 to 1:18). ch5 1:13 says 'kind, pubkey, d: three numbers', but pubkey is a hex string and d is a string.",
+  "story": "Planting and payoff work well. ch1 0:14 notes that 'the id slot is still empty', and ch1 1:11 fills it. ch3 0:14 refers back to 'the signed object from last chapter', and ch3 2:27 shows the 'bad signature' rejection that ch2 explains. ch5 closes on a clean frame at 1:35: 'That is nip one, the ground every other proposal stands on.' The weakness is that each chapter reads as one section of NIP-01 rather than a question carried across chapters.",
+  "visual": "The strongest frames are the 16x16 bit grid with the one-letter flip in ch1 (1:12–1:22), the curve with G and P in ch2 (0:29–0:53), and the gate diagram in ch4. It is held back by the ch5 cards in the wrong column at 0:27–0:45, the 'stable address' label in the ephemeral column at 1:10, the authors list drawn as a range slider at 0:24 in ch4, and the ch2 longer-note caption that is on screen for about two seconds.",
+  "sync": "Labels land close to their words: medians run from -0.3 s to 0.7 s, and no number appears early. Motion tracks the narration well, for example ch3 1:19 'a new note arrives' against 'someone else publishes' and ch4 0:50 '3 of 7 survive'. Two things are off. The '3 up · 5 down' overlay (ch3 1:36) begins while line 7 is still being spoken. The kind-0 'profile v2' card (ch5 0:39 to 0:48) disappears with no label or narration to explain it.",
+  "sound": "Pace stays inside the 110 to 170 band in every chapter (ch1 157, ch2 152, ch3 165, ch4 161, ch5 153 wpm). Loudness is even at about -17.4 LUFS, there are no slips, and the longest pause is 1.55 s. The script is written for the ear: 'y squared equals x cubed plus seven', 'two hundred fifty-six bits'. The one spoken risk is 'secp256k1' and 'nsec', which are never given a pronunciation cue.",
+  "curiosity": "Good hooks: the empty id slot, the tie-break in which every relay agrees 'without talking' (ch5 0:37), 'no fast way known' for P to d (ch2 0:53), and 'keep none' for ephemeral events (ch5 0:52). The filter and kind chapters make a viewer want to read NIP-01 itself."
  },
  "issues": [
   {
    "chapter": 1,
    "at": "0:55",
    "severity": "major",
-   "problem": "The serialized string on screen has spaces after the commas and inside the brackets, while the caption and narration say 'no spaces at all'. The picture contradicts the exact point being taught.",
-   "fix": "Show the compact string with no spaces. If a spaced copy is needed for reading, label it as a display copy and show the no-space bytes beside it.",
+   "problem": "The caption says the serialization has 'no spaces at all', but the array drawn on screen has spaces after commas and inside the brackets, so the picture contradicts the rule it teaches.",
+   "fix": "Draw the compact string the spec hashes (no spaces), or say the spacing is added only for reading.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:35",
+   "severity": "major",
+   "problem": "Line 7 says the trust model has 'no approval for a key', but ch3 shows relays rejecting events with 'blocked', and the NIP-01 lines cited for this line describe banned and restricted keys. A viewer learns that no one can refuse a key, which is false.",
+   "fix": "Say that no one must approve a key to hold one, and that relays can still refuse it (blocked, restricted).",
    "grader": 1
   },
   {
    "chapter": 2,
-   "at": "0:53",
+   "at": "1:35",
    "severity": "major",
-   "problem": "The narration says the note is hashed and the signature covers exactly what was said. The grid is the hash of the bare text 'GM nostr', while NIP-01 signs the sha256 of the serialized event (pubkey, created_at, kind, tags, content), as chapter 1 just showed.",
-   "fix": "Say the signed digest is the id from chapter 1, the hash of the whole serialized event, and show that serialization instead of the bare note text.",
+   "problem": "The line 'that is the entire trust model of nostr: no registration, no recovery desk, no approval for a key' is contradicted by its own source. The NIP-01 quotes it cites ('blocked: you are banned from posting here', 'restricted: not allowed to write') show that relays do refuse keys. A viewer learns that nothing and nobody can refuse a key, which is false for relays.",
+   "fix": "Say that no registration or central approval is needed to get a key, then add that each relay still decides what it accepts and can ban a key. Drop 'entire'.",
    "grader": 2
   },
   {
-   "chapter": 3,
-   "at": "0:11",
+   "chapter": 2,
+   "at": "1:35",
    "severity": "major",
-   "problem": "'That is the entire wire protocol' (and again at 1:39, 'Three words up, five words down') overreaches: NIP-01 defines these eight messages, but other NIPs add to them, including NIP-42 AUTH, which the book itself cites in ch5. A viewer would take the eight as the whole protocol.",
-   "fix": "Say 'NIP-01's entire wire protocol' or 'the base protocol', and add one line that NIPs add messages on top.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:58",
-   "severity": "major",
-   "problem": "The relay column lists a9f8 as the newest stored event, yet the 'three newest' REQ returns 3f1a, 9be0 and d52c and omits it. The stage never states a9f8's kind, and the EVENT cards carry no created_at, so 'newest first' cannot be checked on screen.",
-   "fix": "State that a9f8 is not a text note (for example, a reaction), or include it in the results. Add created_at to each EVENT card so the order can be read.",
+   "problem": "The closing claim 'no approval for a key' cites NIP-01 OK lines that say 'blocked: you are banned from posting here' and 'restricted: not allowed to write', which describe relays refusing keys. The source contradicts the claim's spirit.",
+   "fix": "Say that no one must approve a key to exist, but a relay can still refuse to store or serve yours.",
    "grader": 3
   },
   {
-   "chapter": 5,
-   "at": "0:37",
+   "chapter": 3,
+   "at": "0:57",
    "severity": "major",
-   "problem": "The regular column is clipped at the left edge: the heading reads 'eep every one', the '3 arrive' line is cut, and the regular header is cut, for about 11 s.",
-   "fix": "Lay the four columns out so they fit the stage with margins, or pan the camera so the labels stay whole.",
-   "grader": 1
+   "problem": "The relay's stored list shows a9f8, the note just published, at the top. The REQ for 'the three newest text notes' returns 3f1a, 9be0 and d52c and skips it. Nothing says a9f8 is a different kind, so the worked example looks wrong.",
+   "fix": "Label a9f8's kind (for example kind 7) so it visibly fails the kinds filter, or show it being filtered out before the three are streamed.",
+   "grader": 2
   },
   {
-   "chapter": 5,
+   "chapter": 4,
    "at": "1:01",
    "severity": "major",
-   "problem": "From 1:01 to 1:24 the replaceable column is cut at the left edge: 'eplaceable', 'er author + kind', '· follows' and '· id 3f1a…' are all partly off the stage, so the k3 and k0 cards cannot be read in full.",
-   "fix": "Same fix as above. Keep the replaceable cards fully inside the frame while the addressable column is shown beside them.",
+   "problem": "The narration says the survivors come back 'newest first', but they are shown as 500, 900, 700, and only re-sort to 900, 700, 500 around 1:03. The reorder lands about 2 s after the words.",
+   "fix": "Sort the batch before the words are spoken, or move the sort to land with 'newest first'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "The kind-0 'profile v2' card is in the replaceable column at 0:39 to 0:42 and gone by 0:48, while two kind-0 cards with the same timestamp compete. Nothing in the narration or labels explains the removal, and pubkeys are not shown, so the 'keep only the newest per author and kind' rule cannot be checked on screen.",
+   "fix": "Show each card's pubkey. Either remove profile v2 with a visible cue, or have the same-timestamp pair come from one author and make the replacement explicit.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "0:18",
+   "at": "0:27",
    "severity": "major",
-   "problem": "Four cards (k1 note, k1 note, k6 repost, k1 note) sit under the label '3 arrive → 3 stay', while the narration says 'three notes arrive, three notes stay'.",
-   "fix": "Make the count match: show three cards, or label four (three notes and one repost) and say so.",
+   "problem": "The kind 0 profile and kind 3 follow cards sit in the 10000–19999 'replaceable' column, while the '0 and 3 are replaceable' marker sits over the 0–9999 regular column. A viewer comes away thinking kind 0 lives in 10000–19999, which is false.",
+   "fix": "Keep kinds 0 and 3 in the 0–9999 column with the replaceable marker. Give the 10000–19999 column its own example kind, such as 10002.",
    "grader": 2
   },
   {
-   "chapter": 5,
-   "at": "0:26",
-   "severity": "major",
-   "problem": "Kind 0 and kind 3 are drawn in the 10000–19999 replaceable column, while the header above says 0–9999 with '0 and 3 are replaceable'. A viewer can learn that kind 0 lives in 10000–19999.",
-   "fix": "Draw kind 0 and kind 3 in the 0–9999 column with a marker, and have the narration say they are replaceable wherever they sit.",
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Seven fields of plain text' is loose. The values are JSON integers and arrays, not plain text.",
+   "fix": "Say 'seven JSON fields'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The narration says the 256 bits are 'the actual bits of this event's hash'. On screen the pubkey and tag values are abbreviated, so a viewer cannot reproduce the hash from what they see.",
+   "fix": "Say the hash is for the full example, or show the full inputs in a sidebar.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The one-bit change appears as a red 'R' in 'GM nostR' with no narration, so a viewer may read it as a typo.",
+   "fix": "Narrate it: 'change one letter, r to R.'",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The serialized array on screen has spaces after brackets and commas, while the caption at 0:55 says 'no spaces at all'. The viewer sees the contradiction.",
+   "fix": "Draw the string compact, or change the caption to 'compact, no extra whitespace'.",
    "grader": 2
   },
   {
-   "chapter": 5,
-   "at": "0:37",
-   "severity": "major",
-   "problem": "The stage is zoomed or panned so text is cut at the edge: 'addressable', '0 and 3 are replaceable', 'keep every one', '3 arrive → 3 stay' and 'k1 · note' from 0:37 to 0:47, and 'replaceable', 'keep the latest' and 'k3 · follows' from 1:01 to 1:24.",
-   "fix": "Hold the four columns at one scale that fits the frame, or show the tie-break as an inset instead of panning the whole stage.",
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Seven fields of plain text' is inaccurate: created_at and kind are integers, and tags is a nested JSON array.",
+   "fix": "Say 'seven fields', and note that the event is JSON.",
    "grader": 2
   },
   {
-   "chapter": 5,
-   "at": "0:26",
-   "severity": "major",
-   "problem": "Kinds 0 and 3 are drawn inside the 10000-19999 'replaceable' bucket, although the header says they are replaceable inside the 0-9999 'regular' range; a viewer learns kind 0 belongs to 10000-19999.",
-   "fix": "Show kinds 0 and 3 in the 0-9999 column as a labelled exception, keep 10000-19999 for its own range, and change the closing 'four conventions, set by the kind number' to say the kind number sets the convention, with 0 and 3 as the exception.",
-   "grader": 3
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'These are the actual bits of this event's hash' cannot be checked on the stage. The pubkey and tag values are truncated, so no viewer can reproduce the id. The line's sources are generic NIP-01 and RFC 6234 quotes, not this example's hash.",
+   "fix": "Show the full serialized input, or soften to 'the SHA-256 of this serialization' and cite a way to reproduce it.",
+   "grader": 2
   },
   {
-   "chapter": 5,
-   "at": "0:38",
-   "severity": "major",
-   "problem": "The replaceable bucket holds two kind-0 cards at once ('k0 · profile v2' and 'k0 · id 3f1a…') for about nine seconds with no author shown, which contradicts 'keep the latest per author and kind'. The 'k0 · id 9be0…' card also sits in the ephemeral column, and the profile v2 card vanishes around 0:47 without explanation.",
-   "fix": "Show the author on each kind-0 card, keep only one card per author and kind, and send the losing tie-break event visibly out of the relay rather than into the ephemeral column; keep each card's identity from start to finish.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "0:37",
-   "severity": "major",
-   "problem": "The zoomed camera crops the stage edge: 'addressable', '0 and 3 are replaceable', 'keep every one' and 'k1 · note' are cut off for about ten seconds (0:37-0:47), and 'replaceable' and 'keep the latest' again at 1:01-1:24.",
-   "fix": "Reduce the zoom or pan so every bucket label stays inside the stage for the whole of each step.",
-   "grader": 3
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'It flies home into the empty slot' has no flight. The id label appears at 1:14 and the slot is filled by 1:16, so the digest does not visibly move as the words are spoken.",
+   "fix": "Animate the digest moving into the slot as the words land, or change the verb to 'fills'.",
+   "grader": 2
   },
   {
    "chapter": 1,
    "at": "1:09",
    "severity": "minor",
-   "problem": "'The actual bits of this event's hash' is shown for an example whose pubkey and tag values are truncated (8e0d3d…0ed7, b31c…, 4c8a…), so a viewer cannot recompute the id.",
-   "fix": "Show the full serialized string, or say that the example's serialization is abbreviated.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "1:17",
-   "severity": "minor",
-   "problem": "The bit-flip copy shows content 'GM nostR' on the card while the id on the card still reads ad230d01…, so the card suggests the id did not change until the grid shows 22367022.",
-   "fix": "Show the new id on the flipped copy, or label the card as the old event.",
+   "problem": "'These are the actual bits of this event's hash, computed, not decorated' is shown for an example whose pubkey, tag values and sig are truncated ('8e0d3d…0ed7', 'b31c…', '4c8a…'), so the id cannot be recomputed from the screen, and no source backs 'computed'.",
+   "fix": "Show the full serialized input and its digest, or drop 'actual' and 'computed' and call it an illustration.",
    "grader": 3
   },
   {
    "chapter": 1,
-   "at": "1:17",
+   "at": "0:57",
    "severity": "minor",
-   "problem": "The one-bit change 'nostr' to 'nostR' is shown as a flip of 127 of 256 bits with no statement of which input bit changed.",
-   "fix": "Name the flipped bit (the case bit of the final 'r') in the caption so the example can be checked.",
+   "problem": "The 'SHA-256' label appears about 1.3 s before the narrator says the word.",
+   "fix": "Hold the label until the word is spoken, or move it onto the hash box when the box appears.",
    "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Seven fields of plain text' is loose: created_at and kind are integers and tags is a nested array, as the chapter's own frames show.",
+   "fix": "Say 'seven fields in one JSON object'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'d → P: about 15 µs' comes from the slower library in the cited benchmark (libsecp 15.4 µs). The faster figure in the same table is 6 µs, and the library is not named.",
+   "fix": "Name the library and show both figures, or give a range such as 6 to 15 µs.",
+   "grader": 1
   },
   {
    "chapter": 2,
    "at": "1:05",
    "severity": "minor",
-   "problem": "'Two numbers, R and s' treats R as a number, but R is a curve point, and BIP-340 carries only its x-coordinate. The verifier rebuilds R as s·G − e·P, so the claim that you can 'check that equation' with R as a public input skips that step. 'Hash challenge' is never defined.",
-   "fix": "Say the signature carries a point's x-coordinate and a number s, that the checker rebuilds R, and define e as the hash of R, P and the message.",
+   "problem": "The narration calls the signature 'two numbers, R and s', but R is a curve point, and the 64-byte signature stores only R's x-coordinate. The stage draws R as a point.",
+   "fix": "Say 'a point R and a number s; the signature stores R's x-coordinate.'",
    "grader": 1
   },
   {
    "chapter": 2,
-   "at": "0:45",
+   "at": "1:24",
    "severity": "minor",
-   "problem": "'d → P: about 15 µs' is the libsecp row of the cited benchmark. The same source gives about 6 µs for the other library, and the label hides that the figure depends on the library.",
-   "fix": "Name the library in the label, or give both numbers, or say 'a few to fifteen microseconds'.",
+   "problem": "Stray 'public' badges sit outside the signature card, one beside '256 bits out', so it is unclear what they label.",
+   "fix": "Attach a single 'public' badge to the pubkey and the digest, or remove them.",
    "grader": 1
   },
   {
    "chapter": 2,
    "at": "1:04",
    "severity": "minor",
-   "problem": "'This one is a much longer note… (made up)' shows for about one second, too brief to read.",
-   "fix": "Hold it for three or four seconds or drop it.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:45",
-   "severity": "minor",
-   "problem": "'d → P: about 15 µs, one benchmark' uses the libsecp figure of 15.4 µs. The cited benchmark also gives 5.98 µs for the other library, and the label names neither library.",
-   "fix": "Name the library and hardware, or give a range such as 'a few to fifteen microseconds'.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "'This one is a much longer note… (made up)' is shown for about one second, at a size too small to read on the stage.",
-   "fix": "Hold it for the length of the line, or put it in the caption.",
+   "problem": "The captions 'This one is a much longer note... (made up)' and 'any length' are on screen for about two seconds. The point that the signature covers any length rests on text a viewer barely gets to read.",
+   "fix": "Hold the longer-note sample on screen for about three seconds, and show its first and last words.",
    "grader": 2
   },
   {
    "chapter": 2,
    "at": "0:45",
    "severity": "minor",
-   "problem": "'d → P: about 15 µs' is labelled 'one benchmark', but the cited table gives 15,402 ns for libsecp256k1 and 5,976 ns for UltrafastSecp256k1, so the chosen figure is the slower library and is not named.",
-   "fix": "Name the library, or show both figures from the table.",
+   "problem": "'d → P: about 15 µs' comes from one benchmark. The cited table gives 15,402 ns for libsecp and 5,976 ns for the other library, on unstated hardware. The label reads as a general figure.",
+   "fix": "Name the library and hardware in the label, or show the range of the two figures.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'No fast way known on ordinary computers' is marked verified, but the quote it cites says Shor's algorithm breaks ECC on a quantum computer. The quote does not say that no classical method is known.",
+   "fix": "Cite a source that states the classical claim, or mark the line as inferred.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The narration calls R and s 'two numbers', but R is a point on the curve, which the scene draws as one. BIP-340 encodes R by its x coordinate.",
+   "fix": "Say 'a point R and a number s'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The label 'nsec = your secret key' sits over 64 hex digits. nsec is the bech32 form of the key, so the label and the value do not match what a client would show.",
+   "fix": "Show the bech32 'nsec1...' form, or label the hex 'the raw secret key'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "'No recovery desk' is presented only as an advantage. The chapter never says what a lost key costs, so the trade-off that a viewer needs is missing.",
+   "fix": "Add one line: if you lose the secret key, nobody can restore the identity.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The demo hashes the bare text 'GM nostr', while chapter 1 says the id hashes the whole serialized event. 'The signature covers exactly what was said' blurs the two.",
+   "fix": "Say the signature covers the id, which is the hash of the full serialized event (pubkey, time, kind, tags and content).",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'d → P: about 15 µs (one benchmark)' gives the slower library's figure as the speed. The same cited table gives 6.0 µs for UltrafastSecp, so a viewer takes away one number where the source shows a range.",
+   "fix": "Show both figures, or say 'about 6 to 15 µs, depending on the library'.",
    "grader": 3
   },
   {
    "chapter": 2,
    "at": "0:08",
    "severity": "minor",
-   "problem": "The card reads 'nsec = your secret key' above 64 hex characters. nsec is the bech32 form (starting nsec1), and the hex is the raw key bytes, so a viewer may think nsec is hex.",
-   "fix": "Label the hex '32-byte secret key' and say nsec is that key in bech32, or show a real nsec1 string.",
+   "problem": "'nsec = your secret key' sits over 64 hex digits. nsec is the bech32 encoding of that 32-byte key (it starts 'nsec1'), so the hex shown is not the nsec string.",
+   "fix": "Show the bech32 nsec string, or label the hex as the secret key in hex.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:27",
+   "at": "1:19",
    "severity": "minor",
-   "problem": "'real thing: integers mod a prime' is on screen for about one second, though it is the book's only statement that the drawn curve is a sketch.",
-   "fix": "Hold the caveat for three to four seconds, or put it in the caption.",
+   "problem": "'Any relay, any client' uses 'relay' before chapter 3 introduces the client and the relay.",
+   "fix": "Define 'relay' in one clause in chapter 1 or the start of chapter 2.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:58",
+   "at": "0:16",
    "severity": "minor",
-   "problem": "The request asks for the three newest text notes, but the relay has a9f8 stored from 0:22 that is never returned, and the picture never says whether a9f8 is kind 1.",
-   "fix": "Show a9f8's kind in the relay list, or pick the stored set so the three newest kind-1 notes are the three returned.",
+   "problem": "The EVENT and EOSE messages are clipped by the client and relay boxes as they pass, at 0:16 and 1:07. Words are cut mid-flight.",
+   "fix": "Draw messages above the node boxes, or fade them in outside the boxes.",
    "grader": 1
   },
   {
    "chapter": 3,
-   "at": "1:22",
+   "at": "1:36",
    "severity": "minor",
-   "problem": "'Pushed at once' is a gloss: NIP-01 says new matching events SHOULD be sent to the open subscription and sets no timing. The source note admits this.",
-   "fix": "Say 'pushed without being asked' or 'with no polling', and drop 'at once'.",
+   "problem": "The '3 up · 5 down' overlay starts while line 7 is still being spoken. Its labels overlap the relay node during the change.",
+   "fix": "Start the overlay at the line 8 cue, and clear the relay labels first.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The '3 words' and '5 words' labels appear about 2–3 s after the narrator says the client has three words and the relay has five (labels at 0:08 and 0:10).",
+   "fix": "Put the labels up on the words, or delay the sentence until they appear.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The EVENT message pill is half hidden behind the client node and its document icon, so the word EVENT is clipped.",
+   "fix": "Draw the message above the client node, or start the pill to the right of the client box.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The narration says the relay pushes the new note down the wire 'immediately'. NIP-01 says only that matching events SHOULD be sent on the same socket and sets no timing, and the evidence itself marks 'immediately' as the book's gloss.",
+   "fix": "Drop 'immediately' and say the relay pushes the note down the same wire while the subscription stays open.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The closing legend (conditions all must hold, lists any entry, filters any one) is text in shapes and repeats the narration for about 13 seconds.",
+   "fix": "Show one example per row (an event failing one gate, a list widening a gate, two filters in one request), or shorten the hold.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:09",
+   "at": "0:24",
    "severity": "minor",
-   "problem": "The newly arrived note is appended after the third survivor, which contradicts 'the survivors come back newest first' in the same frame.",
-   "fix": "Show the new note sliding in at the front, or outside the batch with its own label.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "1:06",
-   "severity": "minor",
-   "problem": "A new note (1700001000) enters at the right end of a row labelled newest first.",
-   "fix": "Enter it at the left and push the batch right, so the order stays newest first.",
+   "problem": "The authors condition is drawn as a range slider with two ticks, the same kind of bar as since. The list 'any of these' reads like a time window, so the list-versus-range difference is not visible.",
+   "fix": "Draw the authors list as discrete chips, one per pubkey.",
    "grader": 2
   },
   {
    "chapter": 4,
    "at": "1:06",
    "severity": "minor",
-   "problem": "The late note 1700001000 is placed after the three-item batch, so the row reads oldest-last while the narration says the batch comes back newest first.",
-   "fix": "Put the new note at the front and push the batch along, or show it as a separate arrival outside the row.",
-   "grader": 3
+   "problem": "The live note 1700001000 is appended at the far right, after the note at 1700000500. Right after the chapter has said 'newest first', the newest note reads as the oldest.",
+   "fix": "Show live notes arriving at the front with an 'arrived live' tag, or keep them out of the sorted list.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:24",
+   "at": "1:01",
    "severity": "minor",
-   "problem": "The AND/OR legend item 'filters: any one' appears about 11 s after the narrator says 'filters' (line 6 at 1:08), so the legend lags the thing it names.",
-   "fix": "Reveal the 'filters: any one' item when 'filters' is spoken, or drop it, since the two-filter scene already shows the rule.",
+   "problem": "'Newest first' is spoken at about 1:01, but the survivor row does not re-sort until about 1:03. With three survivors and limit 3, the cap never removes anything, so 'limit caps only this initial batch' is asserted rather than shown.",
+   "fix": "Re-sort the row as the word is spoken, and add a fourth matching note before the cap so the limit visibly drops one.",
    "grader": 3
   },
   {
    "chapter": 5,
-   "at": "0:20",
+   "at": "1:13",
    "severity": "minor",
-   "problem": "Cards sit on top of the column headings: the k1 note covers the 'regular' title and 'keep every one', and at 0:26 the k0 profile card covers the 'keep every one / 3 arrive' heading.",
-   "fix": "Put the event cards below the header block, or give the headings their own space.",
+   "problem": "'Kind, pubkey, d: three numbers' is inaccurate. The pubkey is a hex string and d is a string.",
+   "fix": "Say 'three values' or 'three fields'.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "0:24",
+   "at": "0:09",
    "severity": "minor",
-   "problem": "The regular column reads '3 arrive → 3 stay' but four cards are drawn (k1, k1, k6 repost, k1). The number and the picture disagree.",
-   "fix": "Make the label count the drawn cards, or say 'three notes and a repost'.",
+   "problem": "The column label '0–9999 regular' covers kinds NIP-01 does not make regular (for example kind 5, and kinds 1000 to 9999 are only part of the range). The note '0 and 3 are replaceable' fixes only two of them.",
+   "fix": "Label the regular range as the kinds NIP-01 names, or state that the diagram is a simplification.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "0:51",
+   "at": "0:25",
    "severity": "minor",
-   "problem": "'Keep none' is stronger than the source, which says ephemeral events are 'not expected to be stored'.",
-   "fix": "Use 'not expected to be stored' as the heading, or say 'not kept by convention'.",
+   "problem": "Chips overlap column headers: the k1 note sits over 'keep every one' at 0:21, and the k0 profile chip sits over it at 0:27.",
+   "fix": "Move the chips below the header, or give the headers their own band.",
    "grader": 1
   },
   {
    "chapter": 5,
    "at": "0:38",
    "severity": "minor",
-   "problem": "During the tie-break the losing kind-0 card (9be0…) is drawn in the ephemeral (20000–29999) column, which reads as ephemeral storage.",
-   "fix": "Keep the loser in the replaceable column and fade it out, or move it to a neutral lane off the grid.",
+   "problem": "The tie-break frames stack three kind 0 cards (the v2 profile and two same-time events) with no author shown on any. It is unclear that the same-time pair competes for one slot, and the v2 profile vanishes without explanation.",
+   "fix": "Show the author on each card, and keep only the competing pair in the column during the tie-break.",
    "grader": 2
   },
   {
    "chapter": 5,
-   "at": "0:20",
+   "at": "1:10",
    "severity": "minor",
-   "problem": "The 'k1 · note' and 'k0 · profile' pills sit on top of the 'keep every one' and 'regular' headings, hiding part of the text.",
-   "fix": "Place arriving cards below the column header, and let them enter after the label has settled.",
+   "problem": "The 'stable address' label sits in the ephemeral column (20000–29999) at 1:09–1:12, where no addressable event lives.",
+   "fix": "Move the label into the addressable column, next to the d = my-post card.",
    "grader": 2
   },
   {
    "chapter": 5,
-   "at": "1:07",
+   "at": "0:58",
    "severity": "minor",
-   "problem": "The 'a long-form article' label and the 'stable address' label drift across the ephemeral column while the addressable card is shown, so the text sits over the wrong bucket.",
-   "fix": "Anchor each label to the addressable column so it does not cross into the ephemeral one.",
+   "problem": "The addressable column highlights about 2.5 s after the narrator names the thirty-thousands, and the first addressable card appears about 6 s after the words.",
+   "fix": "Show the first 30023 card as the words are spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'Kind, pubkey, d: three numbers' is inaccurate. The pubkey is 64 hex characters and d is a string tag.",
+   "fix": "Say 'three values'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "During the tie-break demo the 'k0 · profile v2' card disappears from the replaceable column at about 0:47 with no caption, so a viewer cannot tell whether it lost or was dropped.",
+   "fix": "Caption the removal and say why it leaves (replaced, or lost to the tie-break), or keep it on screen until the narration explains it.",
    "grader": 3
   },
   {
    "chapter": 5,
-   "at": "0:20",
+   "at": "0:21",
    "severity": "minor",
-   "problem": "The 'k1 · note' card and the '2 arrive' text overlap the 'keep every one' label and the 'regular' name in the first regular-bucket frames.",
-   "fix": "Stack the first notes below the bucket title, leaving the title and label clear.",
+   "problem": "The 'k1 · note' pill lands on the 'regular' column heading and the 'keep every one' text for about a second, and the 'k0 · profile' pill does the same at 0:27.",
+   "fix": "Let each pill settle below the heading, or fade the heading in after the pill lands.",
    "grader": 3
   }
  ],
- "bestMoment": "Ch1 1:17–1:21: the 'R' in 'GM nostR' turns red, and a counter reads 127 of 256 bits flipped. R and r differ by one bit, so the picture makes 'flip one input bit and about half the bits flip' checkable on screen, with no words beyond the labels.",
- "confidence": "High on timing, sync, loudness and what is on the stage, checked against the measurements and every frame of the five chapters including the one-second sheets. Medium on the hash grids: I could not recompute them from the displayed example, so I took the 'computed' claim from the source notes. I did not hear the recording, so sound rests on its measurements. Sources were judged against the quoted text, not the papers. I did not open the grader-1/2/3.jsonl files in the folder, so this grade rests on the evidence alone.",
+ "bestMoment": "Chapter 1 at 1:12–1:22. The id 'ad230d01…' is set, then 'GM nostR' changes one letter, and the 16x16 grid turns 127 of 256 cells orange while the id's first eight digits become 22367022. One changed letter rewrites half the fingerprint, which is what the chapter is about, and the picture shows it without any extra words.",
+ "confidence": "high on what the screen shows and when: I read all six pages and the seconds sheets of all five chapters, plus the extra ch3-7 frame, which is the last frame at 111.7 s and duplicates page 6. Medium on the technical claims: I checked them against the quotes the book gives, not the NIP texts, and I could not reproduce the example id, the 127-bit count or the 15 µs figure. I did not open the grader-*.jsonl files from earlier runs, so this grade rests on the pages, sheets and measurements given.",
  "each": [
   {
    "accuracy": 7,
@@ -327,61 +432,111 @@
    "clarity": 7.5,
    "story": 7.5,
    "visual": 6.5,
-   "sync": 8.5,
-   "sound": 8,
+   "sync": 8,
+   "sound": 8.5,
    "curiosity": 7.5
   },
   {
-   "accuracy": 7,
-   "depth": 7.5,
+   "accuracy": 6.5,
+   "depth": 7,
    "clarity": 7.5,
    "story": 7.5,
-   "visual": 7,
-   "sync": 8,
-   "sound": 7.5,
-   "curiosity": 7.5
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
   },
   {
    "accuracy": 7,
    "depth": 7,
    "clarity": 7,
    "story": 7,
-   "visual": 7,
-   "sync": 7.5,
+   "visual": 7.5,
+   "sync": 8,
    "sound": 8.5,
    "curiosity": 7.5
   }
  ],
  "reasons": [
   {
-   "accuracy": "Most claims trace to the quoted NIP text, and the ch4 filter logic (0:36–0:59) and ch5 kind rules check out. Held back by ch3 0:11, 'That is the entire wire protocol', which overreaches NIP-01 (NIP-42 adds AUTH, for example). Also ch1 0:55–0:59, where the on-screen serialization has spaces while the narration says there are none, and ch2 0:45, which quotes the 15 µs figure from one library when the same source gives about 6 µs for the other.",
-   "depth": "Each chapter gives a mechanism: the id hash (ch1 0:41–1:24), the curve walk (ch2 0:29–0:53), the subscription lifecycle (ch3 0:40–1:40), gate-by-gate filtering (ch4), and the four storage conventions with the lowest-id tie-break (ch5 0:36). It explains what each mechanism does more than why it is built that way. Trade-offs are missing, such as what a relay loses when it discards replaced events, and the verifier rebuilding R is skipped (ch2 1:19). That keeps it at about 6.5.",
-   "clarity": "Chapters 1, 2 and 4 are easy to follow: terms are shown on screen before the voice uses them, and each beat carries one idea. 'Hash challenge' (ch2 1:17–1:35) is used without a definition, and R is introduced as 'a number' when it is a curve point. Ch3 is dense, and its lines were hurried to fit their time.",
-   "story": "The arc works: an object (ch1), who signed it (ch2), how it travels (ch3), how a reader asks for it (ch4), and what a relay keeps (ch5). Ch3 publishes the kind of object ch1 built, and ch4 filters the stream ch3 opened. The ch2 'without learning d' (1:34) pays off the setup. The closing line repeats ch1's 'every other proposal is built on top' and adds no new idea.",
-   "visual": "Chapters 1–4 are clean, and the hash grid, the bit-flip count (ch1 1:18–1:22) and the 'd: not needed' card (ch2 1:34) carry their ideas. Chapter 5 is cropped: from about 0:37 to 0:48 and again from 1:01 to 1:24, the regular and replaceable column titles and cards are clipped at the left edge ('eep every one', '· follows'). At 0:20 and 0:26, cards sit on top of the column headings.",
-   "sync": "Measured near-perfect: the picture stays within 30 ms of the audio, and labels land about 0.3–0.7 s after their words. The ch4 reorder, the ch3 EOSE and CLOSED beats, and the ch4 'filter 2' card all follow their narration. Nothing appears early or late enough to notice.",
-   "sound": "Pace sits at 137–174 wpm, usually 150–168, with no slips, even loudness (-17.3 LUFS) and pauses under 1.6 s. In ch3 three lines were hurried and the audio was slowed to fit, so the usual 168 is partly a processing result. Spelled-out identifiers (S H A, R E Q, nsec) and the 'y squared' phrasing suit the ear.",
-   "curiosity": "The trust model (ch2 1:35: no registration, no recovery desk, no permission) and the four storage conventions (ch5 1:24) leave sharp mental models, and each chapter names the NIP it rests on. It stops short of an open question. Nothing points to what breaks the model, such as key loss, relay censorship, or the quantum risk that the ch2 source cites but the narration leaves out."
+   "accuracy": "Most claims match their quotes: the 256-bit SHA-256 and 64 rounds (ch1 0:59 to 1:22), the 127-of-256 bit flip (ch1 1:18), the s·G = R + e·P equation (ch2 1:08 to 1:18), and the three survivors of seven candidates (ch4 0:50, which I counted). Three claims are off. ch2 1:35 says there is 'no approval for a key', but ch3 1:27 shows a relay can answer 'blocked' and the cited NIP-01 lines describe banned and restricted keys. ch2 0:45 gives 'about 15 µs' from the slower library in the cited table (libsecp 15.4 µs; UltrafastSecp 6.0 µs) without naming it. ch2 1:05 calls R 'a number', but R is a curve point and the signature stores only its x-coordinate.",
+   "depth": "There are real mechanisms here: the hash rounds and bit count (ch1 0:59 to 1:22), the avalanche bar (ch1 1:18), the Schnorr verification identity (ch2 1:08 to 1:18), and the AND/OR walk of the filter (ch4 0:38 to 0:59). It stays an overview, though. Verification is never walked through, and there are no trade-offs: what a relay keeps versus discards, what a lost key costs, or what a same-timestamp tie costs in practice. The tie-break at ch5 0:37 is the only edge case shown.",
+   "clarity": "The narration is speakable and the on-screen labels define most terms (nsec, EOSE, replaceable, filter). Some terms arrive before they are explained: 'pubkey' (ch1 0:08), 'Schnorr' (ch2 1:05), and 'hash challenge' and R (ch2 1:05 to 1:18). ch5 1:13 says 'kind, pubkey, d: three numbers', but pubkey is a hex string and d is a string.",
+   "story": "Planting and payoff work well. ch1 0:14 notes that 'the id slot is still empty', and ch1 1:11 fills it. ch3 0:14 refers back to 'the signed object from last chapter', and ch3 2:27 shows the 'bad signature' rejection that ch2 explains. ch5 closes on a clean frame at 1:35: 'That is nip one, the ground every other proposal stands on.' The weakness is that each chapter reads as one section of NIP-01 rather than a question carried across chapters.",
+   "visual": "Most frames are clean and legible: the hash grid and bit-flip bar (ch1 1:11 to 1:22), the message flow (ch3), and the kind-range columns (ch5). Several defects are visible. The ch5 chips at 0:21 and 0:27 sit on the column headers. The ch3 messages at 0:16 and 1:07 are cut off by the node boxes. ch4 1:20 to 1:33 closes on a text-only legend that repeats the narration. The ch2 'public' badges float outside the signature card.",
+   "sync": "Labels land close to their words: medians run from -0.3 s to 0.7 s, and no number appears early. Motion tracks the narration well, for example ch3 1:19 'a new note arrives' against 'someone else publishes' and ch4 0:50 '3 of 7 survive'. Two things are off. The '3 up · 5 down' overlay (ch3 1:36) begins while line 7 is still being spoken. The kind-0 'profile v2' card (ch5 0:39 to 0:48) disappears with no label or narration to explain it.",
+   "sound": "Pace stays inside the 110 to 170 band in every chapter (ch1 157, ch2 152, ch3 165, ch4 161, ch5 153 wpm). Loudness is even at about -17.4 LUFS, there are no slips, and the longest pause is 1.55 s. The script is written for the ear: 'y squared equals x cubed plus seven', 'two hundred fifty-six bits'. The one spoken risk is 'secp256k1' and 'nsec', which are never given a pronunciation cue.",
+   "curiosity": "Good hooks: the empty id slot, the tie-break in which every relay agrees 'without talking' (ch5 0:37), 'no fast way known' for P to d (ch2 0:53), and 'keep none' for ephemeral events (ch5 0:52). The filter and kind chapters make a viewer want to read NIP-01 itself."
   },
   {
-   "accuracy": "Most claims match NIP-01 and BIP-340 and the quotes, and the s·G = R + e·P equation is right. Three things cost points. Ch2 0:53 says the note is hashed and the signature covers it, but ch1 had just shown that the signed digest is the hash of the whole serialized event. Ch5 0:18 shows four cards (three notes and a repost) under '3 arrive → 3 stay' while the narration says three notes. Ch5 0:26 puts kind 0 and kind 3 in the 10000–19999 column, though the header says they sit in 0–9999.",
-   "depth": "Goes past an overview: the 64 rounds of SHA-256 and the serialization order, the BIP-340 equation, the lowest-id tie-break, limit applying only to the first batch, and the CLOSED prefixes. Held back by simplifications an expert would catch. Ch1 1:09 claims 'the actual bits of this event's hash' for an example whose pubkey and tags are truncated, so the id cannot be recomputed. Ch2 0:45 gives '15 µs' from one library's benchmark, while the same source gives 6 µs for the other library. Ch2 0:50 cites Shor's algorithm for the claim that no fast classical method is known.",
-   "clarity": "Terms are mostly on screen before the voice relies on them (kind, tags, sig, EOSE, filter). Each chapter closes on a one-line rule a newcomer can repeat, such as ch4 1:19 'Every condition must hold. Any entry in a list will do.' It is weakened by the letter d, which is the secret scalar in ch2 and the d tag in ch5, with nothing to tell the viewer they differ. Relay first appears in ch3, so chapters 1 and 2 have no word for the server side.",
-   "story": "The order runs event, key, wire, filter, retention, and each chapter builds on the last. Ch3 0:13 opens with 'the signed object from last chapter', and the planted question 'where does the id come from?' (ch1 0:41) is answered in the same chapter. Chapters hand off ('Next: the filter', ch3 1:39), and the close 'That is NIP-01, the ground every other proposal stands on' (ch5 1:24) gives a real endpoint. Held back by a tour-like shape: no question carries across more than one chapter.",
-   "visual": "Good diagrams carry the ideas: the 256-cell grid, the one-bit flip (ch1 1:17–1:21), the curve with its equation (ch2 0:20–1:49), the client–relay wire (ch3), the gates for the filter (ch4), and the four-column retention chart (ch5). Held back by cropping and collisions. In ch5 0:37–0:47 and 1:01–1:24 the stage is zoomed so 'addressable', 'keep every one' and '3 arrive → 3 stay' are cut at the edge. In ch5 0:20 and 0:26 pills sit on top of the column headings. In ch5 0:38–0:43 the losing kind-0 card is drawn inside the ephemeral column.",
-   "sync": "Labels land on their words: '3f1a < 9be0 · lowest id wins' at ch5 0:44, 'd → P: about 15 µs' at ch2 0:45, the R and s boxes at ch2 1:08–1:09, and the 'd = my-post' card at ch5 1:02. Played live, the picture was never more than 33 ms from the sound, and no chapter is still for long. Lost points: the cut-off labels in ch5 (0:37–0:47 and 1:01–1:24). The ch4 'filters: any one' figure of 11.3 s is most likely a word-match error. The frames show that row arriving with 'any one filter' at 1:23–1:24.",
-   "sound": "Pace is in the 110–170 band on average: 136–149 wpm per chapter, with lines from 123 to 179 and usually 150–170. No slips, loudness steady at -17.3 to -17.4 LUFS, longest pause 1.55 s. Lost points: three lines in ch3 were slowed to 168 wpm before they were timed, so the voice a viewer hears is processed. 'secp256k1', 'Schnorr' and 'nostr' are kept as written rather than respelled for the ear.",
-   "curiosity": "Two mental models stay with the viewer: an event as a fingerprint plus a signature, and a filter as gates that every condition must pass (ch4 0:16). The four retention conventions (ch5 1:24) give a reason to open NIP-01 and read it. Held back because each chapter answers its own question and none leaves one open for the next."
+   "accuracy": "Most claims match their NIP-01 quotes: the seven fields, the serialization order, the REQ/EOSE/CLOSE flow, and the AND/OR filter rules. It is held back by ch2 at 1:35, where 'no approval for a key' is contradicted by the book's own NIP-01 quotes, which show relays can ban keys. It is also held back by ch5 at 0:27, where kind 0 and kind 3 sit in the 10000–19999 column. ch1 at 0:56 says the bits are 'the actual bits of this event's hash', but the pubkey and tag values are truncated, so the id cannot be reproduced on screen.",
+   "depth": "The mechanisms are real: the serialization order, the SHA-256 avalanche (127 of 256 bits at 1:16–1:22), the Schnorr check that needs only the public key (ch2 1:19–1:35), the gate rules, and in ch5 the tie-break and the d-tag address. What is missing is trade-offs. ch2 at 1:38 presents 'no recovery desk' purely as a virtue and never says what a lost key costs.",
+   "clarity": "Terms are defined before use, sentences are speakable, and the 'three words up, five words down' frame in ch3 is easy to follow. Three things cost clarity. In ch3 at 0:57 the stored list shows a9f8 at the top, but the three newest notes skip it, unexplained. In ch4 at 1:01 the survivors appear oldest-first while the narration says 'newest first'. In ch2 at 0:08, 'nsec' labels a 64-digit hex value.",
+   "story": "The five chapters run in a clear order: the object, its keys, the wire, the query, then retention. ch1 plants where the id comes from and ch2 uses the signature that ch1 introduced. ch5 closes on the same idea ch1 opened with, that these are the ground every other proposal stands on. The arc is a tour of NIP-01 more than a question carried through, so the chapters read as stations.",
+   "visual": "The strongest frames are the 16x16 bit grid with the one-letter flip in ch1 (1:12–1:22), the curve with G and P in ch2 (0:29–0:53), and the gate diagram in ch4. It is held back by the ch5 cards in the wrong column at 0:27–0:45, the 'stable address' label in the ephemeral column at 1:10, the authors list drawn as a range slider at 0:24 in ch4, and the ch2 longer-note caption that is on screen for about two seconds.",
+   "sync": "Most cues land within about a second of their word: the ch2 equation at 1:16–1:18, the ch3 push at 1:22–1:24, and the ch5 keep-none label at 0:52. The late ones are ch4 'newest first', which re-sorts about 2 s after it is said (1:01 to 1:03); ch3 '3 words' and '5 words', which appear 2–3 s late; ch5 addressable, which highlights about 2.5 s and shows its first card about 6 s after the narrator names it; and ch1 'flies home', where the id fills about 3–5 s after the words.",
+   "sound": "The recording measured 137–149 wpm across the chapters, with no slips, about -17 LUFS, and pauses under 1.6 s. A few lines run to 175–179 wpm, above the 110–170 band. The script is written for the ear: the formulas are spoken in full ('s times G equals R plus the hash challenge times P'), and the chapter-end tallies land. 'secp256k1' and 'nsec' are never glossed when spoken, which is a pronunciation risk left open.",
+   "curiosity": "Several hooks would send a viewer to the code: one changed letter flipping 127 bits, the 'P to d: no fast way known' question, the lowest-id tie-break, and 'limit caps only the first batch'. The closing line, 'that is nip one', does not raise a next question, so the book ends by finishing rather than opening."
   },
   {
-   "accuracy": "Most claims trace cleanly to NIP-01, NIP-10, NIP-18, NIP-19, NIP-25 and BIP-340, and the hash and signature sequences are computed from the scene's own data (ch1 0:00-1:39, ch2 0:00-1:35). It is held back by ch5 0:26, where kinds 0 and 3 sit in the 10000-19999 bucket although NIP-01 makes them an exception inside the regular range, and by the ch5 1:24 summary 'four conventions, set by the kind number', which ignores that exception. ch3 0:58 is also inconsistent: a9f8 is shown as the newest stored event, yet the 'three newest' REQ returns 3f1a, 9be0 and d52c without it.",
-   "depth": "The walk from d to P, the Schnorr equation, the SHA-256 id with its 127-bit flip, the lowest-id tie-break, limit as a first batch only, and AND-within-filter versus OR-within-list are real mechanisms with numbers. It is still a tour of NIP-01 with few trade-offs: nothing on why relays prune replaceable events, or what a malformed signature costs a relay. The ch4 0:42-0:59 walk through seven candidates is the stretch an expert would respect most.",
-   "clarity": "Chapters 1 to 4 define each term before using it (id, sig, tag, REQ, EOSE, gate) and build one idea per beat, in sentences that can be followed by ear. Ch5 0:26-0:47 is where a newcomer loses the thread: a kind-0 event inside the 10000-19999 bucket, and two kind-0 cards kept in that bucket at once with no author shown. The ch2 0:27 caveat that the drawn curve is a sketch over a prime field is on screen for about one second.",
-   "story": "Five chapters run in a line from event to signature to wire to filter to kind, and each one points back to the last (ch3 0:00 'from last chapter', ch5 0:00 'one field we have not fully honored'). The planted question 'where does the id come from?' (ch1 0:28-0:41) is paid off by the hashing scene at 0:41-1:11. The closer 'That is nip one, the ground every other proposal stands on' lands, but the arc follows the NIP's table of contents rather than building toward a surprise.",
-   "visual": "The frame design is consistent and legible: the event card (ch1 0:09), the bit grids (ch1 1:01-1:21), the curve and G-to-P walk (ch2 0:16-0:53), the relay wire (ch3 0:08-0:40), and the 3-of-7 gate board (ch4 0:42-0:59) each show the idea rather than repeating the caption. It is held back by ch5 cropping at the stage edge (0:37-0:47 and 1:01-1:24), by label overlaps at ch5 0:20, and by the ch1 1:17 'GM nostR' frame that still shows the old id on the card.",
-   "sync": "Stage labels land near their words: ch1 appears about 0.3 s before the word, ch2 about 0.7 s after, and the signature fills at ch1 1:24-1:26 as it is named. Two things lag or stay wrong: the ch4 1:24 'filters: any one' legend appears about 11 s after 'filters' is spoken, and in ch5 0:38-0:47 the bucket is cropped and the 'profile v2' card vanishes at about 0:47 with no explanation, so the timing is right but what is shown is not.",
-   "sound": "The measured recording is clean: 136-149 wpm over each chapter, every line between 123 and 179 wpm, no slips, -17.3 to -17.4 LUFS with peaks below -1.4 dB, and pauses under 1.6 s. The script is written for the ear: 'S H A two fifty six', 'R E Q' spelled out, 'no spaces at all', 'y squared equals x cubed plus seven'. It is held back slightly by identifiers such as secp256k1 and nsec, which are read as written, and by the ch2 line 0 pace at 179 wpm.",
-   "curiosity": "The book leaves a sharp mental model: an event is an id plus a signature, a filter is AND across gates and OR within a list, and replaceable events are a tie-break on lowest id. The ch2 'no fast way known' point and the ch1 'flip one bit, half the bits flip' demo make a reader want to check the code, and the NIP numbers show where to look. It does not leave a question to carry out of the chapter."
+   "accuracy": "Most claims match their quotes: 64 rounds and 256 bits, the avalanche line, the s·G = R + e·P equation, the AND/OR filter rules, and the kind ranges and tie-break. Two lines are contradicted on screen or by their own sources: ch1 0:55 says the serialization has 'no spaces at all' over an array drawn with spaces, and ch2 1:35 says 'no approval for a key' while its cited NIP-01 lines show relays blocking keys. The ch1 1:09 'actual … computed, not decorated' hash cannot be recomputed from the truncated inputs on screen.",
+   "depth": "The chapters show real mechanisms: the byte order that gets hashed, the chord-and-tangent walk to P = d×G, the verification equation, the same-timestamp tie-break, and the since and limit conditions. It stays a surface tour of NIP-01, though: verification is asserted rather than worked through, 'about 15 µs' at ch2 0:45 is one library's figure, and there are no trade-offs (storage cost, relay refusal, why the id hashes the array rather than the content).",
+   "clarity": "Each term appears on screen as it is named, and the gate and column pictures carry the rules, so a newcomer can follow the flow. Friction comes from names used before they are explained: 'relay' is said at ch2 1:19 before ch3 introduces client and relay, and secp256k1, Schnorr and 'prime field' each get one sentence. The densest spoken moment is the s·G = R + e·P line at ch2 1:05–1:19.",
+   "story": "The chapters run in a clear order: object, then keys, then the wire, then the filter, then kind. Chapter 5's opening callback to the 'kind' field from ch1 works, and the empty id slot raised at ch1 0:14 is filled by 1:11 of the same chapter. Each chapter is still a separate facet of NIP-01, and no question is planted early and answered across chapters.",
+   "visual": "The pictures carry the ideas: the one-letter 'GM nostR' flip with the orange wall of changed bits (ch1 1:14–1:21), the seven candidates going through the gates (ch4 0:36–0:59), the kind columns (ch5), and the signature check (ch2 1:24–1:35). Faults are small but real: the spaced array against the 'no spaces' caption (ch1 0:55), and the k1 and k0 pills landing on the column headings for about a second (ch5 0:21 and 0:27).",
+   "sync": "Labels land close to their words, with medians of about 0.2 to 0.7 s after the word in most chapters, and the Schnorr equation builds term by term with the narration (ch2 1:08–1:19). The exceptions are the 'SHA-256' label, which shows 1.3 s before its word (ch1 0:57), and the survivor row, which re-sorts 'newest first' about 2 s after the narrator says it (ch4 1:01 to 1:03).",
+   "sound": "The recording is clean: every word was heard as written, there are no slips, the level is -17.4 LUFS, pauses run 1.05–1.55 s, and the chapter pace sits at 137–149 wpm. Some individual lines run past the band (ch2 peaks at 179 wpm, several at 173–175). I judged the audio only from its measurements, so the pronunciation of secp256k1, SHA-256 and nsec is unconfirmed.",
+   "curiosity": "The gate picture for filters, the bit flip and the 'lowest id wins' tie-break give the viewer usable mental models, and the book closes by calling NIP-01 the ground for the rest of the protocol. It does not pose a sharp open question, and the closing lines point nowhere toward the code or the next step."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.31,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

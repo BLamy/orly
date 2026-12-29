@@ -5,6 +5,43 @@
   "subtitle": "Two kinds of doubt, exact posteriors, wandering chains — and the calibration audit",
   "animal": "animal.webp",
   "accent": "#b0277a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,17 +51,17 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        7.407,
-        16.231,
-        22.477,
-        32.078,
-        40.972,
-        49.714,
-        57.911,
-        66.711,
-        77.508
+        9.576,
+        20.219,
+        28.65,
+        39.727,
+        50.719,
+        60.522,
+        70.044,
+        79.697,
+        91.759
       ],
-      "duration": 85.542
+      "duration": 102.027
     },
     {
       "number": 2,
@@ -34,17 +71,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        9.009,
-        17.775,
-        27.69,
-        36.084,
-        45.813,
-        54.915,
-        63.727,
-        74.397,
-        82.547
+        10.3,
+        20.333,
+        31.629,
+        41.253,
+        52.344,
+        62.746,
+        72.83,
+        85.01,
+        95.52
       ],
-      "duration": 91.487
+      "duration": 106.681
     },
     {
       "number": 3,
@@ -54,17 +91,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.278,
-        16.683,
-        29.245,
-        39.811,
-        48.39,
-        57.98,
-        67.163,
-        78.018,
-        86.354
+        10.706,
+        20.333,
+        34.475,
+        45.784,
+        56.037,
+        66.81,
+        77.291,
+        91.206,
+        100.442
       ],
-      "duration": 94.551
+      "duration": 114.402
     },
     {
       "number": 4,
@@ -74,17 +111,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        9.265,
-        20.063,
-        30.407,
-        40.171,
-        49.541,
-        58.132,
-        69.359,
-        80.238,
-        90.036
+        10.293,
+        22.554,
+        34.222,
+        45.405,
+        56.035,
+        66.276,
+        78.607,
+        91.104,
+        101.725
       ],
-      "duration": 98.5
+      "duration": 111.635
     },
     {
       "number": 5,
@@ -94,16 +131,17 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        7.976,
-        18.019,
-        25.658,
-        36.955,
-        49.052,
-        59.373,
-        68.452,
-        76.928
+        9.222,
+        20.576,
+        30.143,
+        42.809,
+        56.141,
+        67.926,
+        78.217,
+        87.971
       ],
-      "duration": 85.31
+      "duration": 98.918
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

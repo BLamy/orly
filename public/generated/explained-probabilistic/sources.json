@@ -1,0 +1,762 @@
+{
+ "version": 1,
+ "slug": "explained-probabilistic",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Two Kinds of Doubt",
+   "claims": [
+    {
+     "id": "c1-2",
+     "claim": "Neural networks tend to give confident predictions even where they are wrong, so one fitted curve sounds equally sure everywhere, including beyond its data.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "tend to produce overconfident predictions"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Refitting on bootstrap resamples (N points drawn with replacement) gives a bundle of fits; the bundle agrees where data is dense because more data pins the fit down.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Bootstrap sampling",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "uniformly with replacement from a dataset with"
+      },
+      {
+       "label": "Table 3 discussion",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "epistemic uncertainty decreases as the training dataset gets larger"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Epistemic disagreement grows on test points far from the training data, so the bundle's spread just past the data is much wider than inside it; the factor of twenty is this scene's own computed fan.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Table 3 discussion",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "epistemic uncertainty increases considerably on those test points which lie far from the training sets"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Epistemic uncertainty is the model's ignorance about which model generated the data, and it can be explained away with enough data.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "uncertainty which can be explained away given enough data"
+      },
+      {
+       "label": "Background on epistemic uncertainty",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "Epistemic uncertainty in the weights can be reduced by observing more data"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Where data is dense the epistemic spread is small, but aleatoric noise remains and cannot be explained away with more data, so points still scatter around the agreed curves.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Table 3 discussion",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "aleatoric uncertainty remains relatively constant and cannot be explained away with more data"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Aleatoric uncertainty is noise inherent in the observations, and more data cannot reduce it.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "uncertainty which cannot be reduced even if more data were to be collected"
+      },
+      {
+       "label": "Summary of findings",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "Aleatoric uncertainty cannot be explained away with more data"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Epistemic uncertainty can be reduced by data and is what flags inputs the model has never seen, while aleatoric noise cannot be reduced by data; so ignorance calls for gathering data or abstaining, and noise calls for planning for the spread.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5.2 discussion",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "epistemic uncertainty is required to detect situations which have never been seen by the model before"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "uncertainty which cannot be reduced even if more data were to be collected"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Distribution Over Curves",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A Gaussian process is a collection of random variables with a joint Gaussian distribution, so it defines a distribution over whole functions rather than over one curve.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1, Definition 2.1",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=31",
+       "quote": "A Gaussian process is a collection of random variables"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Curves sampled from a Gaussian process prior are smooth and varied but all plausible under that prior.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Chapter 1, Figure 1.1 discussion",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=21",
+       "quote": "drawn at random from the prior distribution over functions"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The covariance function (the kernel) fixes the prior over functions, and the length scale controls how fast the function can change between nearby inputs.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1, covariance functions",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=32",
+       "quote": "The specification of the covariance function implies a distribution over functions"
+      },
+      {
+       "label": "Section 2.1, covariance functions",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=33",
+       "quote": "input space before the function value can change significantly"
+      },
+      {
+       "label": "Chapter 1, closing remarks",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=24",
+       "quote": "can be inferred or learned from the data"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Conditioning a Gaussian on observed values gives the posterior mean and variance by a closed-form formula, so no training loop is needed, only a matrix solve.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2, eqs (2.25) and (2.26)",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=39",
+       "quote": "The predictive distribution is Gaussian with mean and variance given by"
+      },
+      {
+       "label": "Section 2.2, Algorithm 2.1",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=37",
+       "quote": "The computational complexity is n^3/6 for the Cholesky decomposition"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The posterior mean and variance of a Gaussian process come out of these formulas exactly, and the band is the predictive standard deviation.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2, Algorithm 2.1",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=37",
+       "quote": "The algorithm returns the predictive mean and variance"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The posterior standard deviation is small at observed inputs and grows rapidly in the gaps; the scene's computed values, about 0.07 at an observation and 0.78 mid-gap, give a ratio near 11, which the narration rounds to roughly ten.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2, Figure 2.5 discussion",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=39",
+       "quote": "grow rapidly away from the datapoints"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Samples drawn from the Gaussian process posterior agree with the observations and differ from one another in the gaps between them.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Chapter 1, Figure 1.1 caption",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=21",
+       "quote": "four samples from the posterior are shown as dashed"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The Gaussian process posterior variance of the function is uncertainty about the model that more data reduces, so it is the epistemic doubt of chapter one stated in closed form.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Background on epistemic uncertainty",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "Epistemic uncertainty in the weights can be reduced by observing more data"
+      },
+      {
+       "label": "Section 2.2, eqs (2.25) and (2.26)",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=39",
+       "quote": "The predictive distribution is Gaussian with mean and variance given by"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Exact Gaussian process conditioning costs O(n^3), since it inverts an n-by-n matrix built from the n observations.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Chapter 1, closing remarks",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=24",
+       "quote": "is O(n^3), due to the inversion of a n×n matrix"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Exact Gaussian process inference becomes prohibitive for large datasets, and where the posterior has no closed form, exact inference is not feasible and sampling is needed.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Chapter 1, closing remarks",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=24",
+       "quote": "prohibitive (in both time and space)"
+      },
+      {
+       "label": "Chapter 3, classification",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=52",
+       "quote": "where exact inference is not feasible"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Wandering Chain",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "For many posteriors only the unnormalised density can be evaluated, so the shape of the whole is not available in closed form and has to be simulated.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://www.stat.cmu.edu/~brian/463-2012/week11/chib-greenberg-1995.pdf#page=2",
+       "quote": "to simulate complex, nonstandard multivariate distributions"
+      },
+      {
+       "label": "Chapter 3, classification",
+       "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf#page=52",
+       "quote": "where exact inference is not feasible"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Markov chain Monte Carlo simulates a distribution by running a Markov chain whose moves follow a rule built from the target's plausibility.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://www.stat.cmu.edu/~brian/463-2012/week11/chib-greenberg-1995.pdf#page=2",
+       "quote": "drawn to Markov chain Monte Carlo (MCMC) methods"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "In Metropolis, a proposal that goes uphill is always accepted, and one that goes downhill is accepted with probability equal to the ratio of target values; otherwise the chain stays put.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, Metropolis-Hastings algorithm",
+       "url": "https://www.stat.cmu.edu/~brian/463-2012/week11/chib-greenberg-1995.pdf#page=4",
+       "quote": "it is always accepted; if"
+      },
+      {
+       "label": "Section 2, Metropolis-Hastings algorithm",
+       "url": "https://www.stat.cmu.edu/~brian/463-2012/week11/chib-greenberg-1995.pdf#page=4",
+       "quote": "otherwise, it moves with probability given by"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A chain started far from the high-probability region spends its early steps travelling in; that initial stretch is discarded as burn-in, and how long to discard is an empirical question.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Markov chain theory",
+       "url": "https://www.stat.cmu.edu/~brian/463-2012/week11/chib-greenberg-1995.pdf#page=4",
+       "quote": "should be discarded and how long the"
+      },
+      {
+       "label": "Section 2, Metropolis-Hastings algorithm",
+       "url": "https://www.stat.cmu.edu/~brian/463-2012/week11/chib-greenberg-1995.pdf#page=3",
+       "quote": "The process is started at an arbitrary x and iterated a large"
+      },
+      {
+       "label": "Burn-in length of each Metropolis simulation, in steps",
+       "url": "https://probability.ca/jeff/ftpdir/exploring234pub.pdf#page=6",
+       "quote": "each simulation has a burn-in of at least 1000 steps"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Integrating y out of this target leaves exp(-x^2/8), so the x marginal is N(0, 4) with standard deviation 2; a long chain's histogram approaches that curve, and the 45% acceptance is this run's own figure.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Markov chain theory",
+       "url": "https://www.stat.cmu.edu/~brian/463-2012/week11/chib-greenberg-1995.pdf#page=3",
+       "quote": "conditions under which iterations of the transition kernel converge to the invariant"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A Metropolis chain run long enough visits each region in proportion to its probability, because its iterations converge to the invariant target distribution.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Markov chain theory",
+       "url": "https://www.stat.cmu.edu/~brian/463-2012/week11/chib-greenberg-1995.pdf#page=3",
+       "quote": "conditions under which iterations of the transition kernel converge to the invariant"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Hops too small and the chain crawls; too large and most proposals are rejected. The usual rule of thumb is to accept about a quarter. Our walker, at forty five percent, could hop farther.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, heuristic",
+       "url": "https://faculty.wcas.northwestern.edu/lchrist/course/Gerzensee_2011/The%20Annals%20of%20Applied%20Probability%201997%20Roberts.pdf#page=5",
+       "quote": "Tune the proposal variance so that the average acceptance rate is roughly 1/4."
+      },
+      {
+       "label": "Abstract",
+       "url": "https://faculty.wcas.northwestern.edu/lchrist/course/Gerzensee_2011/The%20Annals%20of%20Applied%20Probability%201997%20Roberts.pdf#page=2",
+       "quote": "The asymptotically optimal acceptance rate is 0.234 under"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://probability.ca/jeff/ftpdir/exploring234pub.pdf#page=1",
+       "quote": "the 0.234 acceptance rate for RWM is surprisingly robust even in lower"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://faculty.wcas.northwestern.edu/lchrist/course/Gerzensee_2011/The%20Annals%20of%20Applied%20Probability%201997%20Roberts.pdf#page=2",
+       "quote": "If the variance of the proposal is too small, the Markov"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "One chain can stay in one basin, so practitioners run several chains from diverse starting points and check that they agree.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.1, monitoring convergence using multiple chains",
+       "url": "https://arxiv.org/abs/1903.08008",
+       "quote": "using multiple chains initialized at a"
+      },
+      {
+       "label": "Section 1.1, monitoring convergence using multiple chains",
+       "url": "https://arxiv.org/abs/1903.08008",
+       "quote": "diverse set of starting points"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Not alone: plain R-hat can be fooled when chains share a location but differ in scale, which is why folded versions exist.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, folding",
+       "url": "https://arxiv.org/abs/1903.08008",
+       "quote": "fooled if the chains have the same location but different scales"
+      },
+      {
+       "label": "Section 4.2, folding",
+       "url": "https://arxiv.org/abs/1903.08008",
+       "quote": "To alleviate this problem, we propose a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Fit a Shape You Can Handle",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Variational inference picks a family of simpler distributions and finds the member closest to the target by optimization; it tends to be faster and easier to scale than MCMC.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1601.00670",
+       "quote": "tends to be faster and easier to scale to large data"
+      },
+      {
+       "label": "Section 2, the variational approach",
+       "url": "https://arxiv.org/abs/1601.00670",
+       "quote": "we posit a family of"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Maximizing the evidence lower bound is equivalent to minimizing the KL divergence from the approximation to the posterior.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ELBO and KL divergence",
+       "url": "https://arxiv.org/abs/1601.00670",
+       "quote": "Maximizing the elbo is equivalent to minimizing the kl divergence"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Each descent step on the divergence lowers it toward a local optimum; the sixty steps and the final shape are this scene's own run, not a published result.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Mean-field coordinate ascent",
+       "url": "https://arxiv.org/abs/1601.00670",
+       "quote": "It climbs the elbo to a local optimum"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Variational inference tends to be faster than MCMC and has no burn-in phase, so its progress can be watched as an objective curve like a training loss.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1601.00670",
+       "quote": "tends to be faster and easier to scale to large data"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Now the confession. Look at the smaller island: about a third of the true probability lives there, and our answer assigns it essentially nothing.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, the diagnostics are local",
+       "url": "https://arxiv.org/abs/1802.02538",
+       "quote": "Gaussian family VI will converge to one of the modes"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "One wide Gaussian over both islands puts mass where the target has little, so its divergence is larger than the committed fit's; the 1.86 and 0.42 are the scene's own computed values.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Mean-field example",
+       "url": "https://arxiv.org/abs/1601.00670",
+       "quote": "would have to expand into territory"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The reverse KL penalises q for putting mass where the target is small and penalises missing mass less, so a single narrow mode scores well and variational inference under-represents variance.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Mean-field example",
+       "url": "https://arxiv.org/abs/1601.00670",
+       "quote": "It penalizes placing mass in"
+      },
+      {
+       "label": "Mean-field example",
+       "url": "https://arxiv.org/abs/1601.00670",
+       "quote": "the marginal variances of the approximation under-represent"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/1802.02538",
+       "quote": "the direction of the KL divergence under-penalizes approximation with too-light tails"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Variational inference is faster and scales better, and in return it generally underestimates the posterior variance and can miss modes.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section on variance underestimation",
+       "url": "https://arxiv.org/abs/1601.00670",
+       "quote": "inference generally underestimates the variance of the posterior density"
+      },
+      {
+       "label": "Section 5.1, the diagnostics are local",
+       "url": "https://arxiv.org/abs/1802.02538",
+       "quote": "Gaussian family VI will converge to one of the modes"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1601.00670",
+       "quote": "tends to be faster and easier to scale to large data"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "A diagnostic can flag it, because the ELBO alone cannot tell you; when the diagnostic fires, turn to MCMC and sample the true posterior.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/1802.02538",
+       "quote": "Purely relying on the objective function or the equivalent ELBO does not solve the problem"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/1802.02538",
+       "quote": "or turn to exact sampling like Markov chain Monte Carlo (MCMC)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Cheap Tricks, Audited",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Deep methods estimate uncertainty by training an ensemble of networks, or by keeping dropout on at test time (MC dropout), and read the spread of predictions as uncertainty.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "proposed using Monte Carlo dropout"
+      },
+      {
+       "label": "Section 2, training recipe",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "train an ensemble"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "A calibrated probability means its stated confidence matches the observed frequency; a claimed 90% interval should hold for about nine in ten fresh observations.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, calibration",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "to be calibrated, which intuitively means that"
+      },
+      {
+       "label": "Section 2, calibration",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "should be correctly classified"
+      },
+      {
+       "label": "The z% prediction interval as a coverage check, with 90% as the example level",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "First, we compute the $z\\%$ (e.g. $90\\%$ ) prediction interval for each test data point based on Gaussian quantiles using predictive mean and variance. Next, we measure what fraction of test observations fall within this prediction interval"
+      },
+      {
+       "label": "Deep ensembles paper: calibration check for a z% prediction interval",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "For a well-calibrated regressor, the observed fraction should be close to"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Spread across ensemble members measures model ignorance, not observation noise, so a band built from spread alone leaves the noise out and undercovers.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "Aleatoric uncertainty captures noise inherent in the observations"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "uncertainty which captures our ignorance about which model generated our collected data"
+      },
+      {
+       "label": "The z% prediction interval as a coverage check, with 90% as the example level",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "First, we compute the $z\\%$ (e.g. $90\\%$ ) prediction interval for each test data point based on Gaussian quantiles using predictive mean and variance. Next, we measure what fraction of test observations fall within this prediction interval"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Adding a learned noise term, the predicted variance of a Gaussian output, widens the band so that it covers observation noise.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, learning the variance",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "treating the observed value as a sample from a"
+      },
+      {
+       "label": "The z% prediction interval as a coverage check, with 90% as the example level",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "First, we compute the $z\\%$ (e.g. $90\\%$ ) prediction interval for each test data point based on Gaussian quantiles using predictive mean and variance. Next, we measure what fraction of test observations fall within this prediction interval"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "That is the honest state of Bayesian deep learning: ensembles are the strong baseline but cost several models; dropout is cheaper and rougher; both need the noise term.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "MC-dropout is relatively simple to implement"
+      },
+      {
+       "label": "Section 3, dropout",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "For classification this can be approximated using Monte Carlo integration as follows"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "significantly outperforms (or matches) MC-dropout"
+      },
+      {
+       "label": "Section 2, training recipe",
+       "url": "https://arxiv.org/abs/1612.01474",
+       "quote": "denote the number of NNs in the ensemble"
+      },
+      {
+       "label": "Section 3, observation noise",
+       "url": "https://arxiv.org/abs/1703.04977",
+       "quote": "capturing how much noise we have in the outputs"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Calibration is measured by counting, over finite samples of predictions, how often the stated confidence is met, and that count is the calibration check.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, calibration error",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "To estimate the expected accuracy from finite samples"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "A stated probability has to be calibrated: its confidence must match observed frequencies, and modern networks often fail that check.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "modern neural networks are no longer well-calibrated"
+      },
+      {
+       "label": "Section 2, calibration",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "to be calibrated, which intuitively means that"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

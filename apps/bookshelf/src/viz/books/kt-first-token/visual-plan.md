@@ -45,7 +45,7 @@ One big terminal window holding the launch command. It starts as two words, 'kt 
    The terminal slides left and a table opens on the right: [a model registry]. Column heads appear as said, [aliases], [sources] and [launch defaults]. Two example rows are drawn in: DeepSeek-V3 and MiniMax-M2.
 2. “The alias drops in, the registry answers: em two means Minimax M two — here is its download source, and here is how it likes to be launched.”
    In the terminal the nickname m2 is typed in place of the model name. The registry row for MiniMax-M2 lights up. As [em two means Minimax M two] is said, its alias list glows; on [download source] a repo path slides out of the row; on [how it likes to be launched] a small bundle of default values slides out beside it.
-3. “Then a builder assembles the real launch: the same server anyone could start by hand, flag by flag, against the S G Lang runtime.”
+3. “Then a builder assembles the real launch: the same server anyone could start by hand, flag by flag, against the SGLang runtime.”
    The registry row folds back and the short command in the terminal [builder] unrolls downwards into a long column: first python -m sglang.launch_server, then host, port and model, one flag per line, each landing on [flag by flag]. The words SGLang runtime appear at the top of the column.
 4. “Notice what it filled in: CPU threads at eighty percent of your logical threads, thread pools matched to your memory domains, and a default number of experts for the card.”
    Three flags in the column light up one after another. On [eighty percent] the --kt-cpuinfer value glows with a small sum beside it: logical threads x 0.8. On [memory domains] the --kt-threadpool-count value glows and is tagged with the NUMA node count. On [experts for the card] the --kt-num-gpu-experts value glows with the word default.
@@ -89,8 +89,8 @@ One big doorway: the server drawn as a closed box with a door cut into its front
 
 0. “The server is up: the model split across card and memory, the whole contraption humming behind one network port — thirty thousand.”
    The cross-section from last chapter shrinks into a closed box in the middle of the stage, the whole [contraption] humming. A door in its front lights with a number plate, [thirty thousand].
-1. “And it greets the world through the most boring door in the industry, on purpose: the Open A I compatible chat completions interface.”
-   The door's plate fills in as a path: http://localhost:30000/v1. As [chat completions] is said the path /chat/completions is written after it, and a tag [Open A I compatible] is stamped on the door.
+1. “And it greets the world through the most boring door in the industry, on purpose: the OpenAI compatible chat completions interface.”
+   The door's plate fills in as a path: http://localhost:30000/v1. As [chat completions] is said the path /chat/completions is written after it, and a tag [OpenAI compatible] is stamped on the door.
 2. “Which means every client you already have just works: a curl one-liner, the standard Python client pointed at localhost, or the built-in chat command.”
    Three clients walk up to the door, one after another: [a curl one-liner], [the standard Python client] and [the built-in chat command]. All three are drawn the same size. A rule is written over the door: if it speaks the OpenAI chat API, it works.
 3. “Watch the curl request knock: a plain post with a messages list, and streaming turned on.”

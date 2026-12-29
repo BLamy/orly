@@ -19,42 +19,9 @@
     "sourceNote": "The official project exposes the paper and HiFi-UMI-2K dataset, but no implementation repository."
   },
   "renewed": {
-    "on": "2026-12-25",
-    "sources": {
-      "requestedModel": "claude-haiku-5-5",
-      "usedModels": [
-        "claude-haiku-5-5"
-      ],
-      "provider": "anthropic",
-      "authentication": "claude-plan"
-    },
-    "direction": {
-      "requestedModel": "claude-sonnet-5-5",
-      "usedModels": [
-        "claude-haiku-5-5",
-        "claude-sonnet-5-5"
-      ],
-      "provider": "anthropic",
-      "authentication": "claude-plan"
-    },
-    "changedLines": {
-      "requestedModel": "claude-haiku-5-5",
-      "usedModels": [
-        "claude-haiku-5-5"
-      ],
-      "provider": "anthropic",
-      "authentication": "claude-plan"
-    },
-    "scenes": {
-      "requestedModel": "claude-opus-5-5",
-      "usedModels": [
-        "claude-haiku-5-5",
-        "claude-opus-5-5"
-      ],
-      "provider": "anthropic",
-      "authentication": "claude-plan"
-    }
+    "on": "2026-12-29"
   },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -133,6 +100,5 @@
       ],
       "duration": 104.338
     }
-  ],
-  "sources": "sources.json"
+  ]
 }

@@ -1,0 +1,620 @@
+{
+ "version": 1,
+ "slug": "confidence-before-words",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Three clues before an answer",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Hallucination is fluent output that is factually incorrect; the paper proposes assessing a query before generation rather than correcting the answer after it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section I, Introduction",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "models generate fluent yet factually incorrect or unsupported content"
+      },
+      {
+       "label": "Section I, Introduction",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "We propose a paradigm shift from post-generation correction to pre-generation assessment."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The clues are read from the hidden state of the query, which requires running the model over the prompt; the check happens before any answer is generated, after the prompt pass has begun.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section III-A, Problem formulation",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "We instead estimate $P(M\\text{ will hallucinate}|Q,M)$ before generation"
+      },
+      {
+       "label": "Section III-B, Eq. (1)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Given query $Q$ , we extract the model’s final hidden state"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The first clue is the cosine between a learned projection of the model's final hidden state and an embedding from a separate reference model.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section III-B, Eq. (1)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "We measure alignment between the model’s internal representation and a reference embedding."
+      },
+      {
+       "label": "Section III-B, Eq. (1)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "a learned projection network trained to map internal representations to the reference space"
+      },
+      {
+       "label": "Section IV-B, Model Configuration",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "we employ Sentence-BERT (all-MiniLM-L6-v2) which provides 384-dimensional normalized embeddings"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Cosine is larger when the two vectors point the same way, so a higher value means closer alignment. The paper says that alignment depends on the reference model, so it does not by itself show that an answer is true.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section VI-B, item 1 (Reference Model Dependence)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Semantic alignment quality depends heavily on the reference embedding model, which may introduce biases or limitations."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The second clue compares the variance of earlier layers with that of later layers, and the paper reads a reduction in variance as a sign of convergent processing.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section III-B, Internal Convergence",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "We analyze the stability of processing across model layers"
+      },
+      {
+       "label": "Section III-B, Internal Convergence",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "we compute variance reduction as an indicator of convergent processing"
+      },
+      {
+       "label": "Section III-B, Eq. (2)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "$C_{\\text{conv}}=\\frac{\\text{Var}(\\mathbf{h}_{1:L/2})}{\\text{Var}(\\mathbf{h}_{L/2:L})+\\epsilon}$"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A learned network predicts confidence from the final hidden state; the paper's network is a four-layer perceptron.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section III-B, Learned Confidence",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "to predict confidence directly from internal activations"
+      },
+      {
+       "label": "Section IV-B, Model Configuration",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "from the model’s hidden size to half-size through a 4-layer architecture with batch normalization and dropout"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The overall score is a weighted sum of the three signals, and the weights are learned through validation on labeled data.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section III-B, Eq. (4)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "The overall confidence score combines these signals"
+      },
+      {
+       "label": "Section III-B, Eq. (4)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "are learned through validation on labeled data"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The paper defines the estimator as mapping into [0,1], but cosine runs from -1 to 1 and a variance ratio has no upper limit, and the paper gives no rule for bringing them onto one scale.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section III-A, Problem formulation",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "we define a confidence estimator $C:\\mathcal{Q}\\rightarrow[0,1]$ that maps queries to confidence scores"
+      },
+      {
+       "label": "Section III-B, Eq. (4)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "The overall confidence score combines these signals"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The paper reports F1 and cost but no calibration: it defines a routing accuracy metric and reports no result for it, so the score is not shown to match how often an answer is right.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section IV-A, Metrics",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Routing Accuracy: Alignment between routing decisions and optimal actions"
+      },
+      {
+       "label": "Section I, Introduction",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "provides interpretable confidence estimates for downstream decision-making"
+      },
+      {
+       "label": "Section V-D, Routing Effectiveness Analysis",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Subjective queries like \"what’s the best restaurant\" achieve medium confidence scores (0.579), appropriately routing to retrieval-augmented generation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "One score, four routes",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Once the score exists, the paper's routing is a deterministic threshold rule that maps the score to one of four actions.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section III-C, Routing Function",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Based on the confidence score, we implement deterministic routing"
+      },
+      {
+       "label": "Section III-A, Problem formulation",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "that maps confidence scores to actions"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A score of 0.75 or above goes to the local model; the paper sets the high threshold at 0.75 and routes C at or above it to local generation.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section IV-C, item 3 (Threshold Calibration)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Routing thresholds are empirically set at $\\theta_{\\text{high}}=0.75$ , $\\theta_{\\text{med}}=0.55$ , and $\\theta_{\\text{low}}=0.35$"
+      },
+      {
+       "label": "Section III-C, Eq. (5)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "\\text{local}&\\text{if }C_{\\text{overall}}\\geq\\theta_{\\text{high}}"
+      },
+      {
+       "label": "Section V-B, Confidence Score Analysis",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "High-confidence technical queries such as \"explain machine learning\" and \"how to sort a list in python\" achieve confidence scores above 0.80, correctly routing to local model generation."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Scores from 0.55 up to below 0.75 go to retrieval-augmented generation. The upper edge follows from the local rule being checked first at 0.75; the lower edge is the medium threshold of 0.55.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section III-C, Eq. (5)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "\\text{rag}&\\text{if }\\theta_{\\text{med}}\\leq C_{\\text{overall}}"
+      },
+      {
+       "label": "Section I, Introduction",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Retrieval-Augmented Generation (RAG) systems ground responses in external knowledge bases"
+      },
+      {
+       "label": "Section IV-C, item 3 (Threshold Calibration)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Routing thresholds are empirically set at $\\theta_{\\text{high}}=0.75$ , $\\theta_{\\text{med}}=0.55$ , and $\\theta_{\\text{low}}=0.35$"
+      },
+      {
+       "label": "Section V-D, Routing Effectiveness Analysis",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Subjective queries like \"what’s the best restaurant\" achieve medium confidence scores (0.579), appropriately routing to retrieval-augmented generation."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Scores from 0.35 up to below 0.55 go to a larger model, which the abstract describes as the route for low confidence.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "larger models for low confidence, and human review for very low confidence"
+      },
+      {
+       "label": "Section IV-C, item 3 (Threshold Calibration)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Routing thresholds are empirically set at $\\theta_{\\text{high}}=0.75$ , $\\theta_{\\text{med}}=0.55$ , and $\\theta_{\\text{low}}=0.35$"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Scores below 0.35 go to human review, and the paper says routing to human review must come with appropriate human oversight.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "human review for very low confidence"
+      },
+      {
+       "label": "Section VII, Ethics",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Systems routing queries to human review must ensure appropriate human oversight and decision-making authority"
+      },
+      {
+       "label": "Section IV-C, item 3 (Threshold Calibration)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Routing thresholds are empirically set at $\\theta_{\\text{high}}=0.75$ , $\\theta_{\\text{med}}=0.55$ , and $\\theta_{\\text{low}}=0.35$"
+      },
+      {
+       "label": "Section V-B, Confidence Score Analysis",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Personal information queries like \"what is my personal email address\" and temporal queries such as \"what will happen tomorrow\" consistently score below 0.20"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Eq. (5) writes the retrieval rule as θ_med ≤ C, so the lower edge is included: a score of exactly 0.55 meets the rule and goes to retrieval.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section III-C, Eq. (5)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "\\text{rag}&\\text{if }\\theta_{\\text{med}}\\leq C_{\\text{overall}}"
+      },
+      {
+       "label": "Section IV-C, item 3 (Threshold Calibration)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Routing thresholds are empirically set at $\\theta_{\\text{high}}=0.75$ , $\\theta_{\\text{med}}=0.55$ , and $\\theta_{\\text{low}}=0.35$"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "In the reported setup the thresholds are set by validation, and the paper says confidence estimation may need domain-specific calibration.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section III-C",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "are determined through validation to optimize the trade-off between accuracy and computational cost"
+      },
+      {
+       "label": "Section VI-B, item 3 (Domain Specificity)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Confidence estimation may require domain-specific calibration for optimal performance across diverse applications"
+      },
+      {
+       "label": "Section VI-B, Future work",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Future work will address these limitations through adaptive thresholding mechanisms, domain-specific confidence calibration, evaluation on larger models"
+      },
+      {
+       "label": "Section VI-B, item 2 (Static Thresholds)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Current routing thresholds are fixed during deployment."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The paper reports rates, not guarantees: its method catches 0.74 of hallucinations and flags 0.09 of correct answers, and it claims that selective routing reduces cost, not that any route is correct.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section IV-A, Metrics",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Hallucination Detection Rate: Fraction of hallucinations correctly identified"
+      },
+      {
+       "label": "Section V-E, Computational Efficiency",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "selectively applying expensive operations based on confidence estimates"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The mechanism is: assess the query's reliability before generation, then redirect the query to a response route based on that estimate.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "proactively assesses model uncertainty before generation and redirects queries based on estimated reliability"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "What the evidence supports",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "F1 rises from 0.61 for the baseline to 0.82 for the proposed method, which is the all-combined configuration.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "The F1 score improves from 0.61 to 0.82"
+      },
+      {
+       "label": "Table I, Baseline row",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Baseline | 0.42 | 0.15 | 0.61 | 1.0x"
+      },
+      {
+       "label": "Table I, Our Method row",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Our Method | 0.74 | 0.09 | 0.82 | 1.6x"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "In Table II the three signals together reach F1 0.82, above 0.76 for semantic alignment alone, the strongest single signal.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section V-C, Ablation Studies",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Results show that semantic alignment provides the strongest individual signal"
+      },
+      {
+       "label": "Table II, C_sem only row (columns F1, Precision, Recall)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "$C_{\\text{sem}}$ only | 0.76 | 0.82 | 0.71"
+      },
+      {
+       "label": "Table II, All combined row (columns F1, Precision, Recall)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "All combined | 0.82 | 0.84 | 0.80"
+      },
+      {
+       "label": "Table II, C_conv only row",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "$C_{\\text{conv}}$ only | 0.69 | 0.74 | 0.65"
+      },
+      {
+       "label": "Table II, C_learned only row",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "$C_{\\text{learned}}$ only | 0.72 | 0.78 | 0.67"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "In the paper's tests the method caught 74 of every 100 hallucinations, so about one in four still got through. It also wrongly flagged 9 of every 100 correct answers.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section IV-A, Metrics",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Hallucination Detection Rate: Fraction of hallucinations correctly identified"
+      },
+      {
+       "label": "Section IV-A, Metrics",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "False Positive Rate: Fraction of correct responses incorrectly flagged"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "significant improvements in hallucination detection (0.74 vs. 0.42 baseline)"
+      },
+      {
+       "label": "Table I, Our Method row: column 'Halluc. Det.' (0.74) is the share of hallucinations correctly identified; column 'False Pos.' (0.09) is the share of correct responses incorrectly flagged",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "| Our Method | 0.74 | 0.09 | 0.82 | 1.6x |"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Table I gives relative costs of 1.6 for the proposed method and 2.8 for always using retrieval, against 1.0 for the baseline.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table I, RAG (Always) row (column Cost)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "RAG (Always) | 0.71 | 0.08 | 0.80 | 2.8x"
+      },
+      {
+       "label": "Table I, Our Method row (column Cost)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Our Method | 0.74 | 0.09 | 0.82 | 1.6x"
+      },
+      {
+       "label": "Table I, Baseline row (column Cost)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Baseline | 0.42 | 0.15 | 0.61 | 1.0x"
+      },
+      {
+       "label": "Table I, SelfCheckGPT row",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "SelfCheckGPT | 0.68 | 0.12 | 0.76 | 4.2x"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "(2.8 − 1.6) ÷ 2.8 ≈ 43%, so the proposed method costs about 43% less than always-RAG; (1.6 − 1.0) ÷ 1.0 = 60%, so it costs 60% more than the baseline. Both use the Table I costs.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Table I, RAG (Always) row (column Cost)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "RAG (Always) | 0.71 | 0.08 | 0.80 | 2.8x"
+      },
+      {
+       "label": "Table I, Baseline row (column Cost)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Baseline | 0.42 | 0.15 | 0.61 | 1.0x"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The model is SmolLM2-360M-Instruct, a 360-million-parameter model, and the confidence-training set has 72 examples.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section IV-B, Model Configuration",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "a compact 360-million parameter instruction-tuned model"
+      },
+      {
+       "label": "Section IV-C, item 1 (Data Preparation)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "We construct a balanced training set of 72 examples"
+      },
+      {
+       "label": "Section IV-C, item 1 (Data Preparation)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "33 high-confidence examples covering factual knowledge and technical concepts, 27 low-confidence examples including personal information and temporal queries, and 12 medium-confidence examples"
+      },
+      {
+       "label": "SmolLM2-360M-Instruct model card",
+       "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct",
+       "quote": "SmolLM2 is a family of compact language models available in three size: 135M, 360M, and 1.7B parameters."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The paper names Natural Questions, TriviaQA and HotpotQA, and reports one aggregate table; it gives no evaluation sizes, per-benchmark results or uncertainty intervals.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section IV-A, Datasets and Metrics",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "We evaluate on knowledge-intensive QA benchmarks including Natural Questions"
+      },
+      {
+       "label": "Table I caption",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Main Results on Knowledge-Intensive QA Benchmarks"
+      },
+      {
+       "label": "Section IV-A, Datasets and Metrics",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "We use both existing datasets with ground-truth labels and construct synthetic evaluation sets by systematically introducing factual errors"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The paper lists its limits as reference-model dependence, static thresholds, and evaluation on one 360M model only, and says domain-specific calibration may be needed.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section VI-B, item 1 (Reference Model Dependence)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Reference Model Dependence: Semantic alignment quality depends heavily on the reference embedding model"
+      },
+      {
+       "label": "Section VI-B, item 2 (Static Thresholds)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Current routing thresholds are fixed during deployment"
+      },
+      {
+       "label": "Section VI-B, item 4 (Scale Limitations)",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Evaluation on the 360M parameter SmolLM2 model may not fully represent behavior on larger language models"
+      },
+      {
+       "label": "Section VI-B, Future work",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Future work will address these limitations through adaptive thresholding mechanisms, domain-specific confidence calibration, evaluation on larger models"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The idea is to score a query's internal signals before generation and give low-confidence queries more help. The paper's evidence is benchmark results, not deployment results.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section V-E, Computational Efficiency",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "selectively applying expensive operations based on confidence estimates"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Evaluation on knowledge-intensive QA benchmarks demonstrates significant improvements in hallucination detection"
+      },
+      {
+       "label": "Table I",
+       "url": "https://arxiv.org/abs/2510.01237",
+       "quote": "Our Method | 0.74 | 0.09 | 0.82 | 1.6x"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
