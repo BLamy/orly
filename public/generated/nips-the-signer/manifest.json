@@ -4,6 +4,44 @@
   "title": "The Signer",
   "animal": "animal.webp",
   "accent": "#60a5fa",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -13,12 +51,12 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        9.95,
-        22.918,
-        33.704,
-        46.103
+        13.788,
+        29.968,
+        43.091,
+        56.898
       ],
-      "duration": 55.821
+      "duration": 69.191
     },
     {
       "number": 2,
@@ -28,13 +66,13 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        10.542,
-        23.174,
-        34.865,
-        48.483,
-        59.083
+        10.76,
+        24.963,
+        41.455,
+        57.258,
+        69.839
       ],
-      "duration": 72.818
+      "duration": 85.317
     },
     {
       "number": 3,
@@ -44,14 +82,14 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        11.459,
-        23.104,
-        36.489,
-        50.828,
-        64.993,
-        76.719
+        13.133,
+        27.013,
+        42.628,
+        58.48,
+        74.673,
+        89.239
       ],
-      "duration": 86.797
+      "duration": 102.572
     },
     {
       "number": 4,
@@ -61,14 +99,14 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        10.913,
-        24.172,
-        36.212,
-        52.919,
-        67.571,
-        78.821
+        12.438,
+        25.052,
+        38.515,
+        57.229,
+        70.243,
+        84.311
       ],
-      "duration": 91.674
+      "duration": 96.711
     },
     {
       "number": 5,
@@ -78,12 +116,12 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        11.273,
-        23.94,
-        34.761,
-        45.674
+        10.981,
+        24.025,
+        37.205,
+        52.162
       ],
-      "duration": 57.4
+      "duration": 65.178
     }
   ]
 }

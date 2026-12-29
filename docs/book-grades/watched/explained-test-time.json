@@ -1,0 +1,430 @@
+{
+ "slug": "explained-test-time",
+ "title": "Test-Time Compute",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "b7a8b3ac37652a0f",
+ "watchedAt": "2026-12-29T13:28:42.472Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 8,
+  "story": 8,
+  "visual": 7,
+  "sync": 8.5,
+  "sound": 8.5,
+  "curiosity": 8
+ },
+ "mean": 7.88,
+ "pass": false,
+ "notes": {
+  "accuracy": "The arithmetic holds: 1 − 0.8^16 ≈ 97% (ch1 1:33), 1 − 0.45^16 > 99.9%, 0.8^5 ≈ 0.33 (ch3 1:19), outcome ceiling 0.328 / 0.462 ≈ 71% (ch3 1:24), greedy 0.70^6 ≈ 12% against the measured 11.4% (ch4 0:52), node counts 18 / 60 / 183 (ch4 1:22–1:36), and 3^6 = 729. Most quotes support their lines. Held back by ch5 1:50, where 'pays most on medium-hard questions' has no supporting quote, by ch3 1:49, where 78.2% and 72.4% are shown with no benchmark named while line 8 cites a grade-school-math quote, and by ch5 0:27, where 'software patch coverage' is shown with no model or benchmark.",
+  "depth": "The mechanisms are real: independent draws and the binomial, a chain that fails at its first broken link, greedy versus beam search with counted nodes, and flaky and weak tests failing in opposite directions. Most quantitative claims come from the toy, though, and the published numbers are a handful (PaLM 56.5 to 74.4, Brown 15.9 to 56, 11.3% flaky, 72.4 vs 78.2). Nothing says what a process judge costs to train or why voting fails beyond one example. An expert would respect the honest 'a sketch, not data' labels but would want more published results.",
+  "clarity": "A newcomer can follow it: each idea is shown in one picture before its name is used (ticket, ballot, chain, fork). Two terms are used without a definition when first spoken: 'test-time compute' (ch1 1:37) and 'pass at N' (ch2 1:12), which are explained only by context. Narration runs at 133–174 wpm in short, speakable sentences.",
+  "story": "Clear arc. ch1 plants 'which one won?' (1:53), ch2 answers it with a checker and promises a judge (1:34), ch3 delivers the process judge and promises search (2:04 end), and ch4 ends on 'bigger model, or more tries?' (1:54), which ch5 answers. The closing recap (ch5 1:58–2:15) lists the book's terms as small icons, which is a summary rather than a memorable last image.",
+  "visual": "The frames are legible, and the visual vocabulary (tickets, histograms, ballots, spines, trees) carries most ideas; ch2 0:31, 'the trap wins', reads at a glance. Held back by ch4 0:20 to 0:32, where the tree is zoomed past the stage edges and under the caption and covers the '729' label. The ch5 closing gauge (2:09 to 2:15) uses icons a few pixels tall for pass at N, vote, process judge and search. Smaller faults: ch1 1:42 'verifier' clipped at the edge, ch3 0:31 magnifier over 'chains', and ch3 1:48 a crossfade over the toy's labels.",
+  "sync": "Labels land on their words: 'the trap' (ch2 0:25), 'greedy' (ch4 0:44), 'bigger model' (ch4 1:58), 'process judge: 94% at 8' (ch3 1:38). The measured picture was never more than 42 ms from the voice, and nothing sits still for long. The one clear lag is ch1's 'a toy suite' label, about 1.8 s after its word. The ch3 'by luck' label at 0:38 lands on the second mention of luck, which is the right one.",
+  "sound": "Pace is 139–152 wpm per chapter and 129–174 wpm per line, with no slips in five chapters, loudness near -17.3 LUFS, and a longest pause of 1.19 s. Identifiers are spoken as words ('five hundred forty billion parameter model', 'one twenty eight'), and acronyms are avoided. I judged this from the measurements, not by listening, and there is no music to weigh.",
+  "curiosity": "The sharp lines are good hooks: 'luck and logic look identical from the outside' (ch3 0:38), greedy's 'one wrong turn' (ch4 0:54), and 'bigger model, or more tries?' (ch4 1:54). The toy framing invites checking, but the book never says where the toy is or how to rerun it, so the pull to open the code is weaker than it could be."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:41",
+   "severity": "major",
+   "problem": "'A few stay locked' is drawn on the 5% bars, but the suite's lowest problem is 5%, and ch2 shows 100% at 128 samples under a 100% ceiling ('every problem solved by one twenty eight', 1:06–1:22). The book contradicts itself about what is unsolvable.",
+   "fix": "Either add a problem the verifier never solves and show it in ch2's ceiling, or drop the padlocks and reword to 'a few stay locked in the published data' with no toy claim attached.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "The label 'published models: flat near 100' sits on a % chart where the curve plateaus at about 68%. It reads as 100% accuracy, which the narration does not say; it means about 100 samples.",
+   "fix": "Put the label on the samples axis at 100, e.g. 'published models: flat past ~100 samples', and keep it off the % gridline.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:48",
+   "severity": "major",
+   "problem": "The 'about 30 points' toy gap is measured at N=128, while the published gap (78.2 vs 72.4) is at N=1,860 and is shown only as two bars. The 'same shape' claim has no published curve behind it, so the comparison is between unlike conditions.",
+   "fix": "Compare at the same N or label the toy's N on screen, show the published curve or say the shape is inferred from the paper's Figure 3, and drop 'same shape' unless it is shown.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The tree is zoomed larger than the 1280 stage from about 0:20 to 0:33. The top of the tree and the green correct path run off the top edge, and the 'scorer: +1' label and 'noise' text sit on the nodes.",
+   "fix": "Fit the zoomed tree inside the stage (or zoom only on the first fork) and move the scorer label clear of the nodes.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The tree is zoomed so far that its arcs run past the left, right and top edges from about 0:20 to 0:32. The caption sits on the leaves, and the '729' label is covered at 0:20.",
+   "fix": "Scale the tree to fit the stage, or zoom less, and put the caption on a dark plate.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:50",
+   "severity": "major",
+   "problem": "'It pays most on medium-hard questions' has no supporting quote. The quoted passages say only that pretraining is more effective and that no method makes progress on level-5 questions.",
+   "fix": "Quote the paper's difficulty-binned result for medium levels, or cut 'medium-hard' and keep the claim the quotes support.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:09",
+   "severity": "major",
+   "problem": "The closing gauge's icons for pass at N, vote, process judge and search are a few pixels tall and read as abstract glyphs. The line that names them packs five ideas into one beat.",
+   "fix": "Give each idea its own beat and a legible icon, or show the chapter's own charts shrinking into the gauge.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "The economic verdict is fixed by the toy: the big model is defined as right exactly when three small samples would be, and it costs 10 units. 'Less money' (90% at 8 units vs 75% at 10) holds only at that 10:1 price, and the book never says the result depends on it.",
+   "fix": "State the big model's accuracy and price as assumptions on screen, and show the trade at a different price ratio (for example 3:1) so the viewer sees where it flips.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "'test-time compute' is named with no definition; the only explanation comes in chapter 5.",
+   "fix": "Define it at first use, e.g. 'spending more thinking when you answer'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "The 'verifier' label is clipped at the right edge while the magnifier flies in, for about a second.",
+   "fix": "Start the magnifier inside the stage and route it in from the left.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "The 'verifier' label is clipped at the right edge of the stage while the magnifier slides in (about 1:42–1:44).",
+   "fix": "Start the magnifier further left, or place the label beneath it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The source label 'Song et al.' is attached to a link to arxiv 2407.21787, which the list elsewhere identifies as Brown et al.",
+   "fix": "Check the attribution and correct the label or the link.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The magnifier sits on the 'wrong ✓' ticket and clips its right edge from 1:26 to 1:30.",
+   "fix": "Move the magnifier off the ticket.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'published models: flat near 100' sits above the 68% voting line, so it can read as 100% accuracy. It means about 100 samples, which only the dashed marker shows.",
+   "fix": "Write 'flat past ~100 samples' beside the dashed marker.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'pass at N' is named in the narration and on the chart but never defined.",
+   "fix": "Add a gloss: the share of problems with at least one correct sample out of N.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Published models: flat near 100' can be read as 100% accuracy. The dashed line marks about 100 samples, but the label does not say so.",
+   "fix": "Write 'published models: flat past ~100 samples'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The blue magnifier covers the end of 'claim ✓: 3 chains' and 'earned ✓: 2 chains' for about 2 s, and overlaps the 'outcome judge' caption.",
+   "fix": "Move the magnifier below the stamp column so the counts stay clear.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "The published panel slides in over the toy chart's 'outcome judge' label, and the unlabeled left chart can read as the published curve for about 4 s.",
+   "fix": "Label the left chart 'our toy example' from its first frame and delay the panel until the toy chart has cleared.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "The on-stage 78.2% and 72.4% name no benchmark, and line 8 cites a quote about grade-school math. My recollection is that Lightman et al.'s best-of-1860 table is on MATH, which would make the cited quote a mismatch. This is from memory, not the evidence.",
+   "fix": "Name the benchmark on screen and cite the table row that matches it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The outcome-judge magnifier sits over 'earned ✓: 2 chains' and covers the word 'chains' for about five seconds.",
+   "fix": "Move the judge label and magnifier to the right of the stamp column, clear of the bracket text.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "The published panel fades in over the toy chart's labels for about a second, so text overlaps.",
+   "fix": "Finish the toy labels before the swap, or cut between the two.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The outcome-judge magnifier covers 'chains' in 'earned ✓: 2 chains' from about 0:31 to 0:33.",
+   "fix": "Move the lens or the label so they do not overlap.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "'It just gets more confident about lucky garbage' suggests the outcome judge grows more confident. In the toy its pick plateaus because the right-answer pool is only about 71% solid.",
+   "fix": "Say the pick stops improving because the pool of right-answer chains is only about 71% solid.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The beam label 'path score = sum of its step scores' conflicts with chapter 3, which says a chain scores as its lowest step and that the paper multiplies the grades.",
+   "fix": "Use one scoring rule across chapters 3 and 4, or say that this toy's beam sums step scores.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'noise ±0.8' reads as a bound, but the scene uses a standard deviation of 0.8.",
+   "fix": "Label it 'noise σ = 0.8'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'greedy: take the highest score', 'this tree: wrong 0.94 beats right 0.90', 'one wrong turn' and '6 forks, 6 chances to slip' are drawn over the tree's arcs and are hard to read.",
+   "fix": "Put these labels on a dark plate or outside the tree.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0's second citation (2305.20050, section 2.4, the neutral-step labelling quote) is about how steps are labelled, not about forks or search, so it does not support the claim it is attached to.",
+   "fix": "Cite only the search-over-verifiers passage, or replace the second quote with one about search.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "At this zoom the tree is cropped at both stage edges. The scorer label, 'this tree: wrong 0.94 beats right 0.90' and 'one wrong turn' sit over branch lines and are harder to read.",
+   "fix": "Scale the tree to fit the stage and move the labels into clear space.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "'It pays most on medium-hard questions' is not what the quoted lines say. The Snell quote only says no method makes meaningful progress on level-5 questions.",
+   "fix": "Quote the paper's medium-difficulty finding, or cut 'pays most on medium-hard' and keep only the hardest-question claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The two 'reported' panels show empty axes for about 12 s (0:09–0:21) before the first value. The narration covers setup during that time.",
+   "fix": "Reveal each panel's first point with the narration's numbers, or start the panels at the first value.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:58",
+   "severity": "minor",
+   "problem": "The closing journey recap uses icons too small to read (five dots for the process judge, a hatch for 'vote'). Only the words carry the meaning.",
+   "fix": "Replace the icons with one plain-word line per idea, or end on the dial alone.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'coverage: straight on a log axis' is drawn from two points per model (1 and 250 samples), so the picture cannot show straightness.",
+   "fix": "Plot the intermediate sample counts from the source, or label the panel as two points.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'software patch coverage' is shown with no model or benchmark. The source is DeepSeek-Coder-V2 on SWE-bench Lite.",
+   "fix": "Label the panel with the model and benchmark.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The labels put 'training: paid once' on the big model and 'a bill on every query' on the small one. Both models pay per answer, and the small model also needs training, so the labels misstate the caveat the narration makes.",
+   "fix": "Label per-answer compute on both models and training cost on both, or drop the labels and keep the narrated caveat.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'Voting: levels off' is drawn as a dashed extension past two data points (40 paths), and 'coverage: straight on a log axis' is a line through two points. Neither is data, and a viewer cannot see the straightness that is claimed.",
+   "fix": "Mark the dashed extension as extrapolation, or plot the intermediate published points before saying 'levels off' or 'straight'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The subtitle 'PaLM-540B: 540 billion parameters' runs past the right edge of its card from about 0:18 to 0:38.",
+   "fix": "Shorten the subtitle to '540B parameters' or widen the card.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The stage is almost blank for about 1.5 s after 'Reasoning models do both' is said, before the gauges fade in.",
+   "fix": "Bring the gauges in with the words, or fill the gap with the first gauge.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch2 at 0:31, '7 of 9 votes: the trap wins'. Nine ballots line up, seven of them the same wrong 8, the one correct 12 beside a stray 15. A viewer grasps in one glance why majority voting can fail, and the picture needs no caption.",
+ "confidence": "High on the frames and the arithmetic: all 33 frame pages and all 15 one-per-second sheets were read. Medium on sound, judged from the measured figures and text, not by hearing it. The benchmark point about the 78.2% and 72.4% table comes from memory of the paper, not from the evidence. I did not open evidence.json or the grader-*.jsonl files, since they were not in the listed evidence.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every number checks: 1 − 0.8^16 = 97% (ch1 1:35), 0.8^5 = 0.33 (ch3 1:19), the 0.71 outcome-judge ceiling (ch3 1:24), node counts 18/60/183 (ch4 1:19–1:36), and the 11.4% greedy result, which is close to the 0.70^6 estimate the narration implies (ch4 0:52). Held back by ch5 1:45, 'pays most on medium-hard questions', which the quoted Snell lines do not say, and by the ch2 1:03 'published models: flat near 100' label, which reads as 100% accuracy.",
+   "depth": "Real mechanisms and numbers throughout: the 11.3% flaky-test share and the coverage ceiling (ch2 1:23–1:49), the published 78.2% vs 72.4% process/outcome gap (ch3 1:49), greedy's single-fork failure and beam's node budget (ch4 0:32–1:36), and the per-answer compute trade with its two caveats (ch5 1:27–1:43). It stops short of expert depth: the independence assumption behind every 1 − (1 − p)^k figure is never stated on screen (ch1 0:39–1:37).",
+   "clarity": "A newcomer can follow it: each idea is shown in one picture before its name is used (ticket, ballot, chain, fork). Two terms are used without a definition when first spoken: 'test-time compute' (ch1 1:37) and 'pass at N' (ch2 1:12), which are explained only by context. Narration runs at 133–174 wpm in short, speakable sentences.",
+   "story": "Clear arc. ch1 plants 'which one won?' (1:53), ch2 answers it with a checker and promises a judge (1:34), ch3 delivers the process judge and promises search (2:04 end), and ch4 ends on 'bigger model, or more tries?' (1:54), which ch5 answers. The closing recap (ch5 1:58–2:15) lists the book's terms as small icons, which is a summary rather than a memorable last image.",
+   "visual": "Most frames are legible and carry the idea: the 9-ballot trap (ch2 0:19–0:46), the stamp pairs (ch3 0:38), the greedy path being lost (ch4 0:47). Held back by ch4 0:20–0:33, where the zoomed tree runs off the top of the 1280 stage and the scorer label sits on its nodes; by ch3 0:31, where a magnifier covers the 'claim/earned' counts; and by ch5 0:09–0:21, where two empty panels stand for 12 s.",
+   "sync": "Labels land within 0.1–0.3 s of their words, and no number arrives before it is said (ch1 median 0.1 s, ch5 0.3 s). The ch2 'the trap' label appears 4.7 s before the narration names it (ch2 0:25), and the ch5 panels are empty for 12 s before their first value (ch5 0:09–0:21). The process-judge '94% at 8' label (ch3 1:38) lands on the words, and the picture was never more than 42 ms from the sound.",
+   "sound": "Pace is 139–152 wpm per chapter and 129–174 wpm per line, with no slips in five chapters, loudness near -17.3 LUFS, and a longest pause of 1.19 s. Identifiers are spoken as words ('five hundred forty billion parameter model', 'one twenty eight'), and acronyms are avoided. I judged this from the measurements, not by listening, and there is no music to weigh.",
+   "curiosity": "The sharp lines are good hooks: 'luck and logic look identical from the outside' (ch3 0:38), greedy's 'one wrong turn' (ch4 0:54), and 'bigger model, or more tries?' (ch4 1:54). The toy framing invites checking, but the book never says where the toy is or how to rerun it, so the pull to open the code is weaker than it could be."
+  },
+  {
+   "accuracy": "The arithmetic holds: 1 − 0.8^16 ≈ 97% (ch1 1:33), 1 − 0.45^16 > 99.9%, 0.8^5 ≈ 0.33 (ch3 1:19), outcome ceiling 0.328 / 0.462 ≈ 71% (ch3 1:24), greedy 0.70^6 ≈ 12% against the measured 11.4% (ch4 0:52), node counts 18 / 60 / 183 (ch4 1:22–1:36), and 3^6 = 729. Most quotes support their lines. Held back by ch5 1:50, where 'pays most on medium-hard questions' has no supporting quote, by ch3 1:49, where 78.2% and 72.4% are shown with no benchmark named while line 8 cites a grade-school-math quote, and by ch5 0:27, where 'software patch coverage' is shown with no model or benchmark.",
+   "depth": "The mechanisms are real: independent draws and the binomial, a chain that fails at its first broken link, greedy versus beam search with counted nodes, and flaky and weak tests failing in opposite directions. Most quantitative claims come from the toy, though, and the published numbers are a handful (PaLM 56.5 to 74.4, Brown 15.9 to 56, 11.3% flaky, 72.4 vs 78.2). Nothing says what a process judge costs to train or why voting fails beyond one example. An expert would respect the honest 'a sketch, not data' labels but would want more published results.",
+   "clarity": "Most beats are one speakable idea, such as 'Ask a language model a hard question twice...' in ch1 and 'Count them. The trap wins' in ch2. Two gaps: 'pass at N' (ch2 1:12) is named on the chart and in the narration but never defined, and 'coverage' (ch5 0:34) is used without the ceiling idea from ch2 being tied to it. The ch5 closing beat (2:09) packs five ideas into one sentence.",
+   "story": "The arc is clear: ticket, then verifier, then a judge of steps, then search, then compute as a dial. The planted questions are paid off: 'which one won?' (ch1 1:53) is answered in ch2; 'luck and logic look identical' (ch3 0:41) is answered by the process judge; 'why wait for the end?' (ch4 0:04) is answered by search; 'bigger model, or more tries?' (ch4 1:54) is answered in ch5. The closing recap is a dense list rather than a closing line.",
+   "visual": "The frames are legible, and the visual vocabulary (tickets, histograms, ballots, spines, trees) carries most ideas; ch2 0:31, 'the trap wins', reads at a glance. Held back by ch4 0:20 to 0:32, where the tree is zoomed past the stage edges and under the caption and covers the '729' label. The ch5 closing gauge (2:09 to 2:15) uses icons a few pixels tall for pass at N, vote, process judge and search. Smaller faults: ch1 1:42 'verifier' clipped at the edge, ch3 0:31 magnifier over 'chains', and ch3 1:48 a crossfade over the toy's labels.",
+   "sync": "Labels land on their words: 'the trap' (ch2 0:25), 'greedy' (ch4 0:44), 'bigger model' (ch4 1:58), 'process judge: 94% at 8' (ch3 1:38). The measured picture was never more than 42 ms from the voice, and nothing sits still for long. The one clear lag is ch1's 'a toy suite' label, about 1.8 s after its word. The ch3 'by luck' label at 0:38 lands on the second mention of luck, which is the right one.",
+   "sound": "The recording is even: -17.3 to -17.4 LUFS in every chapter, peaks near -1.7 dBFS, pauses at most 1.19 s, chapter pace 139 to 152 wpm, and every word heard as written. Numbers are spoken for the ear ('forty nine point seven percent'). Some lines reach 173 to 174 wpm in ch1 and ch3, at the top of the band. 'One twenty eight' (ch2, ch3) may parse poorly by ear, and 'o1' (ch5 0:41) is a pronunciation risk. There is no music, so nothing to balance.",
+   "curiosity": "Each chapter ends on a sharp question ('which one won?', 'bigger model, or more tries?'), and 'luck and logic look identical from the outside' is a usable new mental model. The book never points to the code or the simulation behind its toy numbers, so the pull to look under the hood comes only from the sources list."
+  },
+  {
+   "accuracy": "Every number I recomputed holds: 1 − 0.45^16 > 99.9% and 1 − 0.8^16 ≈ 97% (ch1 1:25–1:38), 0.8^5 ≈ 0.33 and 0.33/0.46 ≈ 0.71 (ch3 1:08–1:24), 78.2 − 72.4 = 5.8 (ch3 1:49), and 3^6 = 729 with beam node counts 18/60/183 (ch4 1:19–1:36). Held back by ch1 1:41, where 'a few stay locked' is shown on the 5% bars, against ch2 1:06–1:22, where the verifier curve reaches '100% at 128' with a ceiling at 100%. Also ch3 1:48 sets a toy gap at N=128 against a published gap at N=1,860, calls them 'the same shape', and shows no published curve.",
+   "depth": "The mechanisms are real: ORM false positives and the 11.3% flaky-test rate (ch2 1:23–1:34), greedy versus beam search with counted nodes (ch4 0:39–1:36), and the outcome-judge ceiling at about 71% (ch3 1:08–1:24). It stays at overview level on how process labels are made, what a verifier costs, and where search breaks. The ch5 verdict (0:44–1:44) follows from a stipulated definition of the big model and a 10:1 price ratio that the book never flags as deciding the result.",
+   "clarity": "Each beat carries one idea, and terms are labelled on screen before they are leaned on: pass at N, verifier, process judge, coverage. The spoken sentences are short and easy to follow. Weak spots are the ch5 gauge glyphs (1:50–2:15), which a newcomer has to decode, and the ch2 'published models: flat near 100' label at 1:02, which can read as 100% accuracy.",
+   "story": "Each chapter ends on a hook that the next one pays off: 'which one won?' (ch1 1:53) becomes the checker in ch2, the claim-versus-earned stamps of ch3 lead into search in ch4, and 'bigger model, or more tries?' (ch4 1:54) is answered in ch5. The planted 'a few stay locked' in ch1 is contradicted by ch2's 100% at 128, and the closing dial in ch5 (2:01–2:15) leans on icons the viewer has not been taught.",
+   "visual": "The frames are uncluttered and the ticket, pile, grid and coin motifs carry the ideas, for example the 7-of-9 trap ballots (ch2 0:30–0:46) and the flaky-test ticket (ch2 1:23–1:34). Points are docked for small defects: a 'verifier' label clipped at the right edge (ch1 1:43), the magnifier covering a label (ch3 0:31), a PaLM subtitle running past its card (ch5 0:18–0:38), a near-blank stage at ch5 1:45, and a zoomed ch4 tree cropped at the stage edges (0:20–0:32).",
+   "sync": "Labels land on their words: the measured median lag is 0.1–0.9 s, and the picture is never more than 42 ms from the sound. Motion lands on the words in the frames I checked, such as the 13/20 tally (ch1 0:39), the pass-at-N curve (ch2 1:12) and 'picked: solid in all 5 steps' (ch3 0:58). Names that appear beside their objects before they are said are acceptable under the rubric. The only dead air I found is at ch5 1:45.",
+   "sound": "Every chapter reads at 139–152 wpm over its length, with lines between 129 and 174 wpm, no slips, peaks near −1.7 dB and pauses under 1.2 s. The script is written for the ear: numbers are spoken out and acronyms are avoided ('process judge', 'pass at N'). There is no music to fight the voice. Docked slightly for the few lines that run past 170 wpm in ch1 and ch3.",
+   "curiosity": "The lottery-ticket model and the claim-versus-earned stamps give a reader a mental model they will reuse, and 'bigger model, or more tries?' is a sharp question. Nothing points to the toy code or to where a reader could check the 300-problem suite, so the pull to look at the implementation is weak."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.88,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8,
+    "visual": 7,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

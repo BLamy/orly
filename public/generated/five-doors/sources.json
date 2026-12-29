@@ -1,0 +1,636 @@
+{
+ "version": 1,
+ "slug": "five-doors",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Start With Production",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A Replay QA project for a deployed app starts the same way: point it at the app your users already touch, production, and let a browser go look.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Overview: connect the application, public URL",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "For a deployed app or preview with a public URL, create a project and enter that URL."
+      },
+      {
+       "label": "Testing a localhost app",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "Use the Replay QA reverse proxy to test a development build that is only available on your computer"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "An exploration drives the app in a real browser, to discover what it does, the way a user does.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Exploration",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "driving the app in a real browser, starting from the target URL"
+      },
+      {
+       "label": "Overview",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "explores the product like a user"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Not at first: an agent follows the description until QA has run the journey and recorded its steps, and later runs are then faster and more repeatable.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Until then, an agent runs the journey by following the description"
+      },
+      {
+       "label": "Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "so later runs are faster and more repeatable"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A test run replays those journeys against production or any other version of the app, and watches every step for anything that breaks.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "replays those journeys against a version of the app"
+      },
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "When a step fails, Replay QA investigates in the recording before deciding whether to file a bug"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "When a step fails, QA checks the recording. A confirmed failure becomes a bug with the recording, unless it is a duplicate, so believing it costs a look, not a debate.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Bug",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "A bug is only filed after Replay QA has confirmed it against the recording and checked that it is not a duplicate of an existing bug"
+      },
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "a run can recover from a broken step and continue"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The project budget caps the credits the project spends, and the bug limit caps how many bugs QA files before it stops.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Scope the first pass",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "The project budget caps how many credits the project spends."
+      },
+      {
+       "label": "Scope the first pass",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "The bug limit caps how many bugs QA files before it stops."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The design document describes how the app is supposed to behave, and Replay QA judges findings against it.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Tell it what the app is for",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "The design document describes how the app is supposed to behave. Replay QA judges findings against it"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The loop is to explore the app for journeys, run them for recordings, and investigate the recordings for bugs; then fix the bugs, mark them fixed, and the journeys run again.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "The loop",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Explore the app to get journeys. Run the journeys to get recordings. Investigate the recordings to get bugs."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Add Staging, Test Every Night",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "A project can be pointed at dev, staging, production or localhost, and its environments are switched in the settings.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Test across every environment",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "Point a project at dev, staging, production, or localhost. Switch environments in settings"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The cron line 0 21 * * 1-5 runs at 21:00 on Monday to Friday, in the time zone the cron table is set to.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "crontab(5): day of week",
+       "url": "https://man7.org/linux/man-pages/man5/crontab.5.html",
+       "quote": "day of week 0-7 (0 or 7 is Sunday, or use names)"
+      },
+      {
+       "label": "crontab(5): example",
+       "url": "https://man7.org/linux/man-pages/man5/crontab.5.html",
+       "quote": "run at 10 pm on weekdays"
+      },
+      {
+       "label": "crontab(5): CRON_TZ",
+       "url": "https://man7.org/linux/man-pages/man5/crontab.5.html",
+       "quote": "The CRON_TZ variable specifies the time zone specific for the cron"
+      },
+      {
+       "label": "crontab(5): hour",
+       "url": "https://man7.org/linux/man-pages/man5/crontab.5.html",
+       "quote": "minute 0-59\nhour 0-23"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Replay QA can run on a fixed schedule.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Set your testing schedule",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "Run Replay QA on every push, every PR, or on a fixed schedule"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Replay QA submits forms and triggers whatever the app does, so use a test tenant where you can, and say in the instructions what to leave alone.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Give it a way in",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "Use a dedicated test environment or test tenant where you can. Replay QA submits forms, creates records, and triggers whatever the app does when a user acts."
+      },
+      {
+       "label": "Tell it what the app is for",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "Say who the users are, which flows matter most, and what to leave alone"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A weekday-nights schedule leaves at most three days between runs (Friday night to Monday night), against up to seven days for a weekly run.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "crontab(5): example",
+       "url": "https://man7.org/linux/man-pages/man5/crontab.5.html",
+       "quote": "run at 10 pm on weekdays"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Let Github Open the Door",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Main-branch testing runs once the default branch is deployed, which is after the change has merged; pull request testing runs on each revision before the merge.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "What you get, main branch",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Main-branch testing whenever a new deployment of the default branch is live"
+      },
+      {
+       "label": "What you get, pull requests",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Pull request testing on each revision, with results posted to the pull request as a comment and a check"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Installing the GitHub App and choosing to listen to GitHub events tests each pull request revision against its preview.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Prerequisites",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "The Replay QA GitHub App installed on that repository"
+      },
+      {
+       "label": "Pull request testing, Listen to GitHub events",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Each pull request revision is tested against its preview deployment"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A push to a pull request records a version and waits for the preview deployment, and QA reports a check on the commit.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "What happens on a pull request",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "You push to the pull request. Replay QA records a new version and waits for the preview deployment"
+      },
+      {
+       "label": "What happens on a pull request",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "reports a Replay QA check on the commit"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The version waits until GitHub, through a deployment or a commit status, gives the preview URL, from Vercel, Netlify or another host.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Pull request testing",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Replay QA learns the preview URL from the GitHub Deployment for the commit, or from a commit status that carries a preview URL, which is how Netlify reports previews"
+      },
+      {
+       "label": "Hosting notes",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Vercel and Netlify both report preview and production deployments to GitHub"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The preview's address comes from GitHub, and QA runs the project's journeys against it.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "What happens on a pull request",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "When the preview is live, it runs the project's journeys against it"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "One comment updates as results arrive. The check is red if bugs are found, neutral if not; with require approval on, a clean run is green.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pull request testing",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Replay QA posts one comment on the pull request and edits it in place as results come in, and reports a Replay QA check on the commit"
+      },
+      {
+       "label": "Require approval, off",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Off (default): the check reports failure when bugs are found and neutral otherwise"
+      },
+      {
+       "label": "Require approval, on",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "the check reports success only for a clean run and failure when bugs are found"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Bugs found on a pull request are tied to its version, and with issue filing on they are filed to GitHub Issues, Linear or Jira.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "What happens on a pull request",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Bugs found on a pull request are tied to that version"
+      },
+      {
+       "label": "Send bugs to your issue tracker",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Optional issue filing so each bug lands in GitHub Issues, Linear, or Jira"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Pull request testing runs each revision against its own preview before it merges, so a change is tested before the main branch gets it.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Pull request testing",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Pull request testing on each revision"
+      },
+      {
+       "label": "Pull request testing, Listen to GitHub events",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Each pull request revision is tested against its preview deployment"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Bring CI Into the Tunnel",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Some builds exist only inside a CI job, where Replay QA can't reach them at a public URL, so the CLI tunnel is used instead.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Intro",
+       "url": "https://docs.replay.io/basics/replay-qa/frpc-ci",
+       "quote": "Use this integration when a pull request build only exists inside CI"
+      },
+      {
+       "label": "Intro",
+       "url": "https://docs.replay.io/basics/replay-qa/frpc-ci",
+       "quote": "Use the CLI tunnel when Replay QA cannot reach the pull request build at a public URL"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The runner starts the Replay QA proxy with the --ci flag, which marks the connection as owned by a workflow.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Connect the CI tunnel",
+       "url": "https://docs.replay.io/basics/replay-qa/frpc-ci",
+       "quote": "--ci is important: it identifies this as a workflow-owned connection"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The command uses the login, installs the tunnel client, and starts a local forward proxy whose allowlist covers the app's own host and the hosts you list.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "replayqa README: Reverse proxy",
+       "url": "https://registry.npmjs.org/replayqa",
+       "quote": "allowlisted local forward proxy, and reports health back to Replay QA"
+      },
+      {
+       "label": "replayqa README: Reverse proxy",
+       "url": "https://registry.npmjs.org/replayqa",
+       "quote": "The allowlist declares which hosts the QA browser reaches through this computer."
+      },
+      {
+       "label": "Apps that use additional local or private hosts",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "The proxy allows the project's target host by default."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The command opens an authenticated reverse-proxy tunnel to the runner, and the test browsers reach the app through it.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "the tunnel",
+       "url": "https://docs.replay.io/basics/replay-qa/frpc-ci",
+       "quote": "authenticated reverse-proxy tunnel to that runner"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A CI connection creates a Preview environment for a run whose source is GitHub Actions, and the run is linked to its pull request.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "replayqa README: Reverse proxy",
+       "url": "https://registry.npmjs.org/replayqa",
+       "quote": "the CI run's version provenance identifies the concrete pull request"
+      },
+      {
+       "label": "Verify the integration",
+       "url": "https://docs.replay.io/basics/replay-qa/frpc-ci",
+       "quote": "Replay QA shows one run with source GitHub Actions"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Stopping the proxy disconnects the test browser from the app, so it must stay running for the whole test.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wait for Replay QA to become ready",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "Closing either process disconnects the test browser from the app"
+      },
+      {
+       "label": "How the workflow works",
+       "url": "https://docs.replay.io/basics/replay-qa/frpc-ci",
+       "quote": "The tunnel must remain connected for the entire test run"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Results of a pull request run are posted back to the pull request.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "results on the pull request",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "the results are posted back to the pull request"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Each CI workflow run owns a test run for its pull request, a newer run supersedes the older one, and the app needs no public URL.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Start the PR-linked run",
+       "url": "https://docs.replay.io/basics/replay-qa/frpc-ci",
+       "quote": "replayqa ci replaces any older in-flight run for the same pull request and creates a PR-linked test run for the current commit"
+      },
+      {
+       "label": "Intro",
+       "url": "https://docs.replay.io/basics/replay-qa/frpc-ci",
+       "quote": "Use the CLI tunnel when Replay QA cannot reach the pull request build at a public URL"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Tightest Loop: Your Laptop",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "A local build can be tested without being deployed, through an outbound tunnel from the computer.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Testing a localhost app",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "The Replay QA CLI creates an outbound tunnel from your computer so Replay QA can reach the app without deploying it"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Running the proxy command on the app's computer connects it, and Replay QA starts testing once the connection reports ready.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Connect the reverse proxy",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "run it in a second terminal on the same computer as the app"
+      },
+      {
+       "label": "Wait for Replay QA to become ready",
+       "url": "https://docs.replay.io/basics/replay-qa/localhost",
+       "quote": "Replay QA starts testing automatically once the connection reports ready"
+      },
+      {
+       "label": "the replayqa README: Reverse proxy",
+       "url": "https://registry.npmjs.org/replayqa",
+       "quote": "replayqa proxy --project proj_123 --target-url http://localhost:3000"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Passing a local URL creates a Local environment in the project, and journeys are what QA tests repeatedly, so the journeys run there.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "replayqa README: Reverse proxy",
+       "url": "https://registry.npmjs.org/replayqa",
+       "quote": "pass the local URL once; Replay QA creates its"
+      },
+      {
+       "label": "Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Journeys are what Replay QA tests repeatedly"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Marking a bug fixed reruns its journey to confirm the fix, and the bug reopens if the problem is still there.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Work the bug list",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "Replay QA reruns the affected journey to confirm and reopens the bug if the problem is still there"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Each environment shortened the loop: weekly on production, weekday nights on staging, per pull request, per CI job, and now on your laptop, at each rerun.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Keep coverage current",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "Saving an edit reruns it"
+      },
+      {
+       "label": "Work the bug list",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "Replay QA reruns the affected journey to confirm"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Every journey run is backed by a recording, and journeys are what QA tests repeatedly.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every journey run is backed by a Replay recording"
+      },
+      {
+       "label": "Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Journeys are what Replay QA tests repeatedly"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

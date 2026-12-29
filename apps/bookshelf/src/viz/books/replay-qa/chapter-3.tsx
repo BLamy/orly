@@ -1,325 +1,557 @@
-// Book scene — replay-qa, chapter 3: "The Agent Reads the Tape".
-//
-// Bug discovery happens by interrogating the RECORDING, not by trusting the
-// agent's memory of the run. The tape from chapter 2 returns as the
-// persistent object; a warm playhead re-reads it end to end, and beneath it a
-// MatrixGrid of moments × signals fills with heat as the playhead sweeps.
-// One cell burns hotter than everything around it — the payment POST that
-// came back 500 — the camera pushes into it, the moment gets a point link
-// back into the tape, and only then does a bug crystallize.
-//
-// Grounded in replayio/loop-qa: AppSpec.md core loop step 2 ("The agent
-// inspects the Replay recording and identifies bugs observed during the test
-// run"; bugs link replay_recording_id + test_run_id) and scripts/seed-db.ts
-// (bug-002 · critical · "Checkout fails with 500 error on payment
-// submission", found on run-001, recording b5f2a3c1-7d4e-…, 240s run).
-import { CAMERA_HOME, Camera, Timeline, colors, ease , cameraInterp } from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { MatrixGrid } from '../../primitives';
-import { RecordingStrip, POINT_COLOR } from '../../agent';
-import type { RecordingPoint, RecordingPointKind } from '../../agent';
+// Replay QA, chapter 3: the tape of run-001 is re-read, unrolled into a 12 × 4 grid of moments, and one burning network cell becomes a pinned bug.
+import { Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { ChannelRef, SceneState } from '../../core';
+import {
+  AMBER,
+  Agent,
+  Backdrop,
+  CARD,
+  CardBody,
+  DIM,
+  HALO,
+  INK,
+  Playhead,
+  RED,
+  SOFT,
+  StatusChip,
+  TAPE,
+  TAPE_HI,
+  Tape,
+  Thread,
+  Txt,
+  bump,
+  clamp01,
+  lerp,
+  mix,
+  mono,
+  smooth,
+  tapeTicks,
+  tapeX,
+  ui,
+} from './cast';
+import recording from './chapter-3.voice.json';
 
-const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
-const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const ID = 'replay-qa-3';
 
-/* ---------------------------------------------------------------- layout */
-/** Stage 1280×720; the bottom ~12% (y ≳ 630) stays clear for captions. */
-const TAPE = { x: 120, y: 140, w: 1040, h: 26 };
-const MEMO = { x: 400, y: 250, w: 480, h: 110 };
-const GRID = { x: 216, y: 278, cell: 50, gap: 5 };
-const DETAIL = { x: 892, y: 290 };
-const BUG_CARD = { x: 900, y: 396, w: 330, h: 150 };
+// ── the tape of run-001 (the same marks as chapter 2) ─────────────────────
+const TICKS = tapeTicks(2024, 3, 120).filter((t) => t.row !== 1);
+const NET_U = [0.05, 0.11, 0.19, 0.26, 0.33, 0.4, 0.47, 0.53, 0.62, 0.71, 0.79, 0.86, 0.885];
+const FAIL_U = 0.92;
+const PIN_U = 221 / 240; // 3m41s of 4m00s
+const T0 = { x: 160, y: 150, w: 1000, h: 110 };
+const T2 = { x: 160, y: 120, w: 1000, h: 76 };
+const PIN_X = tapeX(T2.x, T2.w, T2.h, PIN_U);
 
+// ── the grid: 12 slices of 20 s × 4 kinds of event ────────────────────────
+const G = { x: 230, y: 140, w: 960, h: 288 };
 const COLS = 12;
 const ROWS = 4;
-const ROW_LABELS = ['rrweb', 'network', 'console', 'exception'];
-/** 12 slices of the 240-second run (seed-db: run-001 took 4m00s). */
-const COL_LABELS = Array.from({ length: COLS }, (_, j) => `${j * 20}s`);
-
-/** The hot cell: the payment POST that came back 500 (network, near the end). */
-const HOT: [number, number] = [1, 10];
-
-/* Camera frames keep the row labels, the hot cell and its detail readable:
- * the tape stays on stage above the grid while the push is in. */
-const CAM_GRID: CameraState = { x: 530, y: 370, k: 1.1 };
-const CAM_HOT: CameraState = { x: 615, y: 365, k: 1.25 };
-const CAM_CLOSE: CameraState = { x: 640, y: 350, k: 0.98 };
-
-/* ------------------------------------------------------------------ data */
-/** The tape from chapter 2 — same session, same landmarks. */
-const POINTS: RecordingPoint[] = [
-  { at: 0.05, kind: 'render', label: 'load' },
-  { at: 0.13, kind: 'network' },
-  { at: 0.22, kind: 'render' },
-  { at: 0.32, kind: 'interaction', label: 'add to cart' },
-  { at: 0.4, kind: 'network' },
-  { at: 0.47, kind: 'interaction', label: 'checkout' },
-  { at: 0.55, kind: 'render' },
-  { at: 0.63, kind: 'interaction' },
-  { at: 0.7, kind: 'interaction' },
-  { at: 0.79, kind: 'interaction', label: 'submit' },
-  { at: 0.86, kind: 'network', label: 'POST' },
-  { at: 0.92, kind: 'exception', label: '500' },
+const CW = G.w / COLS;
+const RH = G.h / ROWS;
+const ROW_NAMES = ['page changes', 'network', 'console', 'errors'];
+// a sketch of how busy each slice was (not measured)
+const HEAT = [
+  [0.5, 0.72, 0.35, 0.3, 0.66, 0.4, 0.25, 0.5, 0.45, 0.3, 0.55, 0.4],
+  [0.42, 0.5, 0.2, 0.25, 0.45, 0.2, 0.15, 0.3, 0.25, 0.2, 0.35, 0.45],
+  [0.2, 0.25, 0.1, 0.1, 0.22, 0.1, 0.05, 0.15, 0.1, 0.1, 0.2, 0.3],
+  [0, 0.05, 0, 0, 0.05, 0, 0, 0, 0, 0, 0.05, 0.22],
 ];
-
-/**
- * Handcrafted activity heat, moments × signals, 0..1. The narrative lives in
- * the last columns: the payment POST (network, col 10) saturates, and the
- * exception row lights up right after it. Everything else is ordinary
- * traffic — page loads, clicks, renders.
- */
-const HEAT: number[][] = [
-  // rrweb: busy at load and around page transitions
-  [0.9, 0.5, 0.3, 0.45, 0.3, 0.55, 0.4, 0.3, 0.25, 0.3, 0.35, 0.2],
-  // network: asset fetches, cart + checkout calls, then THE POST
-  [0.6, 0.35, 0.1, 0.4, 0.3, 0.45, 0.15, 0.1, 0.1, 0.2, 1.0, 0.15],
-  // console: quiet murmur throughout
-  [0.2, 0.1, 0.05, 0.15, 0.1, 0.2, 0.1, 0.05, 0.1, 0.05, 0.3, 0.15],
-  // exception: silent until the very end
-  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.15, 0.95],
-];
-
-/* -------------------------------------------------------------- timeline */
-export function buildScene() {
-  const tl = new Timeline();
-
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const tapeR = tl.channel('tapeReveal', 0);
-  const memoU = tl.channel('memoU', 0); // the agent's memory — then it fades
-  const playU = tl.channel('playhead', 0); // THE read head; the grid fills from it
-  const gridU = tl.channel('gridFrame', 0);
-  const spotU = tl.channel('spotU', 0); // highlight ring on the hot cell
-  const detailU = tl.channel('detailU', 0);
-  const linkU = tl.channel('pointLink', 0);
-  const bugU = tl.channel('bugCard', 0);
-  const dimU = tl.channel('dimU', 0);
-
-  /* — beat 1 · what's left of the run — */
-  let t = 0.4;
-  t = tl.caption({
-    at: t,
-    dur: 5.4,
-    text: 'The run is over. The browser is gone. What remains is the tape — and one question: what actually happened in there?',
-  });
-  tl.tween(tapeR, 1, { at: t - 5.0, dur: 2.6, ease: ease.draw });
-  t = tl.hold(t, 0.6);
-
-  /* — beat 2 · memory is not evidence — */
-  t = tl.caption({
-    at: t,
-    dur: 6.0,
-    text: 'The agent could just tell you what it remembers. But a memory of a run is a summary, and a summary is where the details go to die.',
-  });
-  tl.tween(memoU, 1, { at: t - 5.6, dur: 0.7, ease: ease.enter });
-  tl.tween(memoU, 0, { at: t - 1.6, dur: 1.2, ease: ease.move });
-  t = tl.hold(t, 0.5);
-
-  /* — beat 3 · re-read, moment by moment — */
-  t = tl.caption({
-    at: t,
-    dur: 5.4,
-    text: 'So it does something stricter. It puts the tape back in the machine and re-reads the recording, moment by moment.',
-  });
-  tl.tween(cam, CAM_GRID, { at: t - 5.0, dur: 1.6, ease: ease.move });
-  tl.tween(gridU, 1, { at: t - 3.4, dur: 1.2, ease: ease.draw });
-  t = tl.hold(t, 0.4);
-
-  /* — beat 4 · moments × signals — */
-  t = tl.caption({
-    at: t,
-    dur: 5.8,
-    text: 'Slice the session into moments, and sort what each one contains: changes to the page, network traffic, console output, errors.',
-  });
-  tl.tween(playU, 0.35, { at: t - 5.2, dur: 5.2, ease: ease.linear });
-  t = tl.hold(t, 0.4);
-
-  /* — beat 5 · the sweep — */
-  t = tl.caption({
-    at: t,
-    dur: 5.4,
-    text: 'As the playhead sweeps, the grid fills with heat — where the app was busy, where it was quiet. Most of it is ordinary.',
-  });
-  tl.tween(playU, 0.8, { at: t - 5.0, dur: 5.0, ease: ease.linear });
-  t = tl.hold(t, 0.4);
-
-  /* — beat 6 · one cell burns — */
-  t = tl.caption({
-    at: t,
-    dur: 5.6,
-    text: 'Then, near the end of the tape: one network cell burning hotter than everything around it.',
-  });
-  tl.tween(playU, 1, { at: t - 5.2, dur: 3.0, ease: ease.linear });
-  tl.tween(spotU, 1, { at: t - 2.2, dur: 0.7, ease: ease.pop });
-  tl.tween(cam, CAM_HOT, { at: t - 2.0, dur: 1.6, ease: ease.move });
-  t = tl.hold(t, 0.6);
-
-  /* — beat 7 · ask the recording, not the memory — */
-  t = tl.caption({
-    at: t,
-    dur: 6.0,
-    text: 'The agent asks the recording directly: what was this request, and what came back? A request to the payment endpoint. Status five hundred.',
-  });
-  tl.tween(detailU, 1, { at: t - 4.4, dur: 0.7, ease: ease.enter });
-  t = tl.hold(t, 0.5);
-
-  /* — beat 8 · the point link — */
-  t = tl.caption({
-    at: t,
-    dur: 5.6,
-    text: 'That moment gets a point link — an address into the tape that a human can click, and land on the exact instant it happened.',
-  });
-  tl.tween(cam, CAM_CLOSE, { at: t - 5.2, dur: 1.6, ease: ease.move });
-  tl.tween(linkU, 1, { at: t - 3.4, dur: 0.6, ease: ease.pop });
-  t = tl.hold(t, 0.5);
-
-  /* — beat 9 · only now, a bug — */
-  t = tl.caption({
-    at: t,
-    dur: 6.0,
-    text: 'Now, and only now, does it become a bug: critical — checkout fails with a five hundred on payment submission — anchored to that moment on the recording.',
-  });
-  tl.tween(bugU, 1, { at: t - 4.6, dur: 0.7, ease: ease.enter });
-  t = tl.hold(t, 0.6);
-
-  /* — beat 10 · close: no trust required — */
-  t = tl.caption({
-    at: t,
-    dur: 6.0,
-    text: 'Notice what was never needed: trust in the agent’s recollection. Every fact came off the tape. Next: what a finding carries with it when it leaves the system.',
-  });
-  tl.tween(dimU, 1, { at: t - 5.4, dur: 1.2, ease: ease.move });
-  tl.tween(detailU, 0, { at: t - 5.4, dur: 0.8, ease: ease.move });
-  tl.hold(t, 1.2);
-
-  return { tl, cam, tapeR, memoU, playU, gridU, spotU, detailU, linkU, bugU, dimU };
+const HOT = { r: 1, c: 11 };
+const cellX = (c: number) => G.x + c * CW;
+const cellY = (r: number) => G.y + r * RH;
+function heatColor(h: number): string {
+  if (h < 0.6) return mix('#1b2136', '#5b4bc4', h / 0.6);
+  if (h < 0.85) return mix('#5b4bc4', AMBER, (h - 0.6) / 0.25);
+  return mix(AMBER, RED, (h - 0.85) / 0.15);
 }
 
+// ── the memory: two lines of word-bars that crumble ───────────────────────
+const MEMO = { x: 430, y: 300, w: 420, h: 170 };
+const BARS: { x: number; y: number; w: number }[] = [];
+{
+  const ws = [[90, 60, 120, 70], [70, 110, 50, 95]];
+  ws.forEach((row, r) => {
+    let x = MEMO.x + 34;
+    for (const w of row) {
+      BARS.push({ x, y: MEMO.y + 92 + r * 44, w });
+      x += w + 16;
+    }
+  });
+}
+const rand = mulberry32(33);
+const CRUMBS = BARS.flatMap((b, bi) =>
+  Array.from({ length: 6 }, (_, k) => ({ bi, x: b.x + (b.w / 6) * k, w: b.w / 6 - 2, vx: (rand() - 0.5) * 80, vy: 40 + rand() * 90, delay: rand() * 0.4 })),
+);
+
+function buildScene() {
+  const tl = new Timeline();
+  voice.captions(tl);
+  const D = voice.duration;
+  const ch = (name: string, v = 0) => tl.channel(name, v);
+  const turn = ch('turn');
+  tl.tween(turn, 1, { at: 0, dur: D, ease: ease.linear });
+
+  // line 0
+  const tapeIn = ch('tapeIn');
+  tl.tween(tapeIn, 1, { at: 0, dur: 0.5, ease: ease.enter });
+  const remains = ch('remains');
+  tl.tween(remains, 1, { at: voice.on(0, 'tape'), dur: 0.6, ease: ease.enter });
+  tl.tween(remains, 0.35, { at: voice.on(0, 'tape') + 1.2, dur: 1.2, ease: ease.move });
+  tl.tween(remains, 0, { at: voice.at(3) - 0.4, dur: 0.4, ease: ease.move });
+  const q = ch('q');
+  tl.tween(q, 1, { at: voice.on(0, 'what actually'), dur: 0.6, ease: ease.pop });
+  tl.tween(q, 0, { at: voice.at(1) + 0.4, dur: 0.5, ease: ease.move });
+
+  // line 1: the memory
+  const memo = ch('memo');
+  tl.tween(memo, 1, { at: voice.on(1, 'tell'), dur: 0.6, ease: ease.enter });
+  const summary = ch('summary');
+  tl.tween(summary, 1, { at: voice.on(1, 'summary'), dur: 0.8, ease: ease.move });
+  const crumble = ch('crumble');
+  tl.tween(crumble, 1, { at: voice.on(1, 'details'), dur: 1.6, ease: ease.linear });
+  const lost = ch('lost');
+  tl.tween(lost, 1, { at: voice.on(1, 'go to die'), dur: 0.5, ease: ease.enter });
+  const memoOut = ch('memoOut');
+  tl.tween(memoOut, 1, { at: voice.at(2) + 0.2, dur: 0.6, ease: ease.move });
+
+  // line 2: back in the machine; re-read
+  const machine = ch('machine');
+  tl.tween(machine, 1, { at: voice.on(2, 'puts'), dur: 1.0, ease: ease.move });
+  const reread = ch('reread');
+  tl.tween(reread, 1, { at: voice.on(2, 're-reads'), dur: 0.5, ease: ease.enter });
+  const step = ch('step');
+  tl.tween(step, 6, { at: voice.on(2, 're-reads'), dur: voice.end(2) + 0.6 - voice.on(2, 're-reads'), ease: ease.linear });
+  const out2 = ch('out2');
+  tl.tween(out2, 1, { at: voice.at(3) - 0.2, dur: 0.6, ease: ease.move });
+
+  // line 3: slice and sort
+  const unroll = ch('unroll');
+  tl.tween(unroll, 1, { at: voice.at(3), dur: 1.2, ease: ease.move });
+  const cuts = ch('cuts');
+  tl.tween(cuts, 1, { at: voice.on(3, 'Slice'), dur: 1.6, ease: ease.linear });
+  const sliceNote = ch('sliceNote');
+  tl.tween(sliceNote, 1, { at: voice.on(3, 'session'), dur: 0.5, ease: ease.enter });
+  tl.tween(sliceNote, 0, { at: voice.at(4) + 0.3, dur: 0.5, ease: ease.move });
+  const rows = [ch('row0'), ch('row1'), ch('row2'), ch('row3')];
+  tl.tween(rows[0], 1, { at: voice.on(3, 'changes'), dur: 0.5, ease: ease.enter });
+  tl.tween(rows[1], 1, { at: voice.on(3, 'network'), dur: 0.5, ease: ease.enter });
+  tl.tween(rows[2], 1, { at: voice.on(3, 'console'), dur: 0.5, ease: ease.enter });
+  tl.tween(rows[3], 1, { at: voice.on(3, 'errors') - 0.05, dur: 0.5, ease: ease.enter });
+
+  // line 4: heat
+  const sweep = ch('sweep');
+  tl.tween(sweep, 1, { at: voice.on(4, 'playhead'), dur: voice.on(4, 'quiet') + 0.6 - voice.on(4, 'playhead'), ease: ease.linear });
+  const sketch = ch('sketch');
+  tl.tween(sketch, 1, { at: voice.on(4, 'heat'), dur: 0.5, ease: ease.enter });
+  const busy = ch('busy');
+  tl.tween(busy, 1, { at: voice.on(4, 'busy'), dur: 0.5, ease: ease.enter });
+  const quiet = ch('quiet');
+  tl.tween(quiet, 1, { at: voice.on(4, 'quiet'), dur: 0.5, ease: ease.enter });
+  const ordinary = ch('ordinary');
+  tl.tween(ordinary, 1, { at: voice.on(4, 'Most'), dur: 1.0, ease: ease.move });
+  const bqOut = ch('bqOut');
+  tl.tween(bqOut, 1, { at: voice.on(5, 'near') , dur: 0.5, ease: ease.move });
+
+  // line 5: one cell burns
+  const spot = ch('spot');
+  tl.tween(spot, 1, { at: voice.on(5, 'near'), dur: 1.0, ease: ease.move });
+  const burn = ch('burn');
+  tl.tween(burn, 1, { at: voice.on(5, 'one network'), dur: 1.6, ease: ease.move });
+  const hotter = ch('hotter');
+  tl.tween(hotter, 1, { at: voice.on(5, 'burning'), dur: 0.5, ease: ease.enter });
+
+  // line 6: ask the recording
+  const fold = ch('fold');
+  tl.tween(fold, 1, { at: voice.on(6, 'asks'), dur: 1.3, ease: ease.move });
+  const reqHead = ch('reqHead');
+  tl.tween(reqHead, 1, { at: voice.on(6, 'this request'), dur: 0.4, ease: ease.enter });
+  const resHead = ch('resHead');
+  tl.tween(resHead, 1, { at: voice.on(6, 'came back'), dur: 0.4, ease: ease.enter });
+  const post = ch('post');
+  tl.tween(post, 1, { at: voice.on(6, 'request#2'), dur: 1.2, ease: ease.linear });
+  const status = ch('status');
+  tl.tween(status, 1, { at: voice.on(6, 'Status'), dur: 0.5, ease: ease.pop });
+  const hbt = ch('hbt');
+  tl.tween(hbt, 1, { at: voice.on(6, 'five') + 0.2, dur: 0.5, ease: ease.enter });
+
+  // line 7: the point link
+  const pin = ch('pin');
+  tl.tween(pin, 1, { at: voice.on(7, 'That moment') + 0.1, dur: 0.9, ease: ease.move });
+  const link = ch('link');
+  tl.tween(link, 1, { at: voice.on(7, 'point link'), dur: 0.9, ease: ease.move });
+  const at341 = ch('at341');
+  tl.tween(at341, 1, { at: voice.on(7, 'address'), dur: 0.5, ease: ease.enter });
+  const cursor = ch('cursor');
+  tl.tween(cursor, 1, { at: voice.on(7, 'human') - 0.6, dur: voice.on(7, 'click') + 0.1 - (voice.on(7, 'human') - 0.6), ease: ease.move });
+  const playOn = ch('playOn');
+  tl.tween(playOn, 1, { at: voice.on(7, 'human'), dur: 0.4, ease: ease.enter });
+  const jump = ch('jump');
+  tl.tween(jump, 1, { at: voice.on(7, 'land'), dur: 0.5, ease: ease.move });
+  const out7 = ch('out7');
+  tl.tween(out7, 1, { at: voice.at(8) + 0.8, dur: 0.6, ease: ease.move });
+
+  // line 8: only now, a bug
+  const becomes = ch('becomes');
+  tl.tween(becomes, 1, { at: voice.on(8, 'only'), dur: 1.0, ease: ease.move });
+  const crit = ch('crit');
+  tl.tween(crit, 1, { at: voice.on(8, 'critical'), dur: 0.45, ease: ease.pop });
+  const title = ch('title');
+  tl.tween(title, 1, { at: voice.on(8, 'checkout'), dur: voice.after(8, 'submission') - voice.on(8, 'checkout'), ease: ease.linear });
+  const ids = ch('ids');
+  tl.tween(ids, 1, { at: voice.on(8, 'anchored'), dur: 0.5, ease: ease.enter });
+  const anchor = ch('anchor');
+  tl.tween(anchor, 1, { at: voice.on(8, 'anchored'), dur: 0.8, ease: ease.draw });
+
+  // line 9: no recollection needed
+  const ghost = ch('ghost');
+  tl.tween(ghost, 1, { at: voice.on(9, 'never'), dur: 0.6, ease: ease.enter });
+  const cross = ch('cross');
+  tl.tween(cross, 1, { at: voice.on(9, 'recollection'), dur: 0.5, ease: ease.draw });
+  tl.tween(ghost, 0, { at: voice.on(9, 'Every fact') - 0.2, dur: 0.5, ease: ease.move });
+  const facts = ch('facts');
+  tl.tween(facts, 1, { at: voice.on(9, 'Every fact'), dur: 1.1, ease: ease.draw });
+  const factLabel = ch('factLabel');
+  tl.tween(factLabel, 1, { at: voice.on(9, 'Every fact'), dur: 0.5, ease: ease.enter });
+  const judge = ch('judge');
+  tl.tween(judge, 1, { at: voice.on(9, 'tape') + 0.3, dur: 0.5, ease: ease.enter });
+
+  return {
+    tl, turn, tapeIn, remains, q, memo, summary, crumble, lost, memoOut, machine, reread, step, out2, unroll, cuts, sliceNote,
+    rows, sweep, sketch, busy, quiet, ordinary, bqOut, spot, burn, hotter, fold, reqHead, resHead, post, status, hbt,
+    pin, link, at341, cursor, playOn, jump, out7, becomes, crit, title, ids, anchor, ghost, cross, facts, factLabel, judge,
+  };
+}
 const scene = buildScene();
 
-/* -------------------------------------------------- local subcomponents */
-
-/** The agent's memory of the run — a vague summary, soon dismissed. */
-function MemoryCard({ u }: { u: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  const { x, y, w, h } = MEMO;
+/** Network chips and the 500, on a tape of any size. */
+function TapeMarks({ x, y, w, h, opacity, show500 }: { x: number; y: number; w: number; h: number; opacity: number; show500: number }) {
+  if (opacity <= 0.002) return null;
+  const k = h / 108;
+  const pad = h * 0.14;
+  const ry = y + pad + ((h - pad * 2) / 3) * 1.5;
   return (
-    <g transform={`translate(${x}, ${y + (1 - uu) * 10})`} opacity={uu}>
-      <rect width={w} height={h} rx={12} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} strokeDasharray="6 5" />
-      <text x={20} y={30} fill={colors.MUTED} fontSize={14} fontFamily={mono}>
-        agent memory
-      </text>
-      <text x={20} y={60} fill={colors.TEXT} fontSize={16} fontStyle="italic" opacity={0.85}>
-        “Something seemed to go wrong near the end,
-      </text>
-      <text x={20} y={84} fill={colors.TEXT} fontSize={16} fontStyle="italic" opacity={0.85}>
-        around checkout... I think.”
-      </text>
-    </g>
-  );
-}
-
-/** The interrogation result — read off the tape, not recalled. */
-function DetailLabel({ u }: { u: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  const lines = ['POST /api/payment', 'status: 500', 'body: {error: "Internal…"}'];
-  return (
-    <g transform={`translate(${DETAIL.x}, ${DETAIL.y + (1 - uu) * 8})`} opacity={uu}>
-      <rect x={-12} y={-24} width={236} height={82} rx={9} fill={colors.PANEL} />
-      <rect x={-12} y={-24} width={236} height={82} rx={9} fill="none" stroke={colors.NEGATIVE} strokeWidth={1.5} />
-      {lines.map((ln, i) => (
-        <text key={ln} y={i * 22 - 4} fill={i === 1 ? colors.NEGATIVE : colors.TEXT} fontSize={13} fontFamily={mono} fontWeight={i === 1 ? 700 : 400}>
-          {ln}
-        </text>
+    <g opacity={opacity}>
+      {NET_U.map((u) => (
+        <rect key={u} x={tapeX(x, w, h, u) - 9 * k} y={ry - 7 * k} width={18 * k} height={14 * k} rx={5 * k} fill="#f5f3ff" stroke="#2e1f63" strokeWidth={1.5} />
       ))}
+      <StatusChip x={tapeX(x, w, h, FAIL_U)} y={y + h / 2} code="500" size={38 * k} opacity={show500} />
     </g>
   );
 }
 
-/** The bug crystallizes — seed-db's bug-002, verbatim fields. */
-function BugCard({ u, dim }: { u: number; dim: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  const { x, y, w, h } = BUG_CARD;
-  return (
-    <g transform={`translate(${x}, ${y + (1 - uu) * 12})`} opacity={uu * (1 - 0.3 * dim)}>
-      <rect width={w} height={h} rx={12} fill={colors.PANEL} stroke={colors.NEGATIVE} strokeWidth={1.5} />
-      <text x={18} y={26} fill={colors.MUTED} fontSize={14} fontFamily={mono}>
-        bugs
-      </text>
-      <text x={18} y={50} fill={colors.NEGATIVE} fontSize={14} fontWeight={800} fontFamily={mono}>
-        bug-002 · severity: critical
-      </text>
-      <text x={18} y={76} fill={colors.TEXT} fontSize={14}>
-        Checkout fails with 500 error on
-      </text>
-      <text x={18} y={96} fill={colors.TEXT} fontSize={14}>
-        payment submission
-      </text>
-      <text x={18} y={120} fill={colors.SECONDARY} fontSize={13} fontFamily={mono}>
-        replay_recording_id: b5f2a3c1…
-      </text>
-      <text x={18} y={138} fill={colors.SECONDARY} fontSize={13} fontFamily={mono}>
-        test_run_id: run-001
-      </text>
-    </g>
-  );
-}
+const TITLE = 'Checkout fails: 500 on payment';
+const CARD_R = { x: 640, y: 252, w: 560, h: 232 };
+const PANEL_R = { x: 330, y: 252, w: 620, h: 220 };
 
-/* ------------------------------------------------------------ the frame */
-function renderFrame(s: SceneState) {
-  const dim = clamp01(s.get(scene.dimU));
-  const play = clamp01(s.get(scene.playU));
-  const gridU = clamp01(s.get(scene.gridU));
-  const spot = clamp01(s.get(scene.spotU));
+export function Render({ s }: { s: SceneState }) {
+  const g = <T,>(c: ChannelRef<T>) => s.get(c);
+  const turn = g(scene.turn) * voice.duration;
+  const unroll = smooth(g(scene.unroll));
+  const fold = smooth(g(scene.fold));
+  const machine = smooth(g(scene.machine));
+  const out2 = g(scene.out2);
+  const sweep = g(scene.sweep);
+  const burn = g(scene.burn);
+  const ordinary = g(scene.ordinary);
+  const becomes = smooth(g(scene.becomes));
+
+  // the tape's frame: tape → grid → tape again
+  const tRect = fold > 0
+    ? { x: lerp(G.x, T2.x, fold), y: lerp(G.y, T2.y, fold), w: lerp(G.w, T2.w, fold), h: lerp(G.h, T2.h, fold) }
+    : { x: lerp(T0.x, G.x, unroll), y: lerp(T0.y, G.y, unroll), w: lerp(T0.w, G.w, unroll), h: lerp(T0.h, G.h, unroll) };
+  const gridness = fold > 0 ? 1 - fold : unroll; // 0 = a tape, 1 = the grid
+  const tapeOp = 1 - clamp01(gridness * 1.6);
+
+  // memo
+  const memo = g(scene.memo) * (1 - g(scene.memoOut));
+  const sum = smooth(g(scene.summary));
+  const memoK = lerp(1, 0.62, sum);
+  const mcx = MEMO.x + MEMO.w / 2;
+  const mcy = MEMO.y + MEMO.h / 2;
+  const crumble = g(scene.crumble);
+
+  // the playhead
+  const stepU = g(scene.step);
+  const stepPos = ((Math.floor(stepU) + smooth(stepU - Math.floor(stepU))) / 6) * 0.15;
+  const jump = smooth(g(scene.jump));
+
+  // cells
+  const cells = [];
+  if (gridness > 0.02) {
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const isHot = r === HOT.r && c === HOT.c;
+        if (isHot && fold > 0) continue;
+        const passed = clamp01((sweep * COLS - c - 0.2) / 0.6);
+        let h = HEAT[r][c] * passed;
+        if (!isHot) h *= 1 - 0.35 * ordinary;
+        if (isHot) h = lerp(h, 1, burn);
+        const fill = passed > 0 || isHot ? heatColor(h) : '#151a2c';
+        cells.push(
+          <rect key={`${r}-${c}`} x={cellX(c) + 3} y={cellY(r) + 3} width={CW - 6} height={RH - 6} rx={8} fill={fill} opacity={clamp01(gridness * 1.5) * clamp01(g(scene.rows[r]) * 1.2 + 0.25)} />,
+        );
+      }
+    }
+  }
+  // the hot cell, which opens into the panel and then becomes the bug card
+  const hotFrom = { x: cellX(HOT.c) + 3, y: cellY(HOT.r) + 3, w: CW - 6, h: RH - 6 };
+  const open = smooth(clamp01(fold * 1.2));
+  let hot = {
+    x: lerp(hotFrom.x, PANEL_R.x, open),
+    y: lerp(hotFrom.y, PANEL_R.y, open),
+    w: lerp(hotFrom.w, PANEL_R.w, open),
+    h: lerp(hotFrom.h, PANEL_R.h, open),
+  };
+  if (becomes > 0) {
+    hot = { x: lerp(hot.x, CARD_R.x, becomes), y: lerp(hot.y, CARD_R.y, becomes), w: lerp(hot.w, CARD_R.w, becomes), h: lerp(hot.h, CARD_R.h, becomes) };
+  }
+  const pulse = 0.5 + 0.5 * Math.sin(turn * 5);
+  const panelText = clamp01((open - 0.7) / 0.3) * (1 - clamp01(becomes * 2));
+
+  // pin
+  const pinU = smooth(g(scene.pin));
+  const pinFrom = { x: PANEL_R.x + PANEL_R.w - 30, y: PANEL_R.y + 10 };
+  const pinX = lerp(pinFrom.x, PIN_X, pinU);
+  const pinY = lerp(pinFrom.y, T2.y - 26, pinU) - Math.sin(Math.PI * pinU) * 60;
+  const linkU = smooth(g(scene.link));
+  const out7 = 1 - g(scene.out7);
+  const cur = smooth(g(scene.cursor));
+  const curX = lerp(560, 760, cur);
+  const curY = lerp(420, 100, cur);
+  const clickAge = g(scene.cursor) >= 1 ? clamp01(g(scene.jump) * 2) : 0;
+
+  const titleN = Math.round(TITLE.length * g(scene.title));
+  const facts = g(scene.facts);
+  const glint = (turn * 0.16) % 1;
 
   return (
     <>
-      {/* THE persistent object — the tape, now being re-read */}
-      <RecordingStrip
-        x={TAPE.x}
-        y={TAPE.y}
-        w={TAPE.w}
-        h={TAPE.h}
-        points={POINTS}
-        reveal={s.get(scene.tapeR)}
-        u={play}
-        links={[{ at: 0.86, label: 'point @ 3m41s', pop: s.get(scene.linkU) }]}
-        title="recording b5f2a3c1-7d4e… — run-001, re-read"
-      />
+      <Backdrop id={ID} cx={660} cy={300} />
 
-      <MemoryCard u={s.get(scene.memoU)} />
-
-      {/* moments × signals — fills column by column as the playhead passes */}
-      {gridU > 0.002 && (
-        <g opacity={gridU * (1 - 0.85 * dim)}>
-          <MatrixGrid
-            x={GRID.x}
-            y={GRID.y}
-            values={HEAT}
-            cell={GRID.cell}
-            gap={GRID.gap}
-            cellU={(_i, j) => clamp01(play * (COLS + 2) - j)}
-            rowLabels={ROW_LABELS}
-            colLabels={COL_LABELS}
-            emphasize={0.9}
-            highlight={{ cell: HOT, color: colors.NEGATIVE, u: spot }}
-            labelSize={14}
-          />
-          <text x={GRID.x} y={GRID.y - 34} fill={colors.TEXT} opacity={0.8} fontSize={14}>
-            what each moment contains — signals × time
-          </text>
+      {/* the machine the tape goes back into */}
+      {machine > 0 && (
+        <g opacity={(1 - out2) * Math.min(1, machine * 1.5)} transform={`translate(0,${(1 - machine) * -90})`}>
+          <rect x={T0.x - 36} y={T0.y - 58} width={T0.w + 72} height={T0.h + 100} rx={30} fill="#141127" stroke={TAPE} strokeOpacity={0.7} strokeWidth={3} />
+          <rect x={T0.x - 20} y={T0.y - 8} width={T0.w + 40} height={T0.h + 16} rx={(T0.h + 16) / 2} fill="#07060f" />
+          <Txt x={T0.x - 10} y={T0.y - 20} size={28} color={TAPE} weight={800}>
+            Replay
+          </Txt>
         </g>
       )}
 
-      <DetailLabel u={s.get(scene.detailU)} />
-      <BugCard u={s.get(scene.bugU)} dim={dim} />
+      {/* the tape (and the grid it unrolls into) */}
+      {gridness < 1 && tapeOp > 0 && (
+        <g opacity={tapeOp}>
+          <Tape id={`${ID}-tape`} x={tRect.x} y={tRect.y} w={tRect.w} h={tRect.h} ticks={TICKS} fill={1} glow={fold > 0.9 ? 0.4 : g(scene.remains)} opacity={g(scene.tapeIn)} />
+          <TapeMarks x={tRect.x} y={tRect.y} w={tRect.w} h={tRect.h} opacity={g(scene.tapeIn)} show500={1} />
+          {(fold >= 1 || unroll === 0) && <rect x={tapeX(tRect.x, tRect.w, tRect.h, glint) - 24} y={tRect.y + 4} width={48} height={tRect.h - 8} rx={16} fill="#fff" opacity={0.1 * bump(glint)} />}
+        </g>
+      )}
+      {gridness > 0.02 && (
+        <g>
+          <rect x={tRect.x} y={tRect.y} width={tRect.w} height={tRect.h} rx={lerp(T0.h / 2, 16, gridness)} fill={mix('#6d5bd0', '#0f1324', clamp01(gridness * 1.4))} stroke={TAPE} strokeOpacity={0.6} strokeWidth={2.5} opacity={clamp01(gridness * 2)} />
+          {cells}
+          {/* the cuts */}
+          {gridness > 0.6 &&
+            Array.from({ length: COLS - 1 }, (_, i) => {
+              const u = clamp01(g(scene.cuts) * (COLS + 2) - i) * (fold > 0 ? 1 - fold : 1);
+              if (u <= 0) return null;
+              const x = cellX(i + 1);
+              return <line key={i} x1={x} y1={G.y} x2={x} y2={G.y + G.h * u} stroke={TAPE_HI} strokeOpacity={0.55} strokeWidth={2} />;
+            })}
+        </g>
+      )}
+      {/* slice labels and row names */}
+      {gridness > 0.6 &&
+        Array.from({ length: COLS }, (_, i) => (i % 2 === 1 && i !== 11 ? null : (
+          <Txt key={i} x={cellX(i) + CW / 2} y={G.y - 14} size={20} anchor="middle" color={i === 11 && burn > 0.3 ? AMBER : SOFT} weight={500} opacity={clamp01(g(scene.cuts) * (COLS + 2) - i) * (1 - fold * 2)}>
+            {`${i * 20}s`}
+          </Txt>
+        )))}
+      {ROW_NAMES.map((n, r) => (
+        <Txt key={n} x={G.x - 14} y={cellY(r) + RH / 2 + 8} size={24} anchor="end" color={r === HOT.r && burn > 0.3 ? AMBER : SOFT} weight={600} opacity={g(scene.rows[r]) * (1 - clamp01(fold * 2))}>
+          {n}
+        </Txt>
+      ))}
+      <Txt x={G.x + G.w / 2} y={86} size={30} anchor="middle" weight={700} opacity={g(scene.sliceNote)}>
+        12 slices × 20 s = 240 s
+      </Txt>
+      <Txt x={G.x + G.w} y={86} size={22} anchor="end" color={DIM} weight={500} opacity={g(scene.sliceNote)}>
+        an example
+      </Txt>
+
+      {/* line 4: the sweep */}
+      <Playhead x={G.x + G.w * sweep} y1={G.y - 4} y2={G.y + G.h + 8} opacity={sweep > 0 && sweep < 1 ? 1 : 0} />
+      <Txt x={cellX(1) + CW / 2} y={96} size={30} anchor="middle" color={AMBER} weight={700} opacity={g(scene.busy) * (1 - g(scene.bqOut))}>
+        busy
+      </Txt>
+      <Txt x={cellX(6) + CW / 2} y={96} size={30} anchor="middle" color={SOFT} weight={700} opacity={g(scene.quiet) * (1 - g(scene.bqOut))}>
+        quiet
+      </Txt>
+      <Txt x={G.x + G.w} y={G.y + G.h + 36} size={22} anchor="end" color={DIM} weight={500} opacity={g(scene.sketch) * (1 - clamp01(fold * 2))}>
+        heat: a sketch, not data
+      </Txt>
+
+      {/* line 5: the hot cell */}
+      {g(scene.spot) > 0 && fold < 1 && (
+        <circle cx={cellX(HOT.c) + CW / 2} cy={cellY(HOT.r) + RH / 2} r={lerp(40, 120, g(scene.spot))} fill={AMBER} opacity={0.1 * g(scene.spot) * (1 - fold)} />
+      )}
+      {burn > 0 && fold === 0 && (
+        <rect x={hotFrom.x - 6 - pulse * 6} y={hotFrom.y - 6 - pulse * 6} width={hotFrom.w + 12 + pulse * 12} height={hotFrom.h + 12 + pulse * 12} rx={12} fill="none" stroke={RED} strokeWidth={3} opacity={burn * (1 - pulse * 0.6)} />
+      )}
+      <Txt x={G.x + G.w} y={96} size={30} anchor="end" color={RED} weight={700} opacity={g(scene.hotter) * (1 - clamp01(fold * 2))}>
+        one cell much hotter
+      </Txt>
+
+      {/* line 6-8: the hot cell opens into the request, then becomes the bug */}
+      {(fold > 0 || becomes > 0) && (
+        <g>
+          {becomes > 0.02 ? (
+            <CardBody id={`${ID}-bug`} x={hot.x} y={hot.y} w={hot.w} h={hot.h} rim={mix(RED, CARD, becomes)} glow={becomes} />
+          ) : (
+            <rect x={hot.x} y={hot.y} width={hot.w} height={hot.h} rx={lerp(8, 20, open)} fill={mix(RED, '#151a2b', open)} stroke={RED} strokeWidth={3} strokeDasharray={open > 0.9 ? '12 8' : undefined} />
+          )}
+          <Txt x={PANEL_R.x + 30} y={PANEL_R.y + 44} size={22} color={DIM} weight={600} opacity={panelText * g(scene.reqHead)}>
+            request
+          </Txt>
+          <Txt x={PANEL_R.x + 30} y={PANEL_R.y + 88} size={34} family={mono} weight={700} opacity={panelText}>
+            {'POST /api/payment'.slice(0, Math.round(17 * g(scene.post)))}
+          </Txt>
+          <Txt x={PANEL_R.x + 30} y={PANEL_R.y + 136} size={22} color={DIM} weight={600} opacity={panelText * g(scene.resHead)}>
+            response
+          </Txt>
+          <Txt x={PANEL_R.x + 30} y={PANEL_R.y + 192} size={34} weight={700} opacity={panelText * g(scene.status)}>
+            status <tspan fill={RED} fontSize={56} fontWeight={800}>500</tspan>
+          </Txt>
+          <Txt x={PANEL_R.x + PANEL_R.w - 28} y={PANEL_R.y + 188} size={22} anchor="end" color={SOFT} weight={500} opacity={panelText * g(scene.hbt)}>
+            headers · body · timing
+          </Txt>
+          {/* the bug */}
+          {g(scene.crit) > 0 && (
+            <g transform={`translate(${CARD_R.x + 96},${CARD_R.y + 48}) scale(${lerp(0.6, 1, g(scene.crit))})`} opacity={Math.min(1, g(scene.crit) * 2)}>
+              <rect x={-70} y={-22} width={140} height={44} rx={22} fill={RED} />
+              <text x={0} y={9} fontSize={24} fontWeight={800} fontFamily={ui} fill="#1a0b0b" textAnchor="middle">
+                critical
+              </text>
+            </g>
+          )}
+          <Txt x={CARD_R.x + 28} y={CARD_R.y + 118} size={30} weight={700} opacity={becomes}>
+            {TITLE.slice(0, titleN)}
+          </Txt>
+          <Txt x={CARD_R.x + 28} y={CARD_R.y + 196} size={22} family={mono} color={TAPE} weight={600} opacity={g(scene.ids)}>
+            bug-001 · run-001 · rec b5f2a3c1…
+          </Txt>
+        </g>
+      )}
+
+      {/* line 7: the pin and the point link */}
+      {g(scene.pin) > 0 && (
+        <g>
+          {pinU >= 1 && <line x1={PIN_X} y1={T2.y - 14} x2={PIN_X} y2={T2.y + T2.h + 4} stroke={INK} strokeWidth={3} />}
+          <circle cx={pinX} cy={pinY} r={15} fill={RED} stroke={HALO} strokeWidth={3} />
+          <circle cx={pinX - 4} cy={pinY - 4} r={4} fill="#fff" opacity={0.6} />
+        </g>
+      )}
+      {linkU > 0 && out7 > 0 && (
+        <g opacity={out7}>
+          <rect x={PIN_X - 28 - 560 * linkU} y={T2.y - 48} width={560 * linkU} height={44} rx={22} fill="#141a2a" stroke={TAPE} strokeWidth={2.5} />
+          <Txt x={PIN_X - 48} y={T2.y - 17} size={24} anchor="end" color={INK} weight={600} opacity={clamp01(linkU * 2 - 1)}>
+            point link = an address to one moment
+          </Txt>
+        </g>
+      )}
+      <Txt x={PIN_X + 50} y={T2.y + T2.h + 36} size={24} anchor="end" color={SOFT} weight={500} opacity={g(scene.at341) * out7}>
+        3m41s into the run (an example)
+      </Txt>
+      {g(scene.cursor) > 0 && out7 > 0 && (
+        <g opacity={out7}>
+          {clickAge > 0 && clickAge < 1 && <circle cx={curX} cy={curY} r={10 + 26 * clickAge} fill="none" stroke={INK} strokeWidth={3} opacity={1 - clickAge} />}
+          <path d={`M${curX},${curY} l0,30 l8,-8 l7,15 l6,-3 l-7,-15 l12,0 Z`} fill={INK} stroke={HALO} strokeWidth={2} />
+        </g>
+      )}
+      <Playhead x={tapeX(T2.x, T2.w, T2.h, lerp(0.3, PIN_U, jump))} y1={T2.y - 4} y2={T2.y + T2.h + 6} color={TAPE_HI} opacity={g(scene.playOn) * out7} />
+
+      {/* line 0-2: before the grid */}
+      <Agent x={80} y={190} s={1} opacity={1 - clamp01(unroll * 2)} />
+      <Txt x={T0.x + T0.w} y={T0.y - 20} size={24} anchor="end" family={mono} color={TAPE} weight={600} opacity={g(scene.tapeIn) * (1 - clamp01(unroll * 2))}>
+        recording b5f2a3c1…
+      </Txt>
+      {g(scene.q) > 0 && (
+        <g opacity={g(scene.q)}>
+          <Txt x={640} y={340} size={40} anchor="middle" weight={700}>
+            what happened in there?
+          </Txt>
+          <Txt x={640} y={480} size={130} anchor="middle" weight={800} color={TAPE} opacity={0.75 + 0.25 * Math.sin(turn * 3)}>
+            ?
+          </Txt>
+        </g>
+      )}
+      {memo > 0 && (
+        <g opacity={memo} transform={`translate(${mcx},${mcy}) scale(${memoK}) translate(${-mcx},${-mcy})`}>
+          <rect x={MEMO.x} y={MEMO.y} width={MEMO.w} height={MEMO.h} rx={18} fill="#1a1f2e" stroke={DIM} strokeWidth={2.5} strokeDasharray={crumble > 0 ? '10 8' : undefined} />
+          <Txt x={MEMO.x + 30} y={MEMO.y + 48} size={28} color={SOFT} weight={600} opacity={1 - clamp01(sum * 3)}>
+            the agent's memory
+          </Txt>
+          {crumble <= 0
+            ? BARS.map((b, i) => <rect key={i} x={b.x} y={b.y} width={b.w} height={16} rx={8} fill="#64748b" opacity={0.75} />)
+            : CRUMBS.map((c, i) => {
+                const a = clamp01((crumble - c.delay) / 0.6);
+                const tt = a * 1.4;
+                return (
+                  <rect key={i} x={c.x + c.vx * tt} y={BARS[c.bi].y + c.vy * tt + 160 * tt * tt} width={c.w} height={16} rx={4} fill="#64748b" opacity={0.75 * (1 - a)} />
+                );
+              })}
+        </g>
+      )}
+      <Txt x={640} y={318} size={30} anchor="middle" weight={700} opacity={g(scene.summary) * memo}>
+        memory = a summary
+      </Txt>
+      <Txt x={640} y={474} size={30} anchor="middle" color={RED} weight={700} opacity={g(scene.lost) * memo}>
+        details lost
+      </Txt>
+      {/* line 2 */}
+      <Playhead x={tapeX(T0.x, T0.w, T0.h, stepPos)} y1={T0.y - 6} y2={T0.y + T0.h + 8} color={INK} opacity={g(scene.reread) * (1 - out2)} />
+      <Txt x={640} y={360} size={34} anchor="middle" weight={700} opacity={g(scene.reread) * (1 - out2)}>
+        re-read the recording
+      </Txt>
+
+      {/* line 8: the anchor thread */}
+      <Thread a={[PIN_X, CARD_R.y + 2]} b={[PIN_X, T2.y + T2.h + 2]} grow={g(scene.anchor)} bend={0} width={3.5} />
+
+      {/* line 9: no memory needed; every fact off the tape */}
+      {g(scene.ghost) > 0 && (
+        <g opacity={g(scene.ghost)}>
+          <rect x={80} y={290} width={300} height={130} rx={16} fill="#1a1f2e" stroke={DIM} strokeWidth={2.5} />
+          <Txt x={104} y={334} size={24} color={SOFT} weight={600}>
+            the agent's memory
+          </Txt>
+          {[0, 1].map((r) => (
+            <rect key={r} x={104} y={358 + r * 30} width={r ? 170 : 230} height={14} rx={7} fill="#64748b" opacity={0.7} />
+          ))}
+          <path d={`M90,300 L370,410 M370,300 L90,410`} stroke={RED} strokeWidth={6} strokeLinecap="round" strokeDasharray="400" strokeDashoffset={400 * (1 - g(scene.cross))} />
+        </g>
+      )}
+      {[
+        { y: CARD_R.y + 48, u: 0.36 },
+        { y: CARD_R.y + 108, u: 0.24 },
+        { y: CARD_R.y + 190, u: 0.12 },
+      ].map((f, i) => (
+        <Thread key={i} a={[CARD_R.x - 2, f.y]} b={[tapeX(T2.x, T2.w, T2.h, f.u), T2.y + T2.h + 2]} grow={clamp01(facts * 1.5 - i * 0.25)} bend={-0.18} width={3} />
+      ))}
+      <Txt x={90} y={330} size={30} color={TAPE} weight={700} opacity={g(scene.factLabel)}>
+        every fact came
+      </Txt>
+      <Txt x={90} y={368} size={30} color={TAPE} weight={700} opacity={g(scene.factLabel)}>
+        off the tape
+      </Txt>
+      <Txt x={90} y={434} size={24} color={SOFT} weight={600} opacity={g(scene.judge)}>
+        judge model:
+      </Txt>
+      <Txt x={90} y={466} size={24} color={SOFT} weight={600} opacity={g(scene.judge)}>
+        does the evidence support it?
+      </Txt>
     </>
   );
-}
-
-export function Render({ s }: { s: SceneState }) {
-  return <Camera {...s.get(scene.cam)}>{renderFrame(s)}</Camera>;
 }
 export const vizScene = () => scene;

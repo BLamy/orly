@@ -5,6 +5,44 @@
   "subtitle": "How a Replay QA project grows from testing production to closing the loop on your laptop",
   "animal": "animal.webp",
   "accent": "#3a8b3a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,16 +52,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        7.837,
-        14.477,
-        22.395,
-        28.688,
-        35.166,
-        42.619,
-        50.119,
-        56.215
+        11.015,
+        20.077,
+        30.758,
+        40.068,
+        52.499,
+        62.125,
+        72.323,
+        80.084
       ],
-      "duration": 63.018
+      "duration": 88.103
     },
     {
       "number": 2,
@@ -33,16 +71,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        6.85,
-        16.115,
-        22.907,
-        32.242,
-        36.851,
-        43.515,
-        51.549,
-        58.155
+        8.401,
+        18.71,
+        26.809,
+        37.426,
+        43.879,
+        52.011,
+        62.045,
+        72.318
       ],
-      "duration": 62.462
+      "duration": 81.274
     },
     {
       "number": 3,
@@ -52,15 +90,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        7.465,
-        12.759,
-        19.958,
-        27.551,
-        33.496,
-        42.366,
-        50.144
+        9.244,
+        15.428,
+        25.009,
+        33.36,
+        41.009,
+        51.761,
+        60.96
       ],
-      "duration": 53.964
+      "duration": 65.988
     },
     {
       "number": 4,
@@ -70,15 +108,15 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        6.211,
-        13.978,
-        21.118,
-        28.375,
-        35.875,
-        40.843,
-        47.461
+        8.49,
+        17.81,
+        26.934,
+        36.091,
+        45.352,
+        52.192,
+        61.026
       ],
-      "duration": 51.966
+      "duration": 66.656
     },
     {
       "number": 5,
@@ -88,14 +126,14 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        5.596,
-        10.67,
-        18.576,
-        26.099,
-        33.169,
-        43.235
+        6.682,
+        12.479,
+        21.665,
+        30.494,
+        38.652,
+        50.705
       ],
-      "duration": 50.107
+      "duration": 60.409
     }
   ]
 }

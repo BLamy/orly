@@ -5,6 +5,44 @@
   "subtitle": "Rewards from executable checks — and the cliff between a solver and a lock pick",
   "animal": "animal.webp",
   "accent": "#1f6fb2",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,16 +52,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        14.721,
-        30.476,
-        43.328,
-        58.05,
-        72.167,
-        85.24,
-        94.795,
-        108.321
+        16.13,
+        32.022,
+        46.703,
+        63.201,
+        78.981,
+        93.553,
+        109.246,
+        124.826
       ],
-      "duration": 121.765
+      "duration": 140.25
     },
     {
       "number": 2,
@@ -33,16 +71,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        15.163,
-        25.832,
-        40.507,
-        53.44,
-        66.212,
-        78.762,
-        91.313,
-        103.7
+        16.791,
+        30.966,
+        47.273,
+        61.721,
+        77.662,
+        93.104,
+        107.412,
+        122.321
       ],
-      "duration": 115.728
+      "duration": 136.999
     },
     {
       "number": 3,
@@ -52,16 +90,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        13.979,
-        23.487,
-        34.621,
-        47.799,
-        58.956,
-        69.893,
-        81.329,
-        94.564
+        16.026,
+        26.991,
+        39.554,
+        54.319,
+        67.436,
+        79.862,
+        88.02,
+        103.97
       ],
-      "duration": 106.116
+      "duration": 117.401
     },
     {
       "number": 4,
@@ -71,16 +109,16 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        12.759,
-        25.449,
-        38.092,
-        52.349,
-        61.615,
-        72.865,
-        84.172,
-        97.501
+        14.329,
+        29.214,
+        42.539,
+        58.199,
+        67.505,
+        82.301,
+        94.963,
+        110.206
       ],
-      "duration": 108.902
+      "duration": 123.49
     },
     {
       "number": 5,
@@ -90,16 +128,16 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        14.164,
-        26.726,
-        41.053,
-        55.612,
-        69.752,
-        81.49,
-        96.548,
-        110.794
+        15.557,
+        29.702,
+        43.909,
+        58.805,
+        73.901,
+        87.159,
+        104.024,
+        116.436
       ],
-      "duration": 125.155
+      "duration": 134.659
     }
   ]
 }

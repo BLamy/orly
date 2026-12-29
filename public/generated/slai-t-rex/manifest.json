@@ -4,6 +4,44 @@
   "title": "Training T-Rex",
   "animal": "animal.webp",
   "accent": "#3a8b3a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -13,17 +51,17 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        6.943,
-        14.698,
-        21.885,
-        30.802,
-        38.952,
-        45.732,
-        52.907,
-        59.781,
-        67.548
+        12.361,
+        21.144,
+        29.959,
+        41.166,
+        50.459,
+        58.32,
+        66.662,
+        78.685,
+        95.543
       ],
-      "duration": 75.465
+      "duration": 105.213
     },
     {
       "number": 2,
@@ -33,17 +71,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        7.187,
-        13.607,
-        19.528,
-        24.427,
-        30.812,
-        35.05,
-        40.472,
-        46.556,
-        53.556
+        7.985,
+        17.511,
+        24.367,
+        30.326,
+        37.791,
+        44.066,
+        51.503,
+        58.061,
+        69.005
       ],
-      "duration": 62.972
+      "duration": 80.083
     },
     {
       "number": 3,
@@ -53,17 +91,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        7.79,
-        19.284,
-        27.759,
-        34.504,
-        42.109,
-        50.572,
-        58.409,
-        65.607,
-        75.046
+        10.662,
+        23.287,
+        32.991,
+        40.868,
+        49.68,
+        59.365,
+        68.215,
+        76.793,
+        86.023
       ],
-      "duration": 83.081
+      "duration": 95.612
     },
     {
       "number": 4,
@@ -73,17 +111,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        8.173,
-        15.302,
-        20.677,
-        29.025,
-        36.27,
-        46.103,
-        53.464,
-        59.187,
-        65.572
+        9.279,
+        17.381,
+        23.693,
+        33.204,
+        43.646,
+        54.738,
+        66.672,
+        79.614,
+        92.956
       ],
-      "duration": 74.675
+      "duration": 105.419
     }
   ]
 }

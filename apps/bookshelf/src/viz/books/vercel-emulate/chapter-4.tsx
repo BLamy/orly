@@ -1,495 +1,799 @@
-// Minting the Identity
-//
-// Grounding: @emulators/github routes/oauth.ts — POST /login/oauth/callback
-// (randomBytes(20) code → pendingCodes map with PENDING_CODE_TTL_MS = 10 min,
-// 302 back to redirect_uri with ?code&state) and POST /login/oauth/access_token
-// (constantTimeSecretEqual(client_secret), pending code consumed and deleted,
-// "gho_" + randomBytes token minted into the TokenMap, oauthGrant recorded);
-// @emulators/core middleware/auth.ts authMiddleware (Bearer → tokenMap →
-// authUser); examples/oauth callback route (token exchange + user info fetch
-// → Session), examples/oauth/src/lib/session.ts encodeSession (JSON →
-// base64url cookie), examples/oauth/src/app/dashboard/page.tsx.
-//
-// Centerpiece: a mint. The click stamps a one-time code into a pending tray
-// under a ten-minute timer; the code rides back to the app, is traded server
-// to server (secret compared in constant time), burns on use, and a fresh
-// token coin is struck into the token map. The app spends the coin once on
-// the user endpoint and FOLDS the returned profile into a session cookie.
+// Vercel Emulate, chapter 4: one identity, octocat, as a big card that changes clothes — picker button, code
+// ticket, token key, profile, session cookie, dashboard greeting — while the emulator's two memory tables (pending
+// codes, token map) fill and empty under it.
+import type { ReactNode } from 'react';
+import { Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { TimerArc, Zone } from '../../primitives';
+  APP_LT,
+  AppBox,
+  Arc,
+  Avatar,
+  BAD,
+  Browser,
+  CODE,
+  CODE_LT,
+  COOKIE_LT,
+  CastDefs,
+  Check,
+  Clock,
+  Cookie,
+  Cross,
+  Cues,
+  DIM,
+  EMU_LT,
+  GOOD,
+  Glow,
+  INK,
+  MONO,
+  Motes,
+  OCTO_LT,
+  Page,
+  Road,
+  T,
+  TOKEN_LT,
+  Tag,
+  Ticket,
+  TokenKey,
+  Tower,
+  clamp,
+  lerp,
+  makeMotes,
+  mix,
+  qbez,
+  towerGeo,
+} from './cast';
+import recording from './chapter-4.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+const voice = voiceTrack(recording);
+const ID = 'vercel-emulate-4';
+const MOTES = makeMotes(mulberry32(44));
 
-// ---------------------------------------------------------------------------
-// Layout — emulator mint on the left, the app on the right, one corridor.
-// Both zones stay inside the stage with the camera held wide: a push would
-// crop the tall emulator zone, so emphasis comes from dimming, not zoom.
-// ---------------------------------------------------------------------------
+const ROAD_Y = 330;
+const APP = { x: 50, y: 110, w: 210, h: 170 };
+const TW = towerGeo(1105, ROAD_Y, 210, 270);
+const CARD = { x: 600, y: 180 };
+const PEND = { x: 370, y: 372, w: 330, h: 122 };
+const TMAP = { x: 720, y: 372, w: 330, h: 122 };
+const TMAP_BIG = { x: 560, y: 150, s: 1.25 };
+const DOOR = { x: 960, y: 292 };
+const CAR_S = 1;
+const CAR_AT = { tower: 900, app: 400 };
+const roofY = ROAD_Y - (104 + 16) * CAR_S - 34;
+const SECRET = 'emu_github_client_secret';
 
-const EMU = { x: 60, y: 92, w: 520, h: 476 } as const;
-const APP = { x: 700, y: 92, w: 520, h: 476 } as const;
+// crumbs for the destroyed code, made once
+const rand = mulberry32(404);
+const CRUMBS = Array.from({ length: 26 }, () => ({ dx: (rand() - 0.5) * 260, dy: 40 + rand() * 120, r: 2 + rand() * 4, rot: rand() * 360 }));
 
-const TRAY = { x: 96, y: 136, w: 300, h: 104 } as const;
-const CHIP = { x: TRAY.x + 16, y: TRAY.y + 42, w: 232, h: 40 } as const;
-const TIMER = { cx: 470, cy: 188, r: 30 } as const;
-const SECRET = { x: 96, y: 272, w: 448, h: 116 } as const;
-const TOKMAP = { x: 96, y: 420, w: 448, h: 120 } as const;
+type Wear = 'seed' | 'button' | 'ticket' | 'key' | 'profile' | 'cookie' | 'greet';
 
-const CB = { x: 736, y: 136, w: 448, h: 62 } as const;
-const PROFILE = { x: 736, y: 250, w: 380, h: 152 } as const;
-const COOKIE = { x: 756, y: 460, w: 408, h: 48 } as const;
-const BADGE = { x: 1016, y: 520, w: 148, h: 34 } as const;
-
-// corridors (stage coords)
-const CARRY_PATH = [
-  { x: TRAY.x + TRAY.w - 10, y: 168 },
-  { x: 640, y: 168 },
-  { x: CB.x - 14, y: 168 },
-] as const;
-const XCHG_PATH = [
-  { x: CB.x + 40, y: CB.y + CB.h + 12 },
-  { x: 640, y: 232 },
-  { x: SECRET.x + SECRET.w - 6, y: 310 },
-] as const;
-const COIN_PATH = [
-  { x: TOKMAP.x + TOKMAP.w - 10, y: 452 },
-  { x: 660, y: 430 },
-  { x: PROFILE.x + 20, y: 402 },
-] as const;
-
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-function along(pts: readonly { x: number; y: number }[], u: number): { x: number; y: number } {
-  const f = clamp01(u) * (pts.length - 1);
-  const i = Math.min(Math.floor(f), pts.length - 2);
-  const t = f - i;
-  return {
-    x: pts[i].x + (pts[i + 1].x - pts[i].x) * t,
-    y: pts[i].y + (pts[i + 1].y - pts[i].y) * t,
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Timeline (~96s, eleven beats).
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_WIDE, cameraInterp);
+  voice.captions(tl);
+  const c = new Cues(tl);
+  const on = (l: number, w: string) => voice.on(l, w);
+  const at = (l: number) => voice.at(l);
+  const end = (l: number) => voice.end(l);
+  const D = voice.duration;
 
-  const zonesU = tl.channel('zonesU', 0); // both party zones
-  const codeU = tl.channel('codeU', 0); // code stamped into the tray
-  const timerU = tl.channel('timerU', 1); // TTL arc, remaining fraction
-  const carryU = tl.channel('carryU', 0); // browser carries code to the app
-  const xchgU = tl.channel('xchgU', 0); // app → emulator token exchange
-  const secretU = tl.channel('secretU', 0); // constant-time comparison
-  const burnU = tl.channel('burnU', 0); // the code is consumed
-  const coinU = tl.channel('coinU', 0); // token minted + row appears
-  const spendU = tl.channel('spendU', 0); // token spent on the user endpoint
-  const profileU = tl.channel('profileU', 0); // the seeded profile arrives
-  const foldU = tl.channel('foldU', 0); // JSON folds into the cookie
-  const dashU = tl.channel('dashU', 0); // dashboard verdict
-  const dimU = tl.channel('dimU', 0);
-  const recapU = tl.channel('recapU', 0); // journey strip
+  c.to('life', D, 0, D, ease.linear);
+  c.set('cardX', CARD.x, 0);
+  c.set('cardY', CARD.y, 0);
+  c.set('cardS', 1.12, 0);
+  c.set('carX', CAR_AT.tower, 0);
+  c.set('mapPose', 0, 0);
 
-  // — beat 1 · the click leaves the picker —
-  tl.caption({
-    at: 0.5,
-    dur: 5.6,
-    text: 'The click leaves the picker, and the emulator starts doing exactly what the real provider would do: it mints a one-time code.',
-  });
-  tl.tween(zonesU, 1, { at: 0.7, dur: 1.3, ease: ease.draw });
-  tl.tween(codeU, 1, { at: 3.4, dur: 0.7, ease: ease.pop });
-  tl.hold(6.1, 0.5);
+  // ── line 0: the click leaves the picker; a one-time code is minted
+  c.in('world', 0, 0.5);
+  c.in('cardO', 0, 0.5);
+  c.in('release', on(0, 'leaves') - 0.1, 0.5);
+  c.in('mintLbl', on(0, 'mints') - 0.05, 0.5);
+  c.in('exNote2', on(0, 'mints') + 0.3, 0.5);
+  c.out('exNote2', at(10), 0.5);
 
-  // — beat 2 · pending, and expiring —
-  tl.caption({
-    at: 6.6,
-    dur: 6.6,
-    text: 'The code is random, remembered in a pending map next to the chosen login, and it expires in ten minutes — the emulator is exactly as nervous as a real provider.',
-  });
-  tl.tween(timerU, 0.965, { at: 6.6, dur: 6.0, ease: ease.linear });
-  tl.hold(13.2, 0.5);
+  // ── line 1: pending map, ten minutes
+  c.in('pend', on(1, 'remembered') - 0.1, 0.6);
+  c.in('pendRow', on(1, 'pending') - 0.1, 0.9, ease.move);
+  c.in('clock', on(1, 'expires') - 0.15, 0.5, ease.pop);
+  c.in('sum', on(1, 'ten') - 0.1, 0.5);
+  c.out('mintLbl', at(1) + 1.5, 0.4);
+  c.out('sum', at(2), 0.5);
+  c.in('clockSmall', at(2), 0.9, ease.move);
 
-  // — beat 3 · the browser carries it home —
-  tl.caption({
-    at: 13.7,
-    dur: 5.8,
-    text: 'The browser is bounced back to your app’s callback address, carrying the code and the state it left with.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 13.9, dur: 1.3, ease: ease.move });
-  tl.tween(carryU, 1, { at: 14.9, dur: 2.2, ease: ease.move });
-  tl.tween(timerU, 0.955, { at: 13.7, dur: 5.4, ease: ease.linear });
-  tl.hold(19.5, 0.5);
+  // ── line 2: back to your app with code and state
+  c.in('road', at(2), 0.6);
+  c.in('car', on(2, 'browser') - 0.2, 0.4);
+  c.in('toCar', on(2, 'browser') - 0.2, 0.6, ease.move);
+  c.move('carX', CAR_AT.app, on(2, 'goes back') - 0.1, 1.7);
+  c.in('chipCode', on(2, 'code') - 0.1, 0.4, ease.pop);
+  c.in('chipState', on(2, 'state') - 0.1, 0.4, ease.pop);
+  c.in('gate', on(2, 'state#2') - 0.3, 0.5);
+  c.in('stateOk', on(2, 'state#2'), 0.5);
+  c.in('forged', on(2, 'isn') - 0.1, 0.6, ease.move);
+  c.in('stop', on(2, 'Stop') - 0.1, 0.5, ease.pop);
+  c.in('exNote', on(2, 'example') - 0.1, 0.5);
 
-  // — beat 4 · the quiet leg —
-  tl.caption({
-    at: 20.0,
-    dur: 5.8,
-    text: 'Now the quiet part: your server trades the code for a token, server to server. The browser never sees this leg.',
-  });
-  tl.tween(xchgU, 1, { at: 21.0, dur: 2.0, ease: ease.move });
-  tl.hold(25.8, 0.5);
+  // ── line 3: server to server
+  c.out('gate', at(3), 0.5);
+  c.out('car', on(3, 'quiet') - 0.1, 0.6);
+  c.in('s2s', on(3, 'server') - 0.1, 1.0, ease.draw);
+  c.in('fly', on(3, 'trades') - 0.1, 1.6, ease.move);
+  c.in('s2sLbl', on(3, 'server#2') - 0.1, 0.5);
+  c.in('curtain', on(3, 'browser') - 0.1, 0.7);
+  c.out('exNote', at(3) + 1.0, 0.5);
 
-  // — beat 5 · the secret, compared in constant time —
-  tl.caption({
-    at: 26.3,
-    dur: 6.4,
-    text: 'First the emulator checks the client secret — compared in constant time, the same defensive habit real providers have.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 26.5, dur: 1.2, ease: ease.move });
-  tl.tween(secretU, 1, { at: 27.5, dur: 2.4, ease: ease.move });
-  tl.hold(32.7, 0.6);
+  // ── line 4: client secret, constant time
+  c.out('curtain', at(4) + 0.4, 0.5);
+  c.out('s2sLbl', at(4), 0.4);
+  c.in('secret', on(4, 'client secret') - 0.1, 0.5);
+  c.in('scan', on(4, 'compared') - 0.1, 2.6, ease.linear);
+  c.in('ctLbl', on(4, 'constant') - 0.1, 0.5);
+  c.in('match', on(4, 'compared') + 2.5, 0.5, ease.pop);
 
-  // — beat 6 · one code, one use —
-  tl.caption({
-    at: 33.3,
-    dur: 6.4,
-    text: 'Then the code is looked up and destroyed. One code, one use. Replay it and you get the same error text the real provider would send you.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 33.5, dur: 1.2, ease: ease.move });
-  tl.tween(burnU, 1, { at: 35.0, dur: 1.4, ease: ease.move });
-  tl.hold(39.7, 0.5);
+  // ── line 5: looked up, destroyed; replay refused
+  c.out('secret', at(5) + 0.4, 0.5);
+  c.out('s2s', at(5), 0.5);
+  c.in('lookup', on(5, 'looked') - 0.1, 0.7, ease.move);
+  c.in('destroy', on(5, 'destroyed') - 0.1, 1.2, ease.enter);
+  c.in('oneUse', on(5, 'One code') - 0.1, 0.5);
+  c.in('replay', on(5, 'Replay') - 0.1, 1.2, ease.linear);
+  c.in('errText', on(5, 'error') - 0.15, 0.5);
+  c.out('pend', on(5, 'Replay') - 0.1, 0.5);
+  c.set('pendO', 1, 0);
 
-  // — beat 7 · the coin is struck —
-  tl.caption({
-    at: 40.2,
-    dur: 6.6,
-    text: 'In its place a fresh access token is struck — and written into the token map, pointing at octocat, carrying the scopes the request asked for.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 40.4, dur: 1.3, ease: ease.move });
-  tl.tween(coinU, 1, { at: 41.6, dur: 1.6, ease: ease.move });
-  tl.hold(46.8, 0.5);
+  // ── line 6: a fresh token, written into the map
+  c.out('oneUse', at(6), 0.4);
+  c.out('errText', at(6) + 0.3, 0.4);
+  c.in('cardO2', on(6, 'fresh') - 0.1, 0.6, ease.pop);
+  c.in('exKey', on(6, 'struck') - 0.1, 0.4);
+  c.in('tmap', on(6, 'written') - 0.15, 0.5);
+  c.in('tRow', on(6, 'written') - 0.05, 0.9, ease.move);
+  c.in('tPoint', on(6, 'pointing') - 0.1, 0.5);
+  c.in('tScope', on(6, 'scopes') - 0.15, 0.5);
 
-  // — beat 8 · the injection point —
-  tl.caption({
-    at: 47.3,
-    dur: 6.0,
-    text: 'That map is the injection point. The token means nothing anywhere else on earth — but inside this emulator, it simply is octocat.',
-  });
-  tl.hold(53.3, 0.6);
+  // ── line 7: the injection point
+  c.out('exKey', at(7), 0.3);
+  c.move('mapPose', 1, at(7), 1.0);
+  c.move('cardX', 400, at(7), 1.0);
+  c.move('cardY', 200, at(7), 1.0);
+  c.move('cardS', 0.8, at(7), 1.0);
+  c.in('inj', on(7, 'injection') - 0.1, 0.6);
+  c.in('outside', on(7, 'nothing') - 0.1, 0.5);
+  c.in('melt', on(7, 'inside') - 0.1, 1.4, ease.move);
+  c.in('isOcto', on(7, 'simply') - 0.1, 0.6, ease.pop);
+  c.in('mem', on(7, 'is octocat') + 0.3, 0.5);
 
-  // — beat 9 · the token is spent —
-  tl.caption({
-    at: 53.9,
-    dur: 6.4,
-    text: 'Your app spends the token once on the user endpoint. The middleware looks it up in the map, and the seeded profile comes back as plain data.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 54.1, dur: 1.3, ease: ease.move });
-  tl.tween(spendU, 1, { at: 54.9, dur: 1.8, ease: ease.move });
-  tl.tween(profileU, 1, { at: 57.1, dur: 1.4, ease: ease.move });
-  tl.hold(60.3, 0.5);
+  // ── line 8: spent once on the user endpoint
+  c.out('inj', at(8), 0.4);
+  c.out('outside', at(8), 0.4);
+  c.out('isOcto', at(8) + 0.3, 0.4);
+  c.out('mem', at(8) + 0.3, 0.4);
+  c.move('mapPose', 0, at(8), 0.9);
+  c.set('cardX', CARD.x, at(8));
+  c.set('cardY', CARD.y, at(8));
+  c.set('cardS', 1.12, at(8));
+  c.in('getUser', on(8, 'spends') - 0.1, 1.0, ease.draw);
+  c.in('bearer', on(8, 'token') - 0.1, 0.5);
+  c.in('lens', on(8, 'middleware') - 0.1, 0.9, ease.move);
+  c.out('lens', on(8, 'seeded') + 0.6, 0.4);
+  c.out('getLbl', on(8, 'seeded') - 0.1, 0.4);
+  c.set('getLbl', 1, 0);
+  c.in('profile', on(8, 'seeded') - 0.1, 1.0, ease.move);
 
-  // — beat 10 · folded into a cookie —
-  tl.caption({
-    at: 60.8,
-    dur: 6.8,
-    text: 'The app folds that identity into a session cookie — the profile is encoded and handed to the browser. From here on, the app trusts the cookie, not the provider.',
-  });
-  tl.tween(foldU, 1, { at: 62.0, dur: 1.8, ease: ease.move });
-  tl.tween(dashU, 1, { at: 64.4, dur: 0.7, ease: ease.pop });
-  tl.hold(67.6, 0.6);
+  // ── line 9: folded into the session cookie
+  c.out('getUser', at(9), 0.5);
+  c.out('bearer', at(9), 0.4);
+  c.in('encoded', on(9, 'encoded') - 0.1, 0.5);
+  c.in('car2', on(9, 'handed') - 0.6, 0.5);
+  c.in('toCar2', on(9, 'handed') - 0.1, 0.9, ease.move);
+  c.in('trust', on(9, 'trusts') - 0.1, 0.8);
+  c.out('encoded', on(9, 'trusts') - 0.4, 0.4);
+  c.in('encCode', on(9, 'encoded') - 0.1, 0.5);
+  c.out('encCode', on(9, 'handed') - 0.7, 0.4);
 
-  // — beat 11 · the whole injection, end to end —
-  tl.caption({
-    at: 68.2,
-    dur: 7.6,
-    text: 'And that is the whole injection: a seed entry became a picker button, the button became a code, the code became a token, and the token became a session. The dashboard greets octocat.',
-  });
-  tl.tween(dimU, 1, { at: 68.6, dur: 1.2, ease: ease.move });
-  tl.tween(cam, CAM_WIDE, { at: 68.6, dur: 1.4, ease: ease.move });
-  tl.tween(recapU, 1, { at: 70.0, dur: 2.8, ease: ease.move });
-  tl.hold(75.8, 1.6);
+  // ── line 10: the whole chain; the dashboard greets octocat
+  for (const k of ['tmap', 'encoded', 'car2', 'road', 'clockSmall']) c.out(k, at(10), 0.6);
+  c.out('world', on(10, 'seed') - 0.4, 0.6);
+  c.out('toCar2', at(10) + 0.2, 0.9, ease.move);
+  c.in('chain', on(10, 'seed') - 0.1, 0.4);
 
-  return {
-    tl,
-    cam,
-    zonesU,
-    codeU,
-    timerU,
-    carryU,
-    xchgU,
-    secretU,
-    burnU,
-    coinU,
-    spendU,
-    profileU,
-    foldU,
-    dashU,
-    dimU,
-    recapU,
-  };
+  return { tl, c };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
+// what the card wears, and when (computed once; the picture reads it from the clock)
+const WEAR: [number, Wear][] = [
+  [0, 'button'],
+  [voice.on(0, 'mints') - 0.05, 'ticket'],
+  [voice.on(6, 'fresh') - 0.1, 'key'],
+  [voice.on(8, 'seeded') + 0.6, 'profile'],
+  [voice.on(9, 'folds') - 0.05, 'cookie'],
+  [voice.on(10, 'seed') - 0.05, 'seed'],
+  [voice.on(10, 'picker') - 0.05, 'button'],
+  [voice.on(10, 'code') - 0.05, 'ticket'],
+  [voice.on(10, 'token') - 0.05, 'key'],
+  [voice.on(10, 'session') - 0.05, 'cookie'],
+  [voice.on(10, 'dashboard') - 0.1, 'greet'],
+];
+const CHAIN: { w: Wear; label: string; at: number }[] = [
+  { w: 'seed', label: 'seed', at: WEAR[5][0] },
+  { w: 'button', label: 'button', at: WEAR[6][0] },
+  { w: 'ticket', label: 'code', at: WEAR[7][0] },
+  { w: 'key', label: 'token', at: WEAR[8][0] },
+  { w: 'cookie', label: 'session', at: WEAR[9][0] },
+];
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-const RECAP = ['seed entry', 'picker click', 'one-time code', 'access token', 'session cookie'] as const;
+/** The identity in one of its wrappers, centred on (0, 0). */
+function Wrapper({ w, grey = 0, glow = 0 }: { w: Wear; grey?: number; glow?: number }): ReactNode {
+  switch (w) {
+    case 'seed':
+      return (
+        <g>
+          <Page x={-150} y={-80} w={300} h={160} />
+          <text x={-120} y={-28} fontFamily={MONO} fontSize={26} fontWeight={700} fill={EMU_LT}>
+            users:
+          </text>
+          <text x={-104} y={20} fontFamily={MONO} fontSize={28} fontWeight={700} fill={INK}>
+            - login: octocat
+          </text>
+        </g>
+      );
+    case 'button':
+      return (
+        <g>
+          <rect x={-170} y={-50} width={340} height={100} rx={22} fill={mix('#3a1a12', '#5a2418', glow)} stroke={OCTO_LT} strokeWidth={4} />
+          <Avatar id={ID} x={-110} y={0} r={34} who="octo" />
+          <T x={-60} y={14} size={40} anchor="start" weight={800} color={OCTO_LT}>
+            octocat
+          </T>
+        </g>
+      );
+    case 'ticket':
+      return (
+        <g>
+          <Ticket x={0} y={0} s={1.8} />
+          <Avatar id={ID} x={-100} y={0} r={24} who="octo" />
+        </g>
+      );
+    case 'key':
+      return (
+        <g>
+          <TokenKey id={ID} x={30} y={0} s={1.9} grey={grey > 0.5 ? 1 : 0} />
+          <g opacity={1 - grey}>
+            <Avatar id={ID} x={-164} y={0} r={22} who="octo" />
+          </g>
+        </g>
+      );
+    case 'profile':
+      return (
+        <g>
+          <rect x={-200} y={-80} width={400} height={160} rx={18} fill="#141b2b" stroke={OCTO_LT} strokeWidth={3} />
+          {[
+            ['login', 'octocat'],
+            ['name', 'The Octocat'],
+            ['email', 'octocat@github.com'],
+          ].map(([k, val], i) => (
+            <g key={k}>
+              <text x={-176} y={-28 + i * 44} fontFamily={MONO} fontSize={22} fontWeight={600} fill={DIM}>
+                {k}
+              </text>
+              <text x={-90} y={-28 + i * 44} fontFamily={MONO} fontSize={24} fontWeight={700} fill={INK}>
+                {val}
+              </text>
+            </g>
+          ))}
+        </g>
+      );
+    case 'cookie':
+      return (
+        <g>
+          <Cookie id={ID} x={0} y={0} r={82} label="" />
+          <Avatar id={ID} x={-6} y={8} r={28} who="octo" />
+        </g>
+      );
+    case 'greet':
+      return (
+        <g>
+          <Glow id={ID} k="app" x={0} y={0} r={300} ry={160} o={0.8} />
+          <rect x={-230} y={-90} width={460} height={180} rx={24} fill="#0f2e21" stroke={APP_LT} strokeWidth={4} />
+          <Avatar id={ID} x={-150} y={0} r={46} who="octo" />
+          <T x={-84} y={-4} size={46} anchor="start" weight={800} color="#eafff5">
+            The Octocat
+          </T>
+          <T x={-84} y={44} size={32} anchor="start" weight={700} color={APP_LT}>
+            @octocat
+          </T>
+        </g>
+      );
+  }
+}
 
-// A packet's label sits on a solid pill so zone borders and arrows never run through the words.
-const TAG_CH = 7.8; // advance of one 13px monospace glyph
-function Tag({ x, y, text, color }: { x: number; y: number; text: string; color: string }) {
-  const w = text.length * TAG_CH + 12;
+/** A small, wordless picture of each wrapper, for the chain. */
+function Mini({ w }: { w: Wear }) {
+  switch (w) {
+    case 'seed':
+      return (
+        <g>
+          <Page x={-30} y={-36} w={60} h={72} />
+          {[0, 1, 2].map((k) => (
+            <rect key={k} x={-20} y={-6 + k * 12} width={[34, 26, 30][k]} height={5} rx={2.5} fill={EMU_LT} opacity={0.75} />
+          ))}
+        </g>
+      );
+    case 'button':
+      return (
+        <g>
+          <rect x={-46} y={-22} width={92} height={44} rx={12} fill="#3a1a12" stroke={OCTO_LT} strokeWidth={3} />
+          <Avatar id={ID} x={-22} y={0} r={13} who="octo" />
+          <rect x={-2} y={-4} width={36} height={8} rx={4} fill={OCTO_LT} />
+        </g>
+      );
+    case 'ticket':
+      return (
+        <g transform="scale(0.62)">
+          <path d="M-75,-32 H75 V-9 A9,9 0 0 0 75,9 V32 H-75 V9 A9,9 0 0 0 -75,-9 Z" fill="#efeaff" stroke={CODE} strokeWidth={4} />
+          <rect x={-30} y={-6} width={84} height={12} rx={6} fill={CODE} opacity={0.7} />
+        </g>
+      );
+    case 'key':
+      return (
+        <g>
+          <circle cx={-34} cy={0} r={16} fill="#d946ef" stroke={TOKEN_LT} strokeWidth={3} />
+          <circle cx={-37} cy={0} r={5} fill="#0b1020" />
+          <rect x={-20} y={-12} width={64} height={24} rx={6} fill="#c026d3" stroke={TOKEN_LT} strokeWidth={3} />
+          <path d="M26,12 v8 h6 v-4 h5 v4 h5 v-8" fill="#a21caf" stroke={TOKEN_LT} strokeWidth={2} />
+        </g>
+      );
+    case 'cookie':
+      return <Cookie id={ID} x={0} y={0} r={30} label="" />;
+    default:
+      return null;
+  }
+}
+
+function wearAt(t: number): { cur: Wear; prev: Wear; mix: number } {
+  let i = 0;
+  for (let k = 0; k < WEAR.length; k++) if (t >= WEAR[k][0]) i = k;
+  const mixU = i === 0 ? 1 : clamp((t - WEAR[i][0]) / 0.45);
+  return { cur: WEAR[i][1], prev: WEAR[Math.max(0, i - 1)][1], mix: mixU };
+}
+
+function Table({ x, y, w, h, title, o, children, glow = 0 }: { x: number; y: number; w: number; h: number; title: string; o: number; children?: ReactNode; glow?: number }) {
+  if (o <= 0.001) return null;
   return (
-    <g>
-      <rect x={x - w / 2} y={y - 14} width={w} height={20} rx={6} fill={colors.BG} />
-      <text x={x} y={y} textAnchor="middle" fill={color} fontSize={13} fontFamily={MONO}>
-        {text}
-      </text>
+    <g opacity={o}>
+      {glow > 0 && <Glow id={ID} k="emu" x={x + w / 2} y={y + h / 2} r={w * 0.8} ry={h} o={glow} />}
+      <rect x={x} y={y} width={w} height={h} rx={14} fill="#1a1405" stroke={EMU_LT} strokeWidth={2.5} />
+      <T x={x + 18} y={y + 32} size={24} anchor="start" weight={750} color={EMU_LT}>
+        {title}
+      </T>
+      <line x1={x + 14} y1={y + 46} x2={x + w - 14} y2={y + 46} stroke={EMU_LT} strokeOpacity={0.25} strokeWidth={2} />
+      {children}
     </g>
   );
 }
 
+const fmt = (sec: number) => {
+  const s = Math.max(0, Math.round(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const zonesU = s.get(scene.zonesU);
-  const codeU = s.get(scene.codeU);
-  const timerU = s.get(scene.timerU);
-  const carryU = s.get(scene.carryU);
-  const xchgU = s.get(scene.xchgU);
-  const secretU = s.get(scene.secretU);
-  const burnU = s.get(scene.burnU);
-  const coinU = s.get(scene.coinU);
-  const spendU = s.get(scene.spendU);
-  const profileU = s.get(scene.profileU);
-  const foldU = s.get(scene.foldU);
-  const dashU = s.get(scene.dashU);
-  const dimU = s.get(scene.dimU);
-  const recapU = s.get(scene.recapU);
+  const v = scene.c.reader(s);
+  const t = v('life');
+  const worldO = v('world');
+  const carX = v('carX');
+  const roof: [number, number] = [carX, roofY];
 
-  // the closing panel sits on a clean stage: old content fades all the way out
-  const floorOp = 1 - dimU;
-  const pc = along(CARRY_PATH, carryU);
-  const px = along(XCHG_PATH, xchgU);
-  const pk = along(COIN_PATH, clamp01(spendU)); // the coin rides out on the spend
-  const codeOp = codeU * (1 - burnU);
+  // the card's pose
+  const wear = wearAt(t);
+  const toCar = v('toCar') * (t < voice.at(6) ? 1 : 0);
+  const toCar2 = v('toCar2');
+  let cx = v('cardX');
+  let cy = v('cardY');
+  let cs = v('cardS');
+  if (toCar > 0) {
+    const [qx, qy] = qbez([CARD.x, CARD.y], [800, 120], roof, toCar);
+    cx = qx;
+    cy = qy;
+    cs = lerp(1.12, 0.39, toCar);
+  }
+  if (toCar2 > 0) {
+    cx = lerp(CARD.x, carX, toCar2);
+    cy = lerp(CARD.y, roofY - 6, toCar2);
+    cs = lerp(1, 0.4, toCar2);
+  }
+  const melt = v('melt');
+  if (melt > 0 && t < voice.at(8)) {
+    const tx = TMAP_BIG.x + 30 + 80 * TMAP_BIG.s;
+    const ty = TMAP_BIG.y + 76 * TMAP_BIG.s;
+    cx = lerp(400, tx, melt);
+    cy = lerp(200, ty, melt);
+    cs = lerp(0.8, 0.35, melt);
+  }
+  // visible: until it rides the car (line 2), and again from the fresh token on
+  const phaseA = t < voice.at(3) ? v('cardO') : 0;
+  const phaseB = t >= voice.on(6, 'fresh') - 0.1 ? v('cardO2') * (melt > 0 && t < voice.at(8) ? 1 - clamp((melt - 0.6) / 0.4) : 1) : 0;
+  const prof = v('profile');
+  const phaseProfile = t >= voice.at(8) && t < voice.on(8, 'seeded') + 0.6 ? 0 : 1;
+  const cardO = Math.max(phaseA, phaseB) * phaseProfile;
+  const greyKey = t >= voice.on(7, 'nothing') - 0.1 && t < voice.at(8) ? 1 : 0;
+  const release = v('release');
+  const press = t < voice.on(0, 'leaves') ? 1 : 1 - release;
 
-  // constant-time bars: both fill fully in lockstep, then verdict
-  const barFill = clamp01(secretU * 1.25);
-  const verdict = clamp01(secretU * 4 - 3);
+  // the ticket in flight to the token route (line 3–5)
+  const fly = v('fly');
+  const lookup = v('lookup');
+  const destroy = v('destroy');
+  const flyO = t >= voice.at(3) && t < voice.at(6) ? clamp(fly * 4) * (1 - clamp(destroy * 3)) : 0;
+  const [fx0, fy0] = qbez([APP.x + APP.w + 40, ROAD_Y - 28], [620, ROAD_Y - 40], [DOOR.x, DOOR.y - 10], fly);
+  const rowP: [number, number] = [PEND.x + 70, PEND.y + 76];
+  const fx = lerp(fx0, rowP[0], lookup);
+  const fy = lerp(fy0, rowP[1], lookup);
+
+  // map pose
+  const mp = v('mapPose');
+  const mx = lerp(TMAP.x, TMAP_BIG.x, mp);
+  const my = lerp(TMAP.y, TMAP_BIG.y, mp);
+  const ms = lerp(1, TMAP_BIG.s, mp);
+
+  const clockSmall = v('clockSmall');
+  const clockO = v('clock') * (1 - clamp(destroy * 2)) * (t < voice.at(6) ? 1 : 0) * (t >= voice.at(10) ? 1 - v('clockSmall') : 1);
+  const left = 600 - Math.max(0, t - voice.on(1, 'expires') + 0.15);
+  const ckX = lerp(880, PEND.x + PEND.w - 28, clockSmall);
+  const ckY = lerp(160, PEND.y + 72, clockSmall);
+  const ckR = lerp(42, 17, clockSmall);
+
+  // secret compare
+  const scan = v('scan');
+  const nChar = SECRET.length;
+  const step = Math.min(nChar - 1, Math.floor(scan * nChar));
+
+  const trust = v('trust');
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <Zone x={EMU.x} y={EMU.y} w={EMU.w} h={EMU.h} label="emulator — localhost:4001" kind="group" u={zonesU} color={colors.ACCENT} dim={0.85 * dimU} />
-        <Zone x={APP.x} y={APP.y} w={APP.w} h={APP.h} label="your app — localhost:3000" kind="group" u={zonesU} color={colors.GRID} dim={0.85 * dimU} />
+    <g>
+      <defs>
+        <CastDefs id={ID} />
+      </defs>
+      <rect x={0} y={0} width={1280} height={720} fill={`url(#${ID}-vignette)`} />
+      <Motes pts={MOTES} t={t} />
 
-        <g opacity={floorOp}>
-          {/* the pending-codes tray */}
-          <g opacity={clamp01(zonesU * 1.4 - 0.3)}>
-            <rect x={TRAY.x} y={TRAY.y} width={TRAY.w} height={TRAY.h} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-            <text x={TRAY.x + 16} y={TRAY.y + 26} fill={colors.MUTED} fontSize={14} fontStyle="italic">
-              pending codes — one use each
-            </text>
-            {/* the click from the picker, before its code is stamped */}
-            {codeU < 1 && (
-              <g opacity={1 - codeU}>
-                <rect x={CHIP.x} y={CHIP.y} width={CHIP.w} height={CHIP.h} rx={9} fill="none" stroke={colors.GRID} strokeWidth={1.2} strokeDasharray="4 4" />
-                <text x={CHIP.x + 16} y={CHIP.y + 26} fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-                  picker click → octocat
-                </text>
-              </g>
-            )}
-            {/* the code chip; burns on use */}
-            <g opacity={codeOp}>
-              <rect x={CHIP.x} y={CHIP.y} width={CHIP.w} height={CHIP.h} rx={9} fill={colors.BG} stroke={burnU > 0.05 ? colors.NEGATIVE : colors.WARM} strokeWidth={1.5} />
-              <text x={CHIP.x + 16} y={CHIP.y + 26} fill={burnU > 0.05 ? colors.NEGATIVE : colors.WARM} fontSize={14} fontFamily={MONO} opacity={clamp01(1 - burnU * 3)}>
-                code 3f9a1c… → octocat
-              </text>
-            </g>
-            {burnU > 0.05 && burnU < 1 && (
-              <text x={CHIP.x + CHIP.w / 2} y={CHIP.y + 26} textAnchor="middle" fill={colors.NEGATIVE} fontSize={15} fontWeight={700} opacity={Math.sin(Math.PI * burnU)}>
-                consumed
-              </text>
-            )}
-            {burnU > 0.9 && (
-              <text x={CHIP.x + 16} y={CHIP.y + 26} fill={colors.NEGATIVE} fontSize={14} fontFamily={MONO} opacity={burnU}>
-                (empty — a replay is refused)
-              </text>
-            )}
-          </g>
+      {/* ───── the world ───── */}
+      <g opacity={worldO}>
+        <Road id={ID} x1={60} x2={TW.x + 10} y={ROAD_Y} flow={carX} o={v('road')} h={22} />
+        <AppBox id={ID} x={APP.x} y={APP.y} w={APP.w} h={APP.h} host="" screen={0.5 * trust} screenLabel={0} />
+        {trust > 0 && <Glow id={ID} k="app" x={APP.x + APP.w / 2} y={APP.y + APP.h / 2} r={220} o={trust * 0.7} />}
+        <Tower id={ID} g={TW} kind="emu" sign="localhost:4001" t={t} lit={0.2}>
+          <rect x={TW.face.x} y={TW.face.y} width={TW.face.w} height={TW.face.h} rx={12} fill="#2a1d02" stroke={EMU_LT} strokeOpacity={0.4} strokeWidth={2} />
+          <rect x={TW.face.x + 40} y={TW.face.y + 40} width={TW.face.w - 80} height={TW.face.h - 40} rx={10} fill={EMU_LT} opacity={0.14} />
+        </Tower>
+        {/* the provider goes dark: the app trusts the cookie now */}
+        {trust > 0 && <rect x={TW.x - 4} y={TW.y + 6} width={TW.w + 24} height={TW.h} rx={20} fill="#05070c" opacity={0.72 * trust} />}
+        <line x1={TW.x + TW.w / 2} y1={ROAD_Y + 4} x2={TW.x + TW.w / 2} y2={TMAP.y + 60} stroke={EMU_LT} strokeOpacity={0.35 * Math.max(v('pend') * v('pendO'), v('tmap'))} strokeWidth={3} strokeDasharray="5 7" />
+        <line x1={TW.x + TW.w / 2} y1={TMAP.y + 60} x2={TMAP.x + TMAP.w} y2={TMAP.y + 60} stroke={EMU_LT} strokeOpacity={0.35 * v('tmap') * (1 - mp)} strokeWidth={3} strokeDasharray="5 7" />
+      </g>
 
-          {/* the ten-minute clock */}
-          <g opacity={codeU}>
-            <TimerArc cx={TIMER.cx} cy={TIMER.cy} r={TIMER.r} u={timerU} color={colors.WARM} />
-            <text x={TIMER.cx} y={TIMER.cy + 5} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO}>
-              10 min
+      {/* pending codes */}
+      <Table x={PEND.x} y={PEND.y} w={PEND.w} h={PEND.h} title="pending codes" o={v('pend') * v('pendO') * worldO} glow={lookup * (1 - destroy) * 0.8}>
+        {v('pendRow') > 0 && (
+          <g opacity={clamp(v('pendRow') * 2) * (1 - clamp(destroy * 2.5))} transform={`translate(${(1 - v('pendRow')) * 60},${destroy * 10})`}>
+            <rect x={PEND.x + 10} y={PEND.y + 54} width={PEND.w - 64} height={40} rx={8} fill={EMU_LT} opacity={0.08 + 0.3 * lookup} />
+            <text x={PEND.x + 22} y={PEND.y + 82} fontFamily={MONO} fontSize={22} fontWeight={700} fill={CODE_LT}>
+              3f9a1c…
             </text>
-            <text x={TIMER.cx} y={TIMER.cy + TIMER.r + 18} textAnchor="middle" fill={colors.MUTED} fontSize={12}>
-              then it expires
+            <text x={PEND.x + 122} y={PEND.y + 82} fontFamily={MONO} fontSize={22} fill={DIM}>
+              →
             </text>
+            <Avatar id={ID} x={PEND.x + 162} y={PEND.y + 74} r={14} who="octo" />
+            <T x={PEND.x + 182} y={PEND.y + 82} size={22} anchor="start" weight={700} color={OCTO_LT}>
+              octocat
+            </T>
           </g>
-
-          {/* the secret check */}
-          <g opacity={clamp01(secretU * 2.5)}>
-            <rect x={SECRET.x} y={SECRET.y} width={SECRET.w} height={SECRET.h} rx={12} fill={colors.PANEL} stroke={verdict > 0.5 ? colors.POSITIVE : colors.GRID} strokeWidth={1.4} />
-            <text x={SECRET.x + 16} y={SECRET.y + 26} fill={colors.MUTED} fontSize={14} fontStyle="italic">
-              client secret — compared in constant time
-            </text>
-            <text x={SECRET.x + 16} y={SECRET.y + 52} fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-              sent
-            </text>
-            <rect x={SECRET.x + 70} y={SECRET.y + 40} width={330} height={14} rx={4} fill={colors.BG} stroke={colors.GRID} />
-            <rect x={SECRET.x + 70} y={SECRET.y + 40} width={330 * barFill} height={14} rx={4} fill={colors.SECONDARY} opacity={0.85} />
-            <text x={SECRET.x + 16} y={SECRET.y + 80} fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-              seeded
-            </text>
-            <rect x={SECRET.x + 70} y={SECRET.y + 68} width={330} height={14} rx={4} fill={colors.BG} stroke={colors.GRID} />
-            <rect x={SECRET.x + 70} y={SECRET.y + 68} width={330 * barFill} height={14} rx={4} fill={colors.SECONDARY} opacity={0.85} />
-            <text x={SECRET.x + 16} y={SECRET.y + 104} fill={verdict > 0.5 ? colors.POSITIVE : colors.MUTED} fontSize={14} fontWeight={700} opacity={Math.max(0.3, verdict)}>
-              {verdict > 0.5 ? '✓ constantTimeSecretEqual — every byte, every time' : 'comparing every byte, no early exit…'}
-            </text>
-          </g>
-
-          {/* the token map — the injection point */}
-          <g opacity={clamp01(zonesU * 1.4 - 0.4)}>
-            <rect x={TOKMAP.x} y={TOKMAP.y} width={TOKMAP.w} height={TOKMAP.h} rx={12} fill={colors.PANEL} stroke={coinU > 0.5 ? colors.WARM : colors.GRID} strokeWidth={1.3} />
-            <text x={TOKMAP.x + 16} y={TOKMAP.y + 26} fill={colors.MUTED} fontSize={14} fontStyle="italic">
-              token map — token → identity
-            </text>
-            <text x={TOKMAP.x + 16} y={TOKMAP.y + 52} fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-              gho_test_token_admin → admin
-            </text>
-            {/* the freshly struck row */}
-            <g opacity={clamp01(coinU * 2 - 0.6)}>
-              <rect x={TOKMAP.x + 10} y={TOKMAP.y + 64} width={TOKMAP.w - 20} height={30} rx={7} fill={colors.BG} stroke={colors.WARM} strokeWidth={1.4} />
-              <text x={TOKMAP.x + 20} y={TOKMAP.y + 84} fill={colors.WARM} fontSize={14} fontFamily={MONO}>
-                gho_Zk4… → octocat · user repo
-              </text>
-            </g>
-            <text x={TOKMAP.x + 16} y={TOKMAP.y + 112} fill={colors.MUTED} fontSize={12}>
-              fresh mint — meaningless outside, authoritative inside
-            </text>
-          </g>
-
-          {/* the app: callback route */}
-          <g opacity={clamp01(zonesU * 1.4 - 0.3)}>
-            <rect x={CB.x} y={CB.y} width={CB.w} height={CB.h} rx={12} fill={colors.PANEL} stroke={carryU > 0.9 ? colors.ACCENT : colors.GRID} strokeWidth={1.3} />
-            <text x={CB.x + 16} y={CB.y + 26} fill={colors.MUTED} fontSize={14} fontStyle="italic">
-              callback route
-            </text>
-            <text x={CB.x + 16} y={CB.y + 50} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-              GET /api/auth/callback/github?code=…&state=…
-            </text>
-          </g>
-
-          {/* profile JSON → folds into the cookie */}
-          <g opacity={Math.max(profileU, clamp01(spendU * 2)) * (1 - foldU)}>
-            <rect x={PROFILE.x} y={PROFILE.y} width={PROFILE.w} height={PROFILE.h} rx={12} fill={colors.PANEL} stroke={colors.POSITIVE} strokeWidth={1.3} />
-            <text x={PROFILE.x + 16} y={PROFILE.y + 26} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              GET /user · Authorization: Bearer gho_Zk4…
-            </text>
-            <text x={PROFILE.x + 16} y={PROFILE.y + 54} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-              {'{ "login": "octocat",'}
-            </text>
-            <text x={PROFILE.x + 16} y={PROFILE.y + 78} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-              {'  "name": "The Octocat",'}
-            </text>
-            <text x={PROFILE.x + 16} y={PROFILE.y + 102} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-              {'  "email": "octocat@github.com" }'}
-            </text>
-            <text x={PROFILE.x + 16} y={PROFILE.y + 132} fill={colors.POSITIVE} fontSize={12.5}>
-              straight from the seed — via the middleware lookup
-            </text>
-          </g>
-
-          {/* the cookie the profile folds into */}
-          <g opacity={clamp01(foldU * 1.6)}>
-            <rect x={COOKIE.x} y={COOKIE.y} width={COOKIE.w} height={COOKIE.h} rx={12} fill={colors.BG} stroke={colors.POSITIVE} strokeWidth={1.5} />
-            <text x={COOKIE.x + 16} y={COOKIE.y + 18} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              Set-Cookie (encoded profile, base sixty-four)
-            </text>
-            <text x={COOKIE.x + 16} y={COOKIE.y + 38} fill={colors.POSITIVE} fontSize={14} fontFamily={MONO}>
-              session=eyJwcm92aWRlciI6ImdpdGh1YiIs…
-            </text>
-          </g>
-          {/* the fold itself: profile panel shrinking toward the cookie */}
-          {foldU > 0.02 && foldU < 0.98 && (
+        )}
+        {destroy > 0 && destroy < 1 &&
+          CRUMBS.map((cr, i) => (
             <rect
-              x={lerp(PROFILE.x, COOKIE.x, foldU)}
-              y={lerp(PROFILE.y, COOKIE.y, foldU)}
-              width={lerp(PROFILE.w, COOKIE.w, foldU)}
-              height={lerp(PROFILE.h, COOKIE.h, foldU)}
-              rx={12}
-              fill="none"
-              stroke={colors.POSITIVE}
-              strokeWidth={1.5}
-              opacity={0.8 * Math.sin(Math.PI * foldU) + 0.2}
+              key={i}
+              x={PEND.x + 130 + cr.dx * destroy * 0.5}
+              y={PEND.y + 74 + cr.dy * destroy}
+              width={cr.r * 2}
+              height={cr.r * 1.4}
+              fill={i % 2 ? CODE_LT : EMU_LT}
+              opacity={1 - destroy}
+              transform={`rotate(${cr.rot * destroy},${PEND.x + 130},${PEND.y + 74})`}
             />
-          )}
+          ))}
+      </Table>
 
-          {/* dashboard verdict — below the callback route, clear of its text */}
-          <g opacity={dashU}>
-            <rect x={BADGE.x} y={BADGE.y} width={BADGE.w} height={BADGE.h} rx={9} fill={colors.BG} stroke={colors.POSITIVE} strokeWidth={1.4} />
-            <text x={BADGE.x + BADGE.w / 2} y={BADGE.y + 23} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontWeight={700}>
-              dashboard ✓
-            </text>
-          </g>
-
-          {/* traveling packets */}
-          {carryU > 0.01 && carryU < 1 && (
-            <g>
-              <circle cx={pc.x} cy={pc.y} r={8} fill={colors.WARM} stroke={colors.BG} strokeWidth={1.5} />
-              {/* the label stays in the corridor, clear of the callback box */}
-              <Tag x={Math.min(pc.x, CB.x - 60)} y={pc.y - 14} text="?code&state" color={colors.WARM} />
+      {/* the token map */}
+      <g transform={`translate(${mx},${my}) scale(${ms})`}>
+        <Table x={0} y={0} w={TMAP.w} h={TMAP.h} title="token map" o={v('tmap')} glow={0.9 * v('inj')}>
+          {v('tRow') > 0 && (
+            <g opacity={clamp(v('tRow') * 2)} transform={`translate(${(1 - v('tRow')) * 60},0)`}>
+              <text x={18} y={82} fontFamily={MONO} fontSize={22} fontWeight={700} fill={TOKEN_LT}>
+                gho_Zk4…
+              </text>
+              <g opacity={v('tPoint')}>
+                <text x={132} y={82} fontFamily={MONO} fontSize={22} fill={DIM}>
+                  →
+                </text>
+                <Avatar id={ID} x={172} y={74} r={14 + 8 * v('isOcto')} who="octo" glow={0.7 * v('isOcto')} />
+                <T x={196 + 6 * v('isOcto')} y={82} size={22} anchor="start" weight={700} color={OCTO_LT}>
+                  octocat
+                </T>
+              </g>
+              <g opacity={v('tScope')}>
+                <rect x={14} y={92} width={136} height={26} rx={13} fill="none" stroke={TOKEN_LT} strokeWidth={2} />
+                <text x={82} y={111} textAnchor="middle" fontFamily={MONO} fontSize={20} fill={TOKEN_LT}>
+                  user, repo
+                </text>
+                <T x={160} y={111} size={20} anchor="start" weight={600} color={DIM}>
+                  scopes asked for
+                </T>
+              </g>
             </g>
           )}
-          {xchgU > 0.01 && xchgU < 1 && (
-            <g>
-              <circle cx={px.x} cy={px.y} r={8} fill={colors.SECONDARY} stroke={colors.BG} strokeWidth={1.5} />
-              <Tag x={px.x} y={px.y - 14} text="POST /login/oauth/access_token" color={colors.SECONDARY} />
+          {v('lens') > 0 && (
+            <g opacity={v('lens')} transform={`translate(${lerp(260, 120, v('lens'))},${lerp(20, 70, v('lens'))})`}>
+              <circle r={26} fill={EMU_LT} fillOpacity={0.12} stroke="#fff" strokeWidth={4} />
+              <line x1={18} y1={18} x2={36} y2={36} stroke="#fff" strokeWidth={6} strokeLinecap="round" />
             </g>
           )}
-          {spendU > 0.01 && spendU < 1 && (
-            <g>
-              <circle cx={pk.x} cy={pk.y} r={9} fill={colors.WARM} stroke={colors.BG} strokeWidth={1.5} />
-              <Tag x={pk.x} y={pk.y + 22} text="Bearer gho_Zk4…" color={colors.WARM} />
+        </Table>
+      </g>
+
+      {/* ───── line 1: ten minutes ───── */}
+      {clockO > 0 && (
+        <g opacity={clockO}>
+          <Clock x={ckX} y={ckY} r={ckR} turn={(600 - left) / 60} color={EMU_LT} fill={(600 - left) / 600} />
+          {clockSmall < 0.5 && (
+            <g opacity={1 - clockSmall * 2}>
+              <text x={ckX} y={ckY + ckR + 38} textAnchor="middle" fontFamily={MONO} fontSize={32} fontWeight={800} fill={EMU_LT}>
+                {fmt(left)}
+              </text>
+              <T x={CARD.x} y={286} size={28} weight={750} color={INK}>
+                expires in 10 minutes
+              </T>
             </g>
           )}
         </g>
+      )}
+      <text x={CARD.x} y={328} textAnchor="middle" fontFamily={MONO} fontSize={26} fontWeight={700} fill={INK} opacity={v('sum')}>
+        10 × 60 × 1000 ms = 600,000 ms
+      </text>
+      <T x={CARD.x} y={CARD.y + 106} size={26} weight={700} color={CODE_LT} o={v('mintLbl')}>
+        a one-time code
+      </T>
+      <T x={APP.x} y={70} size={22} anchor="start" weight={600} color={DIM} o={v('exNote2')}>
+        code and token values: examples
+      </T>
 
-        {/* the recap strip — the identity's whole journey */}
-        <g opacity={clamp01(recapU * 1.2)}>
-          <rect x={140} y={250} width={1000} height={160} rx={16} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.5} />
-          <text x={640} y={288} textAnchor="middle" fill={colors.TEXT} fontSize={19} fontWeight={600}>
-            Dashboard — signed in as octocat
+      {/* ───── line 2: back to the app, and the state compared ───── */}
+      {v('gate') > 0 && (
+        <g opacity={v('gate')}>
+          <T x={560} y={112} size={28} anchor="start" weight={800} color={APP_LT}>
+            compare the state
+          </T>
+          {['sent', 'back'].map((lbl, r) => (
+            <g key={lbl}>
+              <T x={560} y={160 + r * 44} size={24} anchor="start" weight={600} color={DIM}>
+                {lbl}
+              </T>
+              <rect x={636} y={134 + r * 44} width={196} height={36} rx={8} fill="#0e1626" stroke={r === 1 ? mix(mix('#5d6a80', GOOD, v('stateOk')), BAD, v('forged')) : '#5d6a80'} strokeWidth={2.5} />
+              <text x={650} y={159 + r * 44} fontFamily={MONO} fontSize={22} fontWeight={700} fill={r === 1 ? mix(INK, BAD, v('forged')) : INK} opacity={r === 1 ? 1 - v('forged') : 1}>
+                state=7c1e…
+              </text>
+              {r === 1 && (
+                <T x={650} y={161 + r * 44} size={22} anchor="start" weight={700} color={BAD} o={v('forged')}>
+                  a different one
+                </T>
+              )}
+            </g>
+          ))}
+          <Check x={860} y={196} r={15} p={v('stateOk') * (1 - v('forged'))} w={6} />
+          <Cross x={860} y={196} r={13} p={v('stop')} w={6} />
+          <T x={560} y={262} size={28} anchor="start" weight={800} color={BAD} o={v('stop')}>
+            no match: stop
+          </T>
+        </g>
+      )}
+      <T x={560} y={300} size={26} anchor="start" weight={750} color={INK} o={v('exNote')}>
+        example app: no check
+      </T>
+
+      {/* the browser */}
+      {v('car') > 0 && t < voice.at(4) && (
+        <Browser
+          id={ID}
+          x={carX}
+          y={ROAD_Y - 2}
+          s={CAR_S}
+          o={v('car')}
+          spin={carX / 69}
+          roof={
+            <g>
+              <Ticket x={-34} y={-40} s={0.82} o={v('toCar') >= 1 ? 1 : 0} />
+              <Tag x={84} y={-38} text="state" size={22} color={EMU_LT} o={v('chipState')} />
+            </g>
+          }
+        />
+      )}
+      {v('car2') > 0 && <Browser id={ID} x={CAR_AT.app} y={ROAD_Y - 2} s={CAR_S} o={v('car2')} spin={0} />}
+
+      {/* ───── line 3: server to server ───── */}
+      {v('s2s') > 0 && (
+        <g>
+          <Arc a={[APP.x + APP.w + 20, ROAD_Y - 24]} c={[640, ROAD_Y - 60]} b={[DOOR.x, DOOR.y - 10]} p={v('s2s')} color={APP_LT} w={4} />
+          <text x={620} y={ROAD_Y - 66} textAnchor="middle" fontFamily={MONO} fontSize={22} fontWeight={700} fill={INK} opacity={clamp(v('s2s') * 2 - 1)}>
+            POST /login/oauth/access_token
           </text>
-          {RECAP.map((step, i) => {
-            const u = clamp01(recapU * RECAP.length - i);
-            const x = 216 + i * 190;
+          <T x={620} y={ROAD_Y - 104} size={26} weight={750} color={APP_LT} o={v('s2sLbl')}>
+            server to server
+          </T>
+        </g>
+      )}
+      {flyO > 0 && <Ticket x={fx} y={fy} s={0.7} o={flyO} rot={Math.sin(t * 2) * 4} />}
+      {v('curtain') > 0 && (
+        <g opacity={v('curtain')}>
+          {[0, 1].map((k) => (
+            <path
+              key={k}
+              d={k === 0 ? `M330,${ROAD_Y - 120} h50 q-10,60 0,120 h-50 Z` : `M430,${ROAD_Y - 120} h-50 q10,60 0,120 h50 Z`}
+              fill="#3b2f5c"
+              stroke={CODE}
+              strokeWidth={2}
+            />
+          ))}
+          <rect x={322} y={ROAD_Y - 128} width={116} height={10} rx={5} fill={CODE} />
+          <T x={300} y={ROAD_Y - 150} size={24} anchor="start" weight={700} color={CODE_LT}>
+            browser never sees this
+          </T>
+        </g>
+      )}
+
+      {/* ───── line 4: the client secret, compared in constant time ───── */}
+      {v('secret') > 0 && (
+        <g opacity={v('secret')}>
+          <T x={470} y={118} size={28} anchor="start" weight={800} color={INK}>
+            client secret
+          </T>
+          <T x={688} y={118} size={24} anchor="start" weight={700} color={EMU_LT} o={v('ctLbl')}>
+            constant-time compare
+          </T>
+          {['sent', 'stored'].map((lbl, r) => (
+            <g key={lbl}>
+              <T x={470} y={172 + r * 46} size={22} anchor="start" weight={600} color={DIM}>
+                {lbl}
+              </T>
+              <text x={560} y={172 + r * 46} fontFamily={MONO} fontSize={22} fontWeight={700} fill={INK}>
+                {SECRET}
+              </text>
+            </g>
+          ))}
+          {scan > 0 && scan < 1 && <rect x={556 + step * 13.2} y={148} width={15} height={78} rx={4} fill={EMU_LT} opacity={0.4} />}
+          {/* every character is visited, match or not: one tick per step */}
+          {Array.from({ length: nChar }, (_, i) => (
+            <rect key={i} x={560 + i * 13.2 + 2} y={234} width={9} height={6} rx={2} fill={i <= step && scan > 0 ? GOOD : '#3e4658'} />
+          ))}
+          <Check x={898} y={176} r={15} p={v('match')} w={6} />
+          <T x={898} y={222} size={24} weight={800} color={GOOD} o={v('match')}>
+            match
+          </T>
+        </g>
+      )}
+
+      {/* ───── line 5: one code, one use ───── */}
+      <T x={600} y={180} size={42} weight={800} color={INK} o={v('oneUse')}>
+        one code, one use
+      </T>
+      {v('replay') > 0 && t < voice.at(6) + 0.8 && (
+        <g opacity={1 - (t > voice.at(6) ? clamp((t - voice.at(6)) / 0.8) : 0)}>
+          {(() => {
+            const p = v('replay');
+            const x = p < 0.5 ? lerp(700, DOOR.x - 60, p * 2) : lerp(DOOR.x - 60, 760, (p - 0.5) * 2);
             return (
-              <g key={step} opacity={u}>
-                <rect x={x - 62} y={322} width={124} height={40} rx={9} fill={colors.BG} stroke={colors.ACCENT} />
-                <text x={x} y={347} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-                  {step}
-                </text>
-                {i < RECAP.length - 1 && (
-                  <text x={x + 92} y={347} textAnchor="middle" fill={colors.MUTED} fontSize={15} opacity={u}>
-                    →
-                  </text>
-                )}
+              <g>
+                <Ticket x={x} y={DOOR.y} s={0.7} rot={p * 30} o={0.9} />
+                <Cross x={DOOR.x - 10} y={DOOR.y} r={16} p={clamp(p * 2 - 0.9)} w={6} />
+              </g>
+            );
+          })()}
+          <T x={600} y={240} size={26} weight={700} color={BAD} o={v('errText')}>
+            “The code passed is incorrect or expired.”
+          </T>
+        </g>
+      )}
+
+      {/* ───── line 7: the injection point ───── */}
+      <T x={TMAP_BIG.x + (TMAP.w * TMAP_BIG.s) / 2} y={120} size={36} weight={800} color={EMU_LT} o={v('inj')}>
+        the injection point
+      </T>
+      <T x={400} y={290} size={26} weight={700} color={DIM} o={v('outside') * (1 - clamp(melt * 3))}>
+        outside: just a string
+      </T>
+      <T x={TMAP_BIG.x + (TMAP.w * TMAP_BIG.s) / 2} y={352} size={30} weight={800} color={OCTO_LT} o={v('isOcto') * mp}>
+        inside: it is octocat
+      </T>
+      <T x={TMAP_BIG.x + (TMAP.w * TMAP_BIG.s) / 2} y={396} size={24} weight={600} color={DIM} o={v('mem') * mp}>
+        in memory, no database
+      </T>
+
+      {/* ───── line 8: GET /user ───── */}
+      {v('getUser') > 0 && (
+        <g>
+          <Arc a={[APP.x + APP.w + 20, ROAD_Y - 24]} c={[640, ROAD_Y - 60]} b={[DOOR.x, DOOR.y - 10]} p={v('getUser')} color={APP_LT} w={4} />
+          <g opacity={v('getLbl')}>
+          <text x={560} y={ROAD_Y - 64} textAnchor="middle" fontFamily={MONO} fontSize={24} fontWeight={800} fill={INK} opacity={clamp(v('getUser') * 2 - 1)}>
+            GET /user
+          </text>
+          <Tag x={800} y={ROAD_Y - 74} text="Bearer gho_Zk4…" mono size={22} color={TOKEN_LT} o={v('bearer')} />
+          </g>
+        </g>
+      )}
+      {prof > 0 && t < voice.on(8, 'seeded') + 0.6 && (
+        <g transform={`translate(${lerp(DOOR.x, CARD.x, prof)},${lerp(DOOR.y - 40, CARD.y, prof)}) scale(${lerp(0.3, 1, prof)})`} opacity={clamp(prof * 3)}>
+          {Wrapper({ w: 'profile' })}
+        </g>
+      )}
+
+      {/* ───── line 9 ───── */}
+      {v('encoded') > 0 && (
+        <g opacity={v('encoded')}>
+          <T x={CARD.x + 110} y={CARD.y + 8} size={28} anchor="start" weight={800} color={COOKIE_LT}>
+            encoded, not signed
+          </T>
+          <text x={CARD.x + 40} y={CARD.y + 124} textAnchor="middle" fontFamily={MONO} fontSize={22} fontWeight={600} fill={DIM} opacity={v('encCode')}>
+            base64url(JSON.stringify(session))
+          </text>
+        </g>
+      )}
+      <T x={APP.x} y={ROAD_Y + 64} size={28} anchor="start" weight={800} color={APP_LT} o={trust * (t < voice.at(10) ? 1 : 0)}>
+        app trusts the cookie
+      </T>
+
+      {/* ───── the identity card ───── */}
+      {cardO > 0 && (
+        <g transform={`translate(${cx},${cy}) scale(${cs})`} opacity={cardO}>
+          <Glow id={ID} k="octo" x={0} y={0} r={260} ry={150} o={0.35} />
+          {wear.mix < 1 && <g opacity={1 - wear.mix} transform={`scale(${1 - 0.12 * wear.mix})`}>{Wrapper({ w: wear.prev, grey: greyKey })}</g>}
+          <g opacity={wear.mix} transform={`scale(${0.88 + 0.12 * wear.mix}) translate(0,${press * 4})`}>
+            {Wrapper({ w: wear.cur, grey: greyKey, glow: press })}
+          </g>
+        </g>
+      )}
+      <T x={CARD.x} y={CARD.y + 98} size={22} weight={600} color={DIM} o={v('exKey')}>
+        a new token (an example)
+      </T>
+      {false && toCar >= 1 && t < voice.at(3) && v('chipCode') > 0 && (
+        <T x={carX - 34} y={roofY - 50} size={24} weight={700} color={CODE_LT} o={v('chipCode')}>
+          code
+        </T>
+      )}
+
+      {/* ───── line 10: the chain ───── */}
+      {v('chain') > 0 && (
+        <g opacity={v('chain')}>
+          {CHAIN.map((ch, i) => {
+            const x = 240 + i * 200;
+            const lit = clamp((t - ch.at) / 0.4);
+            return (
+              <g key={ch.label} opacity={0.35 + 0.65 * lit}>
+                {i > 0 && <line x1={x - 140} y1={410} x2={x - 64} y2={410} stroke={mix('#3e4658', EMU_LT, lit)} strokeWidth={4} />}
+                {i > 0 && <path d={`M${x - 64},${402} l12,8 l-12,8 Z`} fill={mix('#3e4658', EMU_LT, lit)} />}
+                <g transform={`translate(${x},410)`}>
+                  <Mini w={ch.w} />
+                </g>
+                <T x={x} y={474} size={26} weight={750} color={mix('#8da2be', '#ffffff', lit)}>
+                  {ch.label}
+                </T>
               </g>
             );
           })}
         </g>
-      </Camera>
-    </>
+      )}
+    </g>
   );
 }
 

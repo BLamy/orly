@@ -1,0 +1,390 @@
+{
+ "slug": "nips-the-signer",
+ "title": "The Signer",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "31cd4acd183b0f43",
+ "watchedAt": "2026-12-29T13:25:37.983Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every claim traces to a quote that supports it: the 91-byte layout (ch4 0:41-1:03), the log-n timings from the NIP table (ch4 1:12-1:24), the nos2x sign-then-ask order (ch2 1:14-1:25). It falls short at ch4 1:10-1:22, where 'a stolen backup resists brute force in a way a plain hash never could' has no quote behind it and overstates the point, since an iterated hash can also be made slow. The '100 ms a guess' and '100 guesses: about 10 s' figures are the NIP's table values for one unnamed machine, shown as what an attacker pays.",
+  "depth": "The mechanisms are real: the scrypt cost, the authenticated-cipher tag, the byte layout, relay-visible metadata (ch3 1:36), and nos2x running the operation before it asks (ch2 1:20). It is held back at ch4 0:57 to 1:10. The spec's own advice against publishing ncryptsec strings is quoted in the sources but never narrated, so the guessing attack is shown without the warning that follows from it.",
+  "clarity": "Each diagram makes its term land, and most narration is speakable. Ch4 introduces scrypt, log n, XChaCha20-Poly1305, nonce, bech32 and ncryptsec within about 1:36, and log n is never explained beyond 'sets how slow'. Ch1 0:00 says 'relays' before anything defines the word; ch3 first shows 'a server that passes notes' at 0:17. Ch2 1:14-1:25 shows an 'allow?' yes/no that is never answered.",
+  "story": "The arc holds: the secret that cannot move (ch1), the app that only asks (ch2), remote signing (ch3), the password-locked backup (ch4), then a recap. Ch3 closes on a callback ('Remote signing is chapter two, played over a relay'). Ch1's 'forgot password? NO RESET' (0:38-0:43) is never answered when ch4 locks the key behind a password. The ch5 recap mostly restates ch2-ch4 and adds no new idea.",
+  "visual": "Frames are legible at stage size, and the 'key moves into the signer' and 'the key stays home' pictures carry the idea without the caption. Several overlaps cost points: ch1 0:20-0:22 the sha256 digit burst lands on the pubkey and id text; ch4 1:19 'letmein' runs over the ncryptsec label and 1:24 'monkey' over the scrypt drum; ch5 0:33-0:37 the scope card covers the nsec key; ch5 1:01 the key pictogram crosses 'locks the key at rest'.",
+  "sync": "Motion lands on the words: the sig fills at ch1 0:25 as 'no secret, no signature' is spoken, 'forgot password?' is crossed out at ch1 0:33, and 'auth_url' appears at ch3 1:18 as it is named. Labels show 0–0.7 s after their words and none is late. 'We read: nos2x' stands 7.5 s early, which the rubric allows because a name may precede its object.",
+  "sound": "Clean measured recording: 147–171 wpm per line in ch1–ch2, no slips, -17.4 LUFS, longest pause 1.59 s (ch4). The script is written for the ear: 'window dot nostr', 'ninety-one bytes' and 'thirty-two-byte' are spoken as read. Held back only slightly by the three ch5 lines that were sped up and then slowed to 168 wpm, which may leave artifacts I could not hear, and by the long list at ch4 0:38.",
+  "curiosity": "The nos2x finding (ch2 1:09–1:25) makes a viewer want to open the extension's code, and the 91-byte breakdown with 'password: not in it' (ch4 0:57) leaves a clear model to carry away. Held back by ch5 closing on a recap rather than a sharp open question."
+ },
+ "issues": [
+  {
+   "chapter": 3,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "The label 'relay sees who talks to whom, not what they say' appears on screen with no narration. It is the one privacy cost of remote signing, and the viewer is shown it but not told it. The chapter closes on 'Remote signing is chapter two, played over a relay' instead.",
+   "fix": "Add a narrated line before the closer: 'The relay sees who talks to whom, not what they say. The content is encrypted, but both keys and the timing are visible to it.'",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The narration says a stolen backup 'resists brute force in a way a plain hash never could.' No quote supports that comparison, and it overstates the point, since an iterated hash can also be made slow. The on-screen '100 ms a guess' and '100 guesses: about 10 s' are the NIP's table values on one unnamed machine, shown as the attacker's cost, with no note that parallel hardware divides the time.",
+   "fix": "Replace 'a plain hash never could' with 'a fast hash makes each guess cheap.' Label the 100 ms as the NIP's measurement on one machine, and say that an attacker with many machines divides the time.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "'About 100 ms a guess' and '100 guesses: about 10 s' give the cost of one scrypt run on one device as if it were an attacker's pace. A real attacker runs many guesses in parallel, so the stage understates how fast a backup could be attacked, and the spec's table is not labelled as per-device timing.",
+   "fix": "Label the figure as one scrypt run on one ordinary computer, and say that an attacker runs many at once, or drop the 100-guess total.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The narration says a weak password still falls to guessing, but never says what the spec advises. Its own recommendations say users should not publish encrypted keys, because every published copy adds to an attacker's pile. That quote is in the sources and is not narrated, so the attack is shown without its practical conclusion.",
+   "fix": "Add a line after 'A weak password still falls to guessing' (about 1:10): 'So the spec itself advises against publishing these strings. Every copy you publish is another one to guess against.'",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "In the frame at 0:57 the 'password: not in it' label sits on top of the '91 bytes' title, and the red X covers the 'nostr' pill. The one point the line makes is partly hidden under the annotation.",
+   "fix": "Move the 'password: not in it' label below the byte bar, next to the bech32 row, and draw the X beside the 'nostr' pill rather than over it.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'Forgot password? NO RESET' plants the idea that a lost secret cannot be recovered. Chapter 4 then locks the key behind a password and never says what a forgotten password costs.",
+   "fix": "Add a closing beat in ch4 near 1:33 that a forgotten password means the ncryptsec backup is lost too.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The sha256 digit burst lands on the pubkey and id text for about two seconds, so '0ed7' and the 'of' label are unreadable at that moment.",
+   "fix": "Fly the digits up into the 'sha256 of the note' label rather than across the rows.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The first line says 'a network of apps and relays' before anything defines a relay. The on-screen 'a server that passes notes' first appears in chapter 3 at 0:17.",
+   "fix": "Give relay a clause in line 0, such as 'apps and relay servers that pass notes between them.'",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line-level pace reaches 173 wpm in chapter 1, above the 110-170 band; chapter 3 reaches 177 wpm. The chapter averages are fine (147 and 156 wpm).",
+   "fix": "Slow the fastest lines to 170 wpm or under, keeping the averages where they are.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The example note has five fields and no created_at or tags, though NIP-01 requires created_at and the id hashes tags. Chapter 2 then calls the event 'kind, timestamp, content'.",
+   "fix": "Add created_at and tags rows to the example note, or say on screen that some fields are left out.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The falling hash digits pass over the pubkey row and collide with the 'sha256 of the note' label in the frame at 20.6 s.",
+   "fix": "Route the digits into the id row, or fade them out before the label appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The sha256 digits fall across the pubkey row and cover the '0ed7' value for about two seconds (0:20 to 0:23) while the id is being computed.",
+   "fix": "Keep the hash digits inside the id row, or let them start only after the pubkey row has settled.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "An 'allow?' yes/no prompt appears while the key is already signing, and it is never answered. The viewer cannot tell whether the question came before or after the signature, and the reason nos2x signs first (its popup needs the result) is not given.",
+   "fix": "Show a 'no' tap followed by the signature being discarded, and add one clause that the popup needs the result before it asks.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "'The key signs first, and a refusal only throws the signature away' rests on nos2x's code flow. The quoted comment gives its reason only for encryption and decryption results, and the signing path is not quoted.",
+   "fix": "Quote the signEvent path through performOperation and the later permission check, or narrow the claim to what the excerpts show.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The 'window.nostr' label runs into the edge of the wall graphic at 0:16 to 0:21.",
+   "fix": "Place the label above the wall, or shorten the connector so the text clears the wall.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "During the camera pan while the signer decides, the laptop (the app) is pushed off the left edge of the stage for about three seconds.",
+   "fix": "Keep the app in frame during the pan, or pan less.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The narration says 'the app opens it' for the auth URL, but no frame shows the app opening anything. The auth card sits on the laptop reading 'ask the human', and the approval prompt appears on the phone.",
+   "fix": "Add a short beat in which the auth card is clicked or pushed toward the phone before the 'approve?' prompt appears, so the app's part of the step is visible.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The guesses counter goes from 95 to 100 at the same moment log n changes from 16 to 20. The picture shows 100 guesses already made at a cost now twenty times higher, so the '200 s' figure is not earned on screen.",
+   "fix": "Hold the count when log n changes to 20, then restart it so the viewer watches the 200 s figure build.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "Log n is named and shown as 16, then 20, but the narration only says it 'sets how slow.' The memory figures (64 MiB, then 1 GiB) appear only on screen, so a newcomer does not learn what the knob is.",
+   "fix": "Add one clause: 'log n is the exponent that sets how much memory and time each try takes.'",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'bech32' is spoken raw, with no help for the ear. The same applies to 'nos2x' in chapter 2 at 1:23, where the name is an unfamiliar string of letters and digits.",
+   "fix": "Write 'bech thirty-two' and 'nos two x' in the script so the voice reads them the way the viewer will hear them.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "'A stolen backup resists brute force in a way a plain hash never could' is an unsourced comparison. The quoted NIP text says only that a slow algorithm severely hampers brute force.",
+   "fix": "Cut the comparison with a plain hash, or cite a source for it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "'log n = 16' is shown on screen and the narration says 'the log-n knob sets how slow', but nothing says log-n is an exponent (N = 2^log_n), so a newcomer reads it as a magic number.",
+   "fix": "Add one clause: 'log-n 16 means two to the sixteenth rounds of memory-hard work, about 64 MiB.'",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "Guess words ('letmein', 'monkey') sit on the ncryptsec pill and over the scrypt icon, so text collides.",
+   "fix": "Put the guesses in their own lane beside the stage, away from the pill and the scrypt icon.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The 'an example scope' card sits over the nsec key and lock from 0:33 to about 0:37, hiding the key the card is about.",
+   "fix": "Place the scope card to the right of the lock from the start, so the key stays visible while the card appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The small key pictogram slides across the 'locks the key at rest' label at about 1:01 and makes both hard to read.",
+   "fix": "Move the key below the label, or fade the label before the key leaves the padlock.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines were hurried and then slowed to 168 wpm before timing, so the audio was time-stretched. The evidence does not say which lines, and a listener may hear the stretched speech as unnatural.",
+   "fix": "Re-record those three lines at 168 wpm rather than stretching them, and check them by ear for artefacts.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The title 'Three Doors, One Room' is never delivered: the narration names two designs and a password-locked string, and the stage says 'two walls, one locked string'.",
+   "fix": "Retitle to match the content, e.g. 'Two Walls, One Locked String', or have the narration name three doors.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The title says 'Three Doors, One Room', but the narration says 'two designs line up' and never counts three doors. The third one, ncryptsec, only appears on screen as 'the key at rest'.",
+   "fix": "Say the three doors out loud in the opening line ('an extension, a remote bunker, or a password-locked string'), or retitle the chapter to match 'two walls, one locked string'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "From about 0:24 to 0:28 the stage holds only the wall and the key while 'Which raises the real question…' plays. That is about four seconds with almost nothing moving.",
+   "fix": "Start the 'can you sign?' text, or the magnifier, at about 0:24 so the stage never sits idle.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "all",
+   "severity": "minor",
+   "problem": "Three lines were hurried and then slowed in the audio itself, to reach 168 words a minute. That is a sound edit the listener may hear as uneven, and nothing checked it for artefacts.",
+   "fix": "Re-record the three hurried lines at a natural pace so no time-stretching is needed, then re-measure.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2, 1:09–1:25: the extension keeps a yes or no per site, and for site C it asks you. In nos2x the key has already signed, and the refusal then throws the signature away, shown as the blue strips falling beside 'signed first, then thrown away'. Of everything in the book, it most changes how a viewer thinks about consent: the permission check comes after the secret has acted.",
+ "confidence": "High for visual, sync and sound: I read all 33 frame pages (23 large, 10 small) and checked the measured figures against them. Medium for accuracy: I checked each claim against the quoted excerpts, not the full source files, and the nos2x signing order is inferred from code excerpts. I could not hear the narration, so sound rests on the measurements and the script. I did not open the grader-*.jsonl or evidence.json files in the watched folder.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every claim traces to a quote that supports it: the 91-byte layout (ch4 0:41-1:03), the log-n timings from the NIP table (ch4 1:12-1:24), the nos2x sign-then-ask order (ch2 1:14-1:25). It falls short at ch4 1:10-1:22, where 'a stolen backup resists brute force in a way a plain hash never could' has no quote behind it and overstates the point, since an iterated hash can also be made slow. The '100 ms a guess' and '100 guesses: about 10 s' figures are the NIP's table values for one unnamed machine, shown as what an attacker pays.",
+   "depth": "The mechanisms are concrete where it counts: the 91-byte breakdown (ch4 0:41-1:03), scrypt's log-n cost (ch4 0:12-0:25), the kind 24133 envelope with its matched request id (ch3 0:42-1:15). It stops short of trade-offs. The privacy cost of remote signing is on screen at ch3 1:36 ('relay sees who talks to whom') but never spoken. Ch2 1:23 says the key signs before the yes/no, without saying why. Nothing says what a compromised bunker or a granted scope can still do. Numbers appear only in ch4.",
+   "clarity": "Each diagram makes its term land, and most narration is speakable. Ch4 introduces scrypt, log n, XChaCha20-Poly1305, nonce, bech32 and ncryptsec within about 1:36, and log n is never explained beyond 'sets how slow'. Ch1 0:00 says 'relays' before anything defines the word; ch3 first shows 'a server that passes notes' at 0:17. Ch2 1:14-1:25 shows an 'allow?' yes/no that is never answered.",
+   "story": "The arc holds: the secret that cannot move (ch1), the app that only asks (ch2), remote signing (ch3), the password-locked backup (ch4), then a recap. Ch3 closes on a callback ('Remote signing is chapter two, played over a relay'). Ch1's 'forgot password? NO RESET' (0:38-0:43) is never answered when ch4 locks the key behind a password. The ch5 recap mostly restates ch2-ch4 and adds no new idea.",
+   "visual": "Frames are legible at stage size, and the 'key moves into the signer' and 'the key stays home' pictures carry the idea without the caption. Several overlaps cost points: ch1 0:20-0:22 the sha256 digit burst lands on the pubkey and id text; ch4 1:19 'letmein' runs over the ncryptsec label and 1:24 'monkey' over the scrypt drum; ch5 0:33-0:37 the scope card covers the nsec key; ch5 1:01 the key pictogram crosses 'locks the key at rest'.",
+   "sync": "Tight. The measured lag is 0-0.7 s and no number arrives early. The signature fills as the sig is named (ch1 0:25). 'Same id both ways' and 'never moved' land on their words (ch3 1:09-1:14). The deny/allow toggle flips on 'decides whether to allow it' (ch3 1:01-1:02). The only mismatch is the unnarrated 'relay sees who talks to whom' label at ch3 1:36, which has no line to sync with.",
+   "sound": "The recording is clean: every word heard as written, no slips, loudness steady near -17.5 LUFS. Overall pace is 140-156 wpm, inside the band, but line-level pace reaches 173 wpm in ch1 and 177 in ch3, above the 170 top of the band. Ch5 needed three hurried lines slowed to 168 wpm before timing, so a listener may hear stretched speech. Terms like 'bech32' and 'nos2x' are spoken with no help for the ear.",
+   "curiosity": "The closing line ('A backup string gives the key to anyone with its password') is memorable, and ch2 1:23 'signed first, then thrown away' is the sharpest hook: it sends you to the nos2x code. The forgotten-password question from ch1 is raised but left open, so the viewer finishes without a next thing to look up."
+  },
+  {
+   "accuracy": "Most claims trace to a quote, and the NIP-49 arithmetic checks out: 1+1+16+24+1+48 = 91 at ch4 0:41–0:58, and the scrypt timings match the spec table. Held back by ch4 1:12, where 'about 100 ms a guess' and '100 guesses: about 10 s' give one device's per-run time as an attacker's pace, and by ch4 1:10 'a plain hash never could', which no quote supports. ch1 0:00 also omits created_at and tags from the example note, though the id hashes them.",
+   "depth": "Real mechanisms throughout: the nos2x order of operations at ch2 1:09, the 91-byte packing at ch4 0:41, the kind 24133 request matched back by id at ch3 0:42–1:15, and per-kind permissions at ch5 0:33–0:52. What keeps it from a 9 is what it leaves out: the security byte's values, what log-n means, and any note that a site already granted permission keeps asking.",
+   "clarity": "Most terms are defined before use: nsec (ch1 0:17), event and kind (ch2 0:24), relay (ch3 0:17), bech32 (ch4 0:58), nonce (ch4 0:32). Held back by ch4 0:17, where 'log n = 16' is shown and never explained as an exponent, and by dense lists at ch4 0:38–0:58 and ch2 0:24–0:41 that a listener has to hold together.",
+   "story": "Clear arc: the problem (ch1), the extension (ch2), the remote signer (ch3), the backup (ch4), then the synthesis (ch5). Callbacks pay off: ch1's 'forgot password? NO RESET' is answered by ch4's password, and ch3's 'chapter two, played over a relay' ties back. Held back by ch5, whose title 'Three Doors, One Room' the chapter never delivers, and whose narration is mostly recap.",
+   "visual": "The picture carries the ideas: the 91-byte bar (ch4 0:41–1:03), the key behind the wall (ch2), and 'relay sees who talks to whom, not what they say' (ch3 1:36). Last frames are clean. Held back by brief collisions: hash digits over the pubkey row at ch1 0:20, guess words on the lock pill at ch4 1:19, and the laptop pushed off the left edge during the ch3 1:01 pan.",
+   "sync": "Motion lands on the words: the sig fills at ch1 0:25 as 'no secret, no signature' is spoken, 'forgot password?' is crossed out at ch1 0:33, and 'auth_url' appears at ch3 1:18 as it is named. Labels show 0–0.7 s after their words and none is late. 'We read: nos2x' stands 7.5 s early, which the rubric allows because a name may precede its object.",
+   "sound": "Clean measured recording: 147–171 wpm per line in ch1–ch2, no slips, -17.4 LUFS, longest pause 1.59 s (ch4). The script is written for the ear: 'window dot nostr', 'ninety-one bytes' and 'thirty-two-byte' are spoken as read. Held back only slightly by the three ch5 lines that were sped up and then slowed to 168 wpm, which may leave artifacts I could not hear, and by the long list at ch4 0:38.",
+   "curiosity": "The nos2x finding (ch2 1:09–1:25) makes a viewer want to open the extension's code, and the 91-byte breakdown with 'password: not in it' (ch4 0:57) leaves a clear model to carry away. Held back by ch5 closing on a recap rather than a sharp open question."
+  },
+  {
+   "accuracy": "Nearly every claim traces to a quote that supports it: NIP-01 for the id and 64-byte signature (ch1 0:13), NIP-07 and nos2x for the sign-first order (ch2 1:09 to 1:25), and NIP-49 for the 91-byte layout and the scrypt table (ch4 0:38 to 1:24). The inferred lines (ch1 0:29, ch5 0:24) are labelled as inferred and hold up. The one figure with no source is 'no stronger than the password' (ch4 0:25), which is true but uncited.",
+   "depth": "The mechanisms are real: the scrypt cost, the authenticated-cipher tag, the byte layout, relay-visible metadata (ch3 1:36), and nos2x running the operation before it asks (ch2 1:20). It is held back at ch4 0:57 to 1:10. The spec's own advice against publishing ncryptsec strings is quoted in the sources but never narrated, so the guessing attack is shown without the warning that follows from it.",
+   "clarity": "Terms are defined on screen or in the line that introduces them: nsec (ch1 0:13), relay (ch3 0:17), scrypt (ch4 0:16), nonce (ch4 0:32). The sentences are short and speakable, and each beat carries one idea. The only snag is the ch5 title 'Three Doors', which sits against narration that says 'two designs' and never counts three.",
+   "story": "The arc runs from the secret, to the wall, to the wall over a relay, to the backup, and it closes on 'the app only asks' (ch5 0:52), which echoes the thesis at ch1 0:56. The callbacks land: 'no reset' (ch1 0:40), 'Remote signing is chapter two, played over a relay' (ch3 1:42), and 'two walls, one locked string' (ch5 1:02). No planted question is left open.",
+   "visual": "The picture carries most of the ideas: the wall (ch2 0:09), the 91-byte bar (ch4 0:41 to 0:58), the guess counter (ch4 1:12 to 1:22), and the REFUSED stamp on sign_event:5 (ch5 0:43). It is held back by clutter at ch4 0:57, where the 'password: not in it' label crowds the '91 bytes' title and the X covers the nostr pill. The nos2x 'signed first' shards are also an abstract picture of a discarded signature.",
+   "sync": "Cues land on the words. 'NO RESET' appears at 0:40 as the 'forgot password' line plays (ch1). 'never moved' appears at 1:13 (ch3), and 'approve' appears on 'phone' at 1:23 (ch3). Labels follow their words by 0 to 0.7 s and none is late. The one long quiet stretch is ch5 0:24 to 0:28, where the stage is nearly empty for about four seconds.",
+   "sound": "Every word was heard as written. Each line reads at 124 to 173 words a minute, the loudness is -17.4 to -17.5 LUFS, and the longest pause is 1.59 s (ch4). The one concern is that three hurried lines in ch5 were slowed in the audio itself, and nothing measured shows whether that left artefacts.",
+   "curiosity": "The book leaves a usable model: the app only asks, and the nos2x ordering (sign first, refuse after) sends a curious viewer to background.js. The guess counter, at 100 guesses in about 10 s versus about 200 s at log n 20 (ch4 1:12 to 1:24), is memorable."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

@@ -1,0 +1,1086 @@
+{
+ "version": 1,
+ "slug": "vercel-emulate",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Login Dance",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "In GitHub's web sign-in flow the app sends the browser to GitHub and gets back a temporary code, never the user's password.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Authorizing OAuth apps: redirect back with a code",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "GitHub redirects back to your site with a temporary code in a code parameter"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The example app sends the browser to GitHub's authorize address on github.com, outside the app.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 1: authorize endpoint",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "GET https://github.com/login/oauth/authorize"
+      },
+      {
+       "label": "sign-in route: redirect to the authorize URL",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/api/auth/[provider]/route.ts",
+       "lines": "19",
+       "quote": "redirect(url.toString());"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "GitHub's sign-in can ask for a password, a two-factor code and a device verification.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Verifying new devices: why the check exists",
+       "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/verifying-new-devices-when-signing-in",
+       "quote": "To keep your account secure when two-factor authentication (2FA) is not enabled"
+      },
+      {
+       "label": "Verifying new devices: password sign-in",
+       "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/verifying-new-devices-when-signing-in",
+       "quote": "Sign in to GitHub, using your username and password."
+      },
+      {
+       "label": "Two-factor sign-in",
+       "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/accessing-github-using-two-factor-authentication",
+       "quote": "you'll be asked to provide your 2FA authentication code, as well as your password"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The emulator is a production-fidelity local emulation of the provider's API, not mocks; it answers the same endpoints, though its default token response format differs from GitHub's.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README: what the emulator is",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "README.md",
+       "lines": "10",
+       "quote": "Fully stateful, production-fidelity API emulation. Not mocks."
+      },
+      {
+       "label": "Token response: form-encoded by default",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "By default, the response takes the following form:"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The example's three provider addresses (authorize, token, user info) come from one GitHub base URL that defaults to localhost:4001.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "providers: GitHub base URL",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/lib/providers.ts",
+       "lines": "19",
+       "quote": "const GITHUB_URL = process.env.GITHUB_EMULATOR_URL ?? \"http://localhost:4001\";"
+      },
+      {
+       "label": "providers: user info",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/lib/providers.ts",
+       "lines": "30",
+       "quote": "${GITHUB_URL}/user"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The emulator's sign-in page shows a button per user and has no password field.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "authorize page subtitle",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "125",
+       "quote": "Choose a seeded user to authorize this application."
+      },
+      {
+       "label": "user button markup",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/core/src/ui.ts",
+       "lines": "611",
+       "quote": "<button type=\"submit\" class=\"user-btn\">"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "After the callback the app sets a session cookie and redirects to the dashboard.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "callback: session cookie",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/api/auth/callback/[provider]/route.ts",
+       "lines": "64",
+       "quote": "response.cookies.set(\"session\", encodeSession(session), {"
+      },
+      {
+       "label": "callback: redirect to the dashboard",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/api/auth/callback/[provider]/route.ts",
+       "lines": "63",
+       "quote": "const response = NextResponse.redirect(new URL(\"/dashboard\", request.url));"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Seeding the Cast",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The emulator's accounts come from a seed file that you write by hand.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createEmulator: seed loaded at startup",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/emulate/src/api.ts",
+       "lines": "237",
+       "quote": "loaded.seedFromConfig(store, baseUrl, svcSeedConfig, webhooks);"
+      },
+      {
+       "label": "In-memory state",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "apps/web/content/docs/architecture.mdx",
+       "lines": "55",
+       "quote": "State is populated from the seed config on startup"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The seed file declares octocat and developer as GitHub users.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "github.users: octocat",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "emulate.config.example.yaml",
+       "lines": "11",
+       "quote": "- login: octocat"
+      },
+      {
+       "label": "github.users: developer",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "emulate.config.example.yaml",
+       "lines": "17",
+       "quote": "- login: developer"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Each seed user is stored with its login, and with the name and email the entry gives, or null if it gives none.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "seedFromConfig: email",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/plugin.ts",
+       "lines": "337",
+       "quote": "email: u.email ?? null,"
+      },
+      {
+       "label": "seedFromConfig: name",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/plugin.ts",
+       "lines": "333",
+       "quote": "name: u.name ?? null,"
+      },
+      {
+       "label": "reset: the same seed again",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/emulate/src/__tests__/api.test.ts",
+       "lines": "86",
+       "quote": "reset wipes and re-seeds stores"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The seed registers the app with a client id, a client secret and a redirect URI, and the emulator checks the return address against them.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "github.oauth_apps: client id",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "emulate.config.example.yaml",
+       "lines": "37",
+       "quote": "- client_id: emu_github_client_id"
+      },
+      {
+       "label": "github.oauth_apps: client secret",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "emulate.config.example.yaml",
+       "lines": "38",
+       "quote": "client_secret: emu_github_client_secret"
+      },
+      {
+       "label": "github.oauth_apps: redirect URI",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "emulate.config.example.yaml",
+       "lines": "41",
+       "quote": "- http://localhost:3000/api/auth/callback/github"
+      },
+      {
+       "label": "authorize route: redirect URI check",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "105",
+       "quote": "if (redirect_uri && !matchesRedirectUri(redirect_uri, oauthApp.redirect_uris)) {"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A seeded token maps a secret string to a login and a list of scopes.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createEmulator: seeded tokens",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/emulate/src/api.ts",
+       "lines": "184",
+       "quote": "tokens[token] = { login: user.login, id: tokenId++, scopes: user.scopes };"
+      },
+      {
+       "label": "example seed: tokens",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "emulate.config.example.yaml",
+       "lines": "5",
+       "quote": "test_token_user1:"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "One createEmulator call starts the service on a port with the seed, and the call returns once the port is listening, within milliseconds.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Programmatic API: one call with a port",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "README.md",
+       "lines": "205",
+       "quote": "createEmulator({ service: 'github', port: 4001 })"
+      },
+      {
+       "label": "createEmulator waits for the port",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/emulate/src/api.ts",
+       "lines": "175",
+       "quote": "await waitForListening(httpServer);"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A test can create state, such as a repository, through the emulator's API, and that state stays until reset.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "reset test: POST /user/repos creates a repo",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/emulate/src/__tests__/api.test.ts",
+       "lines": "92",
+       "quote": "${github.url}/user/repos"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "reset wipes the store and runs the seed again, so the seeded users come back.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "reset(): wipe the store",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/emulate/src/api.ts",
+       "lines": "254",
+       "quote": "store.reset();"
+      },
+      {
+       "label": "reset test",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/emulate/src/__tests__/api.test.ts",
+       "lines": "86",
+       "quote": "reset wipes and re-seeds stores"
+      },
+      {
+       "label": "Testing: reset after each test",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "README.md",
+       "lines": "267",
+       "quote": "afterEach(() => { github.reset(); vercel.reset() })"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "After reset the store holds the same seeded state, and seeded tokens survive it.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "reset keeps seeded tokens",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "apps/web/content/docs/github.mdx",
+       "lines": "41",
+       "quote": "while preserving seeded tokens, generated App keys"
+      },
+      {
+       "label": "Testing: reset after each test",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "README.md",
+       "lines": "267",
+       "quote": "afterEach(() => { github.reset(); vercel.reset() })"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "One Click Instead of a Password",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The cast is seeded. Now the test clicks sign in, and the app starts a completely standard authorization request. Only the address it goes to is different.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "sign-in route: response_type",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/api/auth/[provider]/route.ts",
+       "lines": "17",
+       "quote": "url.searchParams.set(\"response_type\", \"code\");"
+      },
+      {
+       "label": "sign-in route: random state",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/api/auth/[provider]/route.ts",
+       "lines": "11",
+       "quote": "const state = crypto.randomUUID();"
+      },
+      {
+       "label": "Authorize parameters: scope",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "A space-delimited list of the scopes that your app is requesting access to."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The request carries a random state that must match when the browser comes back, or the request is aborted.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "callback route: reads only the code",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/api/auth/callback/[provider]/route.ts",
+       "lines": "13",
+       "quote": "const code = url.searchParams.get(\"code\");"
+      },
+      {
+       "label": "State check: abort on mismatch",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "If the states don't match, then a third party created the request, and you should abort the process."
+      },
+      {
+       "label": "State: protects against forgery",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "It is used to protect against cross-site request forgery attacks."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The example's authorize address defaults to the emulator's local port, unless GITHUB_EMULATOR_URL is set.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "providers: GitHub base URL",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/lib/providers.ts",
+       "lines": "19",
+       "quote": "const GITHUB_URL = process.env.GITHUB_EMULATOR_URL ?? \"http://localhost:4001\";"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "When the seed registers OAuth apps, an authorize request with an unregistered client id gets an error page.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "authorize route: only when apps are seeded",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "95",
+       "quote": "const oauthAppsConfigured = gh.oauthApps.all().length > 0;"
+      },
+      {
+       "label": "authorize route: unregistered client id",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "101",
+       "quote": "is not registered."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The emulator normalizes the return address and each registered one, then compares them.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "matchesRedirectUri: normalize",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/core/src/oauth-helpers.ts",
+       "lines": "13",
+       "quote": "const normalized = normalizeUri(incoming);"
+      },
+      {
+       "label": "matchesRedirectUri: compare",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/core/src/oauth-helpers.ts",
+       "lines": "14",
+       "quote": "return registered.some((r) => normalizeUri(r) === normalized);"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "And then, where the real provider would demand a password, the emulator renders something friendlier: a picker. One button for every user in its store.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "authorize page: every user in the store",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "121",
+       "quote": "const users = [...gh.users.all()].sort((a, b) => a.login.localeCompare(b.login));"
+      },
+      {
+       "label": "built-in ghost user",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/plugin.ts",
+       "lines": "264",
+       "quote": "login: \"ghost\","
+      },
+      {
+       "label": "seed hook adds built-in users",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/plugin.ts",
+       "lines": "746",
+       "quote": "seedDefaults(store, baseUrl);"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The sign-in page is one button per user and has no password field.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "authorize page subtitle",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "125",
+       "quote": "Choose a seeded user to authorize this application."
+      },
+      {
+       "label": "user button markup",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/core/src/ui.ts",
+       "lines": "611",
+       "quote": "<button type=\"submit\" class=\"user-btn\">"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Each user button shows the login as its text.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "user button: login text",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/core/src/ui.ts",
+       "lines": "614",
+       "quote": "<span class=\"user-login\">${escapeHtml(opts.login)}</span>"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Clicking a button posts the login back with the redirect URI, scope, state and client id.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "authorize page: hidden fields",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "137",
+       "quote": "hiddenFields: {"
+      },
+      {
+       "label": "authorize page: form action",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "136",
+       "quote": "formAction: \"/login/oauth/callback\","
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The click makes a code and the emulator's own session cookie; the token is made later, in the token route.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "callback: code and session cookie",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "166",
+       "quote": "const code = randomBytes(20).toString(\"hex\");"
+      },
+      {
+       "label": "callback: session cookie",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "182",
+       "quote": "_emu_session=${sessionId}; Path=/; HttpOnly; SameSite=Lax"
+      },
+      {
+       "label": "token route: token minted here",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "280",
+       "quote": "const token = \"gho_\" + randomBytes(20).toString(\"base64url\");"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Minting the Identity",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The real provider's code is temporary and expires after 10 minutes.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 2: code expires after 10 minutes",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "The temporary code will expire after 10 minutes."
+      },
+      {
+       "label": "callback: random code",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "166",
+       "quote": "const code = randomBytes(20).toString(\"hex\");"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The emulator's code is random, is kept in a pending map with the chosen login, and expires after ten minutes, as GitHub's temporary code does.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "pending map",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "167",
+       "quote": "getPendingCodes(store).set(code, {"
+      },
+      {
+       "label": "ten-minute lifetime",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "31",
+       "quote": "const PENDING_CODE_TTL_MS = 10 * 60 * 1000;"
+      },
+      {
+       "label": "Step 2: code expires after 10 minutes",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "The temporary code will expire after 10 minutes."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The provider sends the state back. If it doesn't match the one you sent, a third party started the request, so stop there.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "State check: abort on mismatch",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "If the states don't match, then a third party created the request, and you should abort the process."
+      },
+      {
+       "label": "State: protects against forgery",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "It is used to protect against cross-site request forgery attacks."
+      },
+      {
+       "label": "example callback: reads only the code",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/api/auth/callback/[provider]/route.ts",
+       "lines": "13",
+       "quote": "const code = url.searchParams.get(\"code\");"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The example's callback route posts the code to the token address from the server.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "callback: server-side token request",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/api/auth/callback/[provider]/route.ts",
+       "lines": "28",
+       "quote": "const tokenRes = await fetch(provider.tokenUrl, {"
+      },
+      {
+       "label": "token route",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "192",
+       "quote": "app.post(\"/login/oauth/access_token\", async (c) => {"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The emulator checks the client secret with a constant-time comparison before it looks at the code.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "token route: client secret check",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "247",
+       "quote": "if (!constantTimeSecretEqual(actualSecret, oauthApp.client_secret)) {"
+      },
+      {
+       "label": "constant-time comparison",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/core/src/oauth-helpers.ts",
+       "lines": "39",
+       "quote": "return timingSafeEqual(bufA, bufB);"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The emulator deletes a code when it is used, so a replay gets the bad_verification_code error, which GitHub documents for incorrect or expired codes.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "token route: code deleted",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "272",
+       "quote": "getPendingCodes(store).delete(code);"
+      },
+      {
+       "label": "token route: error text",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "257",
+       "quote": "The code passed is incorrect or expired."
+      },
+      {
+       "label": "Bad verification code",
+       "url": "https://docs.github.com/en/apps/oauth-apps/maintaining-oauth-apps/troubleshooting-oauth-app-access-token-request-errors",
+       "quote": "The code passed is incorrect or expired."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The emulator mints a new token, stores it in the token map for the user, and gives it the requested scopes.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "token route: mint",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "280",
+       "quote": "const token = \"gho_\" + randomBytes(20).toString(\"base64url\");"
+      },
+      {
+       "label": "token route: token map",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "284",
+       "quote": "tokenMap.set(token, { login: user.login, id: user.id, scopes });"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The token lives only in the emulator's in-memory token map, where it resolves to octocat.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "In-memory state",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "apps/web/content/docs/architecture.mdx",
+       "lines": "55",
+       "quote": "All state is held in memory with no database."
+      },
+      {
+       "label": "token route: token map",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "284",
+       "quote": "tokenMap.set(token, { login: user.login, id: user.id, scopes });"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The example's callback calls the user endpoint once with the token, and the emulator's /user returns the seeded profile.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "callback: user info request",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/api/auth/callback/[provider]/route.ts",
+       "lines": "47",
+       "quote": "const userRes = await fetch(provider.userInfoUrl, {"
+      },
+      {
+       "label": "auth middleware: token lookup",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/core/src/middleware/auth.ts",
+       "lines": "122",
+       "quote": "let user = tokens.get(token);"
+      },
+      {
+       "label": "GET /user",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/users.ts",
+       "lines": "77",
+       "quote": "app.get(\"/user\", (c) => {"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The app folds that identity into a session cookie — the profile is encoded, not signed, and handed to the browser. From here on, the app trusts the cookie, not the provider.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "encodeSession",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/lib/session.ts",
+       "lines": "28",
+       "quote": "return Buffer.from(JSON.stringify(session)).toString(\"base64url\");"
+      },
+      {
+       "label": "getSession: reads the cookie",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/lib/session.ts",
+       "lines": "18",
+       "quote": "const raw = cookieStore.get(SESSION_COOKIE)?.value;"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "The dashboard shows the session's name and login, so it greets The Octocat as @octocat.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "dashboard: name",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/dashboard/page.tsx",
+       "lines": "17",
+       "quote": "{session.user.name}"
+      },
+      {
+       "label": "dashboard: login",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/dashboard/page.tsx",
+       "lines": "40",
+       "quote": "@{session.user.login}"
+      },
+      {
+       "label": "seeded name",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "emulate.config.example.yaml",
+       "lines": "12",
+       "quote": "name: The Octocat"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Spot the Difference",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "Both GitHub and the emulator use the same four steps: authorize, redirect with a code, token exchange, user info; GitHub's user endpoint is GET https://api.github.com/user.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "User info endpoint",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "GET https://api.github.com/user"
+      },
+      {
+       "label": "authorize route",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "89",
+       "quote": "app.get(\"/login/oauth/authorize\", (c) => {"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "GitHub answers the token request form-encoded by default and other formats on request; the emulator answers JSON unless the Accept header asks for form-encoded.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Token response: form-encoded by default",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "By default, the response takes the following form:"
+      },
+      {
+       "label": "Token response: other formats on request",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "You can also receive the response in different formats if you provide the format in the Accept header."
+      },
+      {
+       "label": "token route: JSON otherwise",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "324",
+       "quote": "access_token: token,"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The main differences are in three places. First, the proof: the real lane asks for a password, and a second factor when two-factor is on. The emulator gives a one-click picker.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "strict_scopes: unknown tokens",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "apps/web/content/docs/github.mdx",
+       "lines": "80",
+       "quote": "a token the emulator did not issue returns `401 Bad credentials` instead of acting as the default user."
+      },
+      {
+       "label": "token route: client check skipped",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "253",
+       "quote": "no oauth apps configured, skipping client validation"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The emulator keeps its accounts in an in-memory store booted from the seed file.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "In-memory state",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "apps/web/content/docs/architecture.mdx",
+       "lines": "55",
+       "quote": "All state is held in memory with no database."
+      },
+      {
+       "label": "State lives in memory",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "README.md",
+       "lines": "1945",
+       "quote": "By default, emulator state is in-memory and resets on every cold start."
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Third, time: the real world accumulates state forever. The emulated one resets to the seed between tests, so every run begins from the same seeded state.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "reset(): wipe and re-seed",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/emulate/src/api.ts",
+       "lines": "254",
+       "quote": "store.reset();"
+      },
+      {
+       "label": "reset test",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/emulate/src/__tests__/api.test.ts",
+       "lines": "86",
+       "quote": "reset wipes and re-seeds stores"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The example app reads the same routes and fields whichever provider URLs are set, because only the three provider URLs change.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "providers: authorize URL",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/lib/providers.ts",
+       "lines": "28",
+       "quote": "${GITHUB_URL}/login/oauth/authorize"
+      },
+      {
+       "label": "callback: same user info call",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/api/auth/callback/[provider]/route.ts",
+       "lines": "47",
+       "quote": "const userRes = await fetch(provider.userInfoUrl, {"
+      },
+      {
+       "label": "the example asks for JSON from either provider",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/app/api/auth/callback/[provider]/route.ts",
+       "lines": "32",
+       "quote": "Accept: \"application/json\","
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "With expiring tokens, GitHub's access token lasts eight hours and a refresh token gets a new pair. The emulator's token response carries no expiry, so its tokens never expire.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Expiring tokens: eight hours",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "The access token expires after eight hours"
+      },
+      {
+       "label": "Expiring tokens: refresh",
+       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+       "quote": "You can use the refresh token to generate a new access token and a new refresh token."
+      },
+      {
+       "label": "token route: no expiry returned",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "324",
+       "quote": "access_token: token,"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "A seeded login becomes a code, then a token, then the session the dashboard trusts.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "seeded login",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "emulate.config.example.yaml",
+       "lines": "11",
+       "quote": "- login: octocat"
+      },
+      {
+       "label": "token route: mint",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "packages/@emulators/github/src/routes/oauth.ts",
+       "lines": "280",
+       "quote": "const token = \"gho_\" + randomBytes(20).toString(\"base64url\");"
+      },
+      {
+       "label": "getSession: reads the cookie",
+       "repo": "vercel-labs/emulate@25620529e9a908732bca553b97d136395d2bbf09",
+       "path": "examples/oauth/src/lib/session.ts",
+       "lines": "18",
+       "quote": "const raw = cookieStore.get(SESSION_COOKIE)?.value;"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

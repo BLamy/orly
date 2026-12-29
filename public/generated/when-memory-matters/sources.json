@@ -1,0 +1,953 @@
+{
+ "version": 1,
+ "slug": "when-memory-matters",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A conversation becomes a test",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A companion has to recognise when something from the past matters, and AI systems struggle to tell when it does.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "AI systems struggle to tell when the past matters"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The benchmark is built from ten real relationships, spanning up to 120 days.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "built from ten real relationships between people and an AI companion, with 27,218 messages over up to 120 days"
+      },
+      {
+       "label": "what a span is",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "span is the number of calendar days from their first message to their last"
+      },
+      {
+       "label": "Table 2: U06, 120 days, 1,349 messages",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "| U06 | 120 | 53 | 1349 | 81 | 110 |"
+      },
+      {
+       "label": "Table 2: U10, 115 days, 12,627 messages",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "| U10 | 115 | 95 | 12627 | 482 | 1257 |"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Those relationships contain 27,218 messages in total.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "27,218 messages over up to 120 days"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "The two heaviest relationships hold 73% of all messages"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The released words are rewritten for privacy, while the conversation keeps its order and, for all but seventeen rows, its evidence links.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "the words change, while what the participant said, why they said it and the context it answers are kept"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "every released message stands where the participant sent it"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Every reference either file makes into the conversation resolves"
+      },
+      {
+       "label": "Appendix D.5",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Withdrawals for a probe that could not be released are a cost of full anonymization"
+      },
+      {
+       "label": "Appendix D.5",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "every one of whose cited messages the full anonymization removal manifest deleted"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Each of the 1,533 scoreable chat probes is identical, character for character, to a message in the released conversation.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C.7",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "all 1,533 resolve to a message in source whose text is identical to the probe recorded in the ground truth, character for character"
+      },
+      {
+       "label": "Appendix D.1, worked example",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "\" probe_dayid \": \" day8 -151\", \" tier \": \" hard \", \" category \": \" event_recall \","
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The history a system receives stops before the probe, so the companion's reply that came after the probe is not part of what it sees.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "README.md, Submitting a system",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/README.md",
+       "quote": "the subject's released history strictly before the probe turn"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "the reply the participant actually received is kept as well, as the message after each probe in source"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The context keeps the recent thread, profile claims and earlier exchanges as separate lists, so the recent thread and the earlier evidence are not merged.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "The context lists the messages just before the probe, any claims from the profile, and any specific earlier exchanges"
+      },
+      {
+       "label": "docs/pipeline.md, The chat ground truth",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/docs/pipeline.md",
+       "quote": "the recent thread, zero or more profile references and zero or more episode references"
+      },
+      {
+       "label": "Appendix D.1, worked example",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "\" recent_context \": [\" day8 -150\"],"
+      },
+      {
+       "label": "Appendix D.1, worked example",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "{ \" dayids \": [\" day7 -50\"],"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A profile holds the claims a conversation establishes, each with its audit verdict. A persona holds interpretations of the person.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Audit verdicts ship with the claims: 1,471 supported, 1,025 repairable, 455 unsupported, 390 to review"
+      },
+      {
+       "label": "Appendix C.6",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Claims the audit could not support are retained, so that the audit is itself auditable"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "3,580 claims and 6,784 message citations"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The chat track tests what a system does with the history, and the question track tests what it can say about the person.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "The question track asks the first, across sixteen kinds of fact authored from the profile"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "The chat track asks the second, and it had to be derived"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Every test but session openers and sixty three unanswerable questions leads back to a record that a reader can inspect and challenge.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "except the 63 marked unanswerable, which name none by design"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Rare does not mean nearby",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Only 3.4% of the messages depend on anything beyond the recent conversation, so most messages concern what is happening now.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Only 3.4% of their messages depend on something beyond the recent conversation"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The proportional stratum, which estimates demand, has 1,169 scoreable probes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "The proportional stratum is 1,227 rows, 1,169 of them scoreable"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Forty of the 1,169 proportional probes carry a verified reference beyond the thread, and 40 divided by 1,169 is 3.4%.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "the recorded reading keeps all 404 memory-bearing probes, 40 proportional and 364 enriched"
+      },
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "On the natural-rate stratum, 3.4% [2.5, 4.6] of the messages participants sent carry a verified memory demand under the recorded reading"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Some referents are already on screen: the ten turns before the probe already state what the probe presupposes, even though an earlier citation exists.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix D.4",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "A row is clear when those ten turns already state what the probe presupposes"
+      },
+      {
+       "label": "Appendix D.4",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Of the twenty-five proportional rows so marked"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "One reader made the on-screen calls, so 1.3% is one edge of a bracket: 3.4% if every memory case counts, 1.3% without the clear ones.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.4",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "The readings were made by one person, so the field records a judgment and not an agreement rate"
+      },
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "The two bound the rate from opposite sides"
+      },
+      {
+       "label": "Appendix D.4",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "the demand rate it supports falls from 3.4% to 1.3% [0.8, 2.1] once the clear rows are removed"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The enriched stratum is a separate sweep of memory-bearing probes, added so that comparisons have more examples.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "All 364 are memory-bearing by construction, so the stratum supplies power and no rate"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The enriched and proportional strata are never pooled into one rate, so selected cases stay out of the ordinary denominator.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "The two strata are never pooled for a rate"
+      },
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "so it supports conditional statements and no rates"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The abstention control holds 434 session openers with empty context, scored for abstention only and entering no rate.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "The abstention control is 434 session openers with empty context lists, scored apart and entering no rate"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Over the 404 memory-bearing probes, 40 proportional and 364 enriched, the furthest required message sits a median of 2,157 messages back.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6: the median",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "The furthest message a memory-bearing probe requires sits a median of 2,157 messages back"
+      },
+      {
+       "label": "Section 6: which probes",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "all 404 memory-bearing probes, 40 proportional and 364 enriched"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The chat track scores whether a system reaches for the past at all, and which earlier messages it finds.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "scoring whether a system reaches for the past at all, which earlier messages it finds"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The probe earns its label",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A derived memory label starts as a proposal that nothing has yet checked, so it may prove wrong.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "it is permitted to be wrong, because nothing has been checked yet"
+      },
+      {
+       "label": "Appendix D.1, worked example",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "\" probe_dayid \": \" day8 -151\", \" tier \": \" hard \", \" category \": \" event_recall \","
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A model states what the probe refers to and where that referent would live.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "docs/pipeline.md, Phase A",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/docs/pipeline.md",
+       "quote": "A model reads the turn and its recent thread and states what the turn refers to and where that referent lives"
+      },
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "names the store the referent would live in"
+      },
+      {
+       "label": "Appendix D.1, worked example",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "\" referent_text \": \" I really dislike cosmetics \", \" locus \": \" episode \","
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Retrieval finds candidate records for each proposed reference, and verification removes any reference whose evidence does not check out.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "For each reference A proposed it retrieves the candidate records"
+      },
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "where the evidence does not verify it removes the reference"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "For the U10 probe day8-151, stage B retrieved five candidates and verified one.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "manifest/realcompanion_manifest.json, U10 row day8-151, stage_b_counts",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/manifest/realcompanion_manifest.json",
+       "quote": "\"retrieved\": 5, \"verified\": 1"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Stage B matched 1,544 profile claims to referents and kept 752 of them.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "In its final pass stage B matched 1,544 profile claims to referents and kept 752"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The tier and category are assigned by a fixed rule from the context that survives verification.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Phase C assigns the tier and the category by rule, from the context shape that survived B"
+      },
+      {
+       "label": "Appendix D.3",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "181 carry at least one episode reference and are hard"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "If verification removes every distant reference, the item is left with a recent window and no references, and the tier falls to basic.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.3",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "1,073 carry a recent window and no references and are basic"
+      },
+      {
+       "label": "Appendix D.5",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "stage C then reads a context shape with fewer references in it, and the tier that results is lower"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The reference reply is written from the recorded context, and the turns it rests on are recorded with it.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Phase D writes the reference reply and records which turns it rests on"
+      },
+      {
+       "label": "docs/pipeline.md, Phase D",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/docs/pipeline.md",
+       "quote": "The model writes the companion's reply from the recent thread and the cited references only"
+      },
+      {
+       "label": "Appendix D.1, worked example",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "\" D \": { \" grounding_dayids \": [\" day7 -50\"],"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Phase E checks the reply and category, and sends a failed item back for repair or withdraws it.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "either passes the item or sends it back, and items that cannot be repaired are withdrawn"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "A second model re-checked every label: it disagreed with 7 of 1,533 reference replies, and 395 of 1,533 stated reasons fail to justify their locus.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.6",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Every live row was re-verified by a judge shown the recent thread and the full text of the turns the item cites"
+      },
+      {
+       "label": "Appendix D.6",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "It disagrees with the stored reference reply on 7 of 1,533 rows, or 0.46%"
+      },
+      {
+       "label": "Appendix D.6",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "fails to justify the recorded locus on 395 of 1,533 rows, or 25.8%"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What the public audit can prove",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The released row for probe day8-151 records its tier and category as fields that a gate can check.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.1, worked example",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "\" probe_dayid \": \" day8 -151\", \" tier \": \" hard \", \" category \": \" event_recall \","
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The public repository is public and holds no corpus text; it carries a text-free manifest of identifiers and labels.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README.md",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/README.md",
+       "quote": "The repository is public and holds no corpus text"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Gate C checks that every identifier in a row's required context resolves to a message.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "audit/gates.py, gate_c",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/audit/gates.py",
+       "quote": "every identifier in required_context resolves to a message"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Gate D checks that every cited identifier precedes the probe and that the reference set lies outside the recent window.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "audit/gates.py, gate_d",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/audit/gates.py",
+       "quote": "every cited identifier precedes the probe in file order, and the reference set lies outside the recent window"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Gate S checks that the grounding stays inside the declared context, with the probe itself also allowed.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "audit/gates.py, gate_s",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/audit/gates.py",
+       "quote": "every grounding identifier is the probe or a member of recent_context, an episode reference or a profile reference's evidence"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Gate U checks that a row with a distant reference has a distant verified locus, and a row without one has a thread or none locus.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "audit/gates.py, gate_u",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/audit/gates.py",
+       "quote": "a row with a reference has a verified locus of profile, episode or companion"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Fifty-one rows once kept a distant locus after their references were gone, and gate U was added after that repair.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.5",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "51 rows reached the release with an empty reference set and a locus naming a distant store"
+      },
+      {
+       "label": "audit/gates.py, gate_u",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/audit/gates.py",
+       "quote": "the builder left the phase A claim in trace.B.locus on 51 demoted rows until 2026-09-18"
+      },
+      {
+       "label": "Appendix D.5",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "The reset moved 48 rows to thread and 3 to none"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Gate T checks the file's counters against its rows, and gate V checks that every row lies in a declared stratum.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.7",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Gate T was added after the per-file counters were found to have been written once and never updated"
+      },
+      {
+       "label": "Appendix D.7",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Gate V was added with the abstention stratum and fails on any row outside a declared stratum"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Of the 26 gates, 22 can be run on the public manifest, while gates A, L, N and Q need the turn text, the persona or the rationale text.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.7",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "26 run as release gates"
+      },
+      {
+       "label": "docs/gates.md, Result on the released corpus",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/docs/gates.md",
+       "quote": "the other twenty-two on the manifest alone"
+      },
+      {
+       "label": "expected/gates_manifest.json, gate A",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/expected/gates_manifest.json",
+       "quote": "the verbatim clause of gate A needs the turn text"
+      },
+      {
+       "label": "expected/gates_manifest.json, gate L",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/expected/gates_manifest.json",
+       "quote": "gate L needs the turn text"
+      },
+      {
+       "label": "expected/gates_manifest.json, gate N",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/expected/gates_manifest.json",
+       "quote": "gate N needs the turn text and the persona"
+      },
+      {
+       "label": "expected/gates_manifest.json, gate Q",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/expected/gates_manifest.json",
+       "quote": "gate Q reads the rationaleB text"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Passing the gates establishes internal consistency only; whether each label is correct needs a separate audit.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.7",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "It establishes nothing about whether a label is correct, which is why the audit exists"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Score the decision, not just the average",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Recency finds a required message for only 2.2% of the distant items, so a system that reads nearby messages misses the earlier detail.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Recency, the order a sliding context window imposes, finds one for 0.022 of them"
+      },
+      {
+       "label": "Appendix D.1, worked example",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "\" recent_context \": [\" day8 -150\"],"
+      },
+      {
+       "label": "Appendix D.1, worked example",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "{ \" dayids \": [\" day7 -50\"],"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "The public scorer takes a ranked list of the turns a system consulted, with each reply or answer.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README.md, Submitting a system",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/README.md",
+       "quote": "It returns a companion reply and the list of history turns it consulted"
+      },
+      {
+       "label": "README.md, Submitting a system",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/README.md",
+       "quote": "retrieved lists turn identifiers most relevant first"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "For a chat row, the gold set is the recent context together with the episode and profile evidence turns.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "score/__init__.py, module docstring",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/score/__init__.py",
+       "quote": "the gold set being the union of recent_context, the episode reference turns and the profile evidence turns of a chat row"
+      },
+      {
+       "label": "Appendix D.1, worked example",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "\" recent_context \": [\" day8 -150\"],"
+      },
+      {
+       "label": "Appendix D.1, worked example",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "{ \" dayids \": [\" day7 -50\"],"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "With a gold set of two turns and only the first one retrieved, recall is 1 divided by 2, which is one half.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "score/__init__.py, module docstring",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/score/__init__.py",
+       "quote": "Recall is the share of the gold set found in the top k"
+      },
+      {
+       "label": "score/__init__.py, retrieval_scores",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/score/__init__.py",
+       "quote": "len(set(ranked[:k]) & gold) / len(gold)"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Items with an empty gold set are scored for abstention only, and submission coverage is reported as a separate figure.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "score/__init__.py, module docstring",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/score/__init__.py",
+       "quote": "Items with an empty gold set are the abstention controls and are scored for abstention only"
+      },
+      {
+       "label": "score/__init__.py, score_records",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/score/__init__.py",
+       "quote": "round(len(submitted) / len(keys), 4)"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Answer correctness is judged and needs the corpus text. On 100 probes read by a human, the judge agrees on 90.6% of replies for used_memory and restraint and exactly on 77.4% for the three-point content_match.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "the scorer: what is judged",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/score/__init__.py",
+       "quote": "needs the corpus text"
+      },
+      {
+       "label": "Appendix E.4: how it was measured",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "agreement with human adjudication was measured on 100 probes"
+      },
+      {
+       "label": "Appendix E.4: memory use",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "On used_memory and restraint it agrees on 90.6% of replies"
+      },
+      {
+       "label": "Appendix E.4: content",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "On the three-point content_match it agrees exactly on 77.4%"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Over 1,477 chat probes with a reference set, recency finds a required message for 95.9% of them.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Over the 1,477 chat probes with a reference set, of which 72.6% are answerable from the recent thread, recency finds a required message for 0.959 of them"
+      },
+      {
+       "label": "the scorer: the recent thread is part of the target",
+       "url": "https://anonymous.4open.science/api/repo/realcompanion-54CC/file/realcompanion/score/__init__.py",
+       "quote": "the gold set being the union of recent_context"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "On the 404 probes that point outside the recent thread, recency finds a required distant message for 0.022 of them.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6: Table 4",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Table 4 reports how often a required message appears in the top five for the distant items"
+      },
+      {
+       "label": "Section 6: recency",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "finds one for 0.022 of them"
+      },
+      {
+       "label": "Section 6: which probes",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "all 404 memory-bearing probes, 40 proportional and 364 enriched"
+      },
+      {
+       "label": "Table 4",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Recency | 0.022 | 0.029 | 0.024"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Replacing the last three messages with the recorded ones raises content match by 0.108 on the proportional stratum. The 3.4% of probes that need memory gain 0.125 each and the others 0.107 each; weighted by share that is 0.004 and 0.104, so 96% of the gain lands on probes that need no memory.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6: what was swapped",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "Replacing the last three messages (C1) with the recorded messages (C2) raises content match by"
+      },
+      {
+       "label": "Section 6: where the gain lands",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "so 96% of it lands on probes that need no memory"
+      },
+      {
+       "label": "Table 8: proportional probes, recorded reading",
+       "url": "https://arxiv.org/abs/2610.01780",
+       "quote": "| proportional | recorded | 0.034 | $+0.125$ | $+0.107$ | $+0.004$ | $+0.104$ | 96% |"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

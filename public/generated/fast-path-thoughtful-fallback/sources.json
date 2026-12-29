@@ -1,0 +1,276 @@
+{
+ "version": 1,
+ "slug": "fast-path-thoughtful-fallback",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Learn the familiar, escalate the unfamiliar",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A cascade hands a query to the larger model only when the cheaper answer is judged unreliable, so the larger model takes the hard cases; and a large model's outputs can serve as training targets for a small one, so it can teach it.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Strategy 3: LLM cascade",
+       "url": "https://arxiv.org/abs/2305.05176",
+       "quote": "The remaining LLM APIs are queried only if the previous APIs’ generations are deemed insufficiently reliable"
+      },
+      {
+       "label": "Soft targets",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "An obvious way to transfer the generalization ability of the cumbersome model to a small model is to use the class"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "When the fast path lacks enough support, it abstains: it says \"not sure\" instead of guessing. In an explicitly enabled hybrid mode, the system can ask the larger model for help.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Strategy 3: LLM cascade",
+       "url": "https://arxiv.org/abs/2305.05176",
+       "quote": "The remaining LLM APIs are queried only if the previous APIs’ generations are deemed insufficiently reliable"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A cascade sends a query to cheaper models first and on to bigger ones only when needed, so every query pays for the first call and the saving depends on that call being reliable.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Strategy 3: LLM cascade",
+       "url": "https://arxiv.org/abs/2305.05176",
+       "quote": "LLM cascade sends a query to a list of LLM APIs sequentially"
+      },
+      {
+       "label": "Strategy 3: LLM cascade",
+       "url": "https://arxiv.org/abs/2305.05176",
+       "quote": "Query cost is significantly reduced if the first few APIs are relatively inexpensive and produce reliable generations"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The user’s proposed large model is GLM-5.3-Flash. We still need to pin the actual provider, served model, settings, and supported interfaces.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Overview",
+       "url": "https://docs.z.ai/guides/llm/glm-5.3-flash",
+       "quote": "GLM-5.3-Flash/GLM-5.3-FlashX is the first native multimodal model in the GLM-5 series"
+      },
+      {
+       "label": "Overview",
+       "url": "https://docs.z.ai/guides/llm/glm-5.3-flash",
+       "quote": "GLM-5.3-Flash has 320B total parameters with 18B activated"
+      },
+      {
+       "label": "Model code",
+       "url": "https://docs.z.ai/guides/llm/glm-5.3-flash",
+       "quote": "glm-5.3-flash / glm-5.3-flashx / glm-5.3-flashx-legal"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Only if they are calibrated. Modern neural networks often give confidences that are not true probabilities, and a simple fix is tuned on a held-out validation set.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "neural networks produce confidences that do not represent true probabilities"
+      },
+      {
+       "label": "Temperature scaling",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "is optimized with respect to NLL on the validation set"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Can constrained decoding scale up?",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "A hosted API can take a JSON Schema and make the output conform to it, which limits the answer to a set of allowed forms.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://openai.com/index/introducing-structured-outputs-in-the-api/",
+       "quote": "model outputs now reliably adhere to developer-supplied JSON Schemas"
+      },
+      {
+       "label": "Overview",
+       "url": "https://docs.z.ai/guides/capabilities/struct-output",
+       "quote": "Structured output (JSON mode) ensures that AI returns JSON data conforming to predefined formats"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Branching means trying several answers from one shared prompt. Doing that for real needs access to reusable model state, scores, positions, masks, and correct batching.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "KV cache reuse by shared prefix",
+       "url": "https://arxiv.org/abs/2312.07104",
+       "quote": "KV cache computation depends only on prefix tokens. Therefore, requests with the same prompt prefix can reuse the KV cache"
+      },
+      {
+       "label": "Constrained decoding",
+       "url": "https://openai.com/index/introducing-structured-outputs-in-the-api/",
+       "quote": "We then use this list of tokens to mask the next sampling step, which effectively lowers the probability of invalid tokens to 0"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A shared prefix is reused only if the request reaches the machine that holds it, and a session does not guarantee a hit, so several simultaneous requests do not show that one context was reused; the cached-token count in the response does.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Sessions and cache hits",
+       "url": "https://platform.openai.com/docs/guides/prompt-caching",
+       "quote": "Reusing context within a session can preserve a shared prompt prefix, but maintaining a session doesn't guarantee a cache hit"
+      },
+      {
+       "label": "Overflow routing",
+       "url": "https://platform.openai.com/docs/guides/prompt-caching",
+       "quote": "Cached states live on individual machines, where traffic above 15 requests per minute can lead to overflow routing"
+      },
+      {
+       "label": "Checking reuse",
+       "url": "https://platform.openai.com/docs/guides/prompt-caching",
+       "quote": "To check how many tokens the API reused, read"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Prefill over a long prompt is compute-bound and its cost does not shrink when the answer is short; only the per-token decode steps scale with the output length.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Background: prefill and decoding",
+       "url": "https://arxiv.org/abs/2401.09670",
+       "quote": "When dealing with user prompts that are not brief, the prefill step tends to be compute-bound"
+      },
+      {
+       "label": "Background: prefill and decoding",
+       "url": "https://arxiv.org/abs/2401.09670",
+       "quote": "despite processing only one new token per step, the decoding phase incurs a similar level of I/O to the prefill phase"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A small model trained on a large model's outputs can learn its generalization, but typically cannot match its outputs exactly.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Distilling into a small model",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "we can train the small model to generalize in the same way as the large model"
+      },
+      {
+       "label": "Soft targets",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "Typically, the small model cannot exactly match the soft targets"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Measure the whole trip",
+   "claims": [
+    {
+     "id": "c3-2",
+     "claim": "WebArena scores each task with a programmatic validator of its functional correctness, so every compared agent is judged by the same execution check.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Environment and validators",
+       "url": "https://arxiv.org/abs/2307.13854",
+       "quote": "We provide validators to programmatically validate the functional correctness of each task"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Logged data records the payoff only for the arm the logging policy chose, so it cannot show what other arms would have done.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Offline evaluation from logged data",
+       "url": "https://arxiv.org/abs/1003.0146",
+       "quote": "Because payoffs are only observed for the arms chosen by the logging policy"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "WebArena is a self-hosted, realistic and reproducible web environment, and scripts reset it to a deterministic start state, so agents act and are scored under controlled conditions.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2307.13854",
+       "quote": "we build an environment for language-guided agents that is highly realistic and reproducible"
+      },
+      {
+       "label": "Environment setup",
+       "url": "https://arxiv.org/abs/2307.13854",
+       "quote": "provide scripts to reset the environment to a deterministic initial state"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Model selection uses a development set, calibration uses a separate validation set, and the test set is kept unused for the final unbiased evaluation.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Validation set",
+       "url": "https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets",
+       "quote": "A validation data set is a data set of examples used to tune the hyperparameters"
+      },
+      {
+       "label": "Test set",
+       "url": "https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets",
+       "quote": "the test data set is a data set used to provide an unbiased evaluation of a model fit on the training data set"
+      },
+      {
+       "label": "Temperature scaling",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "is optimized with respect to NLL on the validation set"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

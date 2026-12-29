@@ -1,0 +1,398 @@
+{
+ "slug": "replay-qa",
+ "title": "Replay QA",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "c779c53fea7b85d7",
+ "watchedAt": "2026-12-29T12:18:12.424Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 6,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7
+ },
+ "mean": 7.38,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to a quote, and the numbers hold: 340 − 12 = 328, 12 slices × 20 s = 240 s, and the 3m41s point sits in the 220 s column. The weak spot is the central logic. Ch1 at 0:47–0:59 says works, fixed and green 'need evidence, in bulk', then ch5 at 1:09–1:11 and 1:55–2:06 accepts one journey's recording as green. The sources are all Replay's own docs and blog, and the judge model and the 3% overhead are stated with no qualifier.",
+  "depth": "Mostly slogans ('one dot', 'the tape is the spine', 'a finding has one job'). The numbers that appear (about 3% overhead, a four-minute run, a 500 at 3m41s) are useful, but the mechanics are missing. Ch2 at 0:28 says replay 're-runs the same execution' without saying that the runtime's inputs are recorded, though the sources give that point. Ch3 at 1:34 names a judge model and never says how it decides. Edge cases appear only in the ch4 duplicate logic.",
+  "clarity": "Short, speakable sentences and one idea per beat in each chapter. The payment step is 'step four' in ch2 at 0:59 and 'step three' in ch4 at 0:41, which a newcomer cannot reconcile. The finding is also retitled in ch4 at 0:24, and 'exploration' and 'test run' are defined only in ch5 at 1:24–1:39.",
+  "story": "The 500 bug runs from ch1 to ch5, and the ch5 close ('broken: checked, works, fixed, green') pays off the ch1 opening pair. Two things hold it back. The planted question 'card charged? the 500 doesn't say' (ch2 1:08) is never answered, and ch4 spends about 20 seconds on a duplicate check with made-up bug names (ch4 1:18–1:40) that adds little to the arc.",
+  "visual": "Clean, legible and consistent. The purple tape carries the recording idea through every chapter, and the heat grid is honestly labelled 'a sketch, not data' (ch3 0:42). The weaker frames are word boxes and bars (ch1 1:00, ch4 0:00–0:22), the ch3 request/response panel (1:03–1:16), which is mostly empty with tiny 'headers · body · timing' text, and an empty legend box for about 2 seconds (ch2 0:41–0:47).",
+  "sync": "Labels land about 0.2–0.4 s after their words across all five chapters. 'No order confirmation', 'card charged?' and 'five hundred' each appear with their words, and no chapter is cut off. One lag: the REC bar appears about 2.7 s after 'from the very first navigation' (ch2 0:22–0:25).",
+  "sound": "The measured recording is steady: 142–152 words a minute per chapter, inside the 110–170 band, about -17.3 LUFS throughout, with no slips. Numbers are spoken for the ear ('five hundred', 'two hundred'). Lines that ran fast were slowed to 168 wpm before measurement (4 in ch1, 3 in ch2, 3 in ch3, 3 in ch5), which may leave a stretched cadence the figures do not show.",
+  "curiosity": "The 'broken is cheap to believe, works is expensive' model (ch1 0:00–0:37) is sharp and easy to carry away, and the coverage map (ch5 1:24–1:43) leaves a real question about what is still dark. The unanswered 'card charged?' also gives a reason to keep watching. Nothing shows code or real output, so there is little pull to go and look at the code itself."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "The payment submit is called 'step 4: submit payment' (ch2 0:59–1:14), but ch4 numbers the same action as step 3 ('3 Open checkout, submit payment', ch4 0:34) and says 'step three is the heart of it' (ch4 0:41).",
+   "fix": "Use one numbering for the run. Either call the payment step 3 in ch2 (browse, add item, check out, pay becomes 1–4 with pay as 4 and ch4 matched to it), or drop the 'step' word in ch2 and say 'the payment step'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The planted question 'card charged? the 500 doesn't say' (ch2 1:08–1:14) is never answered. It is the most serious consequence of the 500 and the book drops it, which weakens the arc.",
+   "fix": "Add one beat in ch4 or ch5 that says how the team learns whether the card was charged (for example, a check against the payment provider), or state plainly that the finding leaves it open.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "'Whether the card was charged is a separate question' is planted and never answered in ch3–ch5. The 500 is shown but the charge question is dropped.",
+   "fix": "Pay it off: say what the tape can and cannot show about the charge and name the check that can. Or cut the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "'Card charged? the 500 doesn't say' is planted and never paid off. The chapter 4 finding ('Checkout fails with a server error when payment is submitted') omits it, so a critical payment bug is filed without the question a skeptic would ask first.",
+   "fix": "Add the unknown charge state to the finding (chapter 4, around 0:26 or the step list), or have the anchored moment show the charge check, so the planted question is answered.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "'Judge model: does the evidence support it?' is presented as the check that makes a finding trustworthy, but the book never says how it decides or where it can be wrong. The source is the vendor's own blog.",
+   "fix": "Add one sentence on what the judge checks and what it can miss, or show one finding it rejected.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "The payment step is 'step four' in ch2 (0:59) and 'step three' in ch4 (0:41). The same action carries two numbers with no explanation.",
+   "fix": "Name the step the same way in both chapters, e.g. 'the payment step (step 4 of the journey, step 3 of the repro)'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:55",
+   "severity": "major",
+   "problem": "The close says 'works, fixed, green' all end 'on tape', but the tape is one journey covering 12 of 340 dots (ch1 0:50), and ch5 1:24 says nothing tests the rest. Ch1 0:37 had defined 'works' as a claim about every moment, so the promise is not met.",
+   "fix": "Either narrow the claim to 'this journey is green, on this tape' in ch1 0:37 and ch1 1:31 and in the ch5 close, or add a beat showing that full coverage needs more journeys.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:43",
+   "severity": "major",
+   "problem": "The narration says 'a hot cell means the area was exercised and recorded' (1:44–1:53) over two tapes, not a map. The 128-tile map beside it shows purple 'covered' tiles, never hot ones. In ch3 'heat' was a labelled sketch of activity, so the term now means two things.",
+   "fix": "Use 'covered' or 'exercised' in the ch5 narration and show a tile lighting up on the map, so the picture matches the word.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "'Green = this recording' treats one journey's run as the evidence that checkout works, after ch1 at 0:47–0:59 says works, fixed and green need evidence in bulk (12 of 340 checked, 328 left). The book never says what one green run covers and what it does not.",
+   "fix": "State the scope on screen and in the narration: this journey, this run, every second of it, not every path or account. Place the coverage map next to the green claim.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:04",
+   "severity": "major",
+   "problem": "The closing line says every works, fixed and green claim 'ends the same way here: on tape'. Chapter 5 itself says nothing tests the parts nobody explored (1:24–1:43), and its coverage map is mostly dark, so a works claim about unexplored parts has no tape.",
+   "fix": "Narrow the line to the journeys that were run, e.g. 'every works, fixed or green claim about a journey we ran ends on tape', and keep the unexplored parts as the open gap.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The line 'believing broken costs little to start' is cited to a quote about the cost of reproducing a bug ('an engineer loses an afternoon'). That quote supports the cost of checking, not the claim that accepting a report is cheap.",
+   "fix": "Cite a source that speaks to the cost of accepting a report, or reword the line to what the quote supports.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "The end of ch1 (about 1:36–1:42) and ch2 (about 1:37–1:41) holds on a still frame with a caption for 5–6 seconds, which is long enough to feel like the picture has stopped.",
+   "fix": "Shorten each closing hold to 2–3 seconds, or add a small motion on the tape (a playhead moving) during it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Four lines came out of the voice at up to 190 wpm and were slowed afterwards, so the listener hears time-stretched audio.",
+   "fix": "Shorten the longest lines so the raw voice stays near 170 wpm and nothing needs stretching.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "'Anywhere in the cloud' and 'this cloud' (0:37) are used for the running app without a definition, so the metaphor is unexplained for a newcomer.",
+   "fix": "Define it once: 'the cloud' means every running copy of the app, in every session a user could be in.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'Those are the expensive claims — they need evidence, in bulk' does not say what 'in bulk' means.",
+   "fix": "Replace it with 'they need evidence for every moment, not a sample'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The white playhead line crosses the words 'the bad moment is still there', which slightly hides the label.",
+   "fix": "Move the playhead marker off the label, or place the label above the tape.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The narration says 'test run one, completed' (1:21–1:24) while the card reads 'run-001'. The same run is called two names within a few seconds.",
+   "fix": "Say 'run one' or write 'test run 1' on the card, so the spoken and printed names match.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'Replaying re-runs the same execution' gives no reason the replay can match the first run. The source says the recorder keeps the runtime's inputs, and that is missing here.",
+   "fix": "Add: 'it records what the program was given, so replaying re-runs exactly the same execution.'",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The REC bar appears about 2.7 s after the narration says 'from the very first navigation', so the recorder shows up late.",
+   "fix": "Start the bar on the word 'navigation', or move the line to where the bar appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The 'still recorded' label is half hidden behind the run card while the card animates in (82.9 s).",
+   "fix": "Move the label above the tape, clear of the card's path.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The book describes the judge model as checking that evidence supports each finding but never says what it can miss or how often it is wrong. A demanding viewer would ask this at the point where the claim is made.",
+   "fix": "Add one sentence on the judge's limits (or on what the human reviewer still checks) beside the judge model.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The request and response boxes are empty for about 5 s, then show only 'POST /api/payment' and 'status 500'. There is no real header or body text, so the 'recording' looks like a schematic.",
+   "fix": "Show a trimmed real header or body line, marked as an example, so the viewer sees what the tape holds.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "'Every fact came off the tape' overstates: the critical severity comes from the severity rules and the judge model, not from the recording.",
+   "fix": "Say 'every fact the finding states is checked against the tape', so the rules are not presented as recording facts.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The bug's title changes from 'Checkout fails: 500 on payment' (ch3 1:23 and ch4 0:00–0:22) to 'Checkout fails with a server error when payment is submitted' (ch4 0:26), though the card and bug ID are the same.",
+   "fix": "Keep one title, or show the rename happening as an edit.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The duplicate check (1:18–1:40) uses four invented bug names, and the outcome that matters, 'this one is new', is shown for only a few seconds. The section adds length without teaching much, and 'wontfix' is never explained.",
+   "fix": "Cut the list to the one matching example and say what 'wontfix' means on screen when it appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The finding is titled 'Checkout fails: 500 on payment' and then, from 0:24, 'Checkout fails with a server error when payment is submitted'. The same bug changes name mid-chapter.",
+   "fix": "Use one title throughout, the one the narration uses, and match ch3's card to it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The 'recording b5f2a3c1… attached' pill sits across the bottom border of the finding card, so the two shapes collide.",
+   "fix": "Put the pill fully below the card, or overlay it on the tape only.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The caption 'a fixed bug that comes back: new bug' sits beside 'Login loses email on bad password — fixed', which is unrelated to checkout. A viewer may read the checkout report as a comeback of a fixed bug.",
+   "fix": "Show a fixed checkout bug returning and being filed as new, or show the new report matching none of the listed bugs.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The purple anchor connectors from steps 1–4 run across the step text (steps 2 and 3 are crossed), which clutters the card at the moment the narration says the words 'point at the evidence'.",
+   "fix": "Anchor the connectors from the step's left edge or beneath the card, so no line crosses a word.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "'Wontfix' and 'invalid' appear as statuses without a definition, so a newcomer has to guess what each one means for filing.",
+   "fix": "Add one line on screen or in the narration for each status: wontfix means known and accepted, invalid means intended behaviour.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'A fresh container spins up' (0:36–0:46) is not supported by the cited test-run source, which says only that each run produces a recording. The ch2 'container will be retired' line is the only support in the book.",
+   "fix": "Cite a source for the fresh-container claim or drop 'container' from ch5 and keep 'a new run, a new recording'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'That, not the callback, is what green means here' rests on a 200 and a journey that 'runs on to its end'. The book never says what 'journey passed' checks, though chapter 2 made the missing order confirmation the failure sign.",
+   "fix": "Say what passing means in one line, e.g. the order confirmation appears and the request returns 200, not only that the journey reached its end.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "'Hot' means busy activity in chapter 3's heat grid but 'exercised and recorded' here, and the picture shows two tapes with 200 and 500 rather than a hot cell on the map. The term and the picture do not match.",
+   "fix": "Use 'covered' or 'explored' for this map, or show a tile in the coverage map lighting up when a journey runs through it.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 5, 0:56–1:11: the new tape's 200 sits under the same pay marker where the old tape's 500 lived, with the old tape crossed out. It is the whole argument in one picture, and it lands on the narration's 'two hundred where the five hundred lived'.",
+ "confidence": "High on the visuals and timing: I read all 36 frame pages and the 12 small-picture sheets, and the measured labels match what the frames show. Medium on sound: I judged pace, slips and pauses from the measured figures, not by listening, so I can't judge how the slowed lines sound. I did not check the cited URLs and judged the quotes as given. I did not open evidence.json or the grader-*.jsonl files in the watched folder, so this grade does not rely on any earlier grading.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 5.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7,
+   "depth": 6,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims trace to the quoted sources, but ch1 0:37–0:59 and 1:26–1:36 say 'works' means every moment is checked and that nothing is believed working without a recording. Ch5 1:55–2:06 then closes on 'works, fixed, green, on tape' for one journey that covers 12 of 340 dots (ch1 0:50) and leaves the rest untested (ch5 1:24). Ch5 0:36–0:46 ('a fresh container') and ch5 1:43–1:53 ('a hot cell means exercised and recorded') have no supporting source, and ch1 0:27 cites a reproduction-cost quote for 'cheap to accept', which does not support it.",
+   "depth": "The mechanisms are named (time travel, about 3% overhead, re-running the same execution, duplicate matching, a judge model), but none is explained beyond a sentence. The only numbers are 3% and four minutes, and the book never says where Replay QA is wrong or what the judge model can miss (ch3 1:34–1:38). The 500 that may still have charged a card (ch2 1:01–1:14) is raised and then dropped, so an expert would learn the question without learning the mechanism.",
+   "clarity": "The opening analogy works well: one dot is one moment (ch1 0:20), and journey, recording and tape are defined before use. Two term clashes hold it back. Payment is 'step four' in ch2 0:59–1:14 but 'step three' in ch4 0:41–0:49, and 'hot' means a heat sketch in ch3 0:40 but exercised-and-recorded in ch5 1:43–1:53, with no matching picture of a hot cell. 'Wontfix' (ch4 1:32) is never defined.",
+   "story": "The 500 bug runs from ch1 to ch5, and the ch5 close ('broken: checked, works, fixed, green') pays off the ch1 opening pair. Two things hold it back. The planted question 'card charged? the 500 doesn't say' (ch2 1:08) is never answered, and ch4 spends about 20 seconds on a duplicate check with made-up bug names (ch4 1:18–1:40) that adds little to the arc.",
+   "visual": "Clean, legible and consistent. The purple tape carries the recording idea through every chapter, and the heat grid is honestly labelled 'a sketch, not data' (ch3 0:42). The weaker frames are word boxes and bars (ch1 1:00, ch4 0:00–0:22), the ch3 request/response panel (1:03–1:16), which is mostly empty with tiny 'headers · body · timing' text, and an empty legend box for about 2 seconds (ch2 0:41–0:47).",
+   "sync": "Each label appears 0.1–0.4 s after its word, the 500 appears as it is named (ch2 1:04), and the POST request appears on 'request' (ch3 1:03). Playback stayed within 45 ms of the sound. Deductions: ch1 1:36–1:42 and ch2 1:37–1:41 hold on still frames for 5–6 seconds, and the ch5 'hot cell' narration is never matched on screen.",
+   "sound": "The measured recording is steady: 142–152 words a minute per chapter, inside the 110–170 band, about -17.3 LUFS throughout, with no slips. Numbers are spoken for the ear ('five hundred', 'two hundred'). Lines that ran fast were slowed to 168 wpm before measurement (4 in ch1, 3 in ch2, 3 in ch3, 3 in ch5), which may leave a stretched cadence the figures do not show.",
+   "curiosity": "The 'broken is cheap to believe, works is expensive' model (ch1 0:00–0:37) is sharp and easy to carry away, and the coverage map (ch5 1:24–1:43) leaves a real question about what is still dark. The unanswered 'card charged?' also gives a reason to keep watching. Nothing shows code or real output, so there is little pull to go and look at the code itself."
+  },
+  {
+   "accuracy": "Most claims trace to a quote, and the numbers hold: 340 − 12 = 328, 12 slices × 20 s = 240 s, and the 3m41s point sits in the 220 s column. The weak spot is the central logic. Ch1 at 0:47–0:59 says works, fixed and green 'need evidence, in bulk', then ch5 at 1:09–1:11 and 1:55–2:06 accepts one journey's recording as green. The sources are all Replay's own docs and blog, and the judge model and the 3% overhead are stated with no qualifier.",
+   "depth": "Mostly slogans ('one dot', 'the tape is the spine', 'a finding has one job'). The numbers that appear (about 3% overhead, a four-minute run, a 500 at 3m41s) are useful, but the mechanics are missing. Ch2 at 0:28 says replay 're-runs the same execution' without saying that the runtime's inputs are recorded, though the sources give that point. Ch3 at 1:34 names a judge model and never says how it decides. Edge cases appear only in the ch4 duplicate logic.",
+   "clarity": "Short, speakable sentences and one idea per beat in each chapter. The payment step is 'step four' in ch2 at 0:59 and 'step three' in ch4 at 0:41, which a newcomer cannot reconcile. The finding is also retitled in ch4 at 0:24, and 'exploration' and 'test run' are defined only in ch5 at 1:24–1:39.",
+   "story": "A strong through-line. The 500 badge rides the tape from ch2 at 1:04 to ch5, the callback in ch5 closes the loop, and 'on tape' is a memorable last line. The planted question 'whether the card was charged is a separate question' (ch2 at 1:03) is raised and never answered in ch3–ch5.",
+   "visual": "The strong frames carry the idea without the caption: one red dot under a broken claim with the CHEAP TO ACCEPT stamp (ch1 0:25–0:37), the anchored repro steps (ch4 0:35–0:49), and the 500 landing on the tape (ch2 1:04). The last frames are clean. Held back by placeholder boxes with no real request or console text (ch3 0:57–1:03; the 'console' in ch4 0:58–1:02 is bars), and by small overlaps: the 'still recorded' label behind the run card (ch2 1:18) and the attached pill across the card border (ch4 1:45).",
+   "sync": "Labels land about 0.2–0.4 s after their words across all five chapters. 'No order confirmation', 'card charged?' and 'five hundred' each appear with their words, and no chapter is cut off. One lag: the REC bar appears about 2.7 s after 'from the very first navigation' (ch2 0:22–0:25).",
+   "sound": "Pace stays in band for every chapter (142–152 wpm overall), loudness is even at about -17 LUFS, the longest pause is 1.2 s, and no word was lost or added. Identifiers are spoken as words ('payment endpoint', not 'POST /api/payment'). Held back by ch1, where four lines came out of the voice at up to 190 wpm and were slowed afterwards, so listeners hear stretched audio. There is no music, which the brief allows. I worked from the measures, not the audio.",
+   "curiosity": "The asymmetry between believing broken (cheap) and believing working (expensive) is a sharp mental model. The 'is it already known?' gate, the coverage map and the unanswered 'card charged?' each leave a real question open. Nothing shows code or a real tape, so there is little to go and look at."
+  },
+  {
+   "accuracy": "Most claims match their quotes: the 340-dot toy example is labelled as one, the 3% overhead, 'complete feature failure' for critical, the webhook fields and the duplicate statuses all trace to the sources. The closing line of chapter 5 (2:04) says every works, fixed and green claim ends on tape, but chapter 5 at 1:24–1:43 says nothing tests unexplored parts, and its coverage map is mostly dark. 'Green' (1:05–1:11) is shown as a 200 plus a journey that 'runs on to its end', without saying what the journey checks. Chapter 3 at 1:32 says every fact came off the tape, but severity is a rule, not a recording.",
+   "depth": "Mechanisms are named but seldom explained: how a finding is judged, how duplicates are matched, how exploration decides what to cover. Most numbers are toy ones (340 dots, 12 slices, 128 tiles); the real ones are the 3% overhead and the 4m00s run with the 500 at 3m41s. The best edge cases are the 500 that may or may not have charged a card (chapter 2, 1:08) and the fixed bug that comes back (chapter 4, 1:34), but the first is never resolved. The only trade-off named is the 3% recording cost.",
+   "clarity": "Most beats carry one idea, the terms that matter get on-screen definitions (point link, exploration, blocked, webhook, callback), and the sentences are speakable. The lapses are 'cloud' (chapter 1, 0:20 and 0:37), which is never defined, and 'in bulk' (1:47), which is unclear. 'Hot' means busy activity in chapter 3 but 'exercised' in chapter 5 (1:42). 'Wontfix' and 'invalid' (chapter 4, 1:32) are used without a line of explanation.",
+   "story": "The arc holds: chapter 1 sets up the expensive claim, chapter 5 returns to it ('broken is cheap to believe… works, fixed, green'), and chapter 3's question 'what actually happened in there?' is answered by the tape. The planted 'card charged? the 500 doesn't say' (chapter 2, 1:08) is never paid off, and the critical finding in chapter 4 is filed without that question, which is the one a skeptic would ask first.",
+   "visual": "The look is consistent and legible, with no small, clipped or unreadable text, and the chapter 5 comparison of the old tape's 500 with the new tape's 200 at the same pay marker carries the thesis. Weaker frames: chapter 3's heat grid is abstract (honestly marked 'a sketch, not data'); chapter 5's 'hot cell' shows two tapes rather than a cell; chapter 4's purple connectors run across the step text at 0:35–0:47. In chapter 1 the white playhead crosses its own label at 1:25.",
+   "sync": "Labels appear 0.1–0.4 s after the word, numbers never come early, and the big moves land on their words: the 500 at chapter 2, 1:04; the hot network cell at chapter 3, 0:52; the 200 at chapter 5, 1:00. The one long hold is the last six seconds of chapter 1, where the tape sits still while the final line plays.",
+   "sound": "Chapter pace runs 142–152 wpm over each whole chapter, pauses included, inside the 110–170 band, with no slips and no pause over 1.2 s. Numbers are spoken for the ear ('five hundred', 'two hundred', 'test run one') and identifiers such as run-001 and b5f2a3c1 stay off the voice. A few lines ran past 170 wpm and were slowed to 168; a listener might notice a slight stretch there. No music, as briefed.",
+   "curiosity": "The coverage map and the idea of the tape as the only witness are new mental models, and 'on tape' is a line worth remembering. The sharpest question the book raises, what the 500 did to the card, is the one it drops. Nothing sends a viewer to the code, though the point link in chapter 3 invites a click into the recording."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.19,
+   "scores": {
+    "accuracy": 5.5,
+    "depth": 5.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 7,
+    "depth": 6,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

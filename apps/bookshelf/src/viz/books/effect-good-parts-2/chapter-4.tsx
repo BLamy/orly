@@ -1,522 +1,533 @@
-// The Wiring Diagram
-//
-// Grounding: ai-docs/src/01_effect/03_services/20_layer-composition.ts —
-// SqlClientLayer = PgClient.layerConfig({ url: Config.redacted("DATABASE_URL") })
-// : Layer<PgClient | SqlClient, ConfigError | SqlError>;
-// UserRepository.layerNoDeps : Layer<UserRepository, never, SqlClient> (maps
-// SqlError into UserRespositoryError); .layer = layerNoDeps.pipe(
-// Layer.provide(SqlClientLayer)) exposes ONLY UserRepository;
-// .layerWithSqlClient = Layer.provideMerge(...) exposes both.
-// ai-docs/src/01_effect/03_services/20_layer-unwrap.ts — MessageStore.layer =
-// Layer.unwrap(reads Config.boolean("MESSAGE_STORE_IN_MEMORY") and returns
-// layerInMemory or layerRemote(url)).
-//
-// Centerpiece: layers as factory blocks with typed PORTS — solid lugs on top
-// (what a layer provides), dashed notches on the bottom (what it still
-// needs), a red risk tag (how construction can fail). Layer.provide slides
-// one block INSIDE another (need gone, risk absorbed); provideMerge welds
-// them side by side (both surfaces kept); unwrap flips a block's face at
-// build time; the finished app is one block with no open notches.
+// Effect, chapter 4: construction gets its own type, a layer block with studs (builds), a failure band (can fail) and
+// notches (needs); the client layer reads config and connects, the repository plugs onto it, provide hides the client
+// and provideMerge keeps it exposed, unwrap picks a store at boot, the app closes and launches, and a scope wraps it.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-4.voice.json';
 import {
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, SceneState } from '../../core';
+  AMBER_TXT,
+  Backdrop,
+  CastDefs,
+  Cues,
+  DIM,
+  ERR,
+  ERR_TXT,
+  INK,
+  Label,
+  LayerBlock,
+  MONO,
+  OK,
+  OK_TXT,
+  REQ,
+  REQ_TXT,
+  SCOPE,
+  SCOPE_TXT,
+  TypeStrip,
+  clamp,
+  lerp,
+  pulse,
+  smooth,
+  stripFrom,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const ID = 'effect-good-parts-2-4';
 
-// ---------------------------------------------------------------------------
-// Layout
-// ---------------------------------------------------------------------------
+const BASE = [
+  { letter: 'ROut', color: OK, txt: OK_TXT },
+  { letter: 'E', color: ERR, txt: ERR_TXT },
+  { letter: 'RIn', color: REQ, txt: REQ_TXT },
+];
+const STATES = [
+  ['ROut', 'E', 'RIn'],
+  ['SqlClient', 'ConfigError | SqlError', 'never'],
+  ['UserRepository', 'E', 'RIn'],
+  ['UserRepository', 'never', 'SqlClient'],
+  ['UserRepository', 'ConfigError | SqlError', 'never'],
+  ['UserRepository', 'ConfigError | SqlError', 'never'],
+  ['UserRepository | SqlClient', 'ConfigError | SqlError', 'never'],
+  ['ROut', 'E', 'RIn'],
+  ['ROut', 'E', 'never'],
+];
+const TOP = { x: 640, y: 84, k: 0.8 };
 
-const LEGEND = { x: 430, y: 210, w: 420, h: 170 } as const;
+// a pile of hand-built maps (line 0)
+const PILE = Array.from({ length: 9 }, (_, i) => ({
+  x: 150 + (i % 3) * 82 + Math.sin(i * 2.1) * 14,
+  y: 250 + Math.floor(i / 3) * 74 + Math.cos(i * 1.7) * 10,
+  r: Math.sin(i * 3.3) * 9,
+}));
+const PILE_LINES = Array.from({ length: 8 }, (_, i) => {
+  const a = PILE[i];
+  const b = PILE[(i * 4 + 3) % PILE.length];
+  return `M ${a.x.toFixed(0)} ${a.y.toFixed(0)} Q ${(a.x + b.x) / 2 + Math.sin(i) * 60} ${(a.y + b.y) / 2 + Math.cos(i * 2) * 50} ${b.x.toFixed(0)} ${b.y.toFixed(0)}`;
+});
 
-const REPO = { x: 170, y: 200, w: 340, h: 132 } as const;
-const SQL = { x: 170, y: 424, w: 340, h: 132 } as const;
-
-const MERGE = { x: 610, y: 260, w: 520, h: 150 } as const; // the welded pair
-
-const STORE = { x: 400, y: 210, w: 480, h: 190 } as const; // MessageStore (unwrap)
-
-const APP = { x: 430, y: 280, w: 420, h: 160 } as const; // the finished app block
-
-const CAM_LEGEND: CameraState = { x: 640, y: 300, k: 1.26 };
-const CAM_LEFT: CameraState = { x: 348, y: 380, k: 1.18 };
-const CAM_PROV: CameraState = { x: 348, y: 300, k: 1.26 };
-const CAM_MERGE: CameraState = { x: 870, y: 340, k: 1.2 };
-const CAM_STORE: CameraState = { x: 640, y: 320, k: 1.22 };
-const CAM_APP: CameraState = { x: 640, y: 360, k: 1.14 };
-const CAM_END: CameraState = { x: 640, y: 366, k: 1.3 };
-
-// ---------------------------------------------------------------------------
-// Timeline (~64s, eight beats)
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_LEGEND, cameraInterp);
+  voice.captions(tl);
+  const cue = new Cues(tl);
+  const life = cue.ch('life');
+  tl.tween(life, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  const st = cue.ch('st');
+  const step = (n: number, at: number) => tl.tween(st, n, { at, dur: 0.8, ease: ease.move });
 
-  const legendU = tl.channel('legendU', 0); // Layer<Out, Err, In> anatomy
-  const sqlU = tl.channel('sqlU', 0); // SqlClientLayer block
-  const repoU = tl.channel('repoU', 0); // UserRepository.layerNoDeps block
-  const provU = tl.channel('provU', 0); // provide: client slides inside
-  const mergeU = tl.channel('mergeU', 0); // provideMerge welded pair
-  const storeU = tl.channel('storeU', 0); // MessageStore block (left/right fade)
-  const flipU = tl.channel('flipU', 0); // 0→1 flip to in-memory, 1→2 back to remote
-  const appU = tl.channel('appU', 0); // the finished one-block app
-  const teaseU = tl.channel('teaseU', 0); // the scope bracket teaser
+  // line 0: by hand, then construction gets its own type
+  cue.in('pile', 0, 0.5);
+  cue.in('block', voice.on(0, 'construction'), 0.9, ease.move);
+  cue.in('fail', voice.on(0, 'can fail'), 0.5, ease.pop);
+  cue.in('needCfg', voice.on(0, 'needs config'), 0.5, ease.pop);
+  cue.in('needSvc', voice.on(0, 'needs other'), 0.5, ease.pop);
+  cue.in('strip', voice.on(0, 'its own type'), 0.8, ease.move);
 
-  // — beat 1 · construction gets a type —
-  tl.caption({
-    at: 0.5,
-    dur: 7.2,
-    text: 'You could build every service by hand at the top of the program. But construction can fail, needs config, and needs other services — so Effect gives construction its own type.',
-  });
-  tl.caption({
-    at: 8.0,
-    dur: 5.2,
-    text: 'A layer is a recipe with three parts: what it builds, how the building can fail, and what it needs to start.',
-  });
-  tl.tween(legendU, 1, { at: 0.8, dur: 0.9, ease: ease.enter });
+  // line 1: three parts
+  const L1 = voice.at(1);
+  cue.out('pile', L1, 0.6);
+  cue.in('lOut', voice.on(1, 'what it builds'), 0.6);
+  cue.in('lE', voice.on(1, 'how the building'), 0.6);
+  cue.in('lIn', voice.on(1, 'what it needs'), 0.6);
 
-  // — beat 2 · the client layer, built from config —
-  tl.caption({
-    at: 13.8,
-    dur: 7.0,
-    text: 'The database client layer is built from config. It reads the database URL and connects — and it can fail before your app even starts. That risk sits right in its type.',
-  });
-  tl.tween(legendU, 0, { at: 14.0, dur: 0.7, ease: ease.enter });
-  tl.tween(cam, CAM_LEFT, { at: 14.1, dur: 1.3, ease: ease.move });
-  tl.tween(sqlU, 1, { at: 14.6, dur: 0.9, ease: ease.enter });
+  // line 2: the client layer from config
+  const L2 = voice.at(2);
+  cue.out('lOut', L2, 0.5);
+  cue.out('lE', L2, 0.5);
+  cue.out('lIn', L2, 0.5);
+  cue.out('fail', L2, 0.5);
+  cue.out('needCfg', L2, 0.5);
+  cue.out('needSvc', L2, 0.5);
+  cue.move('center', 1, L2, 1.0);
+  cue.in('client', voice.on(2, 'database client'), 0.7);
+  cue.to('url', 1, voice.on(2, 'reads'), 0.9, ease.move);
+  cue.to('probe', 1, voice.on(2, 'connects'), 1.4, ease.linear);
+  cue.in('errs', voice.on(2, 'it can fail'), 0.6, ease.pop);
+  step(1, voice.on(2, 'right in its type'));
 
-  // — beat 3 · the repository still needs the client —
-  tl.caption({
-    at: 21.4,
-    dur: 7.4,
-    text: 'The user repository yields the client from context and wraps every query, mapping low-level failures into its own tagged error. Its bottom edge says what it still needs: the client.',
-  });
-  tl.tween(repoU, 1, { at: 21.9, dur: 0.9, ease: ease.enter });
+  // line 3: the repository on top
+  const L3 = voice.at(3);
+  cue.out('url', L3, 0.5);
+  cue.out('db', L3, 0.5);
+  cue.set('db', 1, 0);
+  cue.move('stack', 1, L3, 1.1);
+  step(2, voice.on(3, 'user repository'));
+  cue.to('thread', 1, voice.on(3, 'yields'), 0.9, ease.draw);
+  cue.in('wrapA', voice.on(3, 'wraps'), 0.5);
+  cue.in('wrapB', voice.on(3, 'mapping'), 0.7, ease.move);
+  cue.in('needHot', voice.on(3, 'bottom edge'), 0.5);
+  step(3, voice.on(3, 'bottom edge'));
 
-  // — beat 4 · provide: plug in and hide —
-  tl.caption({
-    at: 29.4,
-    dur: 8.0,
-    text: 'Layer dot provide plugs one recipe into another and hides it. The client slides inside; from outside, only the repository is visible. Its need is gone from the type, and the construction risk is absorbed upward.',
-  });
-  tl.tween(cam, CAM_PROV, { at: 29.6, dur: 1.3, ease: ease.move });
-  tl.tween(provU, 1, { at: 30.4, dur: 2.4, ease: ease.move });
+  // line 4: Layer.provide hides the client
+  const L4 = voice.at(4);
+  cue.in('opProvide', voice.on(4, 'Layer.provide'), 0.5);
+  cue.out('wrapA', L4, 0.5);
+  cue.out('wrapB', L4, 0.5);
+  cue.out('thread', L4 + 0.2, 0.5);
+  cue.out('needHot', L4, 0.5);
+  cue.to('inside', 1, voice.on(4, 'client slides'), 1.1, ease.move);
+  cue.move('merge', 1, voice.on(4, 'only the repository') - 0.2, 1.0);
+  cue.in('closed', voice.on(4, 'need is gone'), 0.7, ease.move);
+  step(4, voice.on(4, 'need is gone'));
+  cue.in('absorb', voice.on(4, 'absorbed'), 0.9, ease.move);
+  step(5, voice.on(4, 'absorbed'));
 
-  // — beat 5 · provideMerge: keep both surfaces —
-  tl.caption({
-    at: 38.0,
-    dur: 7.0,
-    text: 'Provide merge is the same wiring with both surfaces kept: the client stays exposed for anyone else who needs it. You choose your surface area, and the type states it exactly.',
-  });
-  tl.tween(cam, CAM_MERGE, { at: 38.2, dur: 1.4, ease: ease.move });
-  tl.tween(mergeU, 1, { at: 38.8, dur: 1.4, ease: ease.move });
+  // line 5: Layer.provideMerge keeps both surfaces
+  const L5 = voice.at(5);
+  cue.out('opProvide', L5, 0.4);
+  cue.in('opMerge', L5, 0.5);
+  cue.to('wire', 1, voice.on(5, 'same wiring'), 0.4);
+  cue.to('wire', 0, voice.on(5, 'same wiring') + 0.9, 0.6);
+  cue.in('both', voice.on(5, 'both surfaces'), 0.6, ease.pop);
+  step(6, voice.on(5, 'both surfaces'));
+  cue.in('compare', voice.on(5, 'choose'), 0.6);
 
-  // — beat 6 · unwrap: choose the recipe at build time —
-  tl.caption({
-    at: 45.6,
-    dur: 8.2,
-    text: 'Recipes can even be chosen while the app boots. Unwrap runs an effect that reads config and returns whichever layer fits — an in-memory store under test, a remote store in production. Consumers never see the seam.',
-  });
-  tl.tween(cam, CAM_STORE, { at: 45.8, dur: 1.4, ease: ease.move });
-  tl.tween(storeU, 1, { at: 46.2, dur: 1.0, ease: ease.enter });
-  tl.tween(flipU, 1, { at: 48.4, dur: 1.2, ease: ease.move });
-  tl.tween(flipU, 2, { at: 51.4, dur: 1.2, ease: ease.move });
+  // line 6: Layer.unwrap picks a store at boot
+  const L6 = voice.at(6);
+  cue.out('opMerge', L6, 0.5);
+  cue.out('compare', L6, 0.5);
+  cue.out('mainO', L6, 0.7);
+  cue.set('mainO', 1, 0);
+  step(7, L6);
+  cue.in('socket', L6 + 0.25, 0.7, ease.move);
+  cue.in('cands', L6 + 0.45, 0.7, ease.move);
+  cue.in('candRem', L6 + 0.75, 0.6, ease.move);
+  cue.in('unwrapName', voice.on(6, 'Unwrap'), 0.6);
+  cue.in('flag', voice.on(6, 'reads config'), 0.7, ease.move);
+  cue.in('flagTrue', voice.on(6, 'in-memory') - 0.1, 0.4);
+  cue.to('pick', 1, voice.on(6, 'in-memory') + 0.1, 0.9, ease.move);
+  cue.out('flagTrue', voice.on(6, 'remote') - 0.3, 0.3);
+  cue.in('flagFalse', voice.on(6, 'remote') - 0.05, 0.4);
+  cue.to('pick', 2, voice.on(6, 'remote') + 0.1, 1.2, ease.move);
+  cue.in('seam', voice.on(6, 'Consumers'), 0.6);
 
-  // — beat 7 · one block, no open notches —
-  tl.caption({
-    at: 54.4,
-    dur: 6.8,
-    text: 'Keep composing until nothing is left unmet. The whole application becomes one block with no open notches — every requirement filled, every risk accounted for, ready to launch.',
-  });
-  tl.tween(cam, CAM_APP, { at: 54.6, dur: 1.4, ease: ease.move });
-  tl.tween(storeU, 0, { at: 54.7, dur: 0.8, ease: ease.enter });
-  tl.tween(appU, 1, { at: 55.4, dur: 2.0, ease: ease.move });
+  // line 7: compose, launch; built once; Layer.fresh
+  const L7 = voice.at(7);
+  cue.out('unwrapO', L7, 0.6);
+  cue.set('unwrapO', 1, 0);
+  cue.in('app', L7 + 0.2, 1.0, ease.move);
+  cue.in('unmet', voice.on(7, 'nothing is unmet'), 0.6);
+  step(8, voice.on(7, 'nothing is unmet'));
+  cue.in('launch', voice.on(7, 'launch'), 0.5, ease.pop);
+  cue.in('share', voice.on(7, 'two services'), 0.8, ease.move);
+  cue.in('once', voice.on(7, 'built once'), 0.5);
+  cue.in('fresh', voice.on(7, 'Layer.fresh'), 1.0, ease.move);
 
-  // — beat 8 · teaser: the teardown promise —
-  tl.caption({
-    at: 61.8,
-    dur: 6.4,
-    text: 'And layers make one more promise, quietly: everything they build, they will tear down. That promise has a name — a scope — and it is the last good part in this book.',
-  });
-  tl.tween(cam, CAM_END, { at: 62.2, dur: 1.5, ease: ease.move });
-  tl.tween(teaseU, 1, { at: 63.0, dur: 1.6, ease: ease.draw });
-  tl.hold(67.4, 1.2);
-
-  return { tl, cam, legendU, sqlU, repoU, provU, mergeU, storeU, flipU, appU, teaseU };
+  // line 8: a scope around it all
+  const L8 = voice.at(8);
+  cue.out('memoLbl', L8 + 0.3, 0.6);
+  cue.set('memoLbl', 1, 0);
+  cue.in('bubble', voice.on(8, 'one more promise'), 1.2, ease.move);
+  cue.in('back', voice.on(8, 'closed again'), 0.8);
+  cue.in('scopeLbl', voice.on(8, 'a scope'), 0.6, ease.pop);
+  return { tl, cue, life, st };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render helpers — the factory block
-// ---------------------------------------------------------------------------
-
-interface BlockSpec {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  title: string;
-  sub?: string;
-  outs: string[];
-  ins: string[];
-  err: string;
-  op: number;
-  scale?: number;
-  accent?: string;
-}
-
-// Lug width for a label at 14px mono (about 9px per glyph).
-const lugW = (s: string): number => 24 + s.length * 9;
-
-function Block({ x, y, w, h, title, sub, outs, ins, err, op, scale = 1, accent = colors.ACCENT }: BlockSpec) {
-  if (op <= 0.01) return null;
-  const cx = x + w / 2;
-  const cy = y + h / 2;
-  const errRisky = err !== 'never';
-  // lugs sit side by side, each one starting after the previous lug plus a gap
-  const outX = outs.reduce<number[]>((acc, o, i) => [...acc, i === 0 ? x + 24 : acc[i - 1] + lugW(outs[i - 1]) + 12], []);
-  const inX = ins.reduce<number[]>((acc, n, i) => [...acc, i === 0 ? x + 40 : acc[i - 1] + lugW(ins[i - 1]) + 12], []);
+function Cylinder({ x, y, o }: { x: number; y: number; o: number }) {
+  if (o <= 0.01) return null;
   return (
-    <g opacity={op} transform={scale === 1 ? undefined : `translate(${cx * (1 - scale)} ${cy * (1 - scale)}) scale(${scale})`}>
-      <rect x={x} y={y} width={w} height={h} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-      {/* output lugs (top edge, solid) */}
-      {outs.map((o, i) => {
-        const lw = lugW(o);
-        const lx = outX[i];
-        return (
-          <g key={o}>
-            <rect x={lx} y={y - 24} width={lw} height={28} rx={7} fill={colors.BG} stroke={accent} strokeWidth={1.6} />
-            <text x={lx + lw / 2} y={y - 5} textAnchor="middle" fill={accent} fontSize={14} fontFamily={MONO}>
-              {o}
-            </text>
-          </g>
-        );
-      })}
-      {/* input notches (bottom edge, dashed) */}
-      {ins.map((nIn, i) => {
-        const lw = lugW(nIn);
-        const lx = inX[i];
-        return (
-          <g key={nIn}>
-            <rect x={lx} y={y + h - 4} width={lw} height={28} rx={7} fill={colors.BG} stroke={accent} strokeWidth={1.6} strokeDasharray="5 4" />
-            <text x={lx + lw / 2} y={y + h + 14} textAnchor="middle" fill={accent} fontSize={14} fontFamily={MONO} opacity={0.85}>
-              {nIn}
-            </text>
-          </g>
-        );
-      })}
-      <text x={x + 20} y={y + 30} fill={colors.TEXT} fontSize={15} fontFamily={MONO} fontWeight={600}>
-        {title}
-      </text>
-      {sub && (
-        <text x={x + 20} y={y + 54} fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-          {sub}
-        </text>
-      )}
-      {/* risk tag: bottom row, moved right when a notch sits bottom-left */}
-      <text
-        x={ins.length ? x + w - 20 : x + 20}
-        y={y + h - 14}
-        textAnchor={ins.length ? 'end' : 'start'}
-        fill={errRisky ? colors.NEGATIVE : colors.MUTED}
-        fontSize={13}
-        fontFamily={MONO}
-        opacity={errRisky ? 1 : 0.7}
-      >
-        {err}
-      </text>
+    <g transform={`translate(${x} ${y})`} opacity={o}>
+      <path d="M -60 -50 L -60 50 A 60 18 0 0 0 60 50 L 60 -50" fill="#1a2238" stroke={DIM} strokeWidth={3} />
+      <ellipse cx={0} cy={-50} rx={60} ry={18} fill="#2a3550" stroke={DIM} strokeWidth={3} />
+      <path d="M -60 -10 A 60 18 0 0 0 60 -10 M -60 25 A 60 18 0 0 0 60 25" fill="none" stroke={DIM} strokeWidth={2} opacity={0.6} />
+      <Label x={0} y={92} text="database" fs={24} color={DIM} />
     </g>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
+function Render({ s }: { s: SceneState }) {
+  const v = scene.cue.reader(s);
+  const t = s.get(scene.life);
+  const st = s.get(scene.st);
+  const slots = stripFrom(STATES, st, BASE);
+  const bob = Math.sin(t * 0.9) * 3;
 
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const legendU = s.get(scene.legendU);
-  const sqlU = s.get(scene.sqlU);
-  const repoU = s.get(scene.repoU);
-  const provU = s.get(scene.provU);
-  const mergeU = s.get(scene.mergeU);
-  const storeU = s.get(scene.storeU);
-  const flipU = s.get(scene.flipU);
-  const appU = s.get(scene.appU);
-  const teaseU = s.get(scene.teaseU);
+  // ── geometry ──
+  const center = smooth(v('center'));
+  const stack = smooth(v('stack'));
+  const inside = smooth(v('inside'));
+  const merge = smooth(v('merge'));
+  const mainO = v('mainO');
+  // the first block / client block
+  const cx = lerp(720, 640, center);
+  let cy = 330;
+  let cw = 520;
+  let ch = 200;
+  cy = lerp(cy, 452, stack);
+  cw = lerp(cw, 440, stack);
+  ch = lerp(ch, 118, stack);
+  // repository block
+  const repoDrop = stack;
+  let ry = lerp(60, 236, repoDrop);
+  let rw = 520;
+  let rh = 140;
+  ry = lerp(ry, 322, merge);
+  rw = lerp(rw, 580, merge);
+  rh = lerp(rh, 170, merge);
+  const repoTop = ry - rh / 2;
+  const repoBot = ry + rh / 2;
+  // client slides up into the repository (and back out for provideMerge)
+  const insideY = lerp(cy, ry + 10, inside);
+  const insideK = lerp(1, 0.55, inside);
+  const clientO = (1 - clamp(inside * 1.6 - 0.6)) * mainO;
+  const both = v('both');
 
-  const leftDim = clamp01(storeU + appU); // later beats take the stage over
-  const mergeDim = clamp01(storeU + appU);
-  // the provide diagram hands the stage to provideMerge, so it fades out as the merge opens
-  const leftOut = clamp01(mergeU * 1.6 - 0.2);
-  const leftOp = (1 - leftOut) * (1 - leftDim);
-  const provided = provU > 0.6;
-
-  // the sliding client block (provide): it shrinks into a readable chip inside the repository
-  const slide = clamp01(provU);
-  const sqlX = SQL.x + (REPO.x + 34 - SQL.x) * slide;
-  const sqlY = SQL.y + (REPO.y + 58 - SQL.y) * slide;
-  const sqlScale = lerp(1, 0.6, slide);
-  const chipU = clamp01(slide * 2 - 1); // 0 while sliding, 1 once the client is inside
-
-  // unwrap faces: flipU 0..1 → in-memory face, 1..2 → remote face
-  const faceMem = flipU <= 1 ? clamp01(flipU * 2 - 0.8) : clamp01(1 - (flipU - 1) * 2);
-  const faceRemote = flipU <= 1 ? 0 : clamp01((flipU - 1) * 2 - 0.8);
-  const switchOn = flipU > 0.5 && flipU < 1.5; // MESSAGE_STORE_IN_MEMORY = true
+  const failO = v('fail');
+  const lE = v('lE');
+  const errs = v('errs');
+  const absorb = smooth(v('absorb'));
+  const closed = v('closed');
+  const pick = v('pick');
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* ---------------- beat 1: anatomy of a layer ---------------- */}
-        {legendU > 0.01 && (
-          <g opacity={legendU}>
-            <Block
-              x={LEGEND.x}
-              y={LEGEND.y}
-              w={LEGEND.w}
-              h={LEGEND.h}
-              title="a layer"
-              sub="a recipe for building services"
-              outs={['what it provides']}
-              ins={['what it needs']}
-              err=""
-              op={1}
-            />
-            {/* the three parts, named the same way the narration names them */}
-            <text x={LEGEND.x + 20} y={LEGEND.y + 98} fill={colors.ACCENT} fontSize={14} fontFamily={MONO}>
-              Out — what it builds
-            </text>
-            <text x={LEGEND.x + 20} y={LEGEND.y + 120} fill={colors.NEGATIVE} fontSize={14} fontFamily={MONO}>
-              Err — how the building can fail
-            </text>
-            <text x={LEGEND.x + 20} y={LEGEND.y + 142} fill={colors.ACCENT} fontSize={14} fontFamily={MONO}>
-              In — what it needs to start
-            </text>
-            <text x={640} y={LEGEND.y + LEGEND.h + 74} textAnchor="middle" fill={colors.TEXT} fontSize={17} fontFamily={MONO}>
-              Layer&lt;
-              <tspan fill={colors.ACCENT}>Out</tspan>, <tspan fill={colors.NEGATIVE}>Err</tspan>, <tspan fill={colors.ACCENT}>In</tspan>
-              &gt;
-            </text>
-          </g>
-        )}
+    <g>
+      <defs>
+        <CastDefs id={ID} />
+        <radialGradient id={`${ID}-bubble`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0.6" stopColor={SCOPE} stopOpacity="0.02" />
+          <stop offset="1" stopColor={SCOPE} stopOpacity="0.16" />
+        </radialGradient>
+      </defs>
+      <Backdrop id={ID} t={t} />
 
-        {/* ---------------- beats 2–4: provide (left diagram) ---------------- */}
-        {leftOp > 0.01 && (
-          <g opacity={leftOp}>
-            <Block
-              x={REPO.x}
-              y={REPO.y}
-              w={REPO.w}
-              h={REPO.h}
-              title={provided ? 'UserRepository.layer' : 'UserRepository.layerNoDeps'}
-              sub={provided ? 'Layer.provide(SqlClientLayer)' : 'maps SqlError → UserRespositoryError'}
-              outs={['UserRepository']}
-              ins={provided ? [] : ['SqlClient']}
-              err={provided ? 'ConfigError | SqlError' : 'never'}
-              op={repoU}
-            />
-            {/* the client chip, visible once the client is inside the repository */}
-            {chipU > 0.01 && (
-              <g opacity={chipU}>
-                <rect x={REPO.x + 20} y={REPO.y + 66} width={300} height={34} rx={9} fill={colors.BG} stroke={colors.ACCENT} strokeWidth={1.4} />
-                <text x={REPO.x + 34} y={REPO.y + 88} fill={colors.ACCENT} fontSize={14} fontFamily={MONO}>
-                  SqlClientLayer · hidden
-                </text>
+      {/* ── line 0: built by hand ── */}
+      {v('pile') > 0.01 && (
+        <g opacity={v('pile')}>
+          {PILE_LINES.map((d, i) => (
+            <path key={i} d={d} fill="none" stroke={DIM} strokeWidth={2} opacity={0.55} />
+          ))}
+          {PILE.map((p, i) => (
+            <g key={i} transform={`translate(${p.x} ${p.y + Math.sin(t + i) * 2}) rotate(${p.r})`}>
+              <rect x={-38} y={-24} width={76} height={48} rx={8} fill={`url(#${ID}-board)`} stroke={REQ} strokeWidth={2} />
+              <rect x={-30} y={-12} width={26} height={9} rx={3} fill="#2a3f72" />
+              <rect x={4} y={-12} width={26} height={9} rx={3} fill="none" stroke={REQ_TXT} strokeWidth={1.2} strokeDasharray="3 2" />
+              <rect x={-30} y={4} width={26} height={9} rx={3} fill="#2a3f72" />
+              <rect x={4} y={4} width={26} height={9} rx={3} fill={REQ} />
+            </g>
+          ))}
+          <Label x={232} y={470} text="by hand" fs={30} color={DIM} />
+        </g>
+      )}
+
+      {/* ── the SELECT 1 probe and the database ── */}
+      <Cylinder x={1184} y={330 + bob * (1 - stack)} o={v('client') * v('db') * (1 - stack)} />
+      {v('probe') > 0.01 && stack < 0.5 && (
+        <line x1={cx + cw / 2 + 20} x2={1120} y1={330} y2={330} stroke={DIM} strokeWidth={3} strokeDasharray="9 7" strokeDashoffset={-t * 26} opacity={0.7 * clamp(v('probe') * 5) * (1 - stack * 2)} />
+      )}
+      {v('probe') > 0.01 && v('probe') < 0.999 && (
+        <g>
+          {(() => {
+            const p = v('probe');
+            const u = p < 0.5 ? smooth(p * 2) : smooth((1 - p) * 2);
+            const x = lerp(cx + cw / 2 + 88, 1052, u);
+            return (
+              <g transform={`translate(${x} ${p < 0.5 ? 300 : 360})`}>
+                <rect x={-62} y={-22} width={124} height={44} rx={10} fill="#20283c" stroke={p < 0.5 ? INK : OK_TXT} strokeWidth={2} />
+                <Label x={0} y={1} text={p < 0.5 ? 'SELECT 1' : 'ok'} fs={24} mono color={p < 0.5 ? INK : OK_TXT} weight={700} />
               </g>
-            )}
-            {/* the client block — standalone, then sliding inside */}
-            {sqlU > 0.01 && (
-              <g opacity={sqlU * (1 - chipU)}>
-                <Block
-                  x={sqlX}
-                  y={sqlY}
-                  w={SQL.w}
-                  h={SQL.h}
-                  title="SqlClientLayer"
-                  sub={'url: Config.redacted("DATABASE_URL")'}
-                  outs={slide > 0.5 ? ['SqlClient'] : ['PgClient', 'SqlClient']}
-                  ins={[]}
-                  err="ConfigError | SqlError"
-                  op={1}
-                  scale={sqlScale}
-                />
-              </g>
-            )}
-            {/* the wire from client lug to repository notch, pre-provide */}
-            {repoU > 0.5 && slide < 0.05 && (
-              <line x1={SQL.x + 80} y1={SQL.y - 22} x2={REPO.x + 80} y2={REPO.y + REPO.h + 24} stroke={colors.ACCENT} strokeWidth={1.6} strokeDasharray="3 6" opacity={repoU * 0.7} />
-            )}
-            {slide > 0.6 && (
-              <text x={REPO.x + REPO.w / 2} y={REPO.y + REPO.h + 44} textAnchor="middle" fill={colors.ACCENT} fontSize={14} fontFamily={MONO} opacity={clamp01(slide * 3 - 2)}>
-                Layer.provide — hidden inside
-              </text>
-            )}
-          </g>
-        )}
+            );
+          })()}
+        </g>
+      )}
 
-        {/* ---------------- beat 5: provideMerge (right diagram) ---------------- */}
-        {mergeU > 0.01 && leftDim < 0.99 && (
-          <g opacity={mergeU * (1 - mergeDim)}>
-            <rect x={MERGE.x - 16} y={MERGE.y - 44} width={MERGE.w + 32} height={MERGE.h + 88} rx={18} fill="none" stroke={colors.GRID} strokeDasharray="6 6" />
-            <Block
-              x={MERGE.x}
-              y={MERGE.y}
-              w={244}
-              h={MERGE.h}
-              title="UserRepository"
-              sub="the repository surface"
-              outs={['UserRepository']}
-              ins={[]}
-              err="ConfigError | SqlError"
-              op={1}
-            />
-            <Block
-              x={MERGE.x + 268}
-              y={MERGE.y}
-              w={244}
-              h={MERGE.h}
-              title="SqlClientLayer"
-              sub="the client, kept exposed"
-              outs={['SqlClient']}
-              ins={[]}
-              err="ConfigError | SqlError"
-              op={1}
-            />
-            {/* the internal weld */}
-            <line x1={MERGE.x + 244} y1={MERGE.y + MERGE.h / 2} x2={MERGE.x + 268} y2={MERGE.y + MERGE.h / 2} stroke={colors.ACCENT} strokeWidth={3} />
-            <text x={MERGE.x + MERGE.w / 2} y={MERGE.y + MERGE.h + 66} textAnchor="middle" fill={colors.ACCENT} fontSize={14} fontFamily={MONO}>
-              Layer.provideMerge — both surfaces exposed
-            </text>
-          </g>
-        )}
+      {/* ── the config tag ── */}
+      {v('url') > 0.01 && (
+        <g opacity={clamp(v('url') * 2)} transform={`translate(${lerp(40, 232, smooth(v('url')))} 330)`}>
+          <rect x={-132} y={-46} width={264} height={92} rx={14} fill="#1a2238" stroke={AMBER_TXT} strokeWidth={2.5} />
+          <circle cx={-110} cy={0} r={6} fill={AMBER_TXT} />
+          <text x={-94} y={-17} fill={DIM} fontSize={24} fontFamily={MONO} fontWeight={600} dominantBaseline="central">
+            Config.redacted(
+          </text>
+          <text x={-94} y={17} fill={AMBER_TXT} fontSize={24} fontFamily={MONO} fontWeight={700} dominantBaseline="central">
+            "DATABASE_URL")
+          </text>
+          <path d={`M 136 0 L ${cx - cw / 2 - lerp(40, 232, smooth(v('url'))) - 10} 0`} stroke={AMBER_TXT} strokeWidth={4} strokeDasharray="8 6" strokeDashoffset={-t * 30} />
+        </g>
+      )}
 
-        {/* ---------------- beat 6: unwrap (MessageStore) ---------------- */}
-        {storeU > 0.01 && (
-          <g opacity={storeU}>
-            <rect x={STORE.x} y={STORE.y} width={STORE.w} height={STORE.h} rx={16} fill={colors.PANEL} stroke={colors.GRID} />
-            <text x={STORE.x + 22} y={STORE.y + 32} fill={colors.TEXT} fontSize={14} fontFamily={MONO} fontWeight={600}>
-              MessageStore.layer = Layer.unwrap(…)
-            </text>
-            {/* the config switch */}
-            <g>
-              <text x={STORE.x + 22} y={STORE.y + 64} fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-                MESSAGE_STORE_IN_MEMORY
-              </text>
-              <rect x={STORE.x + 292} y={STORE.y + 52} width={52} height={20} rx={10} fill={switchOn ? colors.POSITIVE : colors.GRID} opacity={0.85} />
-              <circle cx={STORE.x + 292 + (switchOn ? 40 : 12)} cy={STORE.y + 62} r={8} fill={colors.TEXT} />
-              <text x={STORE.x + 356} y={STORE.y + 66} fill={switchOn ? colors.POSITIVE : colors.MUTED} fontSize={14} fontFamily={MONO}>
-                {switchOn ? 'true' : 'false'}
-              </text>
-            </g>
-            {/* the two faces */}
-            <g opacity={Math.max(0.4, faceMem)}>
-              <rect x={STORE.x + 24} y={STORE.y + 92} width={200} height={72} rx={12} fill={colors.BG} stroke={colors.POSITIVE} strokeWidth={faceMem > 0.5 ? 2 : 1} />
-              <text x={STORE.x + 124} y={STORE.y + 122} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontFamily={MONO}>
-                layerInMemory
-              </text>
-              <text x={STORE.x + 124} y={STORE.y + 146} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontStyle="italic">
-                fast, for tests
-              </text>
-            </g>
-            <g opacity={Math.max(0.4, flipU < 0.5 ? 0.5 : faceRemote)}>
-              <rect x={STORE.x + 252} y={STORE.y + 92} width={200} height={72} rx={12} fill={colors.BG} stroke={colors.SECONDARY} strokeWidth={faceRemote > 0.5 ? 2 : 1} />
-              <text x={STORE.x + 352} y={STORE.y + 122} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily={MONO}>
-                layerRemote(url)
-              </text>
-              <text x={STORE.x + 352} y={STORE.y + 146} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontStyle="italic">
-                MESSAGE_STORE_URL
-              </text>
-            </g>
-            <text x={STORE.x + STORE.w / 2} y={STORE.y + STORE.h - 8} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-              one effect decides which recipe is built
-            </text>
-          </g>
-        )}
+      {/* ── the client block (hidden inside when provided) ── */}
+      {mainO > 0.01 && clientO > 0.01 && (
+        <LayerBlock
+          id={ID}
+          x={cx}
+          y={insideY + bob * (1 - stack)}
+          w={cw}
+          h={ch}
+          k={lerp(0.85, 1, smooth(v('block'))) * insideK}
+          o={v('block') * clientO}
+          title={v('client') > 0.01 ? 'database client' : undefined}
+          titleUi
+          titleFs={lerp(32, 26, stack)}
+          titleO={v('client')}
+          studs={[{ label: v('client') > 0.01 ? 'SqlClient' : '', n: 4, o: 1 }]}
+          studSide={stack > 0.5}
+          band={[
+            { text: 'can fail', o: failO * (1 - v('client')) },
+            { text: 'ConfigError | SqlError', o: errs * (1 - absorb) },
+          ]}
+          bandO={Math.max(failO, errs)}
+          notches={
+            v('client') > 0.01
+              ? []
+              : [
+                  { label: 'needs config', o: v('needCfg'), hot: v('lIn') },
+                  { label: 'needs other services', o: v('needSvc'), hot: v('lIn') },
+                ]
+          }
+          lit={0.3 * lE}
+        />
+      )}
 
-        {/* ---------------- beats 7–8: the finished app + scope teaser ---------------- */}
-        {appU > 0.01 && (
-          <g opacity={appU}>
-            {/* fragments flying together */}
-            {appU < 0.95 &&
-              (
-                [
-                  { label: 'UserRepository.layer', from: { x: 320, y: 250 } },
-                  { label: 'MessageStore.layer', from: { x: 960, y: 250 } },
-                  { label: 'SqlClientLayer', from: { x: 640, y: 560 } },
-                ] as const
-              ).map((f, i) => {
-                const u = clamp01(appU * 1.4 - i * 0.12);
-                return (
-                  <g key={f.label} opacity={1 - clamp01(u * 1.2 - 0.4)}>
-                    <rect x={lerp(f.from.x, 640, u) - 90} y={lerp(f.from.y, APP.y + APP.h / 2, u) - 18} width={180} height={36} rx={9} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.2} />
-                    <text x={lerp(f.from.x, 640, u)} y={lerp(f.from.y, APP.y + APP.h / 2, u) + 4} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                      {f.label}
-                    </text>
+      {/* the thread from the repository's notch down to the client */}
+      {v('thread') > 0.01 && mainO > 0.01 && (
+        <path d={`M 640 ${repoBot - 4} L 640 ${lerp(repoBot, cy - ch / 2 - 30, smooth(v('thread')))}`} stroke={REQ_TXT} strokeWidth={5} strokeDasharray="10 7" strokeDashoffset={-t * 30} opacity={v('thread')} />
+      )}
+
+      {/* ── the repository block ── */}
+      {stack > 0.01 && mainO > 0.01 && (
+        <LayerBlock
+          id={ID}
+          x={640}
+          y={ry}
+          w={rw}
+          h={rh}
+          o={clamp(stack * 2) * mainO}
+          title="user repository"
+          titleUi
+          titleFs={30}
+          studs={[
+            { label: 'UserRepository', n: 3 },
+            { label: 'SqlClient', n: 2, o: both, color: OK_TXT },
+          ]}
+          studSide={merge < 0.5}
+          band={[
+            { text: 'SqlError', o: v('wrapA') * (1 - clamp(v('wrapB') * 2.4)) },
+            { text: 'SqlError → UserRepositoryError', o: clamp(v('wrapB') * 2.4 - 1.4) },
+            { text: 'ConfigError | SqlError', o: absorb },
+          ]}
+          bandO={Math.max(v('wrapA'), absorb)}
+          notches={[{ label: closed > 0.5 ? 'needs: nothing' : 'needs: SqlClient', o: 1, closed: closed * 0.999, hot: v('needHot') }]}
+          notchSide={merge < 0.5}
+          lit={0.4 * v('needHot') + 0.5 * v('wire')}
+        />
+      )}
+      {/* errors rising from the hidden client */}
+      {absorb > 0.01 && absorb < 0.99 && (
+        <Label x={640} y={lerp(repoBot - 6, ry + 33, absorb)} text="ConfigError | SqlError" fs={26} mono color={ERR_TXT} weight={700} o={1 - absorb} />
+      )}
+
+      {/* operation names */}
+      <Label x={36} y={172} text="Layer.provide" fs={30} mono color={AMBER_TXT} weight={700} anchor="start" o={v('opProvide')} />
+      <Label x={36} y={172} text="Layer.provideMerge" fs={30} mono color={AMBER_TXT} weight={700} anchor="start" o={v('opMerge')} />
+      {v('compare') > 0.01 && (
+        <g opacity={v('compare')}>
+          <Label x={52} y={300} text="provide: one surface" fs={24} mono color={DIM} weight={700} anchor="start" />
+          <rect x={36} y={330} width={278} height={44} rx={12} fill={OK} opacity={0.16} />
+          <Label x={52} y={352} text="provideMerge: two" fs={24} mono color={OK_TXT} weight={700} anchor="start" />
+        </g>
+      )}
+
+      {/* the three parts (line 1) */}
+      {(() => {
+        const bx = cx - cw / 2 - 30;
+        const top = cy - ch / 2;
+        return (
+          <g>
+            <Label x={bx} y={top - 26} text="ROut = builds" fs={28} color={OK_TXT} anchor="end" o={v('lOut')} />
+            <Label x={bx} y={cy + 33} text="E = can fail" fs={28} color={ERR_TXT} anchor="end" o={lE} />
+            <Label x={bx} y={cy + ch / 2 + 44} text="RIn = needs" fs={28} color={REQ_TXT} anchor="end" o={v('lIn')} />
+          </g>
+        );
+      })()}
+
+      {/* ── line 6: Layer.unwrap ── */}
+      {v('socket') > 0.01 && v('unwrapO') > 0.01 && (
+        <g opacity={v('unwrapO')}>
+          {(() => {
+            const so = smooth(v('socket'));
+            const sx = 680;
+            const sy = 300;
+            const pickIn = clamp(pick);
+            const pickRemote = clamp(pick - 1);
+            // each store has its own place: the picked one plugs in, and goes back there when the other is picked
+            const back = smooth(clamp(pickRemote * 1.8));
+            const goes = smooth(clamp(pickRemote * 1.8 - 0.8));
+            const memX = lerp(lerp(222, sx, smooth(pickIn)), 222, back);
+            const memY = lerp(lerp(450, sy, smooth(pickIn)), 450, back);
+            const remX = lerp(1098, sx, goes);
+            const remY = lerp(450, sy, goes);
+            const cands = v('cands');
+            return (
+              <g>
+                <rect x={sx - 240} y={sy - 94} width={480} height={188} rx={22} fill="none" stroke={AMBER_TXT} strokeWidth={3} strokeDasharray="12 9" opacity={so} />
+                <Label x={sx} y={sy - 124} text="Layer.unwrap" fs={32} mono color={AMBER_TXT} weight={700} o={v('unwrapName') * (1 - v('seam'))} />
+                <Label x={sx} y={sy - 124} text="consumers see one shape" fs={28} color={INK} o={v('seam')} />
+                {/* config flag */}
+                {v('flag') > 0.01 && (
+                  <g opacity={v('flag')} transform={`translate(${lerp(-100, 230, smooth(v('flag')))} 170)`}>
+                    <rect x={-186} y={-26} width={372} height={52} rx={12} fill="#1a2238" stroke={AMBER_TXT} strokeWidth={2.5} />
+                    <Label x={0} y={1} text="MESSAGE_STORE_IN_MEMORY" fs={22} mono color={AMBER_TXT} weight={700} />
+                    <Label x={0} y={52} text="= true" fs={28} mono color={INK} weight={700} o={v('flagTrue')} />
+                    <Label x={0} y={52} text="= false" fs={28} mono color={INK} weight={700} o={v('flagFalse')} />
                   </g>
-                );
-              })}
-            <g opacity={clamp01(appU * 2 - 0.9)}>
-              <Block
-                x={APP.x}
-                y={APP.y}
-                w={APP.w}
-                h={APP.h}
-                title="the application layer"
-                sub="every notch filled — nothing left unmet"
-                outs={['main']}
-                ins={[]}
-                err="ConfigError | SqlError"
-                op={1}
-                accent={colors.POSITIVE}
-              />
-              {/* the three filled requirements, each landed from a fragment above */}
-              {(['UserRepository.layer', 'MessageStore.layer', 'SqlClientLayer'] as const).map((name, i) => (
-                <g key={name}>
-                  <circle cx={APP.x + 28} cy={APP.y + 76 + i * 18} r={4} fill={colors.POSITIVE} />
-                  <text x={APP.x + 42} y={APP.y + 80 + i * 18} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                    {name}
-                  </text>
-                </g>
-              ))}
-            </g>
-          </g>
-        )}
-        {teaseU > 0.01 && (
-          <g opacity={teaseU}>
-            <rect
-              x={APP.x - 42}
-              y={APP.y - 58}
-              width={APP.w + 84}
-              height={APP.h + 116}
-              rx={24}
-              fill="none"
-              stroke={colors.WARM}
-              strokeWidth={2}
-              strokeDasharray={1}
-              pathLength={1}
-              strokeDashoffset={1 - teaseU}
-            />
-            <text x={APP.x - 42 + 18} y={APP.y - 58 - 10} fill={colors.WARM} fontSize={14} fontFamily={MONO} opacity={clamp01(teaseU * 2 - 1)}>
-              scope — the teardown promise
-            </text>
-          </g>
-        )}
-      </Camera>
-    </>
+                )}
+                {cands > 0.01 && (
+                  <g opacity={cands}>
+                    <LayerBlock id={ID} x={memX} y={memY} w={400} h={120} k={lerp(0.7, 1, smooth(pickIn) * (1 - back))} title="in-memory store" titleUi titleFs={32} studs={[{ label: '', n: 4 }]} lit={0.5 * pickIn * (1 - back)} />
+                    <LayerBlock id={ID} x={remX} y={remY} w={400} h={120} k={lerp(0.7, 1, goes)} o={v('candRem')} title="remote store" titleUi titleFs={32} studs={[{ label: '', n: 4 }]} lit={0.5 * goes} />
+                    <Label x={memX} y={lerp(memY + 80, sy + 124, smooth(pickIn) * (1 - back))} text="test" fs={28} color={DIM} />
+                    <Label x={remX} y={lerp(remY + 80, sy + 124, goes)} text="production" fs={28} color={DIM} o={v('candRem')} />
+                  </g>
+                )}
+              </g>
+            );
+          })()}
+        </g>
+      )}
+
+      {/* ── line 7: the closed app; built once; fresh ── */}
+      {v('app') > 0.01 && (
+        <g>
+          {(() => {
+            const a = smooth(v('app'));
+            const share = smooth(v('share'));
+            const fresh = smooth(v('fresh'));
+            const memo = v('memoLbl');
+            const ax = 640;
+            const ay = 330 + bob;
+            const W = 700;
+            const H = 250;
+            return (
+              <g>
+                <LayerBlock id={ID} x={ax} y={ay} w={W} h={H} k={lerp(0.6, 1, a)} o={a} title={share > 0.5 ? undefined : 'app'} titleUi titleFs={40} studs={[{ label: '', n: 6 }]} lit={0.3 + 0.3 * v('launch')}>
+                  {share > 0.01 && (
+                    <g opacity={share}>
+                      {[-140, 140].map((dx, i) => (
+                        <g key={i}>
+                          <rect x={dx - 110} y={-90} width={220} height={66} rx={12} fill="#2a2108" stroke={AMBER_TXT} strokeWidth={2} />
+                          <Label x={dx} y={-57} text="service" fs={26} color={INK} />
+                          <line x1={dx} x2={dx} y1={-24} y2={lerp(20, 20, fresh)} stroke={REQ_TXT} strokeWidth={4} />
+                        </g>
+                      ))}
+                      {/* the shared Counter, splitting in two under Layer.fresh */}
+                      {[-1, 1].map((sgn) => (
+                        <g key={sgn} transform={`translate(${sgn * 140 * fresh} 0)`} opacity={sgn < 0 ? 1 : fresh > 0.01 ? 1 : 0}>
+                          <rect x={lerp(-200, -110, fresh)} y={22} width={lerp(400, 220, fresh)} height={62} rx={12} fill={`url(#${ID}-cap-slate)`} stroke={DIM} strokeWidth={2} />
+                          <Label x={0} y={53} text="Counter" fs={28} mono color={INK} weight={700} />
+                        </g>
+                      ))}
+                    </g>
+                  )}
+                </LayerBlock>
+                {/* launch light */}
+                {v('launch') > 0.01 && (
+                  <g transform={`translate(${ax + W / 2 - 36} ${ay - H / 2 + 34})`} opacity={v('launch')}>
+                    <circle r={34} fill={OK} opacity={0.18 + 0.1 * pulse(t, 1.4)} />
+                    <circle r={16} fill={OK} stroke="#c8f7df" strokeWidth={3} />
+                  </g>
+                )}
+                <Label x={ax + W / 2 - 36} y={ay - H / 2 - 50} text="launch" fs={28} color={OK_TXT} o={v('launch') * (1 - share)} />
+                <Label x={ax} y={ay + H / 2 + 44} text="no open notches" fs={28} color={REQ_TXT} o={v('unmet') * (1 - share)} />
+                <Label x={ax} y={ay + H / 2 + 44} text="built once · same Counter: true" fs={34} mono color={INK} weight={700} o={v('once') * (1 - fresh) * memo} />
+                <Label x={ax} y={ay + H / 2 + 44} text="Layer.fresh → same Counter: false" fs={34} mono color={AMBER_TXT} weight={700} o={fresh * memo} />
+              </g>
+            );
+          })()}
+        </g>
+      )}
+
+      {/* ── line 8: the scope ── */}
+      {v('bubble') > 0.01 && (
+        <g>
+          {(() => {
+            const b = smooth(v('bubble'));
+            const rx = lerp(380, 480, b);
+            const ryy = lerp(150, 200, b);
+            const back = v('back');
+            return (
+              <g opacity={b}>
+                <ellipse cx={640} cy={330} rx={rx} ry={ryy} fill={`url(#${ID}-bubble)`} stroke={SCOPE} strokeWidth={4} />
+                <ellipse cx={640} cy={330} rx={rx} ry={ryy} fill="none" stroke={SCOPE_TXT} strokeWidth={4} strokeDasharray="26 30" strokeDashoffset={t * 40} opacity={back} />
+                {back > 0.01 &&
+                  [0, 1, 2, 3].map((i) => {
+                    const a = -((t * 0.35 + i / 4) % 1) * Math.PI * 2;
+                    const px = 640 + rx * Math.cos(a);
+                    const py = 330 + ryy * Math.sin(a);
+                    const tx = -rx * Math.sin(a);
+                    const ty = ryy * Math.cos(a);
+                    const ang = (Math.atan2(-ty, -tx) * 180) / Math.PI;
+                    return <path key={i} d="M -12 -10 L 6 0 L -12 10" transform={`translate(${px} ${py}) rotate(${ang})`} fill="none" stroke={SCOPE_TXT} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" opacity={back} />;
+                  })}
+                <Label x={640 - rx * 0.78} y={330 - ryy * 0.78 - 20} text="scope" fs={44} color={SCOPE_TXT} weight={800} o={v('scopeLbl')} />
+              </g>
+            );
+          })()}
+        </g>
+      )}
+
+      {/* ── strip ── */}
+      <TypeStrip id={ID} x={TOP.x} y={lerp(64, TOP.y, smooth(v('strip')))} k={TOP.k} head="Layer" slots={slots} o={v('strip')} letters={0} />
+    </g>
   );
 }
 
+export { Render };
 export const vizScene = () => scene;

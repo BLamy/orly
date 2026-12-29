@@ -5,6 +5,44 @@
   "subtitle": "How a small policy and GLM can work together",
   "animal": "animal.webp",
   "accent": "#fb7185",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,15 +52,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        10.124,
-        18.901,
-        27.26,
-        36.745,
-        47.287,
-        55.065,
-        66.605
+        11.323,
+        21.828,
+        31.351,
+        44.016,
+        56.18,
+        66.217,
+        79.678
       ],
-      "duration": 74.767
+      "duration": 96.662
     },
     {
       "number": 2,
@@ -32,15 +70,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        8.243,
-        18.959,
-        29.025,
-        38.812,
-        47.565,
-        57.387,
-        68.637
+        9.289,
+        21.316,
+        34.338,
+        45.303,
+        55.793,
+        66.467,
+        78.851
       ],
-      "duration": 77.833
+      "duration": 90.21
     },
     {
       "number": 3,
@@ -50,15 +88,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        12.109,
-        21.095,
-        34.11,
-        44.907,
-        52.872,
-        62.438,
-        74.478
+        14.679,
+        25.288,
+        39.8,
+        52.482,
+        63.245,
+        74.073,
+        87.148
       ],
-      "duration": 83.639
+      "duration": 98.771
     }
   ]
 }

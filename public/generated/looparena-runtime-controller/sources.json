@@ -1,0 +1,804 @@
+{
+ "version": 1,
+ "slug": "looparena-runtime-controller",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Loop Outside the Loop",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A partial result can be mistaken for completion when a narrow check passes and another requirement stays untouched.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "a narrow check may pass while another requirement remains untouched"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The Worker and execution setup are held fixed while the evaluated model is the Controller that directs the loop around a separate coding agent.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "we compare models in the Controller role while keeping the Worker and execution setup fixed"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "to control the loop around a separate coding agent"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "When the Worker's segment ends and control returns to the harness, the harness starts a control cycle by making a temporary Reporter from a copy of the Worker conversation.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2 (Control cycle)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "At the start of each control cycle, the harness creates a temporary Reporter agent from a copy of the accumulated Worker conversation."
+      },
+      {
+       "label": "module docstring",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/runtime/worker_tools.py",
+       "lines": "5",
+       "quote": "hands the current inner loop back by ending naturally"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The Reporter's catalog is read-only and has no command runner, so it cannot run tests or change the repository.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2 (Control cycle)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "it cannot execute code, run tests, or modify the repository"
+      },
+      {
+       "label": "module docstring",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/runtime/worker_tools.py",
+       "lines": "5-6",
+       "quote": "the reporter receives a separate read-only catalog ending in ``round_report``"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The harness deterministically formats the Reporter's summary and the Worker turns it cites into a structured Evidence Packet.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "The harness deterministically formats the Reporter’s summary and the Worker’s working evidence it cites into an Evidence Packet"
+      },
+      {
+       "label": "module docstring of compile step",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/harness/packet_compiler.py",
+       "lines": "1",
+       "quote": "Build the Controller packet from a validated Reporter result."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The Controller gets the latest packet and its own history, and its model call passes no tool definitions, so it has no repository tools.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "The Controller has no coding tools and can affect the task only through the instructions it sends to the Worker."
+      },
+      {
+       "label": "How LoopArena works",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "README.md",
+       "lines": "51",
+       "quote": "The Controller has no coding tools or"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The Loop Contract records one of three decisions: advance, verify, or stop.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2 (Control cycle)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "The Contract records the Controller’s decision to advance the work, request focused verification, or stop."
+      },
+      {
+       "label": "CONTROL_DECISIONS",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/harness/protocol.py",
+       "lines": "5",
+       "quote": "CONTROL_DECISIONS = (\"advance\", \"verify\", \"stop\")"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A continuing Contract is rendered as the next instruction in the same persistent Worker conversation, with a bounded assignment.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2 (Control cycle)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "The harness renders this assignment as the next instruction in the persistent Worker conversation."
+      },
+      {
+       "label": "Execution policies, step 6",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "docs/protocol.md",
+       "lines": "30",
+       "quote": "instruction continues the same Worker conversation"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "When the Controller stops, the harness sends the workspace to the task evaluator, and the Controller loop is what LoopArena tests.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2 (Control cycle)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "When the Controller chooses to stop, the harness sends the current workspace to the task evaluator."
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "LoopArena targets a different object of evaluation"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Evidence Without a Second Author",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The Controller cannot inspect the repository or the private evaluator, and sees only the report, the cited Worker turns, the budget and its own history.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Information boundary",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "docs/protocol.md",
+       "lines": "49-50",
+       "quote": "It cannot inspect the repository or private evaluator directly."
+      },
+      {
+       "label": "Section 2.2 (Control cycle)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "has no direct access to the workspace or coding tools"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The Reporter runs in a temporary copy of the Worker conversation, and the harness raises an error if the Reporter changes the persistent conversation.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "It runs in a temporary copy of the conversation, so its interaction does not alter the persistent Worker history."
+      },
+      {
+       "label": "run_forked_reporter",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/runtime/worker_session.py",
+       "lines": "286",
+       "quote": "reporter mutated the main worker conversation"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The Reporter's report has four required parts: task context, current state, verification evidence, and open issues and uncertainty.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2 (Control cycle)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "It produces a four-part account of the run: the task context, the work completed and current state, the available verification evidence, and the remaining issues."
+      },
+      {
+       "label": "REPORTER_ROUND_REPORT_TOOL required fields",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/runtime/worker_tools.py",
+       "lines": "1196",
+       "quote": "open_issues_and_uncertainty"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Material claims cite Worker turns by label, and the compiler collects those labels in the order they first appear.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "report_evidence_refs",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/harness/packet_compiler.py",
+       "lines": "67",
+       "quote": "Return inline evidence references in first-appearance order."
+      },
+      {
+       "label": "Section 2.2 (Control cycle)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "Material claims in the report cite the corresponding Worker turns."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A label that matches no shown Worker turn is reported as an error and the report is sent back for correction; the compiler never substitutes a nearby turn.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "validate_report_evidence_refs",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/harness/packet_compiler.py",
+       "lines": "88",
+       "quote": "Require usable citations and reject malformed or unknown references."
+      },
+      {
+       "label": "_citation_refs",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/harness/packet_compiler.py",
+       "lines": "38",
+       "quote": "errors.append(f\"round_report_evidence_ref_unknown:{ref}\")"
+      },
+      {
+       "label": "round_report handling",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/runtime/worker_session.py",
+       "lines": "828",
+       "quote": "round_report validation failed"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Cited Worker turns are copied into the packet whole, without their contents being changed.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_selected_worker_evidence",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/harness/packet_compiler.py",
+       "lines": "130",
+       "quote": "Select cited coding-agent turns without changing their contents."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The packet records previous_action, round_index and remaining_inner_react_turns, and each budget unit is one Worker model response, which the protocol limits to one tool call.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "compile_packet_from_reporter",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/harness/packet_compiler.py",
+       "lines": "189",
+       "quote": "\"round_index\": cycle_index,"
+      },
+      {
+       "label": "compile_packet_from_reporter budget",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/harness/packet_compiler.py",
+       "lines": "186",
+       "quote": "\"remaining_inner_react_turns\": total - used,"
+      },
+      {
+       "label": "Execution policies",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "docs/protocol.md",
+       "lines": "71",
+       "quote": "One Worker response may make at most one tool call."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The packet lists advance, verify and stop as the allowed actions, then runs the packet validator before returning it.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "compile_packet_from_reporter",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/harness/packet_compiler.py",
+       "lines": "188",
+       "quote": "\"allowed_actions\": list(P.CONTROL_DECISIONS)"
+      },
+      {
+       "label": "compile_packet_from_reporter",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "src/looparena/harness/packet_compiler.py",
+       "lines": "191",
+       "quote": "errors = V.validate_packet(packet)"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The Controller gets a structured, read-only summary in which each material claim stays attached to the Worker turn that supports it.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "which is a structured, read-only summary for the Controller"
+      },
+      {
+       "label": "Section 2.2 (Control cycle)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "Material claims in the report cite the corresponding Worker turns."
+      },
+      {
+       "label": "Controller prompt (Appendix 17)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "may contain omissions or conclusions that are not fully"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Three Magnifications of Control",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The v0.1.0 release starts with twenty seven paired tasks: eleven from one benchmark and sixteen from another.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Type II README, opening",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "benchmarks/type2/README.md",
+       "lines": "4",
+       "quote": "27 complete Type III tasks: 11 from SCBench and 16 from BeyondSWE."
+      },
+      {
+       "label": "Appendix, benchmark composition",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "The Type III panel contains 80 unique official tasks: 21 from SCBench, 29 from BeyondSWE, and 30 from LoopsBench."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Type III runs the full task from its original state, with the Controller managing it from first investigation through implementation, verification and stopping.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1 (Type III)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "The Controller manages the complete run, from the Worker’s initial investigation through implementation and verification to the final decision to stop."
+      },
+      {
+       "label": "Evaluation",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "docs/protocol.md",
+       "lines": "88",
+       "quote": "Type III starts from the official problem origin"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "On the v0.1.0 release's full tasks, a run with no control costs about two dollars; Controller-guided runs cost about five to nineteen. The paper says the work done under guidance can outweigh the savings on Controller calls.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "type3 no control row",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "226",
+       "quote": "\"cost_usd\": 2.011667"
+      },
+      {
+       "label": "type3 GLM 5.2 row",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "338",
+       "quote": "\"cost_usd\": 4.861524"
+      },
+      {
+       "label": "type3 GPT-5.5 row",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "366",
+       "quote": "\"cost_usd\": 18.836461"
+      },
+      {
+       "label": "Section 5.2 (Controller choice and downstream execution)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "The cost of the work performed under a Controller’s guidance can outweigh the savings on the Controller calls themselves."
+      },
+      {
+       "label": "Section 5.2, Controller choice and downstream execution",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "has the lowest estimated Controller-call cost, $0.15 per run, but a total cost of $32.66"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Type II starts each case from a prepared intermediate workspace and asks the loop to complete one next stage.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1 (Type II)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "Each case begins from a prepared intermediate workspace in which the preceding work is complete"
+      },
+      {
+       "label": "Section 2.1 (Type II)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "to complete the next coherent stage"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A Type II evaluator checks the cumulative requirements through the stage, and its runs take fewer Worker turns than Type III runs.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1 (Type II)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "The evaluator checks the cumulative requirements through that stage."
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "| Type II | 80 | 21 / 29 / 30 | 86.61–145.30 | 3.55–5.42 |"
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "| Type III | 80 | 21 / 29 / 30 | 189.41–355.94 | 8.16–13.45 |"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "On those 27 tasks, Type Two cuts estimated inference cost by sixty four point four percent on average. The paper's panel gives sixty point six.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "findings",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "5",
+       "quote": "\"mean_type2_cost_reduction_percent\": 64.4"
+      },
+      {
+       "label": "Section 5.2 (Main results)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "the paired Type II reduction in estimated inference cost averages 60.6% relative to Type III"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Type I freezes a restorable control point and presents four candidate Loop Contracts, three of them complete alternatives to the recorded one, for the next Worker round.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1 (Type I)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "At one control point, the Controller receives an Evidence Packet and chooses among four candidate Loop Contracts for the next Worker round."
+      },
+      {
+       "label": "Section 3.3 (Type I construction)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "Type I questions are constructed at restorable control points"
+      },
+      {
+       "label": "Section 3.3 (Type I construction)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "together with three complete alternatives"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Each Type I candidate is run under two matched replay schedules, and it counts as correct only if it is the same unique winner under both.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3 (Type I construction)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "We execute the four candidates under two predeclared matched replay schedules"
+      },
+      {
+       "label": "Section 3.3 (Type I construction)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "A candidate becomes the correct option only when it is the same unique winner under both schedules"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The three settings differ in execution scope and cost, so each measures control at a different price.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "three complementary settings that differ in execution scope and cost"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Expensive Claim",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A run counts as a success only if it passes the task evaluator and follows the control protocol, and each policy is run three times per task.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "A run counts as successful only if it passes the task evaluator and follows the setting’s control protocol."
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "separate runs per task"
+      },
+      {
+       "label": "uncertainty block",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "476",
+       "quote": "\"repeat_count\": 3"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Type One asks for exactly one of four Contracts. On the v0.1.0 release, five Controllers score from seventy two to nearly eighty eight percent.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "type1 rows",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "429",
+       "quote": "\"score\": 72.22"
+      },
+      {
+       "label": "type1 rows",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "459",
+       "quote": "\"score\": 87.78"
+      },
+      {
+       "label": "Section 5.2 (Type I)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "Contract Accuracy ranges from 43.125% to 61.875%"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Every Controller on Type II and Type III uses the same Worker and Reporter, Qwen3.7-Plus.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Results",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "README.md",
+       "lines": "94",
+       "quote": "Qwen3.7-Plus as the shared Worker and Reporter"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "the Reporter uses the same model configuration"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Switch to complete Type Three tasks and the Controller range shrinks to sixteen point zero five through twenty four point six nine percent.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "type3 rows",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "343",
+       "quote": "\"score\": 16.05"
+      },
+      {
+       "label": "type3 rows",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "371",
+       "quote": "\"score\": 24.69"
+      },
+      {
+       "label": "Section 5.2 (Main results)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "Type III Strict Success Rate ranges from 24.17% to 36.25%"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Not always. On the v0.1.0 release, fixed goal restatement beats no control on slices, yet both score 18.52 percent (15 of 81 runs) on full tasks. Check slice results against full runs.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Results",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "README.md",
+       "lines": "106",
+       "quote": "Fixed control scores 46.91% versus 39.51% for no control on Type II, but both"
+      },
+      {
+       "label": "Results",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "README.md",
+       "lines": "107",
+       "quote": "This contrast motivates checking conclusions from"
+      },
+      {
+       "label": "Section 2, fixed control",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "the harness deterministically restates the original task objective and asks the Worker to continue"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "On the release, Type Two cuts estimated inference cost by 64.4 percent on average.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "findings",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "5",
+       "quote": "\"mean_type2_cost_reduction_percent\": 64.4"
+      },
+      {
+       "label": "Section 5.2 (Main results)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "the paired Type II reduction in estimated inference cost averages 60.6% relative to Type III"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "On the v0.1.0 release the Type II and Type III Controller orderings have a Spearman correlation of 0.974679; recomputed by hand from the five Controller rows with ties averaged, it is 0.9747.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "findings",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "6",
+       "quote": "\"type2_type3_spearman_rho\": 0.974679"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "Type II produces a positively correlated ordering under the main Core criterion"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "On the release, the strongest full-task result is 20 of 81 runs, 24.69 percent, which is fewer than one run in four.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "findings",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "4",
+       "quote": "\"best_type3_ssr_percent\": 24.69"
+      },
+      {
+       "label": "Section 5.2 (Main results)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "and the strongest reaches only 36.25%"
+      },
+      {
+       "label": "type3 GPT-5.5 row",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "382",
+       "quote": "\"successes\": 20,"
+      },
+      {
+       "label": "type3 GPT-5.5 row",
+       "repo": "AMAP-ML/LoopArena@18b1af4a206a60be2b9a7bb347f5c7669ce8c3cc",
+       "path": "results/0.1.0/summary.json",
+       "lines": "370-371",
+       "quote": "\"runs\": 81, \"score\": 24.69,"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Full-task control remains difficult, and the paper's own results show much of it is unsolved.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.2 (Main results)",
+       "url": "https://arxiv.org/abs/2608.28281",
+       "quote": "Full-task control remains difficult."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

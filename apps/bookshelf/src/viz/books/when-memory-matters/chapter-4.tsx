@@ -1,534 +1,794 @@
-// What the public audit can prove
-//
-// Sources (RealCompanion, arXiv 2610.01780 v2, and its reproducibility repo):
-//   README.md · paper Appendix D.5, D.7 · docs/gates.md
-//   manifest/realcompanion_manifest.json — the U10 day8-151 row (identifiers
-//     and labels only; the public package ships no conversation text)
-//   audit/gates.py — gate_c, gate_d, gate_s, gate_t, gate_u, gate_v, run_gates
-//   expected/gates_manifest.json — 26 gates A…Z, rows 2,034, every count 0;
-//     computable: false for A, L, N, Q (A: "identifiers and senders were
-//     checked"); B and Z note there is nothing to test on this release
-//   docs/pipeline.md (Two loci) — 51 rows had the verified locus reset,
-//     48 to thread and 3 to none; the original claim stays in trace A
-//
-// Machine: the probe ledger turns into a structural stencil — fills and the
-// text texture recede, identifiers and list membership stay. A scanning
-// ruler and small pins test the real row; the margin shows what a violation
-// would look like, always labeled "Invariant illustration" and never using a
-// corpus identifier. Twenty-six edge notches hold the gate inventory.
-import { CAMERA_HOME, Camera, Timeline, cameraInterp, ease } from '../../core';
-import type { CameraState, SceneState } from '../../core';
+// When Memory Matters, chapter 4: the released manifest as one sheet, ids and labels clear and the words blacked
+// out. Gates check the day8-151 row field by field, a real repair is replayed, and 22 of 26 gates run on it alone.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
 import {
-  Field,
-  Heading,
+  AMBER,
+  AMBER_LIT,
+  BLUE,
+  CARD,
+  CastDefs,
+  DIM,
+  GREEN,
+  Glow,
+  HALO,
   INK,
-  SourceNote,
+  MONO,
+  Mark,
+  Probe,
+  RED,
+  Room,
+  SLATE,
+  SLATE_DIM,
+  SLATE_LIT,
+  Tag,
+  Tape,
+  Tick,
   Txt,
-  beatAt,
-  clamp01,
+  UI,
+  VIOLET,
+  arc,
+  bump,
+  clamp,
+  drawDash,
+  hash,
   lerp,
-  narrate,
-  on,
-  win,
-} from './shared/kit';
-import {
-  FULL_ROW,
-  GROUNDING,
-  LEDGER,
-  LedgerRow,
-  SOCKETS,
-  SOCKET_H,
-  SOCKET_W,
-  SOCKET_Y,
-  TAPE_Y,
-  X_DISTANT,
-  X_PROBE,
-  X_RECENT,
-} from './shared/ledger';
-import type { RowState } from './shared/ledger';
+  smooth,
+  span,
+  stag,
+} from './cast';
+import recording from './chapter-4.voice.json';
+
+const voice = voiceTrack(recording);
+const ID = 'when-memory-matters-4';
 
 // ---------------------------------------------------------------------------
-// Gate inventory — expected/gates_manifest.json
+// The sheet. Only the day8-151 row is written out (plan, line 0); the other rows are grey bars.
 // ---------------------------------------------------------------------------
-
-const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-const NEED_TEXT = new Set(['A', 'L', 'N', 'Q']);
-const VACUOUS = new Set(['B', 'Z']);
-const COMPUTABLE = LETTERS.filter((l) => !NEED_TEXT.has(l)).length; // 22
-const notchY = (i: number): number => 106 + i * 16.4;
-
-/** The focused gate(s) per beat, with titles quoted from the expected file. */
-const FOCUS: Array<{ from: number; to: number; letters: string[]; head: string; lines: string[] }> = [
-  { from: 2, to: 2, letters: ['C'], head: 'C / gate_c', lines: ['every cited identifier resolves'] },
-  { from: 3, to: 3, letters: ['D'], head: 'D / gate_d', lines: ['every cited identifier precedes the probe and', 'the reference set lies outside the recent window'] },
-  { from: 4, to: 4, letters: ['S'], head: 'S / gate_s', lines: ['gold citations lie inside required_context'] },
-  { from: 5, to: 6, letters: ['U'], head: 'U / gate_u', lines: ['the verified locus follows the reference set'] },
-  { from: 7, to: 7, letters: ['T', 'V'], head: 'T / meta counters · V / declared strata', lines: ['the meta counters agree with the rows of the file', 'every row lies in a declared stratum'] },
+const COLS = [
+  { key: 'probe', w: 120, text: 'day8-151', color: AMBER_LIT },
+  { key: 'recent', w: 120, text: 'day8-150', color: BLUE },
+  { key: 'episode', w: 120, text: 'day7-50', color: VIOLET },
+  { key: 'locus', w: 112, text: 'episode', color: INK },
+  { key: 'grounding', w: 124, text: 'day7-50', color: VIOLET },
+  { key: 'words', w: 150, text: '', color: INK },
 ];
+const SX = 56;
+const colX: number[] = [];
+{
+  let x = SX;
+  for (const c of COLS) {
+    colX.push(x);
+    x += c.w;
+  }
+}
+const SHEET_W = COLS.reduce((a, c) => a + c.w, 0); // 746
+const colC = (i: number) => colX[i] + COLS[i].w / 2;
+const C_EPI = 2;
+const C_LOC = 3;
+const C_GRD = 4;
+const C_WORDS = 5;
+const ROWS = 11;
+const R0 = 160;
+const RP = 28;
+const HERO = 4;
+const rowY = (r: number) => R0 + r * RP + RP / 2;
+const HEAD_Y = 138;
+const BOX_Y = 104;
+const HERO_Y = rowY(HERO);
 
-// margin geometry
-const M = { x: 935, w: 270 } as const;
-const PANEL = { y: 262, h: 140 } as const;
-const MINI = { x0: 952, y: 338, pitch: 15, bins: 16 } as const;
-const miniX = (j: number): number => MINI.x0 + j * MINI.pitch + 6;
+// right-hand stage
+const RS = { x0: 860, x1: 1228, cx: 1044 };
 
-// repair aggregate: 51 = 48 thread + 3 none (docs/pipeline.md, Two loci)
-const REPAIR = { total: 51, thread: 48, none: 3, cols: 17, pitch: 14.6 } as const;
-// strata seam, by released rows (1,227 + 373 + 434 = 2,034)
-const STRATA = [
-  { key: 'proportional', rows: 1227 },
-  { key: 'enriched', rows: 373 },
-  { key: 'abstention', rows: 434 },
-] as const;
-const ROWS_TOTAL = STRATA.reduce((a, s) => a + s.rows, 0);
-const STRATA_W = STRATA.map((sr) => (sr.rows / ROWS_TOTAL) * 214);
-const STRATA_X = [949, 949 + STRATA_W[0] + 8, 949 + STRATA_W[0] + 8 + STRATA_W[1] + 20];
-const SEAM_X = STRATA_X[2] - 10;
+// gate grid: 26 gates, 22 run on the manifest, 4 need the text (A, L, N, Q)
+const NEED_TEXT = ['A', 'L', 'N', 'Q'];
 
-// ledger-side pins for gate C: rings around each cited identifier
-const PINS = [
-  { x: X_DISTANT - 27, y: 312, w: 54, h: 17 },
-  { x: SOCKETS[0].x + SOCKET_W - 74, y: SOCKET_Y + 6, w: 70, h: 18 },
-  { x: SOCKETS[2].x + SOCKET_W - 68, y: SOCKET_Y + 6, w: 64, h: 18 },
-  { x: GROUNDING.x - 3, y: GROUNDING.y - 15, w: 201, h: 30 },
-] as const;
+// the 51 repaired rows: 48 reset to thread, 3 to none
+const REPAIR = Array.from({ length: 51 }, (_, i) => ({ i, none: i === 7 || i === 29 || i === 44 }));
 
-const CAPTIONS = [
-  'A trace is useful only if someone else can check what its fields claim.',
-  'The public repository releases a manifest of identifiers and labels without the conversation text.',
-  'One check confirms that cited turns exist, so a reference cannot point into empty space.',
-  'Another checks that evidence precedes the probe and sits outside its recorded recent window.',
-  'Grounding must stay inside the declared context, with the probe itself also allowed.',
-  'The verified location must agree with whether any distant references remain.',
-  'That check preserves a real repair: fifty one rows once kept a distant location after their references were gone.',
-  'Counts and strata are checked too, so a stale total cannot silently change the population being reported.',
-  'Twenty two gates can run on the public manifest, while four need the withheld text to finish their checks.',
-  'These checks establish internal consistency. Whether the words support the labels still requires a separate audit.',
-] as const;
-
-const NOTES = [
-  'README.md · paper Appendix D.7',
-  'README.md · manifest/realcompanion_manifest.json',
-  'audit/gates.py, gate_c · expected/gates_manifest.json',
-  'audit/gates.py, gate_d · expected/gates_manifest.json',
-  'audit/gates.py, gate_s · expected/gates_manifest.json',
-  'audit/gates.py, gate_u · expected/gates_manifest.json',
-  'docs/pipeline.md, Two loci · paper Appendix D.5',
-  'audit/gates.py, gate_t, gate_v',
-  'expected/gates_manifest.json · run_gates',
-  'paper Appendix D.7 · docs/gates.md',
-] as const;
-
-// Every framing keeps the ledger's lower edge (y = 540) above the source note.
-const CAM_CLOSE: CameraState = { x: 480, y: 361, k: 1.07 };
-const CAM_WIDE: CameraState = { x: 640, y: 348, k: 1 };
-
-export function buildScene() {
+// ---------------------------------------------------------------------------
+// Timeline
+// ---------------------------------------------------------------------------
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const beat = narrate(tl, CAPTIONS);
-  const inkU = tl.channel('inkU', 1); // 1 = inked ledger, 0 = stencil
-  const proseU = tl.channel('proseU', 1); // withheld-text texture
-  const scanC = tl.channel('scanC', 0); // gate C ruler
-  const orderD = tl.channel('orderD', 0); // gate D order sweep
-  const dotS = tl.channel('dotS', 0); // gate S grounding dot
-  const flagU = tl.channel('flagU', 0); // gate U mismatch in the illustration
-  const repairN = tl.channel('repairN', 0);
-  const strataU = tl.channel('strataU', 0);
-  const notchU = tl.channel('notchU', 0);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const D = voice.duration;
+  const ch = (name: string, v = 0) => tl.channel(name, v);
+  const go = (c: ReturnType<typeof ch>, to: number, at: number, dur: number, e = ease.enter) => tl.tween(c, to, { at, dur, ease: e });
 
-  tl.set(cam, CAM_CLOSE, 0);
+  const drift = ch('drift');
+  go(drift, 1, 0, D, ease.linear);
 
-  // BEAT 0 — the ledger becomes a stencil
-  tl.tween(cam, { x: 560, y: 352, k: 1.02 }, { at: 1.0, dur: 5.6, ease: ease.move });
-  tl.tween(inkU, 0, { at: 2.2, dur: 3.0, ease: ease.move });
+  // line 0
+  const rowIn = ch('rowIn');
+  go(rowIn, 1, 0, 1.4, ease.move);
+  const boxes = ch('boxes');
+  go(boxes, 1, voice.on(0, 'check'), 0.9, ease.linear);
 
-  // BEAT 1 — no conversation text in the public manifest
-  let t = beatAt(1);
-  tl.tween(cam, CAM_WIDE, { at: t - 0.3, dur: 1.3, ease: ease.move });
-  tl.tween(proseU, 0, { at: t + 0.5, dur: 1.6, ease: ease.draw });
+  // line 1
+  const sheet = ch('sheet');
+  go(sheet, 1, voice.on(1, 'releases'), 1.3, ease.move);
+  const ids = ch('ids');
+  go(ids, 1, voice.on(1, 'identifiers'), 1.2, ease.linear);
+  const black = ch('black');
+  go(black, 1, voice.on(1, 'without'), 1.0, ease.move);
+  const pub = ch('pub');
+  go(pub, 1, voice.on(1, 'public'), 0.6, ease.pop);
 
-  // BEAT 2 — gate C: cited identifiers resolve
-  t = beatAt(2);
-  tl.tween(scanC, 1, { at: t + 0.9, dur: 3.8, ease: ease.linear });
+  // line 2: gate C
+  const gC = ch('gC');
+  go(gC, 1, voice.at(2), 0.7, ease.move);
+  const exist = ch('exist');
+  go(exist, 1, voice.on(2, 'cited'), 1.0, ease.draw);
+  const empty = ch('empty');
+  go(empty, 1, voice.on(2, 'empty'), 0.8, ease.draw);
 
-  // BEAT 3 — gate D: order, and outside the recent window
-  t = beatAt(3);
-  tl.tween(cam, { x: 680, y: 358, k: 1.05 }, { at: t - 0.3, dur: 1.3, ease: ease.move });
-  tl.tween(orderD, 1, { at: t + 0.8, dur: 2.8, ease: ease.linear });
+  // line 3: gate D
+  const gD = ch('gD');
+  go(gD, 1, voice.at(3) - 0.2, 0.7, ease.move);
+  const precede = ch('precede');
+  go(precede, 1, voice.on(3, 'precedes'), 0.9, ease.move);
+  const outside = ch('outside');
+  go(outside, 1, voice.on(3, 'outside'), 0.8);
 
-  // BEAT 4 — gate S: grounding stays inside the declared context
-  t = beatAt(4);
-  tl.tween(cam, { x: 670, y: 356, k: 1.04 }, { at: t - 0.3, dur: 1.3, ease: ease.move });
-  tl.tween(dotS, 1, { at: t + 1.2, dur: 1.8, ease: ease.linear });
+  // line 4: gate S
+  const gS = ch('gS');
+  go(gS, 1, voice.at(4) - 0.2, 0.7, ease.move);
+  const fence = ch('fence');
+  go(fence, 1, voice.on(4, 'declared'), 0.9, ease.draw);
+  const probeOk = ch('probeOk');
+  go(probeOk, 1, voice.on(4, 'probe'), 0.7, ease.move);
+  const outsider = ch('outsider');
+  go(outsider, 1, voice.on(4, 'also'), 1.0, ease.linear);
 
-  // BEAT 5 — gate U: locus agrees with the reference set
-  t = beatAt(5);
-  tl.tween(cam, { x: 670, y: 359, k: 1.06 }, { at: t - 0.3, dur: 1.3, ease: ease.move });
-  tl.tween(flagU, 1, { at: t + 2.2, dur: 0.6, ease: ease.pop });
+  // line 5: gate U
+  const gU = ch('gU');
+  go(gU, 1, voice.at(5) - 0.2, 0.7, ease.move);
+  const agree = ch('agree');
+  go(agree, 1, voice.on(5, 'must agree'), 0.8, ease.draw);
+  const noRef = ch('noRef');
+  go(noRef, 1, voice.on(5, 'whether'), 0.8);
 
-  // BEAT 6 — the repair the check preserves (aggregate)
-  t = beatAt(6);
-  tl.tween(cam, { x: 676, y: 359, k: 1.06 }, { at: t - 0.3, dur: 1.2, ease: ease.move });
-  tl.tween(repairN, REPAIR.total, { at: t + 1.0, dur: 2.8, ease: ease.linear });
+  // line 6: the repair
+  const stale = ch('stale');
+  go(stale, 1, voice.on(6, 'fifty'), 1.0, ease.linear);
+  const gone = ch('gone');
+  go(gone, 1, voice.on(6, 'after'), 0.8);
+  const reset = ch('reset');
+  go(reset, 1, voice.end(6) - 0.4, 1.1, ease.linear);
 
-  // BEAT 7 — counters and strata
-  t = beatAt(7);
-  tl.tween(cam, { x: 670, y: 358, k: 1.05 }, { at: t - 0.3, dur: 1.3, ease: ease.move });
-  tl.tween(strataU, 1, { at: t + 0.8, dur: 1.4, ease: ease.draw });
+  // line 7: gates T and V
+  const t7 = voice.at(7);
+  const gT = ch('gT');
+  go(gT, 1, voice.on(7, 'Counts'), 0.8, ease.move);
+  const gV = ch('gV');
+  go(gV, 1, voice.on(7, 'strata'), 0.8, ease.move);
+  const staleTot = ch('staleTot');
+  go(staleTot, 1, voice.on(7, 'stale'), 0.7, ease.pop);
+  const dropIn = ch('dropIn');
+  go(dropIn, 1, voice.on(7, 'silently'), 1.4, ease.linear);
 
-  // BEAT 8 — all twenty-six notches
-  t = beatAt(8);
-  tl.tween(cam, CAM_WIDE, { at: t - 0.3, dur: 1.4, ease: ease.move });
-  tl.tween(notchU, 1, { at: t + 0.7, dur: 2.6, ease: ease.linear });
+  // line 8: 22 of 26
+  const grid = ch('grid');
+  go(grid, 1, voice.on(8, 'Twenty'), 1.2, ease.linear);
+  const four = ch('four');
+  go(four, 1, voice.on(8, 'four'), 0.7);
+  const withheld = ch('withheld');
+  go(withheld, 1, voice.on(8, 'withheld'), 0.6);
 
-  // BEAT 9 — a bounded result
-  t = beatAt(9);
-  tl.tween(cam, { x: 640, y: 354, k: 1.03 }, { at: t, dur: 1.4, ease: ease.move });
-  tl.tween(closeU, 1, { at: t + 1.3, dur: 0.6, ease: ease.enter });
+  // line 9
+  const consistent = ch('consistent');
+  go(consistent, 1, voice.on(9, 'internal'), 0.6, ease.pop);
+  const question = ch('question');
+  go(question, 1, voice.on(9, 'Whether'), 0.8, ease.move);
+  const audit = ch('audit');
+  go(audit, 1, voice.on(9, 'still'), 1.0, ease.draw);
 
-  return { tl, cam, beat, inkU, proseU, scanC, orderD, dotS, flagU, repairN, strataU, notchU, closeU };
-}
-
-const scene = buildScene();
-
-// ---------------------------------------------------------------------------
-// Margin: what a violation would look like (never real corpus data)
-// ---------------------------------------------------------------------------
-
-function MiniTape({ skip }: { skip?: number }) {
-  return (
-    <g>
-      {Array.from({ length: MINI.bins }, (_, j) =>
-        j === skip ? null : <rect key={j} x={miniX(j) - 5} y={MINI.y - 5} width={10} height={10} rx={1.5} fill={INK.thread} opacity={0.3} />,
-      )}
-    </g>
-  );
-}
-
-function Illustration({ kind, o, flag }: { kind: 'C' | 'D' | 'S' | 'U'; o: number; flag: number }) {
-  if (o <= 0.003) return null;
-  const tail =
-    kind === 'C'
-      ? 'a cited turn with no place on the tape'
-      : kind === 'D'
-        ? 'a reference inside the recent window'
-        : kind === 'S'
-          ? 'grounding outside the declared context'
-          : 'a distant locus with no references left';
-  return (
-    <g opacity={o}>
-      {kind === 'C' && (
-        <g>
-          <MiniTape skip={5} />
-          <rect x={miniX(5) - 6} y={MINI.y - 6} width={12} height={12} rx={2} fill="none" stroke={INK.bad} strokeWidth={1.5} />
-          <line x1={miniX(5)} y1={MINI.y - 34} x2={miniX(5)} y2={MINI.y - 9} stroke={INK.bad} strokeWidth={2} strokeLinecap="round" />
-        </g>
-      )}
-      {kind === 'D' && (
-        <g>
-          <MiniTape />
-          <rect x={miniX(13) - 5} y={MINI.y - 7} width={10} height={14} rx={2} fill={INK.text} />
-          <path d={`M${miniX(10) - 7} ${MINI.y - 11}v-5H${miniX(12) + 7}v5`} fill="none" stroke={INK.thread} strokeWidth={1.4} />
-          <line x1={miniX(11)} y1={MINI.y - 40} x2={miniX(11)} y2={MINI.y - 19} stroke={INK.bad} strokeWidth={2} strokeLinecap="round" />
-          <rect x={miniX(11) - 6} y={MINI.y - 6} width={12} height={12} rx={2} fill="none" stroke={INK.bad} strokeWidth={1.5} />
-        </g>
-      )}
-      {kind === 'S' && (
-        <g>
-          <rect x={960} y={MINI.y - 30} width={150} height={40} rx={9} fill="none" stroke={INK.ok} strokeDasharray="6 4" opacity={0.7} />
-          {[0, 1, 2].map((i) => (
-            <rect key={i} x={970 + i * 45} y={MINI.y - 20} width={38} height={20} rx={4} fill="none" stroke={INK.muted} />
-          ))}
-          <circle cx={1150} cy={MINI.y - 10} r={5} fill={INK.bad} />
-          <circle cx={1150} cy={MINI.y - 10} r={10} fill="none" stroke={INK.bad} opacity={0.6} />
-        </g>
-      )}
-      {kind === 'U' && (
-        <g>
-          <rect x={952} y={MINI.y - 31} width={98} height={20} rx={4} fill="none" stroke={INK.claim} />
-          <Txt x={1001} y={MINI.y - 17} size={12} mono anchor="middle" fill={INK.claim}>
-            locus: episode
-          </Txt>
-          {[0, 1, 2].map((i) => (
-            <rect key={i} x={1084 + i * 38} y={MINI.y - 31} width={32} height={20} rx={4} fill="none" stroke={INK.muted} strokeDasharray="3 3" />
-          ))}
-          <Txt x={1067} y={MINI.y - 15} size={17} weight={700} anchor="middle" fill={INK.bad} opacity={flag}>
-            ≠
-          </Txt>
-          <rect x={947} y={MINI.y - 37} width={252} height={32} rx={7} fill="none" stroke={INK.bad} opacity={flag * 0.8} />
-        </g>
-      )}
-      <Txt x={M.x + 14} y={MINI.y + 34} size={12} fill={INK.muted}>
-        {tail}
-      </Txt>
-    </g>
-  );
-}
-
-export function Render({ s }: { s: SceneState }) {
-  const b = s.get(scene.beat);
-  const ink = s.get(scene.inkU);
-  const scan = s.get(scene.scanC);
-  const order = s.get(scene.orderD);
-  const dot = s.get(scene.dotS);
-  const repairN = s.get(scene.repairN);
-  const strata = s.get(scene.strataU);
-  const notch = s.get(scene.notchU);
-  const close = s.get(scene.closeU);
-  const quiet = lerp(1, 0.15, on(b, 9));
-
-  const st: RowState = {
-    ...FULL_ROW,
-    hint: 0,
-    prose: s.get(scene.proseU),
-    ink,
-    locusVerified: on(b, 5),
-    dim: quiet,
+  // right-stage clears between gates
+  const clr = (name: string, at: number) => {
+    const c = ch(name);
+    go(c, 1, at, 0.5);
+    return c;
   };
+  const xC = clr('xC', voice.at(3) - 0.5);
+  const xD = clr('xD', voice.at(4) - 0.5);
+  const xS = clr('xS', voice.at(5) - 0.5);
+  const xU = clr('xU', voice.at(6) - 0.5);
+  const xR = clr('xR', t7 + 0.8);
+  const xTV = clr('xTV', voice.at(8) - 0.4);
+  const xG = clr('xG', voice.at(9) - 0.1);
 
-  const scanY = lerp(150, 486, scan);
-  const scanO = clamp01(scan * 12) * clamp01((1 - scan) * 12);
-  const gC = win(b, 2, 2);
-  const gD = win(b, 3, 3);
-  const gS = win(b, 4, 4);
-  const gU = win(b, 5, 6);
-  const orderX = lerp(X_DISTANT, X_RECENT - 16, order);
-  const dotFrom = { x: GROUNDING.x + 97, y: GROUNDING.y - 13 };
-  const dotTo = { x: SOCKETS[2].x + SOCKET_W / 2, y: SOCKET_Y + SOCKET_H - 2 };
-  const illusO = win(b, 2, 5);
+  return {
+    tl,
+    c: {
+      drift, rowIn, boxes, sheet, ids, black, pub, gC, exist, empty, gD, precede, outside, gS, fence, probeOk, outsider,
+      gU, agree, noRef, stale, gone, reset, gT, gV, staleTot, dropIn, grid, four, withheld, consistent, question, audit,
+      xC, xD, xS, xU, xR, xTV, xG,
+    },
+  };
+}
+const scene = buildScene();
+type Key = keyof typeof scene.c;
+
+// ---------------------------------------------------------------------------
+// Pieces
+// ---------------------------------------------------------------------------
+/** A gate: a small turnstile with its letter. */
+function Gate({ x, y, letter, u, turn, color = GREEN }: { x: number; y: number; letter: string; u: number; turn: number; color?: string }) {
+  if (u <= 0.01) return null;
+  const spokes = [0, 120, 240].map((a) => {
+    const r = ((a + turn * 360) * Math.PI) / 180;
+    return `M${x} ${y}L${(x + Math.cos(r) * 24).toFixed(1)} ${(y + Math.sin(r) * 24).toFixed(1)}`;
+  });
+  return (
+    <g opacity={Math.min(1, u)}>
+      <circle cx={x} cy={y} r={30} fill={HALO} stroke={color} strokeWidth={2.5} />
+      <path d={spokes.join('')} stroke={color} strokeWidth={3} strokeLinecap="round" opacity={0.5} />
+      {letter && (
+        <text x={x} y={y + 10} fontSize={28} fontWeight={800} fontFamily={UI} textAnchor="middle" fill={INK} style={{ paintOrder: 'stroke', stroke: HALO, strokeWidth: 5 }}>
+          {letter}
+        </text>
+      )}
+    </g>
+  );
+}
+
+function IdChip({ x, y, text, color, u = 1, dashed = false, w }: { x: number; y: number; text: string; color: string; u?: number; dashed?: boolean; w?: number }) {
+  if (u <= 0.01) return null;
+  const ww = w ?? text.length * 14 + 24;
+  return (
+    <g opacity={Math.min(1, u)}>
+      <rect x={x - ww / 2} y={y - 18} width={ww} height={36} rx={9} fill={HALO} stroke={color} strokeWidth={2} strokeDasharray={dashed ? '7 5' : undefined} />
+      <text x={x} y={y + 8} fontSize={22} fontWeight={700} fontFamily={MONO} textAnchor="middle" fill={color}>
+        {text}
+      </text>
+    </g>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Render
+// ---------------------------------------------------------------------------
+export function Render({ s }: { s: SceneState }) {
+  const v = (k: Key) => s.get(scene.c[k]);
+  const drift = v('drift');
+  const turn = drift * 6;
+  const sheet = smooth(v('sheet'));
+
+  // L0: the row large in the middle, then home in the sheet
+  const k = lerp(1.48, 1, sheet);
+  const cx0 = SX + SHEET_W / 2;
+  const tx = lerp(640 - cx0 * 1.48, 0, sheet);
+  const ty = lerp(300 - HERO_Y * 1.48, 0, sheet);
+  const headY = lerp(HERO_Y - 34, HEAD_Y, sheet);
+  const boxY = lerp(HERO_Y - 78, BOX_Y, sheet);
+  const rowIn = smooth(v('rowIn'));
+  const black = smooth(v('black'));
+
+  // which boxes are ticked, and by which gate
+  const ticks: { col: number; letter: string; u: number }[] = [
+    { col: C_EPI, letter: 'C', u: smooth(span(v('exist'), 0.6, 1)) },
+    { col: C_EPI, letter: 'D', u: smooth(span(v('outside'), 0.3, 1)) },
+    { col: C_GRD, letter: 'S', u: smooth(span(v('fence'), 0.6, 1)) },
+    { col: C_LOC, letter: 'U', u: smooth(span(v('agree'), 0.6, 1)) },
+  ];
+  // a green wash down a column when its gate passes
+  const wash = (u: number) => bump(clamp(u * 1.4));
+
+  // right-stage opacity per gate
+  const on = (a: Key, x: Key) => v(a) * (1 - v(x));
+  const cOn = on('gC', 'xC');
+  const dOn = on('gD', 'xD');
+  const sOn = on('gS', 'xS');
+  const uOn = on('gU', 'xU');
+  const rOn = v('stale') * (1 - v('xR'));
+  const vOn = on('gV', 'xTV');
+  const tOn = on('gT', 'xTV');
+  const gridOn = v('grid');
+  const gridSmall = smooth(v('xG'));
+
+  const stageTitle = (letter: string, text: string, u: number, y = 150) =>
+    u > 0.01 ? (
+      <g opacity={u}>
+        <Gate x={RS.x0 + 30} y={y} letter="" u={1} turn={turn} />
+        <Txt x={RS.x0 + 76} y={y - 4} size={28} anchor="start" weight={700}>
+          {`Gate ${letter}`}
+        </Txt>
+        <Txt x={RS.x0 + 76} y={y + 26} size={22} anchor="start" color={DIM} weight={500}>
+          {text}
+        </Txt>
+      </g>
+    ) : null;
 
   return (
     <g>
-      <Camera {...s.get(scene.cam)}>
-        <g opacity={lerp(1, 0.1, close)}>
-          <LedgerRow st={st} />
-        </g>
+      <CastDefs id={ID} />
+      <Room id={ID} />
 
-        {/* gate C — the scanning ruler pins each cited identifier */}
-        <g opacity={gC}>
-          {scanO > 0 && (
-            <g opacity={scanO}>
-              <line x1={114} y1={scanY} x2={886} y2={scanY} stroke={INK.ok} strokeWidth={1.4} />
-              <rect x={114} y={scanY - 9} width={772} height={9} fill={INK.ok} opacity={0.06} />
+      {/* ===== the sheet ===== */}
+      <g>
+        {/* other rows */}
+        {sheet > 0.01 &&
+          Array.from({ length: ROWS }, (_, r) => {
+            if (r === HERO) return null;
+            const u = smooth(stag(v('sheet'), Math.abs(r - HERO), 7, 3));
+            if (u <= 0.01) return null;
+            const y = rowY(r);
+            const staleRow = r === 1 || r === 7 || r === 9;
+            const sg = staleRow ? bump(span(v('stale'), 0, 1)) * (1 - smooth(v('reset'))) : 0;
+            return (
+              <g key={r} opacity={u}>
+                <rect x={SX} y={y - RP / 2 + 2} width={SHEET_W} height={RP - 4} rx={5} fill={r % 2 ? '#ffffff' : 'none'} fillOpacity={0.02} />
+                {sg > 0.01 && <rect x={SX} y={y - RP / 2 + 2} width={SHEET_W} height={RP - 4} rx={5} fill={RED} opacity={0.18 * sg} />}
+                {COLS.map((c, i) =>
+                  i === C_WORDS ? null : (
+                    <rect
+                      key={i}
+                      x={colX[i] + 12}
+                      y={y - 4}
+                      width={(c.w - 24) * (0.45 + 0.5 * hash(r * 17 + i * 5))}
+                      height={8}
+                      rx={4}
+                      fill={SLATE}
+                      opacity={0.55 + 0.35 * (v('ids') > 0 ? bump(stag(v('ids'), i, 6, 2)) : 0)}
+                    />
+                  ),
+                )}
+                {/* words: grey bars, then a black bar over them */}
+                <rect x={colX[C_WORDS] + 12} y={y - 4} width={COLS[C_WORDS].w - 24} height={8} rx={4} fill={SLATE_DIM} />
+                <rect x={colX[C_WORDS] + 6} y={y - RP / 2 + 3} width={(COLS[C_WORDS].w - 12) * black} height={RP - 6} rx={4} fill="#000000" stroke={SLATE_DIM} strokeWidth={1} />
+              </g>
+            );
+          })}
+
+        {/* green washes down checked columns */}
+        {ticks.map((t, i) => {
+          const w = wash(t.u);
+          if (w <= 0.01) return null;
+          return <rect key={i} x={colX[t.col] + 3} y={R0} width={COLS[t.col].w - 6} height={ROWS * RP} rx={6} fill={GREEN} opacity={0.14 * w} />;
+        })}
+
+        {/* the hero row, its header and its boxes: big at first, then one row of the sheet */}
+        <g transform={`translate(${tx} ${ty}) scale(${k})`} opacity={rowIn}>
+          {COLS.map((c, i) => (
+            <text key={i} x={colC(i)} y={headY} fontSize={20} fontFamily={UI} fontWeight={600} textAnchor="middle" fill={DIM} opacity={1 - smooth(v('gT'))}>
+              {c.key}
+            </text>
+          ))}
+          {/* empty boxes waiting for a mark */}
+          {[C_EPI, C_LOC, C_GRD].map((ci, j) => {
+            const u = smooth(stag(v('boxes'), j, 3, 2));
+            if (u <= 0.01) return null;
+            const mine = ticks.filter((t) => t.col === ci && t.u > 0.01);
+            return (
+              <g key={ci} opacity={u * (1 - smooth(v('grid')))}>
+                <rect x={colC(ci) - 26} y={boxY - 16} width={52} height={32} rx={7} fill={HALO} stroke={mine.length ? GREEN : SLATE} strokeWidth={2} />
+                {mine.map((t, n) => {
+                  const cx = colC(ci) - (mine.length - 1) * 10 + n * 20;
+                  return <path key={t.letter} d={`M${cx - 7} ${boxY}l5 6l9 -11`} stroke={GREEN} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={t.u} />;
+                })}
+              </g>
+            );
+          })}
+          <rect x={SX - 4} y={HERO_Y - RP / 2} width={SHEET_W + 8} height={RP} rx={7} fill={AMBER} fillOpacity={0.1} stroke={AMBER} strokeWidth={2} />
+          {COLS.map((c, i) =>
+            i === C_WORDS ? (
+              <g key={i}>
+                <rect x={colX[i] + 12} y={HERO_Y - 4} width={c.w - 24} height={8} rx={4} fill={SLATE} />
+                <rect x={colX[i] + 6} y={HERO_Y - RP / 2 + 3} width={(c.w - 12) * black} height={RP - 6} rx={4} fill="#000000" stroke={SLATE_DIM} strokeWidth={1} />
+              </g>
+            ) : (
+              <text key={i} x={colC(i)} y={HERO_Y + 7} fontSize={20} fontFamily={MONO} fontWeight={700} textAnchor="middle" fill={c.color}>
+                {c.text}
+              </text>
+            ),
+          )}
+        </g>
+        {/* L0 labels */}
+        <Txt x={640} y={470} size={28} opacity={rowIn * (1 - sheet)}>
+          the row for day8-151
+        </Txt>
+        <Txt x={640} y={510} size={22} color={DIM} weight={500} opacity={rowIn * (1 - sheet)}>
+          locus = where the referent lives
+        </Txt>
+        {/* L1 labels */}
+        {sheet > 0.01 && (
+          <g opacity={sheet * (1 - smooth(v('gC')))}>
+            <Txt x={SX} y={R0 + ROWS * RP + 40} size={26} anchor="start" color={INK} opacity={smooth(v('ids'))}>
+              public: ids and labels
+            </Txt>
+            <Txt x={colX[C_WORDS] + COLS[C_WORDS].w} y={R0 + ROWS * RP + 40} size={26} anchor="end" color={RED} opacity={black}>
+              withheld: the words
+            </Txt>
+          </g>
+        )}
+        <Tag x={SX + SHEET_W} y={56} anchor="end" color={GREEN} size={24} opacity={v('pub') * (1 - smooth(span(v('exist'), 0.5, 1)))}>
+          public manifest
+        </Tag>
+      </g>
+
+      {/* ===== gate C: the cited turn exists ===== */}
+      {cOn > 0.01 && (
+        <g opacity={cOn}>
+          {stageTitle('C', 'the cited turn exists', 1)}
+          <Txt x={RS.x0} y={232} size={22} anchor="start" color={DIM} opacity={v('gC') * (1 - v('empty'))}>
+            gate = one automatic check
+          </Txt>
+          {/* the real messages, a few slots */}
+          {[0, 1, 2, 3].map((j) => {
+            const y = 288 + j * 48;
+            const real = j === 1;
+            return (
+              <g key={j}>
+                <rect x={RS.x0 + 150} y={y - 18} width={200} height={36} rx={9} fill={HALO} stroke={real ? VIOLET : SLATE_DIM} strokeWidth={2} />
+                {real ? (
+                  <text x={RS.x0 + 250} y={y + 8} fontSize={22} fontWeight={700} fontFamily={MONO} textAnchor="middle" fill={VIOLET}>
+                    day7-50
+                  </text>
+                ) : (
+                  <rect x={RS.x0 + 170} y={y - 4} width={120 + 40 * hash(j)} height={8} rx={4} fill={SLATE_DIM} />
+                )}
+              </g>
+            );
+          })}
+          <path d={arc(colC(C_EPI), HERO_Y + 14, RS.x0 + 150, 336, 70)} stroke={VIOLET} strokeWidth={2.5} fill="none" {...drawDash(v('exist'), 900)} />
+          <Mark x={RS.x0 + 376} y={336} r={16} kind="check" u={smooth(span(v('exist'), 0.7, 1))} />
+          {/* an example of what it would catch */}
+          {v('empty') > 0.01 && (
+            <g>
+              <IdChip x={RS.x0 + 56} y={474} text="made-up ref" color={RED} dashed w={150} />
+              <path d={`M${RS.x0 + 132} 474 H${RS.x0 + 150 + 80 * smooth(v('empty'))}`} stroke={RED} strokeWidth={2.5} strokeDasharray="6 5" />
+              <rect x={RS.x0 + 240} y={456} width={110} height={36} rx={9} fill="none" stroke={SLATE} strokeWidth={2} strokeDasharray="6 5" />
+              <Mark x={RS.x0 + 376} y={474} r={16} kind="cross" u={smooth(span(v('empty'), 0.6, 1))} />
+              <Txt x={RS.x0 + 295} y={520} size={20} color={DIM} opacity={v('empty')}>
+                an example: nothing there
+              </Txt>
             </g>
           )}
-          {PINS.map((p, i) => (
-            <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} rx={5} fill="none" stroke={INK.ok} strokeWidth={1.4} opacity={clamp01((scanY - p.y) / 14)} />
-          ))}
-          <rect x={X_DISTANT - 9} y={TAPE_Y - 12} width={18} height={24} rx={4} fill="none" stroke={INK.ok} strokeWidth={1.4} opacity={clamp01(scan * 8)} />
-          <rect x={X_RECENT - 8} y={TAPE_Y - 12} width={16} height={24} rx={4} fill="none" stroke={INK.ok} strokeWidth={1.4} opacity={clamp01(scan * 8)} />
         </g>
+      )}
 
-        {/* gate D — order up to the probe; the recent window is a separate bracket */}
-        <g opacity={gD}>
-          <line x1={X_DISTANT} y1={TAPE_Y - 14} x2={orderX} y2={TAPE_Y - 14} stroke={INK.ok} strokeWidth={1.6} />
-          <path d={`M${orderX - 6} ${TAPE_Y - 18}l6 4l-6 4`} fill="none" stroke={INK.ok} strokeWidth={1.6} />
-          <circle cx={X_DISTANT} cy={TAPE_Y - 14} r={3} fill={INK.ok} />
-          <Txt x={(X_DISTANT + X_RECENT) / 2} y={TAPE_Y - 20} size={12} anchor="middle" fill={INK.ok} opacity={clamp01(order * 3 - 1)}>
-            precedes the probe
-          </Txt>
-          <g opacity={clamp01(order * 4 - 3)}>
-            <path d={`M${X_RECENT - 9} ${TAPE_Y - 13}v-6h18v6`} fill="none" stroke={INK.thread} strokeWidth={1.5} />
-            <Txt x={X_PROBE + 12} y={TAPE_Y - 16} size={12} fill={INK.thread}>
-              recent window
-            </Txt>
-          </g>
-        </g>
-
-        {/* gate S — the grounding dot lands inside the envelope */}
-        <g opacity={gS}>
-          <rect x={168} y={SOCKET_Y - 6} width={LEDGER.cx1 - 168 + 6} height={SOCKET_H + 12} rx={9} fill="none" stroke={INK.ok} strokeDasharray="6 4" />
-          <rect x={X_PROBE - 11} y={TAPE_Y - 14} width={22} height={28} rx={6} fill="none" stroke={INK.ok} strokeDasharray="4 3" />
-          <Txt x={LEDGER.cx1} y={466} size={12} anchor="end" fill={INK.ok}>
-            declared context + probe
-          </Txt>
-          <line x1={dotFrom.x} y1={dotFrom.y} x2={lerp(dotFrom.x, dotTo.x, dot)} y2={lerp(dotFrom.y, dotTo.y, dot)} stroke={INK.distant} strokeWidth={1.3} opacity={0.6} />
-          <circle cx={lerp(dotFrom.x, dotTo.x, dot)} cy={lerp(dotFrom.y, dotTo.y, dot)} r={5} fill={INK.distant} opacity={clamp01(dot * 10)} />
-        </g>
-
-        {/* gate U — the real row: verified locus beside an occupied reference socket */}
-        <g opacity={gU * lerp(1, 0.4, on(b, 6))}>
-          <rect x={386} y={249} width={164} height={19} rx={5} fill="none" stroke={INK.ok} strokeWidth={1.3} />
-          <rect x={SOCKETS[2].x - 4} y={SOCKET_Y - 4} width={SOCKET_W + 8} height={SOCKET_H + 8} rx={8} fill="none" stroke={INK.ok} strokeWidth={1.3} />
-        </g>
-
-        {/* edge notches A…Z */}
-        {LETTERS.map((l, i) => {
-          const focus = FOCUS.reduce((m, f) => (f.letters.includes(l) ? Math.max(m, win(b, f.from, f.to)) : m), 0);
-          const amber = NEED_TEXT.has(l);
-          const shown = clamp01(notch * 30 - i) * (amber ? 1 : lerp(1, 0.3, on(b, 9)));
-          const o = Math.max(focus, shown);
-          if (o <= 0.003) return null;
-          const color = amber ? INK.claim : INK.ok;
-          return (
-            <g key={l} opacity={o}>
-              <rect x={LEDGER.x1 - 1} y={notchY(i) - 5} width={10} height={10} rx={2} fill={amber ? color : INK.bg} fillOpacity={amber ? 0.85 : 1} stroke={color} strokeWidth={1.2} strokeDasharray={VACUOUS.has(l) ? '2 2' : undefined} />
-              <Txt x={LEDGER.x1 + 15} y={notchY(i) + 4} size={12} mono fill={color}>
-                {l}
-              </Txt>
-            </g>
-          );
-        })}
-
-        {/* margin: what is public */}
-        <g opacity={on(b, 1) * lerp(1, 0.7, on(b, 9))}>
-          <Txt x={M.x} y={120} size={12} mono fill={INK.text}>
-            manifest/realcompanion_manifest.json
-          </Txt>
-          <Txt x={M.x} y={138} size={12} fill={INK.muted}>
-            identifiers, order, labels, list membership
-          </Txt>
-        </g>
-
-        {/* beat 1: what the public manifest carries, and what it withholds */}
-        <g opacity={win(b, 1, 1) * lerp(1, 0.5, on(b, 9))}>
-          {[
-            ['identifiers', 'released', INK.ok],
-            ['order', 'released', INK.ok],
-            ['labels', 'released', INK.ok],
-            ['list membership', 'released', INK.ok],
-            ['conversation text', 'withheld', INK.claim],
-          ].map(([field, state, color], i) => (
-            <g key={field}>
-              <Txt x={M.x} y={176 + i * 22} size={12.5} mono fill={INK.text}>
-                {field}
-              </Txt>
-              <Txt x={M.x + 170} y={176 + i * 22} size={12.5} mono weight={600} fill={color}>
-                {state}
-              </Txt>
-            </g>
-          ))}
-        </g>
-
-        {/* every gate is checked against the one probe from chapter 3 */}
-        <g opacity={win(b, 2, 7) * lerp(1, 0.7, on(b, 9))}>
-          <Txt x={M.x} y={162} size={12} mono fill={INK.thread}>
-            each gate reads the probe day8-151
-          </Txt>
-        </g>
-
-        {/* margin: the focused gate, titled from the expected file */}
-        {FOCUS.map((f) => {
-          const o = win(b, f.from, f.to);
-          if (o <= 0.003) return null;
-          return (
-            <g key={f.head} opacity={o}>
-              <Txt x={M.x} y={182} size={f.letters.length > 1 ? 11.5 : 14} mono weight={600} fill={INK.ok}>
-                {f.head}
-              </Txt>
-              {f.lines.map((line, i) => (
-                <Txt key={i} x={M.x} y={202 + i * 15} size={12} fill={INK.text}>
-                  {line}
-                </Txt>
-              ))}
-              <Txt x={M.x} y={242} size={12} mono fill={INK.muted}>
-                count: 0 on this manifest
-              </Txt>
-            </g>
-          );
-        })}
-
-        {/* margin panel: invariant illustration → recorded repair → strata seam */}
-        <g opacity={win(b, 2, 7)}>
-          <rect x={M.x} y={PANEL.y} width={M.w} height={PANEL.h} rx={8} fill={INK.panel} stroke={INK.muted} strokeOpacity={0.5} />
-        </g>
-        <g opacity={illusO}>
-          <Txt x={M.x + 14} y={PANEL.y + 21} size={12.5} weight={600} fill={INK.claim}>
-            Invariant illustration
-          </Txt>
-        </g>
-        <Illustration kind="C" o={gC} flag={1} />
-        <Illustration kind="D" o={gD} flag={1} />
-        <Illustration kind="S" o={gS} flag={1} />
-        <Illustration kind="U" o={win(b, 5, 5)} flag={s.get(scene.flagU)} />
-
-        <g opacity={win(b, 6, 6)}>
-          <Txt x={M.x + 14} y={PANEL.y + 21} size={12.5} weight={600} fill={INK.text}>
-            Recorded repair, aggregate
-          </Txt>
-          {Array.from({ length: REPAIR.total }, (_, n) => {
-            const x = M.x + 14 + (n % REPAIR.cols) * REPAIR.pitch;
-            const y = PANEL.y + 34 + Math.floor(n / REPAIR.cols) * REPAIR.pitch;
-            const filled = clamp01(repairN - n);
+      {/* ===== gate D: before the probe, outside the recent window ===== */}
+      {dOn > 0.01 && (
+        <g opacity={dOn}>
+          {stageTitle('D', 'order and window', 1)}
+          {(() => {
+            const y = 330;
+            const x0 = RS.x0 + 10;
+            const w = 350;
+            const px = x0 + w - 6;
+            const evX = lerp(colC(C_EPI) + 400, x0 + 70, smooth(v('precede')));
             return (
-              <g key={n}>
-                <rect x={x} y={y} width={10.5} height={10.5} rx={2} fill="none" stroke={INK.claim} strokeWidth={1} opacity={0.75} />
-                <rect x={x + 2.5} y={y + 2.5} width={5.5} height={5.5} rx={1} fill={n < REPAIR.thread ? INK.thread : INK.muted} opacity={filled} />
+              <g>
+                <Tape x={(m) => x0 + m * 3.5} y={y} amp={18} m0={0} m1={98} scale={3.5} runs={[{ a: 0, b: 98, color: SLATE }]} gap={2.4} left={x0 - 4} right={x0 + w} />
+                <Probe id={ID} x={px} y={y} amp={18} />
+                {/* recent window */}
+                <rect x={px - 52} y={y - 34} width={46} height={68} rx={8} fill={BLUE} fillOpacity={0.14} stroke={BLUE} strokeWidth={2} />
+                <Txt x={px - 30} y={y + 62} size={20} color={BLUE}>
+                  window
+                </Txt>
+                <Tick x={evX} y={y} amp={24} color={VIOLET} u={v('gD')} width={5} />
+                <Txt x={x0 + 70} y={y - 40} size={22} color={VIOLET} mono weight={700} opacity={smooth(v('precede'))}>
+                  day7-50
+                </Txt>
+                <Mark x={RS.x0 + 30} y={430} r={16} kind="check" u={smooth(span(v('precede'), 0.6, 1))} />
+                <Txt x={RS.x0 + 56} y={438} size={24} anchor="start" opacity={smooth(span(v('precede'), 0.6, 1))}>
+                  comes before the probe
+                </Txt>
+                <Mark x={RS.x0 + 30} y={478} r={16} kind="check" u={v('outside')} />
+                <Txt x={RS.x0 + 56} y={486} size={24} anchor="start" opacity={v('outside')}>
+                  outside the recent window
+                </Txt>
+                {v('outside') > 0.01 && (
+                  <path d={`M${x0 + 70} ${y + 30} Q ${(x0 + 70 + px - 52) / 2} ${y + 70} ${px - 56} ${y + 30}`} stroke={GREEN} strokeWidth={2} fill="none" strokeDasharray="5 5" opacity={v('outside')} />
+                )}
               </g>
             );
-          })}
-          <Txt x={M.x + 14} y={PANEL.y + 96} size={12} mono fill={INK.claim}>
-            trace.A.locus — original claim, kept
-          </Txt>
-          <Txt x={M.x + 14} y={PANEL.y + 112} size={12} mono fill={INK.thread}>
-            trace.B.locus — corrected
-          </Txt>
-          <Txt x={M.x + 14} y={PANEL.y + 131} size={12.5} mono weight={600} fill={INK.text} opacity={clamp01(repairN - REPAIR.total + 1)}>
-            51 = 48 thread + 3 none
-          </Txt>
+          })()}
         </g>
+      )}
 
-        <g opacity={win(b, 7, 7)}>
-          <Txt x={M.x + 14} y={PANEL.y + 21} size={12.5} weight={600} fill={INK.text}>
-            Sample / control seam
+      {/* ===== gate S: grounding inside the declared context ===== */}
+      {sOn > 0.01 && (
+        <g opacity={sOn}>
+          {stageTitle('S', 'grounding stays inside', 1)}
+          {/* the fence on the row */}
+          {v('fence') > 0.01 && (
+            <rect
+              x={(v('probeOk') > 0.5 ? colX[0] : colX[1]) - 2 + (1 - smooth(v('probeOk'))) * 0}
+              y={HERO_Y - RP / 2 - 8}
+              width={(v('probeOk') > 0.5 ? colX[3] - colX[0] : colX[3] - colX[1]) + 4}
+              height={RP + 16}
+              rx={10}
+              fill="none"
+              stroke={GREEN}
+              strokeWidth={3}
+              strokeDasharray="10 6"
+              opacity={smooth(v('fence'))}
+            />
+          )}
+          {v('fence') > 0.01 && (
+            <path d={arc(colC(C_GRD), HERO_Y + 16, colC(C_EPI), HERO_Y + 16, -40)} stroke={VIOLET} strokeWidth={2.5} fill="none" {...drawDash(smooth(span(v('fence'), 0.3, 1)), 300)} />
+          )}
+          <Mark x={colC(C_GRD)} y={HERO_Y + 46} r={14} kind="check" u={smooth(span(v('fence'), 0.6, 1))} />
+          <Txt x={RS.x0} y={262} size={24} anchor="start" opacity={smooth(span(v('fence'), 0.3, 1))}>
+            {'declared: thread, references'}
           </Txt>
-          {STRATA.map((sr, i) => {
-            const w = STRATA_W[i];
-            const x = STRATA_X[i];
-            const control = sr.key === 'abstention';
+          <Txt x={RS.x0} y={298} size={24} anchor="start" color={AMBER_LIT} opacity={smooth(v('probeOk'))}>
+            and the probe itself
+          </Txt>
+          {/* an example from outside */}
+          {v('outsider') > 0.01 && (() => {
+            const o = v('outsider');
+            const x = o < 0.5 ? lerp(RS.x1 - 70, RS.x0 + 160, smooth(o * 2)) : lerp(RS.x0 + 160, RS.x0 + 260, smooth((o - 0.5) * 2));
             return (
-              <g key={sr.key}>
-                <rect x={x} y={PANEL.y + 40} width={w * strata} height={16} rx={3} fill={control ? 'none' : i === 0 ? INK.thread : INK.distant} fillOpacity={0.5} stroke={control ? INK.muted : 'none'} strokeDasharray={control ? '3 3' : undefined} />
-                <Txt x={i === 2 ? x + w : x} y={PANEL.y + 74 + (i === 1 ? 14 : 0)} size={12} mono anchor={i === 2 ? 'end' : 'start'} fill={INK.muted} opacity={strata}>
-                  {sr.key}
+              <g>
+                <rect x={RS.x0} y={360} width={110} height={110} rx={14} fill="none" stroke={GREEN} strokeWidth={2.5} strokeDasharray="10 6" />
+                <Txt x={RS.x0 + 55} y={424} size={20} color={GREEN}>
+                  context
+                </Txt>
+                <IdChip x={x} y={414} text="made-up id" color={RED} dashed w={140} />
+                <Mark x={RS.x0 + 130} y={378} r={14} kind="cross" u={smooth(span(o, 0.4, 0.7))} />
+                <Txt x={RS.x0 + 200} y={490} size={20} color={DIM}>
+                  an example: an id outside
                 </Txt>
               </g>
             );
-          })}
-          <line x1={SEAM_X} y1={PANEL.y + 34} x2={SEAM_X} y2={PANEL.y + 62} stroke={INK.bad} strokeWidth={1.4} strokeDasharray="4 3" opacity={strata} />
-          <Txt x={M.x + 14} y={PANEL.y + 112} size={12} mono fill={INK.text} opacity={strata}>
-            rows: 2,034 = 1,227 + 373 + 434
-          </Txt>
-          <Txt x={M.x + 14} y={PANEL.y + 129} size={12} fill={INK.muted} opacity={strata}>
-            no control row inside a sampled stratum
-          </Txt>
+          })()}
         </g>
+      )}
 
-        {/* margin: the bounded inventory */}
-        <g opacity={on(b, 8)}>
-          <Txt x={M.x} y={196} size={14} weight={600} fill={INK.ok} opacity={clamp01(notch * 3 - 1.6)}>
-            {`${COMPUTABLE} fully computable on manifest`}
-          </Txt>
-          <Txt x={M.x} y={224} size={14} weight={600} fill={INK.claim} opacity={clamp01(notch * 3 - 2)}>
-            4 need text: A, L, N, Q
-          </Txt>
-          <g opacity={clamp01(notch * 3 - 2) * lerp(1, 0.8, on(b, 9))}>
-            <Txt x={M.x} y={252} size={12} fill={INK.muted}>
-              A: identifiers/senders checked;
-            </Txt>
-            <Txt x={M.x} y={267} size={12} fill={INK.muted}>
-              verbatim needs text
-            </Txt>
-            <Txt x={M.x} y={292} size={12} fill={INK.muted}>
-              B, Z: nothing to test on this release
+      {/* ===== gate U: references and location agree ===== */}
+      {uOn > 0.01 && (
+        <g opacity={uOn}>
+          {stageTitle('U', 'references, location agree', 1)}
+          {v('agree') > 0.01 && (
+            <g>
+              <path d={arc(colC(C_EPI), HERO_Y - 16, colC(C_LOC), HERO_Y - 16, -26)} stroke={GREEN} strokeWidth={3} fill="none" {...drawDash(v('agree'), 200)} />
+              <path d={`M${colC(C_EPI) - 6} ${HERO_Y - 26} l6 10 l6 -10 M${colC(C_LOC) - 6} ${HERO_Y - 26} l6 10 l6 -10`} stroke={GREEN} strokeWidth={2.5} fill="none" opacity={smooth(span(v('agree'), 0.7, 1))} />
+            </g>
+          )}
+          <g opacity={smooth(v('agree'))}>
+            <IdChip x={RS.x0 + 70} y={280} text="day7-50" color={VIOLET} w={128} />
+            <path d={`M${RS.x0 + 140} 280 H${RS.x0 + 196}`} stroke={INK} strokeWidth={2.5} />
+            <IdChip x={RS.x0 + 266} y={280} text="episode" color={INK} w={128} />
+            <Mark x={RS.x0 + 356} y={280} r={15} kind="check" u={smooth(span(v('agree'), 0.6, 1))} />
+          </g>
+          <g opacity={v('noRef')}>
+            <IdChip x={RS.x0 + 70} y={380} text="—" color={SLATE} w={128} />
+            <path d={`M${RS.x0 + 140} 380 H${RS.x0 + 196}`} stroke={INK} strokeWidth={2.5} />
+            <IdChip x={RS.x0 + 266} y={380} text="thread" color={BLUE} w={128} />
+            <Txt x={RS.x0} y={344} size={22} anchor="start" color={DIM}>
+              no reference → no distant location
             </Txt>
           </g>
         </g>
+      )}
 
-        {/* quiet result — no universal pass stamp */}
-        <Field x={130} y={268} w={740} h={92} opacity={close}>
-          <Txt x={500} y={323} size={25} weight={600} anchor="middle">
-            Structural consistency ≠ semantic correctness
+      {/* ===== the repair: 51 rows ===== */}
+      {rOn > 0.01 && (
+        <g opacity={rOn}>
+          <Txt x={RS.x0} y={150} size={30} anchor="start" weight={800} color={RED} opacity={smooth(v('stale'))}>
+            51 rows
           </Txt>
-        </Field>
-      </Camera>
+          <Txt x={RS.x0 + 126} y={150} size={24} anchor="start" opacity={smooth(v('stale'))}>
+            kept a stale location
+          </Txt>
+          {REPAIR.map((r) => {
+            const u = smooth(stag(v('stale'), r.i, 51, 12));
+            if (u <= 0.01) return null;
+            const col = r.i % 17;
+            const row = Math.floor(r.i / 17);
+            const x = RS.x0 + col * 21.5;
+            const y = 190 + row * 34;
+            const rs = stag(v('reset'), r.i, 51, 14);
+            const fill = rs > 0.5 ? (r.none ? SLATE_LIT : BLUE) : RED;
+            return (
+              <g key={r.i} opacity={u}>
+                <rect x={x} y={y} width={16} height={24} rx={4} fill={fill} opacity={0.9} />
+                {v('gone') > 0.01 && rs <= 0.5 && <rect x={x + 4} y={y + 4} width={8} height={4} rx={2} fill={HALO} opacity={v('gone')} />}
+              </g>
+            );
+          })}
+          <Txt x={RS.x0} y={318} size={22} anchor="start" color={DIM} opacity={v('gone') * (1 - smooth(v('reset')))}>
+            no references left, locus still distant
+          </Txt>
+          {/* split bar: 48 to thread, 3 to none */}
+          {v('reset') > 0.01 && (() => {
+            const W = 360;
+            const u = smooth(v('reset'));
+            return (
+              <g opacity={u}>
+                <rect x={RS.x0} y={350} width={(W * 48) / 51} height={30} rx={5} fill={BLUE} />
+                <rect x={RS.x0 + (W * 48) / 51 + 3} y={350} width={(W * 3) / 51 - 3} height={30} rx={3} fill={SLATE_LIT} />
+                <Txt x={RS.x0} y={418} size={30} anchor="start" weight={800} color={BLUE}>
+                  48
+                </Txt>
+                <Txt x={RS.x0 + 46} y={416} size={24} anchor="start">
+                  reset to thread
+                </Txt>
+                <Txt x={RS.x1} y={418} size={30} anchor="end" weight={800} color={SLATE_LIT}>
+                  3
+                </Txt>
+                <Txt x={RS.x1} y={452} size={24} anchor="end">
+                  reset to none
+                </Txt>
+              </g>
+            );
+          })()}
+        </g>
+      )}
 
-      <Heading n={4} title="What the public audit can prove" />
-      <SourceNote beat={b} notes={NOTES} />
+      {/* the repair's counts stay through line 7 */}
+      {v('xR') > 0.01 && v('xTV') < 0.99 && (
+        <g opacity={smooth(v('xR')) * (1 - v('xTV'))}>
+          <Txt x={RS.x0} y={474} size={24} anchor="start" weight={700} color={RED}>
+            {'51 stale rows: 48 + 3 reset'}
+          </Txt>
+        </g>
+      )}
+
+      {/* ===== gate T: the totals row; gate V: the strata ===== */}
+      {tOn > 0.01 && (
+        <g opacity={tOn}>
+          {(() => {
+            const y = R0 + ROWS * RP + 44;
+            return (
+              <g>
+                <rect x={SX} y={y - 22} width={SHEET_W} height={44} rx={8} fill={HALO} stroke={INK} strokeWidth={2} />
+                <Gate x={SX + 30} y={y} letter="" u={1} turn={turn} />
+                <Txt x={SX + 72} y={y + 9} size={24} anchor="start">
+                  Gate T: totals
+                </Txt>
+                <Mark x={SX + 300} y={y} r={14} kind="check" u={smooth(v('gT'))} />
+                {v('staleTot') > 0.01 && (
+                  <g opacity={v('staleTot')}>
+                    <rect x={SX + 360} y={y - 17} width={260} height={34} rx={8} fill="none" stroke={RED} strokeWidth={2} strokeDasharray="7 5" />
+                    <Txt x={SX + 490} y={y + 8} size={20} color={RED}>
+                      an example stale total
+                    </Txt>
+                    <Mark x={SX + 642} y={y} r={14} kind="cross" u={1} />
+                  </g>
+                )}
+              </g>
+            );
+          })()}
+        </g>
+      )}
+      {vOn > 0.01 && (
+        <g opacity={vOn}>
+          {stageTitle('V', 'every row in a declared stratum', 1)}
+          {['proportional', 'enriched', 'abstention'].map((name, i) => {
+            const x = RS.x0 + i * 124;
+            return (
+              <g key={name}>
+                <path d={`M${x} 300 v90 h112 v-90`} stroke={SLATE_LIT} strokeWidth={2.5} fill={SLATE_LIT} fillOpacity={0.04} />
+                <Txt x={x + 56} y={420} size={20} color={INK}>
+                  {name}
+                </Txt>
+              </g>
+            );
+          })}
+          {(() => {
+            const d = v('dropIn');
+            const a = smooth(span(d, 0, 0.45));
+            const b = span(d, 0.5, 1);
+            const by = b < 0.5 ? lerp(230, 286, smooth(b * 2)) : lerp(286, 240, smooth((b - 0.5) * 2));
+            return (
+              <g>
+                <rect x={RS.x0 + 124 + 30} y={lerp(230, 352, a) - 10} width={52} height={20} rx={4} fill={SLATE_LIT} opacity={clamp(d * 6)} />
+                {b > 0 && (
+                  <g>
+                    <rect x={RS.x1 - 40} y={by - 10} width={52} height={20} rx={4} fill={RED} opacity={0.9} />
+                    <Mark x={RS.x1 - 60} y={by - 22} r={13} kind="cross" u={smooth(span(b, 0.4, 0.7))} />
+                  </g>
+                )}
+              </g>
+            );
+          })()}
+        </g>
+      )}
+
+      {/* ===== 22 of 26 gates ===== */}
+      {gridOn > 0.01 && (
+        <g opacity={gridOn}>
+          {(() => {
+            const k2 = lerp(1, 0.62, gridSmall);
+            const ox = lerp(RS.x0, RS.x0 + 136, gridSmall);
+            const oy = lerp(128, 92, gridSmall);
+            const pitch = 52 * k2;
+            const sq = 44 * k2;
+            return (
+              <g>
+                {Array.from({ length: 26 }, (_, i) => {
+                  const runs = i < 22;
+                  const u = runs ? smooth(stag(v('grid'), i, 22, 6)) : smooth(stag(v('four'), i - 22, 4, 2));
+                  if (u <= 0.01) return null;
+                  const x = ox + (i % 7) * pitch;
+                  const y = oy + Math.floor(i / 7) * pitch;
+                  const letter = runs ? '' : NEED_TEXT[i - 22];
+                  return (
+                    <g key={i} opacity={u}>
+                      <rect x={x} y={y} width={sq} height={sq} rx={8 * k2} fill={runs ? GREEN : SLATE_DIM} fillOpacity={runs ? 0.85 : 1} stroke={runs ? GREEN : SLATE} strokeWidth={2} />
+                      {!runs && v('withheld') > 0.01 && <rect x={x + 4 * k2} y={y + sq * 0.62} width={(sq - 8 * k2) * v('withheld')} height={sq * 0.24} rx={3} fill="#000" />}
+                      {letter && (
+                        <text x={x + sq / 2} y={y + sq * 0.5 + 8 * k2} fontSize={24 * k2 < 20 ? 20 : 24 * k2} fontWeight={800} fontFamily={UI} textAnchor="middle" fill={runs ? HALO : INK}>
+                          {letter}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+                <g opacity={1 - gridSmall}>
+                  <Txt x={RS.x0} y={378} size={72} anchor="start" weight={800} color={GREEN} opacity={smooth(span(v('grid'), 0.2, 0.7))}>
+                    22
+                  </Txt>
+                  <Txt x={RS.x0 + 98} y={352} size={24} anchor="start" opacity={smooth(span(v('grid'), 0.2, 0.7))}>
+                    run on the
+                  </Txt>
+                  <Txt x={RS.x0 + 98} y={380} size={24} anchor="start" opacity={smooth(span(v('grid'), 0.2, 0.7))}>
+                    manifest alone
+                  </Txt>
+                  <Txt x={RS.x0} y={470} size={72} anchor="start" weight={800} color={SLATE_LIT} opacity={v('four')}>
+                    4
+                  </Txt>
+                  <Txt x={RS.x0 + 60} y={444} size={24} anchor="start" opacity={v('four')}>
+                    need the withheld text
+                  </Txt>
+                  <Txt x={RS.x0 + 60} y={472} size={24} anchor="start" mono weight={700} opacity={v('four')}>
+                    A · L · N · Q
+                  </Txt>
+                </g>
+                <Txt x={ox} y={oy - 14} size={22} anchor="start" color={DIM} opacity={smooth(v('grid'))}>
+                  26 gates
+                </Txt>
+                <Txt x={ox} y={oy + 4 * pitch + 18} size={20} anchor="start" color={DIM} opacity={gridSmall}>
+                  {'22 manifest · 4 need text'}
+                </Txt>
+              </g>
+            );
+          })()}
+        </g>
+      )}
+
+      {/* ===== line 9: consistent, and the open question ===== */}
+      {v('consistent') > 0.01 && (
+        <g>
+          <rect x={SX - 6} y={R0 - 4} width={colX[C_WORDS] - SX + 4} height={ROWS * RP + 8} rx={10} fill="none" stroke={GREEN} strokeWidth={3} opacity={v('consistent')} />
+          <g transform={`translate(${(SX + colX[C_WORDS]) / 2} ${R0 + ROWS * RP * 0.8}) rotate(-5) scale(${lerp(1.5, 1, smooth(v('consistent')))})`} opacity={clamp(v('consistent') * 2)}>
+            <rect x={-150} y={-36} width={300} height={72} rx={12} fill={HALO} fillOpacity={0.9} stroke={GREEN} strokeWidth={4} />
+            <text y={16} fontSize={44} fontWeight={800} fontFamily={UI} textAnchor="middle" fill={GREEN}>
+              consistent
+            </text>
+          </g>
+          <Txt x={SX} y={R0 + ROWS * RP + 40} size={24} anchor="start" color={GREEN} opacity={v('consistent')}>
+            the structure holds
+          </Txt>
+        </g>
+      )}
+      {v('question') > 0.01 && (
+        <g opacity={v('question')}>
+          <Glow id={ID} name="slate" x={colC(C_WORDS)} y={R0 + ROWS * RP * 0.8} r={110} opacity={0.5} />
+          <Txt x={colC(C_WORDS)} y={R0 + ROWS * RP * 0.8 + 50 + (1 - smooth(v('question'))) * 30} size={150} weight={800} color={SLATE_LIT}>
+            ?
+          </Txt>
+          <Txt x={colX[C_WORDS] + COLS[C_WORDS].w} y={R0 + ROWS * RP + 40} size={24} anchor="end" color={SLATE_LIT}>
+            do the words support the labels?
+          </Txt>
+        </g>
+      )}
+      {v('audit') > 0.01 && (
+        <g>
+          <path d={arc(colX[C_WORDS] + COLS[C_WORDS].w + 6, R0 + ROWS * RP * 0.8, RS.x0 + 10, 380, -40)} stroke={SLATE_LIT} strokeWidth={3} fill="none" {...drawDash(v('audit'), 300)} />
+          <g opacity={smooth(span(v('audit'), 0.5, 1))}>
+            <rect x={RS.x0 + 10} y={342} width={340} height={76} rx={14} fill={CARD} stroke={SLATE_LIT} strokeWidth={2.5} />
+            <Txt x={RS.x0 + 180} y={390} size={30} weight={700}>
+              a separate audit
+            </Txt>
+          </g>
+        </g>
+      )}
     </g>
   );
 }
-
 export const vizScene = () => scene;

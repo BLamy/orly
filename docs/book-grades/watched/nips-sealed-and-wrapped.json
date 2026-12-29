@@ -1,0 +1,438 @@
+{
+ "slug": "nips-sealed-and-wrapped",
+ "title": "Sealed and Wrapped",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "603838809d3973ba",
+ "watchedAt": "2026-12-29T12:35:52.997Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 8.5,
+  "depth": 8,
+  "clarity": 7.5,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8.5
+ },
+ "mean": 8.13,
+ "pass": false,
+ "notes": {
+  "accuracy": "The checked figures hold. 76 = 32+12+32 (ch3 0:13-0:25). A 13-byte message pads to 32 and the field is 34 bytes (ch3 0:40-0:58). 99 bytes and 132 characters match (ch3 1:14-1:23, ch4 1:11-1:18). The steps above 256 are 320/384/448/512 (ch4 0:52-0:59). Timestamp 1700003340 is Tue 23:09 UTC, with seal -31 h and wrap -9 h (ch5 1:02-1:12). Soft spots: ch4 0:53 says 'here are twenty-four different messages', but those lengths are invented and only a small caption says 'example lengths, not measured'. ch5 0:13 says the seal 'reveals nothing else', yet the seal shows its signer and a fuzzed created_at.",
+  "depth": "The mechanisms and numbers are real: ECDH commutativity (ch2 0:28-0:40), the HKDF salt, the three-way key split (ch3 0:25-0:38), the MAC over nonce plus ciphertext, the padding formula, the ten-participant limit for groups (ch5 1:26-1:40), and the honest ledger of what is still visible. Missing: why ChaCha20 and HMAC were chosen over alternatives (ch3 0:38-1:05), and what the seal signature protects beyond attribution (ch5 0:13-0:27). An expert would respect it, but would want one step further in chapter 3.",
+  "clarity": "Chapters 1, 2 and 4 define their terms in plain speech (relay, envelope, shared secret, padded step). Chapter 3 is the weak point: in 1:47 it brings in HKDF-expand, ChaCha20, keystream, MAC, HMAC-SHA256, version byte and base64. Only some get a one-clause gloss, and sentences stack three or four new nouns (ch3 0:38-1:23). In ch4 1:29, 'a cheaper signal is' never says what the signal is. Otherwise the sentences are speakable.",
+  "story": "The arc is strong. ch1 poses the problem ('hiding the envelope is the real work'), and each chapter hands off explicitly to the next: ch3 'blurs the size' is delivered in ch4, and ch4 'hides the sender and blurs the time, but not the recipient' is delivered in ch5 (ch3 1:29, ch4 1:29, ch5 1:42). The closing line (ch5 1:42-1:57) is a list of leftovers, 'Relays still see who it's for, and your IP address'. It is a true caveat, but it does not return to ch1's 'the letter is the easy part' line, so it is less memorable than it could be.",
+  "visual": "Most frames carry the idea: the padding staircase (ch4 0:25-1:05), the timeline with the two-day band (ch5 1:02-1:12), and the envelope-against-letter pairing (ch1 1:22-1:33). The weakest is ch2 0:21-0:40, where two dashed orange walks cross the curve and the '× a' and '× b' labels are small, so the two-step walk reads as clutter. ch3 is mostly labelled bars that show shape but little else. There are small collisions: the magnifier covers the 'Yes' label (ch4 0:12), the staircase riser runs through 'I never loved you' (ch4 0:21), and the conversation-key badge covers the rumor's tags and created_at (ch5 0:15-0:17).",
+  "sync": "Motion lands on the words almost everywhere. The 76-byte ribbon splits as 'three ways' is said (ch3 0:25-0:33). The padded size jumps as 'one more character' is said (ch4 0:35). The two-day band appears with 'up to two days' (ch5 1:09). Lags: the 'NIP-44: x → HKDF-extract' label appears about 3 s after NIP-44 is named (ch2 0:39 to 0:43), and 'conversation key' appears about 5 s before the sentence that names it (ch2 1:15, against 1:20). Nothing is cut off before a chapter ends, and no picture shows a number before it is spoken.",
+  "sound": "Measured sound holds up: 136 to 145 wpm over each chapter (individual lines 123 to 173), loudness steady at about −17.4 LUFS across all five chapters, pauses of 1.0 to 1.5 s, and no slips. The script is written for the ear: 'Nip forty four', 'kind one zero five nine' and 'one hundred thirty-two characters' are spoken out, and HKDF is glossed on first use (ch2 0:39). It is held at 8 by ChaCha20 spoken raw (ch3 0:38), and by the fastest lines running slightly above the 170 wpm top of the band.",
+  "curiosity": "Several sharp mental models: the envelope-leak graph in which the social graph assembles itself (ch1 0:57-1:08), the staircase where 24 lengths collapse into 11 observed sizes (ch4 0:53-1:05), and the gift wrap that hides the sender while the relay still sees the recipient (ch5 0:44-0:59). The NIP links on screen and the 'made-up' labels invite opening the spec and the code."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "major",
+   "problem": "The ECDH walks are two dashed orange arcs that cross the curve, with small '× a' and '× b' labels. The two-step scalar walk is not legible as a sequence.",
+   "fix": "Draw each walk as labelled points, one step at a time, with one colour per walk, and mark the shared point as the end of both sequences.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "G is labelled on the curve and then used in 'a times b times G' (0:26) and 'b times G', but it is never said or defined, so a newcomer cannot tell what it is.",
+   "fix": "Say at 0:08, before the walks: 'G, the agreed starting point on the curve that everyone starts from.'",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "major",
+   "problem": "ChaCha20, keystream, MAC, HMAC-SHA256, version byte and base64 are introduced in quick succession, with only some getting a one-clause definition. A curious newcomer loses the thread across 0:38-1:23.",
+   "fix": "Add one plain clause per term when it first appears, for example 'ChaCha20, a cipher that XORs the message with a stream of pseudo-random bits' and 'the MAC, a tag that breaks if one bit changes'. Split the 1:05 sentence into two beats.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "'Perfect size privacy is not on offer; a cheaper signal is.' ends on a fragment. A listener cannot tell what the cheaper signal is, so the line's point is lost.",
+   "fix": "Replace with: 'Perfect size privacy is not on offer, so padding is only a partial blur: a novel still stands well above a yes.'",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "major",
+   "problem": "'Perfect size privacy is not on offer; a cheaper signal is.' The cheaper signal is never named, so a viewer finishes the chapter without knowing what it is.",
+   "fix": "Name the signal in the sentence, for example the size bucket an observer still reads, and drop the vague 'cheaper'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:24",
+   "severity": "major",
+   "problem": "The narration says the seal 'reveals nothing else', but the seal card on the stage shows its pubkey and created_at (1699891740) in plain text. Only the content is hidden.",
+   "fix": "Say the seal shows its signer and a fuzzed time, and that the content is what is hidden.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The moon clock under the social graph has no label. It reads as decoration unless the listener links it to 'at what hour of the night'.",
+   "fix": "Label it 'what hour', or drop it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Its first attempt at private messages was kind four' has no cited source. The quotes only define kind 4.",
+   "fix": "Cite it, or soften it to 'an early attempt'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The 'conversation key' label appears on stage about 5 s before the narration names it at 1:20.",
+   "fix": "Hold the label until the sentence 'This is the conversation key' starts.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'a powerful quantum computer: could' is set in purple over the dashed arcs and the curve, so the label is hard to read at the moment it matters.",
+   "fix": "Give the label a dark backing plate, or move it off the curve.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The 'NIP-44: x → HKDF-extract' label appears two to three seconds after 'NIP-44' is said.",
+   "fix": "Bring the funnel and label in on the word.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'Today's computers can't find it' has no cited source. The line's sources cover only the quantum risk.",
+   "fix": "Cite the basis for the hardness claim, or say 'classically hard' with a source.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The 76-byte bar holds still for about six seconds (18 to 24 s on the one-second sheet), with only shimmer, while the narration explains these are demo inputs. The picture stalls under the caveat.",
+   "fix": "Split the bar into its three ribbons during the caveat line, or attach the demo-inputs note to the bar so something moves while it is said.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The 'fresh keys per message' card barely moves from 1:30 to 1:36 while the recap plays; only a thin content bar shimmers.",
+   "fix": "Animate the card during the recap, for example by showing the three job keys cutting the payload, or bring the 'sealed letter' tag in earlier.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'streamed through ChaCha20' is spoken with no gloss, so a listener hears an unexplained name.",
+   "fix": "Add a short gloss on first use, for example 'ChaCha20, a fast stream cipher'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The 76-byte ribbon sits still for about six seconds while the narrator talks about demo inputs.",
+   "fix": "Animate the split or fill the bytes as the sentence goes, or move to the next beat sooner.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'We show the keystream flipping bits; the real cipher differs only in which bits' suggests ChaCha20 works bit by bit, and ChaCha20 is never explained. A newcomer does not learn that it is a keystream cipher.",
+   "fix": "Name ChaCha20 as a stream cipher whose keystream is XORed with the padded message, and say the bar is a stand-in.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The narration says 'here are twenty-four different messages', but the lengths are invented. Only a small caption says 'example lengths, not measured'.",
+   "fix": "Say 'twenty-four made-up messages' in the narration, and keep the caption.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "'Perfect size privacy is not on offer; a cheaper signal is' never says what the cheaper signal is.",
+   "fix": "Name it, for example 'a rough size still leaks, and that is the cheaper signal'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The magnifier covers the 'Yes' label, and the staircase riser runs through 'I never loved you' at about 0:21.",
+   "fix": "Move the labels off the riser and the magnifier's path.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "'Here are twenty-four different messages as the eavesdropper sees them' presents invented lengths as real messages. Only a small grey note reads 'example lengths, not measured' (from 0:54), so the 24-to-11 result reads as a finding.",
+   "fix": "Say in the narration 'Here are twenty-four made-up example messages', and make the on-screen note larger.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The 'a yes → 32' label sits on the staircase line, which runs through 'yes' and makes the word hard to read.",
+   "fix": "Move the label above the first step with a short leader line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The narration says 'Here are twenty-four different messages as the eavesdropper sees them', but the stage says 'example lengths, not measured'. Listeners will take the 24 as observed data.",
+   "fix": "Say 'twenty-four example messages'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "'Floor' is used for true length ('every true length on the floor', and at 0:39 'the observer never sees the floor'). It is never defined, and the stage labels that axis 'true length'.",
+   "fix": "Use 'true length' in both lines.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The labels '“I never loved you” = 17' and '“Yes” = 3' sit on the plotted diagonal, and the line runs through the text. At 1:25 the label 'a yes → 32' is cut by the staircase.",
+   "fix": "Place the labels above or beside the line, with a backing so the line does not cross them.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'The seal proves who, and reveals nothing else' is slightly too strong. The seal shows its signer and a fuzzed created_at (1699891740 on stage).",
+   "fix": "Say 'the seal proves who signed it, and its content stays sealed'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The 'kind 10050' box is shown empty, with only a blue dot, for about 2 s before its title appears.",
+   "fix": "Fade the title in with the box, or show the box only when the title is ready.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The row of squares in 'the honest ledger' (ten purple, then two red) does not say what it counts.",
+   "fix": "Label the squares as participants and mark the ten-participant limit.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The 'conversation key from chapter 2' badge covers the rumor's tags and created_at values while the content is being encrypted.",
+   "fix": "Place the badge beside the row rather than over the values.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "The closing line is a list of leftovers and does not return to chapter 1's 'the letter is the easy part, the envelope is the real work'.",
+   "fix": "End on a line that calls back to chapter 1's problem statement, so the book's last words are memorable.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The 'conversation key from chapter 2' pill covers the rumor's tags and created_at rows for about two seconds, so those values are hidden while the card is being encrypted.",
+   "fix": "Place the pill beside the card with a pointer rather than over its rows.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The kind 10050 card appears as an empty box with one dot for about three seconds before its label and DM-relay content appear (1:12 to 1:16).",
+   "fix": "Show the card's title and label at the moment it appears, so the empty placeholder never shows.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The 'conversation key' pill covers the tags and created_at values of the rumor card for about two seconds, so those fields read as scrambled.",
+   "fix": "Place the pill beside the card, not over its rows.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The honest ledger shows a row of about 12 purple and red squares with no label, so nothing says what they count or what the red ones mean.",
+   "fix": "Label the row, for example 'copies per member', and mark where the 10-person limit falls.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The kind 10050 panel is an empty box with one dot for about four seconds, and its relay icons appear after the narrator has begun describing the relay list.",
+   "fix": "Show the relay icons as the narrator says 'DM relays'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'No forward secrecy' has no quote in this line's sources, and 'a separate copy per member means groups beyond ten people' is an inference presented as a cause.",
+   "fix": "Cite NIP-44's forward-secrecy limitation, and say the spec sets ten as the group limit.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4, 0:35 to 1:05. The typed message 'meet me at the old bridge at midn' crosses 32 bytes and the padded size jumps from 32 to 64 in the same frame. Then the 24 lengths collapse into 11 observed sizes, so the crowd that hides the length becomes visible. It is the clearest pairing of a real mechanism with a picture in the book.",
+ "confidence": "High on what the stage shows and on the timing and arithmetic checks. Medium on sound: I judged it from the measured numbers, not by listening. I could not judge on-screen text at true size beyond the pages. I took the source quotes as matched and did not re-check them against the papers. No critical issues found. I did not read the grader-*.jsonl transcripts in the same folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 8.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The checked figures hold. 76 = 32+12+32 (ch3 0:13-0:25). A 13-byte message pads to 32 and the field is 34 bytes (ch3 0:40-0:58). 99 bytes and 132 characters match (ch3 1:14-1:23, ch4 1:11-1:18). The steps above 256 are 320/384/448/512 (ch4 0:52-0:59). Timestamp 1700003340 is Tue 23:09 UTC, with seal -31 h and wrap -9 h (ch5 1:02-1:12). Soft spots: ch4 0:53 says 'here are twenty-four different messages', but those lengths are invented and only a small caption says 'example lengths, not measured'. ch5 0:13 says the seal 'reveals nothing else', yet the seal shows its signer and a fuzzed created_at.",
+   "depth": "The mechanisms and numbers are real: ECDH commutativity (ch2 0:28-0:40), the HKDF salt, the three-way key split (ch3 0:25-0:38), the MAC over nonce plus ciphertext, the padding formula, the ten-participant limit for groups (ch5 1:26-1:40), and the honest ledger of what is still visible. Missing: why ChaCha20 and HMAC were chosen over alternatives (ch3 0:38-1:05), and what the seal signature protects beyond attribution (ch5 0:13-0:27). An expert would respect it, but would want one step further in chapter 3.",
+   "clarity": "Chapters 1, 2 and 4 define their terms in plain speech (relay, envelope, shared secret, padded step). Chapter 3 is the weak point: in 1:47 it brings in HKDF-expand, ChaCha20, keystream, MAC, HMAC-SHA256, version byte and base64. Only some get a one-clause gloss, and sentences stack three or four new nouns (ch3 0:38-1:23). In ch4 1:29, 'a cheaper signal is' never says what the signal is. Otherwise the sentences are speakable.",
+   "story": "The arc is strong. ch1 poses the problem ('hiding the envelope is the real work'), and each chapter hands off explicitly to the next: ch3 'blurs the size' is delivered in ch4, and ch4 'hides the sender and blurs the time, but not the recipient' is delivered in ch5 (ch3 1:29, ch4 1:29, ch5 1:42). The closing line (ch5 1:42-1:57) is a list of leftovers, 'Relays still see who it's for, and your IP address'. It is a true caveat, but it does not return to ch1's 'the letter is the easy part' line, so it is less memorable than it could be.",
+   "visual": "Most frames carry the idea: the padding staircase (ch4 0:25-1:05), the timeline with the two-day band (ch5 1:02-1:12), and the envelope-against-letter pairing (ch1 1:22-1:33). The weakest is ch2 0:21-0:40, where two dashed orange walks cross the curve and the '× a' and '× b' labels are small, so the two-step walk reads as clutter. ch3 is mostly labelled bars that show shape but little else. There are small collisions: the magnifier covers the 'Yes' label (ch4 0:12), the staircase riser runs through 'I never loved you' (ch4 0:21), and the conversation-key badge covers the rumor's tags and created_at (ch5 0:15-0:17).",
+   "sync": "Motion lands on the words almost everywhere. The 76-byte ribbon splits as 'three ways' is said (ch3 0:25-0:33). The padded size jumps as 'one more character' is said (ch4 0:35). The two-day band appears with 'up to two days' (ch5 1:09). Lags: the 'NIP-44: x → HKDF-extract' label appears about 3 s after NIP-44 is named (ch2 0:39 to 0:43), and 'conversation key' appears about 5 s before the sentence that names it (ch2 1:15, against 1:20). Nothing is cut off before a chapter ends, and no picture shows a number before it is spoken.",
+   "sound": "The recording is written for the ear. Chapters run 136-145 wpm (inside the 110-170 band), there are no slips, pauses are 1.0-1.5 s, and loudness is -17.4 LUFS. Numbers and kinds are spoken in full ('kind one zero five nine', 'seventy-six', 'Nip forty four'). A few single lines measure up to 173 wpm, just above the band. 'ChaCha20' (ch3 0:38) has no spoken gloss, which a listener will not parse. No music, so nothing competes with the voice.",
+   "curiosity": "Several sharp mental models: the envelope-leak graph in which the social graph assembles itself (ch1 0:57-1:08), the staircase where 24 lengths collapse into 11 observed sizes (ch4 0:53-1:05), and the gift wrap that hides the sender while the relay still sees the recipient (ch5 0:44-0:59). The NIP links on screen and the 'made-up' labels invite opening the spec and the code."
+  },
+  {
+   "accuracy": "Nearly every figure checks out against the frames and the spec quotes: 76 = 32 + 12 + 32 (ch3 0:25), 1 + 32 + 34 + 32 = 99 and 99 ÷ 3 × 4 = 132 (ch3 1:14 to 1:19), the step from 32 to 64 at 33 bytes (ch4 0:35), and 1700003340 is Tue 23:09 UTC, with the seal and wrap offsets of −31 h and −9 h inside the two-day window (ch5 1:02 to 1:12). The soft spot is ch4 0:53, where 'twenty-four different messages' collapse to 'eleven observed sizes'. Those lengths are invented, and only a small grey note says 'example lengths, not measured'.",
+   "depth": "Real mechanisms rather than a gloss: the secp256k1 curve equation and field prime (ch2 0:01, 0:25), the NIP-44 salt 'nip44-v2' and the 32-byte shared x (ch2 0:43 to 0:56), the 76-byte split, the MAC over nonce plus ciphertext (ch3 0:59), the padding staircase (ch4 0:12 to 0:53), and the gift-wrap timestamp spread and the more-than-ten-members limit (ch5 0:59 to 1:12, 1:26 to 1:42). It names the real limits: no forward secrecy, quantum exposure, and IP leakage. It stops just short of 8 because it never says why the MAC covers the ciphertext, and the 'demo bits' are a picture of a keystream rather than an explained mechanism.",
+   "clarity": "Mostly one idea per beat with speakable sentences, and most terms arrive with a gloss: relay (ch1 0:00), conversation key (ch2 0:55), padding (ch4 0:12), base sixty-four (ch3 1:19). It is held to 7.5 by 'G', which is labelled from 0:08 and used in 'a times b times G' at 0:26 but never defined; by ChaCha20 at ch3 0:38, spoken with no gloss; and by the ch4 1:17 line 'a cheaper signal is', which ends before the thought does.",
+   "story": "A clear arc with promises kept. Chapter 1 states the problem ('hiding the envelope is the real work … the next four chapters build most of that', 1:19). Chapter 3 promises the next layer ('Next chapter blurs the size; the one after hides the sender', ch3 1:29), and chapter 5 pays it off with a four-item recap: words hidden, size blurred, sender hidden, time blurred. The same example 'see you at 7?' and the same keys run through every chapter. It stops just short of exceptional because the close lists what is still exposed but does not return to chapter 1's envelope line.",
+   "visual": "Most frames carry the idea: the padding staircase stepping up (ch4 0:39 to 0:53), the two curve walks meeting at one point (ch2 0:21 to 0:40), and the wrap timeline with seal −31 h and wrap −9 h (ch5 1:02 to 1:12). It is held down by a 'yes → 32' label cut by the staircase line (ch4 1:23 to 1:29), the rumor card covered by a key pill for about two seconds (ch5 0:15 to 0:17), an empty kind 10050 placeholder (ch5 1:12 to 1:16), 'a powerful quantum computer: could' sitting on the dashed arcs (ch2 0:39), and an unlabelled moon clock (ch1 1:02 to 1:08).",
+   "sync": "Words and pictures land together: the funnel appears as 'HKDF extract' is said (ch2 0:43), the staircase steps up on the typed 'n' (ch4 0:35), the 'sealed letter' and 'envelope: still readable' tags come with their words (ch3 1:37, 1:39), and the ledger dots fill in step with the narration (ch5 1:37 to 1:42). It is held back by two stretches that barely move: the 76-byte bar during the demo-inputs caveat (ch3 0:18 to 0:24) and the fresh-keys card during the recap (ch3 1:30 to 1:36).",
+   "sound": "Measured sound holds up: 136 to 145 wpm over each chapter (individual lines 123 to 173), loudness steady at about −17.4 LUFS across all five chapters, pauses of 1.0 to 1.5 s, and no slips. The script is written for the ear: 'Nip forty four', 'kind one zero five nine' and 'one hundred thirty-two characters' are spoken out, and HKDF is glossed on first use (ch2 0:39). It is held at 8 by ChaCha20 spoken raw (ch3 0:38), and by the fastest lines running slightly above the 170 wpm top of the band.",
+   "curiosity": "It leaves sharp new models: the padding staircase (ch4 0:12 to 0:53), 'one key per pair, both directions' (ch2 1:16 to 1:21), and the premise that an eavesdropper never needs to break the cipher (ch1 0:43). The closing line, 'Relays still see who it's for, and your IP address' (ch5 1:42), leaves a question the viewer will want answered. The spec quotes on screen invite the viewer to open the spec."
+  },
+  {
+   "accuracy": "The numbers check out: 76 = 32 + 12 + 32 (ch3 0:13–0:38), a 34-byte padded payload, 99 bytes = 132 base64 characters (ch3 1:14; ch4 1:04), 24 messages → 11 sizes (ch4 1:00), and the seal at −31 h and the wrap at −9 h from Tue 23:09 (ch5 1:02–1:12). Held back by ch5 0:24, where the narration says the seal 'reveals nothing else' while the stage shows its created_at in plain text, and by ch4 1:25, where 'a cheaper signal is' is unsourced.",
+   "depth": "The book names real mechanisms: ECDH on secp256k1, HKDF extract and expand with its salt and 76-byte split, a MAC over nonce plus ciphertext, power-of-two padding, and a gift wrap under a one-time key. It also states the trade-offs: no forward secrecy, the 10-person limit, and relays still seeing the recipient and IP (ch5 1:42). Held back by ch3 0:48, where ChaCha20 is shown as 'flipping bits' on a demo bar and never explained, and by the wrap's key derivation never being shown.",
+   "clarity": "Sentences are short and speakable, and each beat carries one idea. Terms are mostly defined before use: rumor, seal, gift wrap, conversation key, nonce. Held back by 'floor' for true length (ch4 0:12, 0:39), which is never defined and conflicts with the stage's 'true length' axis, and by ChaCha20, named at ch3 0:38 with no gloss.",
+   "story": "The arc is tight. Ch1 0:00–1:19 sets up 'hiding the envelope is the real work', and ch5 pays it off. Each chapter names the next one, for example ch3 1:29 'Next chapter blurs the size; the one after hides the sender' and ch4 1:29, and ch5 delivers both. Held back by a closing line that lists what still leaks (ch5 1:42), which ends the story on a caveat rather than a payoff.",
+   "visual": "Most frames carry the idea and read at stage size: the curve and the two walks (ch2 0:21–0:40), the social graph built from envelopes with a lock on each edge (ch1 0:54–1:08), the staircase collapsing 24 messages into 11 sizes (ch4 0:53–1:05), and the timeline with seal −31 h and wrap −9 h (ch5 1:02–1:12). Held back by labels sitting on lines or under pills (ch4 0:14 and 1:25; ch5 0:16), and by the unlabeled square row in the ledger (ch5 1:38).",
+   "sync": "Most labels land within about 0.2 s of their word, for example ch1 0:12–0:14 'looks private' and ch5 0:31 'one-time key'. Held back by the ch2 0:43 'NIP-44' label arriving two to three seconds late, and by stills: the 76-byte ribbon at ch3 0:18–0:24, and the empty kind 10050 panel at ch5 1:14–1:18.",
+   "sound": "The recording is steady: 131–173 words a minute per line, peak −1.7 dB, no slips, longest pause 1.54 s. Numbers are written for the ear ('kind one zero five nine', 'seventy-six bytes'), and the NIP names are spoken out. Held back by a few long multi-clause lines, such as ch5 1:26 ('The recipient reverses it all… a separate copy per member means…'), which will be hard to follow by ear.",
+   "curiosity": "It leaves sharp mental models: 'the crowd is the camouflage' (ch4 0:53), 'derived, never sent, identical' (ch2 1:20), and 'signs once, then gone' (ch5 0:42). Every claim links to the spec text, so a viewer wants to open NIP-44 and NIP-17. Held back by the ending, which closes on what leaks rather than on a question the viewer can take to the spec."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.88,
+   "scores": {
+    "accuracy": 8,
+    "depth": 8,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.81,
+   "scores": {
+    "accuracy": 8,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 8.13,
+   "scores": {
+    "accuracy": 8.5,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

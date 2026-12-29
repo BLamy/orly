@@ -1,0 +1,807 @@
+{
+ "version": 1,
+ "slug": "kimi-k3",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Decay Without Overflow",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Self-attention connects every position to every other, and its cost per layer grows with the square of the sequence length.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, Table 1 (self-attention row)",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "Self-Attention | $O(n^{2}\\cdot d)$ | $O(1)$ | $O(1)$"
+      },
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "a self-attention layer connects all positions with a constant number of sequentially executed operations"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Kimi Delta Attention carries a recurrent state instead. Each token forgets some of it, writes new information, then reads the updated state.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1.1, Eq. 1",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "KDA applies channel-wise decay before the delta-rule update"
+      },
+      {
+       "label": "Section 2.1.1, chunkwise form",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "because each output reads the state after the current-token update"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "KDA is recurrent across chunks and computed in parallel within each chunk.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1.1, chunkwise parallel form",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "KDA is recurrent across chunks and parallel within each chunk"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The reciprocal rescaling factor is a product of retention factors, so it can grow without bound and overflow.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1.1, lower-bounded decay",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "this reciprocal can grow without bound and overflow in finite precision"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Kimi K3 bounds the per-step log-decay below by g_min = -5 through a scaled sigmoid.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1.1, Eq. 5",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Kimi K3 instead uses a scaled sigmoid to bound the log-decay from below"
+      },
+      {
+       "label": "Section 2.1.1, Eq. 5",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "is a learnable per-head log-scale and $g_{\\min}=-5$ is fixed"
+      },
+      {
+       "label": "Section 2.1.1, Eq. 5",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "every retention factor satisfies $\\alpha_{t,j}^{h}>e^{-5}\\approx 6.7\\times 10^{-3}$"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Over a sixteen-token tile, that bound keeps the rescaling inside the BF16 dynamic range.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1.1, Eq. 5",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "the cumulative log-decay over a $16$ -token tile lies in $(-80,0)$"
+      },
+      {
+       "label": "Section 2.1.1, Eq. 5",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "The corresponding reciprocal rescaling factor is therefore smaller than $e^{80}$ and remains within the BF16 dynamic range."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "With the bounded decay, diagonal and off-diagonal tiles both use dense Tensor Core multiplications, and the position-pair diagonal path is removed.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1.1, Eq. 5",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "allows both diagonal and off-diagonal tiles to use dense Tensor Core matrix multiplications, eliminating the position-pair diagonal path"
+      },
+      {
+       "label": "Section 2.1.1, Lower-bounded decay",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "The diagonal tiles, in contrast, still require explicit position-pair computations, which remain the main intra-chunk bottleneck."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Each block has three KDA layers followed by one Gated MLA layer, and the MLA layers give unrestricted global content interaction.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Each block contains 3 KDA layers followed by 1 Gated MLA layer"
+      },
+      {
+       "label": "Section 2.1.1",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "the MLA layers provide unrestricted global content interaction"
+      },
+      {
+       "label": "Table 1 (architecture), Attention-Layer Composition row",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Attention-Layer Composition | 61 MLA | 69 KDA + 24 MLA"
+      },
+      {
+       "label": "Table 1 (architecture), #Layers row",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Layers | 61 | 93"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "An additional Gated MLA layer is placed at the end of the backbone, ensuring that the final layer always performs global attention."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "KDA favors recent tokens, so one global layer in four keeps distant content reachable without restriction.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "The intervening KDA layers provide position-sensitive and recency-aware sequence mixing"
+      },
+      {
+       "label": "Section 2.1.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "the MLA layers provide unrestricted global content interaction"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Every Layer Can Look Back",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A standard residual connection compresses all prior information into a single state over depth.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "compress all prior information into a single state"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A single state carried over depth is a bottleneck like an RNN's state over time, so earlier information must survive every later merge.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "a bottleneck reminiscent of RNNs over time"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Attention Residuals use earlier layer outputs as keys and values, and each layer retrieves from all preceding layers instead of accumulating them.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, Eq. 8",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "is the output of layer"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "each layer selectively retrieves representations from all preceding layers rather than accumulating them uniformly"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Each layer has a learnable pseudo-query, and a softmax over earlier layer outputs gives the weights that mix them.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, Eq. 8-9",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "we define a layer-specific learnable pseudo-query"
+      },
+      {
+       "label": "Section 2.2, Eq. 9",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "The attention weights follow a softmax kernel"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Full attention over depth is affordable, but the overhead is O(Ld) memory for keeping all layer outputs alive, plus cross-stage communication under pipeline parallelism.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "full form is affordable"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "for keeping all layer outputs alive"
+      },
+      {
+       "label": "Table 1 (architecture), #Layers row",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Layers | 61 | 93"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Within a block, layer outputs are summed into partial sums; across blocks, attention is applied over only the block-level representations.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, Block Attention Residuals",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "layer outputs are reduced to a single representation by summation"
+      },
+      {
+       "label": "Section 2.2, Block Attention Residuals",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "block-level representations"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Eight blocks, twelve layers each except a shorter last one, recover most of the benefit. The embedding stays an extra source.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, Block Attention Residuals",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "we partition its layers into 8 blocks with 12-layer size, giving a partial final block and 9 total blocks when counting the embedding layer"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "recovers most of the benefit across model scales"
+      },
+      {
+       "label": "Table 1 (architecture), #Layers row",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Layers | 61 | 93"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Most of the benefit is kept, not all: layers read block summaries, and eight blocks recover most of what full residuals give.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, Block Attention Residuals",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "recovers most of the benefit across model scales"
+      },
+      {
+       "label": "Section 2.2, Block Attention Residuals",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Across blocks, full attention is applied over only the"
+      },
+      {
+       "label": "Section 2.2, Block Attention Residuals",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Under Block AttnRes, memory and communication overhead drop from $O(Ld)$ to $O(Nd)$"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Attention Residuals apply the attention method to depth, so each layer retrieves from earlier layers with data-dependent weights.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "applies the same methodology to depth"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "each layer selectively retrieves representations from all preceding layers rather than accumulating them uniformly"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Sixteen Experts, No Stampede",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Kimi K3 has 896 routed experts per layer, and each token activates 16 of them.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "effectively activates 16 of 896 routed experts per token"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "corresponding to a sparsity of 56"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "In a conventional MoE, each selected expert receives the full token vector, so communication and expert-weight traffic grow with the number of routes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "each selected expert receives the full"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "so communication and expert-weight traffic grow with the routing multiplicity"
+      },
+      {
+       "label": "Table 1 (architecture), Hidden Dimension row",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Hidden Dimension | 7,168 | 7,168 | $=$ |"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The routed path projects each token to a latent width of 3584 before dispatching it to experts.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "the routed path projects it to"
+      },
+      {
+       "label": "Table 1 (architecture), Latent MoE Dimension row",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Latent MoE Dimension | – | 3584 (0.5×)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Kimi K3 fixes two full-width shared experts per layer; shared experts keep a full-width path, and routed experts work in the compact latent space.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "shared experts retain a full-width path for common transformations, whereas specialized routed experts operate in a compact latent space"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Kimi K3 fixes the number of full-width shared experts to $N_{s}=2$ in every layer."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Kimi K3 inserts RMSNorm between expert aggregation and the up-projection, which steadies the routed branch's scale.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.1, Eq. 11",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "inserts RMSNorm"
+      },
+      {
+       "label": "Section 2.3.1",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "between expert aggregation and the up-projection"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The smooth tanh cap bounds both the gate and the up branch, so neither branch can dominate the product and the output is bounded.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "preventing either branch from dominating the product"
+      },
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "bounded at large magnitude"
+      },
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "we set the soft-cap hyperparameters to $\\beta_{1}=4$ for the gate branch and $\\beta_{2}=25$ for the up branch"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "approaches the bound $|f(x)|\\leq\\beta_{1}\\beta_{2}=100$ for large positive inputs, whereas SwiGLU remains unbounded"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Stability is not enough. Ordinary routing can overheat popular experts and leave others idle.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Imbalanced routing slows expert-parallel training and may leave some experts poorly trained"
+      },
+      {
+       "label": "Figure 5 caption",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "darker circles indicate overheated experts, whereas faded and dashed circles indicate underutilized and dying experts"
+      },
+      {
+       "label": "Figure 5 caption",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Illustration of Quantile Balancing with $m=8$ tokens, $n=4$ routed experts, and $k=1$ selected expert per token."
+      },
+      {
+       "label": "Figure 5 caption",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Token-wise Top- $k$ routing (tokens on the left, experts on the right) produces loads $(4,3,1,0)$"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Quantile Balancing sets each expert's bias from the router-score quantile that matches its target load, and the update takes effect in the next step.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "sets each expert bias from the router-score quantile"
+      },
+      {
+       "label": "Section 2.3.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "the update takes effect only in the next step"
+      },
+      {
+       "label": "Section 2.3.3, Histogram estimation",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "so the estimate reflects the whole-batch quantile up to the bin width, at a communication cost of only a few hundred bins per expert"
+      },
+      {
+       "label": "Appendix D",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "the only communication is one integer all-reduce"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The bias is added only for Top-k selection and is left out of the mixture weights, so it does not change the weights or the router's gradient optimization.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.3, Eq. 13",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "it regulates dispatch without altering the mixture weights or the gradient-based optimization of the router"
+      },
+      {
+       "label": "Section 2.3.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Load balancing is implemented by adding an expert-specific bias"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Extreme sparsity works when the narrow path stays numerically calm and the expert field shares the traffic.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "This extreme sparsity amplifies two failure modes of the vanilla design"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "produces exploding internal activations in the routed branch"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Keep the Agent's World Alive",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Multi-step agentic RL rollouts grow progressively toward million-token contexts, with tool calls and sandbox state carried along.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.3.1",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "At 1M-context multi-step rollout"
+      },
+      {
+       "label": "Section 5.3.1, Rollout auto-throttling",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "contexts grow progressively as the trajectory advances"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "million-token agentic RL with persistent rollout and sandbox states"
+      },
+      {
+       "label": "Table 1 (architecture), Training Context Length row",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Training Context Length | 128K | 1M | $8\\times$ |"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Partial rollouts keep unfinished long trajectories between iterations, and a prefix cache miss on resume is extremely expensive.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.3.1",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "to reduce tail latency from ultra-long trajectories"
+      },
+      {
+       "label": "Section 5.3.1, External KV cache pool",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "a prefix KV-cache miss is extremely expensive"
+      },
+      {
+       "label": "Section 5.3.1, External KV cache pool",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Partial rollout exacerbates this issue at the beginning of each iteration, due to many unfinished long prefill requests from the previous iteration arriving at the same time."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Active decoding blocks stay in GPU KV cache, while reusable idle prefixes are written back to an external pool in CPU DRAM when evicted from GPU.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.1, External KV cache pool",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Active decoding blocks remain in GPU KV cache, while reusable idle prefixes are written back to an external KV cache pool in CPU DRAM only when it is evicted from GPU"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "KDA states are offloaded and prefetched together with the matching MLA KV cache blocks, so their lifecycles stay aligned.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.1, External KV cache pool",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "KDA states are offloaded and prefetched together with the corresponding MLA KV cache blocks, keeping their lifecycles aligned"
+      },
+      {
+       "label": "Section 5.4.1, Unified cache layout",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "the KDA recurrent state is fixed in size with a single copy per request"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The auto-throttling scheduler reads active and queued request counts and KV cache utilization, and reduces concurrency as KV cache pressure rises.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.1, Rollout auto-throttling scheduler",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "using runtime signals such as active request count, queued request count, and KV cache utilization"
+      },
+      {
+       "label": "Section 5.3.1, Rollout auto-throttling scheduler",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "reducing concurrency as KV cache pressure rises, avoiding both under-saturation and overload"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The environment must persist too. AgentENV runs each task in an isolated micro virtual machine and checkpoints only dirtied pages.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "running isolated microVMs with Firecracker"
+      },
+      {
+       "label": "Section 5.3.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "only memory pages dirtied since the last checkpoint are saved during checkpointing"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "AgentENV checkpoint and resume latencies are as low as 133 ms and 49 ms.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "checkpoint and resume latencies as low as 133 ms and 49 ms, respectively"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Pause frees a sandbox's resources while inference runs; fork gives a copy for judging while the original keeps running; snapshots allow recovery.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "a paused sandbox consumes no memory or CPU resources"
+      },
+      {
+       "label": "Section 5.3.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "fork creates a new sandbox from the exact state of the original one while keeping the original running"
+      },
+      {
+       "label": "Section 5.3.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "snapshots of a sandbox can be saved at regular intervals for error recovery"
+      },
+      {
+       "label": "Section 5.3.2",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "a sandbox can therefore be paused while the agent is waiting for the model’s inference result, which can account for as much as 98% of the sandbox lifetime"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The hit falls back to the longest boundary that has both caches, so tokens after it are prefilled again, and checkpoints are kept only at sparse boundaries.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.4.1, KDA prefix cache optimization",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "The hit is the longest boundary satisfying both stages"
+      },
+      {
+       "label": "Section 5.4.1, KDA prefix cache optimization",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "Persisted checkpoints are sparse and typically coincide with conversation-turn boundaries"
+      },
+      {
+       "label": "Section 5.4.1, Figure 12 caption",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "A 6144-token physical block contains twelve 512-token hash blocks"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "In the paper's example, a cache hit at token 2560 restores both caches, and prefill resumes from there without recomputing the tokens before it.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.4.1, Figure 12 caption",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "hit boundary $B=2560$"
+      },
+      {
+       "label": "Section 5.4.1, Figure 12",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "deep inside a 6144-token physical block"
+      },
+      {
+       "label": "Section 5.4.1, Figure 12",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "resume prefill from token"
+      },
+      {
+       "label": "Section 5.4.1, KDA prefix cache optimization",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "a request whose first 2800 tokens match the cached prefix hits at $B=2560=5\\times 512$"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "Across tokens, layers, and agent time, Kimi K3 keeps the right state alive instead of rebuilding the past.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.24653",
+       "quote": "million-token agentic RL with persistent rollout and sandbox states"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

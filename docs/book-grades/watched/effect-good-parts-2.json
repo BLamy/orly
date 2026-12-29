@@ -1,0 +1,438 @@
+{
+ "slug": "effect-good-parts-2",
+ "title": "Effect",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "fec996c351ca226e",
+ "watchedAt": "2026-12-29T12:55:17.603Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 8.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8.5,
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 8.06,
+ "pass": false,
+ "notes": {
+  "accuracy": "The numbers match their quotes: 30 seconds (ch2 0:26), 3000 (ch1 0:59), 404 and 422 (ch2 1:42), one minute idle (ch5 1:17). Two stage contradictions: ch3 1:25 lists FeatureFlag inside a box headed Context<Database>, though the narration says a Context's type records exactly which keys it holds; ch4 1:22 shows the flag as '= false' while the in-memory store is still selected. The ch1 0:12 'strict: catch (e): unknown' label has no cited source.",
+  "depth": "The mechanisms are right and concrete: the error slot draining to never (ch1 1:10–1:22), catchReason against unwrapReason (ch2 0:41–1:24), keys sitting in R (ch3 0:29–0:42), and finalizers running in reverse with the Exit (ch5 0:36–1:04). Most of it stays at overview level, though. Layer.fresh is a single sentence (ch4 1:27–1:42) with no cost or trade-off, and provideMerge's surface choice is never shown against a real case. An expert would find the sequence right but not much deeper than the docs' first examples.",
+  "clarity": "Most terms are defined before use: tagged errors (ch1 0:31), R as the requirements slot (ch3 0:00), and a layer as a recipe with three parts (ch4 0:12). The newcomer loses the thread at ch4 0:39–1:12, where the repository's mapped error and the layer's SqlError disagree. Two labels also go unexplained: 'strict: catch (e): unknown' at ch1 0:15–0:18 has no spoken gloss, and 'live' and 'test' at ch3 0:56–1:36 are never defined.",
+  "story": "Each chapter ends on a question the next one answers: 'Cracking those open cleanly is where we go next' (ch1 1:36) leads into ch2; 'what a program needs before it can run' (ch2 1:59) leads into ch3; 'Layers are the answer' (ch3 1:34) leads into ch4; and 'What keeps that promise has a name, a scope' (ch4 1:41) leads into ch5. The close, 'Errors, dependencies, resources… Values, with types. That is Effect.' (ch5 1:50–2:05), returns to the A/E/R bar from ch1, so the arc is complete. It falls just short of exceptional because the ch3 and ch4 links rest on the arc, not on a payoff planted in the book.",
+  "visual": "The picture carries most of its ideas: failure travelling the error rail (ch1 0:43–0:57), the AiError shell that gets cracked open (ch2 1:08–1:24), the catchTags gates (ch2 1:27–1:37), and the plates popping in reverse order (ch5 0:36–0:50). The weak frames are the ch3 closing 'Layer' box at 1:48–1:49, which holds nothing, the ch4 scope ring at 1:41–1:52 that rotates with no resource inside it, and the empty dashed Layer.unwrap box at ch4 1:14–1:21.",
+  "sync": "Labels land on their words: the exception bolt at ch1 0:11, 'E = error channel' at 0:30, the provide arrow at ch3 1:01, and the 'SELECT 1' label at ch4 0:26. Measured labels appear 0.2–0.7 s after their word, and no chapter ends with something cut off. Lapses: the 'docs' example' dial arrives 2.1 s late (ch2 0:39), and at ch4 1:23 the flag reads '= false' while the in-memory store stays in the box for about a second.",
+  "sound": "Overall pace is 141–148 wpm per chapter, with lines between 134 and 174 wpm. Loudness is steady at -17.3 to -17.5 LUFS, the longest pause is 1.48 s, and no word slips. The script leaves identifiers raw for the ear: 'AiError' (ch2 0:14), 'SqlError' (ch4 0:37), and 'catchReason' (ch2 0:41) are not respelled, so the voice may stumble. No music is used, so there is nothing to balance.",
+  "curiosity": "'Never ≠ no crash' (ch1 1:35–1:37) gives a sharp new model: the type says never, yet a defect still stops the program. The ch5 0:49–1:04 sequence, where the transporter still closes after the mailer fails, makes a viewer want to see the code. Each chapter also ends on an open thread that pulls the viewer into the next one."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The chapter shows the error and requirement slots draining to never but never shows the compiler error a viewer gets when a catch is missing or a requirement is unmet. The payoff of the typed channel is the refusal, and that is absent.",
+   "fix": "Add a short beat that removes one tag from the catchTag list and shows the red compiler message, then restores it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "The narration says a defect 'can still stop the program', but no tool for defects appears on screen or in the narration, though the cited sources name Effect.catchDefect and Effect.die.",
+   "fix": "After 'it can still stop the program', add one beat that shows catchDefect as a separate station from catchTag, so a viewer sees that defects have their own handler.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:51",
+   "severity": "major",
+   "problem": "The 'nested' side draws AiError as a three-bar glyph that reads as a menu icon, so the picture does not show an error wrapping a reason.",
+   "fix": "Draw the nested reason as a small pill inside the AiError shell, as the chapter already does at 0:32 to 0:41.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "The narration says 'Effects run against the map their fiber carries' and never defines fiber. The only definition, 'fiber = one running program', is a caption that appears at 0:54 and is not spoken.",
+   "fix": "Add a spoken definition at the point the word is first used, for example 'a fiber is one running program'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "'SqlError → UserRepositoryError' is drawn on the construction box at 0:39–0:46, but the wired layer then shows 'ConfigError | SqlError' at 0:56–1:12 and never shows UserRepositoryError in its error slot. The source's mapError applies to queries, so a viewer is likely to read it as a construction-time mapping.",
+   "fix": "Put the mapping on the repository's query arrow ('query: SqlError → UserRepositoryError'). Keep the layer's error slot labelled as construction-only ('ConfigError | SqlError'), and add one sentence: 'Building it can still fail with config or SQL errors; its queries fail with UserRepositoryError.'",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:00",
+   "severity": "major",
+   "problem": "The chapter ends on a summary ('That is Effect.') and leaves no open question, so a viewer finishes with nothing to look up.",
+   "fix": "End on a question the book does not answer, such as what a finalizer sees when its own release fails, and point to the source for it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The label 'strict: catch (e): unknown' is on screen from 0:15 to 0:18 with no spoken explanation, so a viewer can't tell what 'strict' or 'unknown' means for the argument.",
+   "fix": "Add a clause to the narration: 'In strict mode, TypeScript types the caught value as unknown, still outside the signature.'",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The dashed exception path runs off the top edge of the stage, so the line is clipped.",
+   "fix": "Bend the path to exit the right side, or fade it out before it reaches the top edge.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The 'an example' and 'abc' labels are faint and sit over the edge of the loadPort box.",
+   "fix": "Place the example input below the box, clear of its outline, and raise its contrast.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "'strict: catch (e): unknown' is on screen for three seconds with no narration to explain it, so it reads as an unexplained line of code.",
+   "fix": "Narrate it in one clause or drop it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The E slot sits as an empty outline for about six seconds (0:00–0:06) while the narration talks about the crowded error channel.",
+   "fix": "Fill the slot with RateLimitError on the word 'crowded' (around 0:04) so nothing sits empty.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The 'the docs' example' dial lands about 2.1 s after the phrase is spoken.",
+   "fix": "Bring the dial in on the phrase itself.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "Identifiers such as 'AiError' (ch2 0:14), 'SqlError' (ch4 0:37) and 'catchReason' (ch2 0:41) are read raw, so the voice may stumble on 'AiError' or 'SqlError'.",
+   "fix": "Respell the acronym parts for the voice in the script (for example 'A I error') and check the recording's reading.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The label 'the docs' example' appears about 2.1 s after the words it names.",
+   "fix": "Put the label on at the word 'docs'' so it arrives with the speech.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "camelCase names like catchTags are spoken as code with no expansion, which a listener may hear as a string of sounds.",
+   "fix": "Say 'catch tags' and 'unwrap reason' in the narration and keep the code names on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The 'the docs' example' dial lands 2.1 s after the phrase is spoken.",
+   "fix": "Show the dial on 'docs' example' or on 'thirty seconds', not two seconds later.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The 'success' label is crossed by the third catchTags station post while the handlers run.",
+   "fix": "Move the 'success' label clear of the stations.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "During the move from catchReason to the quota case, the AiError shell and the quota pill leave the left edge of the stage at 0:57 and press against the right edge by 1:00.",
+   "fix": "Keep the shell inside the stage bounds, or fade it in and out.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The header reads Effect<A, UsersError, never>, with a bare A as the success type, after the earlier stages used string.",
+   "fix": "Use string, or a concrete type, so the header matches the earlier stages.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "The chapter's last frame is a bare 'Layer' box with four pins and nothing inside. A viewer doesn't see what a layer is, so the chapter ends on its weakest picture.",
+   "fix": "Label the box with its three parts (ROut, E, RIn) or with the client it builds, so the frame shows the concept the next chapter explains.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The 'live' and 'test' implementation pills are never defined. 'Live' is not explained as the real database, and the only concrete detail is 'rows kept in memory' at 1:15.",
+   "fix": "Add a caption on first appearance: 'live = the real database', and label the test pill with what it is (in-memory rows).",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The FeatureFlag row sits inside a box headed Context<Database>, which implies a key is present. The narration says the flag is absent and reads as false, and the chapter says the type records exactly which keys are present.",
+   "fix": "Put the default in its own box outside the Context, or change the header to show that FeatureFlag is not in the map.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "For about a second the new 'Database' label is drawn over 'never' in the R slot, so the two read as one jumbled word.",
+   "fix": "Fade out 'never' before 'Database' fades in.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "'Real programs need dozens of services' is an unsourced number; no source in the list supports it.",
+   "fix": "Say 'many services', or cite a real example such as the docs' repository and client layers.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The Layer.unwrap dashed box stays empty from 1:14 to 1:21 while the narration explains that it reads config. The MESSAGE_STORE_IN_MEMORY flag only appears at 1:17, and the chosen store only at 1:21.",
+   "fix": "Bring the flag into the box as the narration says 'reads config', so the box has something to show before 'returns whichever layer fits'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The flag switches to '= false' at 1:23, but the in-memory store stays in the box for about a second before the remote store takes its place at 1:24.",
+   "fix": "Swap the store on the same beat the flag changes.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The scope ring rotates from 1:43 to 1:52 with no resource inside it. The narration's 'every resource they open while building' is never shown being opened or closed, so the closing promise stays abstract.",
+   "fix": "Show a resource (a pool or connection) opened inside the ring, with a marker when the ring closes, before the word 'scope' appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "For about a second the flag reads '= false' while the in-memory store is still selected inside Layer.unwrap. The remote store is not chosen until about 1:27.",
+   "fix": "Change the flag label only when the in-memory store leaves the box.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The 'in-memory store' and 'remote store' labels, with 'test' and 'production', appear 7–9 s before the narrator names them, so they lead the speech through the whole Layer.unwrap line.",
+   "fix": "Bring the labels in when the narrator says 'in-memory store under test' and 'remote store in production'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The app box is labelled 'no open notches', a term the narration never uses or defines.",
+   "fix": "Label it with what the type says, for example 'R = never: nothing left to provide'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'each in its own child scope' is not supported by the quoted source, which shows only 'scope: Scope.makeUnsafe()'. 'Child' is an unsourced detail.",
+   "fix": "Say 'each in its own scope', or cite the line that establishes a child scope.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Tenant' and 'layer map' are used without explanation, which a newcomer may not follow.",
+   "fix": "Define tenant once in the narration, for example 'one pool for each customer, or tenant'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "From 1:31 the closing section replays the error, requirement and dependency slots line by line, so it recaps the earlier chapters more than it adds.",
+   "fix": "Cut the replay to one sentence, or use the time for the open question above.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The narration says the heartbeat 'logs every five seconds', but the stage shows only a spinning ring and never draws a log line.",
+   "fix": "Show a log line appearing each time the ring completes a turn.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The heartbeat is drawn as a plate stacked above the mailer and transporter, so it reads as a third layer built in acquisition order. The narration only says it is forked into the scope.",
+   "fix": "Show the heartbeat beside the stack rather than in it, or caption it 'forked, not built'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'Fork' (1:05) and 'tenant' (1:17) are used without definition, so a newcomer has to guess what they mean.",
+   "fix": "Add a short gloss: fork means start a background fiber, and tenant means one customer's own data.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch1 1:35–1:37, 'never ≠ no crash'. The type says the error slot is never, and a stop sign on the dashed defect line shows the program can still die. It is the book's sharpest idea and the one a friend would take away.",
+ "confidence": "High on the visuals and sync: I read all six frame pages and both every-second sheets for each of the five chapters, and checked the on-stage text log against them. Medium on sound, because I worked from the measured pace, loudness and slip counts and did not listen to the recording. I took the source quotes as given in the brief and did not re-check them against the repository. One log gap: 'provide hides · provideMerge exposes' is on screen at ch5 1:48–1:52 (frames at 108–110 s) but missing from the text log. I did not open the grader-*.jsonl files in the same folder, since they look like other graders' output and would bias this grade.",
+ "each": [
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Every number and name I checked matches its quoted source: 30 seconds (ch2 0:39), 3000 (ch1 1:09), 404 and 422 (ch2 1:42), and the one-minute idle release (ch5 1:26). The clearest lapse is ch4 0:39–0:46, where 'SqlError → UserRepositoryError' sits on the construction box. The wired layer then shows 'ConfigError | SqlError' at 0:56–1:12, and UserRepositoryError never appears in its error slot, so the picture suggests a construction-time mapping the source doesn't make. The ch5 1:17 narration says 'each in its own child scope', but the quote only shows Scope.makeUnsafe().",
+   "depth": "The mechanisms are right and concrete: the error slot draining to never (ch1 1:10–1:22), catchReason against unwrapReason (ch2 0:41–1:24), keys sitting in R (ch3 0:29–0:42), and finalizers running in reverse with the Exit (ch5 0:36–1:04). Most of it stays at overview level, though. Layer.fresh is a single sentence (ch4 1:27–1:42) with no cost or trade-off, and provideMerge's surface choice is never shown against a real case. An expert would find the sequence right but not much deeper than the docs' first examples.",
+   "clarity": "Most terms are defined before use: tagged errors (ch1 0:31), R as the requirements slot (ch3 0:00), and a layer as a recipe with three parts (ch4 0:12). The newcomer loses the thread at ch4 0:39–1:12, where the repository's mapped error and the layer's SqlError disagree. Two labels also go unexplained: 'strict: catch (e): unknown' at ch1 0:15–0:18 has no spoken gloss, and 'live' and 'test' at ch3 0:56–1:36 are never defined.",
+   "story": "Each chapter ends on a question the next one answers: 'Cracking those open cleanly is where we go next' (ch1 1:36) leads into ch2; 'what a program needs before it can run' (ch2 1:59) leads into ch3; 'Layers are the answer' (ch3 1:34) leads into ch4; and 'What keeps that promise has a name, a scope' (ch4 1:41) leads into ch5. The close, 'Errors, dependencies, resources… Values, with types. That is Effect.' (ch5 1:50–2:05), returns to the A/E/R bar from ch1, so the arc is complete. It falls just short of exceptional because the ch3 and ch4 links rest on the arc, not on a payoff planted in the book.",
+   "visual": "The picture carries most of its ideas: failure travelling the error rail (ch1 0:43–0:57), the AiError shell that gets cracked open (ch2 1:08–1:24), the catchTags gates (ch2 1:27–1:37), and the plates popping in reverse order (ch5 0:36–0:50). The weak frames are the ch3 closing 'Layer' box at 1:48–1:49, which holds nothing, the ch4 scope ring at 1:41–1:52 that rotates with no resource inside it, and the empty dashed Layer.unwrap box at ch4 1:14–1:21.",
+   "sync": "Labels land on their words: the exception bolt at ch1 0:11, 'E = error channel' at 0:30, the provide arrow at ch3 1:01, and the 'SELECT 1' label at ch4 0:26. Measured labels appear 0.2–0.7 s after their word, and no chapter ends with something cut off. Lapses: the 'docs' example' dial arrives 2.1 s late (ch2 0:39), and at ch4 1:23 the flag reads '= false' while the in-memory store stays in the box for about a second.",
+   "sound": "Overall pace is 141–148 wpm per chapter, with lines between 134 and 174 wpm. Loudness is steady at -17.3 to -17.5 LUFS, the longest pause is 1.48 s, and no word slips. The script leaves identifiers raw for the ear: 'AiError' (ch2 0:14), 'SqlError' (ch4 0:37), and 'catchReason' (ch2 0:41) are not respelled, so the voice may stumble. No music is used, so there is nothing to balance.",
+   "curiosity": "'Never ≠ no crash' (ch1 1:35–1:37) gives a sharp new model: the type says never, yet a defect still stops the program. The ch5 0:49–1:04 sequence, where the transporter still closes after the mailer fails, makes a viewer want to see the code. Each chapter also ends on an open thread that pulls the viewer into the next one."
+  },
+  {
+   "accuracy": "The numbers match their quotes: 30 seconds (ch2 0:26), 3000 (ch1 0:59), 404 and 422 (ch2 1:42), one minute idle (ch5 1:17). Two stage contradictions: ch3 1:25 lists FeatureFlag inside a box headed Context<Database>, though the narration says a Context's type records exactly which keys it holds; ch4 1:22 shows the flag as '= false' while the in-memory store is still selected. The ch1 0:12 'strict: catch (e): unknown' label has no cited source.",
+   "depth": "The mechanisms are real and sourced: failures as values, nested reasons through catchReason and unwrapReason, Context keys, layer memoization, and finalizers run last-in first-out with the Exit passed in. But each beat shows one API on the happy path. The payoff of a typed error channel or an unmet requirement is the compiler's refusal, and the book never shows that message (ch1 1:10, ch3 0:55). Trade-offs appear only once each: flat versus nested (ch2 1:48) and provide versus provideMerge (ch4 1:01).",
+   "clarity": "Sentences are short and speakable, and most terms are defined on screen as they arrive, including generator and key. Two gaps: 'fiber' is spoken at ch3 0:42 and defined only by a caption that is never said aloud, and 'tenant' and 'layer map' at ch5 1:17 are never explained for a newcomer.",
+   "story": "Each chapter ends on a hook the next one pays off: 'a deeper reason' (ch1 1:48) leads to unwrapReason in ch2, 'the quiet blue slot' (ch2 2:01) to R in ch3, 'Layers are the answer' (ch3 1:49) to layers in ch4, and 'a scope' (ch4 1:52) to ch5. The close, 'Values, with types. That is Effect.', is memorable. It is held back a little because ch5 from 1:31 replays the four earlier slots line by line, so the finale recaps more than it adds.",
+   "visual": "The rails, gates, nested shell and stacked plates carry the ideas without words (ch1 0:45-0:56, ch5 0:49-1:04). Held back by the ch2 1:51 nested-reason glyph, three bars that read as a menu icon rather than an error holding a reason, and by the ch1 0:12 dashed exception path, which runs off the top edge of the stage. Labels also ghost over each other during swaps (ch1 0:09, ch3 0:38).",
+   "sync": "Labels land close to their words, with a median of 0.2 to 0.7 s after the word, none early, and no chapter still for long. Two lapses: ch2 0:39 'the docs' example' appears 2.1 s after it is said, and ch4 1:22 to 1:23 has the '= false' flag and the in-memory store disagreeing for about a second. Names such as 'in-memory store' appear 7 to 9 s before they are spoken (ch4 1:13), which the rubric allows but which shows the choice before the voice explains it.",
+   "sound": "Pace is 141 to 148 wpm per chapter, with lines between 134 and 174; one ch3 line reads at 174, just over the band. Loudness is even at -17.3 to -17.5 LUFS, peaks sit at -1.6 to -1.8 dB, no word is slipped, and the longest pause is 1.5 s. Held back by camelCase identifiers spoken as code with no expansion (catchTags, unwrapReason, provideMerge, Layer.fresh) and by a few long sentences that read better on the page.",
+   "curiosity": "The mental models are sharp and easy to carry: failure as cargo on a second rail, the reason as a shell, a key as a hole to fill, a scope as a stack of plates. The book closes every chapter on an answer, though, and never opens a question about the code, such as what a finalizer does when its own release fails, so the viewer has little reason to open the source."
+  },
+  {
+   "accuracy": "Almost every claim matches its quote: loadPort's Effect<number, ParseError | ReservedPortError> (ch1 0:25), catchTag and its list form draining E to never (ch1 1:12–1:22), catchReason's retryAfter of 30 (ch2 0:39–0:52), AiError's 404 and 422 (ch2 1:42–1:48), and the built-once Counter with Layer.fresh (ch4 1:33–1:42). The stage numbers agree with the speech (3000 at 1:09, one minute at 1:26, 5 seconds at 1:07), and acme and globex are labelled as made-up names. The one unsourced figure is 'dozens of services' (ch3 1:34), which costs a little.",
+   "depth": "It names real mechanisms with numbers: the 30-second retry, the 3000 fallback, the one-minute idle timeout, provide against provideMerge, finalizers run in reverse, and memoised against fresh layers. It stays at tour level in places. Ch1 1:22–1:37 says a defect can still stop the program but never shows the tool that handles defects, though the cited sources name Effect.catchDefect and Effect.die. Ch5 1:05 forks a heartbeat without saying what happens when the forked work fails.",
+   "clarity": "The four-slot header recurs on every stage, and key terms (error channel, tag, key, fiber, finalizer) appear on screen before the narration relies on them, so a newcomer can keep up. The gaps are small: 'fork' (ch5 1:05) and 'tenant' (ch5 1:17) are never defined, 'no open notches' (ch4 1:29) is jargon, and the bare 'A' in Effect<A, UsersError, never> (ch2 1:37) reads like a type name.",
+   "story": "Each chapter ends on the question the next one answers: 'Cracking those open cleanly is where we go next' (ch1 1:36), 'the quiet blue slot' (ch2 1:48), 'Layers are the answer' (ch3 1:34), and 'a scope' (ch4 1:41). The closing line, 'Values, with types. That is Effect.' (ch5 2:00–2:05), is worth remembering. It stops just short of 9 because chapter 5 mostly recaps the four slots.",
+   "visual": "The picture carries the idea in most frames: the error rail and recovery station (ch1 0:49–1:10), the reason dial and catchReason handler (ch2 0:39–0:54), the Context map swapping live for test (ch3 1:05–1:25), and the plate stack popping in reverse (ch5 0:36–0:50). It is weaker where the picture does not explain itself: the 'program' box of dashed slots (ch3 0:04–0:13) and the 'fiber' wave (ch3 0:54, repeated at ch5 1:05) are never clarified. The heartbeat also stacks like a layer (ch5 1:05), and a few transitions collide, such as 'Database' over 'never' (ch3 0:38).",
+   "sync": "Labels land 0.2–0.7 s after their words, the stage is never still for more than a few seconds, and sound and picture stay within 27 ms. The leads are the in-memory and remote store labels, which appear 7–9 s before they are named (ch4 1:13–1:14), and the docs' example dial, which lands 2.1 s after its phrase (ch2 0:39). The rubric allows names to lead, but these leads are long.",
+   "sound": "Pace is 141–148 wpm per chapter and 134–174 wpm per line, usually 152–162, inside the 110–170 band apart from a few of the fastest lines. Loudness is even at about -17.5 LUFS with peaks near -1.7 dB, every word was heard as written, and identifiers are spoken for the ear ('port eighty', 'the database URL'). The script reads well aloud. The deduction is for lines above 170 wpm, which the brief does not identify.",
+   "curiosity": "The error rail, the four-slot type, and the plate stack give a viewer models they can reuse, and the sources at the end point straight to the code. It stops short of 9 because the book rarely leaves a sharp open question, such as when a defect should be caught rather than left to crash."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 8,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 8.25,
+   "scores": {
+    "accuracy": 8,
+    "depth": 7.5,
+    "clarity": 8.5,
+    "story": 9,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 8.06,
+   "scores": {
+    "accuracy": 8.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

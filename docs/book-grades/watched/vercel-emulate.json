@@ -1,0 +1,558 @@
+{
+ "slug": "vercel-emulate",
+ "title": "Vercel Emulate",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "8f5805cb05a8dd0a",
+ "watchedAt": "2026-12-29T13:05:03.559Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most cited figures check out: the 10-minute code lifetime (ch4 0:15, 600,000 ms), the constant-time secret compare, the normalized redirect check, and the one-use code. Three claims are held back. Ch1 0:39 says password, 2FA and device checks are 'built to keep robots out', but the cited page gives them as account protection. Ch3 0:32 states 'the client id must match an app registered in the seed' without the condition the source shows: the emulator checks only when an app is seeded and skips otherwise. Ch5 1:04 says your app code 'parsed the same fields ... either way', which holds only if the app asks for JSON.",
+  "depth": "The mechanisms are real: state check, redirect comparison, one-use code, token map, and the cookie that is encoded but not signed. It stops short of the trade-offs an expert would test. The default response format is named at ch5 0:19-0:27 and then not followed through, so the viewer is not told that a test can pass where production fails. The unsigned cookie at ch4 1:35 is presented neutrally, though the book faults the example for skipping the state check. Nothing is said about the emulator's checks depending on what is seeded.",
+  "clarity": "Chapters 1 to 4 are easy to follow. Each term is shown before it does a job, each beat carries one idea, and most sentences speak well. Ground is lost in ch5: 'three places' at 0:28 is followed by a format difference and an expiry difference, and the format sentence at 0:19 needs a second listen to unpick. Ch3 at 1:00 shows 'admin' and 'ghost' as built-in users, but the cast in ch1 and ch2 is octocat and developer, and the book never explains the change.",
+  "story": "The arc holds. Ch1 plants 'signed in as whom?' at 1:38, ch2 builds the cast, ch3 picks octocat, ch4 turns the pick into a session and ends on the dashboard greeting octocat, and ch5 returns to 'how much was real?' and closes on 'same dance, tamer partner'. The seed-to-session chain is repeated in full at ch4 1:49 and again at ch5 0:88, which is a recap rather than a new beat.",
+  "visual": "The pictures carry the ideas where it counts: the two gates in ch3 0:32–0:55, the picker, the cookie, and the token crossing into the map at ch4 1:16–1:25. The weak frames are word chips that repeat the narration: the 'your app code' box at ch5 1:04–1:14 and the seed-to-session chips at ch4 1:49 and ch5 1:26. At ch3 1:09 the strikethrough lands on 'not a proof', which reads as crossing out the point.",
+  "sync": "Labels appear about 0.3 s after the words in most chapters, and no number appears early. Lags are small: in ch3 the client id appears at 0:16 for a line that names the client from 0:10, and in ch4 the seed-to-session diagram appears at 1:53 for words said from 1:49. Motion is steady across the chapters; the still stretches are short and the narration covers them.",
+  "sound": "The measured recording is steady: 137 to 145 wpm per chapter, line by line 111 to 176 with most near 168, -17.3 to -17.4 LUFS on every chapter, longest pause 1.75 s, and no slips. Identifiers are spoken as words ('client id', 'two-factor'). I could not hear it, and 18 lines were time-stretched to reach the pace, which may be audible. The recording sits within the 110 to 170 band; it reaches 8 only if the stretched lines sound natural.",
+  "curiosity": "The book leaves real questions: 'Replay it and you get the same error' (ch4 0:54), 'the token means nothing anywhere else on earth' (ch4 1:15), and 'Notice what is not on the list' (ch5 1:04). It cites the code it describes, so a viewer wants to open it. It never asks what a test using these tokens could still miss, which would have been the sharper question to end on."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "'The provider is built to keep robots out' attributes the password, 2FA and device check to bot defence. The cited passage gives device verification as a way to keep the account secure, which applies to people too.",
+   "fix": "Say the checks protect accounts from anyone who lacks the password or device, and that a test is not the person they were built for.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:32",
+   "severity": "major",
+   "problem": "'Gate one: the client id must match an app registered in the seed' is stated without a condition. The cited code checks client ids only when OAuth apps are seeded (oauth.ts:95) and skips validation otherwise (oauth.ts:253). A viewer who seeds no app would expect a check that never runs.",
+   "fix": "Add 'once the seed registers an app', and say what happens when none is registered.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "The emulator's own 'pick a user' page shows a password box with dots for about ten seconds (0:56 to 1:06), then crosses it out. The narration at 1:04 says 'There is no password box', and the code shows the emulator has no password field.",
+   "fix": "Show the picker alone. If the password box is kept as a comparison, put it in a separate panel labelled 'real provider' and clear it before the picker appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The picker lists admin and ghost, both marked 'built in', but chapter 2 showed only octocat and developer in the store. Admin appears there only as an unexplained token target (ch2 0:55). A viewer can't tell who the extra users are or where they came from.",
+   "fix": "Name the built-in users once, in chapter 2 or in chapter 3's narration (e.g. 'plus two built in: admin and ghost'), or show only the seeded cast in the picker.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:35",
+   "severity": "major",
+   "problem": "The book says the session cookie is 'encoded, not signed' and that the app 'trusts the cookie', but never says what that allows. The one security consequence an expert would ask about is left out.",
+   "fix": "Add one sentence naming the consequence: anyone who can write that cookie can become octocat, so a production app must sign or encrypt it.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "'Your application code ... parsed the same fields, and stored the same session either way' holds only because the example asks for JSON (caption 'it asks both for JSON'). Narration omits the condition. GitHub answers form-encoded by default and the emulator answers JSON, so an app that does not send the Accept header passes in the emulator and breaks in production.",
+   "fix": "Say the claim holds when the app asks for JSON, and state the failure: without that header, the emulator hides a parser bug that GitHub would expose.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:26",
+   "severity": "major",
+   "problem": "The recap says 'the token became the session your dashboard trusted'. The token is spent once to fetch the profile (ch4 1:25), and the cookie holds that profile (ch4 1:35 to 1:49), not the token. The same claim is at ch4 1:49.",
+   "fix": "Say that the identity the token fetched became the session, in both places, and show the profile in the middle of the chain on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "'How much was real?' is answered without the emulator's looser checks. The source shows client validation is skipped when no OAuth app is seeded, and the redirect-address check runs only when the request sends a redirect_uri. 'Its tokens never expire' is inferred from the response having no expiry field, not shown directly.",
+   "fix": "Name the caveats in chapter 5, and mark the no-expiry point as an inference (or check it against the code).",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Most teams give up here and stub the login' is a sweeping claim with no source.",
+   "fix": "Soften it to 'many teams', or cite a survey or write it as the author's experience.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The 'developer' label runs to the edge of its picker button on the emulator panel from 1:22 to 1:29.",
+   "fix": "Shorten the label or widen the button.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Most teams give up here and stub the login' is a general claim with no source.",
+   "fix": "Source it, or soften it to what the book can show (for example, 'many teams stub the login').",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The word 'developer' runs to the edge of its button in the provider panel (frames at 1:25 to 1:30), so it looks clipped.",
+   "fix": "Shorten the label or widen the button.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "'developer' sits flush against the right edge of its picker button, so the label looks cramped. Judged at page scale, so hedged.",
+   "fix": "Widen the button or shorten the label.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Five lines in this chapter (and three to five in each other chapter) had to be hurried to fit their slots and then slowed to 168 wpm, so the delivery is uneven and may sound stretched.",
+   "fix": "Shorten the longest lines or give them more time, then re-record so no line needs stretching.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'Each entry becomes a full user ... with the login, the name, and the email your assertions can rely on'. The seed code sets name and email to null when the entry gives none (plugin.ts:333, :337), so they are not guaranteed.",
+   "fix": "Say the login is always set and the name and email are set when the entry gives them.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'It is up and listening within milliseconds' is not supported by the quoted code, which only awaits the port.",
+   "fix": "Drop 'within milliseconds', or measure and cite the start time.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "After github.reset(), a dashed 'my-repo' placeholder stays in the store for about 3 s after the scribble has gone.",
+   "fix": "Fade the placeholder out with the repo card, or remove it on reset.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'The name and the email your assertions can rely on' overstates the source, which stores null when the seed gives no name or email.",
+   "fix": "Say 'the name and email the seed gives, or none'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Up and listening within milliseconds' is not in the cited line, which shows only that the call waits for the port to listen.",
+   "fix": "Cite a measured start time, or drop 'within milliseconds'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'The name and the email your assertions can rely on' implies both always exist, but the source stores null when the entry gives neither.",
+   "fix": "Say 'the name and email the entry gives'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The picker shows 'admin' and 'ghost' as built-in users. The cast in ch1 and ch2 is only octocat and developer, and the evidence cites only 'ghost', not 'admin'. The book never explains where these users come from.",
+   "fix": "Add one line on built-in users and confirm 'admin' in the source, or leave the picker to the seeded users.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'Strangers get an error page, exactly as they would in production' is an unsourced comparison. The evidence shows an error page only in the emulator.",
+   "fix": "Cut 'exactly as they would in production', or cite GitHub's behaviour for an unregistered client id.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "A stray 'ds' shows in the password field beside the struck-through box as the 'no passwords' label arrives, which reads as a text overlap.",
+   "fix": "Fade the password field out before the label fades in, or move the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The line 'which client is asking' is spoken at about 0:10, but the client_id label appears at about 0:16, roughly 3 s late.",
+   "fix": "Bring the client_id label in when the words are spoken, or reword the line to match the order the labels appear.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'The client id must match an app registered in the seed' drops the source's condition: the check applies only when the seed registers apps. 'Strangers get an error page, exactly as they would in production' has no source.",
+   "fix": "Add 'when the seed registers an app', and cut or source the production comparison.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The strike-through on 'not a proof' reads as cancelling the negation, which suggests identity is a proof. That is the opposite of the line.",
+   "fix": "Use a cross or 'no' mark on 'proof', or print 'not a proof' in full with no strike.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'Strangers get an error page, exactly as they would in production' has no source. The cited line shows only the emulator's own error for an unregistered client.",
+   "fix": "Say 'as the emulator's own check does', or cite the provider's behaviour.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "'That is the whole login' is contradicted by the token exchange and session that chapter 4 still has to show.",
+   "fix": "Say 'That is the browser's part of the login.'",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The strikethrough lands on 'not a proof', so it reads as crossing out the point instead of the password it is meant to dismiss.",
+   "fix": "Strike the password box in the picker, not the words.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The gate's striped arm crosses the '…/callback/github' label as the browser passes, so part of the label is hidden. Judged at page scale, so hedged.",
+   "fix": "Move the label above the gate.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "'The profile is encoded, not signed' is said neutrally, though the book criticises the example for skipping the state check. A viewer is not told that an unsigned cookie can be forged.",
+   "fix": "Add a line that encoded-but-unsigned sessions can be forged, and that production code should sign or encrypt them.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "'The dashboard greets octocat' appears over an identity card ('The Octocat @octocat'), not a dashboard.",
+   "fix": "Show the dashboard header with the name in it, or change the wording to 'the session greets octocat'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The purple 'browser never sees this' curtain sits on the rail with no browser drawn, so the label does not say what is blocked.",
+   "fix": "Draw the browser on the app side of the curtain, or label the curtain as the browser-facing side of the leg.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "'A seed entry became a picker button' is spoken from 1:49, but the seed-to-session diagram does not appear until 1:53.",
+   "fix": "Bring the diagram in on the first word, or start the line on 'seed'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Exactly what the real provider would do' overstates. The source supports only that GitHub's temporary code expires after 10 minutes.",
+   "fix": "Say 'what the real provider does with its temporary code'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The session cookie appears midway between your app and the emulator, so it reads as the emulator issuing it. The narration says the app folds the identity into the cookie.",
+   "fix": "Draw the cookie leaving your app's box, and keep the emulator out of that step.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The 'state' chip sits on top of the code ticket while it moves, hiding part of the ticket (0:23 to 0:36). The ticket also overlaps the 'octocat' label at 0:06.",
+   "fix": "Move the chip above the browser, or delay it until the ticket has settled.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "Terms the newcomer needs are used without definition: 'constant time' (0:45), 'scopes' (1:05), 'middleware' (1:25), and 'injection', the central word (1:16).",
+   "fix": "Define each in one clause when first used, or remove it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'The same defensive habit real providers have' is not supported by any cited source; the sources cover only the emulator's own constant-time comparison.",
+   "fix": "Cut the clause, or cite a provider's documentation for it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "During the state comparison the code ticket sits under the browser and the 'state' tag, so by 0:36 it is partly covered and hard to read. Judged at page scale, so hedged.",
+   "fix": "Lift the ticket above the browser, or move the 'state' tag clear of it.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "'A datacenter you cannot see' and 'the real world accumulates state forever' (0:52) describe GitHub without a source. The chart's 'a sketch, not data' label is honest, but the narration states the claim flatly.",
+   "fix": "Say the state accumulates across runs in a shared account, and label the bars as an illustration in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'The main differences are in three places' is followed by a format difference (0:19) and an expiry difference (1:14), so the count does not match what the chapter lists.",
+   "fix": "Say 'three differences matter most' or list all of them.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "'Ask the emulator for a form-encoded token response and it sends one. GitHub does that by default; the emulator sends JSON.' The roles are reversed in the middle, which is hard to follow by ear.",
+   "fix": "Say: 'GitHub answers form-encoded by default. The emulator answers JSON unless your app asks for form.'",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "'GitHub's expiring ones last eight hours' sets against 'the emulator's tokens never expire' without saying which GitHub tokens expire. The cited passage applies to expiring user tokens, so the comparison may suggest a default that does not hold.",
+   "fix": "Name the token type and say whether expiry is the default for it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The claims about the real provider ('a datacenter you can't see', 'accumulates state forever' at 0:52) have no source. The sources cover only the emulator's side.",
+   "fix": "Cite a GitHub source for the real provider's storage and state, or reword as the book's own framing.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The 'your app code' panel is a list of words (same routes, same fields, same session, not on the list) that repeats the narration rather than showing the picture.",
+   "fix": "Show the matching requests on both lanes, such as GET /user with the same fields coming back, instead of the word list.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The end-to-end recap repeats ch4 1:49 almost word for word, about 40 seconds later.",
+   "fix": "Cut one of the two recaps, or vary the second so it adds something.",
+   "grader": 2
+  },
+  {
+   "chapter": "all",
+   "at": "all",
+   "severity": "minor",
+   "problem": "18 lines were time-stretched to 168 wpm before timing (chapter 1: 5, chapter 2: 3, chapter 3: 4, chapter 4: 3, chapter 5: 3). The stretching may be audible as a slowed, unnatural voice.",
+   "fix": "Re-record the hurried lines at a natural pace so the sound is not stretched, then re-measure.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "'Its tokens never expire' is inferred from a token response with no expiry field. 'GitHub's expiring ones last eight hours' doesn't say which GitHub tokens expire or under what setting, so the comparison is less precise than it sounds.",
+   "fix": "Say which GitHub tokens expire and when, or say only that the emulator's tokens carry no expiry.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "'Form-encoded' is never explained, and 'bearer' appears on screen (ch4 1:27) without comment. A newcomer can't follow the difference the chapter is about.",
+   "fix": "Add one clause, e.g. 'form-encoded, key=value pairs like a web form', and gloss 'bearer' once.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The 'a sketch, not data' label doesn't say what it is a sketch of, so the 'run 1, run 2, run 3' diagram is unclear.",
+   "fix": "Say 'each run starts from the same seed', or cut the label.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says to 'run the same sign-in against both worlds', but the real-provider lane is a diagram of the steps, never a run. The picture doesn't keep that promise.",
+   "fix": "Say 'compare' instead of 'run', or show a real recorded sign-in on the real lane.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The seed-to-session chain is recapped here and at ch4 1:49, nearly word for word with the same diagram. The second recap adds nothing new.",
+   "fix": "Keep one recap, or give the second a new picture, such as a before-and-after of the cookie.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch4 1:15 to 1:25: 'That map is the injection point ... inside this emulator, it simply is octocat.' The token shows as a string outside the emulator, then the token map shows gho_Zk4 pointing to octocat with 'in memory, no database' beneath it. It is the book's central mental model, and the picture makes it land in a few seconds.",
+ "confidence": "High on visual and sync: I read all 36 frame pages and the 13 per-second sheets, and the sheets were too small to judge layout. Medium on accuracy: I judged the cited quotes as given in the evidence and did not open the repository. I could not hear the audio, so the sound notes rest on the measurements. Unverified: that 'admin' is a built-in user, since the evidence cites only 'ghost'.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most cited figures check out: the 10-minute code lifetime (ch4 0:15, 600,000 ms), the constant-time secret compare, the normalized redirect check, and the one-use code. Three claims are held back. Ch1 0:39 says password, 2FA and device checks are 'built to keep robots out', but the cited page gives them as account protection. Ch3 0:32 states 'the client id must match an app registered in the seed' without the condition the source shows: the emulator checks only when an app is seeded and skips otherwise. Ch5 1:04 says your app code 'parsed the same fields ... either way', which holds only if the app asks for JSON.",
+   "depth": "The mechanisms are real: state check, redirect comparison, one-use code, token map, and the cookie that is encoded but not signed. It stops short of the trade-offs an expert would test. The default response format is named at ch5 0:19-0:27 and then not followed through, so the viewer is not told that a test can pass where production fails. The unsigned cookie at ch4 1:35 is presented neutrally, though the book faults the example for skipping the state check. Nothing is said about the emulator's checks depending on what is seeded.",
+   "clarity": "Chapters 1 to 4 are easy to follow. Each term is shown before it does a job, each beat carries one idea, and most sentences speak well. Ground is lost in ch5: 'three places' at 0:28 is followed by a format difference and an expiry difference, and the format sentence at 0:19 needs a second listen to unpick. Ch3 at 1:00 shows 'admin' and 'ghost' as built-in users, but the cast in ch1 and ch2 is octocat and developer, and the book never explains the change.",
+   "story": "The arc holds. Ch1 plants 'signed in as whom?' at 1:38, ch2 builds the cast, ch3 picks octocat, ch4 turns the pick into a session and ends on the dashboard greeting octocat, and ch5 returns to 'how much was real?' and closes on 'same dance, tamer partner'. The seed-to-session chain is repeated in full at ch4 1:49 and again at ch5 0:88, which is a recap rather than a new beat.",
+   "visual": "The metaphors carry across chapters: rails and gates for the redirect, a picker, a ticket for the code, a token map, and a cookie. Captions are legible at stage size and most last frames are clean. Small faults hold it back: 'developer' runs to the edge of its picker button (ch1 1:22-1:29), a stray 'ds' sits beside the struck password box as the 'no passwords' label arrives (ch3 1:06), and the ch4 closing card is an identity card where the narration names the dashboard.",
+   "sync": "Labels appear about 0.3 s after the words in most chapters, and no number appears early. Lags are small: in ch3 the client id appears at 0:16 for a line that names the client from 0:10, and in ch4 the seed-to-session diagram appears at 1:53 for words said from 1:49. Motion is steady across the chapters; the still stretches are short and the narration covers them.",
+   "sound": "The recording is clean: -17.3 LUFS, peaks near -1.5 dB, no slips, and pauses up to 1.75 s that fall on the beats. Pace is uneven: lines run from 111 to 176 words a minute, and several lines were hurried and then slowed to 168 before timing, so what a listener hears is set by processing. Ch5 line 2 at 0:19 is hard by ear, and the ch4 line at 1:35 runs past thirty words.",
+   "curiosity": "The token map gives a clear new mental model: outside the emulator the token is just a string, and inside it is octocat (ch4 1:15-1:25). The source links point to real files (oauth.ts, providers.ts), so a viewer can check the claim. The closing line is apt, but nothing is left open. The unsigned cookie or the default-format gap would have made a sharper hook for the next look at the code."
+  },
+  {
+   "accuracy": "Most claims trace to the quotes and the code. Four spoken claims go past them. Ch4 at 1:49 and ch5 at 1:26 say the token 'became the session', but the token only fetches the profile, and the cookie holds that profile (ch4 1:25 to 1:49). Ch3 at 0:32 states the client-id gate without the source's condition (it applies only when the seed registers apps), and ch5 at 1:14 leaves that gap out when it answers 'how much was real'. Ch1 at 0:43 ('most teams give up here') and ch5 at 0:40 and 0:52 (the real provider's datacenter and state) are unsourced generalisations.",
+   "depth": "The walkthrough explains the real mechanisms: the state check (ch4 0:21), the 10-minute code (ch4 0:09), the constant-time secret compare (ch4 0:45), the one-use code (ch4 0:54), the token map (ch4 1:05) and the cookie that carries the profile (ch4 1:37). It stops short of what an expert would ask. It doesn't cover the emulator's looser checks, and it doesn't say what a test using these tokens could still miss, such as expiry or refresh (ch5 1:14). Chapter 5 names three differences and leaves out the rest.",
+   "clarity": "A newcomer can follow the named chain: identity provider, code, state, token, session. Each beat carries one idea, and the picker and gates are easy to read. Some terms go undefined: 'scopes' (ch2 0:50, ch4 1:05), 'constant time' (ch4 0:45), 'middleware' (ch4 1:25), and 'injection', the book's central word (ch4 1:16). Several lines are long lists read aloud, such as ch3 0:10 and ch3 1:25.",
+   "story": "The arc is tight. A CI failure opens chapter 1 at 0:00. 'Signed in as whom?' (ch1 1:35) is planted and paid off by the picker in ch3 and the greeting in ch4. The ch2 reset returns as the 'time' difference in ch5, and ch5 closes on 'same dance, tamer partner' (ch5 1:39), which echoes ch1's opening. The recap at ch5 1:26 repeats ch4 1:49 almost word for word, which weakens the close.",
+   "visual": "The stage is clean and consistent: lanes, doors, gates, pills, and clean last frames. The picture carries the idea in ch3 (gates, picker) and ch4 (ticket, token map, cookie). It is held back by the password box on the emulator's own picker (ch3 0:56 to 1:06), by ch5 1:05 to 1:26, where the 'your app code' panel is a list of words that repeats the narration, and by small collisions (ch4 0:23 state chip over the code ticket; ch1 1:22 'developer' text against its button edge).",
+   "sync": "Motion lands on the words. Labels appear a median 0.1 to 0.4 s after they are said, no number comes early, and the captions match the narration. The gates (ch3 0:32 to 0:55), the cookie (ch4 1:37 to 1:41) and the 'never expires' bar (ch5 1:21) arrive with their words. The one sync fault is the password box on screen at ch3 0:56 to 1:06 while the voice says 'There is no password box' at 1:04.",
+   "sound": "The measured recording is steady: 137 to 145 wpm per chapter, line by line 111 to 176 with most near 168, -17.3 to -17.4 LUFS on every chapter, longest pause 1.75 s, and no slips. Identifiers are spoken as words ('client id', 'two-factor'). I could not hear it, and 18 lines were time-stretched to reach the pace, which may be audible. The recording sits within the 110 to 170 band; it reaches 8 only if the stretched lines sound natural.",
+   "curiosity": "The book leaves real questions: 'Replay it and you get the same error' (ch4 0:54), 'the token means nothing anywhere else on earth' (ch4 1:15), and 'Notice what is not on the list' (ch5 1:04). It cites the code it describes, so a viewer wants to open it. It never asks what a test using these tokens could still miss, which would have been the sharper question to end on."
+  },
+  {
+   "accuracy": "Most claims trace to quoted code or docs: the ten-minute code (ch4 0:00–0:21), the constant-time secret check (ch4 0:45), and the state comparison (ch4 0:21). Several lines go past their sources: 'the same defensive habit real providers have' (ch4 0:45), 'exactly as they would in production' (ch3 0:32), 'within milliseconds' (ch2 1:02), and 'never expire' (ch5 1:14), which rests on a token response with no expiry field. 'The name and the email your assertions can rely on' (ch2 0:26) also skips the null the source stores when an entry gives none.",
+   "depth": "The mechanisms are specific and real: one-time codes with a ten-minute life, the state check, normalized redirect matching, and the token map as the injection point. It stops short where an expert would press. Ch4 1:35 says the session cookie is 'encoded, not signed' and never says what that lets someone do. Ch5 1:14 names no real trade-off beyond the skipped password and second factor, though the sources show the client check is skipped when no apps are seeded.",
+   "clarity": "Each beat carries one idea, the sentences speak well, and the chain from seed to session is easy to follow. It is held back by the ch3 1:00 picker showing admin and ghost as 'built in' when ch2 showed only octocat and developer, by 'form-encoded' and 'bearer' never being explained (ch5 0:19, ch4 1:27), and by the 'a sketch, not data' label (ch5 0:55), which doesn't say what it sketches.",
+   "story": "The question planted at ch1 1:35, 'signed in as whom?', is answered by the cast in ch2 and the identity in ch4, and ch5 returns to the opening 'how much was real?' before closing on 'the signed-in test, without the login.' The seed-to-session chain is recapped at ch4 1:49 and again at ch5 1:26, nearly word for word, which dulls the last chapter a little.",
+   "visual": "The pictures carry the ideas where it counts: the two gates in ch3 0:32–0:55, the picker, the cookie, and the token crossing into the map at ch4 1:16–1:25. The weak frames are word chips that repeat the narration: the 'your app code' box at ch5 1:04–1:14 and the seed-to-session chips at ch4 1:49 and ch5 1:26. At ch3 1:09 the strikethrough lands on 'not a proof', which reads as crossing out the point.",
+   "sync": "Measured cues land 0.1–0.4 s after their words, and the frames agree. Gate one appears on its word at ch3 0:33, the picker at 0:55 with its buttons by 1:01, and the token's 'outside: just a string' and 'inside: it is octocat' at ch4 1:18 and 1:23. The 'your app 10.8 s late' flag in ch2 at 0:51 is a repeated label; the card appears on its word at 0:40, so I count it as a false alarm. Nothing stays still for long in any chapter.",
+   "sound": "Pace is 137–145 wpm per chapter, every word is heard as written, loudness is about -17 LUFS, and the longest pause is 1.75 s. The concern is delivery: up to five lines per chapter were hurried and then slowed to 168 wpm to fit their slots, which a careful listener may hear as unnatural. I judged the measured figures only, not the audio.",
+   "curiosity": "There are good hooks: 'the example app skips that check; yours should not' (ch4 0:21), the unsigned cookie (ch4 1:35), and 'its tokens never expire' (ch5 1:14). None is followed through, so the viewer leaves with a model and no question to chase, though the sources give a path into the code."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

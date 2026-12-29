@@ -1,0 +1,634 @@
+{
+ "version": 1,
+ "slug": "explained-test-time",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Sample Is a Lottery Ticket",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Sampling the same model at a positive temperature gives independent candidate answers, so the same question can come out right once and wrong another time.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 1 caption (Introduction)",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "We generate many independent candidate solutions for a given problem by sampling from an LLM with a positive temperature."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "If each draw is independent with chance p of a hit, the hits in twenty draws scatter around 20p, so one run can land above p; at p = 0.55 the expected count is 11 and 13 is a lucky but ordinary run. The seeded 13-of-20 run itself is the scene's own draw and was not re-run here.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5, Discussion and Limitations",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "all attempts to a problem are generated independently of one another"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Across problems, the chance that one sample is right varies widely, with many problems where correct answers are sampled rarely.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 8 caption",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "We highlight that there are many problems with correct solutions, where the correct solutions are sampled infrequently."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Single-sample accuracy (pass@1) is the average over problems of each problem's chance that one sample is correct; the scene averages its 300 per-problem chances to 0.497 (the seeded suite, computed by the scene's code, not re-run here).",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Figure 8 caption",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "showing the fraction of samples (out of 10,000 samples) that are correct, for each problem"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "With independent samples, each with chance p of being right, at least one right answer in k samples has chance 1 - (1 - p)^k. For p = 0.55 and k = 16 that is 1 - 0.45^16, about 0.99999; for p = 0.20 it is 1 - 0.8^16, about 0.972, which is 'about ninety seven percent'.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5, Discussion and Limitations",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "all attempts to a problem are generated independently of one another"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Repetition opens most hard problems, though a few stay locked. Only a verifier that finds the winners cashes them in. That is the premise of test-time compute.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction, findings list",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "coverage increases from 82.9% with 100 samples to 98.44% with 10,000 samples"
+      },
+      {
+       "label": "Introduction, findings list",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "In settings with automatic verification tools, increases in coverage translate directly into improved task performance."
+      },
+      {
+       "label": "Introduction, findings list",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "the biggest performance increase is only from 40.50% to 41.41% over the same sample range"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Extra samples are only worth something once a verifier can find the rare correct one among mostly wrong ones.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction, findings list",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "these increasingly rare correct generations are only beneficial if verifiers can"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Best-of-N and Self-Consistency",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "With a checker such as unit tests, the best sample is kept; without one, the samples are combined by majority vote over their final answers.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 1 caption (Introduction)",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "use a domain-specific verifier (ex. unit tests for code) to select a final answer from the generated samples"
+      },
+      {
+       "label": "Method section (self-consistency)",
+       "url": "https://arxiv.org/abs/2203.11171",
+       "quote": "self-consistency applies a marginalization over"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Majority voting picks the most common final answer, so rare correct answers do not change its pick, and the most common answer can be wrong.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4, majority vote and reward models",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "the occurrence of rare, correct solutions does not affect the most common answer that majority voting chooses"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "One study swept sample counts up to a maximum of 128 samples.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Maximum sample count swept, best available sample (Song et al.)",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "sweeping up to a max of 128 samples"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "On this suite, voting goes from forty nine to sixty eight percent by four samples, then flattens. Real models flatten near a hundred, and each sample costs compute.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "plateau beyond approximately 100 samples"
+      },
+      {
+       "label": "Discussion",
+       "url": "https://arxiv.org/abs/2203.11171",
+       "quote": "in most cases the performance saturates quickly"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "With a checker that can judge each sample, the share of problems solved by at least one sample keeps rising as the samples grow.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4, majority vote and reward models",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "Meanwhile, coverage continues to increase with the number of samples and eventually exceeds 95%"
+      },
+      {
+       "label": "Generation budget of 128 with verifier-based selection (Figure 7 caption)",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "for a generation budget of 128"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Checkers fail both ways: flaky tests reject right answers and weak tests pass wrong ones. Brown et al. found flaky tests on eleven percent of SWE-bench problems, and their results held without them.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, verifier imperfections",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "These imperfections in the verification process can lead to false positives and/or false negatives"
+      },
+      {
+       "label": "Section 4.2.1, flaky tests",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "we identified that 11.3% of problems have flaky test suites"
+      },
+      {
+       "label": "Section 4.2.1, flaky tests",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "We also report our SWE-bench Lite results from Figure 2 with the problematic issues removed, finding similar results"
+      },
+      {
+       "label": "Generation budget of 128 with verifier-based selection (Figure 7 caption)",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "for a generation budget of 128"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "So the ceiling is the share of problems your samples can solve at all. The checker decides how much of that you keep. Next: a judge that reads the reasoning step by step. That is the process reward model.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, coverage",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "in the general case provide an upper bound on the success rate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Process vs Outcome",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A solution is a step-by-step chain, and it is correct only if it has no mistake, so one wrong step spoils what follows it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3 (generator)",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "we train the generator to produce solutions in a newline delimited step-by-step format"
+      },
+      {
+       "label": "Section 2.6 (PRMs)",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "determining the correctness of a solution is equivalent to identifying its first mistake"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "In this toy, a broken chain still reaches the right answer some of the time by luck, so more chains claim the right answer than earned it.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.5 (ORMs)",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "false positives solutions that reach the correct answer with incorrect reasoning will be misgraded"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "An outcome reward model scores a solution only by its final answer, so it cannot tell a right answer reached by bad reasoning from a sound one.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.5 (ORMs)",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "false positives solutions that reach the correct answer with incorrect reasoning will be misgraded"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A process reward model reads the chain and grades every step. Here a chain scores as its weakest link; the paper multiplies the grades, to much the same effect. The broken spines light up red where they snapped.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.6 (PRMs)",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "We implement this as the product of the correctness probabilities for each step"
+      },
+      {
+       "label": "Appendix F.2 (scoring)",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "The best performing strategy is to take the product of step-level scores and to consider the neutrals as positives, but the difference in performance between all strategies is minor"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A chain of five steps is solid only when all five hold; with each step holding at 0.8 and the steps independent, the solid share is 0.8^5 = 0.328, about a third.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.6 (PRMs)",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "determining the correctness of a solution is equivalent to identifying its first mistake"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Solid chains are 0.328 of the pool. Broken chains (0.672) still give the right answer with chance 0.2, so right-answer chains are 0.328 + 0.672 x 0.2 = 0.462 of the pool, and the solid share among them is 0.328 / 0.462 = 0.71: an outcome judge that cannot tell them apart tops out near seventy percent. Lightman et al.'s real outcome judge solved 72.4% at 1860 samples, a similar level.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.5 (ORMs)",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "false positives solutions that reach the correct answer with incorrect reasoning will be misgraded"
+      },
+      {
+       "label": "Section 3, table (best-of-1860)",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "% Solved (Best-of-1860) | $72.4$ | $\\mathbf{78.2}$ | $69.6$"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "With process grades, the pick improves as the number of candidate solutions grows, and the advantage over outcome grades widens with N.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, Figure 3",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "Not only does the PRM reach higher performance for all values of N, but the performance gap widens as N increases"
+      },
+      {
+       "label": "Generation budget of 128 with verifier-based selection (Figure 7 caption)",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "for a generation budget of 128"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The published shape is the same, with a gap of about six points; our toy shows thirty. A judge that grades steps invites a bolder idea: don’t wait for chains to finish — search over the steps themselves. Next.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, Figure 3",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "Not only does the PRM reach higher performance for all values of N, but the performance gap widens as N increases"
+      },
+      {
+       "label": "Section 3, table (best-of-1860)",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "% Solved (Best-of-1860) | $72.4$ | $\\mathbf{78.2}$ | $69.6$"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "found that outcome supervision and process supervision led to similar final performance in the domain of grade school math"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Search Over Reasoning",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Chapter three graded finished chains. Why wait for one to finish? In our toy, each step is a fork: three ways on, one of them right. Six forks deep, that is a tree — and picking answers becomes a search problem.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2 (search over verifiers)",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "we also have the option to choose between different search algorithms"
+      },
+      {
+       "label": "Section 2.4 (data collection)",
+       "url": "https://arxiv.org/abs/2305.20050",
+       "quote": "a step may be labelled neutral if it is subtly misleading, or if it is a poor suggestion that is technically still valid"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Greedy is the cheapest search: at each fork, take the child the scorer likes best. At the very first fork on this tree, noise outshouts the truth. Greedy turns the wrong way, and the right branch is gone for good.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 2 caption (search methods)",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "Beam search samples N candidates at each step, and selects the top M according to the PRM to continue the search from"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Greedy is beam search with M = 1, so it succeeds only if the correct child beats both wrong siblings at all six forks. With the scene's noise (a +1 bump against sigma 0.8) each fork is right about 0.70 of the time, and 0.70^6 is about 0.12, close to the measured eleven percent; one early wrong turn decides the outcome, and about three in four failing trees go wrong by the third fork.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Figure 2 caption (search methods)",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "Beam search samples N candidates at each step, and selects the top M according to the PRM to continue the search from"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Beam search keeps the top M partial paths at each step, so a path that starts weak can stay in the search.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 2 caption (search methods)",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "Beam search samples N candidates at each step, and selects the top M according to the PRM to continue the search from"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Nodes expanded are the children generated: width 1 is 3 per level for 6 levels, 18; width 4 is 3 + 9 + 4 x 12 = 60; width 16 is 3 + 9 + 27 + 3 x 48 = 183. The accuracies (11, 47, 77 percent) are the scene's own seeded sweep, not re-run here.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Figure 2 caption (search methods)",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "Beam search samples N candidates at each step, and selects the top M according to the PRM to continue the search from"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Beam search beats best-of-N on small budgets, but as the budget grows the improvement greatly diminishes and best-of-N catches up. Choosing the method by difficulty and budget can nearly beat best-of-N with up to four times less compute.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, comparing search algorithms",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "However, as the budget is scaled up, these improvements greatly diminish, with beam search often underperforming the best-of-N baseline"
+      },
+      {
+       "label": "Section 4, takeaways for compute-optimal scaling",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "we can nearly outperform best-of-N using up to 4x less test-time compute"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The New Scaling Law",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "PaLM-540B went from 56.5 percent greedy to 74.4 percent with self-consistency on GSM8K, using forty sampled paths; and Brown et al. report SWE-bench Lite coverage rising from 15.9 percent with one sample to 56 percent with 250.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, models (PaLM-540B)",
+       "url": "https://arxiv.org/abs/2203.11171",
+       "quote": "PaLM-540B ( Chowdhery et al., 2022 ) is a dense left-to-right, decoder-only language model with 540-billion parameters"
+      },
+      {
+       "label": "Table: single model, GSM8K accuracy",
+       "url": "https://arxiv.org/abs/2203.11171",
+       "quote": "PaLM-540B, greedy / self-consistency | 56.5 / 74.4"
+      },
+      {
+       "label": "Table: 40 prompt sets, GSM8K",
+       "url": "https://arxiv.org/abs/2203.11171",
+       "quote": "Self-consistency (x40) | 74.4"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "the fraction of issues solved with DeepSeek-Coder-V2-Instruct increases from 15.9% with one sample to 56% with 250 samples"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Coverage often climbs almost straight against the log of the samples. Voting levels off. OpenAI reports o1 improving the longer it thinks.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "coverage growing nearly log-linearly with the number of samples over several orders of magnitude"
+      },
+      {
+       "label": "Discussion",
+       "url": "https://arxiv.org/abs/2203.11171",
+       "quote": "in most cases the performance saturates quickly"
+      },
+      {
+       "label": "o1 announcement page",
+       "url": "https://openai.com/index/learning-to-reason-with-llms/",
+       "quote": "the performance of o1 consistently improves with more reinforcement learning (train-time compute) and with more time spent thinking (test-time compute)"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Coverage is the fraction of problems solved by any generated sample; the big model in the example is defined as right whenever any of three small samples would be.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "the fraction of problems that are solved by any generated sample"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The big model starts strong: seventy five percent from its very first, expensive answer. Buying it more samples pushes it toward certainty, at over a thousand units.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "coverage growing nearly log-linearly with the number of samples over several orders of magnitude"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "With a checker, a weaker model's many samples can be more performant and more cost-effective than a stronger model's few attempts.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5, Discussion and Limitations",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "This amplification can make the combination of a weaker model and many samples more performant and cost-effective than using fewer attempts from a stronger, more expensive model"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Repeated sampling pays when correct answers can be identified, and voting plateaus without a checker; training is paid once, while inference is paid per query.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5, Discussion and Limitations",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "When correct solutions can be identified (either with automatic verification tools or other verification algorithms), repeated sampling can amplify model capabilities during inference"
+      },
+      {
+       "label": "Section 4, majority vote and reward models",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "plateau beyond several hundred samples"
+      },
+      {
+       "label": "Section 6, exchanging pretraining and test-time compute",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "Assume that we plan to run"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Reasoning models do both: reinforcement learning to train, then extra thinking time. It pays most on medium-hard questions. The hardest likely need a bigger model.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "o1 announcement page",
+       "url": "https://openai.com/index/learning-to-reason-with-llms/",
+       "quote": "the performance of o1 consistently improves with more reinforcement learning (train-time compute) and with more time spent thinking (test-time compute)"
+      },
+      {
+       "label": "Section 4, takeaways (pretraining vs test-time compute)",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "pretraining is likely more effective for improving performance"
+      },
+      {
+       "label": "Section 4, comparing search algorithms",
+       "url": "https://arxiv.org/abs/2408.03314",
+       "quote": "On the most difficult questions (level 5), no method makes much meaningful progress."
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Repeated sampling is an axis for scaling inference compute: a verifier turns samples into coverage, and voting plateaus without one.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5, Discussion and Limitations",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "we explore repeated sampling as an axis for scaling compute at inference time"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2407.21787",
+       "quote": "plateau beyond approximately 100 samples"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

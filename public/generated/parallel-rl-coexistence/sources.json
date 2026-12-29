@@ -1,0 +1,800 @@
+{
+ "version": 1,
+ "slug": "parallel-rl-coexistence",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Model, Four Moving Capabilities",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The study uses one base model, DeepSeek-R1-Distill-Qwen-1.5B, and four reasoning domains: math, science, coding and logic.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "We employ DeepSeek-R1-Distill-Qwen-1.5B as our base model. Our experiments cover four representative reasoning domains: math, science, coding, and logic."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Multi-stage training teaches the tasks one after another, each stage starting from the checkpoint the previous stage produced.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "where the model sequentially learns distinct tasks in separate phases"
+      },
+      {
+       "label": "stage loop: each stage's output becomes the next stage's input",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "scripts/train/run_stage_sequence.sh",
+       "lines": "15",
+       "quote": "MODEL_PATH=\"$next_model\""
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Logic falls from 31.0 in the base model to 9.0 after multi-stage SFT.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "table1 row, multi_stage SFT (columns: math, science, logic, code)",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "results/paper_summary.csv",
+       "lines": "3",
+       "quote": "table1,DeepSeek-R1-Distill-Qwen-1.5B,full_parameter,multi_stage,SFT,78.2,31.1,9.0,14.3"
+      },
+      {
+       "label": "Table 5, base row (logic column is 31.0)",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "Base Model | 82.0 | 34.9 | 31.0 | 15.0"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The paper calls the effect SFT conflict: training on one task overwrites other abilities, which the paper calls catastrophic forgetting.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "We term this phenomenon SFT Conflicts and RL Coexists"
+      },
+      {
+       "label": "Section 3, Observation 2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "which leads to significant mutual interference and the observed catastrophic forgetting"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The reinforcement-learning run uses the same base model and the same multi-stage task order as the supervised run.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "For multi-stage training, we chose the following task order: Math, Science, Code, Logic."
+      },
+      {
+       "label": "table1 row, multi_stage RL",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "results/paper_summary.csv",
+       "lines": "5",
+       "quote": "table1,DeepSeek-R1-Distill-Qwen-1.5B,full_parameter,multi_stage,RL,86.6,49.3,43.0,17.3"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "In the multi-stage RL row of Table 1 each score is above the base model's: 86.6 over 83.1, 49.3 over 34.9, 43.0 over 31.0, 17.3 over 15.0.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Table 1, base row",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "Base Model | $83.1"
+      },
+      {
+       "label": "table1 row, multi_stage RL",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "results/paper_summary.csv",
+       "lines": "5",
+       "quote": "table1,DeepSeek-R1-Distill-Qwen-1.5B,full_parameter,multi_stage,RL,86.6,49.3,43.0,17.3"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Multi-stage SFT averages a 23.1% decline from the base model, and multi-stage RL averages a 24.9% gain.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "showing an average decline of 23.1% compared to the base model"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "RL demonstrates robustness improvement (with gains of 24.9%) in multi-stage settings"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Measure the Update Geometry",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Each task's update is its fine-tuned weights minus the same base checkpoint's weights.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "vectorize",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "src/parallel_rl/analyze_full.py",
+       "lines": "15",
+       "quote": "(model[key].float() - value.float()).flatten()"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "we compute the parameter update vector"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "For a LoRA adapter the update is the scale times B times A, where the scale is lora_alpha divided by r.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "vectorize",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "src/parallel_rl/analyze_lora.py",
+       "lines": "19",
+       "quote": "chunks.append(((state[b_key] @ state[a_key]) * scaling(config)).flatten())"
+      },
+      {
+       "label": "scaling",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "src/parallel_rl/merge_lora.py",
+       "lines": "65",
+       "quote": "return float(alpha) / rank"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Across the four supervised tasks the updates are dense (93% of parameters above the threshold), large (SFT norm about 7.4), and highly similar across tasks.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, Observation 1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "compared to 93% in SFT"
+      },
+      {
+       "label": "Section 3, Observation 1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "it reaches 7.4 for SFT"
+      },
+      {
+       "label": "Section 3, Observation 2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "SFT exhibits high similarity across tasks"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Under supervised fine-tuning, the Math and Code updates point in opposite directions, which is a negative cosine.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, Observation 2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "with some updates even pointing in opposite directions (e.g., Math vs. Code)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The average RL update norm (about 0.03) is more than two orders of magnitude smaller than the SFT norm (about 7.4).",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, Observation 1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "showing a difference of over two orders of magnitude"
+      },
+      {
+       "label": "Section 3, Observation 1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "approximately $3\\times 10^{-2}$ for RL, whereas it reaches $7.4$ for SFT"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "About 20% of RL parameters have update magnitudes above 10^-5, against 93% under SFT.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, Observation 1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "only about 20% of parameters in RL have magnitudes exceeding"
+      },
+      {
+       "label": "Section 3, Observation 1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "compared to 93% in SFT"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Cosine similarity divides out the norms, so normalizing the arrows leaves their cosines unchanged; the measured RL cosines are near zero, with task adapters about 90 degrees apart.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "cosine, computed on norm-divided updates",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "src/parallel_rl/analyze_lora.py",
+       "lines": "34",
+       "quote": "torch.outer(norms, norms)"
+      },
+      {
+       "label": "pairwise angles between RL task adapters, in degrees",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "assets/pairwise_angles_degrees.csv",
+       "lines": "2",
+       "quote": "logic_kk/adapter_model.safetensors,0.0000,1.0038,0.0000,89.9987"
+      },
+      {
+       "label": "Section 4.4, Verification of Task Separation",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "indicating that RL updates occupy nearly orthogonal subspaces"
+      },
+      {
+       "label": "the math adapter’s row; its first value is the angle to the logic adapter",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "assets/pairwise_angles_degrees.csv",
+       "lines": "5",
+       "quote": "math_deepscaler/adapter_model.safetensors,89.9987"
+      },
+      {
+       "label": "the science adapter’s row; first value logic, fourth value math",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "assets/pairwise_angles_degrees.csv",
+       "lines": "8",
+       "quote": "science_am_thinking/adapter_model.safetensors,90.0953,90.0932,90.0953,90.1140"
+      },
+      {
+       "label": "Section 3, Observation 2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "averaging around $10^{-5}$"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The analysis utilities record these two tests: update norm and pairwise cosine similarity.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "JSON output of the script",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "src/parallel_rl/analyze_lora.py",
+       "lines": "39",
+       "quote": "\"l2_norm\": norms.tolist(), \"cosine_similarity\": similarity.tolist()"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The paper names RL's sparser and nearly orthogonal updates as the two factors behind its small interference with other tasks.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, closing paragraph",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "RL induces sparser and nearly orthogonal parameter updates across tasks, which are two key factors that explain its minimal interference with other tasks"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Advantage Leaves Only the Residual",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "GRPO draws 16 rollouts for each prompt from the current policy.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "For each prompt, we generate $G=16$ rollouts to perform group-based relative reward estimation"
+      },
+      {
+       "label": "num_rollouts",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "configs/paper_defaults.yaml",
+       "lines": "7",
+       "quote": "num_rollouts: 16"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "RL is on-policy, where $y$ is sampled from"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each rollout's score is the gradient of its log-likelihood, the direction that makes that answer likelier; the group mean of these is the common component.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "we will denote the log-likelihood gradient of the $k$ -th rollout by the score function"
+      },
+      {
+       "label": "Section 4.2, Lemma 4.3",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "be the mean score function for input"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Advantages are each reward minus the group mean, divided by the group standard deviation, so they sum to zero and favor above-average rollouts.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2, Definition 4.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "be the group mean and standard deviation, respectively"
+      },
+      {
+       "label": "Section 4.2, Definition 4.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "the advantages for GRPO satisfy the zero-sum property"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "reinforcing good trajectory while suppressing bad ones"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The zero-sum advantage weighting removes the shared score direction, so the RL update is built from the small within-group residuals.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C.3, Interpretation",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "the zero-sum advantage weighting removes the shared direction algebraically"
+      },
+      {
+       "label": "Section 4.4",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "is observed to be small"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Supervised interference is bounded by the absolute score norm, while RL interference is bounded by residual variance.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "interference in SFT is norm-limited, scaling with the absolute gradient magnitude, whereas interference in RL is variance-limited"
+      },
+      {
+       "label": "Theorem 4.5, SFT upper bound",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "|\\mathcal{I}_{\\text{SFT}}(i,j)|\\leq M_{i}\\cdot M_{j}"
+      },
+      {
+       "label": "Theorem 4.5, RL upper bound",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "|\\mathcal{I}_{\\text{RL}}(i,j)|\\leq V_{i}\\cdot V_{j}"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Table 3 reports a supervised score norm of about 7.1 and an RL residual norm of about 10^-2.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "table3 row, LoRA SFT score_function_norm",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "results/paper_summary.csv",
+       "lines": "8",
+       "quote": "LoRA,SFT,score_function_norm,,~7.1"
+      },
+      {
+       "label": "table3 row, LoRA RL score_function_residual_norm",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "results/paper_summary.csv",
+       "lines": "9",
+       "quote": "LoRA,RL,score_function_residual_norm,,~1e-2"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Repeat the process for another task and the clouds separate, reducing cross-task overlap.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, Verification of Task Separation",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "RL score functions form distinct, separable clusters for different tasks"
+      },
+      {
+       "label": "Section 4.4, Verification of Task Separation",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "on-policy RL naturally leads to low overlap between updates from different tasks"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The bound does not rule out interference: when a SynLogic game task was merged with math, math fell by 4.0% and the game task by 6.0%.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "resulted in a performance decline of 4.0% on math and 6.0% on game"
+      },
+      {
+       "label": "Appendix C.3, Interpretation",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "this conclusion does not imply that all task pairs in RL are non-interfering"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Hotter sampling helps each task alone, but it widens the spread within each group, so merged tasks interfere more. The paper's best merge came at a middle setting, not the highest exploration.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "While high exploration benefits single-task training, it increases the gradient interference"
+      },
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "thereby enlarging the intra-group variance"
+      },
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "Parallel-RL achieves the best performance, achieving an optimal balance between single-task capability and multi-task interference"
+      },
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "we set the temperature range to $\\tau\\in[0.4,0.8]$"
+      },
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "around $\\tau\\approx 0.65$ , Parallel-RL achieves the best performance"
+      },
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "Due to resource constraints, we performed this analysis using LoRA on a data subset."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Train Apart, Merge Once",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Each parallel job starts from the same base model: the launcher gives every job the same model path, and each task update is merged back onto that base.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "header comment",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "scripts/train/run_parallel_tasks.sh",
+       "lines": "2",
+       "quote": "Launch independent task jobs"
+      },
+      {
+       "label": "model path given to every task job",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "scripts/train_task.sh",
+       "lines": "51",
+       "quote": "actor_rollout_ref.model.path=\"$MODEL_PATH\""
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "We launch $N$ parallel RL training processes"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The four tasks train at the same time, each job yields its own task update, and single-task RL updates are sparse.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "Each process $i$ produces a task-specific update"
+      },
+      {
+       "label": "Section 3, Observation 1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "RL updates exhibit high sparsity"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The final checkpoint is the base weights plus a merge of the task updates, applied tensor by tensor.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "is obtained by merging these independent updates"
+      },
+      {
+       "label": "merge loop",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "src/parallel_rl/merge_full.py",
+       "lines": "66",
+       "quote": "result[key] = (base_value.float() + delta).to(base_value.dtype)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The merge scripts offer sum, mean, ties (sign-aware trimming) and svd (low-rank projection) as the --method choices.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "--method choices",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "src/parallel_rl/merge_full.py",
+       "lines": "79",
+       "quote": "choices=(\"sum\", \"mean\", \"ties\", \"svd\")"
+      },
+      {
+       "label": "svd_projection",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "src/parallel_rl/merge_full.py",
+       "lines": "36",
+       "quote": "def svd_projection(delta: torch.Tensor, rank: int) -> torch.Tensor:"
+      },
+      {
+       "label": "ties_merge docstring",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "src/parallel_rl/merge_lora.py",
+       "lines": "69",
+       "quote": "A compact TIES-style merge: trim, elect a sign, then average agreement."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Naive Parallel-RL with a plain sum keeps 94.2% of single-task performance in the 1.5B model.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "table4 row, Naive Parallel-RL (sum); last column is retention",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "results/paper_summary.csv",
+       "lines": "10",
+       "quote": "Naive Parallel-RL (sum),86.4,48.0,39.0,18.4,6.6,94.2"
+      },
+      {
+       "label": "Table 4 caption",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "Retention (%) represents the percentage of performance retained compared to the Single-Task Training Model before merging"
+      },
+      {
+       "label": "Table 5 block, Single-Task RL row (1.5B, same columns)",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "Single-Task RL | 87.4 | 51.8 | 44.0 | 21.6"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The TIES-style sign-aware merge keeps 97.4% in the 1.5B model, by keeping only entries that agree with the elected sign.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "table4 row, TIES Parallel-RL; last column is retention",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "results/paper_summary.csv",
+       "lines": "11",
+       "quote": "TIES Parallel-RL,87.6,49.2,43.0,19.7,8.0,97.4"
+      },
+      {
+       "label": "ties_merge, agreement step",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "src/parallel_rl/merge_full.py",
+       "lines": "31",
+       "quote": "agreed = torch.where(torch.sign(trimmed) == sign, trimmed, torch.zeros_like(trimmed))"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Adapted Parallel-RL, after a post-merge adaptation on 5% of the training samples, reaches 103.2% retention in the 1.5B row of Table 4.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "using a small subset of samples (5% of the original train-set size)"
+      },
+      {
+       "label": "Table 4, 1.5B block, Adapted Parallel-RL row; last column is retention",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "+10.7 | 103.2"
+      },
+      {
+       "label": "table4 row, Adapted Parallel-RL; last column is retention",
+       "repo": "GaryStack/Parallel-RL@7c7ad319fb1e1fe383602d1404501ea4578e6b44",
+       "path": "results/paper_summary.csv",
+       "lines": "12",
+       "quote": "Adapted Parallel-RL,88.6,50.9,49.0,22.5,10.7,103.2"
+      },
+      {
+       "label": "Table 4: what retention means",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "Retention (%) represents the percentage of performance retained compared to the Single-Task Training Model before merging"
+      },
+      {
+       "label": "Table 4, Adapted row, MMLU against the single-task model",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "$50.9^{{\\color[rgb]{0.5469,0,0}-0.9}}$"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Without one task's update, that task's score falls by 3.6 to 10.5 points, while the other tasks move by less than one point on average.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 5, w/o Math row",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "w/o Math | 82.8 | 47.8 | 41.0 | 19.2 | -3.6 | +0.9"
+      },
+      {
+       "label": "Table 5, w/o Science row",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "w/o Science | 86.0 | 37.5 | 39.0 | 18.4 | -10.5 | -0.1"
+      },
+      {
+       "label": "Table 5, w/o Logic row",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "w/o Logic | 85.6 | 49.6 | 30.0 | 20.3 | -9.0 | +0.9"
+      },
+      {
+       "label": "Table 5, w/o Code row",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "w/o Code | 88.2 | 46.9 | 40.0 | 13.1 | -5.3 | +0.6"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Not every pair merges cleanly: a SynLogic game task cut math by 4.0% and itself by 6.0% when merged, and the score distributions of the two overlap in a t-SNE plot, which the paper uses as a practical heuristic for a safe pair.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "resulted in a performance decline of 4.0% on math and 6.0% on game"
+      },
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "there is a marked overlap between the distributions of the Game task and those of the Math and Code tasks"
+      },
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "the separation of score function distributions in the t-SNE latent space serves as a practical heuristic for determining task coexistence"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Summing the updates of the paper’s four tasks kept most of each task’s score, and the cosine between RL updates of different tasks averages around 10⁻⁵; a task that does overlap measurably hurts the merge.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "even Naive Parallel-RL (sum) allows different task updates ( $\\Delta W_{i}$ ) to coexist"
+      },
+      {
+       "label": "Section 3, Observation 2",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "the pairwise cosine similarity of $\\Delta W$ between different RL tasks is negligible, averaging around $10^{-5}$"
+      },
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2608.03573",
+       "quote": "resulted in a performance decline of 4.0% on math and 6.0% on game"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

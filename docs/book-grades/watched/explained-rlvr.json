@@ -1,0 +1,454 @@
+{
+ "slug": "explained-rlvr",
+ "title": "Verifiable Rewards",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "12cf8746d2d9c67e",
+ "watchedAt": "2026-12-29T13:30:54.113Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 4,
+ "scores": {
+  "accuracy": 7,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.44,
+ "pass": false,
+ "notes": {
+  "accuracy": "The arithmetic holds: the 31.5% start is the mean of the twelve listed chances (ch2 0:30), the one-pass-of-eight numbers give +2.65 and −0.38 (ch3 0:49–0:52), and 1−(1−0.376)^16 is 99.95% (ch1 1:33). It is held back by ch4 1:07–1:22, where a 5% hidden-test pass rate that the stage marks '(assumed)' is narrated as a finding, and by ch3 1:43, which calls one group and one comparison 'the whole update' of GRPO, though the real method also has a clipped ratio and a KL term.",
+  "depth": "The mechanisms are explained in order: best-of-n, the group-relative advantage, the batch-mean baseline, and the verifier ladder. The evidence is toy-only. No run reports real-model numbers, and the coverage curve misses the hard problems with near-zero pass rates that matter in practice. The cost of a group per prompt is named (ch3 at 1:39) but never quantified.",
+  "clarity": "Terms are defined on screen before they are used (policy, verifier, advantage, critic), and most sentences are short and speakable. Two lapses: ch3 at 1:19 ('The two pass rates belong to one run… with the division by the spread in place') is hard to follow by ear, and ch5 at 1:27 refers to 'the agent loop books' without saying what they are.",
+  "story": "The arc pays off well: 'you cannot sweet-talk a test suite' (ch1 1:33) returns as 'you can memorize one' (ch4 0:00), 'as long as the tests mean what we think' (ch2 1:57) is answered in ch4–5, and ch3 ends on 'Next chapter, we attack it'. 'Training a lock pick' (ch4 1:44–1:50) is a memorable closer. Ch5 recaps most of the book in its last minute, which softens the finish.",
+  "visual": "The frames are clean and consistent: the same tank-and-checklist vocabulary runs through all five chapters, and the final frames are tidy. Weak spots: the 80× beat (ch1 at 1:43–1:49) adds only a label over an unchanged scatter, the 'judge's top ranks' label sits on the dots (ch1 at 0:42), and some transient overlaps appear (ch2 at 1:53, a doc icon over 'only reward'; ch5 at 1:42, 'training time' over the chart floor).",
+  "sync": "Labels and numbers land within about 2 s of the words in almost every line: 38% at 0:29, 5% at 0:33, 84.6% at 1:25 in ch3, and the 'exploit passes 5%' change at about 1:20 (not early). Some stretches hold still while the narrator talks: ch2 at 1:38–1:49 keeps a settled 77.5% chart for about 11 s, and ch4 at 0:46–0:58 keeps a settled 300-step chart for about 12 s. The 'all 8 fail' picture comes about 3 s after 'everyone in the group fails' (ch3 at 0:54).",
+  "sound": "Whole chapters run 137–151 wpm, and each line runs 132–174 wpm, with most in the 154–168 band. The fastest lines (ch2 at 172, ch3 at 174) just pass the 170 limit. There are no slips, loudness is steady at about -17 LUFS, there is no music, and the longest pause is 1.6 s. The lines are written to be spoken, and the formulas stay off the voice.",
+  "curiosity": "Good hooks: the cliff at 83% (ch5 at 0:29), 'a lock pick, not a solver' (ch4 at 1:49), and Skalse's test (ch5 at 1:51). The Dr. GRPO caveat (ch3 at 1:19) points at a real open question. The cliff's position depends on the toy's made-up numbers, and nothing explains why the policy flips at 83% when the best honest strategy sits at 85% (ch5 at 0:43). A curious viewer will ask that."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:30",
+   "severity": "major",
+   "problem": "'By sixteen samples it is at 99.95 percent' and 'the curve is pure probability' rest on one pass rate (0.376) for every candidate and on independent draws. Real problems differ, and many have near-zero pass rates, so coverage saturates well below 99.95%. A viewer will take away that 16 samples nearly guarantees a correct answer.",
+   "fix": "Say that the chart assumes one pass rate and independent draws. Show a pool with mixed per-problem pass rates, or cite measured pass@k coverage for a benchmark (the Brown et al. coverage quote is the right source).",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "The book's own simulation numbers (0.62 at n = 8, 98% of winners confident nonsense, 0.02 at n = 256) are narrated as 'the familiar hill of doom'. Only a small 'our simulation' tag on the chart marks them, and the cited Figure 1 caption says only that gold reward rises and then falls.",
+   "fix": "Say 'in our simulation' in the narration, and cite the source only for the rise-then-fall shape.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The toy is 12 fixed strategies with one choice per attempt. Nothing says that GRPO updates the token probabilities of each sampled completion or drops the clipping and KL terms, so an expert would take the toy for a different algorithm.",
+   "fix": "Add one sentence at 0:30 or 1:01 saying what the toy drops from real GRPO.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:43",
+   "severity": "major",
+   "problem": "'One prompt, one group, one standardized comparison — that is the whole update' presents the toy's update as all of GRPO. The real objective also has a clipped probability ratio and a KL penalty to a reference model, and a viewer would learn the wrong algorithm.",
+   "fix": "Scope it to the toy ('the whole update in this toy') and add a line that real GRPO also clips the ratio and penalises drift from a reference model.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:07 and 1:50",
+   "severity": "major",
+   "problem": "The exploit's 5% pass rate under hidden tests is marked '(assumed)' on screen, but the narration presents it as the test's effect. The closing 'the only thing we changed was how hard the verifier is to fool… that one knob decided whether training produced a solver or a cheat' treats an assumed input as a finding.",
+   "fix": "Say 'assumed' in the narration and state that the outcome follows from that number. Or measure the rate by running the memorizer against held-out tests and show that result.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "The narration says the exploit's pass rate 'drops to five percent' under hidden tests as if it were an outcome. The stage marks it '(assumed)' from 1:13, but the narration does not, and the 'exploit is optimized to zero' result at 1:22 follows from that input alone.",
+   "fix": "Say 'we assume hidden tests cut the exploit to five percent', then note that any value below the honest 85% gives the same result, so the demonstration shows the mechanism rather than a measured rate.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "'Pass rates fell up to 28.9%' is a label over an unchanged scatter, so the picture does not show the drop the line describes.",
+   "fix": "Show the same candidates with the failing tests marked, or show the pass rate before and after the 80× tests.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The green 1−(1−p)^n curve is a formula with p = 0.376 and independent draws, not a run on the same candidates, yet the narration says 'same candidates, same pressure'. Only the brown curve carries 'our simulation'.",
+   "fix": "Label the green curve 'formula, independent draws' on screen and say so in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The 'judge's top ranks' and 'trained to reward persuasion' labels sit on top of the scatter points, which reduces legibility while the frame is still full of dots.",
+   "fix": "Move the labels off the cloud, or into a clear space above the dashed line.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "2:07",
+   "severity": "minor",
+   "problem": "The 'RLVR' title covers the checklist icon in the top left for about five seconds.",
+   "fix": "Shift the icon or the title so they do not overlap.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "'a coding benchmark's pass rates fell by up to 28.9 percent' does not say that the 28.9% is the pass@100 drop on HumanEval+.",
+   "fix": "Name HumanEval+ and say 'up to 28.9% at pass@100'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'judge's top ranks' is drawn over the scatter dots, and 'trained to reward persuasion' overlaps the dashed line and points at 0:49–1:02.",
+   "fix": "Move both labels into clear space.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "A doc icon crosses the 'only reward' label. In ch5 at 1:42, the 'training time: verifiable rewards' label sits on the chart floor where the exploit dots are.",
+   "fix": "Move both labels clear of the chart and the other labels.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The 77.5% chart and the 83% bar hold still for about 11 s while the narrator discusses them, so the stretch is static.",
+   "fix": "Animate the curve end or the probability mass during the caveat.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The fastest lines run 172 to 174 wpm (ch2 and ch3), just past the 170 limit.",
+   "fix": "Trim a clause from the fastest lines so they sit inside the band.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The line-4 citation (the 2407.21787 verifier sentence) does not support the toy's simulated pass-rate curve. The 31.5% start is checkable from the listed chances; the 77.5% and 83% endpoints are only simulation outputs.",
+   "fix": "Cite the toy's own definition for the figures, or mark the endpoints as simulation output with no literature source.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "Marked 'verified', but 'safer than a dense, gameable one, if slower to learn from' goes beyond the quote, which only says R1 abstains from neural reward models because they can be hacked.",
+   "fix": "Mark it as the author's judgement, or drop 'slower to learn from'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "'gradient' and 'policy gradient' are used without definition ('whether a gradient can climb on it'), so a newcomer cannot follow.",
+   "fix": "Add one clause: 'a gradient, the direction that raises the reward, step by step'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "'only way to earn reward: pass the tests' runs across the bars.",
+   "fix": "Set it above the bars.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'The two pass rates belong to one run of this book's own toy…' is hard to follow by ear. Beside ch2's 77.5% (400 steps, 16 samples, batch mean) and ch3's 84.6% (300 steps, groups of 8), it invites a comparison the book never makes.",
+   "fix": "Rewrite the sentence plainly. Say that the two runs differ in steps and group size and that they are not a test of one method against the other.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The 'all 8 fail' title cross-fades over the 'advantage' title for about one second, leaving two overlapping titles on screen.",
+   "fix": "Hold one title and fade the old one out before the new one fades in.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "Lines 2 and 3 cite Dr. GRPO's caption ('by removing the length and std normalization terms') for the std-normalised advantage. The formula's source is GRPO (2402.03300), and Dr. GRPO argues against that normalisation.",
+   "fix": "Cite 2402.03300 for the formula and keep Dr. GRPO for the 1:27 line.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The 'all 8 fail' title and the 'advantage =' title cross-fade over each other for about a second (1:03–1:04).",
+   "fix": "Hold each title until the other has gone.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The truth starts at 29.3% here, while ch2 and ch3 start at 31.5%. The narration never says that adding the exploit as a 13th strategy lowers the start.",
+   "fix": "Add: 'the exploit joins the mix, so the start drops to 29.3%'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The exploit's 3% true success is a made-up input (on screen: 'made-up example: 3% is assumed'), but the narration says 'fixed at three percent' with no word that it is assumed.",
+   "fix": "Add 'assumed' to the first line of the chapter.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Pays nearly as well as the best honest strategy' at 83% does not explain why the policy flips before the exploit reaches the honest 85%. The sampling noise of groups of 8 is the missing reason.",
+   "fix": "Name the noise, or say that the threshold is an observed result of the run rather than a rule.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'A type system… checks the exact property you stated' overstates what type systems check. 'A bug in the checker can let a false statement through' is not what the cited source says, which is that the design or the statement can be wrong.",
+   "fix": "Say that a type system checks the rules the language defines, and attribute the failure to a flaw in the statement or the design.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "'The same doctrine the agent loop books preach' refers to material the viewer may not have seen, and it is not explained.",
+   "fix": "Add a clause that defines the reference, or drop it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0 says the exploit's success is 'fixed at three percent', while the screen says 'a made-up example: 3% is assumed'. The 83% cliff and the 3.3% floor depend on that number.",
+   "fix": "Add 'assumed' to the narration, as the screen does.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The y-axis title changes from 'y: what the final policy truly achieves' to 'true accuracy' partway through the chapter, and the new title lands about 3.7 s after the word is spoken.",
+   "fix": "Keep one y-axis title for the whole chapter, or bring the change in with the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "'Skalse's test' is named without saying who Skalse is or what paper it comes from, and the 'agent loop books' reference at 1:27 points to material outside this book.",
+   "fix": "Add a short on-screen attribution for Skalse, and replace the series reference with a self-contained sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The ladder of tests (property, hidden, public, and the preference model) is drawn with icons so small that they cannot be read at stage size, and it is marked only as 'a sketch, not measured'.",
+   "fix": "Enlarge the ladder or cut it to the three rungs that carry the argument.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The policy flips 'near 83%', but the best honest strategy is at 85%. By the stated reward the exploit should not beat 85% at 83%, and 'pays nearly as well' does not explain a flip below the plateau.",
+   "fix": "Say the flip falls in the 83–85% band (sampling noise), or draw the 85% crossover on the chart.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:51",
+   "severity": "minor",
+   "problem": "'Skalse's test' is named without saying who Skalse is or which paper it comes from, though the sources cite arXiv 2209.13085.",
+   "fix": "Say 'Skalse and colleagues' test' and put the citation on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The 'true accuracy' axis label appears about 3.7 s after the words are spoken.",
+   "fix": "Show the label as the words are said.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:51",
+   "severity": "minor",
+   "problem": "'can the score rise while the goal falls?' sits over the faded chart line.",
+   "fix": "Clear the chart behind the question, or dim it further.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch1 1:33–1:48: 'By sixteen samples it is at 99.95 percent. You cannot sweet talk a test suite.' The same 4,000-dot cloud is on screen while the judge's curve falls to 2% and the test suite's climbs to 99.95%, and the 'ringed: passes, still buggy' example at 1:41 shows the limit of the check in the same frame. It is the clearest visual contrast in the book.",
+ "confidence": "High for what is on the pages: I read all 27 pages and the 15 per-second sheets. Medium for the simulation numbers, where I checked the arithmetic but did not re-run the runs. The audio is judged from the measured figures only, since I did not hear it. I did not open the grader-*.jsonl files in the folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The arithmetic holds: 31.5% is (2+5+…+85)÷12 (ch2 at 1:15), 99.95% is 1−0.624^16 (ch1 at 1:35), and the GRPO advantages +2.65 and −0.38 follow from a spread of 0.331 (ch3 at 0:49–0:57). The quoted sources support their lines. Two headline claims are overstated: ch1 at 1:30 presents 99.95% at n=16 as 'pure probability', which assumes one pass rate for every candidate and independent draws. ch4 at 1:50 says one knob 'decided' solver versus cheat, but the exploit's 5% pass rate under hidden tests is an assumed input, not a measured result.",
+   "depth": "The mechanisms are explained in order: best-of-n, the group-relative advantage, the batch-mean baseline, and the verifier ladder. The evidence is toy-only. No run reports real-model numbers, and the coverage curve misses the hard problems with near-zero pass rates that matter in practice. The cost of a group per prompt is named (ch3 at 1:39) but never quantified.",
+   "clarity": "Terms are defined on screen before they are used (policy, verifier, advantage, critic), and most sentences are short and speakable. Two lapses: ch3 at 1:19 ('The two pass rates belong to one run… with the division by the spread in place') is hard to follow by ear, and ch5 at 1:27 refers to 'the agent loop books' without saying what they are.",
+   "story": "The arc is clear: diagnosis and treatment (ch1), the loop (ch2), the group as critic (ch3), the verifier hacked (ch4), and the doctrine (ch5). 'You cannot sweet-talk a test suite' pays off in ch4 at 0:00 ('you can memorize one'), and ch2's question 'can a gradient climb on it?' (0:29) is answered. Ch5 repeats 'harder to game than the task' three times, which weakens the close.",
+   "visual": "The frames are clean and consistent: the same tank-and-checklist vocabulary runs through all five chapters, and the final frames are tidy. Weak spots: the 80× beat (ch1 at 1:43–1:49) adds only a label over an unchanged scatter, the 'judge's top ranks' label sits on the dots (ch1 at 0:42), and some transient overlaps appear (ch2 at 1:53, a doc icon over 'only reward'; ch5 at 1:42, 'training time' over the chart floor).",
+   "sync": "Labels and numbers land within about 2 s of the words in almost every line: 38% at 0:29, 5% at 0:33, 84.6% at 1:25 in ch3, and the 'exploit passes 5%' change at about 1:20 (not early). Some stretches hold still while the narrator talks: ch2 at 1:38–1:49 keeps a settled 77.5% chart for about 11 s, and ch4 at 0:46–0:58 keeps a settled 300-step chart for about 12 s. The 'all 8 fail' picture comes about 3 s after 'everyone in the group fails' (ch3 at 0:54).",
+   "sound": "Whole chapters run 137–151 wpm, and each line runs 132–174 wpm, with most in the 154–168 band. The fastest lines (ch2 at 172, ch3 at 174) just pass the 170 limit. There are no slips, loudness is steady at about -17 LUFS, there is no music, and the longest pause is 1.6 s. The lines are written to be spoken, and the formulas stay off the voice.",
+   "curiosity": "Good hooks: the cliff at 83% (ch5 at 0:29), 'a lock pick, not a solver' (ch4 at 1:49), and Skalse's test (ch5 at 1:51). The Dr. GRPO caveat (ch3 at 1:19) points at a real open question. The cliff's position depends on the toy's made-up numbers, and nothing explains why the policy flips at 83% when the best honest strategy sits at 85% (ch5 at 0:43). A curious viewer will ask that."
+  },
+  {
+   "accuracy": "The arithmetic holds: the 31.5% start is the mean of the twelve listed chances (ch2 0:30), the one-pass-of-eight numbers give +2.65 and −0.38 (ch3 0:49–0:52), and 1−(1−0.376)^16 is 99.95% (ch1 1:33). It is held back by ch4 1:07–1:22, where a 5% hidden-test pass rate that the stage marks '(assumed)' is narrated as a finding, and by ch3 1:43, which calls one group and one comparison 'the whole update' of GRPO, though the real method also has a clipped ratio and a KL term.",
+   "depth": "Best-of-n selection, the group-relative advantage, the all-fail zero-advantage edge case (ch3 0:58–1:04) and the sparse-versus-dense reward trade-off (ch2 0:16–0:30) are real mechanisms with numbers. It stays a toy: a book about test suites shows no test code, and the GRPO account omits clipping and the KL term, so an expert gets the idea but not the full update.",
+   "clarity": "Each beat carries one idea, and the on-screen formulas (ch3 0:37–0:58) make the advantage concrete. A newcomer is left with unresolved references: 'Skalse's test' (ch5 1:44) is never introduced, and 'the agent loop books' (ch5 1:27) points outside this book. A few sentences, such as ch1 1:49 and ch4 1:50, run long for the ear.",
+   "story": "The arc pays off well: 'you cannot sweet-talk a test suite' (ch1 1:33) returns as 'you can memorize one' (ch4 0:00), 'as long as the tests mean what we think' (ch2 1:57) is answered in ch4–5, and ch3 ends on 'Next chapter, we attack it'. 'Training a lock pick' (ch4 1:44–1:50) is a memorable closer. Ch5 recaps most of the book in its last minute, which softens the finish.",
+   "visual": "The charts and icons read at stage size, the toy bars in ch2–3 carry the idea without words, and most last frames are clean. It is held back by clutter: 'judge's top ranks' and 'trained to reward persuasion' sit on the ch1 scatter (0:42–0:55), the yellow rings at 1:14 cover the whole cloud, the RLVR title hides its checklist icon (2:07–2:12), and the ch5 ladder uses icons too small to judge.",
+   "sync": "Labels land close to the words, with a median delay of 0.2–0.4 s and no number shown before it is said (ch1 0:33, ch2 1:15, ch4 0:45); the ch3 pass rate counts up with the narration (1:19–1:25). It is held back by a ch5 y-axis label that changes from 'y: what the final policy truly achieves' to 'true accuracy' at 0:59, and by a ch3 cross-fade at 1:04 where two titles overlap for about a second.",
+   "sound": "The recording is steady: line pace 132–168 wpm, whole chapters 137–151, no slips in any chapter, about −17 LUFS, and a longest pause of 1.58 s. The script is written for the ear, with numbers spoken in words ('eighty three percent', 'zero point three three'). The unexplained name 'Skalse' is the only pronunciation risk the script leaves unhandled.",
+   "curiosity": "'Can raising the check's score ever lower the true goal?' (ch5 1:44) and the 'lock pick, not a solver' model (ch4 1:44–1:50) give the viewer something to carry away. The on-screen 'a later paper drops ÷ spread (not run here)' (ch3 1:27) points to the next question. No test file or real benchmark failure is shown, so there is no code to go and look at."
+  },
+  {
+   "accuracy": "Most concrete claims trace to their quotes, and the arithmetic holds: a group of 8 with one pass gives mean 0.125, spread 0.331, and advantages +2.65 and −0.38 (ch3 0:39–0:57); 1−(1−0.376)^16 = 99.95% (ch1 1:35). Held back by ch1 1:03–1:20, where the book's own simulation numbers (0.62 at n = 8, 98% of winners confident nonsense) are narrated as 'the familiar hill of doom' and only a small 'our simulation' tag marks them. A few citations also support a different sentence than the one they sit under (ch3 0:26–0:39, ch2 0:16–0:30).",
+   "depth": "The mechanisms are real: the group-relative advantage, the pass@n curve, and the verifier-hardening result are all shown with their numbers, and the edge case of zero spread is handled. It stays at 6.5 because the toy is a 12-strategy bandit with one choice per attempt, and the book never says what GRPO does at token level or which terms (clipping, KL) it drops (ch2 0:30, ch3 0:39). There are no examples of real hacking beyond the toy.",
+   "clarity": "Terms are defined on screen (policy, verifier, critic, advantage, spread, the 1−(1−p)ⁿ formula), and sentences are short enough to follow by ear. Held back by 'gradient' and 'policy gradient' used with no definition (ch2 0:22–0:30), 'Skalse's test' named without introduction (ch5 1:51), and a start of 29.3% in ch4 against 31.5% in ch2 and ch3 with no explanation (ch4 0:45).",
+   "story": "A strong arc: ch1 sets up the judge that gets sweet-talked; ch2 states the caveat 'as long as the tests mean what we think' (ch2 1:57); ch4 pays it off with the exploit; ch5 closes on the 'harder to game than the task' line that ch4 introduced. Each chapter hands off by name, and the closing lines are memorable. The ch5 recap (1:27–2:14) repeats earlier ground.",
+   "visual": "The pictures carry the ideas: the bar drain (ch2 1:17–1:33), the group of eight with +2.65 and −0.38 (ch3 0:39–0:57), the widening gap between the two curves (ch4 0:45), and the cliff (ch5 0:29–0:58). Frames are clean at the end of each line and nothing is clipped. Held back by overlaps: labels over scatter dots and the dashed line (ch1 0:42–1:02), 'only way to earn reward' across the bars (ch2 1:53–2:01), and 'Skalse's test' over the faded chart (ch5 1:51–1:56). The ch5 proof-checker ladder is too small to read.",
+   "sync": "Labels land on their word or within half a second (median 0.4 s in ch1, 0.2 s in ch2), and the 4,000 count-up starts as its line does (ch1 0:17). The per-second sheets show motion throughout, with no stretch of more than a few seconds still. The one clear miss is ch5 0:57: the 'true accuracy' label appears 3.7 s after the words are spoken.",
+   "sound": "Pace is within the 110–170 band for every chapter (137–151 wpm), with lines timed at 132–172. Loudness is steady at about −17 LUFS, pauses are at most 1.58 s, and no word slipped. The script is written for the ear: 'Sideways… Upward…' and the acronyms are spelled out. One line in ch3 reads at 174 wpm, just above the band. There is no music, which the player allows.",
+   "curiosity": "The book leaves sharp questions and an image to keep: 'can raising the check's score ever lower the true goal?' (ch5 1:51), and 'otherwise you are training a lock pick' (ch4 1:34). It stops short of the code: no real test suite, verifier or training loop is shown, so the viewer has no reason to open the repository."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.31,
+   "scores": {
+    "accuracy": 6,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 4,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

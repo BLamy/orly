@@ -1,0 +1,406 @@
+{
+ "slug": "kimi-k3",
+ "title": "A Million Tokens Deep",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "c9cd8358251c9189",
+ "watchedAt": "2026-12-29T12:24:56.784Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 8.5,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 7,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Every quoted claim I checked matches its source and the arithmetic holds: the gate floor and e^80 bound (ch1 0:34-0:50), 7 × 12 + 9 = 93 with 9 sources (ch2 0:51-1:01), 3,584 latent width (ch3 0:14), 4 × 25 = 100 (ch3 0:41-0:46), and 2,560 = 5 × 512 (ch4 1:25). It is held back by three points: the 0.1-per-step retention example (ch1 0:32) and the 3,300-token match (ch4 1:15) are invented illustrations, labelled as examples but not from the paper; the post-balancing loads of 2, 2, 2, 2 (ch3 1:00) are not in any quoted source; and 'score margin' (ch3 0:53) is not the source's 'router-score quantile'.",
+  "depth": "The mechanisms are real and checkable: the decay and rescaling bound (ch1 0:26-0:50), block residuals (ch2 0:41-1:11), the expert-load balancing (ch3 0:49-1:01), and the prefix fallback (ch4 1:20-1:34). What is missing is cost. Ch1 0:42 floors log-decay at -5, so a head can erase at most about 99.3% of its state per token. The book never says what that limit costs, or whether the paper measures it. Ch2 0:55 says block residuals keep 'most of the benefit' but gives no figure.",
+  "clarity": "Most terms are defined on screen (chunk, state S, tile, microVM, dirtied page), and the narration is speakable. Undefined jargon piles up in ch4: 'prefill' (narrated from about 1:19) and the 512-token blocks behind '12 × 512 = 6,144' (1:15) are never explained. The ch2 'embedding' chip (0:58) and the ch3 'SiTU-GLU' label (0:41) are also introduced without a gloss.",
+  "story": "The state idea carries the book: state across tokens (ch1), across depth (ch2), across agent time (ch4). The closing line in ch4 ('keeps the right state alive instead of rebuilding the past') pays it off, and ch2 closes with a parallel frame ('across depth: layers look back' beside 'across time: tokens look back'). Ch3, on expert routing, is a detour that doesn't connect to the state thread, and the ch1 question ('too long for every position to compare') is only answered implicitly.",
+  "visual": "The frames are clean, uncluttered and never clipped. The tile and triangle diagrams in ch1, the score-margin histogram with its bias line (ch3 0:57-1:01), and the lock on the weight path (ch3 1:04-1:09) carry the idea. Two weak spots: ch2's 'fades at every merge' (0:12) is only captioned, since the stream barely changes between frames and the detail chip sits on the layer-4 plate; and ch4's request lines (0:36-0:44) have no labels or numbers, so 'lowers concurrency' cannot be seen.",
+  "sync": "Labels land 0.3-0.5 s after their word in ch1-3 (median), no number appears early, and the picture stayed within 31-52 ms of the sound. No chapter has a still stretch. What is narrated but not shown is the ch2 fade and the ch4 throttle, which is a meaning gap more than a timing one.",
+  "sound": "Pace stays in the 110-170 band for every chapter (overall 114, 126, 120 and 119 wpm; lines 109-168), with no slips, pauses under 1.6 s, and levels near -17 LUFS. Numbers are spoken in full. Points lost: 'BF16' and 'AgentENV' are said as written with no spoken form, and ch4 line 8 packs two ideas into one long sentence. I could not hear the recording, so this rests on the measurements.",
+  "curiosity": "Each chapter leaves a usable mental model: a state that forgets, writes and reads (ch1), retrieve-weight-combine across depth (ch2), a bias that chooses experts but never weighs them (ch3 1:02-1:09), and a fallback to the longest shared checkpoint (ch4 1:15). The closing does not leave a sharp open question, so the pull to look at the code is moderate."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "'1 ÷ Γ = 1,000' stays on screen while '39 steps of × 0.1: 10³⁹' appears below it. The three-factor example and the 39-step overflow read as one chain, though they are two different examples.",
+   "fix": "Give the 39-step overflow its own panel, or clear the three-factor numbers before the 39-step line appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "The -5 floor is presented only as a win. It means each head can erase at most about 99.3% of its state per token, and the book never says what that costs.",
+   "fix": "Add one beat after 'new: floor at -5': what the floor costs, and whether the paper measures it. Use only the Eq. 5 bound, which is in the quotes.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:12",
+   "severity": "major",
+   "problem": "The caption 'fades at every merge' is not shown. The stream barely changes between 0:11 and 0:14, and the 'layer 3's detail' chip sits on the layer-4 plate, not on layer 3.",
+   "fix": "Draw the chip on layer 3's plate and dim it as it passes each later layer (for example 100%, 50%, 25%), so the fade is visible.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "The frame labels 'layer 3's detail' as fading 'at every merge', which states as fact a mechanism the paper does not describe. The source calls a single residual stream a bottleneck 'reminiscent of RNNs over time'.",
+   "fix": "Mark the fading as the book's model (e.g. 'a picture of the bottleneck') or soften it to 'can fade', keeping the quote as the source.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "'score margin' and 'target load' are never defined in the narration. The histogram's axes are unlabeled, so 'bias line: exactly 2 bars above it' has no referent for a newcomer.",
+   "fix": "Add one spoken sentence: each expert's bias is adjusted until exactly its target number of tokens sits above the line. Label the x-axis 'score, per token'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "major",
+   "problem": "The chapter never links to chapter 1, though both bound a quantity to keep numbers in range. The arc breaks here.",
+   "fix": "Make the callback explicit in the narration, e.g. 'the same bound-what-can-blow-up idea as chapter 1', at the tanh-cap line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "'Lowers concurrency' (0:36-0:44) rests on unlabelled request bars and a dashed group. No number changes and no threshold is crossed on screen, so the throttle cannot be seen working.",
+   "fix": "Show concurrency as a number (for example 8 to 5) that drops at the moment cache use crosses a marked threshold, and label the request lines.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "'12 × 512 = 6,144' appears without saying what 512 counts, and 'prefill' is never defined, so a newcomer cannot follow the example.",
+   "fix": "Add one spoken sentence: the cache is cut into 512-token blocks, and prefill is the step that reads tokens back into the cache.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "'lowers concurrency' is the only action in the scheduler line, and the concurrency sketch barely changes. Only the cache gauge moves visibly, so the picture does not show the scheduler acting.",
+   "fix": "Show concurrency as a countable number (for example 8 → 5 requests) that drops on 'lowers', and tie it to the cache gauge crossing a threshold.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "major",
+   "problem": "'Prefilled again' and 'hybrid prefix' are never defined, and neither is 'KV cache'. A newcomer cannot follow the fallback logic.",
+   "fix": "Add a short on-screen gloss, such as 'prefill = recompute the prompt's state from its tokens', the first time the word appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "The close is a summary with no open question, so the viewer leaves with nothing to look up.",
+   "fix": "End on a question the paper leaves open, such as how much of the prefix a typical turn actually reuses. Keep the summary line before it.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The example uses a retention of 0.1 per step, which the paper never uses, so a viewer may take 0.1 as a typical value.",
+   "fix": "Label the numbers as invented for illustration, or use a realistic retention and say so.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'BF16' is said as written, with no spoken form, and a listener may mishear it.",
+   "fix": "Say 'B F sixteen' once where the term first appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'BF16' is spoken at 0:44 ('inside the BF16 dynamic range') before its definition ('a 16-bit number format') appears on screen at 0:47.",
+   "fix": "Say the definition in the narration: 'a 16-bit format, BF16'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The lower-triangle decay cells are dark brown on near-black, so the low-decay part of the example is hard to see.",
+   "fix": "Raise the minimum brightness of the decay colour scale so every cell reads on black.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'Gated MLA' and 'MLA' appear on screen and are never explained.",
+   "fix": "Add a gloss such as 'Gated MLA = full attention over all positions' on the first appearance.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 'embedding' source chip is never defined in the narration or on screen.",
+   "fix": "Say 'the embedding, the input layer' once when the chip first appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'the paper gives no share' sits under 'blocks: most of it, not all' and reads like a missing value or an error on the stage.",
+   "fix": "Reword to 'the paper does not measure this share', or drop the label and say it in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "'That makes depth behave like recurrence' states as fact what the source calls 'reminiscent of RNNs over time'.",
+   "fix": "Say 'works a bit like a recurrence over layers' and keep the on-screen label as 'like'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'The paper gives no share' sits under 'most of the benefit' with no explanation, so the viewer cannot tell what share is missing.",
+   "fix": "Replace it with 'the paper doesn't say how much is lost', which says what the gap is.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The narration says 'score margin', while the quoted source says 'router-score quantile'. The on-screen 'score margins' histograms (0:54) do not tie back to the source term.",
+   "fix": "Use 'router-score quantile', or define the margin in one clause the first time it is used.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'Loads 4, 3, 1, 0 → 2, 2, 2, 2' is not in any quoted source. The quotes only give the starting loads.",
+   "fix": "Quote the figure caption's balanced result, or show the arithmetic on screen: 8 tokens ÷ 4 experts = target load 2.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The 'SiTU-GLU' label is a name the narration never uses, and it is not glossed.",
+   "fix": "Say 'SiTU-GLU, the capped gated unit' when the label appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'SiTU-GLU' appears on screen and is never explained, so a viewer cannot tell what it names.",
+   "fix": "Name it once in the narration, or describe it as 'a gated unit with both branches capped'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'SiTU-GLU' appears only on screen, is never spoken, and is not in the quoted caption, which names SwiGLU.",
+   "fix": "Confirm the paper's name. If it is the capped SwiGLU variant, say 'capped SwiGLU' in the narration and spell the name out on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The example says '3,300 tokens match', but the hit triangle sits at 2,560 and the blue cache bars run to 3,072. The marker and the label disagree.",
+   "fix": "Mark 3,300 on the strip, and mark the 2,560 hit separately with its own label.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'S + its cache blocks travel together' sits on top of the GPU block row and the S coin at 0:29, so the label and the blocks are hard to read together.",
+   "fix": "Move the label below the CPU pool or the GPU row, clear of the blocks.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "A red X beside the snapshot marker reads as 'rejected' rather than 'recovery point', which contradicts the narration.",
+   "fix": "Use only the green return arrow for recovery, or label the X 'failed run'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'Resume takes forty-nine milliseconds' drops 'as low as', which the paper uses for both figures and the on-screen 'best case' label keeps.",
+   "fix": "Say 'resume takes as little as forty-nine milliseconds'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The label 'S + its cache blocks travel together' is drawn over the GPU's blue blocks for about a second.",
+   "fix": "Move the label below the CPU pool line, clear of the blocks.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The narration says 'lowers concurrency', but the lines of requests do not visibly drop, so the viewer cannot see the change.",
+   "fix": "Animate the request lines shrinking in step with the word 'lowers'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'AgentENV' is an unexpanded name in the narration. Its spoken form is unclear, and no quote confirms the name.",
+   "fix": "Check how the TTS reads it, add a phonetic respelling if needed, and confirm the name against the paper.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 1:02–1:09: the 'choose with: score + bias' path and the 'weigh with: score only' path, with a lock reading 'no bias here' and 'gradients: untouched'. In one frame it shows a non-obvious fact, that the bias moves which experts a token goes to without changing how much each one counts, and the narration names it cleanly.",
+ "confidence": "High on the visuals and the stage numbers: I read all 25 big pages and all eight small-picture sheets and recomputed the arithmetic. I took the quotes as matched by the program, not checked against the papers myself. Medium on sound: I had only the measured figures, not the audio, so I could not judge pronunciation, breath or delivery. The small sheets were judged for motion only, not for detail.",
+ "each": [
+  {
+   "accuracy": 8.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 6.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8,
+   "depth": 8,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Every quoted claim I checked matches its source and the arithmetic holds: the gate floor and e^80 bound (ch1 0:34-0:50), 7 × 12 + 9 = 93 with 9 sources (ch2 0:51-1:01), 3,584 latent width (ch3 0:14), 4 × 25 = 100 (ch3 0:41-0:46), and 2,560 = 5 × 512 (ch4 1:25). It is held back by three points: the 0.1-per-step retention example (ch1 0:32) and the 3,300-token match (ch4 1:15) are invented illustrations, labelled as examples but not from the paper; the post-balancing loads of 2, 2, 2, 2 (ch3 1:00) are not in any quoted source; and 'score margin' (ch3 0:53) is not the source's 'router-score quantile'.",
+   "depth": "The mechanisms and numbers are there: BF16 overflow arithmetic (ch1 0:32), block counts and O(L·d) versus O(N·d) memory (ch2 0:37-1:08), and the 133 ms and 49 ms latencies (ch4 0:58-1:02). It stops short of the trade-offs an expert would press on: what the −5 floor costs in expressivity, what the eight-block split costs in quality (ch2 0:55 says 'the paper gives no share'), and why the latent width is half. The chapters explain how the parts work and leave out what they cost.",
+   "clarity": "Most terms are defined on screen (chunk, state S, tile, microVM, dirtied page), and the narration is speakable. Undefined jargon piles up in ch4: 'prefill' (narrated from about 1:19) and the 512-token blocks behind '12 × 512 = 6,144' (1:15) are never explained. The ch2 'embedding' chip (0:58) and the ch3 'SiTU-GLU' label (0:41) are also introduced without a gloss.",
+   "story": "The chapters link: the 93 layers recur in ch1 and ch2, state S from ch1 returns in ch4, and ch4's 'layers: block summaries' pill points back to ch2. But the opening question (a million tokens is too long to compare everything) is only paid off in ch4, and ch3 on experts connects to nothing before it. The closing line 'keeps the right state alive instead of rebuilding the past' summarises rather than landing an image.",
+   "visual": "The frames are clean, uncluttered and never clipped. The tile and triangle diagrams in ch1, the score-margin histogram with its bias line (ch3 0:57-1:01), and the lock on the weight path (ch3 1:04-1:09) carry the idea. Two weak spots: ch2's 'fades at every merge' (0:12) is only captioned, since the stream barely changes between frames and the detail chip sits on the layer-4 plate; and ch4's request lines (0:36-0:44) have no labels or numbers, so 'lowers concurrency' cannot be seen.",
+   "sync": "Labels land 0.3-0.5 s after their word in ch1-3 (median), no number appears early, and the picture stayed within 31-52 ms of the sound. No chapter has a still stretch. What is narrated but not shown is the ch2 fade and the ch4 throttle, which is a meaning gap more than a timing one.",
+   "sound": "Pace stays in the 110-170 band for every chapter (overall 114, 126, 120 and 119 wpm; lines 109-168), with no slips, pauses under 1.6 s, and levels near -17 LUFS. Numbers are spoken in full. Points lost: 'BF16' and 'AgentENV' are said as written with no spoken form, and ch4 line 8 packs two ideas into one long sentence. I could not hear the recording, so this rests on the measurements.",
+   "curiosity": "Each chapter leaves a usable mental model: a state that forgets, writes and reads (ch1), retrieve-weight-combine across depth (ch2), a bias that chooses experts but never weighs them (ch3 1:02-1:09), and a fallback to the longest shared checkpoint (ch4 1:15). The closing does not leave a sharp open question, so the pull to look at the code is moderate."
+  },
+  {
+   "accuracy": "Every number on the stage recomputes correctly: 10^12 pairs, 16 × (−5) = −80, 1÷Γ < e^80 inside BF16 range, 896/16 = 56 ('1 in 56'), 7,168×16 = 114,688, 16×3,584 = 57,344, 4+3+1+0 → 2+2+2+2, 7×12+9 = 93, 12×512 = 6,144, 2,560 = 5×512, 3,300−2,560 = 740. Quotes support the lines. Held back by ch2 0:08–0:15 ('layer 3's detail fades at every merge' is shown as fact, but the paper only calls the residual stream a bottleneck), ch1 1:09–1:14 ('favors recent tokens' stretches the source's 'recency-aware'), and ch3 1:02–1:09 ('the router's learned gradients' misstates an unaltered optimization).",
+   "depth": "Strong mechanism-level content: the BF16 overflow arithmetic (ch1 0:27–0:50), why a floor at −5 bounds a 16-token tile, the block-summary memory trade (ch2 1:01–1:11, 93 vs 9 sources), two shared experts plus a 3,584-wide routed path (ch3 0:14–0:31), and the cache-boundary fallback with its 740 redone tokens (ch4 1:15–1:25). It stops short of costs: nothing says what the −5 floor gives up in forgetting speed, or what balancing costs in routing quality.",
+   "clarity": "Most narration is speakable and each beat has one idea. Held back by ch1 0:30–0:34, where '1 ÷ Γ = 1,000' stays on screen as '39 steps of × 0.1: 10³⁹' appears, so two different examples read as one chain; ch3 0:54–1:01, where 'score margin' and 'target load' are never defined and the histogram axes are unlabeled; and ch2 1:00–1:11, where 'the paper gives no share' reads like a missing value. 'BF16' is spoken at 0:44 before its definition appears at 0:47, and 'SiTU-GLU' is never explained.",
+   "story": "The state idea carries the book: state across tokens (ch1), across depth (ch2), across agent time (ch4). The closing line in ch4 ('keeps the right state alive instead of rebuilding the past') pays it off, and ch2 closes with a parallel frame ('across depth: layers look back' beside 'across time: tokens look back'). Ch3, on expert routing, is a detour that doesn't connect to the state thread, and the ch1 question ('too long for every position to compare') is only answered implicitly.",
+   "visual": "Most frames are legible and clean, and the final frame of every chapter is clean. The expert fan (ch3 0:07–0:30), the dense/tiled triangle (ch1 0:55–1:00) and the 'no bias here' lock (ch3 1:04–1:09) carry their ideas. Weaker: the ch4 scheduler sketch at 0:36–0:45, where 'lowers concurrency' is barely visible; the six-square 'depth ≈ recurrence' row in ch2 0:08–0:15; and the ch4 1:35 summary chips, which mostly restate labels. The ch4 0:27–0:31 label sits over the GPU blocks.",
+   "sync": "Measured sync is excellent: the picture stays within 52 ms of the voice, and stage labels appear about 0.3–0.5 s after the word they name, never before a number is spoken. Motion lands on the words in ch1 (e.g. 'orange diagonal' at 0:51), ch3 ('choose with score + bias' at 1:02) and ch4 ('2,560' at 1:25). Small deductions for ch2 1:11–1:16, where about five seconds of unlabeled cells sit before 'across depth' appears, and for the scheduler's dim motion in ch4.",
+   "sound": "Pace is inside the 110–170 wpm band in every chapter (per-line range 109–168), with no slips and even loudness (−17.3 to −17.4 LUFS, peaks about −1.6 dB). Pauses run up to 1.56 s. Spoken sentences are short. Pronunciation risks are not handled in the script: 'BF16', 'AgentENV', 'microVM' and 'Γ' are spoken or implied without a spoken gloss, and 'e^80' and '10^39' appear only on screen.",
+   "curiosity": "The lines a viewer would carry out are sharp: that a log-decay floor of −5 keeps a 16-token tile inside BF16 range (ch1 0:45–0:50); that the bias moves tokens without touching the weights or the router's training (ch3 1:02–1:09); and that a cache hit falls back to the last boundary holding both caches (ch4 1:15–1:25). Each one makes a viewer want to open the code."
+  },
+  {
+   "accuracy": "Every number I rechecked holds: 16 of 896 is 1 in 56; 7,168 × 16 = 114,688; 3,584 × 16 = 57,344; 4 × 25 = 100; 16 × (-5) = -80; 10^39 against BF16's 3.4 × 10^38; 7 × 12 + 9 = 93; 133 ms and 49 ms; 2,560 = 5 × 512; 3,300 - 2,560 = 740. Each claim traces to its quote. Three small overstatements: ch2 0:08 says depth 'behaves like recurrence' where the quote says 'reminiscent of RNNs'; ch4 0:56 drops the 'as low as' that the paper and the on-screen 'best case' label keep for the 49 ms resume; ch3 0:41 shows 'SiTU-GLU', a name the quoted caption does not use (it says SwiGLU).",
+   "depth": "The mechanisms are real and checkable: the decay and rescaling bound (ch1 0:26-0:50), block residuals (ch2 0:41-1:11), the expert-load balancing (ch3 0:49-1:01), and the prefix fallback (ch4 1:20-1:34). What is missing is cost. Ch1 0:42 floors log-decay at -5, so a head can erase at most about 99.3% of its state per token. The book never says what that limit costs, or whether the paper measures it. Ch2 0:55 says block residuals keep 'most of the benefit' but gives no figure.",
+   "clarity": "Narration sentences are short and speakable, and each beat is drawn as it is said. Undefined terms hold it back: 'prefilled' and 'hybrid prefix' (ch4 1:14-1:34) are never explained, and 'KV' and 'cache' are never defined. 'Gated MLA' (ch1 1:05) and 'SiTU-GLU' (ch3 0:41) appear without definition. Ch1 0:26 stacks 'reciprocal rescaling' and 'finite precision' into one dense sentence.",
+   "story": "The four chapters cover four parts of one model: attention, depth, experts, serving. Ch4's close ('Across tokens, layers, and agent time', 4:34 on screen) pays off ch1 and ch2, and 'up to 1M tokens' answers ch1's opening. Ch3 is isolated: it never calls back to ch1's idea of bounding what can blow up, though its tanh cap (ch3 0:38) does exactly that.",
+   "visual": "Strong frames carry the idea: the red OVERFLOW bar (ch1 0:33), the -5 floor curve (0:42), the orange diagonal replaced by dense Tensor Core blocks (0:51-0:59), the expert loads 4,3,1,0 becoming 2,2,2,2 (ch3 0:49-1:01), and the 133 ms vs 49 ms bars (ch4 0:58-1:04). Weaker: the dark decay cells on black are barely visible (ch1 0:28); the label 'S + its cache blocks travel together' sits over the GPU blocks (ch4 0:29); and the concurrency drop the narration describes is not visible (ch4 0:40-0:45).",
+   "sync": "Labels trail their words by 0.3-0.5 s and none come early. The overflow stamp, the -5 floor, the 2,560 restore and the 133/49 ms bars all land on the words that name them. Long still stretches are absent (0% still in every chapter).",
+   "sound": "Pace is 114-126 wpm per chapter and 109-168 per line. Every word was heard as written, loudness is steady at -17.3 to -17.4 LUFS, and the longest pause is 1.56 s. Deductions: 'AgentENV' (ch4 0:44) and 'BF16' and 'tanh' are not written for the ear, and ch1 0:26 and ch4 1:20 stack jargon into long lines. I did not hear the recording; this is judged from the measurements.",
+   "curiosity": "Good mental models: the fixed-size state S (ch1 0:09), one stream against block summaries (ch2 0:00-0:07), and 'three of four layers favor recent tokens' (ch1 1:09). The book closes on a summary (ch4 1:34) with no open question. The paper's own gaps, such as the cost of the -5 floor and the unquantified block-residual benefit, are questions it could have posed."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 7,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 8.5,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

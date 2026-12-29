@@ -1,0 +1,366 @@
+{
+ "slug": "prompt-caching",
+ "title": "Prompt Caching",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "3e17d9cc7a798920",
+ "watchedAt": "2026-12-29T13:28:42.521Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 8,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "The stage arithmetic holds: 175,000 uncached against 53,150 cached (about 70% off), 100 ÷ 11.15 ≈ 9×, and a crossover near n ≈ 1.28 (ch4 0:48, ch5 1:02). The ch1 line 5 source note is wrong, and it is visible to viewers: it says turn six is '57 cells, 53 of which were on turn five's tape' and '145 of the 207 billed cells are repeats', but the stage shows turn six as 19 cells with 16 seen before, and turns one to six bill 69 cells, 50 of them repeats (ch1 0:55). The ch5 on-screen 'turn 10: 4,150 + 300 × 8 = 6,550' gets the right total, but the formula does not follow from the model (0:58).",
+  "depth": "The mechanisms are concrete: the 20-block lookback (ch2 0:25), invalidation that cascades from the changed level down, the five-minute fuse that resets on each hit (ch3 0:43), up to four markers, and a usage block split by tier. It stops short where an expert would press. At ch3 1:15 the one-hour tier is 'twelve times the patience' at write ×2, with no comparison to the five-minute tier's ×1.25 plus a re-write after a quiet gap. The ch5 agent is disclosed as made up, so it shows the arithmetic but no real-world trade-off.",
+  "clarity": "Each chapter runs on one metaphor (tape, shelf, fuse, staircase), and the narration is short, speakable and mostly one idea per beat. Two terms reach the ear without a definition: 'hash' (ch2 0:25) and 'block' (ch2 0:12, ch3 0:00), which appears only as the on-stage label '1 cell = 1 block'. The tape and shelf metaphors also shift between ch1 and ch3 with no bridge.",
+  "story": "The 175,000 re-read tax planted at ch1 1:31 returns as the uncached bill of the ch5 agent at 1:02, so the question from chapter 1 is answered with the same numbers. Each chapter ends on a hook into the next ('and it is next', 'Next: what those three lines actually cost', 'Next, we run a real agent'). The closing line, 'stop paying the model to re-read what it has already read', is worth remembering.",
+  "visual": "Most frames carry the idea without the caption: the staircase, the shelf's hit and miss colouring, the crossover chart and the fuse clock. The weak frames are in ch3 at 0:50–1:12, where 'clock sped up' is printed over 'fuse back to 5:00', 'busy = warm' and 'expired' so the words collide; and in ch4 at 0:49–0:52, where the no-cache line runs through 'request 2: 2 vs 1.35'. The ch2 cache-miss estimate is shown only as a bracket, with the figure left to the caption.",
+  "sync": "Labels land 0.1–0.3 s after their words and the motion starts on the words (the tape filling, the 4,000 and 7,000 reads, the 175,000 bar). The gap is ch5 1:12–1:22: the two bills stay still for about ten seconds while the narration moves from the 70% comparison to the model skipping the re-read. Nothing else in the book sits still during a spoken line.",
+  "sound": "The recording is clean: 146–150 wpm across each chapter, every word heard as written, no slips, pauses of 1.9 s at most, and no music to compete with the voice. Line pace clusters at 165–168 wpm, near the top of the 110–170 band, and 19 lines needed time-stretching to get there. The script is written for the ear ('one hundred seventy five thousand', 'cache creation tokens' spelled out, 'type ephemeral' sounded out). At −17.4 LUFS it runs a little quiet.",
+  "curiosity": "The staircase and the crossover give a usable mental model, and the ch5 bill makes it tangible. A viewer will want to know when the one-hour tier pays back, and the book leaves that open. The wire-level JSON appears once (ch3 0:14), and the code is reached only through the sources list under the video, so the urge to open the code is weaker than it could be."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "The line 5 source note, which viewers can read under the video, gives false numbers: turn six is '57 cells, 53 of which were on turn five's tape' and '145 of the 207 billed cells are repeats'. The stage shows turn six as 19 cells (19,000 tokens) with 16 seen before, and turns one to six bill 69 cells in all, 50 of them repeats.",
+   "fix": "Correct the note to 19 cells, 16 seen before, and 50 of 69 billed cells (about 72%) are repeats. Check the numbers in every inferred note against the stage.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:46",
+   "severity": "major",
+   "problem": "The 'change the tools: miss from there on' frame keeps the first two tool cells as cache hits. That contradicts the chapter's own 0:43 frame, where a tool reorder misses the whole cache, and the cited rule that changing tool definitions invalidates the entire cache. A viewer would learn that a partial tool edit keeps the earlier tools cached.",
+   "fix": "Make the tool-change frame red from the first cell, as at 0:43, and keep one rule across the chapter: a tool change misses everything.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The 'clock sped up' label is printed over 'fuse back to 5:00' (50.5–54.5 s), over 'busy = warm' (56.5–66.5 s) and over 'expired' (67–72 s), so the words collide and are hard to read.",
+   "fix": "Pin 'clock sped up' to a fixed spot clear of the countdown, or hide it during those beats.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "The one-hour tier is introduced as 'twelve times the patience' at ×2 against ×1.25, but the book never shows when the extra write cost pays back against the five-minute tier.",
+   "fix": "Add one beat comparing a 2× write with a 1.25× write plus a re-write after a quiet gap longer than five minutes.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "'clock sped up' is printed over 'fuse back to 5:00' (0:50 to 0:54), over 'busy = warm' (0:56 to 1:06) and over 'expired' (1:07 to 1:12), so each of those labels is garbled.",
+   "fix": "Move the 'clock sped up' note to a fixed line under the dial, and put the status words ('busy = warm', 'expired') on their own line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:26",
+   "severity": "major",
+   "problem": "The narration says 'Next, we run a real agent on both meters'. Chapter 5 is labelled 'a made-up agent' with invented per-turn token counts, and its 70% is marked '(the example)'.",
+   "fix": "Change the line to 'Next, a made-up agent on both meters', or cite a real measurement if one exists.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'The conversation does not live on the server' is stated flatly, but the beta messages source it cites describes threads the server holds between turns.",
+   "fix": "Qualify it as 'on the standard Messages API' and mention server-held threads in a clause.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The source note for line 5 gives 57 cells, 207 billed and 145 repeats, but the stage shows 19 cells for turn six and 69 for the total (50 of them repeats). Viewers never see the note, but the traceability record is wrong.",
+   "fix": "Correct the note to the on-stage figures.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The read counter counts 2, 4, 6 and reaches '6 times' at about 1:12, after the narrator has said 'six full reads' (1:06–1:10).",
+   "fix": "Tick the counter up once per turn so that 'six' appears when the narrator says six.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The source note for line 5 is wrong: it gives turn six as 57 cells with 53 on turn five's tape, and 145 of 207 billed cells as repeats. The stage shows 19 cells at turn six, 16 of them seen before, and 69 cells across turns one to six.",
+   "fix": "Correct the source note to 19 cells, 16 seen before, and 50 of 69 repeated cells through turn six.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The 'next request' envelope sits on top of the 'nothing kept' box and its label for about a second.",
+   "fix": "Slide the envelope in from the left, clear of the server box.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The narration says 'roughly this many tokens would have been read from cache instead' and a bracket marks a span, but cache_missed_input_tokens never shows a value on the stage.",
+   "fix": "Print the estimate next to the label, or word the narration as 'a span of tokens' so it does not promise a number that is never shown.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Hash' and 'block' are used with no gloss in the voice. The only definition of a block is the on-screen label 'cell = block'.",
+   "fix": "Add a short gloss, such as 'a fingerprint of the prefix' and 'one block is one piece of the request'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opt-in framing covers only a marker on one block. Its own source also names a top-level automatic mode that the book leaves out.",
+   "fix": "Add a clause saying that a single top-level field can also let the server place the marker.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Seven lines were time-stretched to reach about 168 wpm, and most lines cluster near the top of the 110–170 band. The stretching is audible in principle and makes the pace feel brisk for a newcomer.",
+   "fix": "Write shorter lines or slow the delivery to about 150 wpm so the lines need no stretching.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The 'clock sped up' caption collides with the 'fuse back to 5:00', 'busy = warm' and 'expired' labels from 0:51 to 1:08, so the text lands on text.",
+   "fix": "Move the 'clock sped up' caption off the countdown, or hide it while the other labels are on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Caching is opt in, and the unit of opting in is a marker' omits automatic caching, which the cited page describes as a single top-level field. The title's 'Breakpoint' is never defined as the narration's 'marker'.",
+   "fix": "Add one sentence on automatic caching and define a breakpoint as a marker where the title introduces it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Seven of this chapter's lines were hurried and then time-stretched to 168 wpm before measurement, so the voice a viewer hears may be altered.",
+   "fix": "Re-record the hurried lines at a slower rate instead of stretching the audio.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "After the cache write at 0:34 the fuse readout first appears at 2:37, about four seconds later, so the five-minute reset that the narration describes is never shown.",
+   "fix": "Show 5:00 on the cache-write frame and count down from there.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapter says caching is opt-in through a marker on one block. The same line's source documents a top-level automatic cache_control that places the marker itself, and the stage never mentions it.",
+   "fix": "Add a sentence on the automatic option, or cite only the per-block marker in the source.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 'request 2: 2 vs 1.35' label sits on the no-cache line, which runs through the text.",
+   "fix": "Move the label above the line or off to the side.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:05",
+   "severity": "minor",
+   "problem": "The 'input_tokens' label sits on top of the green cells at 0:05, and the orange line runs through the 'request 2' label at 0:56.",
+   "fix": "Move the labels clear of the cells and the lines.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The 'request 2: 2 vs 1.35' label runs across the no-cache line, and its sub-label is overprinted by the 'no cache' label.",
+   "fix": "Place the request-2 label above the crossing, or offset it from the line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:05",
+   "severity": "minor",
+   "problem": "The 'input_tokens' label is drawn over the green cells of the receipt bar.",
+   "fix": "Put the label above the bar.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:55",
+   "severity": "minor",
+   "problem": "'Reads cost a tenth' is said without qualification, while ch4 says it is 0.05 or 0.025 on some models.",
+   "fix": "Say 'on most models, reads cost a tenth'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The two bills stay still for about ten seconds while the narration moves from the 70% comparison to the model skipping the re-read.",
+   "fix": "Animate the cached bill or the 70% gap during that line so the picture moves on the words.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The 'uncached bill' and 'cached bill' bars are running totals across turns, but nothing on the stage says so, and the narration just says 'the bill'.",
+   "fix": "Label the bars 'running total' where the 175,000 and 53,150 figures first appear.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The on-screen 'turn 10: 4,150 + 300 × 8 = 6,550' gives the correct total (2,800 read + 3,750 write), but the formula does not follow from the model's own terms and cannot be checked by a viewer.",
+   "fix": "Show the terms: 'turn 10: read 0.1 × 28,000 = 2,800; write 3,000 × 1.25 = 3,750; total 6,550'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The bar labels '40,000 + 135,000' and '5,000 + 48,150' are unexplained, so a viewer cannot tell what the split means.",
+   "fix": "Label the parts: base 4,000 × 10 turns and 3,000-per-turn growth on the uncached bar; the turn-one write and the rest on the cached bar.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 1:12–1:21, 'One changed byte before the marker misses': 31 of 32 cells match, one red cell sits near the front, and the stamp reads 'still a miss'. In one frame it shows that the comparison is exact, not about how similar the requests are.",
+ "confidence": "High on the frames and the arithmetic, which I checked by hand. Medium on sound: I judged it from the measured figures, not by listening. I did not check the quotes against the source documents and took the matched quotes as given. I did not open evidence.json or the grader-*.jsonl files in the folder, so the grade rests on the frames and the evidence in this prompt.",
+ "each": [
+  {
+   "accuracy": 8.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "I recomputed every stage number and all match: 4+7+10+13+16+19 = 69,000 (ch1 1:20–1:28), 175,000 and 31,000 (ch1 1:31–1:36), 1.25+99×0.1 = 11.15 for about 9× (ch4 1:03–1:10), and 53,150 for about 70% off (ch5 1:08–1:22). The quotes support the spoken claims. Two soft spots: ch1 0:00 says the conversation 'does not live on the server', but its own beta source describes server-held threads, which the book never mentions; ch3 0:00 frames caching only as a marker on one block, omitting the top-level automatic mode its source names. The ch1 0:55 source note (57 cells, 207 billed, 145 repeats) does not match the stage's 19, 69 and 50; viewers don't see it, but the record is wrong.",
+   "depth": "The mechanisms are concrete: the 20-block lookback (ch2 0:25), invalidation that cascades from the changed level down, the five-minute fuse that resets on each hit (ch3 0:43), up to four markers, and a usage block split by tier. It stops short where an expert would press. At ch3 1:15 the one-hour tier is 'twelve times the patience' at write ×2, with no comparison to the five-minute tier's ×1.25 plus a re-write after a quiet gap. The ch5 agent is disclosed as made up, so it shows the arithmetic but no real-world trade-off.",
+   "clarity": "Each chapter runs on one metaphor (tape, shelf, fuse, staircase), and the narration is short, speakable and mostly one idea per beat. Two terms reach the ear without a definition: 'hash' (ch2 0:25) and 'block' (ch2 0:12, ch3 0:00), which appears only as the on-stage label '1 cell = 1 block'. The tape and shelf metaphors also shift between ch1 and ch3 with no bridge.",
+   "story": "The 175,000 re-read tax planted at ch1 1:31 returns as the uncached bill of the ch5 agent at 1:02, so the question from chapter 1 is answered with the same numbers. Each chapter ends on a hook into the next ('and it is next', 'Next: what those three lines actually cost', 'Next, we run a real agent'). The closing line, 'stop paying the model to re-read what it has already read', is worth remembering.",
+   "visual": "Most frames carry the idea without the caption: the staircase, the shelf's hit and miss colouring, the crossover chart and the fuse clock. The weak frames are in ch3 at 0:50–1:12, where 'clock sped up' is printed over 'fuse back to 5:00', 'busy = warm' and 'expired' so the words collide; and in ch4 at 0:49–0:52, where the no-cache line runs through 'request 2: 2 vs 1.35'. The ch2 cache-miss estimate is shown only as a bracket, with the figure left to the caption.",
+   "sync": "Labels land 0.1–0.3 s after their words and the motion starts on the words (the tape filling, the 4,000 and 7,000 reads, the 175,000 bar). The gap is ch5 1:12–1:22: the two bills stay still for about ten seconds while the narration moves from the 70% comparison to the model skipping the re-read. Nothing else in the book sits still during a spoken line.",
+   "sound": "The recording is clean: 146–150 wpm across each chapter, every word heard as written, no slips, pauses of 1.9 s at most, and no music to compete with the voice. Line pace clusters at 165–168 wpm, near the top of the 110–170 band, and 19 lines needed time-stretching to get there. The script is written for the ear ('one hundred seventy five thousand', 'cache creation tokens' spelled out, 'type ephemeral' sounded out). At −17.4 LUFS it runs a little quiet.",
+   "curiosity": "The staircase and the crossover give a usable mental model, and the ch5 bill makes it tangible. A viewer will want to know when the one-hour tier pays back, and the book leaves that open. The wire-level JSON appears once (ch3 0:14), and the code is reached only through the sources list under the video, so the urge to open the code is weaker than it could be."
+  },
+  {
+   "accuracy": "The arithmetic holds: 4+7+…+31 = 175,000 at ch1 1:21–1:36, the crossover at about 1.28 requests (ch4 0:48), 100 vs 11.15 (ch4 1:04), and 53,150 vs 175,000, about 70% off (ch5 1:12). Two claims are held back. At ch2 1:46 the frame keeps the first two tool cells as cache hits, which contradicts the chapter's own 0:43 frame (a tool reorder misses the whole cache) and the cited rule that changing tool definitions invalidates the entire cache. At ch4 1:26 the narrator promises 'a real agent', and ch5 is labelled 'a made-up agent' with invented per-turn numbers. The ch1 0:55 source note also gives the wrong cell counts (57 and 207); the stage shows 19 cells at turn six and 69 across turns one to six.",
+   "depth": "Real mechanics are covered: byte-exact prefix hashing, the 20-position lookback and the four-marker limit (ch3 1:26–1:39), the 1.25× and 0.1× multipliers with the 0.05× and 0.025× exceptions, the five-minute lifetime refreshed on every hit, the one-hour tier at 12× the lifetime for 2× the write, and the usage fields split by tier. It skips what an expert would ask next: automatic caching, which the cited page documents and ch3 0:00 never mentions, and what happens when one-hour and five-minute markers are mixed in one prompt.",
+   "clarity": "Terms are defined before use and the picture carries each one: the tape, the shelf, the fuse, one cell per block, and the staircase for the bill. Sentences are speakable and each beat has one idea. Held back by 'breakpoint' in the ch3 title, which is never defined (the narration says 'marker'), and by cell colours that change meaning between chapters (grey is re-read history in ch1 and the messages block in ch2).",
+   "story": "A clear arc runs from the re-read tax (ch1) to the exact-match rule (ch2), the marker and fuse (ch3), the price crossover (ch4), and the payoff on one agent (ch5). Each chapter closes by setting up the next, and the ch1 'saved work' bar returns in the closing line, 'keep the prefix stable, keep appending'. Held back by the ch4 'real agent' promise that ch5 undercuts.",
+   "visual": "Most frames carry the idea. The ch1 staircase makes the quadratic bill visible; ch2's grey-to-green cells show the exact match, and the 'still a miss' frame at 1:18 is the strongest picture in the book; the ch4 charts are correctly scaled and legible. Held back by text-on-text in ch3 from 0:51 to 1:08, where 'clock sped up' sits over the fuse, 'busy = warm' and 'expired' labels; by the ch1 read counter, which reaches 6 late; and by ch5's running-total bars, which are not labelled as running totals.",
+   "sync": "Labels appear 0.1–0.3 s after the word they show, and no number arrives early. Motion lands on what is named in most frames: the 'stateless' stack at ch1 0:48, the cache_miss card at ch2 0:55, the 70% at ch5 1:12. The only lags are the ch1 read count, which arrives a few seconds after 'six full reads', and the ch2 'new work' cells, which appear at the end of 'the only fresh work is the new suffix'.",
+   "sound": "Pace is 146–150 wpm per chapter and 124–176 per line, every word is heard as written with no slips, loudness is even (-17.3 to -17.5 LUFS), and identifiers are spoken as plain phrases ('cache write', 'cache read'). Held back by ch3, where seven lines were time-stretched to 168 wpm, which can colour the voice. I judged this from the measured figures, not by listening.",
+   "curiosity": "The ch2 'one changed byte' moment and the ch4 crossover both raise a sharp question: when does the write premium pay for itself? The ch2 tip to add instructions as a system message at the end, with its model caveat, makes the viewer want to check the code. The ch4 'real agent' promise, broken in ch5, takes some of the pull away from the last chapter."
+  },
+  {
+   "accuracy": "The stage arithmetic holds: 175,000 uncached against 53,150 cached (about 70% off), 100 ÷ 11.15 ≈ 9×, and a crossover near n ≈ 1.28 (ch4 0:48, ch5 1:02). The ch1 line 5 source note is wrong, and it is visible to viewers: it says turn six is '57 cells, 53 of which were on turn five's tape' and '145 of the 207 billed cells are repeats', but the stage shows turn six as 19 cells with 16 seen before, and turns one to six bill 69 cells, 50 of them repeats (ch1 0:55). The ch5 on-screen 'turn 10: 4,150 + 300 × 8 = 6,550' gets the right total, but the formula does not follow from the model (0:58).",
+   "depth": "The mechanisms are real and specific: the prefix hash and the 20-block lookback (ch2 0:25), the refresh of the five-minute lifetime on each hit (ch3 0:43), the one-hour tier at twelve times the window and twice the write price (ch3 1:15), up to four markers (ch3 1:26), the usage fields, and the write premium that is lost when nothing reads the prefix (ch4 1:09). It is held back by what it leaves out: no minimum cacheable length, no mention of the automatic top-level cache_control that its own ch3 0:00 source cites, and the crossover math assumes every request lands inside the window without saying so.",
+   "clarity": "Most terms are defined before use: prefix (ch2 0:12), stateless (ch1 0:46), ephemeral (ch3 0:16), and the fuse is explained in plain words. 'Hash' (ch2 0:25) and 'block' are used with no gloss in the voice, and 'block' is defined only by an on-screen label. Most lines are short and speakable; ch1 0:23 and ch2 1:41 each pack two or three ideas into one beat.",
+   "story": "The arc is clear. Ch1 names the re-read tax and ends on 'unless someone saved the work... that is prompt caching', which ch3 pays off. Ch4 hands to 'a real agent' and ch5 delivers 175,000 → 53,150. The closing line, 'stop paying the model to re-read what it has already read', echoes the title idea and is worth remembering. It stops short of exceptional because the chapters are tightly sequenced but no thread from ch2 (the hash) returns after ch3.",
+   "visual": "A consistent vocabulary (cells, shelf, fuse, staircase, bars) carries most lines, and the last frames of ch1 and ch5 are clean. The ch3 timer is the main defect: 'clock sped up' prints over 'fuse back to 5:00', 'busy = warm' and 'expired' from 0:50 to 1:12, so all three are garbled. A few labels are also cramped or unexplained: the envelope on 'nothing kept' (ch1 0:11), 'input_tokens' over the green cells (ch4 0:05), and the unlabelled bar splits in ch5 (1:02).",
+   "sync": "Motion and numbers land on the words within about 0.1 to 0.3 s: the 1.25 bar at 0:14, 'cross at about 1.3' at 0:48, the staircase total at 1:21 and the 70% at 1:12. It falls short in two places. The fuse readout starts at 2:37 rather than 5:00, so the reset after the write at 0:34 is never shown (ch3 0:34 to 0:39). And 'roughly this many tokens' (ch2 0:49) has a bracket but no number.",
+   "sound": "The measured recording is in band: about 146 to 150 words a minute per chapter, line by line 124 to 176, usually 165 to 168. There are no slips, loudness is about -17 LUFS, there is no music to fight the voice, and the pauses are 1.1 to 1.9 s, which work as beats. The identifiers are spoken in words ('cache control field', 'the tools changed'). It is held back slightly by long clause-chained sentences such as ch2 1:41 ('A changed tool or system prompt throws the cache away from that level on. On models...'), which the ear has to hold.",
+   "curiosity": "It ends on a usable rule and leaves a live question: what if my loop is slower than five minutes? The one-hour tier and the four-marker lookback (ch3 1:15 and 1:26) start to answer it. The usage-field names and the SDK source in the sources list make a viewer want to open the code. It leaves no sharp open question at the end, because the last chapter closes the loop rather than opening a new one."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

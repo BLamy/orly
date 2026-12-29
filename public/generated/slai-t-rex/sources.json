@@ -1,0 +1,1079 @@
+{
+ "version": 1,
+ "slug": "slai-t-rex",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Shard the Beast",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The Flash model these scripts train has about 280 billion parameters: 43 working layers x 256 experts x 3 x 4096 x 2048 is about 277 billion, plus attention and embeddings. The 1.6 trillion figure is the Pro model's. One Ascend 910C NPU has 64 GB.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2: the workload is DeepSeek-V4-Pro",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "Given the scale of the target 1.6T-parameter model"
+      },
+      {
+       "label": "MOE_ARGS: experts and expert width",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "160",
+       "quote": "--num-experts 256"
+      },
+      {
+       "label": "GPT_ARGS: hidden size",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "218",
+       "quote": "--hidden-size 4096"
+      },
+      {
+       "label": "GPT_ARGS: layers and the no-op layer",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "201",
+       "quote": "--noop-layers 43"
+      },
+      {
+       "label": "Section 2.2: memory per NPU",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "Due to the limited memory capacity of each Ascend 910C NPU (64GB)"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The Flash launchers use eight nodes with sixteen NPUs each, which is 128 workers.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SFT stability run on Flash",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "with 8 nodes and 128 Ascend 910C NPUs in total"
+      },
+      {
+       "label": "launcher header",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/launch_sft_deepseek4_flash_8n16_910c.sh",
+       "lines": "2",
+       "quote": "Launcher for DeepSeek-V4-Flash SFT on 8 nodes x 16 NPUs."
+      },
+      {
+       "label": "NPUS_PER_NODE default",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "80",
+       "quote": "NPUS_PER_NODE=${NPUS_PER_NODE:-16}"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Now slice forty-four layer slots, one of them empty, into four pipeline stages. Each band owns a different stretch of the model.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "parallelism and layer settings",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "42-46",
+       "quote": "PP=4 EP=32 CP=1 SEQ_LEN=4096 NUM_LAYERS=44"
+      },
+      {
+       "label": "GPT_ARGS: no-op layer",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "201",
+       "quote": "--noop-layers 43"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Inside those stages, expert parallelism fans sparse experts across thirty-two lanes. Each token uses six routed experts and a shared one.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MOE_ARGS: experts and routing",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "160",
+       "quote": "--num-experts 256"
+      },
+      {
+       "label": "MOE_ARGS: top-k routing",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "161",
+       "quote": "--moe-router-topk 6"
+      },
+      {
+       "label": "MOE_ARGS: shared expert",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "171",
+       "quote": "--moe-shared-expert-intermediate-size 2048"
+      },
+      {
+       "label": "Figure 5 caption",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "Issuing the shared-expert forward ahead of the before_ep_alltoall synchronization"
+      },
+      {
+       "label": "parallelism settings",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "42-44",
+       "quote": "PP=4 EP=32 CP=1"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The paper avoids a high tensor-parallel degree because each TP collective adds communication cost, and this template sets TP=1 and CP=1.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2: tensor-parallel degree",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "a naive parallelization strategy requires a relatively high TP degree, such as TP=4"
+      },
+      {
+       "label": "Section 2.2: tensor-parallel degree",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "this also increases the frequency and cost of TP collectives"
+      },
+      {
+       "label": "parallelism settings",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "41-44",
+       "quote": "TP=1 PP=4 EP=32 CP=1"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Pipeline stages pass micro-batches through in order, and each stage sends only its activation tensors to the next.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "GPipe: the pipeline",
+       "url": "https://arxiv.org/abs/1811.06965",
+       "quote": "GPipe first divides every mini-batch of size N into M equal micro-batches, which are pipelined through the K accelerators"
+      },
+      {
+       "label": "GPipe: communication overhead",
+       "url": "https://arxiv.org/abs/1811.06965",
+       "quote": "we only need to pass activation tensors at the partition boundaries between accelerators"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The Flash CPT launcher uses sequence length 4096, and the Flash SFT default is 8192.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CPT settings",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "45-46",
+       "quote": "SEQ_LEN=4096 NUM_LAYERS=44"
+      },
+      {
+       "label": "Flash defaults",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/README.md",
+       "lines": "34",
+       "quote": "Flash defaults: SEQ_LEN=8192, GBS=128"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Both launchers make the global batch one hundred twenty-eight. Each micro-batch holds one sequence, and each of thirty-two model copies runs four of them per step.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CPT batch settings",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "34-35",
+       "quote": "GBS=128 MBS=1"
+      },
+      {
+       "label": "data-parallel size (same arithmetic for Flash)",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_pro_4k.sh",
+       "lines": "179",
+       "quote": "DP=$((WORLD_SIZE / (TP * PP * CP)))"
+      },
+      {
+       "label": "batch check against data parallelism",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_pro_4k.sh",
+       "lines": "181",
+       "quote": "GBS must be divisible by MBS*dense-DP"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "By GPipe's formula the pipeline bubble is 3/7 for four micro-batches over four stages, the released Flash recipe's setting. For DeepSeek-V4-Pro the paper adopts virtual pipeline parallelism, which mitigates the bubble.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GPipe: bubble overhead",
+       "url": "https://arxiv.org/abs/1811.06965",
+       "quote": "This bubble time is"
+      },
+      {
+       "label": "batch settings",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "34-35",
+       "quote": "GBS=128 MBS=1"
+      },
+      {
+       "label": "Section 2.2: virtual pipeline parallelism",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "The pipeline-bubble is precisely what VPP mitigates by introducing fine-grained interleaving of virtual stages."
+      },
+      {
+       "label": "virtual stages in the Pro launcher",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_pro_4k.sh",
+       "lines": "214",
+       "quote": "--num-layers-per-virtual-pipeline-stage 4"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "With tensor, pipeline and context sizes of 1, 4 and 1, each model copy spans four workers, so the 128 workers hold 32 copies, not 128; the pipeline stages and expert lanes split each copy.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "data-parallel size",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_pro_4k.sh",
+       "lines": "179",
+       "quote": "DP=$((WORLD_SIZE / (TP * PP * CP)))"
+      },
+      {
+       "label": "parallelism settings",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/cpt/train_cpt_deepseek4_flash_4k.sh",
+       "lines": "41-44",
+       "quote": "TP=1 PP=4 EP=32 CP=1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "One Shuffle, 128 Readers",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The indexmap helper lets non-zero nodes wait for a ready marker instead of racing to build the same index.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "module docstring",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "8-9",
+       "quote": "so non-zero nodes can wait for a ready marker instead of racing to build the same index"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "With PREPARE_INDEXMAP set to one, T-Rex stops the race. Node zero becomes the only builder; the others become readers that wait.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "launcher header: opt-in",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/launch_sft_deepseek4_flash_8n16_910c.sh",
+       "lines": "5",
+       "quote": "Set PREPARE_INDEXMAP=1 when your packed SFT dataset needs a precomputed"
+      },
+      {
+       "label": "non-zero nodes add --wait",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/launch_sft_deepseek4_flash_8n16_910c.sh",
+       "lines": "84",
+       "quote": "indexmap_args+=(--wait --timeout"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The required sample count is train iterations multiplied by global batch size.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "resolve_num_samples",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "56",
+       "quote": "return args.train_iters * args.global_batch_size"
+      },
+      {
+       "label": "default training iterations",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/launch_sft_deepseek4_flash_8n16_910c.sh",
+       "lines": "13",
+       "quote": "TRAIN_ITERS=\"${TRAIN_ITERS:-250}\""
+      },
+      {
+       "label": "Flash defaults",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/README.md",
+       "lines": "34",
+       "quote": "Flash defaults: SEQ_LEN=8192, GBS=128"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The helper repeats the document ids in passes until the list holds at least the required number of samples.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "build_index: repeat loop",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "168-173",
+       "quote": "while total < min_samples: … total += ids.shape[0]"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The shuffle uses NumPy's RandomState with seed 1234 by default, and shuffles each pass of the ids.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "default seed",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "34",
+       "quote": "parser.add_argument(\"--seed\", type=int, default=1234)"
+      },
+      {
+       "label": "build_index: seeded shuffle",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "171",
+       "quote": "rng.shuffle(ids)"
+      },
+      {
+       "label": "Seed the launcher passes to the index-map script, unless INDEXMAP_SEED is set",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/launch_sft_deepseek4_flash_8n16_910c.sh",
+       "lines": "15",
+       "quote": "INDEXMAP_SEED=\"${INDEXMAP_SEED:-1234}\""
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The builder first writes a temporary array file, named with its own process id.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "build_index: temporary name",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "177",
+       "quote": "tmp = path.with_name(f"
+      },
+      {
+       "label": "build_index: temporary save",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "178",
+       "quote": "np.save(tmp, arr, allow_pickle=True)"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "os.replace renames the finished file over the final path in one step. The temporary file is in the same directory, so the rename stays on one filesystem.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "build_index: replace",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "179",
+       "quote": "os.replace(Path(str(tmp)"
+      },
+      {
+       "label": "os.replace",
+       "url": "https://docs.python.org/3/library/os.html",
+       "quote": "the renaming will be an atomic operation (this is a POSIX requirement)"
+      },
+      {
+       "label": "os.replace: same filesystem",
+       "url": "https://docs.python.org/3/library/os.html",
+       "quote": "The operation may fail if src and dst are on different filesystems"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "After the replace, the builder writes a .ready marker beside the index, and waiting nodes check for that marker and a valid array.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ready marker",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "180",
+       "quote": "ready_path(path).write_text("
+      },
+      {
+       "label": "wait_until_ready",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "187",
+       "quote": "marker.exists() and valid_index(path, min_samples)"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Waiting nodes need the marker and a valid array with enough samples. Each checks every five seconds, then goes on alone, so they leave a few seconds apart.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "wait_until_ready: the check",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "187",
+       "quote": "marker.exists() and valid_index(path, min_samples)"
+      },
+      {
+       "label": "wait_until_ready: polling",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "189",
+       "quote": "time.sleep(5)"
+      },
+      {
+       "label": "the timeout",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "190",
+       "quote": "timed out waiting for valid indexmap"
+      },
+      {
+       "label": "the launch stops on failure",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/launch_sft_deepseek4_flash_8n16_910c.sh",
+       "lines": "8",
+       "quote": "set -euo pipefail"
+      },
+      {
+       "label": "Timeout in seconds that every non-zero node waits for the index map (1800 s = 30 min)",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/launch_sft_deepseek4_flash_8n16_910c.sh",
+       "lines": "84",
+       "quote": "indexmap_args+=(--wait --timeout \"${INDEXMAP_TIMEOUT:-1800}\")"
+      },
+      {
+       "label": "Default wait timeout in seconds for --wait, used by wait_until_ready (1800 s = 30 min)",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/prepare_sft_indexmap.py",
+       "lines": "37",
+       "quote": "parser.add_argument(\"--timeout\", type=int, default=1800)"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "One deterministic shuffle, one atomic handoff, and eight nodes on one index: one builds, seven wait. Coordination turns a race into a rendezvous.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "launcher header",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/launch_sft_deepseek4_flash_8n16_910c.sh",
+       "lines": "2",
+       "quote": "Launcher for DeepSeek-V4-Flash SFT on 8 nodes x 16 NPUs."
+      },
+      {
+       "label": "the helper runs per node",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "training/sft/launch_sft_deepseek4_flash_8n16_910c.sh",
+       "lines": "87",
+       "quote": "python \"${INDEXMAP_SCRIPT}\" \"${indexmap_args[@]}\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "A Dataset That Rejects Itself",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The public seed subset holds 200 problems selected from 10,000 input rows. The repo's sample seed asks for the cheapest way to ship boxes from two warehouses to three stores.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "size of the public seed subset",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/seeds/public_seed_manifest.json",
+       "lines": "4",
+       "quote": "\"selected_count\": 200"
+      },
+      {
+       "label": "rows it was chosen from",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/seeds/public_seed_manifest.json",
+       "lines": "5",
+       "quote": "\"input_rows\": 10000"
+      },
+      {
+       "label": "the sample seed",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/examples/seeds/small_seed.jsonl",
+       "lines": "1",
+       "quote": "A regional food distributor ships boxes from two warehouses to three stores."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each synthetic IR records six fields: mode, domain, structure, difficulty, data interface, and answer style.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "metadata of each synthetic IR",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "406-411",
+       "quote": "\"mode\": syn.get(\"mode\"), … \"answer_style\": syn.get(\"answer_style\"),"
+      },
+      {
+       "label": "validate_ir: the fields it checks",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/ir_schema.py",
+       "lines": "57-65",
+       "quote": "invalid_domain … invalid_answer_style"
+      },
+      {
+       "label": "the sample seed's six values",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/examples/seeds/small_seed.jsonl",
+       "lines": "1",
+       "quote": "\"metadata\":{\"mode\":\"DP\",\"domain\":\"logistics\",\"structure\":\"transportation\",\"difficulty\":\"small\",\"data_interface\":\"inline_text\",\"answer_style\":\"math_model\"}"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Synthetic IRs are generated from a chosen parent and steered toward target mode, domain, structure and difficulty.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "generation prompt",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/prompts/generate_synthetic_ir.txt",
+       "lines": "8",
+       "quote": "If requirements.target_buckets is provided, use those target mode, domain, structure, and difficulty"
+      },
+      {
+       "label": "parent chosen for each request",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "591",
+       "quote": "parent = _choose_parent("
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Each accepted SFT row holds exactly two messages, a user message followed by an assistant message.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "row messages",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "420-421",
+       "quote": "{\"role\": \"user\", \"content\": user_text}, … {\"role\": \"assistant\", \"content\": assistant_text},"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A synthetic IR is checked by validate_ir and the rendered record by validate_sft_record, and failures go to the rejected file.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "first gate: the IR",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "333",
+       "quote": "ir_issues = validate_ir("
+      },
+      {
+       "label": "first gate: the final record",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "425",
+       "quote": "issues = validate_sft_record(row)"
+      },
+      {
+       "label": "rejected rows",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "710",
+       "quote": "_append_jsonl(run_dir / \"rejected.jsonl\""
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Records that pass validation are compared by Jaccard overlap of their problem words with earlier problems, and a best overlap above the threshold is rejected.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Jaccard overlap",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "72",
+       "quote": "return len(left & right) / len(left | right)"
+      },
+      {
+       "label": "similarity gate",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "491",
+       "quote": "best = max((_jaccard(tokens, old) for old in token_index), default=0.0)"
+      },
+      {
+       "label": "threshold",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "492",
+       "quote": "if best > threshold:"
+      },
+      {
+       "label": "example similarity threshold",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/configs/run.example.yaml",
+       "lines": "40",
+       "quote": "problem_similarity_threshold: 0.9"
+      },
+      {
+       "label": "word tokens of three or more characters",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "66",
+       "quote": "if len(token) >= 3"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Accepted rows go to sft.jsonl, rejected attempts to rejected.jsonl, and valid rows past the target to surplus_sft.jsonl.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "accepted rows",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "697",
+       "quote": "_append_jsonl(run_dir / \"sft.jsonl\", sft)"
+      },
+      {
+       "label": "surplus rows",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "704",
+       "quote": "_append_jsonl(run_dir / \"surplus_sft.jsonl\", sft)"
+      },
+      {
+       "label": "rejected rows",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "710",
+       "quote": "_append_jsonl(run_dir / \"rejected.jsonl\""
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Parents come from both the seeds and the accepted synthetic pool; the default mode is hybrid, with a synthetic share of one half.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "parent selection inputs",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "591",
+       "quote": "parent = _choose_parent("
+      },
+      {
+       "label": "hybrid mode by default",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "135",
+       "quote": "mode = str(parent_cfg.get(\"parent_pool_mode\") or \"hybrid\")"
+      },
+      {
+       "label": "synthetic share",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "136",
+       "quote": "synthetic_share = float(parent_cfg.get(\"synthetic_parent_share\", 0.5))"
+      },
+      {
+       "label": "accepted structures join the pool",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "699",
+       "quote": "_append_jsonl(run_dir / \"accepted_synthetic_pool.jsonl\", synthetic)"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Progress counts accepted examples, not raw attempts. The manifest counts every accepted, rejected, and surplus row.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "progress stops at accepted count",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "623",
+       "quote": "if accepted_count >= target_count"
+      },
+      {
+       "label": "manifest: counts only",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "752",
+       "quote": "\"rejected_rows\": rejected_count,"
+      },
+      {
+       "label": "manifest: counts only",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "753",
+       "quote": "\"surplus_rows\": surplus_count,"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Only rows that pass validation and the similarity check reach the accepted or surplus files, and accepted structures join the parent pool.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "similarity check before any ledger",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "687",
+       "quote": "similarity = _similarity_issue(sft, token_index, similarity_threshold)"
+      },
+      {
+       "label": "accepted structures join the pool",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "699",
+       "quote": "_append_jsonl(run_dir / \"accepted_synthetic_pool.jsonl\", synthetic)"
+      },
+      {
+       "label": "surplus rows",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "704",
+       "quote": "_append_jsonl(run_dir / \"surplus_sft.jsonl\", sft)"
+      },
+      {
+       "label": "word tokens of three or more characters",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "66",
+       "quote": "if len(token) >= 3"
+      },
+      {
+       "label": "Jaccard overlap of word sets",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "data/sft/src/or_data_distill/pipeline.py",
+       "lines": "72",
+       "quote": "return len(left & right) / len(left | right)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Let the Solver Keep Score",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "NL4OPT and OptiBench are benchmarks for natural-language optimization modeling.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.6: evaluation setup",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "for natural-language optimization modeling and problem understanding"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The benchmark prompts ask for Gurobi 12.x Python code, which the harness executes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "what the prompts ask for",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "eval/README.md",
+       "lines": "3",
+       "quote": "Prompts ask for Gurobi 12.x Python."
+      },
+      {
+       "label": "the harness runs the code",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "eval/evaluation/nl4opt/solver_evaluation.py",
+       "lines": "258",
+       "quote": "extracted_code = extract_python_code(code)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The solver step reports an infeasible model as a failure, so a program can read well and still be infeasible.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "infeasible models fail",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "eval/evaluation/nl4opt/solver_evaluation.py",
+       "lines": "217",
+       "quote": "Model is infeasible"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A program passes only when the solver returns an optimal value within 1e-6 of the reference; an infeasible model fails.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "tolerance for the NL4OPT target",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "eval/scripts/run_eval.sh",
+       "lines": "223",
+       "quote": "--tolerance 1e-6"
+      },
+      {
+       "label": "pass only within tolerance",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "eval/evaluation/nl4opt/solver_evaluation.py",
+       "lines": "285",
+       "quote": "if error <= tolerance"
+      },
+      {
+       "label": "infeasible models fail",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "eval/evaluation/nl4opt/solver_evaluation.py",
+       "lines": "217",
+       "quote": "Model is infeasible"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A bounded linear problem reaches its optimum on the boundary of the feasible region, at a corner.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Linear programming: where the optimum lies",
+       "url": "https://en.wikipedia.org/wiki/Linear_programming",
+       "quote": "the optimum value is always attained on the boundary of the constraint set"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The runner covers four targets. Three run the model's code in a solver; B4O-ORGEval compares formulation structure instead.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "the four default targets",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "eval/scripts/run_eval.sh",
+       "lines": "9",
+       "quote": "nl4opt_solver optibench_solver bench4opt_feasible_solver bench4opt_orgeval"
+      },
+      {
+       "label": "what each target checks",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "eval/README.md",
+       "lines": "3",
+       "quote": "B4O-Feasible (solver objective), B4O-ORGEval (LP structure)"
+      },
+      {
+       "label": "Section 4.6: ORGEval",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "B4O-ORGEval uses the ORGEval WL reward on the normalized formulation graph to measure semantic structural match"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The paper says Pass@1 used greedy decoding, but the runner defaults to sampling at temperature 0.6, so the number depends on the settings used.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.6: decoding",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "we use greedy for Pass@1"
+      },
+      {
+       "label": "runner default temperature",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "eval/scripts/run_eval.sh",
+       "lines": "17",
+       "quote": "TEMPERATURE=${TEMPERATURE:-0.6}"
+      },
+      {
+       "label": "default seed",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "eval/scripts/run_eval.sh",
+       "lines": "20",
+       "quote": "SEED=${SEED:-42}"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Pass@1 counts the first answer. On NL4OPT, OptiBench and B4O-Feasible it is correct when the solver program returns the reference objective value; on B4O-ORGEval it is correct when its structure is equivalent to the reference model.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "what counts as correct on three benchmarks",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "counted as correct when the generated solver program returns the reference objective"
+      },
+      {
+       "label": "what counts as correct on B4O-ORGEval",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "For B4O-ORGEval, correctness requires structural equivalence to the"
+      },
+      {
+       "label": "attempt count default",
+       "repo": "SLAI-AITP/SLAI-T-Rex@5195d56ad52dd00ebe78428812fed09f374088ce",
+       "path": "eval/scripts/run_eval.sh",
+       "lines": "25",
+       "quote": "ACC_SAMPLES=${ACC_SAMPLES:-1}"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "With greedy decoding, the report’s trained model averages seventy-one point eight one percent zero-shot Pass@1 over those four benchmarks: three solver scores and one structure score.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 13, 0-shot Pass@1 column, NL4OPT row",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "CPT+SFT | 89.52 | +5.44"
+      },
+      {
+       "label": "Table 13, 0-shot Pass@1 column, OptiBench row",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "CPT+SFT | 67.12 | +3.79"
+      },
+      {
+       "label": "Table 13, 0-shot Pass@1 column, B4O-Feasible row",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "CPT+SFT | 71.22 | +10.75"
+      },
+      {
+       "label": "Table 13, 0-shot Pass@1 column, B4O-ORGEval row",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "CPT+SFT | 59.39 | +25.13"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "achieves an average score of 71.81%"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The paper checks the trained model on benchmarks scored by a solver or by structure.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "how an answer is judged",
+       "url": "https://arxiv.org/abs/2607.20145",
+       "quote": "counted as correct when the generated solver program returns the reference objective"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

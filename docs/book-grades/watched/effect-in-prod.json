@@ -1,0 +1,445 @@
+{
+ "slug": "effect-in-prod",
+ "title": "Effect in Prod",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "6aba158a2f44fab1",
+ "watchedAt": "2026-12-29T13:16:42.106Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most stage numbers match their quotes and the spoken figures: 100/200/400 ms and the 0.8 to 1.2 jitter (ch3 0:23 to 1:19), 5 retries and 6 attempts, 16/8 bytes, 5 s or 1,000 spans, and 3 retries then a 60 s pause (ch4 1:31 to 1:48). Two claims are held back: 'the first to succeed wins' (ch2 0:10) rests on quotes that show a winner but not the success condition, and 'not an OS thread' (ch1 0:10) has no quote behind it. 'Most tracing stories end at this boundary' (ch4 0:51) is unsourced.",
+  "depth": "The mechanisms are real: the interrupt parks at the uninterruptible boundary (ch2 1:02), spans are batched and exported with a 60 s pause (ch4 1:31 to 1:48), and layers are memoized (ch5 1:15). Trade-offs are thin. ch3 1:10 presents the bounded plus or minus 20% jitter as the fix, and its own frames still show clustered waves, but it never names full jitter or the cost of the cap. Idempotency (ch3 1:51) is asserted without saying how it is achieved, and the work a race throws away (ch2 0:20) is not examined.",
+  "clarity": "Terms are introduced before use, and identifiers are spoken in full ('fork detached', 'trace parent header', 'find by id'). Some lines pack several claims into one sentence, such as ch2 0:20 and ch4 1:02. 'Collector' (ch4 1:31) and 'trace parent header' are never defined for a newcomer.",
+  "story": "The same request runs from ch1 to ch5. ch3's 'failed twice and recovered' is paid off in ch4 ('last chapter's retries' at 0:33), which shows the same three billing attempts, and the charge becomes the idempotency example in ch3 1:40. The close (ch5 1:46 to 2:07) recaps five words without leaving a new question.",
+  "visual": "Most frames carry the idea: the fiber tree and scope interruption (ch1 0:47 to 1:15), the race bars (ch2 0:10 to 0:31), the staircase and cluster plots (ch3 0:23 to 1:19), and the hole in the layer (ch5 0:36 to 0:55). The weaker frames are the traceparent drawn as squares (ch4 1:02 to 1:15), the recap icons (ch5 1:46 to 2:07), and labels that cover words (ch2 1:01, ch3 1:01 and 1:44).",
+  "sync": "Labels land on their words: 'UserRepository' appears with 'a service' (ch5 0:15), 'uninterruptible' at ch2 1:03 as the phrase is spoken, '24 clients' at ch3 0:48, 'annotateCurrentSpan' at ch4 0:46, and 'collector down' at ch4 1:41. The picture was never more than 31 ms from the sound, and no chapter has a still stretch, so motion lands on the words throughout.",
+  "sound": "Pace is steady at 134 to 147 wpm per chapter, every word is heard, there are no slips, loudness is about -17 LUFS, and the longest pause is 1.63 s. Evenness is the weak point: four lines in ch3 and four in ch4 were hurried and slowed in the audio, and ch5 line 10 ('Step back and look...') runs at 198 wpm, outside the 110 to 170 band.",
+  "curiosity": "Each chapter leaves a usable mental model: a fiber tree and who owns each fiber, a race that cancels its loser, a backoff staircase that jitter spreads out, and a layer as a plan that is not yet built. The file-and-line citations give a reader somewhere to go next. But the picture never shows code, and the book closes without an open question, so the pull toward the source is weaker than it could be."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "'Scope' is introduced at 0:37 and used through 1:24 but never defined in words. The diagram shows a dashed box that closes, which does not say that a scope owns the cleanup of whatever is registered in it.",
+   "fix": "Add one sentence at 0:37: a scope is a container that owns cleanup, so closing it runs the cleanup of everything inside.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "'The first to succeed wins' is marked verified, but the quoted raceAll lines show only the winner flag and the completion count, not a success condition. A viewer could take away that a fast failure never wins, which the quotes do not establish.",
+   "fix": "Quote the code that checks success, or narrow the line to 'the first to finish wins' if that is what the code does.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "Depth stops at rules, and no trade-off is spoken. An uninterruptible region can hold up shutdown, jitter spreads later retries and so slows the tail, and the exporter drops spans for a minute. A reader learns what happens but not what it costs.",
+   "fix": "Add one spoken cost per chapter: the hazard of a long uninterruptible region (ch2 1:02 to 1:13), the slower tail from jitter (ch3 1:10), and what a dropped batch loses (ch4 1:40).",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The jitter scene presents Schedule.jittered (a plus or minus 20% factor) as the fix, yet the frames show the 2nd and 3rd waves still clustered. The narration never says the spread is bounded or what a wider jitter would do.",
+   "fix": "Name the bounded factor as a limit, cite the AWS 'full jitter' comparison from the sources, and show the cluster width at 0.8 to 1.2 against a wider spread.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "various",
+   "severity": "major",
+   "problem": "Four lines in ch3 and four in ch4 were time-stretched to 168 wpm to fit the picture. Stretching can change the voice, and the measured 168 reflects the processed sound, not the delivery.",
+   "fix": "Re-record those lines at a natural pace, or fit the picture to the audio. Then re-measure and check for artifacts.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "Retries are shown and narrated as sibling spans under the billing call. The cited source (Ended status) only says a span records how it ended. Nothing cited says where spans sit around retries, so a viewer would learn a behaviour that depends on code placement.",
+   "fix": "Cite the pattern that produces it (a span wrapped around each attempt, inside the retry), or say that the sibling spans appear when each attempt gets its own span.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:40",
+   "severity": "major",
+   "problem": "The exporter drop is stated as fact: the batch is thrown away and sending stops for 60 seconds, but the narration says nothing about what telemetry is lost or why that trade-off is taken.",
+   "fix": "Add one sentence on the trade-off: dropped spans are gone for good, and the pause protects the service from a struggling collector.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "After 'provide', the SqlClient recipe box fades instead of plugging into the hole, and an empty dashed slot stays inside Layer<UserRepository, E> from 1:05 through the ManagedRuntime build until 'built 1st' fills it at 1:12. The seal the narration describes is never drawn.",
+   "fix": "Animate the SqlClient layer's outlet into the slot, then close the seam so the sealed Layer shows no empty box; show the slot again only when the built SqlClient fills it at 1:12.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "'It's not an OS thread' is not in the cited Fiber doc quote, which says only 'a lightweight thread that executes Effects'.",
+   "fix": "Add a source for the contrast with OS threads, or cut the clause.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The dashed lines from request and timeout to the scoped loop and poller leave it unclear which fiber forks them, so ownership is ambiguous in the very chapter about ownership.",
+   "fix": "Label the forking parent of the scoped fibers, or draw only one line from it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The detached fiber appears about 3 s after 'fork detached' is said.",
+   "fix": "Bring the detached fiber in on the word.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "Dashed lines from the request to loop and poller pass through the retry and timeout pills, so the scope's fibers look as if they belong to those children.",
+   "fix": "Route the lines around the pills, or make the request's ownership of the scope explicit.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The red interrupt burst sits on top of the 'write payment' label as the half-written warning appears, so the label is hard to read.",
+   "fix": "Move the burst off the label or fade the label briefly.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The red glow covers the 'long wait' text while 'cancellable' is shown above it.",
+   "fix": "Keep the label clear of the glow, or put the glow behind the text.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The red interrupt marker covers the 'long wait' label while the cancellable window is shown.",
+   "fix": "Move the marker above the bar, or fade it out before it reaches the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "'The first to succeed wins' is said with no word on the case where both sides fail.",
+   "fix": "Add one line: if neither side succeeds, the race fails.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "Line 5, 'Kill it halfway, and you corrupt real money', has no source entry.",
+   "fix": "Add a source for the claim, or mark it as an illustration.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The cited timeout code shows sleep followed by the fallback, not the race, so 'a race against a sleeping clock' is only partly supported.",
+   "fix": "Cite the line where timeoutOrElse races the call against the sleep.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The long-wait segment is hit by the interrupt and then vanishes by 1:41 with no label, so a viewer cannot tell that it was cancelled.",
+   "fix": "Label the segment 'cancelled' and keep it on screen until the reply resumes.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The 'charge $' tag covers the word 'request' on the stage as the timed-out retry is explained.",
+   "fix": "Shift the tag so it does not sit on the request label.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The 'a battering ram' pill overlaps the 'time' axis label and the '24' tag.",
+   "fix": "Move the pill up off the axis labels.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Four lines in ch3 (and four in ch4) were hurried and time-stretched in the audio, so the voice is uneven across the book.",
+   "fix": "Re-render those lines at a natural pace, or split them so no line needs stretching.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The bottom caption sits over the ends of the dot columns in the jitter frames (1:07 to 1:10), and the timeline rules run off the right edge of the stage.",
+   "fix": "Move the caption below the plot, shorten the columns, and clip the rules at the plot edge.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The 'charge $' chip sits on top of the 'request' button and hides the end of its label.",
+   "fix": "Place the chip beside or below the button, clear of its text.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The narration calls the demonstrated run 'the full policy', but the run shows fixed 100 and 200 ms waits with no jitter, so a viewer may think jitter applies here.",
+   "fix": "Say 'the policy with its five-retry budget', or show the jittered delays in this run.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The 'charge $' tag covers the word 'request' on its pill.",
+   "fix": "Move the tag clear of the pill text.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "'Most tracing stories end at this boundary' is a generalisation with no source.",
+   "fix": "Cite a tracing reference for the claim, or change it to what this design does: the trace is carried across the wire.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The traceparent is drawn as abstract squares, not the header a viewer would see. 'One sampling flag' compresses a trace-flags byte in which only one bit is used.",
+   "fix": "Show the real header text, with the flags field marked and the sampled bit labelled.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The 'billing attempt 3: the current span' pill is set at about 15 px, under the 18 px minimum, for about half a second.",
+   "fix": "Raise the pill's type size or hold the pill longer.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:52",
+   "severity": "minor",
+   "problem": "The 'retries with jitter' pill appears about 2 s after its word.",
+   "fix": "Bring the pill in on the word.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "'Your collector' is used without a definition, so a newcomer may not know what it is.",
+   "fix": "Say once what a collector is, such as the service that receives the spans.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'Most tracing stories end at this boundary' is a claim about other tools with no source.",
+   "fix": "Cite it, or soften it to 'many tracing setups stop here'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'billing attempt 3: the current span' is 15 px on the stage, below the 18 px the other labels use.",
+   "fix": "Set it to 18 px or shorten the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'billing attempt 3: the current span' is about 15 px on the stage, below the 18 px floor, while it types on.",
+   "fix": "Set it at 18 px or more, or hold it until it is fully drawn.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The 'retry', 'span', 'fiber' and 'timeout' tags are very small, and one fiber drifts out at the right edge of the runtime box.",
+   "fix": "Enlarge the tags and keep the fibers inside the box.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "Line 10 ('Step back and look...') is read at 198 wpm, above the 110 to 170 band, and the recap then holds still for about 3 s.",
+   "fix": "Slow line 10 to about 160 wpm, and add motion or a pause to the recap.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The book is recapped twice in the last 20 seconds: a spoken 'Step back' line over the five-tile row, then the spoken 'Fork the work' list over the same tiles. The last frame is a third summary.",
+   "fix": "Cut the 'Step back' line and let the tiles carry it, so that one line closes the book.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The layer frame draws UserRepository as a solid, built object from about 0:25 to 0:30, before the dashed 'not built yet' rule appears. That contradicts 'a plan, not a thing'.",
+   "fix": "Start it dashed, and make the solid build the later step.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The closing line 'Step back and look at what you assembled' runs at 198 wpm, well above the chapter's usual pace.",
+   "fix": "Add a short pause after 'Step back', or slow the line.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch1 1:02 to 1:15: the main fiber finishes, its three children turn red and are interrupted, and the detached fiber stays teal under a NO OWNER stamp before it drips into 'a leak'. The picture, caption and narration agree, and the idea reads without the words.",
+ "confidence": "High on visual and sync: I read every frame page and every second sheet for all five chapters. Medium on accuracy: I checked claims only against the quoted lines, not the source code. Low on sound: I judged it from the measured figures, not by listening. I did not open the grader-*.jsonl files in the watched folder, so they do not affect this grade.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most stage numbers match their quotes and the spoken figures: 100/200/400 ms and the 0.8 to 1.2 jitter (ch3 0:23 to 1:19), 5 retries and 6 attempts, 16/8 bytes, 5 s or 1,000 spans, and 3 retries then a 60 s pause (ch4 1:31 to 1:48). Two claims are held back: 'the first to succeed wins' (ch2 0:10) rests on quotes that show a winner but not the success condition, and 'not an OS thread' (ch1 0:10) has no quote behind it. 'Most tracing stories end at this boundary' (ch4 0:51) is unsourced.",
+   "depth": "The mechanisms are real: the interrupt parks at the uninterruptible boundary (ch2 1:02), spans are batched and exported with a 60 s pause (ch4 1:31 to 1:48), and layers are memoized (ch5 1:15). Trade-offs are thin. ch3 1:10 presents the bounded plus or minus 20% jitter as the fix, and its own frames still show clustered waves, but it never names full jitter or the cost of the cap. Idempotency (ch3 1:51) is asserted without saying how it is achieved, and the work a race throws away (ch2 0:20) is not examined.",
+   "clarity": "Terms are introduced before use, and identifiers are spoken in full ('fork detached', 'trace parent header', 'find by id'). Some lines pack several claims into one sentence, such as ch2 0:20 and ch4 1:02. 'Collector' (ch4 1:31) and 'trace parent header' are never defined for a newcomer.",
+   "story": "The same request runs from ch1 to ch5. ch3's 'failed twice and recovered' is paid off in ch4 ('last chapter's retries' at 0:33), which shows the same three billing attempts, and the charge becomes the idempotency example in ch3 1:40. The close (ch5 1:46 to 2:07) recaps five words without leaving a new question.",
+   "visual": "Most frames carry the idea: the fiber tree and scope interruption (ch1 0:47 to 1:15), the race bars (ch2 0:10 to 0:31), the staircase and cluster plots (ch3 0:23 to 1:19), and the hole in the layer (ch5 0:36 to 0:55). The weaker frames are the traceparent drawn as squares (ch4 1:02 to 1:15), the recap icons (ch5 1:46 to 2:07), and labels that cover words (ch2 1:01, ch3 1:01 and 1:44).",
+   "sync": "Labels land a median of 0.2 to 0.5 s after their words, and motion matches the narration in nearly every chapter with nothing cut off. A few lag by 2 s or more: the detached fiber (ch1 1:00), the 'replica wins' check (ch2 0:22), the 'retries with jitter' pill (ch4 1:52), and the request bubbles (ch5 1:26).",
+   "sound": "Pace is steady at 134 to 147 wpm per chapter, every word is heard, there are no slips, loudness is about -17 LUFS, and the longest pause is 1.63 s. Evenness is the weak point: four lines in ch3 and four in ch4 were hurried and slowed in the audio, and ch5 line 10 ('Step back and look...') runs at 198 wpm, outside the 110 to 170 band."
+  },
+  {
+   "accuracy": "Most claims trace to the quoted code or docs, and the numbers hold: 100, 200 and 400 ms waits (ch3 0:25 to 0:45), the 0.8 to 1.2 jitter (ch3 1:02), five retries as six attempts (ch3 1:18), flush at 5 s or 1,000 spans (ch4 1:31), the 60 s pause (ch4 1:40), and the 16/8/1-byte traceparent (ch4 1:02). It is held back at ch4 0:31 to 0:43, where retries appear as sibling spans under the billing call. The only cited source for that line says a span records how it ended; nothing shows where spans sit around retries, so a viewer would learn a behaviour that depends on code placement. Ch4 0:58, 'most tracing stories end at this boundary', is an unsourced claim about other tools.",
+   "depth": "The mechanisms are real and concrete: raceAll waiting for the loser's cleanup (ch2 0:20), timeout as a race against a sleep (ch2 0:31), forkDetach and FiberSet removal (ch1 0:58 and 1:14), memoized layers and reverse-order release (ch5 1:15 and 1:36). What holds it at 7 is that the book states rules and almost never states costs. Jitter spreads the later retries, so the tail gets slower (ch3 1:10). An uninterruptible region can delay shutdown (ch2 1:02). The exporter drops a batch and goes quiet for a minute (ch4 1:40). None of these trade-offs is spoken. Ch2 0:10 says 'the first to succeed wins' without saying what happens when both sides fail.",
+   "clarity": "The sentences are short and speakable, each term is labelled on the picture as it is said, and fiber, interrupt, schedule and idempotent each get a defining beat. 'Scope' is the gap. It first appears at ch1 0:37, is used through 1:24, and is never defined in words. The dashed box that closes doesn't tell a newcomer that the scope owns cleanup for whatever is registered in it.",
+   "story": "One request runs through all five chapters, and each chapter ends with a thread the next one picks up: 'what interruption actually feels like' (ch1 1:34, paid off in ch2), 'retry only what is safe to repeat' (ch2 1:41, paid off by the charge example in ch3), the failed request traced in ch4 ('last chapter's retries'), and 'wiring it all into a service' (ch4 1:48, into ch5). It is held back a little by ch5's recap, which runs from 1:46 to 2:07 and ends on a generic line.",
+   "visual": "The diagrams carry the ideas: ch2's bars with the shield held over write and commit, ch3's load histograms moving from synchronized red waves to spread bars, ch4's span waterfall, and ch5's dashed plans turning solid. Frames are clean and each chapter's last frame settles. It is held back by small collisions: the caption sits over the dot columns at ch3 1:07 to 1:10, the 'charge $' chip covers the 'request' label at ch3 1:44, the interrupt marker covers 'long wait' at ch2 1:38, and the ch4 1:02 label is 15 px on the stage.",
+   "sync": "Labels land on their words: 'UserRepository' appears with 'a service' (ch5 0:15), 'uninterruptible' at ch2 1:03 as the phrase is spoken, '24 clients' at ch3 0:48, 'annotateCurrentSpan' at ch4 0:46, and 'collector down' at ch4 1:41. The picture was never more than 31 ms from the sound, and no chapter has a still stretch, so motion lands on the words throughout.",
+   "sound": "The loudness is steady (-17.3 to -17.4 LUFS integrated, -1.5 to -1.8 dB peak), there are no slips, the longest pause is 1.6 s, and identifiers are spoken for the ear ('fork detached', 'uninterruptible mask', 'open telemetry protocol'). It is held back by time-stretching: four lines in ch3 and four in ch4 were slowed to 168 wpm to fit the picture, which can change the voice, and I could not hear it. Ch5 line 10 ('Step back and look at what you assembled') runs at 198 wpm, above the band, though its syllable rate matches the chapter.",
+   "curiosity": "Each chapter leaves a usable mental model: a fiber tree and who owns each fiber, a race that cancels its loser, a backoff staircase that jitter spreads out, and a layer as a plan that is not yet built. The file-and-line citations give a reader somewhere to go next. But the picture never shows code, and the book closes without an open question, so the pull toward the source is weaker than it could be."
+  },
+  {
+   "accuracy": "Nearly every number and claim matches its quote or the arithmetic: waits of 100, 200 and 400 ms (Ch3 0:23), jitter of 0.8 to 1.2 giving 80 to 120 ms and 1,200 to 1,800 ms (Ch3 1:02 to 1:19), six attempts from times: 5 (Ch3 1:18), and the 5-second or 1,000-span export with the 60-second pause (Ch4 1:31 to 1:48). Points lost: Ch2 0:53 'Kill it halfway, and you corrupt real money' has no source entry at all; Ch2 0:31 'a race against a sleeping clock' is backed only by a quote showing sleep then fallback, not the race itself; Ch4 1:02 'one sampling flag' simplifies a flags byte of which only one bit is used.",
+   "depth": "Ch1 0:46 to 1:14 (scope finalisers and the interrupt that follows), the held interrupt in Ch2 1:02 to 1:21, and the jitter arithmetic in Ch3 are real mechanisms with numbers, and an expert would respect them. The book never weighs a trade-off: no cost of a long uninterruptible region (Ch2 1:29 to 1:41), no alternative to jitter, and at Ch4 1:40 it says the exporter drops the batch without saying what telemetry is lost. It stays at the overview.",
+   "clarity": "Terms are introduced before use and the picture repeats each one (fiber, scope, interrupt, span, Layer), and most lines are speakable. It is held back by Ch5 0:57 to 1:12, where the type notation and the dashed boxes (dashed means 'not built' here but a scope in Ch1) leave a viewer unsure what the empty slot is, and by the long clause chain in Ch2 0:20.",
+   "story": "The request threads all five chapters. 'when?' is planted at Ch3 0:11 and answered by the third-attempt success at Ch3 1:30, which Ch4 0:00 reopens as 'failed twice and recovered silently'. Ch5 opens by reusing the same request and ends on the wiring it needs, and each chapter's last line hands over to the next. It is held back by the recap at Ch5 1:46 to 2:07, which lists five ideas and ends on a slogan rather than a line worth keeping.",
+   "visual": "Each diagram shows its own idea: the fiber tree and scope in Ch1, the parked interrupt at the boundary in Ch2 1:03 to 1:15, the jitter scatter in Ch3 1:12 to 1:19, and the nested trace bars in Ch4. It is held back by Ch5 0:57 to 1:12: after 'provide' the SqlClient recipe fades rather than plugging in, and an empty dashed slot stays inside Layer<UserRepository, E> through the runtime build until 'built 1st' fills it at 1:12. A tag also covers the word 'request' at Ch3 1:44.",
+   "sync": "Labels land about 0.2 to 0.5 s after their word, numbers never come early, and motion follows the highlighted word in each chapter (Ch4 0:52 on the process boundary, Ch3 1:04 on Schedule.jittered). The only early labels are names: 'long wait' and 'cancellable' appear 4 to 6 s before they are said (Ch2 1:31 to 1:41), which the rubric allows. Nothing sits still for long stretches.",
+   "sound": "Measured pace is 134 to 147 wpm per chapter, loudness is steady at -17.3 to -17.4 LUFS with peaks near -1.5 dB, there are no slips, and pauses of 1.1 to 1.6 s fall between lines. Identifiers are expanded for the ear ('fork detached', 'uninterruptible mask', 'open telemetry protocol'). It is held back by Ch5 1:46, where 'Step back and look at what you assembled' runs at 198 wpm against the chapter's usual 154, and by eight lines (four in Ch3, four in Ch4) that were hurried and time-stretched to 168 wpm, which can sound processed.",
+   "curiosity": "The mental models are strong: a fiber is an owned node, an uninterruptible region is armour that parks an interrupt, and a layer is a recipe with a hole. The Ch1 hook 'treat detached fibers as a loaded gun' and the Ch2 'what interruption actually feels like' both pull a viewer on. It is held back because the book ends on a recap rather than a sharp question, and it never points at the Effect code its sources cite."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

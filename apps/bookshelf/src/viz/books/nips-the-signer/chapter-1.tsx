@@ -1,276 +1,444 @@
-// Nostr Implementation Possibilities №7 — The Signer, chapter 1.
-// The problem: an app that holds nsec IS you. Grounded in NIP-01 (the secret
-// key signs every event) and the security framing behind NIP-07/46/49 — the
-// whole series of signer specs exists to keep that one 32-byte number out of
-// application code. The digest here is real SHA-256 of the NIP-01
-// serialization (toolkit sha256.ts).
+// The Signer, chapter 1: one big note card waits for its signature; only the gold key can fill the slot, so whoever
+// holds the key is you, and the goal becomes keeping the key in its own room while the app only asks.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-1.voice.json';
 import {
-  CAMERA_HOME, Camera, Timeline, cameraInterp, colors, ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
-import {
-  BitField, hexToBits, layoutJson, sha256Hex, shortHex,
-} from '../../primitives';
+  APP,
+  AppWindow,
+  CastDefs,
+  Cross,
+  DIM,
+  GOLD,
+  GoldKey,
+  INK,
+  Label,
+  MONO,
+  MiniNote,
+  NOTE,
+  NoteCard,
+  RED,
+  Stamp,
+  WALL,
+  clamp,
+  hexOf,
+  lerp,
+  qpt,
+  rowY,
+  smooth,
+  span,
+  stag,
+} from './cast';
+import type { Row } from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const ID = 'nips-the-signer-1';
 
-// Token colours as JsonDoc draws them.
-const TOKEN_FILL: Record<string, string> = {
-  key: colors.ACCENT,
-  string: colors.POSITIVE,
-  number: colors.WARM,
-  literal: colors.SECONDARY,
-  punct: colors.MUTED,
-};
+// ───────────── the card ─────────────
+const W = 600;
+const RH = 70;
+const CENTER_X = 250;
+const BIG = { x: 76, y: 112, s: 1, fs: 30 };
+const SMALL = { x: 76, y: 214, s: 0.6, fs: 34 };
+const PUB = '8e0d3d…0ed7';
+const IDHEX = 'a3f19c…77d2';
+const SIG = '9b41e0…c35a';
+const KEY_TIP = 235; // bow centre to tip, at scale 1
 
-// A note and its REAL id (the thing a signer signs).
-const PUBKEY = '8e0d3d3eb2881ec137a11debbcf7f9df8ea3401e976a8fb2ef9ee0e79a5e0ed7';
-const CREATED_AT = 1700000000;
-const CONTENT = 'signed, sealed, delivered';
-const SERIAL = JSON.stringify([0, PUBKEY, CREATED_AT, 1, [], CONTENT]);
-const ID = sha256Hex(SERIAL);
-const ID_BITS = hexToBits(ID);
+// ───────────── places ─────────────
+const KEY_HOME = { x: 1136, y: 190, s: 1 };
+const KEY_SIGN = { x: BIG.x + W + KEY_TIP - 22, y: rowY(BIG.y, 4, RH), s: 1 };
+const WIN = { x: 50, y: 120, w: 500, h: 380 };
+const KEY_APP = { x: 490, y: 460, s: 0.62 };
+const KEY_COPY = { x: 1130, y: 452, s: 0.62 };
+const ROOM = { x: 880, y: 190, w: 310, h: 270 };
+const KEY_ROOM = { x: 1108, y: 330, s: 0.8 };
 
-const EVENT = {
-  id: ID,
-  pubkey: PUBKEY,
-  created_at: CREATED_AT,
-  kind: 1,
-  tags: [] as string[][],
-  content: CONTENT,
-  sig: '',
-};
+// hash particles: hex characters that leave the first three rows and pour into the id row
+const PARTICLES = Array.from({ length: 27 }, (_, i) => ({
+  row: i % 3,
+  x0: 270 + ((i * 53) % 290),
+  ch: hexOf(7, 27)[i],
+  delay: (i % 9) / 9,
+}));
 
-const LAYOUT = layoutJson(EVENT, {
-  x: 90,
-  y: 150,
-  fontSize: 14.5,
-  abbrev: (_p, raw) => (raw.length > 26 ? shortHex(raw) : raw),
-});
-
-// Each token is stretched to its laid-out width, so commas and quotes sit
-// exactly where the layout puts them (a narrower fallback font left a gap
-// before every comma, and the content line's comma read as stray).
-function EventJson({ reveal }: { reveal: number }) {
-  const n = LAYOUT.lines.length;
-  return (
-    <g>
-      {LAYOUT.lines.map((line, i) => {
-        const lu = clamp01(reveal * n * 1.15 - i);
-        if (lu <= 0) return null;
-        return (
-          <g key={i} opacity={lu} transform={`translate(0, ${(1 - lu) * -6})`}>
-            {line.tokens.map((t, j) => {
-              const x = LAYOUT.x + t.col * LAYOUT.charW;
-              const w = t.text.length * LAYOUT.charW;
-              // the sig value stays a dashed empty slot until the signature lands
-              if (t.path === 'sig' && t.kind !== 'key' && t.kind !== 'punct') {
-                return (
-                  <rect key={j} x={x} y={line.y - LAYOUT.fontSize + 2} width={w} height={LAYOUT.fontSize + 4} rx={4}
-                    fill="none" stroke={colors.MUTED} strokeDasharray="4 4" opacity={0.5} />
-                );
-              }
-              return (
-                <text key={j} x={x} y={line.y} fill={TOKEN_FILL[t.kind]} fontSize={LAYOUT.fontSize}
-                  fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-                  textLength={w} lengthAdjust="spacingAndGlyphs">
-                  {t.text}
-                </text>
-              );
-            })}
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-const SIG_ANCHOR = LAYOUT.anchor('sig');
-const GRID = { x: 840, y: 150, cell: 12, gap: 3 };
-const GRID_W = 16 * (GRID.cell + GRID.gap) - GRID.gap;
-
-const CAM_JSON: CameraState = { x: 330, y: 300, k: 1.28 };
-const CAM_NSEC: CameraState = { x: 500, y: 360, k: 1.15 };
-
-interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  jsonU: ChannelRef<number>;
-  nsecU: ChannelRef<number>;
-  hashU: ChannelRef<number>;
-  signU: ChannelRef<number>;
-  copyU: ChannelRef<number>;
-  leakU: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const jsonU = tl.channel('jsonU', 0);
-  const nsecU = tl.channel('nsecU', 0);
-  const hashU = tl.channel('hashU', 0);
-  const signU = tl.channel('signU', 0);
-  const copyU = tl.channel('copyU', 0);
-  const leakU = tl.channel('leakU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
+  const life = tl.channel('life', 0);
+  tl.tween(life, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
 
-  // Beat 1 — a note, unsigned.
-  tl.caption({
-    at: 0.5,
-    dur: 5.6,
-    text: 'Here is a note, ready to send. Everything is filled in but one field. The signature slot is empty — and until it is filled, this note is worth nothing to anyone.',
-  });
-  tl.tween(jsonU, 1, { at: 0.7, dur: 2.2, ease: ease.draw });
-  tl.tween(cam, CAM_JSON, { at: 1.0, dur: 1.4, ease: ease.move });
-  tl.hold(6.1, 0.7);
+  // line 0: the note, ready but unsigned
+  const cardIn = tl.channel('cardIn', 0);
+  tl.tween(cardIn, 1, { at: 0, dur: 0.7, ease: ease.enter });
+  const fillP = tl.channel('fillP', 0);
+  tl.tween(fillP, 1, { at: voice.on(0, 'Everything'), dur: 1.5, ease: ease.linear });
+  const emptyTag = tl.channel('emptyTag', 0);
+  tl.tween(emptyTag, 1, { at: voice.on(0, 'one field') - 0.1, dur: 0.5, ease: ease.enter });
+  const grey = tl.channel('grey', 0);
+  tl.tween(grey, 1, { at: voice.on(0, 'worth nothing'), dur: 0.6, ease: ease.move });
+  const worthTag = tl.channel('worthTag', 0);
+  tl.tween(worthTag, 1, { at: voice.on(0, 'worth nothing'), dur: 0.5, ease: ease.enter });
 
-  // Beat 2 — only the secret can fill it.
-  tl.caption({
-    at: 6.8,
-    dur: 6.0,
-    text: 'Only one thing on earth can fill that slot: your secret key, the nsec. It hashes the note into its identifier, then signs that identifier. No secret, no signature, no note.',
-  });
-  tl.tween(cam, CAM_NSEC, { at: 7.0, dur: 1.4, ease: ease.move });
-  tl.tween(nsecU, 1, { at: 7.6, dur: 0.8, ease: ease.enter });
-  tl.tween(hashU, 1, { at: 8.8, dur: 1.6, ease: ease.draw });
-  tl.tween(signU, 1, { at: 10.8, dur: 1.2, ease: ease.move });
-  tl.hold(12.8, 0.7);
+  // line 1: the key, the hash, the signature
+  const slide = tl.channel('slide', 0);
+  tl.tween(slide, 1, { at: voice.at(1), dur: 1.3, ease: ease.move });
+  tl.tween(grey, 0, { at: voice.at(1), dur: 0.6, ease: ease.move });
+  tl.tween(worthTag, 0, { at: voice.at(1), dur: 0.4, ease: ease.move });
+  const kx = tl.channel('kx', 1420);
+  const ky = tl.channel('ky', KEY_HOME.y);
+  const ks = tl.channel('ks', 1);
+  const keyIn = tl.channel('keyIn', 0);
+  tl.tween(keyIn, 1, { at: voice.on(1, 'your secret key') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(kx, KEY_HOME.x, { at: voice.on(1, 'your secret key') - 0.1, dur: 0.9, ease: ease.enter });
+  const keyLabel = tl.channel('keyLabel', 0);
+  tl.tween(keyLabel, 1, { at: voice.on(1, 'your secret key') + 0.3, dur: 0.5, ease: ease.enter });
+  const hashP = tl.channel('hashP', 0);
+  tl.tween(hashP, 1, { at: voice.on(1, 'hash'), dur: 1.6, ease: ease.linear });
+  const shaTag = tl.channel('shaTag', 0);
+  tl.tween(shaTag, 1, { at: voice.on(1, 'hash'), dur: 0.5, ease: ease.enter });
+  // gone before the key arrives, so nobody reads the hash as the key's work
+  tl.tween(shaTag, 0, { at: voice.on(1, 'sign') - 0.5, dur: 0.4, ease: ease.move });
+  const signAt = voice.on(1, 'sign');
+  tl.tween(kx, KEY_SIGN.x, { at: signAt, dur: 0.6, ease: ease.move });
+  tl.tween(ky, KEY_SIGN.y, { at: signAt, dur: 0.6, ease: ease.move });
+  const sigFill = tl.channel('sigFill', 0);
+  tl.tween(sigFill, 1, { at: signAt + 0.55, dur: 0.6, ease: ease.move });
+  tl.tween(emptyTag, 0, { at: signAt + 0.4, dur: 0.3, ease: ease.move });
+  const sigTag = tl.channel('sigTag', 0);
+  tl.tween(sigTag, 1, { at: signAt + 0.8, dur: 0.5, ease: ease.enter });
+  const stampFlash = tl.channel('stampFlash', 0);
+  tl.tween(stampFlash, 1, { at: signAt + 0.55, dur: 0.9, ease: ease.linear });
+  tl.tween(kx, KEY_HOME.x, { at: voice.on(1, 'No secret') - 0.2, dur: 0.6, ease: ease.move });
+  tl.tween(ky, KEY_HOME.y, { at: voice.on(1, 'No secret') - 0.2, dur: 0.6, ease: ease.move });
+  const ghost = tl.channel('ghost', 0);
+  tl.tween(ghost, 1, { at: voice.on(1, 'No secret'), dur: 0.5, ease: ease.move });
+  tl.tween(sigFill, 0, { at: voice.on(1, 'no signature'), dur: 0.5, ease: ease.move });
+  tl.tween(sigTag, 0, { at: voice.on(1, 'no signature'), dur: 0.4, ease: ease.move });
+  tl.tween(grey, 1, { at: voice.on(1, 'no note'), dur: 0.4, ease: ease.move });
 
-  // Beat 3 — the secret IS the identity.
-  tl.caption({
-    at: 13.5,
-    dur: 6.2,
-    text: 'So the secret key is not a password you can reset. It is the identity itself. Whoever holds it can sign as you — forever, with no way to appeal and no one to ask.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 13.7, dur: 1.4, ease: ease.move });
-  tl.hold(19.7, 0.7);
+  // line 2: the key is the identity
+  const back = voice.at(2);
+  tl.tween(ghost, 0, { at: back, dur: 0.6, ease: ease.move });
+  tl.tween(sigFill, 1, { at: back, dur: 0.6, ease: ease.move });
+  tl.tween(grey, 0, { at: back, dur: 0.6, ease: ease.move });
+  tl.tween(shaTag, 0, { at: back, dur: 0.4, ease: ease.move });
+  const pw = tl.channel('pw', 0);
+  tl.tween(pw, 1, { at: voice.on(2, 'password') - 0.5, dur: 0.5, ease: ease.enter });
+  const pwCross = tl.channel('pwCross', 0);
+  tl.tween(pwCross, 1, { at: voice.on(2, 'reset'), dur: 0.5, ease: ease.draw });
+  tl.tween(pw, 0, { at: voice.on(2, 'the identity') - 0.1, dur: 0.4, ease: ease.move });
+  const isYou = tl.channel('isYou', 0);
+  tl.tween(isYou, 1, { at: voice.on(2, 'identity'), dur: 0.6, ease: ease.pop });
+  const link = tl.channel('link', 0);
+  tl.tween(link, 1, { at: voice.on(2, 'identity'), dur: 0.9, ease: ease.draw });
+  const signPulse = tl.channel('signPulse', 0);
+  tl.tween(signPulse, 1, { at: voice.on(2, 'sign as you'), dur: 1.0, ease: ease.linear });
+  const button = tl.channel('button', 0);
+  tl.tween(button, 1, { at: voice.on(2, 'forever'), dur: 0.5, ease: ease.enter });
+  const buttonStrike = tl.channel('buttonStrike', 0);
+  tl.tween(buttonStrike, 1, { at: voice.on(2, 'no way'), dur: 0.6, ease: ease.draw });
+  const stamp = tl.channel('stamp', 0);
+  tl.tween(stamp, 1, { at: voice.on(2, 'appeal'), dur: 0.35, ease: ease.enter });
 
-  // Beat 4 — the naive app holds it.
-  tl.caption({
-    at: 20.4,
-    dur: 6.4,
-    text: 'Which makes the obvious design dangerous. Paste your secret into an app and it can sign anything, at any time, while you are not looking — and a single leak copies your whole identity out the door.',
-  });
-  tl.tween(copyU, 1, { at: 21.0, dur: 1.6, ease: ease.enter });
-  tl.tween(leakU, 1, { at: 23.4, dur: 2.0, ease: ease.linear });
-  tl.hold(26.8, 0.7);
+  // line 3: the key in the app
+  const l3 = voice.at(3);
+  for (const c of [keyLabel, isYou, link, button, stamp]) tl.tween(c, 0, { at: l3, dur: 0.45, ease: ease.move });
+  const layout = tl.channel('layout', 0);
+  tl.tween(layout, 1, { at: voice.on(3, 'obvious design'), dur: 1.3, ease: ease.move });
+  const appTitle = tl.channel('appTitle', 0);
+  tl.tween(appTitle, 1, { at: voice.on(3, 'app') - 0.1, dur: 0.5, ease: ease.enter });
+  const keyAppAt = voice.on(3, 'Paste');
+  tl.tween(kx, KEY_APP.x, { at: keyAppAt, dur: 1.1, ease: ease.move });
+  tl.tween(ky, KEY_APP.y, { at: keyAppAt, dur: 1.1, ease: ease.move });
+  tl.tween(ks, KEY_APP.s, { at: keyAppAt, dur: 1.1, ease: ease.move });
+  const inAppTag = tl.channel('inAppTag', 0);
+  tl.tween(inAppTag, 1, { at: voice.on(3, 'app') - 0.1, dur: 0.5, ease: ease.enter });
+  const printP = tl.channel('printP', 0);
+  tl.tween(printP, 1, { at: voice.on(3, 'sign'), dur: 2.1, ease: ease.linear });
+  const anyTag = tl.channel('anyTag', 0);
+  tl.tween(anyTag, 1, { at: voice.on(3, 'sign') - 0.1, dur: 0.5, ease: ease.enter });
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, 1, { at: voice.on(3, 'at any time') - 0.1, dur: 0.4, ease: ease.enter });
+  const eye = tl.channel('eye', 0);
+  tl.tween(eye, 1, { at: voice.on(3, 'while'), dur: 0.4, ease: ease.enter });
+  const eyeShut = tl.channel('eyeShut', 0);
+  tl.tween(eyeShut, 1, { at: voice.on(3, 'not looking'), dur: 0.5, ease: ease.move });
+  tl.tween(printP, 2, { at: voice.on(3, 'and#2') - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(anyTag, 0, { at: voice.on(3, 'and#2') - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(eye, 0, { at: voice.on(3, 'leak') + 0.2, dur: 0.5, ease: ease.move });
+  const leakP = tl.channel('leakP', 0);
+  tl.tween(leakP, 1, { at: voice.on(3, 'single leak'), dur: 1.1, ease: ease.move });
+  const copyCard = tl.channel('copyCard', 0);
+  tl.tween(copyCard, 1, { at: voice.on(3, 'whole'), dur: 0.7, ease: ease.enter });
+  const copyTag = tl.channel('copyTag', 0);
+  tl.tween(copyTag, 1, { at: voice.on(3, 'identity'), dur: 0.5, ease: ease.enter });
 
-  // Beat 5 — the whole book's question.
-  tl.caption({
-    at: 27.5,
-    dur: 6.0,
-    text: 'So the signer specifications all chase one goal: let the app get signatures without ever touching the key. The secret signs. Everything else only asks.',
-  });
-  tl.tween(dimU, 1, { at: 27.9, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 28.9, dur: 1.0, ease: ease.enter });
-  tl.hold(33.5, 1.2);
+  // line 4: the goal — the key in its own room, the app only asks
+  const l4 = voice.at(4);
+  for (const c of [leakP, copyCard, copyTag]) tl.tween(c, c === leakP ? 2 : 0, { at: l4, dur: 0.35, ease: ease.move });
+  tl.tween(clock, 0, { at: l4, dur: 0.5, ease: ease.move });
+  tl.tween(inAppTag, 0, { at: voice.on(4, 'let') - 0.1, dur: 0.4, ease: ease.move });
+  const nips = tl.channel('nips', 0);
+  tl.tween(nips, 1, { at: voice.on(4, 'specifications'), dur: 0.6, ease: ease.enter });
+  const room = tl.channel('room', 0);
+  tl.tween(room, 1, { at: voice.on(4, 'signer'), dur: 0.7, ease: ease.enter });
+  const keyRoomAt = voice.on(4, 'let');
+  tl.tween(kx, KEY_ROOM.x, { at: keyRoomAt, dur: 1.2, ease: ease.move });
+  tl.tween(ky, KEY_ROOM.y, { at: keyRoomAt, dur: 1.2, ease: ease.move });
+  tl.tween(ks, KEY_ROOM.s, { at: keyRoomAt, dur: 1.2, ease: ease.move });
+  tl.tween(sigFill, 0, { at: keyRoomAt + 0.3, dur: 0.6, ease: ease.move });
+  const arrowP = tl.channel('arrowP', 0);
+  tl.tween(arrowP, 1, { at: voice.on(4, 'signatures'), dur: 1.0, ease: ease.draw });
+  const goal = tl.channel('goal', 0);
+  tl.tween(goal, 1, { at: voice.on(4, 'without'), dur: 0.6, ease: ease.enter });
+  const tok = tl.channel('tok', 0);
+  const signs = voice.on(4, 'secret signs');
+  tl.tween(tok, 1, { at: signs - 1.3, dur: 1.3, ease: ease.move });
+  tl.tween(tok, 2, { at: signs, dur: 0.45, ease: ease.linear });
+  const backAt = tl.tween(tok, 3, { at: signs + 0.45, dur: 1.3, ease: ease.move });
+  tl.tween(sigFill, 1, { at: backAt - 0.1, dur: 0.5, ease: ease.move });
+  const keyGlow = tl.channel('keyGlow', 0);
+  tl.tween(keyGlow, 1, { at: signs, dur: 0.4, ease: ease.enter });
+  const asks = tl.channel('asks', 0);
+  tl.tween(asks, 1, { at: voice.on(4, 'Everything') - 0.1, dur: 0.5, ease: ease.enter });
 
-  return { tl, cam, jsonU, nsecU, hashU, signU, copyU, leakU, dimU, closeU };
+  return {
+    tl, cam, life, slide, appTitle, cardIn, fillP, emptyTag, grey, worthTag, kx, ky, ks, keyIn, keyLabel, hashP, shaTag, sigFill, sigTag,
+    stampFlash, ghost, pw, pwCross, isYou, link, signPulse, button, buttonStrike, stamp, layout, inAppTag, printP,
+    anyTag, clock, eye, eyeShut, leakP, copyCard, copyTag, nips, room, arrowP, goal, tok, keyGlow, asks,
+  };
 }
-
 const scene = buildScene();
 
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const jsonU = s.get(scene.jsonU);
-  const nsecU = s.get(scene.nsecU);
-  const hashU = s.get(scene.hashU);
-  const signU = s.get(scene.signU);
-  const copyU = s.get(scene.copyU);
-  const leakU = s.get(scene.leakU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
-
-  // the closing beat fades the working diagram right out, so the panel reads alone
-  const mainOp = 1 - 0.92 * dimU;
-  const sigFilled = signU >= 1;
-
-  return (
-    <>
-      <rect width={1280} height={720} fill={colors.BG} />
-
-      <g opacity={mainOp}>
-        <Camera {...cam}>
-          <EventJson reveal={jsonU} />
-
-          {/* the nsec vault */}
-          {nsecU > 0 && (
-            <g opacity={nsecU}>
-              <rect x={150} y={430} width={210} height={40} rx={9} fill={colors.PANEL} stroke={colors.NEGATIVE} strokeWidth={1.6} />
-              <text x={168} y={455} fill={colors.NEGATIVE} fontSize={14} fontFamily="monospace">
-                nsec = 4c96…d1e2
-              </text>
-              <text x={150} y={420} fill={colors.NEGATIVE} fontSize={14} fontWeight={600}>
-                the secret — never leaves · demo key
-              </text>
-            </g>
-          )}
-
-          {/* real digest */}
-          {hashU > 0 && (
-            <g opacity={hashU}>
-              <text x={GRID.x} y={GRID.y - 16} fill={colors.MUTED} fontSize={14} fontFamily="monospace">
-                SHA-256(serialization) — the id
-              </text>
-              <BitField bits={ID_BITS} x={GRID.x} y={GRID.y} cell={GRID.cell} gap={GRID.gap} reveal={hashU} settle={hashU} seed={13} />
-            </g>
-          )}
-
-          {/* signature flying into the slot */}
-          {signU > 0 && (
-            <g opacity={clamp01(signU * 2)}>
-              <rect x={SIG_ANCHOR.x - 4} y={SIG_ANCHOR.y - 2} width={SIG_ANCHOR.w + 8} height={SIG_ANCHOR.h + 4} rx={4} fill={colors.BG} />
-              <text x={SIG_ANCHOR.x} y={SIG_ANCHOR.y + SIG_ANCHOR.h - 4} fill={colors.POSITIVE} fontSize={13} fontFamily="monospace" opacity={signU}>
-                "c1d7…9f3a"
-              </text>
-            </g>
-          )}
-        </Camera>
-      </g>
-
-      {/* leak overlay — screen-fixed so it reads as escaping the app */}
-      {copyU > 0 && (
-        <g opacity={copyU * mainOp}>
-          <text x={640} y={548} textAnchor="middle" fill={colors.NEGATIVE} fontSize={16} fontWeight={600}>
-            app holds nsec → app IS you
-          </text>
-          {leakU > 0 && (
-            <g opacity={leakU}>
-              {[0, 1, 2].map((i) => {
-                const u = clamp01(leakU * 3 - i);
-                const x = 640 + u * (280 + i * 40);
-                return (
-                  <text key={i} x={x} y={580 + i * 6} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontFamily="monospace" opacity={1 - u * 0.3}>
-                    nsec ⇒
-                  </text>
-                );
-              })}
-            </g>
-          )}
-        </g>
-      )}
-
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          {/* solid under the panel, so the faded diagram cannot show through */}
-          <rect x={220} y={230} width={840} height={190} rx={14} fill={colors.BG} />
-          <rect x={220} y={230} width={840} height={190} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={640} y={300} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={600}>
-            The secret signs. Everything else only asks.
-          </text>
-          <text x={640} y={344} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
-            get signatures without the app ever touching the key
-          </text>
-          <text x={640} y={384} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
-            NIP-07 · NIP-46 · NIP-49
-          </text>
-        </g>
-      )}
-    </>
-  );
+function cardRows(fillP: number, sigFill: number, hashP: number, pubGlow: number, signFlash: number, valueO = 1): Row[] {
+  const f = (i: number) => stag(fillP, i, 4, 0.5);
+  const idReveal = hashP > 0 && hashP < 1 ? span(hashP, 0.55, 1) : 1;
+  return [
+    { label: 'kind', value: '1', fill: f(0), valueO },
+    { label: 'content', value: '“hello”', fill: f(1), valueO },
+    { label: 'pubkey', value: PUB, fill: f(2), mono: true, glow: pubGlow },
+    { label: 'id', value: IDHEX, fill: f(3), mono: true, reveal: f(3) * idReveal, valueO, glow: hashP > 0 && hashP < 1 ? Math.sin(Math.PI * hashP) * 0.8 : 0 },
+    { label: 'sig', value: SIG, fill: sigFill, mono: true, glow: signFlash },
+  ];
 }
 
+export function Render({ s }: { s: SceneState }) {
+  const g = (c: Parameters<SceneState['get']>[0]) => s.get(c) as number;
+  const life = g(scene.life);
+  const layout = smooth(g(scene.layout));
+  const cardIn = g(scene.cardIn);
+  const fillP = g(scene.fillP);
+  const sigFill = g(scene.sigFill);
+  const hashP = g(scene.hashP);
+  const link = g(scene.link);
+  const grey = g(scene.grey);
+  const signPulse = g(scene.signPulse);
+  const stampFlash = g(scene.stampFlash);
+  const copyCard = g(scene.copyCard);
+
+  // card placement
+  const bob = Math.sin(life * 0.9) * 3;
+  const slide = smooth(g(scene.slide));
+  const bigX = lerp(CENTER_X, BIG.x, slide);
+  const cx = lerp(bigX, SMALL.x, layout);
+  const cy = lerp(BIG.y, SMALL.y, layout) + bob + (1 - cardIn) * 40;
+  const cs = lerp(BIG.s, SMALL.s, layout);
+  const cfs = lerp(BIG.fs, SMALL.fs, layout);
+  const flash = Math.max(stampFlash > 0 && stampFlash < 1 ? Math.sin(Math.PI * stampFlash) : 0, signPulse > 0 && signPulse < 1 ? Math.sin(Math.PI * signPulse) : 0);
+  const rows = cardRows(fillP, sigFill, hashP, Math.max(link * (1 - layout), copyCard * 0.8), flash, 1 - layout);
+  const empties = 0.5 + 0.5 * Math.sin(life * 4.2);
+  const rowAt = (i: number) => rowY(cy, i, RH, cs);
+
+  // key
+  const kx = g(scene.kx);
+  const ky = g(scene.ky) + Math.sin(life * 1.3 + 1) * 3;
+  const ks = g(scene.ks);
+  const keyIn = g(scene.keyIn);
+  const ghost = g(scene.ghost);
+  const keyGlow = g(scene.keyGlow);
+  const keyTip = { x: kx - KEY_TIP * ks, y: ky };
+
+  // line 3 bits
+  const printP = g(scene.printP);
+  const leakP = g(scene.leakP);
+  const room = g(scene.room);
+  const arrowP = g(scene.arrowP);
+  const tok = g(scene.tok);
+  const asks = g(scene.asks);
+
+  const winO = layout;
+  const notes = [0, 1, 2].map((i) => {
+    const p = stag(Math.min(printP, 1), i, 3, 0.45);
+    const out = clamp(printP - 1);
+    const to = { x: 760 + i * 120, y: 210 + i * 92 };
+    const pt = qpt(WIN.x + WIN.w - 10, 330, 700, 200, to.x, to.y, smooth(p));
+    return { ...pt, o: clamp(p * 4) * (1 - out), rot: (i - 1) * 8, p };
+  });
+
+  // copy key path
+  const leakU = smooth(Math.min(leakP, 1));
+  const leakGone = clamp(leakP - 1);
+  const copyPt = qpt(KEY_APP.x, KEY_APP.y, 760, 560, KEY_COPY.x, KEY_COPY.y, leakU);
+
+  // token along the arrow: out on the top lane, stamped, back on the bottom lane
+  const laneX0 = WIN.x + WIN.w + 18;
+  const laneX1 = ROOM.x - 18;
+  const topY = 300;
+  const botY = 366;
+  let tokPt = { x: laneX0, y: topY, signed: 0, o: 0 };
+  if (tok > 0 && tok <= 1) tokPt = { x: lerp(laneX0, ROOM.x + 70, tok), y: topY, signed: 0, o: clamp(tok * 6) };
+  else if (tok > 1 && tok <= 2) tokPt = { x: ROOM.x + 70, y: lerp(topY, botY, tok - 1), signed: tok - 1, o: 1 };
+  else if (tok > 2 && tok < 3) tokPt = { x: lerp(ROOM.x + 70, laneX0, tok - 2), y: botY, signed: 1, o: clamp((3 - tok) * 6) };
+
+  const labelX = bigX + W + 26;
+
+  return (
+    <Camera {...s.get(scene.cam)}>
+      <CastDefs id={ID} />
+
+      {/* the app window grows around the card */}
+      <AppWindow id={ID} x={WIN.x} y={WIN.y} w={WIN.w} h={WIN.h} title="" o={winO}>
+        <Label x={WIN.x + WIN.w / 2} y={WIN.y + 37} text="app" fs={28} o={g(scene.appTitle)} />
+        {g(scene.clock) > 0.01 && (
+          <g opacity={g(scene.clock)} transform={`translate(${WIN.x + WIN.w - 36},${WIN.y + 26})`}>
+            <circle r={17} fill="none" stroke={INK} strokeWidth={3} />
+            <line x1={0} y1={0} x2={0} y2={-12} stroke={INK} strokeWidth={3} strokeLinecap="round" transform={`rotate(${life * 220})`} />
+            <line x1={0} y1={0} x2={8} y2={0} stroke={INK} strokeWidth={3} strokeLinecap="round" transform={`rotate(${life * 18})`} />
+          </g>
+        )}
+      </AppWindow>
+
+      {/* the signer's room */}
+      {room > 0.01 && (
+        <g opacity={room} transform={`translate(${ROOM.x + ROOM.w / 2},${ROOM.y + ROOM.h / 2}) scale(${lerp(0.85, 1, smooth(room))}) translate(${-ROOM.x - ROOM.w / 2},${-ROOM.y - ROOM.h / 2})`}>
+          <rect x={ROOM.x + 8} y={ROOM.y + 12} width={ROOM.w} height={ROOM.h} rx={22} fill="#000" opacity={0.35} />
+          <rect x={ROOM.x} y={ROOM.y} width={ROOM.w} height={ROOM.h} rx={26} fill={`url(#${ID}-wallh)`} />
+          <rect x={ROOM.x + 18} y={ROOM.y + 18} width={ROOM.w - 36} height={ROOM.h - 36} rx={14} fill="#15120a" />
+          <rect x={ROOM.x + 18} y={ROOM.y + 18} width={ROOM.w - 36} height={(ROOM.h - 36) * 0.45} rx={14} fill={GOLD} opacity={0.04} />
+          <rect x={ROOM.x - 2} y={topY - 28} width={24} height={botY - topY + 56} fill="#15120a" />
+          <rect x={ROOM.x - 4} y={topY - 34} width={26} height={6} rx={3} fill="#cbd5e1" />
+          <rect x={ROOM.x - 4} y={botY + 28} width={26} height={6} rx={3} fill="#cbd5e1" />
+          <Label x={ROOM.x + ROOM.w / 2} y={ROOM.y - 22} text="the signer" fs={32} color={INK} />
+        </g>
+      )}
+
+      {/* the two-way dotted arrow */}
+      {arrowP > 0.01 && (
+        <g>
+          {[topY, botY].map((y, i) => {
+            const len = laneX1 - laneX0;
+            const shown = len * arrowP;
+            const x0 = i === 0 ? laneX0 : laneX1;
+            const x1 = i === 0 ? laneX0 + shown : laneX1 - shown;
+            const pulse = asks > 0 && i === 0 ? 0.5 + 0.5 * Math.sin(life * 6) : 0;
+            return (
+              <g key={i}>
+                <line x1={x0} y1={y} x2={x1} y2={y} stroke={i === 0 ? APP : NOTE} strokeWidth={5 + pulse * 3} strokeDasharray="4 14" strokeDashoffset={i === 0 ? -life * 30 : life * 30} strokeLinecap="round" />
+                {arrowP > 0.95 && (
+                  <path d={i === 0 ? `M${laneX1 - 14},${y - 12} L${laneX1 + 2},${y} L${laneX1 - 14},${y + 12}` : `M${laneX0 + 14},${y - 12} L${laneX0 - 2},${y} L${laneX0 + 14},${y + 12}`} fill="none" stroke={i === 0 ? APP : NOTE} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+                )}
+              </g>
+            );
+          })}
+          <Label x={(laneX0 + laneX1) / 2} y={topY - 24} text="asks" fs={30} color={INK} o={asks} />
+          <Label x={(laneX0 + laneX1) / 2} y={botY + 48} text="signed" fs={28} color={NOTE} o={asks} />
+        </g>
+      )}
+      <Label x={(laneX0 + laneX1) / 2} y={200} text="NIP-07 · NIP-46" fs={30} color={INK} o={g(scene.nips)} weight={700} />
+      <Label x={(laneX0 + laneX1) / 2} y={234} text="NIP = numbered Nostr spec" fs={22} color={DIM} o={g(scene.nips)} weight={500} />
+
+      {/* the card */}
+      <Label x={cx} y={cy - lerp(22, 12, layout)} text="an example note" fs={lerp(28, 22, layout)} color={DIM} anchor="start" o={cardIn} weight={500} />
+      <NoteCard id={ID} x={cx} y={cy} w={W} rows={rows} rowH={RH} fs={cfs} labelW={150} s={cs} o={cardIn} grey={grey} pulse={empties} dash={life * 22} glow={(1 - grey) * clamp(sigFill) * 0.6} />
+
+      {/* hash: hex characters pour from the fields into the id row */}
+      {hashP > 0 && hashP < 1 &&
+        PARTICLES.map((p, i) => {
+          const u = clamp((hashP - p.delay * 0.45) / 0.55);
+          if (u <= 0 || u >= 1) return null;
+          const y0 = rowAt(p.row);
+          const y1 = rowAt(3);
+          const pt = qpt(cx + p.x0 * cs, y0, cx + (p.x0 + 60) * cs, (y0 + y1) / 2, cx + 330 * cs, y1, smooth(u));
+          return (
+            <text key={i} x={pt.x} y={pt.y + 8} fill={NOTE} fontSize={24} fontFamily={MONO} fontWeight={700} opacity={Math.sin(Math.PI * u)}>
+              {p.ch}
+            </text>
+          );
+        })}
+
+      {/* tags beside the card */}
+      <Label x={labelX} y={rowAt(4) + 10} text="sig: empty" fs={30} color={RED} anchor="start" o={g(scene.emptyTag) * (1 - layout)} />
+      <Label x={labelX} y={rowAt(1) + 10} text="no sig = worthless" fs={32} color={RED} anchor="start" o={g(scene.worthTag)} />
+      <Label x={labelX} y={rowAt(3) + 10} text="sha256 of the note: anyone can" fs={28} color={NOTE} anchor="start" o={g(scene.shaTag)} />
+      <Label x={cx + (W - 44) * cs} y={rowAt(4) + 10} text="64 bytes" fs={28} color="#bfdbfe" anchor="end" o={g(scene.sigTag)} weight={700} />
+
+      {/* line 2: not a password; the key IS you */}
+      {g(scene.pw) > 0.01 && (
+        <g opacity={g(scene.pw)}>
+          <rect x={890} y={330} width={250} height={64} rx={14} fill="#161b25" stroke={DIM} strokeWidth={2.5} />
+          <text x={1015} y={372} textAnchor="middle" fill={INK} fontSize={30} fontWeight={600} fontFamily={MONO}>
+            password?
+          </text>
+          <Cross x={1015} y={362} s={2.6} p={g(scene.pwCross)} />
+        </g>
+      )}
+      <Label x={1010} y={382} text="the key IS you" fs={40} color={GOLD} o={g(scene.isYou)} weight={800} />
+      {link > 0.01 && (
+        <path
+          d={`M${keyTip.x + 4},${keyTip.y + 6} C${keyTip.x - 60},${keyTip.y + 40} ${BIG.x + W + 70},${rowAt(2)} ${BIG.x + W - 6},${rowAt(2)}`}
+          fill="none"
+          stroke={GOLD}
+          strokeWidth={4}
+          strokeDasharray="8 8"
+          strokeDashoffset={-life * 20}
+          opacity={link}
+          pathLength={1}
+        />
+      )}
+      {g(scene.button) > 0.01 && (
+        <g opacity={g(scene.button)}>
+          <rect x={720} y={432} width={268} height={56} rx={28} fill="#161b25" stroke={DIM} strokeWidth={2} />
+          <Label x={854} y={469} text="forgot password?" fs={26} color={DIM} weight={500} strike={g(scene.buttonStrike)} />
+        </g>
+      )}
+      <Stamp x={1120} y={460} text="NO RESET" p={g(scene.stamp)} fs={32} />
+
+      {/* line 3: notes printed by the app on its own */}
+      {notes.map((n, i) => (
+        <MiniNote key={i} x={n.x} y={n.y} s={1.5} signed={1} o={n.o} />
+      ))}
+      <Label x={880} y={150} text="it can sign anything" fs={30} color={RED} o={g(scene.anyTag)} />
+      <Label x={WIN.x + WIN.w + 20} y={WIN.y + WIN.h - 34} text="key in the app" fs={28} color={RED} anchor="start" o={g(scene.inAppTag)} />
+
+      {/* the user's eye */}
+      {g(scene.eye) > 0.01 && (
+        <g opacity={g(scene.eye)} transform="translate(1120,186)">
+          <path d="M-56,0 Q0,-44 56,0 Q0,44 -56,0 Z" fill="#141922" stroke={INK} strokeWidth={4} transform={`scale(1,${lerp(1, 0.08, smooth(g(scene.eyeShut)))})`} />
+          <circle r={16} fill={INK} opacity={1 - smooth(g(scene.eyeShut))} />
+          <Label x={0} y={70} text="you" fs={28} color={INK} />
+        </g>
+      )}
+
+      {/* the copy of the key and of you */}
+      {copyCard > 0.01 && (
+        <NoteCard id={ID} x={840} y={196} w={W} rows={cardRows(1, 1, 1, 0, 0).map((r) => ({ ...r, label: '', valueO: r.label === 'sig' ? 1 : 0, glow: r.label === 'sig' ? 0.8 : 0 }))} rowH={RH} fs={SMALL.fs} labelW={150} s={SMALL.s} o={copyCard * (1 - leakGone)} />
+      )}
+      <Label x={1010} y={150} text="one leak = they sign as you" fs={32} color={RED} o={g(scene.copyTag)} weight={700} />
+      {leakP > 0.01 && (
+        <GoldKey id={ID} x={copyPt.x} y={copyPt.y} s={KEY_COPY.s} rot={180} o={clamp(leakP * 5) * (1 - leakGone)} glow={0.3} />
+      )}
+
+      {/* the key */}
+      <GoldKey id={ID} x={kx} y={ky} s={ks} rot={180} o={keyIn} ghost={ghost} glow={0.35 + keyGlow * 0.6 + (signPulse > 0 && signPulse < 1 ? Math.sin(Math.PI * signPulse) * 0.6 : 0)} />
+      <Label x={KEY_HOME.x - 120} y={KEY_HOME.y + 100} text="nsec = your secret key" fs={30} color={GOLD} o={g(scene.keyLabel)} />
+
+      {/* the token in flight */}
+      <MiniNote x={tokPt.x} y={tokPt.y} s={1.2} signed={tokPt.signed} o={tokPt.o} />
+
+      <Label x={640} y={76} text="the app never touches the key" fs={34} color={INK} o={g(scene.goal)} weight={700} />
+    </Camera>
+  );
+}
 export const vizScene = () => scene;

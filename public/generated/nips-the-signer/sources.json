@@ -1,0 +1,937 @@
+{
+ "version": 1,
+ "slug": "nips-the-signer",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Secret That Cannot Move",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Only one thing on earth can fill that slot: your secret key, the nsec. Anyone can hash the note into its identifier. Only the key can sign that identifier. No secret, no signature, no note.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "32",
+       "quote": "To obtain the `event.id`, we `sha256` the serialized event."
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "64-bytes lowercase hex of the signature of the sha256 hash of the serialized event data"
+      },
+      {
+       "label": "bech32 prefixes",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "19.md",
+       "lines": "20",
+       "quote": "`nsec`: private keys"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Whoever holds the key can sign events that verify as the user's, because an event's pubkey names its creator and its sig is made with that key; a search of the NIPs finds no key reset or recovery rule.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "20",
+       "quote": "32-bytes lowercase hex-encoded public key of the event creator"
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "64-bytes lowercase hex of the signature of the sha256 hash of the serialized event data"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A key holder can make a valid signature for any event, so an app holding the nsec can sign anything; the NIPs list storing the key unencrypted as insecure handling.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Encrypting a private key (KEY_SECURITY_BYTE)",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "45",
+       "quote": "if the key has been known to have been handled insecurely (stored unencrypted, cut and paste unencrypted, etc)"
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "64-bytes lowercase hex of the signature of the sha256 hash of the serialized event data"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "NIP-07 and NIP-46 aim to let apps get signatures without holding the key, while NIP-49 is a way to store the key encrypted.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Rationale",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "13",
+       "quote": "Private keys should be exposed to as few systems"
+      },
+      {
+       "label": "Intro",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "10",
+       "quote": "This NIP defines a method by which clients can encrypt (and decrypt) a user's private key with a password."
+      },
+      {
+       "label": "Decryption",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "101",
+       "quote": "When decrypted with password='nostr' and log_n=16 yields the following hex-encoded private key:"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The App Only Asks",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "NIP-07's window.nostr may be provided by browsers or by extensions, and the spec addresses extension authors.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "window.nostr",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "07.md",
+       "lines": "9",
+       "quote": "may be made available by web browsers or extensions"
+      },
+      {
+       "label": "Recommendation to Extension Authors",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "07.md",
+       "lines": "27",
+       "quote": "the authors who create Chromium and Firefox extensions should load their scripts"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The app can check that window.nostr exists, then call getPublicKey to ask for the key and signEvent to ask for a signature.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "window.nostr",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "07.md",
+       "lines": "9",
+       "quote": "websites or web-apps may make use of it after checking its availability"
+      },
+      {
+       "label": "window.nostr",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "07.md",
+       "lines": "14",
+       "quote": "async window.nostr.getPublicKey(): string // returns a public key as hex"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Now the real move. The app builds a draft note, which Nostr calls an event: kind, timestamp, content. It leaves the id, public key and signature blank. The signature is the one it could never make: it has no key.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "window.nostr",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "07.md",
+       "lines": "15",
+       "quote": "adds `id`, `pubkey` and `sig` and returns it"
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "32",
+       "quote": "To obtain the `event.id`, we `sha256` the serialized event."
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "37",
+       "quote": "<pubkey, as a lowercase hex string>"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "It calls the sign method, and the draft crosses the wall. On the far side, the extension adds the public key, hashes the note into its id, and signs that id. It hands back a complete event. The key stayed home.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "32",
+       "quote": "To obtain the `event.id`, we `sha256` the serialized event."
+      },
+      {
+       "label": "performOperation",
+       "repo": "fiatjaf/nos2x@014493f9602d0a3826ef3eab2bdd4901ee315cce",
+       "path": "extension/background.js",
+       "lines": "203",
+       "quote": "const event = finalizeEvent(params.event, sk)"
+      },
+      {
+       "label": "signEvent",
+       "repo": "fiatjaf/nos2x@014493f9602d0a3826ef3eab2bdd4901ee315cce",
+       "path": "extension/nostr-provider.js",
+       "lines": "16",
+       "quote": "return this._call('signEvent', {event})"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The same doorway optionally guards encryption — encrypt and decrypt for private messages run behind the wall too, so the app handles ciphertext it can send but never the key that made it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "window.nostr",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "07.md",
+       "lines": "18",
+       "quote": "Aside from these two basic above, the following functions can also be implemented optionally"
+      },
+      {
+       "label": "window.nostr",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "07.md",
+       "lines": "22",
+       "quote": "returns ciphertext as specified in nip-44"
+      },
+      {
+       "label": "Note on scope",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "44.md",
+       "lines": "14",
+       "quote": "only the encryption required to define one"
+      },
+      {
+       "label": "nip44.encrypt",
+       "repo": "fiatjaf/nos2x@014493f9602d0a3826ef3eab2bdd4901ee315cce",
+       "path": "extension/nostr-provider.js",
+       "lines": "35",
+       "quote": "return window.nostr._call('nip44.encrypt', {peer, plaintext})"
+      },
+      {
+       "label": "performOperation",
+       "repo": "fiatjaf/nos2x@014493f9602d0a3826ef3eab2bdd4901ee315cce",
+       "path": "extension/background.js",
+       "lines": "191",
+       "quote": "let results = await browser.storage.local.get('private_key')"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Each site gets a saved yes or no, optionally limited by kind, and otherwise you are asked. A refusal hides the signature, but the key has already signed by then.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "getPermissionStatus",
+       "repo": "fiatjaf/nos2x@014493f9602d0a3826ef3eab2bdd4901ee315cce",
+       "path": "extension/common.js",
+       "lines": "27",
+       "quote": "let {policies} = await browser.storage.local.get('policies')"
+      },
+      {
+       "label": "getPermissionStatus",
+       "repo": "fiatjaf/nos2x@014493f9602d0a3826ef3eab2bdd4901ee315cce",
+       "path": "extension/common.js",
+       "lines": "36",
+       "quote": "if (matchConditions(conditions, event)) {"
+      },
+      {
+       "label": "Permission check",
+       "repo": "fiatjaf/nos2x@014493f9602d0a3826ef3eab2bdd4901ee315cce",
+       "path": "extension/background.js",
+       "lines": "146",
+       "quote": "// ask for authorization"
+      },
+      {
+       "label": "Permission check",
+       "repo": "fiatjaf/nos2x@014493f9602d0a3826ef3eab2bdd4901ee315cce",
+       "path": "extension/background.js",
+       "lines": "125",
+       "quote": "do the operation before asking (because we'll show the encryption/decryption results in the popup"
+      },
+      {
+       "label": "Permission check",
+       "repo": "fiatjaf/nos2x@014493f9602d0a3826ef3eab2bdd4901ee315cce",
+       "path": "extension/background.js",
+       "lines": "175",
+       "quote": "if (!accept) return {error: {message: 'denied'}}"
+      },
+      {
+       "label": "nos2x runs the operation, then looks up the permission",
+       "repo": "fiatjaf/nos2x@014493f9602d0a3826ef3eab2bdd4901ee315cce",
+       "path": "extension/background.js",
+       "lines": "126",
+       "quote": "const finalResult = await performOperation(type, params)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Signing Across the Internet",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "What if the key lives on your phone and the app runs on your laptop? Remote signing stretches the same wall across the internet. It starts with one string you scan: a bunker URI.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Initiating a connection",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "48",
+       "quote": "_user_ passes this token to _client_, which then sends `connect` request to _remote-signer_ via the specified relays"
+      },
+      {
+       "label": "Rationale",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "15",
+       "quote": "a hardware device dedicated to signing Nostr events"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A bunker:// string names the signer's public key and a relay, and the app and the signer talk only through the relays it names.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Initiating a connection",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "45",
+       "quote": "bunker://<remote-signer-pubkey>?relay=<wss://relay-to-connect-on>"
+      },
+      {
+       "label": "Initiating a connection",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "48",
+       "quote": "_user_ passes this token to _client_, which then sends `connect` request to _remote-signer_ via the specified relays"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Up to three keypairs are in play. The app makes a throwaway client key just for this. The signer has a key that encrypts the channel. It may be the same as the real user key, the one that signs your notes.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Terminology",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "23",
+       "quote": "This keypair MAY be same as _user-keypair_, but not necessarily."
+      },
+      {
+       "label": "Terminology",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "24",
+       "quote": "The _remote-signer_ generally has control over these keys."
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "64-bytes lowercase hex of the signature of the sha256 hash of the serialized event data"
+      },
+      {
+       "label": "Terminology",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "30",
+       "quote": "since it's largely disposable"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "To sign, the app sends a request — a sign method, an event, and a random identifier — wraps it as a kind 24133 event, encrypts the content, and publishes it to the relay for the signer to pick up.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Request events kind 24133",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "73",
+       "quote": "\"kind\": 24133,"
+      },
+      {
+       "label": "Request events kind 24133",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "90",
+       "quote": "`id` is a random string that is a request ID."
+      },
+      {
+       "label": "Request events kind 24133",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "80",
+       "quote": "The `content` field is a JSON-RPC-like message that is [NIP-44](44.md) encrypted"
+      },
+      {
+       "label": "Example flow for signing an event",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "180",
+       "quote": "\"method\": \"sign_event\""
+      },
+      {
+       "label": "Communication between clients and relays",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "117",
+       "quote": "used to publish events"
+      },
+      {
+       "label": "Request events kind 24133",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "76",
+       "quote": "\"tags\": [[\"p\", <remote-signer-pubkey>]],"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The signer decrypts the request, applies its own permissions before it signs with the user key, and replies with the same id and the signed event.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Initiating a connection",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "56",
+       "quote": "perms` (optional) - a comma-separated list of permissions the _client_ is requesting be approved by the _remote-signer_"
+      },
+      {
+       "label": "Ending a session",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "133",
+       "quote": "reject any further requests from it"
+      },
+      {
+       "label": "Response events kind:24133",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "200",
+       "quote": "\"result\": json_stringified(<signed-event>)"
+      },
+      {
+       "label": "Request events kind 24133",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "90",
+       "quote": "This same ID will be sent back in the response payload."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "And if the signer wants a human to approve first, it can answer with an auth URL instead — the app opens it, you tap approve on your phone, and the real answer arrives on the same request id.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Auth Challenges",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "218",
+       "quote": "\"result\": \"auth_url\","
+      },
+      {
+       "label": "Auth Challenges",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "213",
+       "quote": "when it needs the _user_ to authenticate via other means"
+      },
+      {
+       "label": "Auth Challenges",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "223",
+       "quote": "(reusing the same request ID)"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The app never held the key and never connected to it directly. It only ever sent a message and waited for a reply. Remote signing is chapter two, played over a relay.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Terminology",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "30",
+       "quote": "since it's largely disposable"
+      },
+      {
+       "label": "Overview",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "32",
+       "quote": "by `p`-tagging and encrypting to `remote-signer-pubkey`"
+      },
+      {
+       "label": "Terminology",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "24",
+       "quote": "The _remote-signer_ generally has control over these keys."
+      },
+      {
+       "label": "Request events kind 24133",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "80",
+       "quote": "The `content` field is a JSON-RPC-like message that is [NIP-44](44.md) encrypted"
+      },
+      {
+       "label": "Switching relays",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "127",
+       "quote": "the _remote-signer_ should be in control of what relays are being used for the connection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Sealed for the Road",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "NIP-49 is a method for encrypting a private key with a password, and the NIPs list storing the key unencrypted as insecure handling.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Intro",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "10",
+       "quote": "This NIP defines a method by which clients can encrypt (and decrypt) a user's private key with a password."
+      },
+      {
+       "label": "Encrypting a private key (KEY_SECURITY_BYTE)",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "45",
+       "quote": "if the key has been known to have been handled insecurely (stored unencrypted, cut and paste unencrypted, etc)"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The spec says passwords make poor keys, and scrypt is added to slow brute force. The derived key is 32 bytes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Discussion: On Key Derivation",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "110",
+       "quote": "Passwords make poor cryptographic keys."
+      },
+      {
+       "label": "Symmetric Encryption Key derivation",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "31",
+       "quote": "The symmetric key should be 32 bytes long."
+      },
+      {
+       "label": "Symmetric Encryption Key derivation",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "29",
+       "quote": "SYMMETRIC_KEY = scrypt(password=PASSWORD, salt=SALT, log\\_n=LOG\\_N, r=8, p=1)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "NIP-49 seals the key with XChaCha20-Poly1305, an authenticated cipher, using a random 24-byte nonce and the security byte as associated data.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Encrypting a private key",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "53",
+       "quote": "CIPHERTEXT = XChaCha20-Poly1305("
+      },
+      {
+       "label": "2.8 AEAD Construction",
+       "url": "https://www.rfc-editor.org/rfc/rfc8439.txt",
+       "quote": "AEAD_CHACHA20_POLY1305 is an authenticated encryption with additional"
+      },
+      {
+       "label": "Encrypting a private key",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "51",
+       "quote": "NONCE = 24 byte random nonce"
+      },
+      {
+       "label": "Encrypting a private key (KEY_SECURITY_BYTE)",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "45",
+       "quote": "if the key has been known to have been handled insecurely (stored unencrypted, cut and paste unencrypted, etc)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The payload is 91 bytes: 1 version, 1 log_n, 16 salt, 24 nonce, 1 security byte and 48 bytes of ciphertext with tag; 48 is the 32-byte key plus the 16-byte Poly1305 tag, and no password is in it.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Encrypting a private key",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "73",
+       "quote": "The output prior to bech32 encoding should be 91 bytes long."
+      },
+      {
+       "label": "Encrypting a private key",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "41",
+       "quote": "as 32 raw bytes (not hex or bech32 encoded!)"
+      },
+      {
+       "label": "2.5 The Poly1305 Algorithm",
+       "url": "https://www.rfc-editor.org/rfc/rfc8439.txt",
+       "quote": "16-byte tag.  This tag is used to authenticate the message."
+      },
+      {
+       "label": "Encrypting a private key",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "27",
+       "quote": "SALT = 16 random bytes"
+      },
+      {
+       "label": "Encrypting a private key",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "60",
+       "quote": "VERSION\\_NUMBER = 0x02"
+      },
+      {
+       "label": "Encrypting a private key: nonce",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "51",
+       "quote": "NONCE = 24 byte random nonce"
+      },
+      {
+       "label": "Encrypting a private key: private key",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "41",
+       "quote": "secp256k1 key as 32 raw bytes"
+      },
+      {
+       "label": "Encrypting a private key: key security byte",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "43",
+       "quote": "KEY\\_SECURITY\\_BYTE = one of:"
+      },
+      {
+       "label": "2.8 AEAD Construction: output",
+       "url": "https://www.rfc-editor.org/rfc/rfc8439.txt",
+       "quote": "A ciphertext of the same length as the plaintext."
+      },
+      {
+       "label": "2.8 AEAD Construction: output",
+       "url": "https://www.rfc-editor.org/rfc/rfc8439.txt",
+       "quote": "A 128-bit tag, which is the output of the Poly1305 function."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A slow hash only makes each guess cost more. A weak password still falls in the end, which is why the spec warns against publishing encrypted keys.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Discussion: On Key Derivation",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "113",
+       "quote": "A slow irreversible algorithm should be injected into the process, so that brute-force attempts to decrypt by trying many passwords are severely hampered."
+      },
+      {
+       "label": "Recommendations",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "124",
+       "quote": "It is not recommended that users publish these encrypted private keys to nostr, as cracking a key may become easier when an attacker can amass many encrypted private keys."
+      },
+      {
+       "label": "Decryption",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "99",
+       "quote": "`ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p`"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Each password guess costs a full scrypt run, which the NIP says severely hampers brute force, and the cost rises with log_n.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Discussion: On Key Derivation",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "113",
+       "quote": "A slow irreversible algorithm should be injected into the process, so that brute-force attempts to decrypt by trying many passwords are severely hampered."
+      },
+      {
+       "label": "Symmetric Encryption Key derivation",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "17",
+       "quote": "Larger numbers take more time and more memory, and offer better protection"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://www.rfc-editor.org/rfc/rfc7914.txt",
+       "quote": "It is based on memory-hard functions, which offer added"
+      },
+      {
+       "label": "Symmetric Encryption Key derivation",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "21",
+       "quote": "| 16    | 64 MiB          | 100 ms                       |"
+      },
+      {
+       "label": "Symmetric Encryption Key derivation",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "23",
+       "quote": "| 20    | 1 GiB           | 2 seconds                    |"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Decrypting an ncryptsec with its password returns the private key itself.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Decryption",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "101",
+       "quote": "When decrypted with password='nostr' and log_n=16 yields the following hex-encoded private key:"
+      },
+      {
+       "label": "Intro",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "10",
+       "quote": "This NIP defines a method by which clients can encrypt (and decrypt) a user's private key with a password."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Three Doors, One Room",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "NIP-49 encrypts a private key with a password; decrypting it yields the private key itself.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Decryption",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "101",
+       "quote": "When decrypted with password='nostr' and log_n=16 yields the following hex-encoded private key:"
+      },
+      {
+       "label": "Intro",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "10",
+       "quote": "This NIP defines a method by which clients can encrypt (and decrypt) a user's private key with a password."
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Across NIP-07 the extension adds id, pubkey and sig and returns the event; decrypting an ncryptsec returns the private key.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "window.nostr",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "07.md",
+       "lines": "15",
+       "quote": "adds `id`, `pubkey` and `sig` and returns it"
+      },
+      {
+       "label": "Decryption",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "101",
+       "quote": "When decrypted with password='nostr' and log_n=16 yields the following hex-encoded private key:"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "NIP-46 lets the client request permissions that the signer approves, so the signer may approve less than the client asked for.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Initiating a connection",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "56",
+       "quote": "a comma-separated list of permissions the _client_ is requesting be approved by the _remote-signer_"
+      },
+      {
+       "label": "Requested permissions",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "113",
+       "quote": "meaning permissions to call `nip44_encrypt` and to call `sign_event` with `kind:4`"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A permission can be limited by kind: sign_event with a kind is its own permission, so a grant for kind 1 notes need not cover kind 5 deletion requests.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Requested permissions",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "113",
+       "quote": "meaning permissions to call `nip44_encrypt` and to call `sign_event` with `kind:4`"
+      },
+      {
+       "label": "Deletion request",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "09.md",
+       "lines": "9",
+       "quote": "meaning \"deletion request\""
+      },
+      {
+       "label": "Kinds",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "88",
+       "quote": "specifies the `kind:1` text note for social media applications"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Extension and bunker keep the key away from apps; decrypting an ncryptsec returns the raw private key. Judging by permission is defined in NIP-46's requested permissions.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Decryption",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "49.md",
+       "lines": "101",
+       "quote": "When decrypted with password='nostr' and log_n=16 yields the following hex-encoded private key:"
+      },
+      {
+       "label": "Requested permissions",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "46.md",
+       "lines": "113",
+       "quote": "meaning permissions to call `nip44_encrypt` and to call `sign_event` with `kind:4`"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

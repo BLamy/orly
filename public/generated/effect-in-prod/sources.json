@@ -1,0 +1,1094 @@
+{
+ "version": 1,
+ "slug": "effect-in-prod",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Fiber Tree",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Effect runs each concurrent piece of work on a fiber, which the Fiber module calls the unit of concurrency.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Fiber module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Fiber.ts",
+       "lines": "29",
+       "quote": "the unit of concurrency in Effect"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Forking a child starts a new fiber. It's not an OS thread — it's a lightweight one the runtime schedules, so starting many is cheap.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Fiber module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Fiber.ts",
+       "lines": "28",
+       "quote": "a lightweight thread that executes Effects"
+      },
+      {
+       "label": "forkUnsafe",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5100",
+       "quote": "parent.currentDispatcher.scheduleTask(() => child.evaluate(effect as any), 0)"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Forking records each child in its parent's set of children, so the forks form a tree under the fiber that forked them.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "forkUnsafe",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5102",
+       "quote": "if (!daemon && !child._exit) {"
+      },
+      {
+       "label": "forkUnsafe",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5103",
+       "quote": "parent.children().add(child)"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "That shape is the whole trick. Structured concurrency means ownership: every fiber has a parent responsible for it, unless it is detached.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "forkUnsafe",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5102",
+       "quote": "if (!daemon && !child._exit) {"
+      },
+      {
+       "label": "forkUnsafe",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5103",
+       "quote": "parent.children().add(child)"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A fiber forked into a scope is registered with that scope, so its lifetime is tied to the scope and not to the forking fiber.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "forkIn",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5194",
+       "quote": "scopeAddFinalizerUnsafe(scope, key, finalizer)"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Closing a scope runs a finalizer that interrupts each fiber forked into it.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "forkIn finalizer",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5193",
+       "quote": "fiberInterrupt(fiber)"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "There is an escape hatch: fork detached starts a fiber that no parent owns. It answers to nobody.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Renamings table, forkDaemon to forkDetach",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "migration/forking.md",
+       "lines": "11",
+       "quote": "Fork detached from parent lifecycle"
+      },
+      {
+       "label": "forkUnsafe",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5102",
+       "quote": "if (!daemon && !child._exit) {"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A child forked with forkChild is interrupted when its parent completes, while a detached fiber is not in the parent's children and keeps running.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "interruptChildren middleware",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "606",
+       "quote": "the interruptChildren middleware is added in Effect.forkChild"
+      },
+      {
+       "label": "forkUnsafe",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5103",
+       "quote": "parent.children().add(child)"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A FiberSet removes each fiber from the set when that fiber completes.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/FiberSet.ts",
+       "lines": "4",
+       "quote": "removes each fiber when it"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "When the scope that owns a FiberSet closes, every fiber still running in the set is interrupted.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/FiberSet.ts",
+       "lines": "5",
+       "quote": "interrupts all still-running fibers when the owning scope"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Pulling the Plug Safely",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Effect has a race combinator that runs several effects concurrently and takes the winner.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "raceAll",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1423",
+       "quote": "export const raceAll"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Race runs both fibers at once. The primary reads from the main database, the replica from a copy — the first to succeed wins.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "raceAll",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1454",
+       "quote": "const isWinner = !done"
+      },
+      {
+       "label": "raceAll",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1449",
+       "quote": "if (doneCount >= len) {"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The race interrupts the losing fiber and waits until it has ended before it returns the winner. A resource taken with acquireUseRelease is released on every exit, an interrupt included.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "raceAll",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1459",
+       "quote": "flatMap(uninterruptible(fiberInterruptAll(fibers)), () => exit)"
+      },
+      {
+       "label": "fiberInterruptAll",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "857",
+       "quote": "return asVoid(fiberAwaitAll(fibers))"
+      },
+      {
+       "label": "acquireUseRelease",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4115",
+       "quote": "(exit) => release(a, exit)"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "timeout is a race between the call and a sleep: when the sleep wins, the call is interrupted.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "timeoutOrElse",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "3642",
+       "quote": "flatMap(sleep(options.duration), options.orElse)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "When the clock wins, the timeout fails with a Cause.TimeoutError in the error channel.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "timeout",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "3665",
+       "quote": "orElse: () => fail(new TimeoutError())"
+      },
+      {
+       "label": "timeout signature",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "3656",
+       "quote": "Effect.Effect<A, E | Cause.TimeoutError, R>"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "An interrupt that arrives inside an uninterruptible region is held until interruptibility is restored.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "uninterruptibleMask",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "1097",
+       "quote": "fiber.interruptible = false"
+      },
+      {
+       "label": "setInterruptible",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4221",
+       "quote": "if (fiber._interruptedCause && fiber.interruptible) {"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "When the uninterruptible region ends and interruptibility is set again, the held interrupt fails the fiber at once.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "setInterruptible",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4221",
+       "quote": "if (fiber._interruptedCause && fiber.interruptible) {"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "onInterrupt runs a finalizer when the fiber it is attached to is interrupted.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "onInterrupt",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4102",
+       "quote": "onErrorFilter(causeFilterInterruptors as any, finalizer)(self)"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "uninterruptibleMask passes a restore function that makes the wrapped region interruptible again.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "uninterruptibleMask",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4253",
+       "quote": "return f(interruptible)"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "An interrupt reaches a fiber between the steps of its run loop, waits while a region is uninterruptible, and runs the registered finalizers. Only calls that are safe to repeat should be retried.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "runLoop, after each step",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "644",
+       "quote": "another effect has taken over the loop"
+      },
+      {
+       "label": "setInterruptible",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4221",
+       "quote": "if (fiber._interruptedCause && fiber.interruptible) {"
+      },
+      {
+       "label": "onInterrupt",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "4102",
+       "quote": "onErrorFilter(causeFilterInterruptors as any, finalizer)(self)"
+      },
+      {
+       "label": "Retries and backoff, deciding when to retry",
+       "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter",
+       "quote": "APIs with side effects aren't safe to retry unless they provide idempotency"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Failure With a Plan",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "A schedule is stepped after each failure, and each step either stops or gives the delay before the next attempt.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "4",
+       "quote": "is stepped with an input value"
+      },
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "5",
+       "quote": "stops or produces an output together with the delay before the"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "exponential with a base of 100 ms waits base times 2 to the power of attempt minus one, so the waits are 100, 200 and 400 ms.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "exponential",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "1272",
+       "quote": "factor: number = 2"
+      },
+      {
+       "label": "exponential",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "1276",
+       "quote": "Math.pow(factor, meta.attempt - 1)"
+      },
+      {
+       "label": "exponential example",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "46",
+       "quote": "Schedule.exponential(\"100 millis\")"
+      },
+      {
+       "label": "exponential doc example, delays",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "1234",
+       "quote": "Delays: 100ms, 200ms, 400ms, 800ms, 1600ms"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Backing off slows the retries, which keeps the load on the backend even and gives the struggling service room to recover.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Retries and backoff",
+       "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter",
+       "quote": "This increases the time between subsequent retries, which keeps the load on the backend even"
+      },
+      {
+       "label": "Adding Backoff",
+       "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+       "quote": "Slowing clients down may help"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Clients that fail at the same moment and back off on the same schedule retry together, and the synchronized retries cause contention again. The scene's 24 clients are an example of this general case.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Jitter",
+       "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter",
+       "quote": "If all the failed calls back off to the same time"
+      },
+      {
+       "label": "Adding Backoff",
+       "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+       "quote": "there are still clusters of calls"
+      },
+      {
+       "label": "Adding Jitter, the simulation's 100 contending clients",
+       "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+       "quote": "In the case with 100 contending clients"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Synchronized retries arrive in clusters, and each cluster loads the dependency at once.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Jitter",
+       "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter",
+       "quote": "they cause contention or overload again when they are retried"
+      },
+      {
+       "label": "Adding Backoff",
+       "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+       "quote": "there are still clusters of calls"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "One combinator helps. Jittered scales every delay by a random factor between point eight and one point two.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "jittered",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "1638",
+       "quote": "Each recurrence delay is scaled by a random factor between"
+      },
+      {
+       "label": "jittered",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "1651",
+       "quote": "millis * 0.8 * (1 - random) + millis * 1.2 * random"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The waves widen as the delays grow, so later retries spread out. The first retries still arrive close together.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "jittered",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "1638",
+       "quote": "Each recurrence delay is scaled by a random factor between"
+      },
+      {
+       "label": "Adding Jitter",
+       "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+       "quote": "we want to spread out the spikes to an approximately constant rate"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Retries also need a budget. Cap the policy at five retries, six attempts in all, and when the budget is spent, the real error finally surfaces to be handled.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "recurs example",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "1732",
+       "quote": "Will retry up to 5 times"
+      },
+      {
+       "label": "buildFromOptions",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/schedule.ts",
+       "lines": "245",
+       "quote": "attempt <= options.times!"
+      },
+      {
+       "label": "retry",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/schedule.ts",
+       "lines": "176",
+       "quote": "retryOrElse(self, schedule, effect.fail)"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Retry runs the effect again after each failure until it succeeds or the schedule stops, so a call that fails twice and succeeds on the third attempt returns that success.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "retry example",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "60",
+       "quote": "if (attempts < 3) {"
+      },
+      {
+       "label": "retry",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/schedule.ts",
+       "lines": "176",
+       "quote": "retryOrElse(self, schedule, effect.fail)"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Retry only what is safe to repeat. A timeout does not mean the charge failed, so an idempotent API, one that runs its side effect once however often it is sent, is what makes a retry safe.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Retries and backoff, side effects",
+       "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter",
+       "quote": "a best practice is designing APIs to be idempotent"
+      },
+      {
+       "label": "Retries and backoff, deciding when to retry",
+       "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter",
+       "quote": "APIs with side effects aren't safe to retry unless they provide idempotency"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Request Leaves a Trace",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Retry runs a failed call again, so a call that fails twice and then succeeds has been retried twice before the caller sees the success.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "retry example, two failures before success",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "60",
+       "quote": "if (attempts < 3) {"
+      },
+      {
+       "label": "upTo example, times: 2",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Schedule.ts",
+       "lines": "607",
+       "quote": "Schedule.upTo({ times: 2 })"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A span records a name, a start time and an end time for an operation.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Tracer.ts",
+       "lines": "4",
+       "quote": "A span records the lifetime of an operation, including its name, parent,"
+      },
+      {
+       "label": "Ended status",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Tracer.ts",
+       "lines": "59",
+       "quote": "records the start time, end time, and exit value with which the span"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A span records its parent, so a span opened inside another nests under it in the trace.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Span parent",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Tracer.ts",
+       "lines": "31",
+       "quote": "readonly parent: Option.Option<AnySpan>"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A span records how it ended, through the exit value stored with its Ended status.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Ended status",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Tracer.ts",
+       "lines": "59",
+       "quote": "records the start time, end time, and exit value with which the span"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Effect.annotateCurrentSpan adds a key and value to the current span, and the trace carries them.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "annotateCurrentSpan example",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/References.ts",
+       "lines": "514",
+       "quote": "Effect.annotateCurrentSpan(\"userId\", \"123\")"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Effect's HTTP client sends the current span's trace context in headers on an outgoing call.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/unstable/http/HttpTraceContext.ts",
+       "lines": "35",
+       "quote": "The generated headers include both compact B3"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The traceparent header carries a 16-byte trace id, an 8-byte parent id, and flags of which the least significant bit is the sampled flag.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.2.2.3 trace-id",
+       "url": "https://www.w3.org/TR/trace-context/",
+       "quote": "16 bytes array identifier"
+      },
+      {
+       "label": "3.2.2.4 parent-id",
+       "url": "https://www.w3.org/TR/trace-context/",
+       "quote": "It is represented as an 8-byte array"
+      },
+      {
+       "label": "3.2.2.5 trace-flags",
+       "url": "https://www.w3.org/TR/trace-context/",
+       "quote": "the least significant bit (right-most)"
+      },
+      {
+       "label": "3.2.2.1 version-format",
+       "url": "https://www.w3.org/TR/trace-context/",
+       "quote": "Currently, only one bit is used"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The receiving service decodes the traceparent into an external parent span, so its own spans nest under the caller's.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fromHeaders",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/unstable/http/HttpTraceContext.ts",
+       "lines": "127",
+       "quote": "Decodes an external span safely from the W3C"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Finished spans wait in a batch in the OTLP tracer until it exports them.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/unstable/observability/OtlpTracer.ts",
+       "lines": "39",
+       "quote": "Spans are batched using the configured interval and batch size"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The OTLP tracer exports its batch every 5 seconds by default, and also as soon as 1000 spans are buffered.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "defaults",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/unstable/observability/OtlpTracer.ts",
+       "lines": "74",
+       "quote": "exportInterval: options.exportInterval ?? Duration.seconds(5),"
+      },
+      {
+       "label": "defaults",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/unstable/observability/OtlpTracer.ts",
+       "lines": "75",
+       "quote": "maxBatchSize: options.maxBatchSize ?? 1000,"
+      },
+      {
+       "label": "push",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/unstable/observability/OtlpExporter.ts",
+       "lines": "144",
+       "quote": "buffer.length >= options.maxBatchSize"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "They are dropped. The exporter retries a few times, then throws the batch away and stops sending for a minute.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/unstable/observability/OtlpExporter.ts",
+       "lines": "50",
+       "quote": "temporarily disables exporting"
+      },
+      {
+       "label": "runExport error handler",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/unstable/observability/OtlpExporter.ts",
+       "lines": "117",
+       "quote": "Disabling exporter for 60 seconds"
+      },
+      {
+       "label": "runExport error handler: timer set, then buffer = [] drops the batch",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/unstable/observability/OtlpExporter.ts",
+       "lines": "115",
+       "quote": "disabledUntil = clock.currentTimeMillisUnsafe() + 60_000"
+      },
+      {
+       "label": "the exporter’s HTTP client",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/unstable/observability/OtlpExporter.ts",
+       "lines": "81",
+       "quote": "HttpClient.retryTransient({ schedule: policy, times: 3 })"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Service, Assembled",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Everything so far was one request's story. A service is that story told again and again — and every telling needs the same wiring: a database, a repository, a tracer.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/ManagedRuntime.ts",
+       "lines": "2",
+       "quote": "Runs many effects against services built once"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "A dependency is a service: a typed key with an interface, declared with Context.Service.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Context.Service",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Context.ts",
+       "lines": "107",
+       "quote": "Context.Service<Self, Shape>()"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "A layer describes the services it builds, the services it needs to build them, and the errors construction can raise.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "5",
+       "quote": "services are required to build them"
+      },
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "5",
+       "quote": "which errors can occur during"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The layer type records the services it requires, so an unmet requirement is part of the type.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "4",
+       "quote": "Layer<ROut, E, RIn>"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The database client's layer reads its connection URL from configuration with Config.redacted, not from a hardcoded value.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SqlClientLayer example",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "17",
+       "quote": "Config.redacted(\"DATABASE_URL\")"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Layer.provide feeds one layer's outputs into another layer's requirements, and the result provides only the outer layer's services.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "provide",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1300",
+       "quote": "returning a layer that only provides the services from this layer"
+      },
+      {
+       "label": "provide",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1309",
+       "quote": "built first and is used to satisfy the requirements"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "ManagedRuntime builds the services from a layer, and the dependency layer is built before the layer that needs it.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/ManagedRuntime.ts",
+       "lines": "4",
+       "quote": "builds the services from a layer"
+      },
+      {
+       "label": "provide",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1309",
+       "quote": "built first and is used to satisfy the requirements"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Layers memoize shared services, so a layer that several parts of the app use is built once and shared.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "6",
+       "quote": "memoize shared services"
+      },
+      {
+       "label": "MemoMap",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "185",
+       "quote": "memoize layer construction and ensure sharing of"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Once the runtime is built, later runs reuse the same services, and the resources they acquired stay owned by the runtime until it is disposed.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/ManagedRuntime.ts",
+       "lines": "4",
+       "quote": "keeps those services"
+      },
+      {
+       "label": "ManagedRuntime layer doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/ManagedRuntime.ts",
+       "lines": "231",
+       "quote": "Resources acquired by the layer are owned by the runtime and"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "dispose releases the layer resources. Scope finalizers run in reverse order of registration, and the repository is built after the client, so it is released first.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "close example",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/Scope.ts",
+       "lines": "511",
+       "quote": "finalizers run in reverse order of registration"
+      },
+      {
+       "label": "module doc",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/ManagedRuntime.ts",
+       "lines": "5",
+       "quote": "releases acquired resources when it"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "Effect in production means forking work and owning its fibers, cancelling between steps, retrying with jitter and a budget, tracing hops, and building the wiring once.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Renamings table, forkDaemon to forkDetach",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "migration/forking.md",
+       "lines": "11",
+       "quote": "Fork detached from parent lifecycle"
+      },
+      {
+       "label": "forkUnsafe",
+       "repo": "Effect-TS/effect-smol@3a1128c7684e04d34d9f541f77adaac38a513056",
+       "path": "packages/effect/src/internal/effect.ts",
+       "lines": "5102",
+       "quote": "if (!daemon && !child._exit) {"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

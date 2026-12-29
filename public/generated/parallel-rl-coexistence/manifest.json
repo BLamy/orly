@@ -26,6 +26,44 @@
     "dailyPaperDate": "2026-08-10",
     "popularityEvidence": "#1 Paper of the day with 42 upvotes on the Aug 10 Hugging Face Daily Papers page"
   },
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -35,16 +73,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        5.422,
-        9.532,
-        16.649,
-        22.964,
-        28.468,
-        34.795,
-        42.016,
-        48.796
+        6.402,
+        11.778,
+        20.066,
+        28.02,
+        34.829,
+        43.447,
+        51.782,
+        59.633
       ],
-      "duration": 55.588
+      "duration": 67.802
     },
     {
       "number": 2,
@@ -54,16 +92,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        5.468,
-        13.154,
-        19.447,
-        26.459,
-        32.671,
-        39.916,
-        46.847,
-        54.022
+        6.419,
+        15.477,
+        22.596,
+        30.949,
+        38.125,
+        47.234,
+        55.343,
+        63.071
       ],
-      "duration": 62.648
+      "duration": 73.219
     },
     {
       "number": 3,
@@ -73,16 +111,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        5.759,
-        11.459,
-        18.483,
-        24.625,
-        33.076,
-        40.902,
-        47.438,
-        53.638
+        7.161,
+        19.557,
+        27.747,
+        34.918,
+        44.697,
+        53.77,
+        60.433,
+        67.538
       ],
-      "duration": 60.65
+      "duration": 80.987
     },
     {
       "number": 4,
@@ -92,17 +130,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        5.817,
-        11.088,
-        15.534,
-        22.419,
-        29.977,
-        36.815,
-        45.999,
-        52.825,
-        61.405
+        7.512,
+        14.262,
+        20.54,
+        28.471,
+        37.061,
+        45.41,
+        55.532,
+        66.87,
+        82.093
       ],
-      "duration": 70.867
+      "duration": 95.846
     }
   ]
 }

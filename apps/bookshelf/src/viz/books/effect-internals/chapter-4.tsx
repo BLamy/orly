@@ -1,549 +1,728 @@
-// Interruption Is a Failure
-//
-// Grounding: packages/effect/src/internal/effect.ts — FiberImpl.interruptUnsafe
-// (merge causeInterrupt(fiberId) into _interruptedCause; if fiber.interruptible,
-// evaluate(failCause(...)) — interruption IS a failure injected into the loop),
-// uninterruptible / uninterruptibleMask (flip fiber.interruptible, push the
-// setInterruptibleTrue restore frame), setInterruptible's ensureCont (restore
-// the flag; if _interruptedCause is pending, fail with it at the boundary),
-// fiberInterrupt / fiberInterruptAs (interruptUnsafe then fiberAwait — the
-// caller waits for the target's exit).
-//
-// Centerpiece: the fiber machine from chapter two, now with an interruption
-// shield and a latch. Pulse one arrives with the shield down and simply
-// becomes a failure. Pulse two hits a raised shield, coils into the
-// _interruptedCause latch, and fires the instant the restore frame pops.
+// Effect Internals, chapter 4: fiber 2 asks fiber 1 to stop. The interrupt is a red failure card injected into the
+// machine's slot; a teal shield (one flag plus a restore frame) makes it wait in a latch until the boundary.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
 import {
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, SceneState } from '../../core';
+  CastDefs,
+  base,
+  Card,
+  Column,
+  Cross,
+  Cues,
+  DIM,
+  ExitToken,
+  FrameTab,
+  INK,
+  LEAF_H,
+  LEAF_W,
+  MONO,
+  MachinePanel,
+  Shield,
+  Slot,
+  Switch,
+  T,
+  Wheel,
+  bright,
+  clamp,
+  lerp,
+  mix,
+  qbez,
+  smooth,
+  wave,
+} from './cast';
+import type { Tone } from './cast';
+import recording from './chapter-4.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const win = (p: number, n: number, i: number, span: number): number =>
-  clamp01((p * (n + span) - i) / span);
+const voice = voiceTrack(recording);
+const ID = 'effect-internals-4';
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const P = { x: 450, y: 120, w: 720, h: 440 };
+const SLOT = { x: 484, y: 196, w: 360, h: 330 };
+const COL = { x: 884, y: 196, w: 240, h: 330 };
+const SW = { x: 820, y: P.y };
+const SC = { x: SLOT.x + SLOT.w / 2, y: SLOT.y + SLOT.h / 2 + 6 };
+const FX = COL.x + COL.w / 2;
+const FW = 212;
+const FH = 62;
+const frameY = (i: number) => COL.y + COL.h - 18 - FH / 2 - i * 76;
+const CS = 0.86;
+const F2: [number, number] = [210, 170];
+const WAIT: [number, number] = [230, 372];
+const TRAY: [number, number] = [300, 474];
+const LATCH = { x: 70, y: 370, w: 340, h: 132 };
 
-// ---------------------------------------------------------------------------
-// Layout.
-// ---------------------------------------------------------------------------
-
-// Camera maths: stage = (p - center) * k + (640, 360). The caption pill starts
-// at stage y 630, so content must stay above cy + 270 / k; fiber two's left
-// edge (x 96) and the latch's right edge (x 1196) must both stay inside view.
-const F2 = { x: 96, y: 150, w: 236, h: 108 } as const;
-const PANEL = { x: 400, y: 96, w: 430, h: 404 } as const;
-const SLOT = { x: 432, y: 180, w: 214, h: 74 } as const;
-const SLOT_C = { x: SLOT.x + SLOT.w / 2, y: SLOT.y + SLOT.h / 2 } as const;
-const STACK_X = 664;
-const STACK_W = 150;
-const STACK_H = 46;
-const stackY = (i: number): number => 440 - i * 54;
-const LATCH = { x: 880, y: 206, w: 316, h: 96 } as const;
-const FLAG = { x: PANEL.x + 24, y: PANEL.y + 340 } as const;
-
-const CAM_WIDE: CameraState = { x: 640, y: 350, k: 1.02 };
-const CAM_MACHINE: CameraState = { x: 650, y: 300, k: 1.1 };
-const CAM_LATCH: CameraState = { x: 660, y: 290, k: 1.12 };
-
-function along(pts: ReadonlyArray<{ x: number; y: number }>, u: number): { x: number; y: number } {
-  const f = clamp01(u) * (pts.length - 1);
-  const i = Math.min(Math.floor(f), pts.length - 2);
-  const t = f - i;
-  return {
-    x: pts[i].x + (pts[i + 1].x - pts[i].x) * t,
-    y: pts[i].y + (pts[i + 1].y - pts[i].y) * t,
-  };
-}
-
-// pulse one: straight into the current slot (shield down)
-const PULSE1_PATH = [
-  { x: F2.x + F2.w - 8, y: F2.y + 54 },
-  { x: 370, y: 216 },
-  { x: SLOT_C.x, y: SLOT_C.y },
-] as const;
-// pulse two: bounces off the shield, coils into the latch
-const PULSE2_PATH = [
-  { x: F2.x + F2.w - 8, y: F2.y + 54 },
-  { x: 372, y: 216 },
-  { x: PANEL.x - 10, y: 260 },
-  { x: PANEL.x + 60, y: 60 },
-  { x: LATCH.x + 60, y: LATCH.y + 58 },
-] as const;
-// the latched cause discharging into the current slot
-const DISCHARGE_PATH = [
-  { x: LATCH.x + 60, y: LATCH.y + 58 },
-  { x: 870, y: 140 },
-  { x: SLOT_C.x, y: SLOT_C.y },
-] as const;
-
-// current-slot contents
-const CUR: Array<{ label: string; sub: string; color: string }> = [
-  { label: 'Sync', sub: 'step: write chunk', color: colors.WARM }, // 0
-  { label: 'Failure', sub: 'Interrupt · by fiber 2', color: colors.NEGATIVE }, // 1
-  { label: 'Sync', sub: 'critical: commit write', color: colors.WARM }, // 2
-  { label: 'Failure', sub: 'Interrupt · by fiber 2', color: colors.NEGATIVE }, // 3
+/** the machine's place: full, small at top right (line 7), small at right (line 9) */
+const POSES = [
+  { tx: 0, ty: 0, k: 1 },
+  { tx: 790 - P.x * 0.55, ty: 64 - P.y * 0.55, k: 0.55 },
+  { tx: 800 - P.x * 0.56, ty: 150 - P.y * 0.56, k: 0.56 },
 ];
 
-// scenario 1 stack: two plain success frames; scenario 2: restore frame + work
-const FRAMES_A = [
-  { name: 'OnSuccess', tag: 'step 2', special: false },
-  { name: 'OnSuccess', tag: 'step 3', special: false },
-] as const;
-const FRAMES_B = [
-  { name: 'SetInterruptible', tag: 'restore: true', special: true },
-  { name: 'OnSuccess', tag: 'finish write', special: false },
-] as const;
-
-// ---------------------------------------------------------------------------
-// Timeline (~90s, ten beats).
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_WIDE, cameraInterp);
+  voice.captions(tl);
+  const c = new Cues(tl);
+  const on = (l: number, w: string) => voice.on(l, w);
+  const D = voice.duration;
 
-  const f2U = tl.channel('f2U', 0);
-  const machU = tl.channel('machU', 0);
-  const spinU = tl.channel('spinU', 0);
-  const opsN = tl.channel('opsN', 0);
-  const curK = tl.channel('curK', 0); // index into CUR
-  const stackA = tl.channel('stackA', 0); // scenario-1 frames push
-  const askU = tl.channel('askU', 0); // interrupt chip on fiber 2
-  const pulse1 = tl.channel('pulse1', 0);
-  const skip1 = tl.channel('skip1', 0); // 0..2 frames discarded
-  const exit1U = tl.channel('exit1U', 0);
-  const rewindU = tl.channel('rewindU', 0); // reset for scenario 2
-  const stackB = tl.channel('stackB', 0); // restore frame + work frame push
-  const flagU = tl.channel('flagU', 0); // 0 = interruptible, 1 = masked
-  const shieldU = tl.channel('shieldU', 0);
-  const pulse2 = tl.channel('pulse2', 0);
-  const latchU = tl.channel('latchU', 0); // the cause sits latched
-  const workPop = tl.channel('workPop', 0); // shielded work completes
-  const popS = tl.channel('popS', 0); // restore frame pops
-  const dischargeU = tl.channel('dischargeU', 0);
-  const trioU = tl.channel('trioU', 0); // flag + frame + latch highlight
-  const exitBackU = tl.channel('exitBackU', 0); // exit travels to fiber 2
-  const dimU = tl.channel('dimU', 0);
-  const teaseU = tl.channel('teaseU', 0); // the open connection, unclosed
+  c.to('life', D, 0, D, ease.linear);
+  c.to('spin', D * 0.2, 0, D, ease.linear);
+  c.in('open', 0, 1.2, ease.move);
+  c.in('f2', 0.4, 0.6);
 
-  // — beat 1 · the ask —
-  tl.caption({
-    at: 0.5,
-    dur: 7.2,
-    text: "Fibers wouldn't be interesting if you couldn't stop them. Fiber two decides fiber one's work no longer matters and asks it to stop. What does stop even mean, mid program?",
-  });
-  tl.tween(machU, 1, { at: 0.7, dur: 1.3, ease: ease.draw });
-  tl.tween(f2U, 1, { at: 1.6, dur: 0.8, ease: ease.enter });
-  tl.tween(stackA, 2, { at: 1.8, dur: 1.6, ease: ease.linear });
-  tl.tween(spinU, 15, { at: 1.0, dur: 88, ease: ease.linear });
-  tl.tween(opsN, 620, { at: 1.4, dur: 13, ease: ease.linear });
-  tl.hold(7.7, 0.5);
+  // ── line 0: mid program; fiber 2 asks
+  c.in('bubble', on(0, 'decides') - 0.1, 0.5);
+  c.in('askArrow', on(0, 'asks'), 0.8, ease.draw);
+  c.in('q', on(0, 'What'), 0.6, ease.pop);
+  c.in('example', 0.8, 0.6);
+  const l1 = voice.at(1);
+  c.out('bubble', l1, 0.5);
+  c.out('q', l1, 0.5);
 
-  // — beat 2 · the interrupt is a value —
-  tl.caption({
-    at: 8.2,
-    dur: 6.4,
-    text: 'The ask is concrete: an interrupt is a cause — a failure value that records which fiber requested it — handed to the target fiber.',
-  });
-  tl.tween(askU, 1, { at: 8.6, dur: 0.7, ease: ease.pop });
-  tl.hold(14.6, 0.5);
+  // ── line 1: an interrupt is a cause
+  c.in('icard', on(1, 'interrupt'), 1.0, ease.move);
+  c.in('gloss', on(1, 'cause'), 0.6);
+  c.in('byLit', on(1, 'records'), 0.5);
+  c.in('toEdge', on(1, 'handed'), 0.9, ease.move);
+  c.out('gloss', voice.at(2) + 0.6, 0.5);
 
-  // — beat 3 · shield down: inject —
-  tl.caption({
-    at: 15.1,
-    dur: 7.0,
-    text: 'If the target is interruptible, the runtime injects that cause as its current instruction. And the loop simply starts failing.',
-  });
-  tl.tween(cam, CAM_MACHINE, { at: 15.3, dur: 1.3, ease: ease.move });
-  tl.tween(pulse1, 1, { at: 16.2, dur: 1.6, ease: ease.move });
-  tl.set(curK, 1, 17.8);
-  tl.tween(skip1, 2, { at: 18.6, dur: 2.2, ease: ease.move });
-  tl.hold(22.1, 0.5);
+  // ── line 2: injected as the current instruction
+  c.in('swGlow', on(2, 'interruptible'), 0.4);
+  c.out('swGlow', on(2, 'interruptible') + 1.6, 0.6);
+  c.in('inject', on(2, 'injects'), 1.0, ease.move);
+  c.in('failing', on(2, 'starts'), 0.6);
+  c.in('curLbl', on(2, 'current'), 0.6);
+  c.out('askArrow', on(2, 'injects'), 0.5);
 
-  // — beat 4 · no secret kill path —
-  tl.caption({
-    at: 22.6,
-    dur: 6.6,
-    text: 'There is no secret kill switch. Interruption reuses the failure machinery from chapter two — the same stack walk, skipping the same success frames.',
-  });
-  tl.tween(exit1U, 1, { at: 23.4, dur: 0.8, ease: ease.enter });
-  tl.hold(29.2, 0.6);
+  // ── line 3: the failure walk skips the catch too
+  const l3 = voice.at(3);
+  c.out('curLbl', l3 + 0.8, 0.5);
+  c.in('catchIn', l3, 0.7, ease.move);
+  c.in('kill', on(3, 'kill'), 0.5);
+  c.in('killX', on(3, 'switch'), 0.4, ease.draw);
+  c.out('kill', on(3, 'reuses') + 1.6, 0.5);
+  c.to('ring', 1, on(3, 'reuses'), 0.6, ease.move);
+  c.in('gone2', on(3, 'failure') + 0.1, 0.6, ease.move);
+  c.to('ring', 2, on(3, 'failure') + 0.1, 0.5, ease.move);
+  c.in('gone1', on(3, 'walk'), 0.6, ease.move);
+  c.to('ring', 3, on(3, 'walk'), 0.5, ease.move);
+  c.in('catchX', on(3, 'catch') , 0.4, ease.draw);
+  c.in('catchTag', on(3, 'catch'), 0.5);
+  c.in('swGlow2', on(3, 'never'), 0.4);
+  c.in('noCatch', on(3, 'never'), 0.6);
+  c.in('toExit', on(3, 'interruptible') + 0.1, 0.9, ease.move);
 
-  // — beat 5 · the mask —
-  tl.caption({
-    at: 29.8,
-    dur: 7.6,
-    text: 'But some work must never be cut in half. Marking a region uninterruptible flips one flag on the fiber and pushes a restore frame onto the stack. That is the entire mask.',
-  });
-  tl.tween(rewindU, 1, { at: 30.0, dur: 0.9, ease: ease.move });
-  tl.tween(exit1U, 0, { at: 30.0, dur: 0.7, ease: ease.enter });
-  tl.set(curK, 2, 31.0);
-  tl.tween(stackB, 2, { at: 31.4, dur: 1.8, ease: ease.linear });
-  tl.tween(flagU, 1, { at: 32.4, dur: 0.6, ease: ease.move });
-  tl.tween(shieldU, 1, { at: 33.2, dur: 1.0, ease: ease.draw });
-  tl.tween(opsN, 1100, { at: 31, dur: 20, ease: ease.linear });
-  tl.hold(36.8, 0.6);
+  // ── line 4: a new run; the mask
+  const l4 = voice.at(4);
+  for (const k of ['catchTag', 'noCatch', 'swGlow2', 'failing']) c.out(k, l4, 0.4);
+  c.out('run1', l4, 0.4);
+  c.set('run1', 1, 0);
+  c.set('run2', 1, l4 + 0.4);
+  c.in('run2In', l4 + 0.4, 0.6);
+  c.in('bold', on(4, 'cut'), 0.5);
+  c.in('shield', on(4, 'Marking'), 0.9, ease.move);
+  c.to('sw', 0, on(4, 'flips'), 0.4, ease.move);
+  c.set('sw', 1, 0);
+  c.in('restore', on(4, 'pushes'), 0.8, ease.move);
+  c.in('maskLbl', on(4, 'pushes'), 0.6);
 
-  // — beat 6 · the pulse waits —
-  tl.caption({
-    at: 37.4,
-    dur: 7.2,
-    text: "Now the same pulse arrives — and bounces. The cause isn't dropped. It is latched onto the fiber, remembered, waiting for the shield to drop.",
-  });
-  tl.tween(cam, CAM_LATCH, { at: 37.6, dur: 1.4, ease: ease.move });
-  tl.tween(pulse2, 1, { at: 38.4, dur: 2.4, ease: ease.move });
-  tl.tween(latchU, 1, { at: 40.6, dur: 0.6, ease: ease.pop });
-  tl.hold(44.1, 0.5);
+  // ── line 5: the same pulse bounces and is latched
+  const l5 = voice.at(5);
+  c.out('maskLbl', l5, 0.5);
+  c.in('pulse', on(5, 'same'), 1.1, ease.move);
+  c.in('bounce', on(5, 'bounces') - 0.1, 0.6, ease.move);
+  c.in('toLatch', on(5, 'cause'), 1.0, ease.move);
+  c.in('latch', on(5, 'cause'), 0.6);
+  c.in('lock', on(5, 'latched'), 0.4, ease.pop);
+  c.in('latchLbl', on(5, 'latched'), 0.6);
+  c.in('waitLbl', on(5, 'waiting'), 0.6);
 
-  // — beat 7 · the boundary —
-  tl.caption({
-    at: 44.6,
-    dur: 7.4,
-    text: 'The critical work finishes, the restore frame pops, the flag flips back — and the latched interruption fires that very instant, at the boundary.',
-  });
-  tl.tween(workPop, 1, { at: 45.4, dur: 1.0, ease: ease.move });
-  tl.tween(popS, 1, { at: 47.0, dur: 1.0, ease: ease.move });
-  tl.tween(flagU, 0, { at: 48.0, dur: 0.5, ease: ease.move });
-  tl.tween(shieldU, 0, { at: 48.2, dur: 0.8, ease: ease.move });
-  tl.tween(dischargeU, 1, { at: 49.2, dur: 1.2, ease: ease.move });
-  tl.set(curK, 3, 50.4);
-  tl.tween(latchU, 0, { at: 49.4, dur: 0.8, ease: ease.enter });
-  tl.hold(51.6, 0.5);
+  // ── line 6: the boundary
+  const l6 = voice.at(6);
+  c.out('waitLbl', l6 + 0.5, 0.4);
+  c.out('latchLbl', l6 + 0.5, 0.4);
+  c.in('done', on(6, 'finishes'), 0.7, ease.move);
+  c.in('popRestore', on(6, 'restore'), 0.8, ease.move);
+  c.to('sw', 1, on(6, 'flag'), 0.4, ease.move);
+  c.out('shield', on(6, 'flips') , 0.8);
+  c.in('fire', on(6, 'latched'), 0.9, ease.move);
+  c.out('lock', on(6, 'latched'), 0.3);
+  c.out('latch', on(6, 'fires') + 0.6, 0.5);
+  c.in('fireLbl', on(6, 'boundary') - 0.3, 0.6);
 
-  // — beat 8 · two frames and a boolean —
-  tl.caption({
-    at: 52.1,
-    dur: 6.8,
-    text: 'So interruption only ever lands where the program declared it safe. The safety is not in the scheduler — it is one boolean, one restore frame, and one latch.',
-  });
-  tl.tween(cam, CAM_MACHINE, { at: 52.3, dur: 1.3, ease: ease.move });
-  tl.tween(trioU, 1, { at: 53.4, dur: 0.8, ease: ease.pop });
-  tl.hold(58.4, 0.6);
+  // ── line 7: only where declared safe
+  const l7 = voice.at(7);
+  c.out('fireLbl', l7, 0.4);
+  c.out('f2', l7, 0.4);
+  c.out('example', l7, 0.4);
+  c.to('pose', 1, l7, 1.0, ease.move);
+  c.in('strip', on(7, 'interrupt'), 0.8, ease.draw);
+  c.in('stripPulse', on(7, 'lands') - 0.3, 1.6, ease.move);
+  c.in('i0', on(7, 'boolean') - 0.3, 0.5);
+  c.in('i1', on(7, 'restore'), 0.5);
+  c.in('i2', on(7, 'latch'), 0.5);
 
-  // — beat 9 · a conversation, not a signal —
-  tl.caption({
-    at: 59.0,
-    dur: 7.4,
-    text: "And fiber two? It hasn't moved. Interrupting returns only when the target's exit comes back — stopping a fiber is a conversation with a reply, not a signal into the void.",
-  });
-  tl.tween(cam, CAM_WIDE, { at: 59.2, dur: 1.4, ease: ease.move });
-  tl.tween(trioU, 0, { at: 59.4, dur: 0.6, ease: ease.enter });
-  tl.tween(exitBackU, 1, { at: 60.6, dur: 1.8, ease: ease.move });
-  tl.hold(66.2, 0.6);
+  // ── line 8: fiber 2 waits for the reply
+  const l8 = voice.at(8);
+  for (const k of ['strip', 'stripPulse', 'sched', 'schedX', 'i0', 'i1', 'i2']) c.out(k, l8, 0.5);
+  c.to('pose', 0, l8, 1.0, ease.move);
+  c.in('f2', l8 + 0.2, 0.6);
+  c.in('big2', on(8, 'fiber'), 0.8, ease.move);
+  c.in('hourglass', on(8, 'moved'), 0.5);
+  c.in('reply', on(8, 'exit'), 1.2, ease.move);
+  c.in('twoWay', on(8, 'conversation'), 0.6);
+  c.in('void', on(8, 'signal'), 0.6);
 
-  // — beat 10 · the loose end —
-  tl.caption({
-    at: 66.8,
-    dur: 7.0,
-    text: 'One loose end: that critical region opened a connection, and somebody still has to close it — even now. That promise is the final chapter.',
-  });
-  tl.tween(dimU, 1, { at: 67.0, dur: 1.2, ease: ease.move });
-  tl.tween(teaseU, 1, { at: 68.2, dur: 0.9, ease: ease.enter });
-  tl.hold(73.4, 1.8);
+  // ── line 9: one loose end
+  const l9 = voice.at(9);
+  for (const k of ['hourglass', 'twoWay', 'void', 'f2', 'reply']) c.out(k, l9, 0.5);
+  c.in('conn', on(9, 'loose'), 1.0, ease.move);
+  c.in('link', on(9, 'opened'), 0.8, ease.draw);
+  c.in('who', on(9, 'somebody'), 0.6);
+  c.in('next', on(9, 'final') - 0.3, 0.6);
 
-  return {
-    tl,
-    cam,
-    f2U,
-    machU,
-    spinU,
-    opsN,
-    curK,
-    stackA,
-    askU,
-    pulse1,
-    skip1,
-    exit1U,
-    rewindU,
-    stackB,
-    flagU,
-    shieldU,
-    pulse2,
-    latchU,
-    workPop,
-    popS,
-    dischargeU,
-    trioU,
-    exitBackU,
-    dimU,
-    teaseU,
-  };
+  return { tl, c };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render.
-// ---------------------------------------------------------------------------
-
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const f2U = s.get(scene.f2U);
-  const machU = s.get(scene.machU);
-  const spinU = s.get(scene.spinU);
-  const opsN = Math.round(s.get(scene.opsN));
-  const curK = Math.round(s.get(scene.curK));
-  const stackA = s.get(scene.stackA);
-  const askU = s.get(scene.askU);
-  const pulse1 = s.get(scene.pulse1);
-  const skip1 = s.get(scene.skip1);
-  const exit1U = s.get(scene.exit1U);
-  const rewindU = s.get(scene.rewindU);
-  const stackB = s.get(scene.stackB);
-  const flagU = s.get(scene.flagU);
-  const shieldU = s.get(scene.shieldU);
-  const pulse2 = s.get(scene.pulse2);
-  const latchU = s.get(scene.latchU);
-  const workPop = s.get(scene.workPop);
-  const popS = s.get(scene.popS);
-  const dischargeU = s.get(scene.dischargeU);
-  const trioU = s.get(scene.trioU);
-  const exitBackU = s.get(scene.exitBackU);
-  const dimU = s.get(scene.dimU);
-  const teaseU = s.get(scene.teaseU);
+  const v = scene.c.reader(s);
+  const t = v('life');
+  const run2 = v('run2') > 0.5;
+  const open = v('open');
 
-  const mainOp = 1 - 0.85 * dimU;
-  const cur = CUR[Math.min(curK, CUR.length - 1)];
-  const scenarioB = rewindU > 0.5;
-  const ang = spinU * Math.PI * 2;
-  const dotX = SLOT_C.x + 132 * Math.cos(ang);
-  const dotY = SLOT_C.y + 56 * Math.sin(ang);
-  const p1 = along(PULSE1_PATH, pulse1);
-  const p2 = along(PULSE2_PATH, pulse2);
-  const pd = along(DISCHARGE_PATH, dischargeU);
-  const exitPos = along(
-    [
-      { x: SLOT_C.x, y: SLOT_C.y },
-      { x: 360, y: 170 },
-      { x: F2.x + F2.w / 2, y: F2.y - 26 },
-    ],
-    exitBackU,
-  );
+  // machine pose
+  const pv = v('pose');
+  const a = POSES[Math.min(1, Math.floor(pv))];
+  const b = POSES[Math.min(2, Math.floor(pv) + 1)];
+  const pu = smooth(pv - Math.floor(pv));
+  const pose = pv >= 2 ? POSES[2] : { tx: lerp(a.tx, b.tx, pu), ty: lerp(a.ty, b.ty, pu), k: lerp(a.k, b.k, pu) };
+  const k0 = lerp(0.3, 1, open);
+  const openT = `translate(${lerp(640 - SC.x * 0.3, 0, open)},${lerp(290 - SC.y * 0.3, 0, open)}) scale(${k0})`;
+  const machT = `translate(${pose.tx},${pose.ty}) scale(${pose.k})`;
+  const det = clamp((pose.k - 0.75) / 0.2);
+  const toStage = (x: number, y: number): [number, number] => [pose.tx + x * pose.k, pose.ty + y * pose.k];
 
-  const frames = scenarioB ? FRAMES_B : FRAMES_A;
-  const frameState = (i: number) => {
-    if (!scenarioB) {
-      const present = win(stackA, 2, i, 1);
-      const skipT = i === 1 ? clamp01(skip1) : clamp01(skip1 - 1);
-      return { present, popT: 0, skipT };
-    }
-    const present = win(stackB, 2, i, 1);
-    const popT = i === 1 ? workPop : popS;
-    return { present, popT, skipT: 0 };
-  };
+  // interrupt card in flight (line 1, 2)
+  const icard = v('icard');
+  const toEdge = v('toEdge');
+  const inject = v('inject');
+  const failing = v('failing');
+  const swOn = v('sw');
+  const shield = v('shield');
+  const red = run2 ? v('fire') : failing;
+  const wheelColor = mix('#c4cedc', '#ff8086', red);
+
+  // stack frames, run 1: catch (0), OnSuccess (1), OnSuccess (2)
+  const catchIn = v('catchIn');
+  const gone2 = v('gone2');
+  const gone1 = v('gone1');
+  const ringV = v('ring');
+
+  const curTone: Tone = run2 ? (v('fire') > 0.5 ? 'red' : v('done') > 0.5 ? 'green' : 'amber') : inject > 0.5 ? 'red' : 'amber';
+
+  const big2 = v('big2');
+  const f2s = lerp(1, 1.35, big2);
+  const f2pos: [number, number] = [lerp(F2[0], 230, big2), lerp(F2[1], 236, big2)];
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* fiber 2 — the requester */}
-        <g opacity={f2U * mainOp}>
-          <rect x={F2.x} y={F2.y} width={F2.w} height={F2.h} rx={12} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.5} />
-          <text x={F2.x + 18} y={F2.y + 28} fill={colors.TEXT} fontSize={14.5} fontWeight={700}>
-            FiberImpl · id: 2
-          </text>
-          <g opacity={askU}>
-            <rect x={F2.x + 18} y={F2.y + 46} width={216} height={32} rx={8} fill={colors.BG} stroke={colors.NEGATIVE} strokeWidth={1.5} />
-            <text x={F2.x + 126} y={F2.y + 67} textAnchor="middle" fill={colors.NEGATIVE} fontSize={12.5} fontFamily={MONO}>
-              Fiber.interrupt(fiber1)
-            </text>
-          </g>
-          {exitBackU >= 1 && (
-            <text x={F2.x + 18} y={F2.y + 98} fill={colors.POSITIVE} fontSize={12.5} fontFamily={MONO}>
-              ✓ exit received — resumed
-            </text>
-          )}
-        </g>
+    <g>
+      <defs>
+        <CastDefs id={ID} />
+      </defs>
 
-        {/* the target machine */}
-        <g opacity={machU * mainOp}>
-          {/* the shield */}
-          <rect
-            x={PANEL.x - 10}
-            y={PANEL.y - 10}
-            width={PANEL.w + 20}
-            height={PANEL.h + 20}
-            rx={20}
-            fill="none"
-            stroke={colors.WARM}
-            strokeWidth={3}
-            opacity={shieldU * 0.9}
-          />
-          <rect x={PANEL.x} y={PANEL.y} width={PANEL.w} height={PANEL.h} rx={16} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.5} />
-          <text x={PANEL.x + 24} y={PANEL.y + 32} fill={colors.TEXT} fontSize={15.5} fontWeight={700}>
-            FiberImpl · id: 1
-          </text>
-          <text x={PANEL.x + PANEL.w - 20} y={PANEL.y + 32} textAnchor="end" fill={colors.MUTED} fontSize={11.5} fontFamily={MONO}>
-            internal/effect.ts
-          </text>
-
-          {/* current slot + loop dot */}
-          <ellipse cx={SLOT_C.x} cy={SLOT_C.y} rx={132} ry={56} fill="none" stroke={colors.GRID} strokeDasharray="3 6" />
-          <circle cx={dotX} cy={dotY} r={5} fill={colors.SECONDARY} />
-          <rect x={SLOT.x} y={SLOT.y} width={SLOT.w} height={SLOT.h} rx={10} fill={colors.BG} stroke={cur.color} strokeWidth={1.8} />
-          <text x={SLOT.x + SLOT.w / 2} y={SLOT.y - 10} textAnchor="middle" fill={colors.MUTED} fontSize={11.5} fontFamily={MONO}>
-            current
-          </text>
-          <text x={SLOT.x + 16} y={SLOT.y + 30} fill={cur.color} fontSize={14.5} fontFamily={MONO} fontWeight={700}>
-            {cur.label}
-          </text>
-          <text x={SLOT.x + 16} y={SLOT.y + 54} fill={colors.TEXT} fontSize={12} fontFamily={MONO}>
-            {cur.sub}
-          </text>
-
-          {/* the stack */}
-          <text x={STACK_X + STACK_W / 2} y={stackY(1) - 14} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-            _stack
-          </text>
-          {frames.map((f, i) => {
-            const st = frameState(i);
-            const vis = st.present * (1 - Math.max(st.popT, st.skipT));
-            if (vis <= 0.01) return null;
-            const dx = -st.popT * 190 + st.skipT * 230;
-            const y = stackY(i);
-            const glow = f.special && (trioU > 0.5 || (stackB > 0.8 && popS < 0.1 && shieldU > 0.5));
-            return (
-              <g key={i} opacity={vis} transform={`translate(${dx} ${(1 - st.present) * 14})`}>
-                <rect
-                  x={STACK_X}
-                  y={y}
-                  width={STACK_W}
-                  height={STACK_H}
-                  rx={9}
-                  fill={colors.PANEL}
-                  stroke={f.special ? colors.WARM : colors.GRID}
-                  strokeWidth={glow ? 2.4 : f.special ? 1.8 : 1.2}
-                />
-                <text x={STACK_X + 10} y={y + 20} fill={f.special ? colors.WARM : colors.TEXT} fontSize={10.5} fontFamily={MONO} fontWeight={600}>
-                  {f.name}
-                </text>
-                <text x={STACK_X + 10} y={y + 36} fill={colors.MUTED} fontSize={10.5} fontFamily={MONO}>
-                  {f.tag}
-                </text>
-                {!f.special && <circle cx={STACK_X + STACK_W - 12} cy={y + 14} r={5} fill={colors.POSITIVE} />}
-                {st.skipT > 0.15 && (
-                  <text x={STACK_X + STACK_W + 12} y={y + 30} fill={colors.NEGATIVE} fontSize={16} fontWeight={700}>
-                    ✕
-                  </text>
-                )}
-              </g>
-            );
-          })}
-
-          {/* the interruptible flag */}
-          <g>
-            <rect
-              x={FLAG.x}
-              y={FLAG.y}
-              width={232}
-              height={32}
-              rx={8}
-              fill={colors.BG}
-              stroke={flagU > 0.5 ? colors.WARM : colors.POSITIVE}
-              strokeWidth={trioU > 0.5 ? 2.4 : 1.5}
-            />
-            <text x={FLAG.x + 14} y={FLAG.y + 21} fill={flagU > 0.5 ? colors.WARM : colors.POSITIVE} fontSize={12.5} fontFamily={MONO}>
-              interruptible: {flagU > 0.5 ? 'false' : 'true'}
-            </text>
-          </g>
-          {/* ops counter */}
-          <text x={FLAG.x + 4} y={FLAG.y + 52} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-            ops: {opsN.toLocaleString('en-US')}
-          </text>
-        </g>
-
-        {/* the latch */}
-        <g opacity={machU * mainOp * clamp01(rewindU * 2 + latchU)}>
-          <rect
-            x={LATCH.x}
-            y={LATCH.y}
-            width={LATCH.w}
-            height={LATCH.h}
-            rx={12}
-            fill={colors.PANEL}
-            stroke={latchU > 0.1 ? colors.NEGATIVE : colors.GRID}
-            strokeWidth={trioU > 0.5 ? 2.4 : 1.5}
-          />
-          <text x={LATCH.x + 16} y={LATCH.y + 26} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-            _interruptedCause
-          </text>
-          {latchU > 0.02 && (
-            <g opacity={latchU}>
-              <circle cx={LATCH.x + 60} cy={LATCH.y + 58} r={13} fill={colors.NEGATIVE} opacity={0.9} />
-              <text x={LATCH.x + 84} y={LATCH.y + 63} fill={colors.NEGATIVE} fontSize={12.5} fontFamily={MONO}>
-                Interrupt · by fiber 2
-              </text>
+      <g transform={openT} opacity={clamp(open * 3)}>
+        <g transform={machT}>
+          <MachinePanel id={ID} x={P.x} y={P.y} w={P.w} h={P.h} glow={0}>
+            <T x={P.x + 34} y={P.y + 48} size={Math.max(32, 30 / pose.k)} weight={800} anchor="start">
+              fiber 1
+            </T>
+          </MachinePanel>
+          {det < 1 && (
+            <g opacity={1 - det}>
+              <rect x={SLOT.x + 20} y={SC.y - 90} width={SLOT.w - 40} height={180} rx={24} fill={mix(base('red'), '#0b0f17', 0.3)} stroke={bright('red')} strokeWidth={3 / pose.k} />
+              <T x={SC.x} y={SC.y + 18} size={30 / pose.k} weight={800}>
+                Failure
+              </T>
             </g>
           )}
-          {latchU <= 0.02 && dischargeU <= 0.02 && (
-            <text x={LATCH.x + 60} y={LATCH.y + 62} fill={colors.MUTED} fontSize={12} opacity={0.6}>
-              empty
-            </text>
+          <g opacity={det}>
+          <Slot x={SLOT.x} y={SLOT.y} w={SLOT.w} h={SLOT.h} solid={1} color={mix('#8da2be', bright(curTone), 0.4)} />
+          <Column id={ID} x={COL.x} y={COL.y} w={COL.w} h={COL.h} />
+          <Wheel x={SLOT.x - 12} y={SLOT.y - 12} w={SLOT.w + 24} h={SLOT.h + 24} r={32} phase={v('spin')} color={wheelColor} />
+
+          {/* stack frames */}
+          {!run2 &&
+            [0, 1, 2].map((i) => {
+              const isCatch = i === 0;
+              if (isCatch && catchIn <= 0) return null;
+              // before the catch arrives, the two blue frames sit at the bottom
+              const slotIdx = isCatch ? 0 : catchIn > 0 ? i : i - 1;
+              const prev = isCatch ? 0 : i - 1;
+              let y = lerp(frameY(prev), frameY(slotIdx), isCatch ? 1 : smooth(catchIn));
+              let x = FX;
+              let o = isCatch ? smooth(catchIn) : 1;
+              if (isCatch) x = lerp(FX - 280, FX, smooth(catchIn));
+              const g = i === 2 ? gone2 : i === 1 ? gone1 : 0;
+              if (g > 0) {
+                x += g * 200;
+                y -= g * 40;
+                o *= 1 - smooth(clamp((g - 0.4) / 0.6));
+              }
+              if (isCatch) o *= 1 - smooth(clamp((v('toExit') - 0.3) / 0.5));
+              o *= v('run1');
+              if (o <= 0.002) return null;
+              return (
+                <g key={i}>
+                  <FrameTab
+                    x={x}
+                    y={y}
+                    w={FW}
+                    h={FH}
+                    tone={isCatch ? 'violet' : 'blue'}
+                    name={isCatch ? 'catch' : 'OnSuccess'}
+                    okDot={!isCatch}
+                    errDot={isCatch}
+                    o={o}
+                    errLit={isCatch ? v('catchTag') : 0}
+                  />
+                  {g > 0 && <Cross x={x + FW / 2 + 10} y={y} r={14} p={clamp(g * 2)} o={o} w={6} />}
+                  {isCatch && <Cross x={x + FW / 2 + 22} y={y} r={14} p={v('catchX')} o={o} w={6} />}
+                </g>
+              );
+            })}
+          {run2 && (
+            <g opacity={v('run2In')}>
+              <FrameTab x={FX} y={frameY(0)} w={FW} h={FH} tone="blue" name="OnSuccess" okDot errDot={false} />
+              {v('restore') > 0 && (() => {
+                const u = v('restore');
+                const pr = v('popRestore');
+                const y = lerp(COL.y - 60, frameY(1), smooth(u)) - pr * 120;
+                const o = clamp(u * 2) * (1 - smooth(clamp(pr * 1.4)));
+                if (o <= 0.002) return null;
+                return (
+                  <g>
+                    <FrameTab x={FX} y={y} w={FW} h={FH} tone="teal" name="restore" okDot errDot o={o} />
+                    <T x={FX} y={y - 44} size={24} weight={700} color={bright('teal')} o={o * (1 - pr) * (1 - v('latch'))}>
+                      back to true
+                    </T>
+                  </g>
+                );
+              })()}
+            </g>
+          )}
+
+          {/* the card in the slot */}
+          {(() => {
+            if (!run2) {
+              const wc = 1 - smooth(inject);
+              return (
+                <g>
+                  <Card evalText={false} id={ID} x={SC.x} y={SC.y + inject * 160} w={LEAF_W} h={LEAF_H} s={CS * (1 - 0.4 * inject)} tone="amber" op='op: "Sync"' arg="write chunk" o={wc * v('run1')} />
+                  {wc > 0.02 && (
+                    <g opacity={wc * v('run1')}>
+                      <rect x={SC.x - 140} y={SC.y + 86} width={280} height={10} rx={5} fill="#141b28" />
+                      <rect x={SC.x - 140} y={SC.y + 86} width={280 * (0.25 + 0.5 * ((t * 0.04) % 1))} height={10} rx={5} fill={bright('amber')} />
+                    </g>
+                  )}
+                </g>
+              );
+            }
+            const done = v('done');
+            const fire = v('fire');
+            return (
+              <g opacity={v('run2In')}>
+                <Card evalText={false} id={ID} x={SC.x} y={SC.y} w={LEAF_W} h={LEAF_H} s={CS} tone="amber" op='op: "Sync"' arg="commit write" o={(1 - done) * (1 - fire)} glow={v('bold') * 0.4} />
+                <Card evalText={false} id={ID} x={SC.x} y={SC.y} w={LEAF_W} h={LEAF_H} s={CS} tone="green" op="commit write ✓" arg="done" o={done * (1 - smooth(fire))} />
+                {v('bold') > 0 && (1 - fire) > 0.01 && (
+                  <rect x={SC.x - (LEAF_W * CS) / 2 - 8} y={SC.y - (LEAF_H * CS) / 2 - 8} width={LEAF_W * CS + 16} height={LEAF_H * CS + 16} rx={22} fill="none" stroke={INK} strokeWidth={4} opacity={v('bold') * (1 - fire)} />
+                )}
+                {/* the 'conn open' tag the critical work leaves behind */}
+                <g opacity={(1 - smooth(v('conn'))) * 1}>
+                  <rect x={SC.x + 40} y={SC.y - (LEAF_H * CS) / 2 - 46} width={140} height={36} rx={18} fill="#3a2a14" stroke="#f8cd72" strokeWidth={2} />
+                  <T x={SC.x + 110} y={SC.y - (LEAF_H * CS) / 2 - 20} size={22} weight={700} color="#f8cd72">
+                    conn open
+                  </T>
+                </g>
+              </g>
+            );
+          })()}
+          {/* the interrupt as the current instruction */}
+          {!run2 && inject > 0 && (
+            <Card
+              evalText={false}
+              id={ID}
+              x={lerp(P.x - 30, SC.x, smooth(inject))}
+              y={SC.y}
+              w={LEAF_W}
+              h={LEAF_H}
+              s={CS}
+              tone="red"
+              op={failing > 0.5 ? 'op: "Failure"' : 'Interrupt'}
+              arg={failing > 0.5 ? 'Interrupt · by fiber 2' : 'by: fiber 2'}
+              argLit={1}
+              o={v('run1') * (1 - smooth(clamp((v('toExit') - 0.1) / 0.5)))}
+              glow={0.4 * failing}
+            />
+          )}
+          {run2 && v('fire') > 0.5 && (
+            <Card evalText={false} id={ID} x={SC.x} y={SC.y} w={LEAF_W} h={LEAF_H} s={CS} tone="red" op='op: "Failure"' arg="Interrupt · by fiber 2" argLit={1} o={smooth((v('fire') - 0.5) * 2)} glow={0.4} />
+          )}
+
+          {/* the walk */}
+          {!run2 && ringV > 0 && v('toExit') < 0.5 && (() => {
+            const seg = Math.min(2, Math.floor(ringV));
+            const u = smooth(ringV - seg);
+            const y = ringV < 1 ? lerp(SC.y, frameY(2), u) : lerp(frameY(3 - seg), frameY(2 - seg), u);
+            const x = ringV < 1 ? lerp(SC.x + 160, FX - FW / 2 - 16, u) : FX - FW / 2 - 16;
+            return (
+              <g>
+                <circle cx={x} cy={y} r={20} fill="none" stroke="#ff8086" strokeWidth={5} />
+                <circle cx={x} cy={y} r={30 + 5 * wave(t, 0.8)} fill="none" stroke="#ff8086" strokeWidth={2} opacity={0.5} />
+              </g>
+            );
+          })()}
+          <T x={FX - FW / 2 - 40} y={frameY(0) - 46} size={24} weight={700} anchor="start" color="#ff8086" o={v('catchTag') * v('run1')}>
+            catch skipped
+          </T>
+
+          {/* the shield */}
+          <Shield id={ID} x={SLOT.x + 8} y={SLOT.y + SLOT.h - 6} w={SLOT.w - 16} h={SLOT.h - 30} drop={shield} />
+
+          {/* the interruptible switch */}
+          <T x={SW.x} y={SW.y - 36} size={26} mono color={swOn > 0.5 ? INK : bright('teal')}>
+            {swOn > 0.5 ? 'interruptible: true' : 'interruptible: false'}
+          </T>
+          </g>
+          <Switch x={SW.x} y={SW.y} on={swOn} glow={Math.max(v('swGlow'), v('swGlow2'))} />
+        </g>
+      </g>
+
+      {/* fiber 2 */}
+      {v('f2') > 0 && (
+        <g opacity={v('f2')} transform={`translate(${f2pos[0]},${f2pos[1]}) scale(${f2s})`}>
+          <rect x={-100} y={-34} width={200} height={68} rx={16} fill={`url(#${ID}-steel)`} stroke="#c4cedc" strokeWidth={2.5} />
+          <T x={-80} y={10} size={28} weight={800} anchor="start">
+            fiber 2
+          </T>
+          {[0, 1, 2].map((k) => (
+            <rect key={k} x={70} y={18 - k * 12} width={16} height={8} rx={2} fill="#95c6f6" opacity={0.55} />
+          ))}
+          {v('hourglass') > 0 && (
+            <g opacity={v('hourglass')} transform="translate(0,58)">
+              <path d="M-14,-18 H14 L2,0 L14,18 H-14 L-2,0 Z" fill="none" stroke="#f8cd72" strokeWidth={3} strokeLinejoin="round" />
+              {(() => {
+                const r = v('reply');
+                const sand = r >= 1 ? 1 : 0.35 + 0.25 * wave(t, 3);
+                return <path d={`M-8,${18 - 12 * sand} H8 L12,16 H-12 Z`} fill="#f8cd72" />;
+              })()}
+            </g>
           )}
         </g>
+      )}
+      {v('bubble') > 0 && (
+        <g opacity={v('bubble')}>
+          <rect x={248} y={58} width={184} height={50} rx={16} fill="#e6edf6" />
+          <path d="M262,104 L250,128 L284,106 Z" fill="#e6edf6" />
+          <text x={340} y={92} textAnchor="middle" fontFamily={MONO} fontSize={24} fontWeight={700} fill="#0b0f17">
+            stop fiber 1
+          </text>
+        </g>
+      )}
+      {v('askArrow') > 0 && (
+        <path
+          d={`M${F2[0] + 104},${F2[1] + 6} C ${F2[0] + 180},${F2[1] + 4} ${P.x - 60},${SC.y - 60} ${P.x - 6},${SC.y - 30}`}
+          fill="none"
+          stroke={INK}
+          strokeWidth={3}
+          strokeDasharray="4 10"
+          strokeLinecap="round"
+          opacity={clamp(v('askArrow') * 2)}
+          strokeDashoffset={-t * 14}
+        />
+      )}
+      <T x={SC.x} y={SC.y - 74} size={140} weight={900} color="#ff4d57" o={v('q')}>
+        ?
+      </T>
+      <T x={SLOT.x + 18} y={SLOT.y + SLOT.h - 16} size={22} anchor="start" color={DIM} o={v('example')}>
+        an example
+      </T>
 
-        {/* traveling pulses */}
-        {pulse1 > 0.01 && pulse1 < 0.99 && (
-          <g>
-            <circle cx={p1.x} cy={p1.y} r={11} fill={colors.NEGATIVE} opacity={0.92} />
-            <text x={p1.x} y={p1.y - 18} textAnchor="middle" fill={colors.NEGATIVE} fontSize={11.5} fontFamily={MONO}>
-              causeInterrupt
-            </text>
+      {/* line 1: the interrupt card, travelling from fiber 2 */}
+      {icard > 0 && inject <= 0 && (() => {
+        const u = icard;
+        const [x0, y0] = qbez([F2[0], F2[1]], [WAIT[0] - 40, F2[1] + 60], WAIT, u);
+        const x = lerp(x0, P.x - 30, smooth(toEdge));
+        const y = lerp(y0, SC.y, smooth(toEdge));
+        return (
+          <Card evalText={false} id={ID} x={x} y={y} w={LEAF_W} h={LEAF_H} s={lerp(0.6, 0.8, u)} tone="red" op="Interrupt" arg="by: fiber 2" argLit={v('byLit')} o={clamp(u * 3)} glow={0.3} />
+        );
+      })()}
+      <T x={WAIT[0]} y={WAIT[1] + 106} size={26} weight={700} color={bright('red')} o={v('gloss')}>
+        cause = the record
+      </T>
+      <T x={WAIT[0]} y={WAIT[1] + 138} size={26} weight={700} color={bright('red')} o={v('gloss')}>
+        of why it failed
+      </T>
+      <T x={60} y={330} size={28} weight={750} anchor="start" o={v('curLbl')} color={bright('red')}>
+        current =
+      </T>
+      <T x={60} y={366} size={28} weight={750} anchor="start" o={v('curLbl')} color={bright('red')}>
+        Failure(Interrupt)
+      </T>
+
+      {/* line 3 */}
+      {v('kill') > 0 && (
+        <g opacity={v('kill')}>
+          <circle cx={150} cy={340} r={32} fill="#d6202b" stroke="#ff8086" strokeWidth={3} />
+          <T x={200} y={350} size={28} weight={750} anchor="start">
+            kill switch
+          </T>
+          {v('killX') > 0 && <line x1={104} y1={366} x2={104 + 260 * v('killX')} y2={366 - 52 * v('killX')} stroke="#ff4d57" strokeWidth={6} strokeLinecap="round" />}
+        </g>
+      )}
+      <T x={60} y={330} size={28} weight={750} anchor="start" o={v('noCatch')}>
+        switch is on, so
+      </T>
+      <T x={60} y={366} size={28} weight={750} anchor="start" o={v('noCatch')} color={bright('red')}>
+        catch doesn't run
+      </T>
+      {v('toExit') > 0 && (
+        <g opacity={v('run1')}>
+          <circle cx={TRAY[0]} cy={TRAY[1]} r={56} fill="#090d15" stroke="#5b6b85" strokeWidth={2} strokeDasharray="6 6" />
+          {(() => {
+            const u = v('toExit');
+            const [sx, sy] = toStage(SC.x, SC.y);
+            const [x, y] = qbez([sx, sy], [380, 300], TRAY, u);
+            return <ExitToken id={ID} x={x} y={y} r={48} kind="interrupt" label="Interrupt" s={lerp(0.85, 1, u)} o={clamp(u * 3)} />;
+          })()}
+          <T x={TRAY[0]} y={TRAY[1] - 72} size={24} weight={700} color={DIM} o={smooth(clamp((v('toExit') - 0.6) / 0.4))}>
+            exit
+          </T>
+        </g>
+      )}
+
+      {/* line 4 */}
+      <T x={60} y={330} size={28} weight={750} anchor="start" color={bright('teal')} o={v('maskLbl')}>
+        mask = flag
+      </T>
+      <T x={60} y={366} size={28} weight={750} anchor="start" color={bright('teal')} o={v('maskLbl')}>
+        + restore frame
+      </T>
+
+      {v('latch') > 0 && (
+        <g opacity={v('latch')}>
+          <rect x={LATCH.x} y={LATCH.y} width={LATCH.w} height={LATCH.h} rx={20} fill="#0b1019" stroke="#c4cedc" strokeWidth={2.5} />
+          <T x={LATCH.x + 20} y={LATCH.y - 14} size={28} weight={800} anchor="start">
+            latch
+          </T>
+          <rect x={LATCH.x + 20} y={LATCH.y + 34} width={226} height={64} rx={14} fill={mix(base('red'), '#0b0f17', 0.4)} stroke={bright('red')} strokeWidth={2} opacity={smooth(clamp((v('toLatch') - 0.7) / 0.3)) * (1 - smooth(v('fire') * 3))} />
+          <T x={LATCH.x + 133} y={LATCH.y + 75} size={24} weight={750} o={smooth(clamp((v('toLatch') - 0.7) / 0.3)) * (1 - smooth(v('fire') * 3))}>
+            Interrupt · fiber 2
+          </T>
+          {/* padlock */}
+          <g transform={`translate(${LATCH.x + LATCH.w - 44},${LATCH.y + 50})`} opacity={v('lock')}>
+            <path d={`M-12,0 V${-14 + 6 * (1 - v('lock'))} A12,12 0 0 1 12,-14 V0`} fill="none" stroke="#f8cd72" strokeWidth={4} />
+            <rect x={-17} y={-2} width={34} height={26} rx={5} fill="#f8cd72" />
           </g>
-        )}
-        {pulse2 > 0.01 && pulse2 < 0.99 && (
-          <g>
-            <circle cx={p2.x} cy={p2.y} r={11} fill={colors.NEGATIVE} opacity={0.92} />
-            {pulse2 > 0.3 && pulse2 < 0.6 && (
-              <text x={p2.x + 20} y={p2.y - 12} fill={colors.WARM} fontSize={12} fontFamily={MONO}>
-                blocked
-              </text>
+          {/* clock */}
+          <g transform={`translate(${LATCH.x + LATCH.w - 44},${LATCH.y + 102})`} opacity={v('waitLbl') > 0 ? 1 : 0.0}>
+            <circle r={16} fill="none" stroke="#c4cedc" strokeWidth={2.5} />
+            <line x1={0} y1={0} x2={11 * Math.sin(t * 1.2)} y2={-11 * Math.cos(t * 1.2)} stroke="#c4cedc" strokeWidth={2.5} strokeLinecap="round" />
+          </g>
+        </g>
+      )}
+      {/* line 5: the pulse bounces off the shield and is latched */}
+      {v('pulse') > 0 && v('fire') < 1 && (() => {
+        const p = v('pulse');
+        const bo = v('bounce');
+        const tl2 = v('toLatch');
+        const fire = v('fire');
+        let x = lerp(F2[0], SLOT.x - 4, smooth(p));
+        let y = lerp(F2[1], SC.y - 30, smooth(p));
+        let sc = lerp(0.25, 0.5, p);
+        if (bo > 0) {
+          x = lerp(SLOT.x - 4, 380, smooth(bo));
+          y = lerp(SC.y - 30, 300, smooth(bo));
+        }
+        if (tl2 > 0) {
+          x = lerp(380, LATCH.x + 100, smooth(tl2));
+          y = lerp(300, LATCH.y + 66, smooth(tl2));
+          sc = lerp(0.5, 0.36, tl2);
+        }
+        if (fire > 0) {
+          x = lerp(LATCH.x + 100, SC.x, smooth(fire));
+          y = lerp(LATCH.y + 66, SC.y, smooth(fire));
+          sc = lerp(0.36, CS, smooth(fire));
+        }
+        const inBox = tl2 >= 1 && fire <= 0;
+        if (inBox) return null;
+        void sc;
+        const o = (tl2 > 0.7 && fire <= 0 ? 1 - smooth((tl2 - 0.7) / 0.3) : 1) * (1 - smooth(clamp((fire - 0.6) / 0.4)));
+        return (
+          <g opacity={o}>
+            <rect x={x - 113} y={y - 32} width={226} height={64} rx={14} fill={mix(base('red'), '#0b0f17', 0.25)} stroke={bright('red')} strokeWidth={2.5} />
+            <T x={x} y={y + 9} size={24} weight={750}>
+              Interrupt · fiber 2
+            </T>
+          </g>
+        );
+      })()}
+      <T x={LATCH.x} y={LATCH.y + LATCH.h + 36} size={24} anchor="start" color={DIM} o={v('latchLbl')}>
+        = a remembered interrupt
+      </T>
+      <T x={LATCH.x} y={LATCH.y + LATCH.h + 68} size={24} anchor="start" color={DIM} o={v('waitLbl')}>
+        waiting for the shield to drop
+      </T>
+      <T x={60} y={330} size={28} weight={750} anchor="start" color={bright('red')} o={v('fireLbl')}>
+        latch fires
+      </T>
+      <T x={60} y={366} size={28} weight={750} anchor="start" color={bright('red')} o={v('fireLbl')}>
+        at the boundary
+      </T>
+
+      {/* line 7: the strip of steps, and the three pieces */}
+      {v('strip') > 0 && (() => {
+        const steps = ['write chunk', 'commit write', 'next'];
+        const x0 = 90;
+        const ws = [330, 420, 300];
+        const xs = [x0, x0 + ws[0] + 16, x0 + ws[0] + ws[1] + 32];
+        const y = 420;
+        const sp = v('stripPulse');
+        // the pulse slides along and lands on the boundary after 'commit write'
+        const target = xs[2] - 8;
+        const px = lerp(x0, target, smooth(sp));
+        return (
+          <g opacity={clamp(v('strip') * 2)}>
+            {steps.map((st, i) => (
+              <g key={st} opacity={clamp(v('strip') * 3 - i)}>
+                <rect x={xs[i]} y={y} width={ws[i]} height={64} rx={14} fill={i === 1 ? '#06403f' : '#141b28'} stroke={i === 1 ? bright('teal') : '#7a8aa6'} strokeWidth={2.5} />
+                <T x={xs[i] + ws[i] / 2} y={y + 42} size={28} weight={750}>
+                  {st}
+                </T>
+              </g>
+            ))}
+            {[xs[1] - 8, xs[2] - 8].map((bx, i) => (
+              <line key={i} x1={bx} x2={bx} y1={y - 16} y2={y + 80} stroke="#c4cedc" strokeWidth={3} />
+            ))}
+            {sp > 0 && (
+              <g>
+                <circle cx={px} cy={y - 34} r={14} fill="#d6202b" stroke="#ff8086" strokeWidth={3} />
+                <path d={`M${px},${y - 18} V${y - 4}`} stroke="#ff8086" strokeWidth={3} />
+              </g>
             )}
           </g>
-        )}
-        {dischargeU > 0.01 && dischargeU < 0.99 && <circle cx={pd.x} cy={pd.y} r={11} fill={colors.NEGATIVE} opacity={0.92} />}
-
-        {/* scenario-1 exit chip */}
-        <g opacity={exit1U * mainOp}>
-          <rect x={880} y={340} width={300} height={58} rx={12} fill={colors.PANEL} stroke={colors.NEGATIVE} strokeWidth={1.5} />
-          <text x={898} y={364} fill={colors.NEGATIVE} fontSize={13.5} fontFamily={MONO} fontWeight={700}>
-            Exit · Failure
-          </text>
-          <text x={898} y={384} fill={colors.TEXT} fontSize={11.5} fontFamily={MONO}>
-            cause: Interrupt
-          </text>
+        );
+      })()}
+      {v('sched') > 0 && (
+        <g opacity={v('sched')}>
+          <rect x={90} y={90} width={200} height={54} rx={14} fill="#141b28" stroke="#7a8aa6" strokeWidth={2} />
+          <T x={190} y={126} size={28} weight={750} color={DIM}>
+            scheduler
+          </T>
+          {v('schedX') > 0 && <line x1={80} y1={152} x2={80 + 220 * v('schedX')} y2={152 - 70 * v('schedX')} stroke="#ff4d57" strokeWidth={6} strokeLinecap="round" />}
         </g>
-
-        {/* the exit traveling home to fiber 2 */}
-        {exitBackU > 0.01 && exitBackU < 0.99 && (
-          <g>
-            <rect x={exitPos.x - 70} y={exitPos.y - 18} width={140} height={36} rx={9} fill={colors.PANEL} stroke={colors.NEGATIVE} strokeWidth={1.5} />
-            <text x={exitPos.x} y={exitPos.y + 5} textAnchor="middle" fill={colors.NEGATIVE} fontSize={11.5} fontFamily={MONO}>
-              Exit · Interrupted
-            </text>
+      )}
+      {(
+        [
+          ['one flag', 'i0', 150],
+          ['one restore frame', 'i1', 390],
+          ['one latch', 'i2', 630],
+        ] as const
+      ).map(([lbl, k, x]) => {
+        const o = v(k);
+        if (o <= 0) return null;
+        return (
+          <g key={k} opacity={o}>
+            {k === 'i0' && <Switch x={x} y={250} on={1} />}
+            {k === 'i1' && <FrameTab x={x} y={250} w={200} h={56} tone="teal" name="restore" okDot={false} errDot={false} />}
+            {k === 'i2' && (
+              <g transform={`translate(${x},250)`}>
+                <path d="M-14,0 V-14 A14,14 0 0 1 14,-14 V0" fill="none" stroke="#f8cd72" strokeWidth={5} />
+                <rect x={-20} y={-2} width={40} height={30} rx={6} fill="#f8cd72" />
+              </g>
+            )}
+            <T x={x} y={320} size={28} weight={750}>
+              {lbl}
+            </T>
           </g>
-        )}
+        );
+      })}
 
-        {/* the loose end */}
-        <g opacity={teaseU}>
-          <rect x={470} y={566} width={340} height={48} rx={10} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.5} />
-          <text x={640} y={586} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO}>
-            conn — still open
-          </text>
-          <text x={640} y={604} textAnchor="middle" fill={colors.MUTED} fontSize={11}>
-            who closes this?
-          </text>
+      {/* line 8: request out, reply back */}
+      {v('f2') > 0 && v('big2') > 0 && (
+        <g opacity={v('f2') * v('big2')}>
+          <path d={`M${f2pos[0] + 140},${f2pos[1] - 24} Q 420,${f2pos[1] - 90} ${P.x + 30},${P.y + 30}`} fill="none" stroke={INK} strokeWidth={3} strokeDasharray="6 8" />
+          <path d={`M${P.x + 30},${P.y + 30} l-18,-4 l8,16 Z`} fill={INK} />
         </g>
-      </Camera>
-    </>
+      )}
+      {v('reply') > 0 && (() => {
+        const u = v('reply');
+        const from: [number, number] = [SLOT.x + 20, SC.y + 60];
+        const to: [number, number] = [f2pos[0], 412];
+        const [x, y] = qbez(from, [380, 470], to, smooth(u));
+        return (
+          <g opacity={v('f2')}>
+            <path d={`M${from[0]},${from[1]} Q380,470 ${to[0] + 60},${to[1] + 10}`} fill="none" stroke="#ff8086" strokeWidth={3} strokeDasharray="6 8" opacity={clamp(u * 3)} />
+            <ExitToken id={ID} x={x} y={y} r={56} kind="interrupt" label="Exit" sub="Interrupt" s={lerp(0.92, 1, smooth(u))} />
+          </g>
+        );
+      })()}
+      <T x={f2pos[0]} y={160} size={26} weight={700} mono o={v('hourglass') * v('f2')}>
+        Fiber.interrupt waits
+      </T>
+      {v('twoWay') > 0 && (
+        <T x={60} y={96} size={28} weight={750} anchor="start" o={v('twoWay')}>
+          request → reply
+        </T>
+      )}
+      {v('void') > 0 && (
+        <g opacity={v('void')}>
+          <line x1={312} y1={86} x2={410} y2={86} stroke="#7a8aa6" strokeWidth={3} strokeDasharray="6 6" />
+          <path d="M410,78 L426,86 L410,94 Z" fill="#7a8aa6" />
+          <line x1={306} y1={104} x2={430} y2={68} stroke="#ff4d57" strokeWidth={5} strokeLinecap="round" />
+        </g>
+      )}
+
+      {/* line 9: the open connection */}
+      {v('conn') > 0 && (() => {
+        const u = smooth(v('conn'));
+        const [sx, sy] = toStage(SC.x + 110, SC.y - (LEAF_H * CS) / 2 - 28);
+        const x = lerp(sx, 245, u);
+        const y = lerp(sy, 300, u);
+        const w = lerp(140, 380, u);
+        const h = lerp(36, 120, u);
+        const glow = 0.5 + 0.5 * wave(t, 2.2);
+        return (
+          <g>
+            <rect x={x - w / 2 - 22} y={y - h / 2 - 22} width={w + 44} height={h + 44} rx={38} fill="#e0a030" opacity={0.14 * glow * u} />
+            <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={lerp(18, 28, u)} fill="#3a2a14" stroke="#f8cd72" strokeWidth={lerp(2, 4, u)} />
+            <T x={x} y={y + lerp(8, 15, u)} size={lerp(22, 42, u)} weight={800} color="#f8cd72">
+              {u > 0.5 ? 'conn: still open' : 'conn open'}
+            </T>
+          </g>
+        );
+      })()}
+      {v('link') > 0 && (
+        <g opacity={v('link')}>
+          <path d={`M${245 + 190},300 L${SLOT.x + 20},${SC.y - 40}`} stroke="#f8cd72" strokeWidth={2.5} strokeDasharray="5 7" />
+          <T x={245} y={398} size={24} color="#f8cd72">
+            opened in commit write
+          </T>
+        </g>
+      )}
+      <T x={245} y={470} size={42} weight={800} o={v('who')}>
+        who closes it?
+      </T>
+      {v('next') > 0 && (
+        <g opacity={v('next')}>
+          <rect x={60} y={62} width={440} height={52} rx={26} fill="#141b28" stroke="#4fe6e0" strokeWidth={2} />
+          <T x={280} y={97} size={26} weight={700}>
+            next: the promise to clean up
+          </T>
+        </g>
+      )}
+    </g>
   );
 }
-
 export const vizScene = () => scene;

@@ -1,0 +1,494 @@
+{
+ "slug": "when-memory-matters",
+ "title": "When Memory Matters",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "670c90f4db56c3f8",
+ "watchedAt": "2026-12-29T12:11:45.425Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 8,
+  "clarity": 6.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 7.5,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.44,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every number on the stage matches its quote: 27,218 (ch1, 0:19), 1,533 (ch1, 0:33), 40 ÷ 1,169 = 3.4% (ch2, 0:18), 2,157 (ch2, 1:09), 5 → 1 (ch3, 0:24), 51 rows (ch4, 0:43), 22 + 4 gates (ch4, 0:56). It is held back by a '17 rows' figure that no quoted passage contains (ch1, 0:27), by the 2.2% headline (ch5, 0:58) computed over 404 probes of which 364 were added on purpose, which ch2 (0:47) says can never join a rate, and by ch5's closing line (1:24) having no source.",
+  "depth": "Mechanisms with numbers throughout: the A–E pipeline (ch3), the gate checks and the 51-row repair with 48 + 3 resets (ch4, 0:39–0:54), judge agreement at 90.6% and 77.4% (ch5, 0:44–0:53), and the 'one reader made these calls' caveat (ch2, 0:33). Held back by the missing sampling intervals behind the 1.3–3.4% bracket (ch2, 0:30) and by not saying which probes the 2,157 median covers (ch2, 1:00).",
+  "clarity": "The narration is short and speakable, and most terms get an on-stage gloss ('probe', 'gold set = what to find', 'locus = where the referent lives'). It is held back by terms that stay undefined: the tier names (ch3, 0:35), gates A, L, N and Q (ch4, 0:59), the unnamed gain metric (ch5, 1:09 to 1:19), and 'session openers' in ch1 (1:07) becoming 'cold openers' in ch2 (0:54).",
+  "story": "There is a clear arc: a test is built (ch1), most of it is not about memory (ch2), labels must earn their place (ch3), the public audit proves structure but not truth (ch4), and scoring separates the decision from the retrieval (ch5). The ch1 hook, 'still miss the moment when that memory matters', is answered in ch5, and the day8-151 probe runs through all five chapters. The closing line is memorable.",
+  "visual": "The big pictures carry the ideas: the 1,169-dot grid with 40 purple points (ch2 0:13 to 0:21), the five-candidates-to-one pipeline (ch3 0:11 to 0:26), and the recency bars falling from 0.959 to 0.022 (ch5 1:00 to 1:09). It is held back by the empty grey 'recorded evidence' bar in ch5 (1:11 to 1:15), and by small overflow and clipping: 'of 1,544 kept' runs past its card (ch3 0:30), and 'an example: nothing there' runs off the stage edge (ch4 0:19).",
+  "sync": "Count-ups land on their words: 27,218 (ch1 0:19), 51 rows (ch4 0:42), and 25.8% (ch3 1:14). Two gaps. The ch2 '40' climbs from about 0:07 while the narrator is still on the sample size, and does not say 'forty' until about 0:12. In ch5 the 0.959 bar is still for about 4.5 s (1:00 to 1:05), and then sits as an empty bar for about 4 s (1:11 to 1:15) while 'Give a model the recorded evidence' is spoken.",
+  "sound": "Pace is 121–137 wpm per chapter, in band, at -17.3 to -17.5 LUFS, with no slips and no pause longer than 1.7 s. Many lines sit at the 168 ceiling: ch3 (3 lines), ch4 (3 lines) and ch5 (5 lines) were hurried and then slowed to 168 before measuring. Several sentences carry so many numbers that the ear loses them.",
+  "curiosity": "The 51-row repair (ch4, 0:39 to 0:54) and the one reader who made the 1.3% calls (ch2, 0:33) make you want to open the repository. The 25.8% of reasons that fail (ch3, 1:11) and the 'a separate audit' box (ch4, 1:07) raise a sharp question about whether the words support the labels. The closing line, 'keep the decision to remember separate from the ability to retrieve', is one you can carry away."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "'Chat items', 'authored questions' and 'session openers' are used on first mention with no gloss, and 'scoreable' follows at ch2 0:05 with no gloss either. A curious newcomer cannot tell what these are.",
+   "fix": "Add a short gloss on first use, for example: 'questions the authors wrote about the person' and 'a conversation's first message, with no history before it'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "Line 3 says evidence links survive 'for all but seventeen rows', and the screen shows '17 rows lost their links', but none of the quoted passages (Section 3, Appendix D.5) contains the number 17. The figure cannot be traced from the cited sources.",
+   "fix": "Cite the passage that gives 17, or reword the line to what the quoted text supports (withdrawals for probes that could not be released), without the count.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "The box beside the copied probe is labelled 'original', but line 3 says the released words are rewritten and line 4 says the probe is copied from the released conversation. A viewer reads 'original' as the unredacted message, which the book never claims.",
+   "fix": "Relabel the box 'released' (or 'in the released conversation') so the frame matches the narration and line 3.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:59",
+   "severity": "major",
+   "problem": "The narration says chat items and authored questions 'provide two ways to test what a system does with that history'. The on-screen question track reads 'facts about the person', and the source says the question track tests what the system can say about the person. A viewer would learn the wrong design.",
+   "fix": "Say: 'Chat items test what a system does with that history; authored questions test what it can say about the person.'",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "Line 6 says 'thread-only case', but the stage shows the tier 'basic'. The tier names (basic 1,073, intermediate 223, hard 181, edge 56) are never explained, so the viewer hears one name and sees another.",
+   "fix": "Use the tier name in the narration and add a one-line gloss for each tier (for example 'basic: recent thread only'), or explain edge and intermediate once.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "The 'recorded evidence instead of the last 3 messages' bar is an empty grey placeholder with no value or axis from about 1:11 to 1:15, while the narrator says 'Give a model the recorded evidence'. The table only appears at 1:16.",
+   "fix": "Show the two gains on the bar as the words are spoken, or bring the table in with the sentence. Do not leave a blank bar on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The 2.2% figure is computed over 404 probes, 364 of them added on purpose, yet chapter 2 (0:47 to 0:55) says those selected cases cannot join the rate. The stage gives no hint that 2.2% rests on a set that is 90% selected.",
+   "fix": "Label 2.2% as the hit rate on the 404 memory-bearing probes, 364 of them added on purpose, and keep the chapter 2 rule visible alongside it.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "The gains '+0.125' and '+0.107' are shown with no metric name and no scale, and 'content match' is never named on stage. A newcomer cannot tell what a gain of 0.125 means or that it is measured against the last three messages.",
+   "fix": "Name the metric and its scale on stage (for example 'content match, 0 to 1') and say the bars are gains from the recorded evidence over the last three messages.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The '0.959 all 1,477' and '0.022 = 2.2%' bars share a population that includes the 364 probes added on purpose. The book's own ch3 tally (1,073 basic + 223 intermediate + 181 hard = 1,477) shows the 404 memory-bearing probes are inside the 1,477. Ch2 says those selected cases cannot join the ordinary rate, yet ch5 makes its 'populations matter' point on that mixed population.",
+   "fix": "Put 'includes 364 added on purpose' on screen by the 0.959 bar, or report the overall figure without the added probes. Say the 2.2% is among probes picked to need memory.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "'Three in a hundred need memory' and '96% of the gain' use the recorded 3.4%, which is the top of the 1.3–3.4% range ch2 set up as a judgment call. At 1.3% the same arithmetic gives about 98% of the gain on probes that need no memory. The chapter does not say which reading it uses.",
+   "fix": "Say 'by the recorded reading, 3.4%' and give the range: 'between 96 and 98 percent of the gain lands on the rest'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The four verdict counts shown (1,471 + 1,025 + 455 + 390) sum to 3,341, while the same paper section gives 3,580 claims. The 239 gap is never accounted for.",
+   "fix": "Show the total of 3,580 claims, or label the unscored remainder.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The red '17 rows lost their links' pill sits over the probe-match example from 0:31 to 0:37, so the probe day8-151 looks as if it lost its links, which the example does not show.",
+   "fix": "Remove the pill from the probe example, or show it only at the moment the count is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The circles and squares in the probe chart are never identified, so a viewer cannot tell chat probes from authored questions or the openers from the unanswerable ones.",
+   "fix": "Add a legend under the chart: circle = chat probe, square = authored question, and the openers and unanswerable marks.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The four verdict counts (1,471 + 1,025 + 455 + 390) sum to 3,341. The same section of the source gives 3,580 claims. The book shows the four counts as the whole profile and does not say where the other 239 claims went.",
+   "fix": "Show the total, or add a line on the claims without a verdict, or check the source figure before the chapter ships.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The dashed persona boxes appear beside the claims but connect to nothing. The narration says personas hold interpretations of the person, and the picture does not show which claims they interpret.",
+   "fix": "Draw a link from each persona box to the claims it interprets, or leave the persona out of the picture.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The purple count climbs from 29 to 40 between about 0:07 and 0:08, and the label 'reach beyond the recent thread' appears then. The narrator is still on the sample size and does not say 'forty' until about 0:12.",
+   "fix": "Start the count and the label with the word 'Forty' at 0:12.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The 'when to remember' toggle switches from no to yes, and the 'how far to reach' dot moves along the arc, but nothing says what question the toggle answers.",
+   "fix": "Put a sample probe next to the toggle so the viewer sees what 'yes' and 'no' answer.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The bar sketch beside '25 of 40' looks like a data chart. The only note, 'a sketch, not data', is too small to read at stage size.",
+   "fix": "Make the note legible or say 'illustrative' in the caption, or drop the bars.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The 1.3% to 3.4% range is shown as the rate's bracket, but the paper gives sampling intervals of [0.8, 2.1] for 1.3% and [2.5, 4.6] for 3.4%. The on-stage range reflects only the one-reader judgment and omits the sampling uncertainty.",
+   "fix": "Add the sampling interval for each end, or say on stage that the bracket is a judgment range only.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "Chapter 1 calls these 'session openers' and chapter 2 calls them 'cold openers'. The second name is never tied to the first.",
+   "fix": "Use one name throughout, or say once that cold openers are the session openers of chapter 1.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The 2,157 median is taken over the 404 memory-bearing probes, 364 of which were added on purpose. Ch2 says those selected cases cannot join the ordinary rate, but then uses them to answer 'how far to reach'. The on-screen pill discloses the mix, but the closing question is answered from the selected set.",
+   "fix": "Say the median is for probes picked to need memory. If the paper gives the proportional-only median, show it beside this one.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The 1.3–3.4% bracket is one reader's calls, and the sampling uncertainty is not on screen. The paper's intervals, [2.5, 4.6] for 3.4% and [0.8, 2.1] for 1.3%, do not overlap. The range shown therefore understates how uncertain the rate is.",
+   "fix": "Show the intervals under the two numbers, and say that sampling error comes on top of the reader's judgment.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says 'most messages', and the 3.4% is a rate of messages, but the grid is labelled 'each dot = one probe'. The viewer is counting probes while hearing messages.",
+   "fix": "Use 'probes' in the narration, or label the grid 'each dot = one message'. Make the two match.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The 'when to remember' toggle goes from no to yes, but nothing says what it decides. In ch5 the 'deciding to remember' toggle is shown off, which reads differently.",
+   "fix": "Label the toggle with the question it answers ('remember this turn?') and use the same meaning in both chapters.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The first line, 'A memory label begins as a claim that the conversation may prove wrong.', is 13 words in 4.27 s, about 183 wpm, above the 170 ceiling. It is not one of the lines the note says were slowed.",
+   "fix": "Re-take the line at about 160 wpm, or add about 0.8 s of pause after it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The 'of 1,544 kept' caption runs past the right border of the profile-claims card.",
+   "fix": "Move the caption inside the card, or shorten it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The dashed 'illustration of the rule' reads 'hard' for about 4 s while the narrator says the item can fall to a thread-only case. 'Basic' and 'thread only' appear only for about 2 s (0:44 to 0:46).",
+   "fix": "Switch the dashed row to basic as the sentence begins, and keep it on screen until the next line.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'event_recall' appears under 'hard' and is never explained in the narration or on screen.",
+   "fix": "Define it in one line where it first appears, or cut it from the picture.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The 'companion' chip in the 'where it would live' row has its text running edge to edge, with no padding, so it looks cramped against its border.",
+   "fix": "Widen the chip or shorten its label so the word has room.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The caption 'an example: nothing there' runs to the right edge of the stage and is clipped.",
+   "fix": "Shorten the caption or move it left.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "After the repair story ends, '51 stale rows: 48 + 3 reset' stays in red under Gate V's empty bins through 0:54. It reads like a failed strata check, though the rows were repaired.",
+   "fix": "Remove the red counter when the repair beat ends, or place it under the repair with the word 'repaired'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The 'consistent' stamp covers the whole table, while line 8 says four of the 26 gates were not run on the public manifest. A viewer reads the stamp as all checks passing.",
+   "fix": "Stamp only the 22 manifest gates, or show the four withheld gates as 'not run here' beside the stamp.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "Gates A, L, N and Q appear as letter tiles with no explanation of what they check, though the narration says four gates need the withheld text.",
+   "fix": "Caption what each withheld gate checks (A: verbatim clause; L: turn text; N: turn text and persona; Q: rationale text).",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The three Gate V stratum boxes (proportional, enriched, abstention) are empty for the whole gate. The picture does not show rows going into strata, or what a stale total looks like.",
+   "fix": "Fill the boxes with row chips, and show one row landing in the wrong box and failing the check.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The counter-examples ('made-up ref' at Gate C, 'made-up id' at Gate S) appear as dim ghosts that are already fading when each line ends. The failure case is never seen clearly.",
+   "fix": "Hold each example at full strength for about 1.5 seconds before the check passes or fails.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'1 ÷ 2 = 0.5' stays on screen while the empty-target case is explained, so the abstention case looks as if it scores 0.5.",
+   "fix": "Clear the recall figure when the empty target appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "'72.6% answerable from the recent thread' sits above the bar that reads 0.959, so it looks like the bar's value.",
+   "fix": "Move the 72.6% note below the axis, or put it beside the count of 1,477.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The 96% claim rests on the 3.4% share from chapter 2, which that chapter said to read as a range from 1.3% to 3.4%. At 1.3% the non-memory share of the gain is about 98%. The conclusion holds, but the caveat is dropped.",
+   "fix": "Say that 96% is at the 3.4% reading and about 98% at 1.3%, or show both.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "Line 9 has no source at all. The closing claim, to keep the decision to remember separate from the ability to retrieve, is the book's own reading.",
+   "fix": "Cite the passage that supports it, or mark it on stage as the book's interpretation.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "From about 1:11 to 1:15 nothing moves: the 'recorded evidence instead of the last 3 messages' panel shows an empty grey bar while the narrator explains the rule.",
+   "fix": "Animate the bar in step with 'Both kinds of probe gain about the same', or fill it with the two gains as they are spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "When the narrator says 'count only the earlier evidence' (0:58), the 404-distant bar still reads 0.959 until about 1:05, so the picture trails the words by several seconds.",
+   "fix": "Start the bar's drop on 'count only the earlier evidence' so the change lands with the words.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The recall example puts a single recent-thread turn in the gold set, while chapter 2 says the on-screen check reads the last 10 turns. A viewer cannot tell how the recent thread counts toward recall.",
+   "fix": "Say the example shows one recent turn for simplicity, or show the recent-thread turns as a group.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The '1 ÷ 2 = 0.5' readout from the previous example stays beside 'target empty / no list', so the empty-target case seems to have a recall of 0.5.",
+   "fix": "Clear the recall readout before the abstention example.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration runs at the top of the band (usually 168 wpm). Five lines were hurried and then slowed to 168, and three lines in chapter 3 were hurried to 183 before slowing. The number-dense lines are where the pace pushes.",
+   "fix": "Re-record the dense lines at 150 to 160 wpm, or split the longest sentences so they can be delivered at an even pace.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The 'recorded evidence' bar is an empty grey bar for about 4 seconds (1:11–1:15) while the narration plays. The 0.959 bar also holds still from 0:54 to 1:05.",
+   "fix": "Fill the bar with the two per-probe gains as the narration reaches them, or shorten the hold.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch3 at 0:20–0:30. Five '?' candidates are checked, four get crosses, and one green check lands on day7-50, while '5 → 1' is on screen as the narrator says 'five retrieved candidates shrink to one verified earlier turn'. It is the one concrete trace in the book that a viewer can follow step by step with the narration, and it uses a real example from the released data.",
+ "confidence": "High on what the stage shows and when: I checked every frame and every second sheet, and labels land within about half a second of the word. Medium on accuracy: I checked claims against the quoted sources in the evidence, not against the paper. The 1,477 point is arithmetic from the book's own ch3 numbers, and the 3,341 sum is arithmetic from the book's own figures. I could not judge the sound by ear, so the sound grade rests on the measurements and transcript. I did not zoom into frames to confirm edge clipping (ch4 0:19, ch3 0:11), because the crop needed approval, so those are judged by eye. I did not open the grader-*.jsonl files in the folder, because they are not part of the evidence.",
+ "each": [
+  {
+   "accuracy": 8.5,
+   "depth": 8.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7,
+   "sound": 7,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 8,
+   "clarity": 6.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Every on-stage number matches its quote: 27,218 (ch1 0:19), 1,533 (ch1 0:35), 3.4% and 1.3% (ch2 0:18 and 0:31), 2,157 (ch2 1:09), 25.8% (ch3 1:14), 0.959 and 0.022 (ch5 0:55 and 1:06), and 96% (ch5 1:21). The one loose point is ch1 0:55: the four verdict counts sum to 3,341, while the same paper section gives 3,580 claims, and the 239 gap is never explained. The single-reader caveat in ch2 keeps the 1.3 to 3.4% range honest.",
+   "depth": "The mechanisms and numbers are real: the recall arithmetic (ch5 0:25, 1 ÷ 2), the 25.8% judge disagreement (ch3 1:14), the 51 stale rows that were repaired (ch4 0:42), and 404 memory cases with a median reach of 2,157 messages (ch2 1:09). It stops short of the tier rule. ch3 0:32 says 'a fixed rule' but never shows what the rule is or what 'hard' and 'basic' mean, which keeps it from a higher score.",
+   "clarity": "The narration is short and speakable, the probe day8-151 is introduced once and carried through, and the identifiers are kept off the soundtrack. Several terms are never glossed on first use: 'chat items', 'authored questions' and 'session openers' (ch1 1:00 to 1:08), and 'scoreable' (ch2 0:05). 'Tier' and 'demand' are never defined, and the ch2 no/yes toggle (1:16) is never said to answer anything.",
+   "story": "There is a clear arc: a test is built (ch1), most of it is not about memory (ch2), labels must earn their place (ch3), the public audit proves structure but not truth (ch4), and scoring separates the decision from the retrieval (ch5). The ch1 hook, 'still miss the moment when that memory matters', is answered in ch5, and the day8-151 probe runs through all five chapters. The closing line is memorable.",
+   "visual": "The big pictures carry the ideas: the 1,169-dot grid with 40 purple points (ch2 0:13 to 0:21), the five-candidates-to-one pipeline (ch3 0:11 to 0:26), and the recency bars falling from 0.959 to 0.022 (ch5 1:00 to 1:09). It is held back by the empty grey 'recorded evidence' bar in ch5 (1:11 to 1:15), and by small overflow and clipping: 'of 1,544 kept' runs past its card (ch3 0:30), and 'an example: nothing there' runs off the stage edge (ch4 0:19).",
+   "sync": "Count-ups land on their words: 27,218 (ch1 0:19), 51 rows (ch4 0:42), and 25.8% (ch3 1:14). Two gaps. The ch2 '40' climbs from about 0:07 while the narrator is still on the sample size, and does not say 'forty' until about 0:12. In ch5 the 0.959 bar is still for about 4.5 s (1:00 to 1:05), and then sits as an empty bar for about 4 s (1:11 to 1:15) while 'Give a model the recorded evidence' is spoken.",
+   "sound": "Pace sits inside the band for every chapter (121 to 137 wpm overall), with no slips, no music to fight the voice, and identifiers kept off the soundtrack. The one fault I can point to is ch3 0:00: its first line runs at about 183 wpm (13 words in 4.27 s), above the 170 ceiling and not one of the three lines the note says were slowed. I could not judge by ear how the time-stretched lines in ch3 to ch5 sound.",
+   "curiosity": "The 96% result (ch5 1:21) raises a sharp question: why does recorded evidence help probes that need no memory almost as much as those that do (+0.107 against +0.125)? The 2.2% against 95.9% pair (ch5 0:53 to 1:09) makes the viewer want to open the scorer, and the 25.8% judge disagreement (ch3 1:14) makes them want to read the rationales."
+  },
+  {
+   "accuracy": "Nearly every number on the stage matches its quote: 27,218 (ch1, 0:19), 1,533 (ch1, 0:33), 40 ÷ 1,169 = 3.4% (ch2, 0:18), 2,157 (ch2, 1:09), 5 → 1 (ch3, 0:24), 51 rows (ch4, 0:43), 22 + 4 gates (ch4, 0:56). It is held back by a '17 rows' figure that no quoted passage contains (ch1, 0:27), by the 2.2% headline (ch5, 0:58) computed over 404 probes of which 364 were added on purpose, which ch2 (0:47) says can never join a rate, and by ch5's closing line (1:24) having no source.",
+   "depth": "The mechanism is real and an expert would respect it: retrieve, verify, tier, reply, final check; the gates; recall, abstention and coverage kept apart; and the audit's own limits, with the words left to a separate audit (ch4, 1:02). It is held back by the 1.3% to 3.4% range shown without the paper's sampling intervals (ch2, 0:28), and by the 96% figure (ch5, 1:21) carried forward without that range.",
+   "clarity": "The narration is short and speakable, and most terms get an on-stage gloss ('probe', 'gold set = what to find', 'locus = where the referent lives'). It is held back by terms that stay undefined: the tier names (ch3, 0:35), gates A, L, N and Q (ch4, 0:59), the unnamed gain metric (ch5, 1:09 to 1:19), and 'session openers' in ch1 (1:07) becoming 'cold openers' in ch2 (0:54).",
+   "story": "The probe U10 · day8-151 runs through all five chapters: its match (ch1, 0:31), its tier (ch3, 0:35), its row (ch4, 0:01) and its scoring (ch5, 0:00). Chapter 2 answers the question planted in chapter 1 ('when that memory matters') with 'when to remember, and how far to reach', and chapter 5 closes on a line worth keeping. It falls short of 8 because chapter 4 is a checklist that does not advance the question, and the numbers never connect: 404 is intermediate 223 plus hard 181 (ch3, 0:35), but no chapter says so.",
+   "visual": "Most frames carry their idea: the dot grid for the rate (ch2, 0:12 to 0:21), the arc for distance (ch2, 1:07 to 1:19), the gate rows (ch4, 0:14 to 0:38), the tier cards (ch3, 0:35). It is held back by empty placeholders (ch4 Gate V's three bins at 0:48 to 0:54; the empty grey bar at ch5, 1:09 to 1:15) and by labels that work against the picture: 'original' (ch1, 0:33), the red '51 stale rows' under Gate V (ch4, 0:47), and the red pill over the probe example (ch1, 0:31 to 0:37).",
+   "sync": "Labels land about half a second after the word, with no number early (median 0.5 s in ch1 and ch2, 0.6 s in ch3, 0.7 s in ch5). The lags are where the picture trails the voice: the 404-distant bar still reads 0.959 while 'count only the earlier evidence' is spoken (ch5, 0:58 to 1:05), and nothing moves for four seconds on the empty grey bar while the rule is explained (ch5, 1:11 to 1:15).",
+   "sound": "The recording is clean: about -17.5 LUFS, peaks near -1.8 dB, no slips, longest pause 1.7 s, and the script is written for the ear, with numbers spoken in words and no identifiers read out. It is held back by pace: chapter 5 runs at the top of the band (usually 168 wpm, with five lines hurried and then slowed), and three lines in chapter 3 had been hurried to 183 wpm before they were slowed.",
+   "curiosity": "The 51-row repair (ch4, 0:39 to 0:54) and the one reader who made the 1.3% calls (ch2, 0:33) make you want to open the repository. The 25.8% of reasons that fail (ch3, 1:11) and the 'a separate audit' box (ch4, 1:07) raise a sharp question about whether the words support the labels. The closing line, 'keep the decision to remember separate from the ability to retrieve', is one you can carry away."
+  },
+  {
+   "accuracy": "Most lines match their quotes: 40 ÷ 1,169 = 3.4% (ch2, 0:12), 5 → 1 for day8-151 (ch3, 0:20), and the gate descriptions (ch4). Three major problems. Ch1 at 0:59 says both tracks test 'what a system does with that history', but the source says the question track tests what the system can say about the person. Ch5 at 0:53 headlines 'all 1,477', which includes the 364 probes added on purpose (the book's own ch3 tally 1,073 + 223 + 181 = 1,477), though ch2 says those cannot join a rate. Ch5 at 1:09 gives '96%' from the top of the 1.3–3.4% range without saying so.",
+   "depth": "Mechanisms with numbers throughout: the A–E pipeline (ch3), the gate checks and the 51-row repair with 48 + 3 resets (ch4, 0:39–0:54), judge agreement at 90.6% and 77.4% (ch5, 0:44–0:53), and the 'one reader made these calls' caveat (ch2, 0:33). Held back by the missing sampling intervals behind the 1.3–3.4% bracket (ch2, 0:30) and by not saying which probes the 2,157 median covers (ch2, 1:00).",
+   "clarity": "Jargon outruns the narration: locus, grounding, tier, stratum, enriched, denominator, the gate letters, and event_recall (ch3, 0:35) are unexplained or appear only on screen. Some lines stack fractions and clauses that are hard to follow by ear (ch5, 0:36: 'nine times in ten… three times in four'). The short lines in ch1 and the opening of ch2 read easily.",
+   "story": "One probe, day8-151, runs through all five chapters: its referent in ch3, its gate row in ch4, its recall in ch5. The question planted in ch1 ('needed now', 0:07) is answered in ch2 ('when to remember, and how far to reach'). The closing line, 'keep the decision to remember separate from the ability to retrieve', lands on the whole argument.",
+   "visual": "Frames are clean and mostly legible, and colour is consistent: day8-150 blue, day7-50 purple, the probe gold. Held back by placeholders: the empty grey bar in ch5 (1:11–1:15) and the three empty Gate V boxes in ch4 (0:48–0:54) show nothing. The persona boxes in ch1 (0:57) connect to no claim, and the ch2 'sketch, not data' is honest but drawn like a real chart.",
+   "sync": "Labels land within about half a second of the word, and counters run with the narration (ch1 0:33 'copied exactly'; ch4 0:59 'four'). Motion holds through most lines. The long holds are ch5 0:54–1:05, where the 0.959 bar sits still while the narrator talks, and the grey bar at ch5 1:11–1:15.",
+   "sound": "Pace is 121–137 wpm per chapter, in band, at -17.3 to -17.5 LUFS, with no slips and no pause longer than 1.7 s. Many lines sit at the 168 ceiling: ch3 (3 lines), ch4 (3 lines) and ch5 (5 lines) were hurried and then slowed to 168 before measuring. Several sentences carry so many numbers that the ear loses them.",
+   "curiosity": "Strong. 'Rare does not mean nearby' and 'deciding to remember ≠ being able to retrieve' give a viewer a new way to think about memory tests. The 2.2% recall figure and the 'read the rate as a range' instruction invite questions, and the links to the code and the gates invite a viewer to check for themselves."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 8,
+    "clarity": 6.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

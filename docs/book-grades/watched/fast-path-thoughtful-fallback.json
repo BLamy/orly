@@ -1,0 +1,398 @@
+{
+ "slug": "fast-path-thoughtful-fallback",
+ "title": "A Fast Path with a Thoughtful Fallback",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "d46e18c11b50ba4c",
+ "watchedAt": "2026-12-29T13:02:56.140Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 7,
+  "visual": 7,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7
+ },
+ "mean": 7.19,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to their quotes. Ch1 1:23–1:36 (“right 7 of 10”, the 90→70 example) matches the calibration definition, and ch1 1:09–1:19 (320B total, 18B activated) matches the z.ai overview quote. Ch2 0:30–0:34 marks “scores, positions, masks, and correct batching” as verified, but the quotes support only prefix-cache reuse and token masking. Ch1 1:09 and 1:20 show 93B/5B and 75B/4B passing through the stage in the small sheets; neither figure is in the text sampler or the sources (low confidence).",
+  "depth": "Ch1 1:33 says “a fix is tuned on held-out data” and never names temperature scaling, the method the source describes, or how a score is adjusted, so the calibration point stops where an expert would begin. The mechanisms that do land are the prefill-versus-decode cost (ch2 0:45–0:56), per-machine cache overflow (ch2 0:38–0:45) and the logged-data limit (ch3 0:52–1:03), each with a real caveat. Ch3 1:17 introduces gates but never gives an example threshold.",
+  "clarity": "Ch1 0:31 uses “fast path” before anyone is told it means the small model, and “held-out data” (1:33) is never explained. Most terms are taught well on stage: “abstain” as “say ‘not sure’, don’t guess” (ch1 0:34), “calibrated” by the 70-percent line (ch1 1:19), “constrained” as “only these answers” (ch2 0:01), and “gate” as “a pass mark set in advance” (ch3 1:17). Ch2 0:21–0:34 packs five requirements into one sentence.",
+  "story": "The chapters form an argument: the fallback cost named in ch1 0:44 is picked up by the measurement chapter (ch3 0:14–0:30, 1:14), and the planted question “Can constrained decoding scale up?” (ch2 0:00) is answered with “NO-GO … a useful result” (ch2 1:22–1:30). The closing line, “The project earns a speed claim only when…” (ch3 1:27–1:38), is memorable. The weakness is that each chapter reads as a separate method rather than one case developing.",
+  "visual": "Most frames carry the idea without the caption: the abstain gauge, the staircase with checkmarks, the saved-versus-no-reuse cache panels, and the calibration gauge with its 7-of-10 dots. Held back by the ch3 wrong-turn track (ch3 0:19 to 0:30), which draws the red marks but shows no lost time, and by crowding: the 'a useful result' label touches the BIG box (ch2 1:23), 'not earned yet' sits on the gate bar (ch3 1:33), and a particle cloud crosses the title and method labels (ch3 0:46).",
+  "sync": "Labels land on their words within a few tenths of a second: 'subgoal' 0:25, 'works' and 'fails' 1:17 to 1:18, 'outcome unknown' 0:58, 'reset → same start' 1:12. Nothing is late. The early labels ('NOT SURE' 3.1 s before its word; 'slower, reliable' before its word) are names beside their objects, which the rubric allows. The only mismatches are the ch1 counter passing through 93B/5B and 75B/4B, and the ch2 menu losing two items with no word for it.",
+  "sound": "Chapter pace is 129, 131 and 118 words a minute, inside the band. No slips, loudness -17.4 LUFS, longest pause 1.41 s, and no music to balance. Held back by single lines at 97 wpm (ch3) and 104 wpm (ch1), below the 110 floor, and by the identifier 'GLM-5.3-Flash' (ch1 1:06) being spoken in full with no handling. I did not hear the recording; this judgment rests on the measurements.",
+  "curiosity": "Leaves usable mental models: calibration (ch1 1:19), logged data shows only the arm that was taken (ch3 0:55), and a reset environment gives the same start (ch3 1:11). It ends on a question to check, 'not earned yet'. It pulls less than it could because it gives no specific figure to chase, such as a threshold, a measured latency or a named calibration method."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "The book speaks in an internal voice a viewer cannot place: 'The user's proposed large model' (ch1 1:06), 'our engine' (ch2 0:09) and 'the project earns' (ch3 1:27). A viewer does not know who 'the user' is or what 'our engine' is, which weakens clarity and the story.",
+   "fix": "Rewrite as a neutral subject: 'A candidate large model is GLM-5.3-Flash.' Name the engine and the project once, as 'the fast-path engine', and drop 'the user's' and 'our'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The setting is never stated. 'Decisions', 'the supported action menu', and the menu of click, type, scroll and go back are shown, but the viewer is never told that SMALL is an agent that acts in a web page or app, so a newcomer cannot tell what it is choosing between.",
+   "fix": "Add one spoken line and one picture early in chapter 1 saying what the agent does: for example, 'SMALL is a helper that clicks, types, scrolls or goes back on a page' with a small page sketch in the first frames.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:33",
+   "severity": "major",
+   "problem": "Calibration is reduced to “a fix is tuned on held-out data”. The cited source is temperature scaling, and the viewer never learns what is adjusted, how, or what “held-out” means, so the depth dimension is held down.",
+   "fix": "Name temperature scaling. Say it divides the model’s scores by one learned number T, that T is fitted on held-out data, and that the fitted T is what turns 90 into 70 in the example.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "The fallback cost is shown only as a colour key (look again, compute, network, input, first try: always paid) beside an unfilled bar labelled 'all counted' (0:54 to 0:56). The narration says the fallback has several parts, but no part is sized or shown.",
+   "fix": "Fill the bar with stacked segments for one example fallback, label each segment with its part, and keep the 'a sketch, not measured' tag.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "Depth is held back by a missing number. The source gives the overflow threshold (traffic above 15 requests per minute can overflow to another machine), and the stage shows 'busy → can overflow' without it. Ch1 1:19 also says 'a fix is tuned on held-out data' without naming temperature scaling or what it fits, so an expert gets the list of costs but not the mechanism.",
+   "fix": "Put the 15-requests-per-minute figure on the 'busy' label and name the calibration method with one line on what it fits (one scalar, tuned on the validation set).",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "major",
+   "problem": "Line 2 says real branching needs 'reusable model state, scores, positions, masks, and correct batching'. The cited KV-cache and OpenAI sources support prefix reuse and masking of invalid tokens; nothing cited mentions positions or batching.",
+   "fix": "Cite a source for positions and batching, or cut the list to what the quotes support.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:19",
+   "severity": "major",
+   "problem": "The wrong-turn picture does not show the cost. Red marks cross the 'fast' track, but the orange dot passes them without slowing (22.0 s to 25.1 s), so the viewer cannot see why it arrives later. The labels 'fast' and 'slower, reliable' are not backed by any visible difference in speed per step.",
+   "fix": "Make each wrong turn visibly cost time: the dot backs up or detours, and a step or time counter runs for each method. Show the per-step speed difference the labels claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The chapter names quality and speed gates, development and test splits, and the typical and slower-end wait, but gives no numbers: no pass mark, no task count, no latency percentile and no difference the test could detect. The method A and method B table stays as dashes, so the depth dimension has nothing concrete to hold.",
+   "fix": "Use one worked example, such as 'pass if task success is at least X on N held-out tasks and the 95th-percentile wait is under Y seconds', and a sentence on why a small task count cannot separate two methods.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "Line 3 is tagged 'verified', but the quoted cascade paper supports only escalation to a larger model. Abstaining ('say not sure') is this project's design. The tag suggests a source says it.",
+   "fix": "Tag the line as a design choice, or cite the quote for escalation only and label the abstention as the project's own rule.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0's claim that a large model can 'interpret a task' has no source. The cascade and soft-target quotes cover only handling hard cases and teaching.",
+   "fix": "Cite a source for interpretation or drop the word 'interpret' from the line.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The parameter counter runs through wrong values before it settles: about 93B total and 5B activated at 69 s, and 75B and 4B fading out at 80 s. These numbers are never spoken, and 'activated' is not defined. 320B and 18B are not in the narration either, so the figures are only on screen.",
+   "fix": "Hold the counter still on 320B and 18B, or count from zero. Say 'three hundred twenty billion parameters, eighteen billion used per step' in the narration and define 'activated'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "In the small sheets, the parameter figures pass through 93B/5B near 0:69 and 75B/4B near 0:80. Neither is in the text sampler or the sources, so a viewer may see wrong numbers for a moment (low confidence; not checked at full size).",
+   "fix": "Hold the first number, or tween from zero without intermediate figures.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The “all counted” bar is an empty meter, so the four costs the narration lists are never shown being counted.",
+   "fix": "Stack the four cost parts in the bar, or drop the bar and keep the legend.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "“Fast path” is used before it is defined as the small model, which is only introduced at 0:11 as “a small local policy”.",
+   "fix": "At 0:11 say “the fast path (the small local policy)”, then keep the term consistent.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "“GLM-5.3-Flash” is spoken as an unexpanded identifier, which a listener will not parse.",
+   "fix": "Give a spoken form (“G L M five point three Flash”) or gloss it once as the name of a hosted model.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The size counter rolls through 93B and 5B, then 75B and 4B (about 1:20), before settling on 320B and 18B. The final figures are never spoken.",
+   "fix": "Count up once from zero, or hold the final numbers and speak them ('320 billion in total, 18 billion active').",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The 'held-out data' tag is partly covered by the SMALL model box in the calibration frames.",
+   "fix": "Move the tag clear of the SMALL model box.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "Line 2 is tagged 'verified', but the quotes cover only KV-cache prefix reuse and token masks. 'Scores, positions, and correct batching' are not in any quote.",
+   "fix": "Tag the line as partly inferred, or add a quote that supports the scores, positions and batching requirements.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "In Experiment 2 the example menu drops from four items to two (scroll and go back vanish at about 1:04) with no caption. The narrowing is the point of the experiment, but a viewer sees items disappear without a reason.",
+   "fix": "Label the change, for example 'narrower menu: 2 actions', or animate the removed items out with a cue.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The 'a useful result' caption under the NO-GO stamp touches the edge of the BIG box, and the first letter is crowded against it.",
+   "fix": "Shift the stamp caption right, or move it below the stamp, clear of the model.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The line marks “state, scores, positions, masks, and correct batching” as verified, but the quotes support only shared-prefix cache reuse and token masking.",
+   "fix": "Mark the positions and batching items as the author’s engineering judgement, or add a source for them.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The Experiment 2 example menu loses items one by one (four to two by about 1:05) with no label, so it reads like a deletion rather than a narrower job.",
+   "fix": "Label the change (“fewer actions”), or show the narrower menu as a second card beside the full one.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Only the per-token decode steps scale with the output length' goes beyond the cited paper, which says decode I/O is similar to prefill I/O and does not give how cost scales.",
+   "fix": "Keep the claim the quote supports (the cost of reading the prompt is paid whatever the answer length) and drop the decode-scaling clause.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "A check mark appears on the BIG model in Experiment 1 just as the line turns to the smaller model. A second tick then appears beside SMALL at about 1:10, and the first is never explained.",
+   "fix": "Remove the Experiment 1 tick from this beat, or hold it until the narration returns to branching.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The NO-GO stamp sits over the hosted box, so it reads as a verdict on the experiment, while the line calls the outcome 'a useful result'. The caption 'a useful result' runs past the box edge (1:26 to 1:30).",
+   "fix": "Attach the stamp to the branching question rather than the box, and give the caption its own space.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "'Reusable model state', 'scores', 'positions', 'masks' and 'correct batching' are listed in one sentence with no gloss for a newcomer.",
+   "fix": "Define one or two of them in a few words, or split the list over two beats.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'Experiment 1: ask BIG better' never says what 'better' means, so the first experiment is unclear.",
+   "fix": "Name the measure in the narration, for example 'agreement with the branching baseline'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The 'wider cloud' of grey particles crosses the title 'same candidates for every method' and the 'method A' and 'method B' labels, so the labels are hard to read during the broader-baseline line.",
+   "fix": "Move the particle cloud behind the panel, or fade it to the sides so the title and labels stay clear.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "The 'not earned yet' label sits directly against the speed gate bar, so the two read as one shape in the final frames.",
+   "fix": "Leave a clear gap between the gate bar and the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The grey wider-cloud dots run through the “same candidates for every method” heading and the method A/B labels from about 0:46 to 0:52.",
+   "fix": "Move the cloud outside the panel edge, or put the labels on a solid backing.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The green checkmarks appear on the bar to the left of the quality and speed gates, not at them, so the link between a check and a gate is unclear.",
+   "fix": "Place the checks on the gate lines, or label what one check means.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "One line reads at 97 wpm, under the 110 floor. The measurements do not say which line it is.",
+   "fix": "Find the slow line in the timing data and trim or tighten it; the rest of the chapter is in band.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The 'method A' label and the title 'same candidates for every method' sit over the cloud particles, so the labels are hard to read.",
+   "fix": "Keep the labels and title clear of the cloud by moving the cloud outward or placing the labels beyond its edge.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch1 1:23–1:36: the gauge says 90 while 7 of 10 are right, then the red 90 turns green 70 “after the fix” at 1:35 as the line lands on “scores must be calibrated”. A friend gets the idea in about 13 seconds without reading the caption, and the picture and the words agree.",
+ "confidence": "High on sync, sound and what the frames show: I viewed all six pages and both sheets for each chapter and used the measured timings. Medium on accuracy: I checked the quotes as supplied and did not open the papers or the z.ai page. Low on the ch1 1:09 and 1:20 number flashes, which appear only in the small sheets, where I could not enlarge them to read the figures.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 6,
+   "clarity": 6,
+   "story": 6.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Ch1 1:06 (320B total, 18B activated) matches the z.ai overview quote. Ch1 1:19 (70% should be right 70% of the time; neural networks often aren't calibrated) matches the calibration paper quotes. Held back by 'verified' tags on design claims the quotes only partly support: ch1 0:31 (abstention is quoted from a cascade paper that covers only escalation) and ch2 0:21 (scores, positions and batching are not in the quoted sources). Ch1 0:00 'interpret a task' has no source. I checked the quotes as supplied, not the papers.",
+   "depth": "Mechanisms are named: escalation cost, prefix reuse, overflow routing, calibration, logged-data limits, reset environments. The numbers stay out. The source gives a threshold (traffic above 15 requests per minute can overflow, ch2 0:34) that the stage never uses, and ch1 1:19 says 'a fix is tuned on held-out data' without naming the method or what it fits. An expert gets the list of costs but not the arithmetic.",
+   "clarity": "Lines are speakable and the key term is defined on stage (ch1 1:19: '70 percent should be right 70 percent of the time'). Held back by internal voice a viewer cannot place: 'the user's proposed large model' (ch1 1:06), 'our engine' (ch2 0:09), 'the project earns' (ch3 1:27). The setting is never stated: what 'decisions' and the 'action menu' (click, type, scroll, go back) are for is never said (ch1 0:00).",
+   "story": "A clear three-part arc. Ch1 escalates to a fallback. Ch2 asks the question 'Can constrained decoding scale up?' and answers it honestly: NO-GO is 'a useful result' (ch2 1:22). Ch3 measures the whole trip. The closing 'speed claim not earned yet' (ch3 1:33) is a memorable end. Held back by the internal voice and by the weak link from ch2's small-policy path to ch3's opening.",
+   "visual": "Most frames carry the idea without the caption: the abstain gauge, the staircase with checkmarks, the saved-versus-no-reuse cache panels, and the calibration gauge with its 7-of-10 dots. Held back by the ch3 wrong-turn track (ch3 0:19 to 0:30), which draws the red marks but shows no lost time, and by crowding: the 'a useful result' label touches the BIG box (ch2 1:23), 'not earned yet' sits on the gate bar (ch3 1:33), and a particle cloud crosses the title and method labels (ch3 0:46).",
+   "sync": "Labels land on their words within a few tenths of a second: 'subgoal' 0:25, 'works' and 'fails' 1:17 to 1:18, 'outcome unknown' 0:58, 'reset → same start' 1:12. Nothing is late. The early labels ('NOT SURE' 3.1 s before its word; 'slower, reliable' before its word) are names beside their objects, which the rubric allows. The only mismatches are the ch1 counter passing through 93B/5B and 75B/4B, and the ch2 menu losing two items with no word for it.",
+   "sound": "Chapter pace is 129, 131 and 118 words a minute, inside the band. No slips, loudness -17.4 LUFS, longest pause 1.41 s, and no music to balance. Held back by single lines at 97 wpm (ch3) and 104 wpm (ch1), below the 110 floor, and by the identifier 'GLM-5.3-Flash' (ch1 1:06) being spoken in full with no handling. I did not hear the recording; this judgment rests on the measurements.",
+   "curiosity": "Leaves usable mental models: calibration (ch1 1:19), logged data shows only the arm that was taken (ch3 0:55), and a reset environment gives the same start (ch3 1:11). It ends on a question to check, 'not earned yet'. It pulls less than it could because it gives no specific figure to chase, such as a threshold, a measured latency or a named calibration method."
+  },
+  {
+   "accuracy": "Most claims trace to their quotes. Ch1 1:23–1:36 (“right 7 of 10”, the 90→70 example) matches the calibration definition, and ch1 1:09–1:19 (320B total, 18B activated) matches the z.ai overview quote. Ch2 0:30–0:34 marks “scores, positions, masks, and correct batching” as verified, but the quotes support only prefix-cache reuse and token masking. Ch1 1:09 and 1:20 show 93B/5B and 75B/4B passing through the stage in the small sheets; neither figure is in the text sampler or the sources (low confidence).",
+   "depth": "Ch1 1:33 says “a fix is tuned on held-out data” and never names temperature scaling, the method the source describes, or how a score is adjusted, so the calibration point stops where an expert would begin. The mechanisms that do land are the prefill-versus-decode cost (ch2 0:45–0:56), per-machine cache overflow (ch2 0:38–0:45) and the logged-data limit (ch3 0:52–1:03), each with a real caveat. Ch3 1:17 introduces gates but never gives an example threshold.",
+   "clarity": "Ch1 0:31 uses “fast path” before anyone is told it means the small model, and “held-out data” (1:33) is never explained. Most terms are taught well on stage: “abstain” as “say ‘not sure’, don’t guess” (ch1 0:34), “calibrated” by the 70-percent line (ch1 1:19), “constrained” as “only these answers” (ch2 0:01), and “gate” as “a pass mark set in advance” (ch3 1:17). Ch2 0:21–0:34 packs five requirements into one sentence.",
+   "story": "The chapters form an argument: the fallback cost named in ch1 0:44 is picked up by the measurement chapter (ch3 0:14–0:30, 1:14), and the planted question “Can constrained decoding scale up?” (ch2 0:00) is answered with “NO-GO … a useful result” (ch2 1:22–1:30). The closing line, “The project earns a speed claim only when…” (ch3 1:27–1:38), is memorable. The weakness is that each chapter reads as a separate method rather than one case developing.",
+   "visual": "The gauge (ch1 0:09–0:36) and the race track (ch3 0:16–0:30) carry their ideas without the caption, and ch1 1:30–1:36 is the clearest picture in the book. Ch2 is mostly towers and token rows. The Experiment 2 menu drops from four items to two with no label (ch2 1:03–1:05), the “all counted” bar at ch1 0:55–0:56 is an empty meter, and ch3 0:46–0:52 has the grey cloud running through the “same candidates” heading and the method labels. No clipping or leftover text was found, and the last frames are clean.",
+   "sync": "Measured labels appear 0.3–0.6 s from their words. The ch1 gauge swing to NOT SURE (0:32), the ch2 shared-prompt box (0:24), the works/fails ticks (ch2 1:17–1:19), the sealed test lock (ch3 1:24) and the ch3 checkmarks after “meet” (1:35) all land on the words. Nothing arrives late, and the only static stretches are short.",
+   "sound": "No slips in any chapter, loudness is even at about -17.4 LUFS, and the longest pause is 1.41 s. Whole-chapter pace is 129, 131 and 118 wpm, all in the band, but one ch3 line reads at 97 wpm, under the 110 floor. “GLM-5.3-Flash” is spoken as an unexpanded identifier at ch1 1:06, and ch2 0:21–0:34 asks the ear to hold a long list.",
+   "curiosity": "The gauge reading 90 while only 7 of 10 are right (ch1 1:23) and the NO-GO verdict (ch2 1:22) are sharp hooks, and the side-by-side batching with “invalid → 0” (ch2 0:32–0:38) makes a viewer want the code. But the book describes a plan and defers its own measurement, so it ends on “not earned yet” rather than on a new model of how these systems behave."
+  },
+  {
+   "accuracy": "Most quotes support their lines, and the inferred ones are labelled as such. Two chapter 2 claims go past their sources: line 2 at 0:21 lists positions and batching as needed access, and line 4 at 0:45 says only decode cost scales with answer length. The chapter 1 figures (320B total, 18B active, at 1:09) match the z.ai quote.",
+   "depth": "Real mechanisms are present: cascade reliability and soft targets (ch1 0:00), KV-cache prefix reuse and cache overflow (ch2 0:39 to 0:45), and logged-data bias plus validation and test splits (ch3 0:52 and 1:14). Numbers and trade-offs are thin: the abstention threshold's cost in wrong answers against fallback calls is never stated (ch1 0:31 to 0:44), and the ch3 gates have no values, so the chapter cannot show what a pass looks like.",
+   "clarity": "Chapters 1 and 3 are easy to follow because the gauge and the pipeline turn each term into a picture. Chapter 2 line 2 at 0:21 packs five internals into one sentence a newcomer cannot unpack. 'Experiment 1: ask BIG better' (ch2 0:58) never says what better means.",
+   "story": "The arc holds: the proposal (ch1), whether the same idea scales up (ch2), then how to measure it (ch3). Calibration is planted in ch1 at 1:19 and returns in ch3 at 1:21, and the speed claim closes on 'not earned yet' (ch3 1:28 to 1:38). Chapter 2 answers its question with 'it depends' and a NO-GO, which is honest but leaves the viewer without a resolution.",
+   "visual": "The strongest frames are the calibration gauge that reads 90 and then 70 over the same 7 of 10 (ch1 1:23 to 1:36) and the saved-prompt against nothing-saved panel (ch2 0:39 to 0:45). The weakest is the fallback-cost picture (ch1 0:44 to 0:56): a colour key and an unfilled bar labelled 'all counted' show no parts. The ch3 'same candidates' frames also put labels over the cloud particles (ch3 0:46 to 0:52).",
+   "sync": "Labels land close to their words: the measured median is -0.3 s in ch1 and 0.6 s in ch2, and the large frames show motion meeting speech. Two misses: a tick appears on Experiment 1 while the small-model line plays (ch2 1:08), and the NO-GO stamp arrives about 1.5 s after 'cannot' (ch2 1:20 to 1:22).",
+   "sound": "The recording is clean: 145 words a minute in ch1, 146 in ch2 and 134 in ch3, all within the 110 to 170 band, no slips, even loudness at about -17 LUFS, and no pause longer than 1.4 s. The script is mostly written for the ear, with short spoken sentences; the ch2 line 2 list at 0:21 is the exception.",
+   "curiosity": "'Same menu, bigger model? Size = one part' (ch2 0:04) and the calibration gauge (ch1 1:19) both leave a sharp question. The KV-cache point, that a shared prefix is reused only if the request hits the same machine, makes the viewer want to see the request logs."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 8,
+    "depth": 7,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.19,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 7,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}
