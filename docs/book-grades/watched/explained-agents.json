@@ -63,7 +63,7 @@
    "grader": 2
   },
   {
-   "chapter": 0,
+   "chapter": 1,
    "at": "0:00",
    "severity": "minor",
    "problem": "Line 0 attributes 'hallucinated facts' to ReAct's introduction. The quoted sentence only says reasoning without action 'limits its ability to ... update its knowledge'.",

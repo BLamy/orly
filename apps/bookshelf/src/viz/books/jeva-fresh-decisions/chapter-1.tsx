@@ -640,7 +640,7 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={P(VB)[0] + 34} y={P(VB)[1] + 48} text="never moved" size={26} color={SOFT} anchor="start" opacity={s.get(k.unmoved)} />
 
       {/* D: an option far from the request gets almost no attention */}
-      {s.get(k.dLab) > 0.01 ? (
+      {s.get(k.dIn) > 0.01 ? (
         <>
           <Label x={P(VD)[0] + 30} y={P(VD)[1] + 60} text="D is our own addition:" size={26} color={OPT.D} anchor="start" opacity={s.get(k.dIn)} />
           <Label x={P(VD)[0] + 30} y={P(VD)[1] + 94} text="attention 0.00001 → tiny push" size={26} color={OPT.D} anchor="start" opacity={s.get(k.dLab)} />
