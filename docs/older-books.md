@@ -24,7 +24,7 @@ when that share of the week's Claude plan is used, and the same command goes on 
 | `direct` | Sonnet 5.5 | says what each line shows, rewords the few lines that need it, gives one line to the expert's first question, writes an article if there is none |
 | `audit` | Haiku 5.5 | holds the reworded lines against their quotes, and their pictures against them; looks at an old line that calls something real while its picture is made up, or says what its picture's plan warns against ("not as 'ten times'"); then reads the whole book once for a picture that disagrees with its words, a thing that is counted two ways, a conclusion that doesn't follow, or a word nobody explains; is asked about every number that has no quote |
 | `changes` | you | was, now, and the quotes |
-| `record` | ElevenLabs | buys the reworded lines only and sets them into the recording; slows hurried lines, adds rests, evens the loudness; reads again a kept line the old voice got wrong |
+| `record` | ElevenLabs | buys the reworded lines only and sets them into the recording; slows hurried lines, adds rests, evens the loudness; reads again a kept line the old voice got wrong; encodes again when a player would trip over a place in the MP3 (`dead-spots.mjs`) |
 | `draw` | Opus 5.5 | draws every scene again, each change on its spoken word |
 | `watch` | the player | puts the book back on the shelf with its sources and article, plays it, and keeps what it shows |
 | `grade` | three Haiku graders | grades it as any other ([paper-books.md](paper-books.md#how-the-grade-works)) |
@@ -138,8 +138,8 @@ not check on the stage: example numbers not marked as examples, terms used befor
 
 ### All of them so far
 
-By December 25, 2026, 42 older books had been renewed and graded. 42 of them had a grade from October, read from their
-transcripts: 6.65 on average then, 7.46 played now. None passes. Lowest first: depth 6.81, accuracy 6.99, clarity 7.31, visual 7.37, curiosity 7.54, story 7.68, sound 7.80, sync 8.18.
+By December 29, 2026, 72 older books had been renewed and graded. 72 of them had a grade from October, read from their
+transcripts: 6.67 on average then, 7.46 played now. None passes. Lowest first: accuracy 6.88, depth 6.88, clarity 7.33, visual 7.38, curiosity 7.61, story 7.69, sound 7.75, sync 8.17.
 Every one of them is in [the grades' README](book-grades/README.md).
 
 Asking the researcher what an expert would want to know and the book never says (`asks` in the find-sources prompt) was tried on

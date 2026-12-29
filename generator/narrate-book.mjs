@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { deadSpots } from './dead-spots.mjs';
 import { canListen, hearLines, misheard } from './listen.mjs';
 import { sanitizeSpoken, synthesizeChapter } from './tts.mjs';
 import { speakabilityProblems, spokenForm } from './speakable.mjs';
@@ -186,9 +187,11 @@ async function mend({ raw, said, spoken, voiceId, work, key }) {
 
 /**
  * Which lines of a recorded chapter have to be recorded for it to say something new: for every new line, the old line
- * with the same words, in order. Null when more than `most` of the lines are new: then the old take isn't worth keeping.
+ * with the same words, in order. A caption that only gets its apostrophe (“the paper's numbers”) sounds as it did. Null when
+ * more than `most` of the lines are new: then the old take isn't worth keeping.
  */
 export function reuse(before, after, most = 0.6) {
+  [before, after] = [before, after].map((lines) => lines.map((l) => l.replace(/['’](?=s\b)/g, '')));
   const best = Array.from({ length: before.length + 1 }, () => new Array(after.length + 1).fill(0));
   for (let i = before.length - 1; i >= 0; i--) for (let j = after.length - 1; j >= 0; j--) best[i][j] = before[i] === after[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
   const from = [];
@@ -414,12 +417,18 @@ function finish(raw, out, cuts) {
     return `[s${i}]atrim=${from.toFixed(3)}:${to.toFixed(3)},asetpts=PTS-STARTPTS,atempo=${tempo},apad=pad_dur=0.2,atrim=0:${lasts.toFixed(3)},asetpts=PTS-STARTPTS${i ? ',afade=t=in:d=0.02' : ''}`
       + `,afade=t=out:st=${(lasts - fade).toFixed(3)}:d=${fade},apad=pad_dur=${(i === last ? TAIL - 0.12 + rest : rest).toFixed(3)}[l${i}]`;
   });
-  execFileSync('ffmpeg', [
+  const encode = (softer) => execFileSync('ffmpeg', [
     '-v', 'error', '-y', '-i', raw, '-filter_complex',
     `[0:a]aformat=sample_rates=44100:channel_layouts=mono,asplit=${cuts.length}${cuts.map((_, i) => `[s${i}]`).join('')};${lines.join(';')};`
-      + `${cuts.map((_, i) => `[l${i}]`).join('')}concat=n=${cuts.length}:v=0:a=1,volume=${gain.toFixed(2)}dB,alimiter=limit=${limit.toFixed(3)}:attack=3:release=60:level=false[all]`,
+      + `${cuts.map((_, i) => `[l${i}]`).join('')}concat=n=${cuts.length}:v=0:a=1,volume=${(gain - softer).toFixed(2)}dB,alimiter=limit=${limit.toFixed(3)}:attack=3:release=60:level=false[all]`,
     '-map', '[all]', '-ac', '1', '-ar', '44100', '-codec:a', 'libmp3lame', '-b:a', '96k', out,
   ]);
+  // Nobody can hear a fiftieth of a decibel, but it changes every byte, and with them the places a player can't jump to.
+  for (let i = 0; i < 10; i++) {
+    encode(i * 0.02);
+    if (!deadSpots(readFileSync(out)).length) return;
+  }
+  console.warn(`${out}: jumping to ${deadSpots(readFileSync(out)).join(' or ')} s will trip the player`);
 }
 
 async function main() {

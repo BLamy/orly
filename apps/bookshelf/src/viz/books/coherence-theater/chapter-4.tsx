@@ -1,345 +1,479 @@
-// Chapter 4 — The Threshold Has Memory.
-//
-// Grounded in Section 8 (thresholds and regime transition: the crossing,
-// path dependence, hysteresis, epistemic debt) and Section 9 (why resistance
-// fails: five linked mechanisms). The centerpiece is an honest hysteresis
-// loop: the marker rides the correction return up through rising pressure,
-// crosses where maintenance starts paying more, and then — when pressure is
-// RELAXED — does not come back the way it went in. It stays on the
-// maintenance branch well past the original crossing, because the system has
-// reorganized around the artifacts and incentives that need correction. The
-// area swept between the two paths is drawn as what the paper says it is:
-// epistemic debt, a stock that keeps being serviced by further narrative
-// maintenance. The curves are a visual model of the paper's local-return
-// comparison, not a fitted law.
-import { scaleLinear } from 'd3';
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
+// Coherence Theater, chapter 4: two returns cross; the marker crosses into the story and won't come back the same way.
+import { CAMERA_HOME, Camera, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { Axes, FunctionPlot } from '../../primitives';
+import {
+  AMBER,
+  AMBER_LIT,
+  ARROW_HEAD,
+  Backdrop,
+  CornerTag,
+  DIM,
+  GREEN,
+  Label,
+  Marker,
+  Person,
+  RED,
+  SOFT,
+  WHITE,
+  clamp01,
+  lerp,
+  mix,
+  smooth,
+  stag,
+  ui,
+} from './cast';
+import recording from './chapter-4.voice.json';
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-const clamp01 = (u: number) => Math.max(0, Math.min(1, u));
+const voice = voiceTrack(recording);
+const ID = 'coherence-theater-4';
 
-const X = scaleLinear<number, number>().domain([0, 1]).range([190, 850]);
-// Top of the y range sits below the panel header so the axis label stays clear of it.
-const Y = scaleLinear<number, number>().domain([0, 1]).range([480, 180]);
+// ── the sketch (the book's own, not fitted to data) ───────────────────────
+const PX0 = 170;
+const PX1 = 940;
+const PY0 = 470; // return 0
+const PYK = 370; // pixels per unit of return
+const X = (p: number) => PX0 + p * (PX1 - PX0);
+const Y = (r: number) => PY0 - r * PYK;
+const G = (p: number) => 0.92 - 0.8 * p; // what checking the source pays
+const W = (p: number) => 0.08 + 0.62 * p; // what preserving the story pays
+const P_CROSS = 0.84 / 1.42; // where they cross going up
+const P_BACK = 0.25; // where checking pays again coming down (placed by the book for the sketch)
+const G2_SLOPE = (W(P_BACK) - G(0)) / P_BACK;
+const G2 = (p: number) => G(0) + G2_SLOPE * p; // what checking pays once the system has reorganized
+const P_G2_ZERO = -G(0) / G2_SLOPE;
+const P_START = 0.03;
+const P_TOP = 0.95;
+const P_END = 0.11;
 
-const CORRECTION = (x: number) => 0.86 - 0.56 * x;
-const MAINTENANCE = (x: number) => 0.16 + 0.62 * x;
-const T_UP = 0.53; // where maintenance starts paying more (going up)
-const T_DOWN = 0.28; // where correction finally pays again (coming back)
-
-// The marker's journey as a function of progress p ∈ [0, 1]:
-// 0 → 0.5   pressure rises  x: 0.08 → 0.88, on correction until T_UP then maintenance
-// 0.5 → 1   pressure falls  x: 0.88 → 0.16, STAYING on maintenance until T_DOWN
-function markerAt(p: number): { x: number; y: number; crossed: boolean; returning: boolean } {
-  if (p <= 0.5) {
-    const x = 0.08 + (p / 0.5) * 0.8;
-    const crossed = x >= T_UP;
-    return { x, y: crossed ? MAINTENANCE(x) : CORRECTION(x), crossed, returning: false };
+// the marker's route, as four pieces, each a function of 0..1
+const ROUTE: ((u: number) => [number, number])[] = [
+  (u) => {
+    const p = lerp(P_START, P_CROSS, u);
+    return [p, G(p)];
+  },
+  (u) => {
+    const p = lerp(P_CROSS, P_TOP, u);
+    return [p, W(p)];
+  },
+  (u) => {
+    const p = lerp(P_TOP, P_BACK, u);
+    return [p, W(p)];
+  },
+  (u) => {
+    const p = lerp(P_BACK, P_END, u);
+    return [p, G2(p)];
+  },
+];
+const routeAt = (r: number): [number, number] => {
+  const k = Math.min(3, Math.max(0, Math.floor(r)));
+  return ROUTE[k](clamp01(r - k));
+};
+const uOfP = (seg: number, p: number) => {
+  const ends = [
+    [P_START, P_CROSS],
+    [P_CROSS, P_TOP],
+    [P_TOP, P_BACK],
+    [P_BACK, P_END],
+  ][seg];
+  return seg + (p - ends[0]) / (ends[1] - ends[0]);
+};
+// the loop: up along checking to the crossing, back along the story to the second crossing, home along the new checking line
+const LOOP = (() => {
+  const pts: string[] = [];
+  for (let i = 0; i <= 30; i++) {
+    const p = (P_CROSS * i) / 30;
+    pts.push(`${X(p)},${Y(G(p))}`);
   }
-  const x = 0.88 - ((p - 0.5) / 0.5) * 0.72;
-  const crossed = x >= T_DOWN;
-  return { x, y: crossed ? MAINTENANCE(x) : CORRECTION(x), crossed, returning: true };
-}
+  for (let i = 0; i <= 20; i++) {
+    const p = lerp(P_CROSS, P_BACK, i / 20);
+    pts.push(`${X(p)},${Y(W(p))}`);
+  }
+  for (let i = 0; i <= 12; i++) {
+    const p = lerp(P_BACK, 0, i / 12);
+    pts.push(`${X(p)},${Y(G2(p))}`);
+  }
+  return pts.join(' ');
+})();
 
-// Section 9's five mechanisms, in the paper's order. Each label is two short lines so it fits its column at 14px.
-const MECHANISMS = [
-  ['incentives', 'diverge'],
-  ['coordination', 'fails'],
-  ['recoded as', 'dysfunction'],
-  ['baselines', 'distorted'],
-  ['oversight', 'inherits'],
-] as const;
-
-// The frame holds the plot and the debt stock together (panel spans x 120–1160).
-const CAM_PLOT: CameraState = { x: 640, y: 340, k: 1.12 };
-const CAM_LOOP: CameraState = { x: 640, y: 330, k: 1.12 };
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  plotU: ChannelRef<number>;
-  progressU: ChannelRef<number>;
-  thresholdU: ChannelRef<number>;
-  loopU: ChannelRef<number>;
-  debtU: ChannelRef<number>;
-  mechU: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
+  const D = voice.duration;
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const plotU = tl.channel('plotU', 0);
-  const progressU = tl.channel('progressU', 0);
-  const thresholdU = tl.channel('thresholdU', 0);
-  const loopU = tl.channel('loopU', 0);
-  const debtU = tl.channel('debtU', 0);
-  const mechU = tl.channel('mechU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  const ch = (name: string, v = 0) => tl.channel(name, v);
+  const to = (c: ChannelRef<number>, v: number, at: number, dur = 0.6, e = ease.enter) => tl.tween(c, v, { at, dur, ease: e });
 
-  // Beat 0 — the local correction economy.
-  tl.caption({
-    at: 0.1,
-    dur: 6.6,
-    text: 'The paper puts the threshold in economic terms. Draw two returns against local pressure: what the person who checks the source gains, and what the person who preserves the story gains. Every actor who must keep the system moving reads this chart, whether they know it or not.',
+  // line 0: the chart draws in
+  const axes = ch('axes');
+  to(axes, 1, 0, 1.2, ease.draw);
+  const sketch = ch('sketch');
+  to(sketch, 1, 0.3, 0.6);
+  const pressure = ch('pressure');
+  to(pressure, 1, voice.on(0, 'local pressure') - 0.1, 0.6);
+  const green = ch('green');
+  to(green, 1, voice.on(0, 'checks the source') - 0.2, 1.2, ease.draw);
+  const warm = ch('warm');
+  to(warm, 1, voice.on(0, 'preserves the story') - 0.2, 1.2, ease.draw);
+  const actors = ch('actors');
+  to(actors, 1, voice.on(0, 'Every actor') - 0.1, 0.8);
+  to(actors, 0, voice.at(1) + 1.4, 0.6, ease.move);
+
+  // the marker's journey
+  const route = ch('route', 0);
+  const marker = ch('marker');
+  to(marker, 1, voice.on(0, 'reads this chart') - 0.1, 0.5);
+  tl.tween(route, uOfP(0, 0.45), { at: voice.at(1) + 0.2, dur: voice.end(1) - voice.at(1) - 0.2, ease: ease.linear });
+  tl.tween(route, 1, { at: voice.at(2) + 0.1, dur: voice.on(2, 'cross') - voice.at(2) + 0.1, ease: ease.move });
+  tl.tween(route, uOfP(1, 0.68), { at: voice.on(2, 'Correction'), dur: voice.end(2) - voice.on(2, 'Correction'), ease: ease.linear });
+  tl.tween(route, 2, { at: voice.at(3), dur: voice.end(3) - voice.at(3), ease: ease.linear });
+  const tPast = voice.on(4, 'past the original');
+  tl.tween(route, uOfP(2, P_CROSS - 0.02), { at: voice.on(4, 'Reduce') + 0.3, dur: tPast - voice.on(4, 'Reduce') - 0.3, ease: ease.linear });
+  const tHop = voice.on(5, 'pay again');
+  tl.tween(route, 3, { at: tPast, dur: tHop - tPast, ease: ease.linear });
+  tl.tween(route, 4, { at: tHop + 0.1, dur: 5.0, ease: ease.move });
+
+  // line 1: below the crossing
+  const below = ch('below');
+  to(below, 1, voice.on(1, 'crossing') - 0.2, 0.8);
+  const n1 = ['imperfect', 'errors', 'disagreement'].map((w, k) => {
+    const c = ch(`n1-${k}`);
+    to(c, 1, voice.on(1, w) - 0.1, 0.5);
+    return c;
   });
-  tl.tween(plotU, 1, { at: 0.2, dur: 1.8, ease: ease.draw });
-  tl.tween(cam, CAM_PLOT, { at: 0.4, dur: 1.4, ease: ease.move });
-  tl.hold(7.1, 0.6);
+  const recover = ch('recover');
+  to(recover, 1, voice.on(1, 'recoverable') - 0.3, 0.6);
+  const l1Out = ch('l1Out');
+  to(l1Out, 1, voice.on(2, 'Correction') - 0.3, 0.6, ease.move);
 
-  // Beat 1 — below threshold, flawed but alive.
-  tl.caption({
-    at: 7.7,
-    dur: 6.6,
-    text: 'Below the crossing, systems can still be flawed. Metrics may be imperfect and errors may recur — but disagreement remains actionable, dissent still has institutional pathways, and correction is part of the live operating logic. Distortion here is recoverable.',
+  // line 2: the lines cross, quietly
+  const crossLine = ch('crossLine');
+  to(crossLine, 1, voice.on(2, 'lines cross') - 0.1, 0.9, ease.draw);
+  const n2 = ['locally irrational', 'exceeds', 'Nothing dramatic'].map((w, k) => {
+    const c = ch(`n2-${k}`);
+    to(c, 1, voice.on(2, w) - 0.1, 0.5);
+    return c;
   });
-  tl.tween(progressU, 0.24, { at: 8.2, dur: 2.2, ease: ease.move });
-  tl.hold(14.7, 0.6);
+  const l2Out = ch('l2Out');
+  to(l2Out, 1, voice.on(3, 'Dissent') - 0.4, 0.6, ease.move);
 
-  // Beat 2 — the crossing.
-  tl.caption({
-    at: 15.3,
-    dur: 6.8,
-    text: 'Then pressure rises and the lines cross. Correction becomes locally irrational even when it is globally necessary: the cost of challenging, verifying, or refusing a coherent fiction now exceeds the reward for maintaining it. Nothing dramatic happens at this moment. That is the point.',
+  // line 3: above the threshold
+  const above = ch('above');
+  to(above, 1, voice.on(3, 'Above') - 0.1, 0.8);
+  const n3 = ['Dissent', 'Provisional', 'Evaluators'].map((w, k) => {
+    const c = ch(`n3-${k}`);
+    to(c, 1, voice.on(3, w) - 0.1, 0.5);
+    return c;
   });
-  tl.tween(thresholdU, 1, { at: 15.6, dur: 1.0, ease: ease.enter });
-  tl.tween(progressU, 0.5, { at: 16.2, dur: 3.2, ease: ease.move });
-  tl.hold(22.5, 0.6);
+  const settled = ch('settled');
+  to(settled, 1, voice.on(3, 'settled') - 0.2, 0.6);
+  const l3Out = ch('l3Out');
+  to(l3Out, 1, voice.on(4, 'Reduce') - 0.3, 0.6, ease.move);
+  const zonesOut = ch('zonesOut');
+  to(zonesOut, 1, voice.on(4, 'Reduce') - 0.3, 0.8, ease.move);
 
-  // Beat 3 — above threshold.
-  tl.caption({
-    at: 23.1,
-    dur: 6.6,
-    text: 'Above the threshold, narrative stabilization outcompetes evidential revision. Dissent can stay formally permitted and be functionally neutralized. Provisional artifacts harden. Evaluators inherit distorted baselines. The system is not stuck; it is settled.',
+  // line 4: pressure falls, the marker rides the story line back
+  const falls = ch('falls');
+  to(falls, 1, voice.on(4, 'Reduce') - 0.1, 0.8, ease.move);
+  const droop = ch('droop');
+  to(droop, 1, voice.on(4, 'does not retrace') - 0.1, 1.4, ease.move);
+  const ghost = ch('ghost');
+  to(ghost, 1, voice.on(4, 'original crossing') - 0.1, 0.6);
+  const reorg = ch('reorg');
+  to(reorg, 1, voice.on(4, 'because') - 0.1, 0.6);
+  const l4Out = ch('l4Out');
+  to(l4Out, 1, voice.at(5) + 2.4, 0.6, ease.move);
+
+  // line 5: the second crossing and the debt
+  const hop = ch('hop');
+  to(hop, 1, tHop - 0.1, 0.6, ease.pop);
+  const area = ch('area');
+  to(area, 1, voice.on(5, 'enclose') - 0.1, 1.2, ease.move);
+  const debt = ch('debt');
+  to(debt, 1, voice.on(5, 'epistemic debt') - 0.1, 0.6, ease.pop);
+  const n5 = ['Unresolved', 'provisional', 'explanations'].map((w, k) => {
+    const c = ch(`n5-${k}`);
+    to(c, 1, voice.on(5, w) - 0.1, 0.5);
+    return c;
   });
-  tl.hold(30.1, 0.6);
+  const stock = ch('stock');
+  to(stock, 1, voice.on(5, 'stock') - 0.1, 1.0);
+  const l5Out = ch('l5Out');
+  to(l5Out, 1, voice.at(6) + 0.8, 0.6, ease.move);
 
-  // Beat 4 — now relax the pressure: hysteresis.
-  tl.caption({
-    at: 30.7,
-    dur: 7.2,
-    text: 'Here is the part that makes the threshold interesting. Reduce the pressure — better leadership, a calmer quarter, a more cautious model — and watch the marker. It does not retrace its path. It rides the maintenance branch far back past the original crossing, because the system has already reorganized around the artifacts that need correcting.',
+  // line 6: five reasons recognition is not enough
+  const five = ch('five');
+  to(five, 1, voice.on(6, 'five reasons') - 0.1, 0.5);
+  const r6 = ['Local and global', 'Coordination', 'recoded', 'Distorted outputs', 'oversight'].map((w, k) => {
+    const c = ch(`r6-${k}`);
+    to(c, 1, voice.on(6, w) - 0.1, 0.5, ease.enter);
+    return c;
   });
-  tl.tween(cam, CAM_LOOP, { at: 30.9, dur: 1.5, ease: ease.move });
-  tl.tween(loopU, 1, { at: 31.4, dur: 1.2, ease: ease.draw });
-  tl.tween(progressU, 0.88, { at: 31.9, dur: 4.6, ease: ease.move });
-  tl.hold(38.5, 0.6);
+  const l6Out = ch('l6Out');
+  to(l6Out, 1, voice.end(6) + 0.9, 0.6, ease.move);
 
-  // Beat 5 — the loop closes; the area is debt.
-  tl.caption({
-    at: 39.1,
-    dur: 7.0,
-    text: 'Only far below the original threshold does correction pay again. The two paths enclose an area, and the paper names what accumulated inside it: epistemic debt. Unresolved contradictions, provisional claims treated as settled, explanations that preserve the record instead of reopening it — a stock that can be serviced by more narrative long after the position is unsustainable.',
-  });
-  tl.tween(progressU, 1, { at: 39.6, dur: 2.2, ease: ease.move });
-  tl.tween(debtU, 1, { at: 40.6, dur: 2.6, ease: ease.enter });
-  tl.hold(46.7, 0.6);
+  // line 7: memory
+  const patch = ch('patch');
+  to(patch, 1, voice.on(7, 'fixing one') - 0.1, 0.6, ease.pop);
+  const noReset = ch('noReset');
+  to(noReset, 1, voice.on(7, 'reset') - 0.2, 0.5);
+  const tech = ch('tech');
+  to(tech, 1, voice.on(7, 'technical debt') - 0.1, 0.6);
+  const next = ch('next');
+  to(next, 1, voice.on(7, 'Can correction') - 0.1, 0.6);
 
-  // Beat 6 — why single-point repair is absorbed.
-  tl.caption({
-    at: 47.3,
-    dur: 7.2,
-    text: 'This is why recognition alone does not restore the system, and the paper lists five reasons. Local and global incentives diverge. Coordination fails — many privately doubt, none can safely move first. Correction itself gets recoded as dysfunction. Distorted outputs feed the next cycle’s baselines. And oversight inherits the very pressures it was meant to interrupt.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 47.5, dur: 1.4, ease: ease.move });
-  tl.tween(mechU, 1, { at: 48.1, dur: 3.6, ease: ease.linear });
-  tl.hold(54.9, 0.6);
-
-  // Beat 7 — close.
-  tl.caption({
-    at: 55.5,
-    dur: 6.6,
-    text: 'So the threshold has memory: getting out costs far more than getting in, and a better dashboard moves one point while the regime keeps the appearance stable. The practical question is not whether the system looks better. It is whether a principled intervention can make correction travel again — which is the final chapter.',
-  });
-  tl.tween(dimU, 1, { at: 55.9, dur: 1.0, ease: ease.move });
-  tl.tween(closeU, 1, { at: 57.0, dur: 0.9, ease: ease.enter });
-  tl.hold(62.5, 1.2);
-
-  return { tl, cam, plotU, progressU, thresholdU, loopU, debtU, mechU, dimU, closeU };
+  return {
+    tl, cam, clock, axes, sketch, pressure, green, warm, actors, route, marker, below, n1, recover, l1Out, crossLine, n2,
+    l2Out, above, n3, settled, l3Out, zonesOut, falls, droop, ghost, reorg, l4Out, hop, area, debt, n5, stock, l5Out,
+    five, r6, l6Out, patch, noReset, tech, next,
+  };
 }
-
 const scene = buildScene();
+type G_ = (c: ChannelRef<number>) => number;
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
+const NOTE_X = 990;
 
-/** The swept trail of the marker's journey up to progress p. */
-function trailPath(p: number): string {
-  const steps = Math.max(2, Math.floor(p * 90));
-  const pts = Array.from({ length: steps }, (_, i) => {
-    const m = markerAt((i / (steps - 1)) * p);
-    return `${X(m.x).toFixed(1)} ${Y(m.y).toFixed(1)}`;
-  });
-  return `M ${pts.join(' L ')}`;
-}
-
-/** The closed hysteresis-loop region between the two branches. */
-function loopRegion(): string {
-  const up: string[] = [];
-  const down: string[] = [];
-  for (let x = T_DOWN; x <= T_UP; x += 0.01) {
-    up.push(`${X(x).toFixed(1)} ${Y(CORRECTION(x)).toFixed(1)}`);
-    down.push(`${X(x).toFixed(1)} ${Y(MAINTENANCE(x)).toFixed(1)}`);
-  }
-  return `M ${up.join(' L ')} L ${down.reverse().join(' L ')} Z`;
-}
-
-export function Render({ s }: { s: SceneState }) {
-  const plotU = s.get(scene.plotU);
-  const progressU = s.get(scene.progressU);
-  const thresholdU = s.get(scene.thresholdU);
-  const loopU = s.get(scene.loopU);
-  const debtU = s.get(scene.debtU);
-  const mechU = s.get(scene.mechU);
-  const dim = 1 - 0.92 * s.get(scene.dimU);
-  const close = s.get(scene.closeU);
-
-  const m = markerAt(clamp01(progressU));
-  const markerColor = m.crossed ? colors.NEGATIVE : colors.POSITIVE;
-  const debtAmount = clamp01(debtU) * 0.9 + clamp01(progressU - 0.4) * 0.1;
-
+function Note({ y, lines, color = SOFT, o, size = 26 }: { y: number; lines: string[]; color?: string; o: number; size?: number }) {
+  if (o <= 0.001) return null;
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <text x={640} y={44} textAnchor="middle" fill={colors.TEXT} fontSize={28} fontWeight={800} opacity={dim}>
-        The threshold has memory
-      </text>
-      <text x={640} y={70} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={MONO} opacity={dim}>
-        the way out is not the way in · hysteresis and epistemic debt
-      </text>
-      <Camera {...s.get(scene.cam)}>
-        <g opacity={dim}>
-          <rect x={120} y={96} width={1040} height={496} rx={26} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={158} y={134} fill={colors.TEXT} fontSize={16} fontWeight={700}>
-            the correction economy
-          </text>
-          <text x={158} y={156} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-            what each policy pays, locally, as pressure moves
-          </text>
-          <Axes x={X} y={Y} reveal={plotU} xLabel="local pressure" yLabel="local return" xTicks={5} yTicks={4} />
-          <FunctionPlot x={X} y={Y} f={CORRECTION} reveal={plotU} color={colors.POSITIVE} width={3.5} />
-          <FunctionPlot x={X} y={Y} f={MAINTENANCE} reveal={plotU} color={colors.NEGATIVE} width={3.5} />
-          {/* labels sit where their line has room: correction above a falling line, maintenance below a rising one */}
-          <text x={X(0.31)} y={Y(CORRECTION(0.31)) - 14} fill={colors.POSITIVE} fontSize={14} fontFamily={MONO}>
-            correction return
-          </text>
-          <text x={X(0.04)} y={Y(MAINTENANCE(0.04)) + 24} fill={colors.NEGATIVE} fontSize={14} fontFamily={MONO}>
-            maintenance return
-          </text>
+    <g opacity={o} transform={`translate(${lerp(16, 0, smooth(o))},0)`}>
+      {lines.map((l, i) => (
+        <Label key={i} x={NOTE_X} y={y + i * (size + 6)} text={l} size={i === 0 ? size : size - 2} anchor="start" color={i === 0 ? color : SOFT} weight={i === 0 ? 700 : 500} />
+      ))}
+    </g>
+  );
+}
 
-          {/* the two thresholds */}
-          <line x1={X(T_UP)} y1={Y(0)} x2={X(T_UP)} y2={Y(0.98)} stroke={colors.WARM} strokeWidth={2} strokeDasharray="8 8" opacity={thresholdU} />
-          <text x={X(T_UP) + 10} y={Y(0.94)} fill={colors.WARM} fontSize={14} fontFamily={MONO} opacity={thresholdU}>
-            crossing (in)
-          </text>
-          <line x1={X(T_DOWN)} y1={Y(0)} x2={X(T_DOWN)} y2={Y(0.98)} stroke={colors.ACCENT} strokeWidth={2} strokeDasharray="4 8" opacity={loopU} />
-          <text x={X(T_DOWN) + 10} y={Y(0.94)} fill={colors.ACCENT} fontSize={14} fontFamily={MONO} opacity={loopU}>
-            crossing (out)
-          </text>
+// ── render ─────────────────────────────────────────────────────────────────
+export function Render({ s }: { s: SceneState }) {
+  const g: G_ = (c) => s.get(c);
+  const t = g(scene.clock);
+  const axes = g(scene.axes);
+  const green = g(scene.green);
+  const warm = g(scene.warm);
+  const below = g(scene.below) * (1 - g(scene.zonesOut));
+  const above = g(scene.above) * (1 - g(scene.zonesOut));
+  const droop = smooth(g(scene.droop));
+  const area = g(scene.area);
+  const stock = g(scene.stock);
+  const route = g(scene.route);
+  const marker = g(scene.marker);
+  const [mp, mr] = routeAt(route);
+  // the trail: everything the marker has travelled so far
+  const trail: [number, number][] = [];
+  if (marker > 0.001) {
+    const steps = Math.ceil(route * 30);
+    for (let i = 0; i <= steps; i++) {
+      const [p, r] = routeAt(Math.min(route, i / 30));
+      trail.push([X(p), Y(r)]);
+    }
+  }
+  const crossX = X(P_CROSS);
+  const crossY = Y(W(P_CROSS));
+  const breathe = stock > 0 ? 1 + 0.025 * stock * Math.sin(t * 1.6) : 1;
+  const debtCx = 400;
+  const debtCy = 284;
+  return (
+    <Camera {...s.get(scene.cam)}>
+      <defs>
+        <clipPath id={`${ID}-plot`}>
+          <rect x={PX0} y={Y(1.05)} width={PX1 - PX0} height={PY0 - Y(1.05)} />
+        </clipPath>
+        <linearGradient id={`${ID}-debt`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#7c3aed" stopOpacity={0.55} />
+          <stop offset="1" stopColor={RED} stopOpacity={0.45} />
+        </linearGradient>
+      </defs>
+      <Backdrop id={ID} />
+      {/* zones */}
+      <g clipPath={`url(#${ID}-plot)`}>
+        {below > 0.001 && <rect x={PX0} y={Y(1.05)} width={crossX - PX0} height={PY0 - Y(1.05)} fill={GREEN} opacity={0.08 * below} />}
+        {above > 0.001 && <rect x={crossX} y={Y(1.05)} width={PX1 - crossX} height={PY0 - Y(1.05)} fill={RED} opacity={0.09 * above} />}
+        {/* the debt the two paths enclose */}
+        {area > 0.001 && (
+          <g transform={`translate(${debtCx},${debtCy}) scale(${breathe}) translate(${-debtCx},${-debtCy})`}>
+            <polygon points={LOOP} fill={`url(#${ID}-debt)`} opacity={area} />
+            <polygon points={LOOP} fill="none" stroke="#c4b5fd" strokeWidth={2} opacity={area * 0.8} />
+          </g>
+        )}
+      </g>
+      {/* axes */}
+      <g opacity={axes}>
+        <line x1={PX0} x2={lerp(PX0, PX1 + 20, axes)} y1={PY0} y2={PY0} stroke="#8796ae" strokeWidth={3} strokeLinecap="round" />
+        <line x1={PX0} x2={PX0} y1={PY0} y2={lerp(PY0, Y(1.08), axes)} stroke="#8796ae" strokeWidth={3} strokeLinecap="round" />
+        <path d={ARROW_HEAD} transform={`translate(${PX1 + 26},${PY0})`} fill="#8796ae" />
+        <path d={ARROW_HEAD} transform={`translate(${PX0},${Y(1.08) - 6}) rotate(-90)`} fill="#8796ae" />
+        <Label x={PX0 - 16} y={Y(1.04) + 8} text="return" size={24} anchor="end" color={DIM} weight={500} />
+      </g>
+      <Label x={PX1 + 20} y={PY0 + 40} text="local pressure →" size={26} anchor="end" color={SOFT} opacity={g(scene.pressure)} />
+      {/* the two returns */}
+      <g clipPath={`url(#${ID}-plot)`}>
+        {green > 0.001 && (
+          <line x1={X(0)} y1={Y(G(0))} x2={X(lerp(0, 1, green))} y2={Y(G(lerp(0, 1, green)))} stroke={GREEN} strokeWidth={6} strokeLinecap="round" />
+        )}
+        {droop > 0.001 && (
+          <line
+            x1={X(0)}
+            y1={Y(G(0))}
+            x2={X(P_G2_ZERO * 1.02)}
+            y2={Y(lerp(G(P_G2_ZERO * 1.02), G2(P_G2_ZERO * 1.02), droop))}
+            stroke={GREEN}
+            strokeWidth={5}
+            strokeDasharray="12 8"
+            strokeLinecap="round"
+            opacity={0.95}
+          />
+        )}
+        {warm > 0.001 && <line x1={X(0)} y1={Y(W(0))} x2={X(warm)} y2={Y(W(warm))} stroke={AMBER} strokeWidth={6} strokeLinecap="round" />}
+      </g>
+      <g opacity={green} transform={`translate(${X(0.03)},${Y(G(0.03)) - 16}) rotate(${(Math.atan2(0.8 * PYK, PX1 - PX0) * 180) / Math.PI})`}>
+        <Label x={0} y={0} text="gain from checking the source" size={26} anchor="start" color={GREEN} />
+      </g>
+      <g opacity={warm}>
+        <Label x={PX1} y={Y(W(1)) - 28} text="gain from preserving the story" size={26} anchor="end" color={AMBER} />
+      </g>
+      <Label x={186} y={PY0 - 10} text="checking pays less now" size={24} anchor="start" color="#a8f0cf" opacity={g(scene.reorg) * (1 - g(scene.l4Out))} />
+      {/* the crossing */}
+      <Crossing g={g} crossX={crossX} crossY={crossY} />
+      {/* zone captions */}
+      <Label x={(PX0 + crossX) / 2} y={PY0 - 14} text="below the crossing" size={26} color="#a8f0cf" opacity={below * (1 - g(scene.recover))} />
+      <Label x={(PX0 + crossX) / 2} y={PY0 - 14} text="flawed, but correctable" size={26} color="#a8f0cf" opacity={below * g(scene.recover)} />
+      <Label x={(crossX + PX1) / 2 + 20} y={PY0 - 14} text="above: settled, not stuck" size={26} color="#ffc2c2" opacity={above * g(scene.settled)} />
+      {/* pressure falls */}
+      {g(scene.falls) > 0.001 && (
+        <g opacity={g(scene.falls) * (1 - g(scene.l4Out))}>
+          <path d={`M${PX1 - 40},${PY0 - 24} H${PX1 - 220}`} stroke={WHITE} strokeWidth={4} strokeLinecap="round" />
+          <path d={ARROW_HEAD} transform={`translate(${PX1 - 226},${PY0 - 24}) rotate(180) scale(1.2)`} fill={WHITE} />
+          <Label x={PX1 - 240} y={PY0 - 15} text="pressure falls" size={26} anchor="end" color={WHITE} />
+        </g>
+      )}
+      {/* epistemic debt */}
+      <g opacity={g(scene.debt)}>
+        <Label x={debtCx + 30} y={debtCy + 36} text="epistemic" size={32} color={WHITE} weight={800} />
+        <Label x={debtCx + 30} y={debtCy + 68} text="debt" size={32} color={WHITE} weight={800} />
+      </g>
+      {/* the patch: one bad output fixed, nothing else moves */}
+      {g(scene.patch) > 0.001 && (
+        <g transform={`translate(${X(0.8)},${Y(W(0.8))}) rotate(-28) scale(${lerp(0.4, 1, smooth(g(scene.patch)))})`} opacity={clamp01(g(scene.patch) * 2)}>
+          <rect x={-26} y={-12} width={52} height={24} rx={6} fill="#e8d9b8" stroke="#8b7a56" strokeWidth={2} />
+          <line x1={-6} x2={-6} y1={-8} y2={8} stroke="#8b7a56" strokeWidth={2} />
+          <line x1={6} x2={6} y1={-8} y2={8} stroke="#8b7a56" strokeWidth={2} />
+        </g>
+      )}
+      {/* the marker, with its trail */}
+      {marker > 0.001 && <circle cx={X(mp)} cy={Y(mr)} r={22 + 6 * Math.sin(t * 2.4)} fill="none" stroke={WHITE} strokeWidth={1.5} opacity={0.35 * marker} />}
+      <Marker x={X(mp)} y={Y(mr)} trail={trail} opacity={marker} r={12} />
+      {g(scene.hop) > 0.001 && g(scene.hop) < 0.999 && (
+        <circle cx={X(P_BACK)} cy={Y(W(P_BACK))} r={14 + 40 * g(scene.hop)} fill="none" stroke={GREEN} strokeWidth={3} opacity={1 - g(scene.hop)} />
+      )}
+      <Notes g={g} t={t} />
+      <CornerTag text="a sketch of the idea, not data" opacity={g(scene.sketch)} y={556} />
+    </Camera>
+  );
+}
 
-          {/* the enclosed loop = epistemic debt */}
-          <path d={loopRegion()} fill={colors.NEGATIVE} opacity={0.16 * clamp01(debtU * 1.4)} stroke={colors.NEGATIVE} strokeWidth={1} strokeOpacity={0.35 * debtU} />
-          {debtU > 0.25 && (
-            <text x={X((T_DOWN + T_UP) / 2)} y={Y((CORRECTION(0.4) + MAINTENANCE(0.4)) / 2)} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontFamily={MONO} fontWeight={700} opacity={clamp01(debtU * 1.6 - 0.4)}>
-              epistemic debt
-            </text>
-          )}
+function Crossing({ g, crossX, crossY }: { g: G_; crossX: number; crossY: number }) {
+  const c = g(scene.crossLine);
+  if (c <= 0.001) return null;
+  const ghost = g(scene.ghost);
+  return (
+    <g>
+      <line x1={crossX} x2={crossX} y1={PY0} y2={lerp(PY0, Y(1.0), c)} stroke={WHITE} strokeWidth={2} strokeDasharray="5 7" opacity={0.7} />
+      <circle cx={crossX} cy={crossY} r={9} fill="none" stroke={WHITE} strokeWidth={2.5} opacity={c} />
+      <Label x={crossX} y={Y(1.0) - 10} text={ghost > 0.5 ? 'the original crossing' : 'the lines cross'} size={26} color={WHITE} opacity={c * (1 - g(scene.five))} />
+    </g>
+  );
+}
 
-          {/* the marker's swept trail + marker */}
-          {progressU > 0.01 && (
-            <path d={trailPath(clamp01(progressU))} fill="none" stroke={colors.WARM} strokeWidth={3} opacity={0.8} strokeDasharray={m.returning ? '10 6' : undefined} />
-          )}
-          <circle cx={X(m.x)} cy={Y(m.y)} r={22} fill={markerColor} opacity={0.15} />
-          <circle cx={X(m.x)} cy={Y(m.y)} r={8} fill={markerColor} />
-          {(() => {
-            // the marker's label sits on a panel-coloured backing so the crossing lines don't run through it
-            const label = m.returning ? (m.crossed ? 'pressure falling — still theater' : 'correction pays again') : m.crossed ? 'theater' : 'recoverable';
-            const w = label.length * 8.6 + 16;
+function Notes({ g, t }: { g: G_; t: number }) {
+  const n1 = scene.n1.map((c) => g(c));
+  const o1 = 1 - g(scene.l1Out);
+  const n2 = scene.n2.map((c) => g(c));
+  const o2 = 1 - g(scene.l2Out);
+  const n3 = scene.n3.map((c) => g(c));
+  const o3 = 1 - g(scene.l3Out);
+  const o4 = 1 - g(scene.l4Out);
+  const n5 = scene.n5.map((c) => g(c));
+  const o5 = 1 - g(scene.l5Out);
+  const r6 = scene.r6.map((c) => g(c));
+  const o6 = 1 - g(scene.l6Out);
+  const actors = g(scene.actors);
+  return (
+    <g>
+      {/* everyone reads the chart */}
+      {actors > 0.001 && (
+        <g opacity={actors}>
+          {[0, 1, 2, 3].map((k) => (
+            <Person key={k} x={1020 + k * 58} y={470 + Math.sin(t * 1.4 + k * 1.3) * 3} s={0.62} color="#9fb0c9" opacity={stag(actors, k, 4, 1)} />
+          ))}
+          <Label x={NOTE_X} y={350} text="every actor" size={26} anchor="start" color={SOFT} />
+          <Label x={NOTE_X} y={382} text="reads this chart" size={24} anchor="start" color={DIM} weight={500} />
+        </g>
+      )}
+      {/* line 1 */}
+      <Note y={150} lines={['metrics imperfect']} color={DIM} o={n1[0] * o1} />
+      <Note y={204} lines={['errors recur']} color={DIM} o={n1[1] * o1} />
+      {n1[2] * o1 > 0.001 && (
+        <g opacity={n1[2] * o1}>
+          <Note y={290} lines={['disagreement', 'is actionable']} color="#a8f0cf" o={1} />
+          <g transform={`translate(${NOTE_X + 200},${282 + Math.sin(t * 3) * 3})`}>
+            <path d="M-8,18 V-14 Q-8,-22 0,-22 Q8,-22 8,-14 V0 H14 Q22,0 22,8 V18 Z" fill="#a8f0cf" />
+          </g>
+        </g>
+      )}
+      {/* line 2 */}
+      <Note y={150} lines={['correction:', 'locally irrational']} color="#ffc2c2" o={n2[0] * o2} />
+      <Note y={250} lines={['challenge costs', 'more than it pays']} color={AMBER_LIT} o={n2[1] * o2} />
+      <Note y={350} lines={['no alarm goes off']} color={SOFT} o={n2[2] * o2} />
+      {/* line 3 */}
+      <Note y={150} lines={['dissent: allowed,', 'but neutralized']} color="#ffc2c2" o={n3[0] * o3} />
+      <Note y={250} lines={['provisional', 'artifacts harden']} color={AMBER_LIT} o={n3[1] * o3} />
+      <Note y={350} lines={['baselines inherited,', 'already shifted']} color="#ffc2c2" o={n3[2] * o3} />
+      {/* line 4 */}
+      <Note y={150} lines={['pressure falls…']} color={WHITE} o={g(scene.falls) * o4} />
+      <Note y={204} lines={['the marker stays', 'on the story line']} color={AMBER_LIT} o={g(scene.droop) * o4} />
+      <Note y={300} lines={['the system has', 'reorganized around', 'its artifacts']} color={SOFT} o={g(scene.reorg) * o4} size={24} />
+      {/* line 5 */}
+      <Note y={150} lines={['unresolved', 'contradictions']} color="#c4b5fd" o={n5[0] * o5} />
+      <Note y={250} lines={['provisional claims', 'treated as settled']} color="#c4b5fd" o={n5[1] * o5} />
+      <Note y={350} lines={['explanations that', 'keep the record']} color="#c4b5fd" o={n5[2] * o5} />
+      {/* line 6: five reasons */}
+      {g(scene.five) * o6 > 0.001 && (
+        <g opacity={g(scene.five) * o6}>
+          {[
+            ['incentives diverge'],
+            ['no one moves first'],
+            ['correction seen', 'as dysfunction'],
+            ['outputs set baselines'],
+            ['oversight inherits it'],
+          ].map(([txt, more], k) => {
+            const u = r6[k];
+            if (u <= 0.001) return null;
+            const y = 130 + k * 64 + (k > 2 ? 30 : 0);
             return (
-              <g>
-                <rect x={X(m.x) - w / 2} y={Y(m.y) - 37} width={w} height={23} rx={6} fill={colors.PANEL} />
-                <text x={X(m.x)} y={Y(m.y) - 20} textAnchor="middle" fill={markerColor} fontSize={14} fontFamily={MONO}>
-                  {label}
+              <g key={k} opacity={u} transform={`translate(${lerp(16, 0, smooth(u))},0)`}>
+                <circle cx={NOTE_X + 14} cy={y - 8} r={15} fill="#2a1418" stroke={RED} strokeWidth={2} />
+                <text x={NOTE_X + 14} y={y} textAnchor="middle" fontSize={20} fontWeight={700} fontFamily={ui} fill="#ffc2c2">
+                  {k + 1}
                 </text>
+                <Label x={NOTE_X + 40} y={y} text={txt} size={24} anchor="start" color={SOFT} />
+                {more && <Label x={NOTE_X + 40} y={y + 30} text={more} size={24} anchor="start" color={SOFT} />}
               </g>
             );
-          })()}
-
-          {/* the debt stock */}
-          <g opacity={clamp01(Math.max(debtU, (progressU - 0.6) * 2.5))}>
-            <rect x={930} y={136} width={220} height={384} rx={18} fill={colors.PANEL} stroke={colors.GRID} />
-            <text x={1040} y={166} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontWeight={700}>
-              the debt stock
-            </text>
-            <rect x={960} y={180} width={160} height={280} rx={10} fill="#101827" stroke={colors.GRID} />
-            <rect x={960} y={180 + 280 * (1 - debtAmount)} width={160} height={280 * debtAmount} rx={10} fill={colors.NEGATIVE} opacity={0.55} />
-            {['post hoc stories', 'settled claims', 'contradictions'].map((label, i) => (
-              <text key={label} x={1040} y={440 - i * 32} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily={MONO} opacity={clamp01(debtAmount * 3 - i * 0.8)}>
-                {label}
-              </text>
-            ))}
-            <text x={1040} y={496} textAnchor="middle" fill={colors.MUTED} fontSize={12}>
-              serviced, not repaid
-            </text>
-          </g>
-
-          {/* Section 9's five mechanisms: one column each, under the plot */}
-          {mechU > 0 && (
-            <g opacity={clamp01(mechU * 1.4)}>
-              <text x={190} y={522} fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-                why recognition alone does not restore it:
-              </text>
-              {MECHANISMS.map(([top, bottom], i) => (
-                <g key={top} opacity={clamp01(mechU * 6 - i)}>
-                  <circle cx={200 + i * 190} cy={543} r={6} fill={colors.NEGATIVE} />
-                  <text x={214 + i * 190} y={548} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                    {top}
-                  </text>
-                  <text x={214 + i * 190} y={566} fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                    {bottom}
-                  </text>
-                </g>
-              ))}
-            </g>
-          )}
-
-          {/* R_correction < R_maintenance, as plain text with subscripts (one render, no fallback copy) */}
-          <text x={1130} y={122} textAnchor="end" fill={colors.WARM} fontSize={18} opacity={thresholdU}>
-            R<tspan dy={5} fontSize={13}>correction</tspan>
-            <tspan dy={-5}>{' < R'}</tspan>
-            <tspan dy={5} fontSize={13}>maintenance</tspan>
-          </text>
+          })}
         </g>
-      </Camera>
-      <g opacity={close}>
-        {/* solid backing so the faded plot never shows through the closing panel */}
-        <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} opacity={0.92} />
-        <rect x={156} y={226} width={968} height={224} rx={28} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={2.5} />
-        <text x={640} y={290} textAnchor="middle" fill={colors.TEXT} fontSize={33} fontWeight={800}>
-          Getting out costs more than getting in
-        </text>
-        <text x={640} y={336} textAnchor="middle" fill={colors.WARM} fontSize={18}>
-          two crossings, one loop — and the area inside it is debt
-        </text>
-        <text x={640} y={378} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-          a better point is not a restored path · next: the intervention test
-        </text>
-      </g>
-    </>
+      )}
+      {/* line 7 */}
+      <Note y={170} lines={['one fix does not', 'reset the loop']} color="#e8d9b8" o={g(scene.noReset)} />
+      <Note y={280} lines={['technical debt:', 'hard to see', 'in a system']} color="#c4b5fd" o={g(scene.tech)} size={26} />
+      {g(scene.next) > 0.001 && (
+        <g opacity={g(scene.next)}>
+          <Label x={NOTE_X} y={440} text="next: can correction" size={26} anchor="start" color={mix(GREEN, WHITE, 0.3)} weight={700} />
+          <Label x={NOTE_X} y={472} text="still travel?" size={26} anchor="start" color={mix(GREEN, WHITE, 0.3)} weight={700} />
+        </g>
+      )}
+    </g>
   );
 }
 

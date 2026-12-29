@@ -1,0 +1,1129 @@
+{
+ "version": 1,
+ "slug": "react-server-components",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Two Computers, One Tree",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The web keeps asking one question: where should the user interface live? React server components give a strange answer — in two places at once, as a single program.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Server Components",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "The bundler then combines the data, rendered Server Components and dynamic Client Components into a bundle"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Here is a page from React's own test fixture. An app renders a container, a note, a list of todos pulled from data, a counter, and a form. One tree, written as one program.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "App",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/App.js",
+       "lines": "185",
+       "quote": "const res = await fetch('http://localhost:3001/todos');"
+      },
+      {
+       "label": "cjs/Note.js",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/cjs/Note.js",
+       "lines": "1",
+       "quote": "'use client';"
+      },
+      {
+       "label": "Note",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/cjs/Note.js",
+       "lines": "6",
+       "quote": "This component was exported on a commonJS module and imported into ESM as a named import."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "But the pieces want different homes. The todo list needs the data sitting next to the server. The counter needs to live in the browser, where the clicks are. So the machine splits in two.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Server Components with a Server",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "Server Components can also run on a web server during a request for a page, letting you access your data layer"
+      },
+      {
+       "label": "Adding interactivity to Server Components",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "Server Components are not sent to the browser, so they cannot use interactive APIs like"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Fetching static content in the browser makes the bundle carry the libraries that render it, and Server Components cannot use interactive APIs such as useState.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Server Components without a Server",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "users need to download and parse an additional 75K (gzipped) of libraries"
+      },
+      {
+       "label": "Adding interactivity to Server Components",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "Server Components are not sent to the browser, so they cannot use interactive APIs like"
+      },
+      {
+       "label": "marked bundle size: 35.9K raw, 11.2K gzipped",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "import marked from 'marked'; // 35.9K (11.2K gzipped)"
+      },
+      {
+       "label": "sanitize-html bundle size: 206K raw, 63.3K gzipped",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "import sanitizeHtml from 'sanitize-html'; // 206K (63.3K gzipped)"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "React's answer is to run each component where it belongs. Server components run on the server, at build time or once per request. They execute, and then they vanish.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Server Components",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "Server Components can run once at build time on your CI server, or they can be run for each request using a web server"
+      },
+      {
+       "label": "Server Components",
+       "url": "https://react.dev/reference/rsc/use-client",
+       "quote": "Server Components do not persist in memory after render"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Watch the App component. It runs once on the server, reads its todos, and dissolves into its output. No trace of its code ever leaves the server. What survives is only what it rendered.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "App",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/App.js",
+       "lines": "186",
+       "quote": "const todos = await res.json();"
+      },
+      {
+       "label": "cjs/Note.js",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/cjs/Note.js",
+       "lines": "1",
+       "quote": "'use client';"
+      },
+      {
+       "label": "Server Components",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "the browser does not see the original"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The counter is different. Its file opens with the directive use client. React seals it shut on the server: the import becomes a reference that throws if called, and the browser is promised its real code.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Counter.js",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/Counter.js",
+       "lines": "1",
+       "quote": "'use client';"
+      },
+      {
+       "label": "getReference",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server-dom-webpack/src/ReactFlightWebpackReferences.js",
+       "lines": "303",
+       "quote": "It's not possible to invoke a client function from the server, it can"
+      },
+      {
+       "label": "Rendering a context provider",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "instructing the bundler to create a bundle for the Client Component"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "What crosses the wire is a Flight description of the user interface, not HTML or the program itself, with lazy references standing in for client code.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server-dom-webpack/README.md",
+       "lines": "3",
+       "quote": "Experimental React Flight bindings for DOM using Webpack."
+      },
+      {
+       "label": "serializeLazyID",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4010",
+       "quote": "return '$L' + id.toString(16);"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "In the browser React reads the description, preloads the counter's code, and renders the root tree from row zero.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "getRoot",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "548",
+       "quote": "const chunk = getChunk(response, 0);"
+      },
+      {
+       "label": "resolveModule",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "3866",
+       "quote": "const promise = preloadModule(clientReference);"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Rows on a Tape",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A Flight response is text made of rows, each starting with a hexadecimal id and a colon, not HTML.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "emitModelChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "6246",
+       "quote": "const row = id.toString(16) + ':' + json"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Each row takes the next id from a counter, written in hex and followed by a colon, and the root element is row zero.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "serializeRowHeader",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4090",
+       "quote": "return id.toString(16) + ':' + tag;"
+      },
+      {
+       "label": "Request constructor",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "855",
+       "quote": "this.nextChunkId = 0;"
+      },
+      {
+       "label": "root task",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "944",
+       "quote": "const rootTask = createTask("
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A model row is the hex id, a colon and the JSON body ending in a newline; a text row gives its byte length in place of a newline.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "emitModelChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "6246",
+       "quote": "const row = id.toString(16) + ':' + json"
+      },
+      {
+       "label": "emitTextChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "6627",
+       "quote": "const row = id.toString(16) + ':T' + binaryLength.toString(16)"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "In a production build a Flight element is written as an array of four: the marker, the type, the key and the props.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "element tuple",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "2819",
+       "quote": "[REACT_ELEMENT_TYPE, type, key, props]"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Strings that start with a dollar sign are special. One is a lazy hole, filled by another row. Another is a promise, kept by a later row. The tape is a graph.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "escapeStringValue",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4570",
+       "quote": "return '$' + value;"
+      },
+      {
+       "label": "serializeLazyID",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4010",
+       "quote": "return '$L' + id.toString(16);"
+      },
+      {
+       "label": "serializePromiseID",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4014",
+       "quote": "return '$@' + id.toString(16);"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The counter crosses as an import row that names its module, the chunks that hold it, and its export.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "resolveClientReferenceMetadata",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server-dom-webpack/src/server/ReactFlightServerConfigWebpackBundler.js",
+       "lines": "85",
+       "quote": "return [resolvedModuleData.id, resolvedModuleData.chunks, name];"
+      },
+      {
+       "label": "emitImportChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "5871",
+       "quote": "const row = serializeRowHeader('I', id) + json"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Single letters name the other row kinds: T for long text, E for an error with a digest, H for a hint such as a preload, and R and C to open and close a stream.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "emitTextChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "6627",
+       "quote": "const row = id.toString(16) + ':T' + binaryLength.toString(16)"
+      },
+      {
+       "label": "emitErrorChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "5729",
+       "quote": "serializeRowHeader('E', id) + stringify(errorInfo)"
+      },
+      {
+       "label": "production error",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "5727",
+       "quote": "errorInfo = {digest};"
+      },
+      {
+       "label": "preload",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-dom-bindings/src/server/ReactDOMFlightServerHostDispatcher.js",
+       "lines": "91",
+       "quote": "let key = 'L';"
+      },
+      {
+       "label": "emitHintChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "5885",
+       "quote": "const row = ':H' + code + json"
+      },
+      {
+       "label": "serializeReadableStream",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "1904",
+       "quote": "(isByteStream ? 'r' : 'R')"
+      },
+      {
+       "label": "serializeReadableStream",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "1914",
+       "quote": "const endStreamRow = streamTask.id.toString(16) + ':C"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The client parses each chunk of the stream as it arrives and reads row zero as the root, so the tree can stand up once row zero has landed.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "processBinaryChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "6189",
+       "quote": "export function processBinaryChunk("
+      },
+      {
+       "label": "getRoot",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "548",
+       "quote": "const chunk = getChunk(response, 0);"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The server keeps a record of every object it has written, so a second mention of the same object is written as a reference to the first.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "writtenObjects",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "873",
+       "quote": "this.writtenObjects = new WeakMap();"
+      },
+      {
+       "label": "dedup",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "1384",
+       "quote": "return existingEntry.reference;"
+      },
+      {
+       "label": "dedup",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "5048",
+       "quote": "so we can just refer to the same result."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Customs Gate",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Values passed from a Server Component to a Client Component must be serializable, so they can be written as text and rebuilt on the far side.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Serializable types returned by Server Components",
+       "url": "https://react.dev/reference/rsc/use-client",
+       "quote": "Prop values passed from a Server Component to Client Component must be serializable."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The easy travelers sail through. Strings and numbers are already text. A date carries a marker and its clock time, to be revived on the far side.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "serializeDate",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4076",
+       "quote": "return '$D' + date.toJSON();"
+      },
+      {
+       "label": "serializeNumber",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4056",
+       "quote": "return number;"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A Map or Set is written as a separate outlined row, and its place in the parent is a short $Q or $W address.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "serializeMap",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4341",
+       "quote": "const id = outlineModel(request, entries);"
+      },
+      {
+       "label": "serializeMap",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4342",
+       "quote": "return '$Q' + id.toString(16);"
+      },
+      {
+       "label": "serializeSet",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4018",
+       "quote": "return '$W' + id.toString(16);"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Even a promise can board. It crosses as an address for a value that doesn't exist yet. The row that keeps it follows when it resolves.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "serializeThenable",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "1689",
+       "quote": "function serializeThenable("
+      },
+      {
+       "label": "serializePromiseID",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4014",
+       "quote": "return '$@' + id.toString(16);"
+      },
+      {
+       "label": "serializeThenable",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "1714",
+       "quote": "If it settles while another task is still pending"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "React refuses an event handler passed as a prop to a Client Component, with an error that says so.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "event handler",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "5351",
+       "quote": "Event handlers cannot be passed to Client Component props."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "React refuses loudly, and names two ways through: a plain function may cross only if it is exported from a client module or marked with the directive use server. Hold that thought for the final chapter.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "function refusal",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "5373",
+       "quote": "Functions cannot be passed directly to Client Components"
+      },
+      {
+       "label": "client reference",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4996",
+       "quote": "return serializeClientReference("
+      },
+      {
+       "label": "Serializable types returned by Server Components",
+       "url": "https://react.dev/reference/rsc/use-client",
+       "quote": "that are not exported from client-marked modules or marked with"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A class instance, or an object with a null or custom prototype, is refused: only plain objects and a few built-ins can be passed.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "plain objects",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "5236",
+       "quote": "Only plain objects, and a few built-ins, can be passed to Client Components"
+      },
+      {
+       "label": "plain objects",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "5237",
+       "quote": "Classes or null prototypes are not supported."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Every nested value is written by the same serializer, which calls itself for each child, so each prop and child takes the same checks.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "renderModelDestructive",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4664",
+       "quote": "return renderModelDestructive(request, task, parent, key, value);"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The node loader replaces a 'use client' module's exports with a proxy and does not run the file's own code, so the file is never loaded on the server and importing it gives a proxy.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "use client branch",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server-dom-webpack/src/ReactFlightWebpackNodeRegister.js",
+       "lines": "77",
+       "quote": "this.exports = createClientModuleProxy(moduleId);"
+      },
+      {
+       "label": "use server branch only",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server-dom-webpack/src/ReactFlightWebpackNodeRegister.js",
+       "lines": "47",
+       "quote": "originalCompile.apply(this, arguments);"
+      },
+      {
+       "label": "getReference",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server-dom-webpack/src/ReactFlightWebpackReferences.js",
+       "lines": "303",
+       "quote": "It's not possible to invoke a client function from the server, it can"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "That proxy is a reference: a module address and an export name. This is what boards the tape: directions to code, never the code itself.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "registerClientReferenceImpl",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server-dom-webpack/src/ReactFlightWebpackReferences.js",
+       "lines": "56",
+       "quote": "$$id: {value: id},"
+      },
+      {
+       "label": "resolveClientReferenceMetadata",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server-dom-webpack/src/server/ReactFlightServerConfigWebpackBundler.js",
+       "lines": "85",
+       "quote": "return [resolvedModuleData.id, resolvedModuleData.chunks, name];"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "One law runs this border. Data crosses by value. Components cross by reference. Other functions do not cross, unless exported from a client module or marked use server, which the last chapter opens.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "client reference",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4996",
+       "quote": "return serializeClientReference("
+      },
+      {
+       "label": "Serializable types returned by Server Components",
+       "url": "https://react.dev/reference/rsc/use-client",
+       "quote": "that are not exported from client-marked modules or marked with"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Chunks That Wake Up",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The client takes each chunk of bytes as it arrives and parses the rows in it, so it does not wait for the whole response.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "processBinaryChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "6189",
+       "quote": "export function processBinaryChunk("
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Each row id has a chunk: a promise-like object with extra states, kept in a table keyed by the id.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "ReactPromise",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "322",
+       "quote": "We subclass Promise.prototype so that we get other methods like .catch"
+      },
+      {
+       "label": "resolveModel",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "3754",
+       "quote": "chunks.set(id, newChunk);"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A row's chunk keeps its raw text, in the state resolved_model, and is parsed only when it is first read.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "states",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "185",
+       "quote": "const RESOLVED_MODEL = 'resolved_model';"
+      },
+      {
+       "label": "resolveModel",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "3747",
+       "quote": "const newChunk: ResolvedModelChunk<any> = createResolvedModelChunk("
+      },
+      {
+       "label": "initializeModelChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "1347",
+       "quote": "const value: T = parseModel(response, resolvedModel);"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A lazy reference reads its chunk when rendered; a chunk still pending is thrown as a thenable, so React shows the fallback until it settles.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createLazyChunkWrapper",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "1947",
+       "quote": "_init: readChunk,"
+      },
+      {
+       "label": "readChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "534",
+       "quote": "throw chunk as any as Thenable<T>;"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Each row, when it arrives, settles its own chunk, so only the part of the page that reads that chunk updates, without a refetch.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "resolveModel",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "3759",
+       "quote": "resolveModelChunk(response, chunk, model);"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A module chunk is preloaded as soon as its row arrives, before anything reads it.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "resolveModule",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "3864",
+       "quote": "we preload all modules as early as possible since it's likely"
+      },
+      {
+       "label": "resolveModule",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "3866",
+       "quote": "const promise = preloadModule(clientReference);"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A Server Component cannot use interactive APIs such as useState, so the counter, which is a Client Component, is the part that gets state and effects.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Adding interactivity to Server Components",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "Server Components are not sent to the browser, so they cannot use interactive APIs like"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A promise created on the server can be awaited on the client; its row settles the chunk, and the value reaches the component when it does.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Async components with Server Components",
+       "url": "https://react.dev/reference/rsc/server-components",
+       "quote": "You can even create a promise on the server, and await it on the client"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "An error row rejects its chunk, and in production the error keeps only a digest; the message says the specific message is omitted.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "resolveErrorProd",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "4268",
+       "quote": "The specific message is omitted in production"
+      },
+      {
+       "label": "readChunk",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "536",
+       "quote": "throw chunk.reason;"
+      },
+      {
+       "label": "production error",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "5727",
+       "quote": "errorInfo = {digest};"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Wire Runs Backwards",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "A file that begins with use server exports Server Functions; the client gets a reference to increment, never its body.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "actions.js",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/actions.js",
+       "lines": "1",
+       "quote": "'use server';"
+      },
+      {
+       "label": "increment",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/actions.js",
+       "lines": "28",
+       "quote": "export async function increment(n) {"
+      },
+      {
+       "label": "registerServerReference",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server-dom-webpack/src/ReactFlightWebpackNodeRegister.js",
+       "lines": "103",
+       "quote": "registerServerReference(value as any, moduleId, key);"
+      },
+      {
+       "label": "serializeServerReference",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4026",
+       "quote": "return '$h' + id.toString(16);"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The client gets a marker and a number, a phone number for a function. Calling the stub phones the server with that id and your arguments.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createBoundServerReference",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightReplyClient.js",
+       "lines": "1498",
+       "quote": "return callServer(id, args);"
+      },
+      {
+       "label": "serializeServerReference",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4026",
+       "quote": "return '$h' + id.toString(16);"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A click sends the action id and the encoded arguments to the server in one request.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "callServer",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/index.js",
+       "lines": "67",
+       "quote": "'rsc-action': id,"
+      },
+      {
+       "label": "callServer",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/index.js",
+       "lines": "70",
+       "quote": "body: await encodeReply(args),"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Arguments pass the same gate in reverse: they must be serializable, and a client function passed to a Server Function is refused.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "processReply",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightReplyClient.js",
+       "lines": "952",
+       "quote": "Client Functions cannot be passed directly to Server Functions."
+      },
+      {
+       "label": "Serializable arguments and return values",
+       "url": "https://react.dev/reference/rsc/use-server",
+       "quote": "any arguments passed will need to be serializable"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "On the server the arguments are decoded, the reference is looked up in a manifest and the function runs; increment(42) returns 43, since increment returns n + 1.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "decodeReply",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/server/region.js",
+       "lines": "227",
+       "quote": "args = await decodeReply(req.body);"
+      },
+      {
+       "label": "decodeAction",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightActionServer.js",
+       "lines": "151",
+       "quote": "action = loadServerReference(serverManifest, {"
+      },
+      {
+       "label": "increment",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/actions.js",
+       "lines": "31",
+       "quote": "return n + 1;"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The response is not some bespoke payload. It is another Flight stream, the return value and often a freshly rendered page, parsed into its own chunk table and swapped into the tree.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "callServer",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/index.js",
+       "lines": "94",
+       "quote": "const {returnValue, root} = await response;"
+      },
+      {
+       "label": "callServer",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/src/index.js",
+       "lines": "97",
+       "quote": "updateRoot(root);"
+      },
+      {
+       "label": "createResponse",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightClient.js",
+       "lines": "3560",
+       "quote": "new ResponseInstance("
+      },
+      {
+       "label": "action handler",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/server/region.js",
+       "lines": "237",
+       "quote": "renderApp(res, result, null, noCache, getDebugChannel(req));"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "A form with a Server Function posts before any JavaScript loads: a hidden field's name holds the action id, and the server finds the function by that name.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "form hidden field",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js",
+       "lines": "2527",
+       "quote": "pushStringAttribute(target, 'name', formActionName);"
+      },
+      {
+       "label": "decodeAction",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightActionServer.js",
+       "lines": "127",
+       "quote": "key.startsWith('$ACTION_ID_')"
+      },
+      {
+       "label": "progressive enhancement",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "fixtures/flight/server/region.js",
+       "lines": "239",
+       "quote": "This is the progressive enhancement case"
+      },
+      {
+       "label": "Server Functions in forms",
+       "url": "https://react.dev/reference/rsc/use-server",
+       "quote": "forms can be submitted before the JavaScript bundle is loaded"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Data and descriptions cross by value, components and Server Functions cross by reference, and calls go back by reference to a Server Function.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Serializable types returned by Server Components",
+       "url": "https://react.dev/reference/rsc/use-client",
+       "quote": "Prop values passed from a Server Component to Client Component must be serializable."
+      },
+      {
+       "label": "client reference",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-server/src/ReactFlightServer.js",
+       "lines": "4996",
+       "quote": "return serializeClientReference("
+      },
+      {
+       "label": "createBoundServerReference",
+       "repo": "facebook/react@599f5cd016e136d27f191af4312be13d20284397",
+       "path": "packages/react-client/src/ReactFlightReplyClient.js",
+       "lines": "1498",
+       "quote": "return callServer(id, args);"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

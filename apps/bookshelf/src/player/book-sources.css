@@ -60,6 +60,10 @@
 .bs-claims p {
   margin: 0 0 3px;
 }
+.bs-none {
+  margin: 6px 0 6px 18px;
+  opacity: 0.8;
+}
 .bs-tag {
   display: inline-block;
   padding: 0 6px;

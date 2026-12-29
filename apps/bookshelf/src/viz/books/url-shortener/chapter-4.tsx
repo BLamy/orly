@@ -39,6 +39,7 @@ const UID = 'url-shortener-4';
 const D = voice.duration;
 
 const MEM = '#b69cff'; // the memory cache
+const AMBER_TEXT = '#ffe7a8';
 const EDGE = '#7dd3fc'; // the CDN edge
 
 // ── the funnel ──
@@ -62,15 +63,15 @@ const BAR_GAP = 4;
 const BAR_BASE = 470;
 const BAR_H = 250;
 
-// ── line 4: reading 1 MB, to scale: 250 µs = 40 px ──
+// ── line 4: reading 1 MB, all three on one scale: 30 ms = 470 px, so 250 µs is about 4 px ──
 const LAT_X0 = 760;
-const PX_PER_US = 40 / 250;
+const PX_PER_US = 470 / 30000;
 const LANES = [
   { name: 'memory', us: 250, label: 'memory  250 µs', y: 250 },
   { name: 'ssd', us: 1000, label: 'SSD  1 ms · 4× memory', y: 360 },
   { name: 'disk', us: 30000, label: 'spinning disk  30 ms · 120× memory', y: 470 },
 ];
-const GROW = 250; // px a second, the same for every lane
+const GROW = 250; // px a second, the same for every lane (the disk takes about two seconds to finish)
 
 // ── line 5: the LRU shelf (made-up names) ──
 const SH_X0 = 690;
@@ -165,8 +166,10 @@ function buildScene() {
   const front = run(tl, 'front', voice.on(5, 'moves') - 0.1, 1.0, ease.move);
   const insert = run(tl, 'insert', voice.on(5, 'space runs') - 0.1, 1.0, ease.move);
   const fall = run(tl, 'fall', voice.on(5, 'tail falls') - 0.05, 0.9, ease.linear);
+  const hitHold = vis(tl, 'hitHold', voice.on(5, 'every hit') - 0.1, voice.on(5, 'space runs') - 0.1, 0.4, 0.5);
 
   // line 6: read replicas
+  const dbGone = run(tl, 'dbGone', voice.on(6, 'fall') - 0.1, 0.4, ease.move);
   const reps = run(tl, 'reps', voice.on(6, 'read replicas') - 0.2, 1.1, ease.move);
   const REPS_ON = voice.on(6, 'read replicas') + 0.6;
   const repLab = vis(tl, 'repLab', voice.on(6, 'read replicas') - 0.1);
@@ -195,7 +198,7 @@ function buildScene() {
   return {
     tl, cam, clock, plate, plateBack, click, rain, rate, burst, peak, svc, db, store, walls, walk, svcLab, dbLab, storeLab, rainDim,
     bars, barsLab, hot, toCache, mem, memLab, redis, CACHE_ON, missLab, hitLab, latLab, lane0, lane1, lane2, L_START,
-    lab0, lab1, lab2, shelf, lruLab, hit, front, insert, fall, reps, REPS_ON, repLab, masterLab, lag, masterOff, edge,
+    lab0, lab1, lab2, shelf, lruLab, hit, hitHold, front, insert, fall, dbGone, reps, REPS_ON, repLab, masterLab, lag, masterOff, edge,
     globe, reader, EDGE_ON, atEdge, b0, b1, b2, watch, tick, promise, shine,
   };
 }
@@ -275,6 +278,11 @@ export function Render({ s }: { s: SceneState }) {
         if (u > 1) return;
         const hw = catchY === Y_EDGE ? hwTop - 30 : catchY === Y_MEM ? hwMem - 22 : hwDb - 22;
         const x = FX + xr * hw;
+        if (catchY === Y_EDGE) {
+          dots.push(<circle key={`${seed}-${k}-r`} cx={x} cy={catchY} r={5 + u * 16} fill="none" stroke={EDGE} strokeWidth={2} opacity={(1 - u) * 0.9} />);
+          dots.push(<circle key={`${seed}-${k}`} cx={x + xr * u * 30} cy={catchY - u * 60} r={6} fill="#e0f4ff" opacity={(1 - u) * 0.95} />);
+          return;
+        }
         dots.push(<circle key={`${seed}-${k}`} cx={x + xr * u * 30} cy={catchY - u * 40} r={4.6} fill={col === AMBER ? AMBER : col} opacity={(1 - u) * 0.95} />);
       }
     };
@@ -347,16 +355,12 @@ export function Render({ s }: { s: SceneState }) {
           {Array.from({ length: 7 }, (_, i) => (
             <circle key={i} cx={FX - hwTop + 40 + (i * (hwTop * 2 - 80)) / 6} cy={Y_EDGE} r={6} fill={EDGE} opacity={0.6 + 0.4 * Math.sin(clock * 3 + i)} />
           ))}
-          <Label x={FX} y={Y_EDGE - 1} text="edge" size={28} weight={800} color="#e0f4ff" />
         </g>
       ) : null}
-      {/* the read service */}
-      <Machine uid={UID} x={FX} y={Y_SVC} w={200} h={52} opacity={s.get(S.svc)} label="read service" labelSize={26} />
       {/* the memory cache */}
       {mem > 0.01 ? (
         <g opacity={mem}>
           <rect x={FX - hwMem} y={Y_MEM - 26} width={hwMem * 2} height={52} rx={14} fill={MEM} fillOpacity={0.18} stroke={MEM} strokeWidth={2.5 + 2 * s.get(S.b1)} />
-          <Label x={FX} y={Y_MEM} text="memory" size={28} weight={800} color="#efe8ff" />
         </g>
       ) : null}
       {/* the database: one drum, then a master and three read replicas */}
@@ -385,7 +389,7 @@ export function Render({ s }: { s: SceneState }) {
             return <g>{els}</g>;
           })()
         : null}
-      <Label x={FX + 140} y={Y_DB - 4} text="database" size={28} color={TEAL} weight={700} anchor="start" opacity={s.get(S.dbLab) * (1 - reps)} />
+      <Label x={FX + 140} y={Y_DB - 4} text="database" size={28} color={TEAL} weight={700} anchor="start" opacity={s.get(S.dbLab) * (1 - s.get(S.dbGone))} />
       <Label x={FX} y={Y_DB + 44} text="read replicas" size={28} color={TEAL} weight={700} opacity={s.get(S.repLab)} />
       <Label x={790} y={Y_DB + 74} text="write master" size={28} color={TEAL} weight={700} opacity={s.get(S.masterLab)} />
       {s.get(S.lag) > 0.01 ? (
@@ -406,6 +410,21 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* the requests */}
       <g>{dots}</g>
+
+      {/* over the flow: the read service, and the layer names on solid chips */}
+      <Machine uid={UID} x={FX} y={Y_SVC} w={200} h={52} opacity={s.get(S.svc)} label="read service" labelSize={26} />
+      {edge > 0.01 ? (
+        <g opacity={edge}>
+          <rect x={FX - 48} y={Y_EDGE - 19} width={96} height={38} rx={19} fill="#0c2233" stroke={EDGE} strokeWidth={1.5} />
+          <Label x={FX} y={Y_EDGE - 1} text="edge" size={28} weight={800} color="#e0f4ff" />
+        </g>
+      ) : null}
+      {mem > 0.01 ? (
+        <g opacity={mem}>
+          <rect x={FX - 70} y={Y_MEM - 19} width={140} height={38} rx={12} fill="#1d1538" stroke={MEM} strokeWidth={1.5} />
+          <Label x={FX} y={Y_MEM} text="memory" size={28} weight={800} color="#efe8ff" />
+        </g>
+      ) : null}
 
       {/* the walkthrough request */}
       {wpt ? (
@@ -471,7 +490,7 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={FX - 160} y={Y_DB} text="miss" size={30} color={AMBER} weight={800} anchor="end" opacity={s.get(S.missLab)} />
 
       {/* ── line 4: reading 1 MB ── */}
-      <Label x={LAT_X0} y={176} text="reading 1 MB" size={32} weight={700} anchor="start" opacity={s.get(S.latLab)} />
+      <Label x={LAT_X0} y={176} text="reading 1 MB (primer's table)" size={30} weight={700} anchor="start" opacity={s.get(S.latLab)} />
       {LANES.map((ln, i) => {
         const op = [s.get(S.lane0), s.get(S.lane1), s.get(S.lane2)][i];
         if (op <= 0.01) return null;
@@ -479,14 +498,12 @@ export function Render({ s }: { s: SceneState }) {
         const grown = Math.min(full, Math.max(0, (clock - S.L_START[i]) * GROW));
         const maxW = 1240 - LAT_X0;
         const w = Math.min(grown, maxW);
-        const off = grown > maxW;
         const lab = [s.get(S.lab0), s.get(S.lab1), s.get(S.lab2)][i];
         const col = i === 0 ? MEM : i === 1 ? '#9fb3d1' : '#6b7a95';
         return (
           <g key={ln.name} opacity={op}>
             <rect x={LAT_X0} y={ln.y - 14} width={maxW} height={28} rx={6} fill="#141c2c" opacity={0.6} />
-            <rect x={LAT_X0} y={ln.y - 14} width={Math.max(4, w)} height={28} rx={6} fill={col} />
-            {off ? <path d={`M${1218},${ln.y - 22} L${1240},${ln.y} L${1218},${ln.y + 22} Z`} fill={col} /> : null}
+            <rect x={LAT_X0} y={ln.y - 14} width={Math.max(4, w)} height={28} rx={Math.min(6, Math.max(2, w / 2))} fill={col} />
             <Label x={LAT_X0} y={ln.y - 40} text={ln.label} size={28} weight={700} anchor="start" opacity={lab > 0.01 ? lab : 0} />
             <Label x={LAT_X0} y={ln.y - 40} text={i === 0 ? 'memory' : i === 1 ? 'SSD' : 'spinning disk'} size={28} weight={700} anchor="start" opacity={1 - lab} />
           </g>
@@ -530,10 +547,12 @@ export function Render({ s }: { s: SceneState }) {
               x = shX(4.35);
             }
             const isHit = i === 3 ? bump(s.get(S.hit)) : 0;
+            const held = i === 3 ? s.get(S.hitHold) : 0;
             return (
               <g key={n} opacity={op}>
                 {isHit > 0.01 ? <Glow uid={UID} kind="gAmber" x={x} y={y} r={70} opacity={isHit} /> : null}
-                <text x={x} y={y + 1} fontSize={22} fontFamily={mono} fontWeight={700} fill={i === 4 && fall > 0 ? RED : i === 1 ? GREEN_LIT : '#efe8ff'} textAnchor="middle" dominantBaseline="middle">
+                {held > 0.01 ? <rect x={x - SH_W / 2 + 1} y={y - 25} width={SH_W - 2} height={50} rx={8} fill={AMBER} fillOpacity={0.12} stroke={AMBER} strokeWidth={3} opacity={held} /> : null}
+                <text x={x} y={y + 1} fontSize={22} fontFamily={mono} fontWeight={700} fill={i === 4 && fall > 0 ? RED : held > 0.5 ? AMBER_TEXT : '#efe8ff'} textAnchor="middle" dominantBaseline="middle">
                   {n}
                 </text>
               </g>

@@ -30,6 +30,8 @@ where nothing moves. If your chapter looks like a slide or an architecture diagr
 - **Few words.** At most about six labels and twenty words at once. Nothing under 20px on the stage; names 28 to 36px;
   the number that matters 72 to 130px. No chapter title on the stage, no legends, no footnotes, no sentences: the
   captions already show those. Leave a formula out unless the plan asks for it.
+- **Numbers that work out.** People do check: bars are as long as their numbers, and a sum or a table on the stage gives the result
+  beside it from the digits that are shown. Where rounding would spoil that, use values that come out even, or show more digits.
 - **Name everything once, beside it.** The first time an object, a bar, a gauge or a color appears, one or two words right
   next to it say what it is, and they stay while it is being talked about. A viewer must never wonder what the blue card
   or the second bar is. The same thing keeps the same name, shape and color in every chapter.
@@ -48,7 +50,8 @@ where nothing moves. If your chapter looks like a slide or an architecture diagr
   than three seconds of stillness. Put slow continuous motion on one linear channel that runs the whole chapter.
 - **Transform, don't replace.** Move, morph, split, recolor or zoom what is there. Avoid fading in panel after panel.
 - **Hold it until it has been said.** In the last frame of a line, everything the line talked about is still there at full
-  strength. Start a fade after the line's last word, not during it.
+  strength. Start a fade after the line's last word, not during it. What a line is about, its message, its number or its word,
+  is there for two seconds at least, into the next line if its own is too short.
 - **Leave cleanly.** When something is finished, take it to opacity 0 (or shrink it into what replaces it) before the next
   thing needs the place. Never leave it faint in the background or half-faded under something new. Stop rendering it at 0.
 - **Never an empty stage.** The hero, or the beginning of it, is there within the first half second of a chapter, and what one

@@ -5,6 +5,53 @@
   "subtitle": "How we caged the agents in almostnode — a cross-origin wall, and what it costs",
   "animal": "animal.webp",
   "accent": "#b0277a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,15 +61,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        19.389,
-        32.392,
-        49.946,
-        66.201,
-        81.282,
-        96.991,
-        110.296
+        21.657,
+        37.001,
+        55.786,
+        73.91,
+        86.677,
+        103.985,
+        119.067
       ],
-      "duration": 123.949
+      "duration": 134.864
     },
     {
       "number": 2,
@@ -32,15 +79,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        13.781,
-        31.08,
-        45.336,
-        59.64,
-        76.591,
-        91.301,
-        109.156
+        13.44,
+        32.596,
+        48.288,
+        59.868,
+        71.678,
+        85.887,
+        105.623
       ],
-      "duration": 124.783
+      "duration": 123.504
     },
     {
       "number": 3,
@@ -50,14 +97,14 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        19.121,
-        38.348,
-        55.949,
-        77.798,
-        95.387,
-        116.993
+        21.078,
+        42.57,
+        62.154,
+        86.301,
+        96.644,
+        120.668
       ],
-      "duration": 138.251
+      "duration": 134.169
     },
     {
       "number": 4,
@@ -67,13 +114,13 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        14.118,
-        31.069,
-        51.642,
-        69.231,
-        89.791
+        15.789,
+        34.886,
+        57.662,
+        71.673,
+        87.626
       ],
-      "duration": 107.694
+      "duration": 108.068
     },
     {
       "number": 5,
@@ -83,14 +130,14 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        15.476,
-        29.721,
-        49.806,
-        69.729,
-        85.054,
-        102.213
+        17.143,
+        33.152,
+        55.622,
+        66.18,
+        84.646,
+        103.888
       ],
-      "duration": 116.098
+      "duration": 121.389
     }
   ]
 }

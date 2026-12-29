@@ -1,500 +1,629 @@
-// The Bucket Is the Coordinator
-//
-// Backed by: README.md (object-storage compare-and-swap, exactly one owner, no
-// membership protocol / failure detector / consensus), crates/celld/
-// ownership_store.rs (OwnerRecord wire {node, epoch}, node lease records),
-// crates/celld/bucket.rs (put_cas answers Ok(None) only for a clean 412/409),
-// crates/celld/main.rs (Timer::NodeLeaseRenew / Timer::NodeLeaseFence —
-// monotonic lease ticks fence the node even when storage hangs).
-//
-// Machine: the bucket is a ring at center; three nodes orbit it. The owner
-// record card for cell room-7 is the persistent object. Two nodes race a
-// compare-and-swap — one write lands, the other bounces off with a clean
-// rejection and proxies. Lease arcs renew around each node; node-a's lease
-// expires, the fence fires, node-c swaps itself in and the epoch advances.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
+// Celld, chapter 2: three nodes over one bucket; room-7's owner card rises out of it, is claimed by one compare and
+// swap, refused to the loser, fenced by a lease, and flipped to a new owner with the epoch ticked from 3 to 4.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, ChannelRef, SceneState } from '../../core';
+import {
+  Arrow,
+  Bucket,
+  C,
+  CastDefs,
+  CellBox,
+  Check,
+  Cross,
+  ExampleTag,
+  FONT,
+  Gate,
+  Label,
+  NodeSlab,
+  OwnerCard,
+  ReqDot,
+  Strike,
+  clamp01,
+  lerp,
+  mix,
+  seg,
+  smooth,
+} from './cast';
+import recording from './chapter-2.voice.json';
 
-const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-const TAU = Math.PI * 2;
+const voice = voiceTrack(recording);
+const ID = 'celld-2';
+const on = (l: number, p: string) => voice.on(l, p);
 
-/* ---------------------------------------------------------------- layout */
-const BUCKET = { x: 640, y: 330, r: 136 };
-const NODE_HALF_W = 66;
-const NODES = [
-  { id: 'node-a', x: 250, y: 170, color: colors.ACCENT },
-  { id: 'node-b', x: 1030, y: 170, color: colors.WARM },
-  { id: 'node-c', x: 640, y: 520, color: colors.SECONDARY },
-] as const;
-const RECORD = { x: BUCKET.x, y: BUCKET.y + 8 };
+// --- layout ----------------------------------------------------------------------------------------------------
+const SL = [
+  { x: 70, name: 'node-a' },
+  { x: 475, name: 'node-b' },
+  { x: 880, name: 'node-c' },
+].map((n) => ({ ...n, y: 80, w: 330, h: 76 }));
+const slabMid = (k: number) => ({ x: SL[k].x + SL[k].w / 2, y: SL[k].y + SL[k].h });
+const cellSlot = (k: number) => ({ x: SL[k].x + 250, y: SL[k].y + SL[k].h / 2 });
+const BK = { x: 170, y: 300, w: 940, h: 260 };
+const SHELF = [372, 440, 508];
+const SHELF_NAMES = ['deployments', 'cell state', 'ownership records'];
+const CARD_HOME = { cx: 760, cy: 486, w: 92, h: 50 };
+const CARD_BIG = { cx: 640, cy: 352, w: 440, h: 226 };
+const CARD_MID = { cx: 640, cy: 420, w: 360, h: 170 };
+const CARD_END = { cx: 640, cy: 378, w: 460, h: 230 };
+const LEASE = { x: 190, y: 384, w: 132, h: 52 };
+const AGATE = { x: 330, y: 212, w: 84, h: 70 };
+const REQ_A = { x: SL[0].x + 40, y: 56 };
+const REQ_B = { x: SL[1].x + 40, y: 56 };
 
-const CAM_RING: CameraState = { ...CAMERA_HOME };
-const CAM_RECORD: CameraState = { x: 640, y: 330, k: 1.25 };
-const CAM_LEASE: CameraState = { x: 560, y: 300, k: 1.12 };
-const CAM_WIDE: CameraState = { x: 640, y: 340, k: 1.0 };
-
-const bez = (a: { x: number; y: number }, b: { x: number; y: number }, u: number) => {
-  const mx = (a.x + b.x) / 2;
-  const my = (a.y + b.y) / 2 - 70;
-  const v = 1 - u;
-  return {
-    x: v * v * a.x + 2 * v * u * mx + u * u * b.x,
-    y: v * v * a.y + 2 * v * u * my + u * u * b.y,
-  };
-};
-
-/* -------------------------------------------------------------- timeline */
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  bucketU: ChannelRef<number>;
-  nodesU: ChannelRef<number>;
-  reqU: ChannelRef<number>;
-  recordU: ChannelRef<number>;
-  raceU: ChannelRef<number>;
-  proxyU: ChannelRef<number>;
-  fieldsU: ChannelRef<number>;
-  leaseU: ChannelRef<number>;
-  fenceU: ChannelRef<number>;
-  takeoverU: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_RING, cameraInterp);
-  const bucketU = tl.channel('bucketU', 0);
-  const nodesU = tl.channel('nodesU', 0);
-  const reqU = tl.channel('reqU', 0);
-  const recordU = tl.channel('recordU', 0);
-  const raceU = tl.channel('raceU', 0); // both CAS packets fly; winner lands, loser bounces
-  const proxyU = tl.channel('proxyU', 0); // loser proxies the request to the winner
-  const fieldsU = tl.channel('fieldsU', 0); // {node, epoch} fields spotlight
-  const leaseU = tl.channel('leaseU', 0); // lease arcs renew
-  const fenceU = tl.channel('fenceU', 0); // node-a dies, fence fires
-  const takeoverU = tl.channel('takeoverU', 0); // node-c CAS, epoch 3 -> 4
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const n = (name: string, v = 0) => tl.channel<number>(name, v);
+  const up = (c: ChannelRef<number>, at: number, dur = 0.6, e = ease.enter) => tl.tween(c, 1, { at, dur, ease: e });
+  const down = (c: ChannelRef<number>, at: number, dur = 0.5) => tl.tween(c, 0, { at, dur, ease: ease.move });
 
-  // — Beat 1 · what is missing —
-  let t = 0.4;
-  t = tl.caption({
-    at: t,
-    dur: 7.4,
-    text: 'Here is what celld leaves out: no membership protocol, no failure detector, no consensus service. The only thing the nodes share is an object storage bucket.',
-  });
-  tl.tween(bucketU, 1, { at: t - 6.8, dur: 1.6, ease: ease.draw });
-  t = tl.hold(t, 0.6);
+  const clock = n('clock');
+  tl.tween(clock, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
 
-  // — Beat 2 · the fleet points at the bucket —
-  t = tl.caption({
-    at: t,
-    dur: 6.4,
-    text: 'Every node runs the same daemon and points at the same bucket. The bucket holds deployments, cell state, and small ownership records.',
-  });
-  tl.tween(nodesU, 1, { at: t - 5.8, dur: 2.2, ease: ease.move });
-  t = tl.hold(t, 0.5);
+  // line 0
+  const nodesIn = n('nodesIn');
+  const crown = n('crown');
+  const crownX = n('crownX');
+  const list = n('list');
+  const listX = n('listX');
+  const bucket = n('bucket');
+  const wires = n('wires');
+  const peerArc = n('peerArc');
+  const hop = n('hop');
+  const answer0 = n('answer0');
+  up(nodesIn, 0, 0.6);
+  up(crown, on(0, 'no') - 0.1, 0.5);
+  tl.tween(crownX, 1, { at: on(0, 'election'), dur: 0.5, ease: ease.draw });
+  up(list, on(0, 'no#2') - 0.1, 0.5);
+  tl.tween(listX, 1, { at: on(0, 'list'), dur: 0.5, ease: ease.draw });
+  down(crown, on(0, 'nodes'), 0.5);
+  down(list, on(0, 'nodes'), 0.5);
+  tl.tween(bucket, 1, { at: on(0, 'share') - 0.2, dur: 0.9, ease: ease.move });
+  tl.tween(wires, 1, { at: on(0, 'one') , dur: 0.7, ease: ease.draw });
+  up(peerArc, on(0, 'send'), 0.5);
+  tl.tween(hop, 1, { at: on(0, 'write'), dur: 1.0, ease: ease.move });
+  tl.tween(answer0, 1, { at: on(0, 'answer') - 0.3, dur: 1.2, ease: ease.move });
+  down(peerArc, voice.end(0) + 0.3, 0.5);
 
-  // — Beat 3 · ownership is one atomic write —
-  t = tl.caption({
-    at: t,
-    dur: 6.8,
-    text: 'A request arrives for a cell that nobody owns. To serve it, a node must first own the cell — and ownership is one atomic write.',
-  });
-  tl.tween(cam, CAM_RECORD, { at: t - 6.3, dur: 1.4, ease: ease.move });
-  tl.tween(reqU, 1, { at: t - 5.6, dur: 2.0, ease: ease.linear });
-  tl.tween(recordU, 1, { at: t - 3.2, dur: 0.9, ease: ease.enter });
-  t = tl.hold(t, 0.5);
+  // line 1
+  const daemon = n('daemon');
+  const thick = n('thick');
+  const shelf0 = n('shelf0');
+  const shelf1 = n('shelf1');
+  const shelf2 = n('shelf2');
+  const blank = n('blank');
+  tl.tween(daemon, 1, { at: on(1, 'same') - 0.1, dur: 0.9, ease: ease.linear });
+  tl.tween(thick, 1, { at: on(1, 'points'), dur: 0.6, ease: ease.move });
+  up(shelf0, on(1, 'deployments') - 0.1, 0.5);
+  up(shelf1, on(1, 'cell') - 0.1, 0.5);
+  up(shelf2, on(1, 'ownership') - 0.1, 0.5);
+  up(blank, on(1, 'records') - 0.2, 0.5, ease.pop);
 
-  // — Beat 4 · the compare-and-swap race —
-  t = tl.caption({
-    at: t,
-    dur: 6.6,
-    text: 'Two nodes can try at once. Each attempts a compare and swap on the owner record. Exactly one write lands.',
-  });
-  tl.tween(raceU, 1, { at: t - 6.0, dur: 3.4, ease: ease.linear });
-  t = tl.hold(t, 0.6);
+  // line 2
+  const reqA = n('reqA');
+  const lift = n('lift');
+  const shelfOut = n('shelfOut');
+  const aPulse = n('aPulse');
+  const arrowA = n('arrowA');
+  const oneWrite = n('oneWrite');
+  const exCard = n('exCard');
+  tl.tween(reqA, 1, { at: on(2, 'request') - 0.2, dur: 1.0, ease: ease.move });
+  tl.tween(shelfOut, 1, { at: on(2, 'nobody') - 0.5, dur: 0.5, ease: ease.move });
+  tl.tween(lift, 1, { at: on(2, 'nobody') - 0.1, dur: 1.1, ease: ease.move });
+  up(exCard, on(2, 'owns'), 0.5);
+  tl.tween(aPulse, 1, { at: on(2, 'must'), dur: 1.4, ease: ease.linear });
+  tl.tween(arrowA, 0.82, { at: on(2, 'one'), dur: 0.7, ease: ease.draw });
+  up(oneWrite, on(2, 'one') + 0.1, 0.5);
+  down(oneWrite, voice.end(2) + 0.3, 0.5);
 
-  // — Beat 5 · the loser proxies —
-  t = tl.caption({
-    at: t,
-    dur: 6.6,
-    text: 'The loser gets a clean rejection, reads who won, and proxies the request to the owner instead. No election, and nobody votes.',
-  });
-  tl.tween(proxyU, 1, { at: t - 5.8, dur: 3.0, ease: ease.linear });
-  t = tl.hold(t, 0.5);
+  // line 3
+  const reqB = n('reqB');
+  const arrowB = n('arrowB');
+  const rule = n('rule');
+  const land = n('land');
+  const bounce = n('bounce');
+  tl.tween(reqB, 1, { at: on(3, 'two') - 0.3, dur: 0.9, ease: ease.move });
+  tl.tween(arrowB, 0.82, { at: on(3, 'try') - 0.2, dur: 0.7, ease: ease.draw });
+  up(rule, on(3, 'compare'), 0.5);
+  tl.tween(arrowA, 1, { at: on(3, 'exactly'), dur: 0.35, ease: ease.enter });
+  up(land, on(3, 'exactly') + 0.3, 0.4, ease.pop);
+  tl.tween(bounce, 1, { at: on(3, 'write') - 0.1, dur: 0.8, ease: ease.linear });
+  down(rule, voice.end(3) + 0.3, 0.5);
 
-  // — Beat 6 · the record's two fields —
-  t = tl.caption({
-    at: t,
-    dur: 6.2,
-    text: 'The owner record carries two fields: which node owns the cell, and an epoch that counts every handoff.',
-  });
-  tl.tween(fieldsU, 1, { at: t - 5.6, dur: 1.2, ease: ease.enter });
-  t = tl.hold(t, 0.5);
+  // line 4
+  const rejected = n('rejected');
+  const readCopy = n('readCopy');
+  const proxy = n('proxy');
+  const answer4 = n('answer4');
+  const vote = n('vote');
+  const voteX = n('voteX');
+  up(rejected, on(4, 'clean') - 0.1, 0.4, ease.pop);
+  up(readCopy, on(4, 'reads'), 0.5);
+  tl.tween(proxy, 1, { at: on(4, 'proxies'), dur: 1.4, ease: ease.move });
+  tl.tween(answer4, 1, { at: on(4, 'instead') - 0.1, dur: 1.1, ease: ease.move });
+  up(vote, on(4, 'no') - 0.1, 0.5);
+  tl.tween(voteX, 1, { at: on(4, 'nobody'), dur: 0.5, ease: ease.draw });
+  const l4out = n('l4out');
+  tl.tween(l4out, 1, { at: voice.end(4) + 0.2, dur: 0.5, ease: ease.move });
 
-  // — Beat 7 · leases and the fence —
-  t = tl.caption({
-    at: t,
-    dur: 7.4,
-    text: 'Each node also keeps a lease alive with a heartbeat. If it cannot renew in time, a fence timer fires and the node stops serving before anyone else can take over.',
-  });
-  tl.tween(cam, CAM_LEASE, { at: t - 6.9, dur: 1.4, ease: ease.move });
-  tl.tween(leaseU, 1, { at: t - 6.2, dur: 2.6, ease: ease.linear });
-  tl.tween(fenceU, 1, { at: t - 3.0, dur: 2.2, ease: ease.linear });
-  t = tl.hold(t, 0.6);
+  // line 5
+  const hiOwner = n('hiOwner');
+  const hiEpoch = n('hiEpoch');
+  const ticks = n('ticks');
+  tl.tween(cam, { x: CARD_BIG.cx, y: CARD_BIG.cy + 20, k: 1.62 }, { at: voice.at(5) - 0.3, dur: 1.3, ease: ease.move });
+  up(hiOwner, on(5, 'which'), 0.5);
+  up(hiEpoch, on(5, 'epoch'), 0.5);
+  tl.tween(ticks, 1, { at: on(5, 'counts'), dur: 1.0, ease: ease.linear });
+  down(hiOwner, voice.end(5) + 0.2, 0.4);
+  down(hiEpoch, voice.end(5) + 0.2, 0.4);
+  down(ticks, voice.end(5) + 0.2, 0.4);
 
-  // — Beat 8 · takeover, epoch advances —
-  t = tl.caption({
-    at: t,
-    dur: 6.6,
-    text: 'When a node dies, its lease expires. Another node swaps itself in, the epoch advances, and the cell moves.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: t - 6.1, dur: 1.4, ease: ease.move });
-  tl.tween(takeoverU, 1, { at: t - 5.4, dur: 3.2, ease: ease.linear });
-  t = tl.hold(t, 0.6);
+  // line 6
+  const toMid = n('toMid');
+  const lease = n('lease');
+  const beat = n('beat');
+  const beatStop = n('beatStop');
+  const ring = n('ring', 1);
+  const expired = n('expired');
+  const fenced = n('fenced');
+  const lateWrite = n('lateWrite');
+  const notAck = n('notAck');
+  tl.tween(cam, CAMERA_HOME, { at: voice.end(5) + 0.3, dur: 1.1, ease: ease.move });
+  tl.tween(toMid, 1, { at: voice.end(5) + 0.3, dur: 1.1, ease: ease.move });
+  up(lease, on(6, 'lease') - 0.1, 0.5);
+  tl.tween(beat, 1, { at: on(6, 'alive'), dur: on(6, 'renew') - on(6, 'alive'), ease: ease.linear });
+  up(beatStop, on(6, 'renew'), 0.4);
+  tl.tween(ring, 0, { at: on(6, 'renew'), dur: on(6, 'expires') - on(6, 'renew') + 0.3, ease: ease.linear });
+  up(expired, on(6, 'expires'), 0.4);
+  up(fenced, on(6, 'fences'), 0.6);
+  tl.tween(lateWrite, 1, { at: on(6, 'stale'), dur: 1.4, ease: ease.move });
+  up(notAck, on(6, 'acknowledged') - 0.2, 0.4, ease.pop);
+  const l6out = n('l6out');
+  tl.tween(l6out, 1, { at: voice.end(6) + 0.2, dur: 0.5, ease: ease.move });
 
-  // — Beat 9 · close —
-  t = tl.caption({
-    at: t,
-    dur: 6.6,
-    text: 'One conditional write at a time is the entire coordination protocol. Exactly one node owns a cell. It never has two.',
-  });
-  tl.tween(dimU, 1, { at: t - 6.0, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: t - 4.8, dur: 0.8, ease: ease.enter });
-  tl.hold(t, 1.0);
+  // line 7
+  const dead = n('dead');
+  const expLbl = n('expLbl');
+  const arrowB2 = n('arrowB2');
+  const flip = n('flip');
+  const roll = n('roll');
+  const move = n('move');
+  tl.tween(dead, 1, { at: on(7, 'dies') - 0.1, dur: 0.7, ease: ease.move });
+  up(expLbl, on(7, 'expires'), 0.4);
+  tl.tween(arrowB2, 1, { at: on(7, 'another'), dur: 0.6, ease: ease.draw });
+  tl.tween(flip, 1, { at: on(7, 'swaps'), dur: 0.9, ease: ease.move });
+  tl.tween(roll, 1, { at: on(7, 'epoch'), dur: 0.7, ease: ease.move });
+  tl.tween(move, 1, { at: on(7, 'cell') - 0.1, dur: 1.0, ease: ease.move });
 
-  return { tl, cam, bucketU, nodesU, reqU, recordU, raceU, proxyU, fieldsU, leaseU, fenceU, takeoverU, dimU, closeU };
+  // line 8
+  const toEnd = n('toEnd');
+  const oneW = n('oneW');
+  const onlyB = n('onlyB');
+  const pills = n('pills');
+  const peers = n('peers');
+  tl.tween(toEnd, 1, { at: voice.at(8) - 0.2, dur: 1.0, ease: ease.move });
+  up(oneW, on(8, 'one') - 0.1, 0.5);
+  up(onlyB, on(8, 'exactly'), 0.6);
+  up(pills, on(8, 'leases') - 0.1, 0.5);
+  up(peers, on(8, 'peer') - 0.1, 0.5);
+
+  return {
+    tl, clock, cam, nodesIn, crown, crownX, list, listX, bucket, wires, peerArc, hop, answer0, daemon, thick, shelf0, shelf1,
+    shelf2, blank, reqA, lift, shelfOut, aPulse, arrowA, oneWrite, exCard, reqB, arrowB, rule, land, bounce, rejected,
+    readCopy, proxy, answer4, vote, voteX, l4out, hiOwner, hiEpoch, ticks, toMid, lease, beat, beatStop, ring, expired,
+    fenced, lateWrite, notAck, l6out, dead, expLbl, arrowB2, flip, roll, move, toEnd, oneW, onlyB, pills, peers,
+  };
 }
-
 const scene = buildScene();
 
-/* -------------------------------------------------- local subcomponents */
-function BucketRing({ u, dim }: { u: number; dim: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  const dash = TAU * BUCKET.r;
-  return (
-    <g opacity={1 - 0.85 * dim}>
-      <circle
-        cx={BUCKET.x}
-        cy={BUCKET.y}
-        r={BUCKET.r}
-        fill={colors.PANEL}
-        stroke={colors.TEAL}
-        strokeWidth={2.4}
-        strokeDasharray={dash}
-        strokeDashoffset={dash * (1 - uu)}
-        opacity={0.96}
-      />
-      <text x={BUCKET.x} y={BUCKET.y - BUCKET.r - 26} textAnchor="middle" fill={colors.TEAL} fontSize={13.5} fontWeight={700} opacity={uu}>
-        the fleet bucket · S3-compatible · you own it
-      </text>
-      <text x={BUCKET.x} y={BUCKET.y - 98} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO} opacity={uu}>
-        deployments/ · cells/
-      </text>
-      <text x={BUCKET.x} y={BUCKET.y - 80} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO} opacity={uu}>
-        wake/ · fleet/
-      </text>
-    </g>
-  );
-}
+const lerpCard = (a: typeof CARD_BIG, b: typeof CARD_BIG, u: number) => ({
+  cx: lerp(a.cx, b.cx, u),
+  cy: lerp(a.cy, b.cy, u),
+  w: lerp(a.w, b.w, u),
+  h: lerp(a.h, b.h, u),
+});
 
-/** What celld does not run. Shown in the empty bucket frame, then cleared as the nodes arrive. */
-function LeftOut({ u, nodes }: { u: number; nodes: number }) {
-  const o = clamp01(u) * (1 - clamp01(nodes));
-  if (o <= 0) return null;
+function Crown({ x, y, o }: { x: number; y: number; o: number }) {
+  if (o <= 0.01) return null;
   return (
-    <g opacity={o}>
-      <text x={70} y={352} fill={colors.MUTED} fontSize={13} fontWeight={700} fontFamily={MONO} letterSpacing="0.08em">
-        WHAT CELLD LEAVES OUT
-      </text>
-      {['no membership protocol', 'no failure detector', 'no consensus service'].map((s, i) => (
-        <text key={s} x={70} y={394 + i * 36} fill={colors.TEXT} fontSize={18} fontWeight={600} style={{ textDecoration: 'line-through', textDecorationColor: colors.NEGATIVE }}>
-          {s}
-        </text>
+    <g opacity={o} transform={`translate(${x},${y})`}>
+      <path d="M-70,40 L-80,-34 L-38,0 L0,-52 L38,0 L80,-34 L70,40 Z" fill="#fbbf24" />
+      <rect x={-72} y={40} width={144} height={18} rx={5} fill="#f59e0b" />
+      {[-80, 0, 80].map((cx, i) => (
+        <circle key={i} cx={cx} cy={i === 1 ? -52 : -34} r={9} fill="#fde68a" />
       ))}
     </g>
   );
 }
-
-function Nodes({
-  u,
-  lease,
-  fence,
-  takeover,
-  dim,
-}: {
-  u: number;
-  lease: number;
-  fence: number;
-  takeover: number;
-  dim: number;
-}) {
-  if (u <= 0) return null;
+function RollCall({ x, y, o }: { x: number; y: number; o: number }) {
+  if (o <= 0.01) return null;
   return (
-    <g opacity={1 - 0.85 * dim}>
-      {NODES.map((n, i) => {
-        const p = clamp01(u * 3 - i * 0.7);
-        if (p <= 0) return null;
-        const dead = n.id === 'node-a' ? clamp01((fence - 0.55) * 3) : 0;
-        // lease arc: a rounded outline hugging the node box, sweeping as it renews; node-a's decays once fence begins
-        const sweep = n.id === 'node-a' ? Math.max(0, 1 - clamp01(fence * 1.6)) : 0.4 + 0.6 * Math.abs(Math.sin(lease * Math.PI * (1.3 + i * 0.3)));
-        return (
-          <g key={n.id} transform={`translate(${n.x}, ${n.y})`} opacity={p * (1 - dead * 0.5)}>
-            {lease > 0 && (
-              <g opacity={clamp01(lease * 3)}>
-                <rect
-                  x={-NODE_HALF_W - 9}
-                  y={-43}
-                  width={NODE_HALF_W * 2 + 18}
-                  height={86}
-                  rx={18}
-                  fill="none"
-                  stroke={dead > 0.3 ? colors.NEGATIVE : n.color}
-                  strokeWidth={2}
-                  pathLength={100}
-                  strokeDasharray={`${sweep * 30 + 0.5} 100`}
-                  opacity={0.7}
-                />
+    <g opacity={o} transform={`translate(${x},${y})`}>
+      <rect x={-62} y={-62} width={124} height={130} rx={10} fill="#e2e8f0" />
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i}>
+          <circle cx={-36} cy={-34 + i * 30} r={7} fill="#64748b" />
+          <rect x={-20} y={-38 + i * 30} width={66} height={9} rx={4} fill="#94a3b8" />
+        </g>
+      ))}
+    </g>
+  );
+}
+function BallotBox({ x, y, o }: { x: number; y: number; o: number }) {
+  if (o <= 0.01) return null;
+  return (
+    <g opacity={o} transform={`translate(${x},${y})`}>
+      <rect x={-34} y={-62} width={50} height={60} rx={4} fill="#f8fafc" transform="rotate(-8)" />
+      <rect x={-64} y={-18} width={128} height={86} rx={10} fill="#94a3b8" />
+      <rect x={-40} y={-24} width={80} height={10} rx={4} fill="#1e293b" />
+    </g>
+  );
+}
+
+export function Render({ s }: { s: SceneState }) {
+  const g = (c: ChannelRef<number>) => s.get(c);
+  const k = scene;
+  const t = g(k.clock);
+  const cam = s.get(k.cam);
+
+  const nodesIn = g(k.nodesIn);
+  const bucketU = g(k.bucket);
+  const bkY = BK.y + (1 - smooth(bucketU)) * 120;
+  const wires = g(k.wires);
+  const thick = g(k.thick);
+  const dead = g(k.dead);
+  const fenced = g(k.fenced);
+  const onlyB = g(k.onlyB);
+
+  // owner card
+  const lift = g(k.lift);
+  const toMid = g(k.toMid);
+  const toEnd = g(k.toEnd);
+  let card = lerpCard(CARD_HOME, CARD_BIG, lift);
+  card = lerpCard(card, CARD_MID, toMid);
+  card = lerpCard(card, CARD_END, toEnd);
+  const cardO = g(k.blank);
+  const land = g(k.land);
+  const flip = g(k.flip);
+  const flipSx = Math.cos(Math.PI * flip);
+  const roll = g(k.roll);
+  const owner = land < 0.5 ? 'owner: nobody' : flip < 0.5 ? 'owner: node-a' : 'owner: node-b';
+  const ownerColor = land < 0.5 ? '#8a94a6' : C.ink;
+  const fs = card.h * 0.2;
+  const cardTop = card.cy - card.h / 2;
+  const cardL = card.cx - card.w / 2;
+
+  // arrows from nodes to the card
+  const arrowA = g(k.arrowA);
+  const arrowB = g(k.arrowB);
+  const bounce = g(k.bounce);
+  const l4out = g(k.l4out);
+  const aFrom = { x: slabMid(0).x + 60, y: slabMid(0).y + 6 };
+  const aTo = { x: CARD_BIG.cx - 150, y: CARD_BIG.cy - CARD_BIG.h / 2 - 6 };
+  const bFrom = { x: slabMid(1).x + 60, y: slabMid(1).y + 6 };
+  const bTo = { x: CARD_BIG.cx + 110, y: CARD_BIG.cy - CARD_BIG.h / 2 - 6 };
+  const bBack = bounce < 0.4 ? arrowB + (1 - arrowB) * smooth(bounce / 0.4) : 1 - 0.45 * smooth(seg(bounce, 0.4, 1));
+  const bColor = mix('#ffffff', C.stopHi, seg(bounce, 0.3, 0.6));
+  const arrowsO = 1 - l4out;
+
+  // request dots
+  const reqA = g(k.reqA);
+  const reqB = g(k.reqB);
+  const proxy = g(k.proxy);
+  const answer4 = g(k.answer4);
+  const rA = { x: lerp(-30, REQ_A.x, smooth(reqA)), y: REQ_A.y };
+  const bArc = smooth(proxy);
+  const rB = {
+    x: lerp(lerp(1310, REQ_B.x, smooth(reqB)), REQ_A.x + 60, bArc),
+    y: REQ_B.y - Math.sin(Math.PI * bArc) * 8,
+  };
+
+  // room-7 the cell: appears on node-a when the write lands, moves to node-b
+  const move = g(k.move);
+  const cellA = cellSlot(0);
+  const cellB = cellSlot(1);
+  const mv = smooth(move);
+  const cellPos = { x: lerp(cellA.x, cellB.x, mv), y: lerp(cellA.y, cellB.y, mv) - Math.sin(Math.PI * mv) * 70 };
+  const stopped = seg(fenced, 0.6, 1) * (1 - seg(move, 0.6, 1));
+
+  // lease
+  const leaseO = g(k.lease) * (1 - toEnd);
+  const beat = g(k.beat);
+  const ring = g(k.ring);
+  const expired = g(k.expired);
+  const leaseTop = { x: SL[0].x + SL[0].w / 2, y: LEASE.y };
+  const hb0 = { x: SL[0].x + SL[0].w / 2, y: SL[0].y + SL[0].h };
+
+  const dark = (kk: number) => (kk === 0 ? dead : 0);
+
+  return (
+    <Camera {...cam}>
+      <CastDefs id={ID} />
+
+      {/* the bucket --------------------------------------------------------------------------------------- */}
+      {bucketU > 0.01 && (
+        <g>
+          <Bucket id={ID} x={BK.x} y={bkY} w={BK.w} h={BK.h} o={smooth(bucketU)} glow={wires * (0.5 + 0.15 * Math.sin(t * 1.5)) + onlyB * 0.3} label={lift > 0.5 ? 'bucket' : 'bucket = object storage'} labelX={lift > 0.5 ? BK.x + 110 : undefined} labelO={Math.abs(lift - 0.5) * 2 * clamp01((1.3 - cam.k) / 0.3)} labelSize={26} />
+          {SHELF.map((y, i) => {
+            const shelfO = [g(k.shelf0), g(k.shelf1), g(k.shelf2)][i];
+            return (
+              <g key={i}>
+                <line x1={BK.x + 50} y1={bkY + (y - BK.y) + 14} x2={BK.x + BK.w - 50} y2={bkY + (y - BK.y) + 14} stroke={C.bucketHi} strokeOpacity={0.35 * shelfO} strokeWidth={3} />
+                <Label x={BK.x + 60} y={bkY + (y - BK.y)} text={SHELF_NAMES[i]} size={28} anchor="start" color="#c8f5f2" o={shelfO * (1 - g(k.shelfOut))} />
               </g>
-            )}
-            <rect x={-NODE_HALF_W} y={-34} width={NODE_HALF_W * 2} height={68} rx={12} fill={colors.PANEL} stroke={dead > 0.3 ? colors.NEGATIVE : n.color} strokeWidth={1.8} />
-            <text y={-6} textAnchor="middle" fill={colors.TEXT} fontSize={13.5} fontWeight={700}>
-              {n.id}
-            </text>
-            <text y={16} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              celld · embeds V8
-            </text>
-            {dead > 0.3 && (
-              <text y={60} textAnchor="middle" fill={colors.NEGATIVE} fontSize={13} fontWeight={600} fontFamily={MONO} opacity={clamp01((dead - 0.2) * 2.5)}>
-                lease expired · fenced
-              </text>
-            )}
+            );
+          })}
+          {/* things on the shelves */}
+          {g(k.shelf0) > 0.01 &&
+            [0, 1, 2].map((j) => (
+              <rect key={j} x={640 + j * 70} y={bkY + (SHELF[0] - BK.y) - 26} width={52} height={36} rx={6} fill="#a78bfa" opacity={0.75 * g(k.shelf0) * (1 - g(k.shelfOut))} />
+            ))}
+          {g(k.shelf1) > 0.01 &&
+            [0, 1, 2, 3, 4].map((j) => (
+              <rect key={j} x={640 + j * 50} y={bkY + (SHELF[1] - BK.y) - 30} width={36} height={42} rx={4} fill={C.drum} opacity={0.75 * g(k.shelf1) * (1 - g(k.shelfOut))} />
+            ))}
+          {g(k.shelf2) > 0.01 &&
+            [0, 2, 3].map((j) => (
+              <rect key={j} x={640 + j * 60} y={bkY + (SHELF[2] - BK.y) - 26} width={46} height={30} rx={4} fill="#ffffff" opacity={0.55 * g(k.shelf2) * (1 - g(k.shelfOut))} />
+            ))}
+        </g>
+      )}
+
+      {/* wires from each node into the bucket */}
+      {wires > 0.01 &&
+        SL.map((sl, i) => {
+          const x = sl.x + sl.w / 2;
+          const y0 = sl.y + sl.h;
+          const y1 = lerp(y0, bkY - 16, wires);
+          const o = i === 0 ? 1 - dead * 0.8 : 1;
+          return <line key={i} x1={x} y1={y0} x2={x} y2={y1} stroke={C.bucketHi} strokeWidth={lerp(3, 7, thick)} strokeOpacity={0.6 * o * (1 - lift * 0.6)} />;
+        })}
+
+      {/* line 0: no crown, no roll call -------------------------------------------------------------------- */}
+      <Crown x={440} y={300} o={g(k.crown)} />
+      <Label x={440} y={420} text="no leader election" size={32} o={g(k.crown)} />
+      {g(k.crown) > 0.01 && <g opacity={g(k.crown)}><Strike x1={340} y1={360} x2={540} y2={220} p={g(k.crownX)} width={9} /></g>}
+      <RollCall x={840} y={296} o={g(k.list)} />
+      <Label x={840} y={420} text="no membership list" size={32} o={g(k.list)} />
+      {g(k.list) > 0.01 && <g opacity={g(k.list)}><Strike x1={750} y1={370} x2={930} y2={220} p={g(k.listX)} width={9} /></g>}
+
+      {/* line 0: a write to a peer, then the answer */}
+      {g(k.peerArc) > 0.01 && (
+        <g opacity={g(k.peerArc)}>
+          <path d={`M${SL[0].x + 270},${SL[0].y + SL[0].h + 4} Q${(SL[0].x + 270 + SL[1].x + 60) / 2},${250} ${SL[1].x + 60},${SL[1].y + SL[1].h + 4}`} fill="none" stroke={C.req} strokeWidth={3} strokeDasharray="8 8" />
+          {(() => {
+            const u = smooth(g(k.hop));
+            const p0 = { x: SL[0].x + 270, y: SL[0].y + SL[0].h + 4 };
+            const p2 = { x: SL[1].x + 60, y: SL[1].y + SL[1].h + 4 };
+            const p1 = { x: (p0.x + p2.x) / 2, y: 250 };
+            const x = (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * p1.x + u * u * p2.x;
+            const y = (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * p1.y + u * u * p2.y;
+            return <ReqDot id={ID} x={x} y={y} r={12} o={g(k.hop) > 0.01 ? 1 : 0} />;
+          })()}
+          <Check x={SL[1].x + 110} y={SL[1].y + SL[1].h + 30} r={14} p={seg(g(k.hop), 0.9, 1) * 1} width={6} />
+          <Label x={440} y={250} text="write → peers" size={28} />
+        </g>
+      )}
+      {(() => {
+        const u = g(k.answer0);
+        if (u <= 0.01 || u >= 0.999) return null;
+        const x = lerp(SL[0].x + 20, -20, smooth(u));
+        return (
+          <g>
+            <ReqDot id={ID} x={x} y={SL[0].y - 18} r={12} angle={Math.PI} tail={20} o={1 - seg(u, 0.8, 1)} />
+            <Label x={SL[0].x + 40} y={SL[0].y - 10} text="answer" size={24} anchor="start" color={C.reqHi} o={Math.min(seg(u, 0, 0.2), 1 - seg(u, 0.75, 1))} />
           </g>
         );
+      })()}
+
+      {/* the nodes -------------------------------------------------------------------------------------- */}
+      {SL.map((sl, i) => {
+        const subO = smooth(clamp01(g(k.daemon) * 1.6 - i * 0.3));
+        const pulse = i === 0 ? Math.sin(Math.PI * clamp01(g(k.aPulse) * 2 % 1)) * (g(k.aPulse) > 0 && g(k.aPulse) < 1 ? 1 : 0) : 0;
+        const lit = i === 1 ? onlyB : pulse;
+        return (
+          <NodeSlab
+            key={i}
+            id={ID}
+            x={sl.x}
+            y={sl.y}
+            w={sl.w}
+            h={sl.h}
+            name={sl.name}
+            o={nodesIn * (onlyB > 0 && i !== 1 ? 1 - onlyB * 0.45 : 1)}
+            leds={t * 0.9 + i * 0.31}
+            lit={lit}
+            dead={dark(i)}
+            vents={false}
+          />
+        );
       })}
-      {lease > 0.15 && lease < 1 && fence < 0.4 && (
-        <text x={250} y={262} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO} opacity={clamp01(lease * 4)}>
-          NodeLeaseRenew → NodeLeaseFence
-        </text>
-      )}
-    </g>
-  );
-}
+      <ExampleTag x={1060} y={SL[2].y + SL[2].h + 34} text="made-up names" o={nodesIn} />
+      {(() => {
+        const u = g(k.daemon) * (1 - g(k.shelfOut));
+        if (u <= 0.01) return null;
+        const y = 206;
+        return (
+          <g opacity={u}>
+            <line x1={slabMid(0).x - 60} y1={y} x2={slabMid(2).x - 60} y2={y} stroke="#cbd5e1" strokeWidth={2} />
+            {[0, 1, 2].map((j) => (
+              <line key={j} x1={slabMid(j).x - 60} y1={y} x2={slabMid(j).x - 60} y2={SL[j].y + SL[j].h + 6} stroke="#cbd5e1" strokeWidth={2} />
+            ))}
+            <rect x={slabMid(1).x - 172} y={y - 2} width={224} height={44} rx={10} fill="#0d1321" />
+            <Label x={slabMid(1).x - 60} y={y + 30} text="same daemon" size={28} />
+          </g>
+        );
+      })()}
 
-function OwnerRecord({
-  u,
-  fields,
-  race,
-  takeover,
-  dim,
-}: {
-  u: number;
-  fields: number;
-  race: number;
-  takeover: number;
-  dim: number;
-}) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  const owned = race > 0.55 || takeover > 0;
-  const flipped = takeover > 0.62;
-  const glow = takeover > 0.55 && takeover < 0.85 ? Math.sin(((takeover - 0.55) / 0.3) * Math.PI) : 0;
-  return (
-    <g transform={`translate(${RECORD.x}, ${RECORD.y + (1 - uu) * 10})`} opacity={(1 - 0.8 * dim) * uu}>
-      <rect x={-104} y={-52} width={208} height={104} rx={12} fill={colors.BG} stroke={flipped ? colors.SECONDARY : owned ? colors.ACCENT : colors.GRID} strokeWidth={1.8 + glow * 2} />
-      <text y={-30} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-        cells/room-7/owner
-      </text>
-      <text y={-4} textAnchor="middle" fill={owned ? colors.TEXT : colors.MUTED} fontSize={13} fontFamily={MONO} opacity={fields > 0 ? 1 : 0.85}>
-        {owned ? (flipped ? 'node: node-c' : 'node: node-a') : 'node: —'}
-      </text>
-      <text y={20} textAnchor="middle" fill={owned ? colors.WARM : colors.MUTED} fontSize={13} fontFamily={MONO}>
-        {owned ? (flipped ? 'epoch: 4' : 'epoch: 3') : 'epoch: —'}
-      </text>
-      {fields > 0 && !flipped && (
-        <text y={44} textAnchor="middle" fill={colors.MUTED} fontSize={12} opacity={fields}>
-          epoch counts every handoff
-        </text>
-      )}
-      {flipped && (
-        <text y={44} textAnchor="middle" fill={colors.SECONDARY} fontSize={12} opacity={clamp01((takeover - 0.62) * 4)}>
-          handoff: the epoch just advanced
-        </text>
-      )}
-    </g>
-  );
-}
-
-function CasRace({ u, dim }: { u: number; dim: number }) {
-  if (u <= 0 || u >= 1.15) return null;
-  const a = NODES[0];
-  const b = NODES[1];
-  const target = { x: RECORD.x, y: RECORD.y - 60 };
-  // winner (node-a) flies 0..0.55 and lands; loser (node-b) flies 0..0.6 then bounces back 0.6..1
-  const wu = clamp01(u / 0.55);
-  const luRaw = clamp01(u / 0.6);
-  const bounce = clamp01((u - 0.6) / 0.4);
-  const wp = bez({ x: a.x + NODE_HALF_W, y: a.y }, target, ease.linear(wu));
-  const lp =
-    bounce <= 0
-      ? bez({ x: b.x - NODE_HALF_W, y: b.y }, target, luRaw * 0.92)
-      : bez({ x: b.x - NODE_HALF_W, y: b.y }, target, 0.92 * (1 - ease.move(bounce)));
-  return (
-    <g opacity={1 - 0.85 * dim}>
-      <text x={BUCKET.x} y={136} textAnchor="middle" fill={colors.MUTED} fontSize={12.5} fontFamily={MONO} opacity={clamp01(u * 5) * clamp01((1 - u) * 4)}>
-        compare-and-swap · write only if nobody changed it since I read it
-      </text>
-      {wu < 1 && (
-        <g transform={`translate(${wp.x}, ${wp.y})`}>
-          <rect x={-52} y={-13} width={104} height={26} rx={13} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-          <text y={4} textAnchor="middle" fill={colors.ACCENT} fontSize={12} fontFamily={MONO}>
-            put-if-none
-          </text>
+      {/* fenced band on node-a */}
+      {fenced > 0.01 && (
+        <g opacity={fenced * (1 - dead)}>
+          <rect x={SL[0].x} y={SL[0].y + SL[0].h + 4} width={SL[0].w} height={40} rx={8} fill={C.stop} />
+          <Label x={SL[0].x + SL[0].w / 2} y={SL[0].y + SL[0].h + 33} text="fenced: cells stopped" size={26} color="#ffffff" weight={700} />
         </g>
       )}
-      {u > 0.05 && (
-        <g transform={`translate(${lp.x}, ${lp.y})`} opacity={bounce > 0.8 ? (1 - bounce) * 5 : 1}>
-          <rect x={-52} y={-13} width={104} height={26} rx={13} fill={colors.PANEL} stroke={bounce > 0 ? colors.NEGATIVE : colors.WARM} strokeWidth={1.5} />
-          <text y={4} textAnchor="middle" fill={bounce > 0 ? colors.NEGATIVE : colors.WARM} fontSize={12} fontFamily={MONO}>
-            {bounce > 0 ? 'rejected 412' : 'put-if-none'}
-          </text>
+
+      {/* room-7 sitting in its owner's slab */}
+      <CellBox id={ID} cx={cellPos.x} cy={cellPos.y} s={56} o={land} dim={stopped} glow={0.5 * (1 - stopped)} />
+      <Label x={cellPos.x + 40} y={cellPos.y + 10} text="room-7" size={24} anchor="start" o={land * (1 - stopped) * 0} />
+
+      {/* requests */}
+      <ReqDot id={ID} x={rA.x} y={rA.y} r={14} label={reqB > 0.01 && proxy < 0.99 ? 'A' : undefined} o={reqA * (1 - g(k.lift) * 0) * (1 - seg(answer4, 0, 0.2))} angle={0} tail={reqA < 1 ? 22 : 0} />
+      <ReqDot id={ID} x={rB.x} y={rB.y} r={14} label="B" o={reqB * (1 - seg(proxy, 0.85, 1))} angle={Math.PI} tail={reqB < 1 || (proxy > 0 && proxy < 1) ? 22 : 0} />
+      {(() => {
+        if (answer4 <= 0.01 || answer4 >= 0.999) return null;
+        const x = lerp(REQ_A.x, -30, smooth(answer4));
+        return <ReqDot id={ID} x={x} y={REQ_A.y} r={14} angle={Math.PI} tail={22} o={1 - seg(answer4, 0.85, 1)} />;
+      })()}
+      {proxy > 0.01 && proxy < 0.99 && (
+        <line x1={REQ_B.x} y1={REQ_B.y} x2={REQ_A.x + 60} y2={REQ_A.y} stroke={C.req} strokeOpacity={0.5 * Math.sin(Math.PI * proxy)} strokeWidth={3} strokeDasharray="6 8" />
+      )}
+
+      {/* the owner card ------------------------------------------------------------------------------------ */}
+      <OwnerCard
+        id={ID}
+        cx={card.cx}
+        cy={card.cy}
+        w={card.w}
+        h={card.h}
+        o={cardO}
+        flip={flipSx}
+        title={card.w > 200 ? 'room-7' : undefined}
+        line1={card.w > 200 ? owner : undefined}
+        line1Color={ownerColor}
+        line2={card.w > 200 && land > 0.5 ? (roll < 0.5 ? 'epoch 3' : 'epoch 4') : undefined}
+        line2O={roll > 0 && roll < 1 ? Math.abs(roll - 0.5) * 2 : land}
+        size={fs}
+      />
+      {card.w > 200 && (
+        <ExampleTag x={cardL - 14} y={card.cy + card.h / 2 - 8} text="an example" anchor="end" o={g(k.exCard)} />
+      )}
+      {/* highlights when the card fills the stage */}
+      {g(k.hiOwner) > 0.01 && <rect x={cardL + card.w * 0.05} y={cardTop + card.h * 0.55 - fs * 0.95} width={card.w * 0.82} height={fs * 1.25} rx={8} fill={C.req} opacity={0.28 * g(k.hiOwner)} />}
+      {g(k.hiEpoch) > 0.01 && <rect x={cardL + card.w * 0.05} y={cardTop + card.h * 0.85 - fs * 0.95} width={card.w * 0.5} height={fs * 1.25} rx={8} fill={C.req} opacity={0.28 * g(k.hiEpoch)} />}
+      {g(k.ticks) > 0.01 &&
+        [1, 2, 3].map((v, j) => {
+          const u = seg(g(k.ticks), j * 0.3, j * 0.3 + 0.25);
+          const x = cardL + card.w * 0.64 + j * 44;
+          const y = cardTop + card.h * 0.85 - fs * 0.35;
+          return (
+            <g key={v} opacity={Math.max(0.25, u)}>
+              <circle cx={x} cy={y} r={17} fill={u > 0.5 ? C.req : 'none'} stroke={C.req} strokeWidth={3} />
+              <text x={x} y={y + 7} fontSize={20} textAnchor="middle" fill={u > 0.5 ? '#2a1a00' : C.req} fontFamily={FONT.ui} fontWeight={800}>
+                {v}
+              </text>
+            </g>
+          );
+        })}
+
+      {/* arrows from the nodes to the card */}
+      {arrowsO > 0.01 && (
+        <g>
+          <Arrow x1={aFrom.x} y1={aFrom.y} x2={aTo.x} y2={aTo.y} p={arrowA} color="#ffffff" width={9} head={24} o={arrowsO * (1 - toMid)} />
+          <Arrow x1={bFrom.x} y1={bFrom.y} x2={bTo.x} y2={bTo.y} p={bounce > 0 ? bBack : arrowB} color={bColor} width={9} head={24} o={arrowsO} />
         </g>
       )}
-      {bounce > 0.1 && bounce < 0.9 && (
-        <text x={935} y={250} textAnchor="middle" fill={colors.NEGATIVE} fontSize={13} fontFamily={MONO} opacity={Math.sin(bounce * Math.PI)}>
-          clean rejection — the only safe “no”
-        </text>
-      )}
-    </g>
-  );
-}
+      <Label x={aFrom.x - 30} y={226} text="one write" size={30} anchor="end" o={g(k.oneWrite)} />
+      <Label x={card.cx + card.w / 2 + 24} y={cardTop + 94} text="only if the" size={28} anchor="start" o={g(k.rule)} />
+      <Label x={card.cx + card.w / 2 + 24} y={cardTop + 130} text="owner is empty" size={28} anchor="start" o={g(k.rule)} />
+      {land > 0.01 && land < 0.99 && <rect x={cardL - 10} y={cardTop - 10} width={card.w + 20} height={card.h + 20} rx={16} fill="none" stroke={C.ok} strokeWidth={6} opacity={1 - land} />}
 
-function ProxyPath({ u, dim }: { u: number; dim: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  const a = NODES[0];
-  const b = NODES[1];
-  const pu = ease.linear(clamp01(uu * 1.25));
-  const x = b.x - NODE_HALF_W + (a.x + NODE_HALF_W - (b.x - NODE_HALF_W)) * pu;
-  const y = a.y - 62;
-  return (
-    <g opacity={1 - 0.85 * dim}>
-      <line x1={b.x - NODE_HALF_W} y1={y} x2={a.x + NODE_HALF_W} y2={y} stroke={colors.MUTED} strokeWidth={1.4} strokeDasharray="4 6" opacity={uu * 0.6} />
-      {pu > 0 && pu < 1 && (
-        <g transform={`translate(${x}, ${y})`}>
-          <circle r={9} fill={colors.WARM} />
-          <text y={-14} textAnchor="middle" fill={colors.WARM} fontSize={13} fontFamily={MONO}>
-            proxied to owner
-          </text>
+      {/* line 4 */}
+      <g opacity={1 - l4out}>
+        <g transform={`translate(${600},${222}) rotate(-8)`} opacity={g(k.rejected)}>
+          {g(k.rejected) > 0.01 && (
+            <>
+              <rect x={-74} y={-28} width={148} height={42} rx={6} fill="none" stroke={C.stopHi} strokeWidth={4} />
+              <text x={0} y={4} fontSize={28} textAnchor="middle" fill={C.stopHi} fontFamily={FONT.ui} fontWeight={800}>
+                rejected
+              </text>
+            </>
+          )}
         </g>
-      )}
-    </g>
-  );
-}
-
-function ReqPacket({ u, dim }: { u: number; dim: number }) {
-  if (u <= 0 || u >= 1) return null;
-  const from = { x: 1180, y: 470 };
-  const to = { x: NODES[1].x, y: NODES[1].y + 40 };
-  const p = bez(from, to, ease.linear(u));
-  return (
-    <g transform={`translate(${p.x}, ${p.y})`} opacity={(1 - 0.85 * dim) * Math.min(1, u * 5, (1 - u) * 5 + 0.4)}>
-      <circle r={10} fill={colors.POSITIVE} />
-      <text y={-15} textAnchor="middle" fill={colors.POSITIVE} fontSize={12} fontFamily={MONO}>
-        req → room-7
-      </text>
-    </g>
-  );
-}
-
-function TakeoverCas({ u, dim }: { u: number; dim: number }) {
-  if (u <= 0.1 || u >= 0.62) return null;
-  const c = NODES[2];
-  const target = { x: RECORD.x, y: RECORD.y + 62 };
-  const p = bez({ x: c.x, y: c.y - 34 }, target, ease.linear(clamp01((u - 0.1) / 0.5)));
-  return (
-    <g transform={`translate(${p.x}, ${p.y})`} opacity={1 - 0.85 * dim}>
-      <rect x={-64} y={-13} width={128} height={26} rx={13} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.5} />
-      <text y={4} textAnchor="middle" fill={colors.SECONDARY} fontSize={12} fontFamily={MONO}>
-        swap owner · e4
-      </text>
-    </g>
-  );
-}
-
-function ClosingCard({ u }: { u: number }) {
-  const uu = clamp01(u);
-  if (uu <= 0) return null;
-  return (
-    <g transform={`translate(640, ${330 + (1 - uu) * 14})`} opacity={uu}>
-      <rect x={-350} y={-88} width={700} height={176} rx={18} fill={colors.BG} stroke={colors.TEAL} strokeWidth={1.7} />
-      <text y={-40} textAnchor="middle" fill={colors.TEXT} fontSize={22} fontWeight={750}>
-        The bucket is the coordinator.
-      </text>
-      <text y={-2} textAnchor="middle" fill={colors.ACCENT} fontSize={14} fontFamily={MONO}>
-        one conditional write · put_cas → clean 412 is the only “no”
-      </text>
-      <text y={30} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily={MONO}>
-        owner record = node + epoch · every handoff advances it
-      </text>
-      <text y={61} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-        no membership · no failure detector · no consensus service
-      </text>
-    </g>
-  );
-}
-
-/* ------------------------------------------------------------ the frame */
-export function Render({ s }: { s: SceneState }) {
-  const dim = clamp01(s.get(scene.dimU));
-  // once the closing card takes over, drop the faded diagram entirely so no
-  // ghost labels sit under the card
-  const faded = dim >= 1;
-  return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...s.get(scene.cam)}>
-        {!faded && <BucketRing u={s.get(scene.bucketU)} dim={dim} />}
-        {!faded && <LeftOut u={s.get(scene.bucketU)} nodes={s.get(scene.nodesU)} />}
-        {!faded && (
-          <Nodes
-            u={s.get(scene.nodesU)}
-            lease={s.get(scene.leaseU)}
-            fence={s.get(scene.fenceU)}
-            takeover={s.get(scene.takeoverU)}
-            dim={dim}
-          />
+        {g(k.readCopy) > 0.01 && (
+          <g opacity={g(k.readCopy)} transform={`translate(${780 + (1 - g(k.readCopy)) * -30},${178}) rotate(4)`}>
+            <rect x={0} y={0} width={196} height={46} rx={6} fill="#f1f5f9" />
+            <text x={14} y={32} fontSize={24} fill={C.ink} fontFamily={FONT.ui} fontWeight={700}>
+              owner: node-a
+            </text>
+          </g>
         )}
-        {!faded && <ReqPacket u={s.get(scene.reqU)} dim={dim} />}
-        {!faded && (
-          <OwnerRecord
-            u={s.get(scene.recordU)}
-            fields={s.get(scene.fieldsU)}
-            race={s.get(scene.raceU)}
-            takeover={s.get(scene.takeoverU)}
-            dim={dim}
+        <BallotBox x={1000} y={400} o={g(k.vote)} />
+        {g(k.vote) > 0.01 && <g opacity={g(k.vote)}><Cross x={1000} y={412} r={66} p={g(k.voteX)} width={10} /></g>}
+        <Label x={1000} y={512} text="no vote" size={32} o={g(k.vote)} />
+      </g>
+
+      {/* line 6: lease and heartbeat */}
+      {leaseO > 0.01 && (
+        <g opacity={leaseO}>
+          <line x1={hb0.x} y1={hb0.y + 44 * fenced} x2={leaseTop.x} y2={leaseTop.y} stroke={mix(C.ok, '#5a6577', g(k.beatStop))} strokeWidth={3} strokeDasharray={g(k.beatStop) > 0.5 ? '4 8' : undefined} />
+          {beat > 0 && beat < 1 &&
+            [0, 1, 2].map((j) => {
+              const u = (beat * 4.2 + j / 3) % 1;
+              return <circle key={j} cx={lerp(hb0.x, leaseTop.x, u)} cy={lerp(hb0.y, leaseTop.y, u)} r={7} fill={C.ok} />;
+            })}
+          <Label x={hb0.x + 14} y={250} text="heartbeat" size={26} anchor="start" color={C.okHi} o={1 - g(k.beatStop)} />
+          <rect x={LEASE.x} y={LEASE.y} width={LEASE.w} height={LEASE.h} rx={10} fill={mix('#e2e8f0', C.stop, expired * (1 - g(k.expLbl)))} />
+          {g(k.expLbl) > 0.01 && <rect x={LEASE.x} y={LEASE.y} width={LEASE.w} height={LEASE.h} rx={10} fill="#6b7280" opacity={g(k.expLbl)} />}
+          <circle cx={LEASE.x + 28} cy={LEASE.y + LEASE.h / 2} r={14} fill="none" stroke="#1d2430" strokeOpacity={0.25} strokeWidth={5} />
+          <circle
+            cx={LEASE.x + 28}
+            cy={LEASE.y + LEASE.h / 2}
+            r={14}
+            fill="none"
+            stroke="#1d2430"
+            strokeWidth={5}
+            strokeDasharray={`${88 * ring} 88`}
+            transform={`rotate(-90 ${LEASE.x + 28} ${LEASE.y + LEASE.h / 2})`}
           />
-        )}
-        {!faded && <CasRace u={s.get(scene.raceU)} dim={dim} />}
-        {!faded && <ProxyPath u={s.get(scene.proxyU)} dim={dim} />}
-        {!faded && <TakeoverCas u={s.get(scene.takeoverU)} dim={dim} />}
-        <ClosingCard u={s.get(scene.closeU)} />
-      </Camera>
-    </>
+          <text x={LEASE.x + 52} y={LEASE.y + 35} fontSize={28} fill="#1d2430" fontFamily={FONT.ui} fontWeight={800}>
+            lease
+          </text>
+          <Label x={LEASE.x + LEASE.w + 14} y={LEASE.y + 36} text="expired" size={26} anchor="start" color={C.stopHi} o={expired} />
+        </g>
+      )}
+      {/* line 6: the stale owner's late write stopped at the gate */}
+      <g opacity={g(k.lateWrite) > 0 ? 1 - g(k.l6out) : 0}>
+        <Gate x={AGATE.x + AGATE.w / 2} y={AGATE.y - 6} h={AGATE.h + 6} open={0} thick={18} o={seg(g(k.lateWrite), 0, 0.25)} />
+        {(() => {
+          const u = g(k.lateWrite);
+          if (u <= 0.01) return null;
+          const shake = u > 0.75 ? Math.sin(u * 60) * 4 * (1 - u) * 4 : 0;
+          const p = smooth(seg(u, 0.1, 0.75));
+          return <ReqDot id={ID} x={lerp(SL[0].x + 270, AGATE.x + 14, p) + shake} y={lerp(SL[0].y + SL[0].h + 4, AGATE.y + 44, p)} r={12} />;
+        })()}
+        <Cross x={AGATE.x + AGATE.w / 2} y={AGATE.y + 36} r={24} p={g(k.notAck)} width={8} />
+        <Label x={AGATE.x + AGATE.w + 16} y={AGATE.y + 50} text="write not acknowledged" size={28} anchor="start" color={C.stopHi} o={g(k.notAck)} />
+      </g>
+
+      {/* line 7: node-b reaches for the card */}
+      {g(k.arrowB2) > 0.01 && (
+        <Arrow x1={bFrom.x} y1={bFrom.y} x2={card.cx + 40} y2={card.cy - card.h / 2 - 8} p={g(k.arrowB2)} color="#ffffff" width={9} head={24} o={1} />
+      )}
+      <Label x={bFrom.x + 30} y={226} text="one write" size={30} anchor="start" o={g(k.oneW)} />
+      <Label x={bFrom.x - 40} y={226} text="one owner at a time" size={30} anchor="end" color={C.okHi} o={onlyB} />
+
+      {/* line 8: leases and peer copies */}
+      {g(k.pills) > 0.01 && (
+        <g opacity={g(k.pills)}>
+          <line x1={cardL} y1={card.cy} x2={360} y2={card.cy} stroke="#e2e8f0" strokeOpacity={0.6} strokeWidth={3} />
+          <rect x={196} y={card.cy - 28} width={164} height={56} rx={28} fill="#e2e8f0" />
+          <text x={278} y={card.cy + 10} fontSize={28} textAnchor="middle" fill="#1d2430" fontFamily={FONT.ui} fontWeight={800}>
+            leases
+          </text>
+        </g>
+      )}
+      {g(k.peers) > 0.01 && (
+        <g opacity={g(k.peers)}>
+          <line x1={cardL + card.w} y1={card.cy} x2={900} y2={card.cy} stroke={C.req} strokeOpacity={0.7} strokeWidth={3} />
+          <rect x={900} y={card.cy - 28} width={196} height={56} rx={28} fill={C.req} />
+          <text x={998} y={card.cy + 10} fontSize={28} textAnchor="middle" fill="#2a1a00" fontFamily={FONT.ui} fontWeight={800}>
+            peer copies
+          </text>
+        </g>
+      )}
+    </Camera>
   );
 }
-
 export const vizScene = () => scene;

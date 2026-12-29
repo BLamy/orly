@@ -1,0 +1,470 @@
+{
+ "slug": "explained-sandboxing",
+ "title": "The Sandbox",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "fdf654b8724848ba",
+ "watchedAt": "2026-12-29T08:41:15.381Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines carry a quote that matches, and the almostnode claims (ch3 0:21, ch4 1:11) are well sourced. Held down by ch1 0:37 and 1:16: the snippet 'grabs the cookie' with document.cookie, while the RFC 6265 and MDN lines the book cites say HttpOnly cookies are hidden from script. Ch2 1:34 ('tested by every bank, every webmail, every login on Earth') has no source at all, and ch3 1:34 shows the '*' reply without saying what it exposes.",
+  "depth": "The mechanisms are real and named: origin as scheme, host and port, a credentialless iframe, postMessage, structured clone, the 60-second rejection, and syscall filtering. It stops short of the questions an expert would ask: what a '*' reply leaks (ch3 1:34), why HttpOnly matters to the snippet (ch1 0:37), and the operating-system comparison in ch5 0:55 is asserted rather than worked through.",
+  "clarity": "Each beat carries one idea, and the origin, wall and pinhole are drawn in one consistent visual language. Points are lost at ch5 0:55, where 'namespace' and 'egress' are never defined, and at ch1 1:16, where the 'HttpOnly: hidden' label sits beside 'cookies scripts can see' and contradicts it.",
+  "story": "The arc is clear: an agent's code, the browser's wall, how almostnode builds it, the price, then the generalisation. The ch1 0:55 snippet is paid off in ch2 and ch3, the hand-offs ('next: the browser's own wall', 'next: the plumbing') are explicit, and ch5 1:47 closes on a line that ties the book to the shelf.",
+  "visual": "The diagram language is consistent across chapters (pink app, blue iframe, dashed wall), frames are legible, and last frames are clean (ch2 2:03, ch5 2:01). Held back by stretches with little motion (ch4 1:31 to 1:47, ch5 1:07 to 1:12), crowded labels in ch1 1:19 to 1:28 where 'DOM = its elements' sits on the mock page bars, and the README card in ch1 1:26, which shows paraphrase as if quoted.",
+  "sync": "Most labels land within about half a second of the spoken word: ch1 0:55 snippet, ch2 1:07 postMessage, ch4 1:00 onConsole, ch5 1:40 'contained → verifiable'. A few are late: ch5 1:48 '?' appears near 1:51, and ch1 0:24 says 'it is not empty' while the page is still bare for about two seconds. Long stillness is limited.",
+  "sound": "Pace is 131 to 172 words a minute per line and 142 to 155 across chapters, loudness is -17.3 to -17.5 LUFS, and no word is slipped in any chapter. Identifiers are spoken as words ('create runtime', 'the word dangerous') and file names are left off. Held back by long list sentences such as ch1 1:13 and ch3 1:02, and by 'egress' and 'namespace', which a listener cannot look up.",
+  "curiosity": "The closing question ('is this shape unique to browsers', ch4 1:27) is answered in ch5 with the general pattern clearly labelled as such, and the sentence to keep is memorable. The snippets and the cross-reference to the previous almostnode book make you want to open the repository, though the unsourced claim in ch2 1:34 undercuts that."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "The snippet is said to 'grab the cookie' via document.cookie, and at 1:16 the picture pairs 'cookies scripts can see' with 'HttpOnly: hidden'. The RFC 6265 and MDN lines the book cites say HttpOnly cookies are hidden from script, so a viewer learns that the snippet takes login cookies, which is false for HttpOnly ones. The 0:21 line 'much of what a login protects lives right here' inherits the problem.",
+   "fix": "Say on screen and in narration that document.cookie reaches only non-HttpOnly cookies, and that HttpOnly is the defence. Or point the snippet at a non-HttpOnly cookie and label it as such.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "The snippet is said to 'grab the cookie' and the page is said to hold 'much of what a login protects' (0:21). The snippet reads document.cookie, which cannot see HttpOnly cookies, and the stage itself marks that cookie 'HttpOnly: hidden'. A viewer learns that the agent takes the login session.",
+   "fix": "Say the snippet reads the cookies scripts can see, and state plainly that HttpOnly cookies, which usually hold sessions, are the ones it cannot reach. Qualify or cut 'much of what a login protects lives right here'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "The snippet reads document.cookie, while the same stage labels the cookies 'HttpOnly: hidden' and the cited MDN and RFC quotes say HttpOnly blocks script access. A viewer can conclude that login cookies are being stolen, which is false, and the chapter never says the snippet reaches only non-HttpOnly cookies.",
+   "fix": "Say that the snippet reads only cookies without HttpOnly, and show a readable cookie beside a hidden HttpOnly session cookie that it cannot reach.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "'Tested by every bank, every webmail, every login on Earth, every day, adversarially' has no source; the list has no entry for line 6. The on-screen 'a sketch, not a count' hedges the picture, not the claim.",
+   "fix": "Cite a source for the scale, or narrow the claim to 'relied on by', which the picture supports.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "The sandbox accepts messages from any origin and replies with targetOrigin '*'. The picture shows 'any page that embeds it can send it code', but nothing says what a '*' reply exposes (executed results and console output go to any embedding page) or whether that is intended. The cited MDN line warns of exactly this disclosure, so a contested design point is shown without being evaluated.",
+   "fix": "Add one sentence on what leaks and why the design accepts it, or name it as a known gap. A frame showing a malicious parent receiving a result would make it concrete.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'That different domain is the whole security boundary' is overstated. The stage says 'domain, subdomain, port', and ch2 0:48–0:59 showed that a parent-domain cookie reaches subdomains. A subdomain alone does not keep cookies out; only credentialless does.",
+   "fix": "Say the sandbox should be a different site, not just a different origin, and that the credentialless attribute is what keeps cookies out of the frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "major",
+   "problem": "The book names the '*' target and says 'any page that embeds it can send it code' (1:35), but never says what could leak or why it is acceptable. The sandbox holds none of the app's data, which the viewer is not told.",
+   "fix": "State what a '*' reply can carry (the code's own results), that the app is the only intended parent, and whether pinning targetOrigin is a fix or unnecessary here.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "The chapter titled 'The Price of the Wall' gives no magnitude: no added latency per call, no snapshot size, no per-message cost. Its only figure is the 60-second timeout, so the viewer leaves without a sense of how much the wall costs.",
+   "fix": "Measure one round trip and one filesystem snapshot on a sample project and show the numbers on the stage.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'A measured cost paid on every crossing' claims a measurement the book never makes. Ch4 has no numbers, so 'measured' is an overclaim.",
+   "fix": "Drop 'measured', or show the measurement from ch4 and point to it.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "'Same trade, different currency' equates snapshots and waits in the browser with mode switches and cache pollution in the OS. The FlexSC source supports only the OS side; the equivalence is asserted, not shown.",
+   "fix": "Present it as an analogy, and say what each side pays for and why the two costs are comparable.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:24",
+   "severity": "major",
+   "problem": "'Containment is what makes verification possible' and, at the close, 'an agent you cannot contain is an agent you cannot verify' state a contested thesis as settled. Containment limits harm; verification needs a check on the output, which containment does not supply.",
+   "fix": "Frame it as the author's claim, or add the missing step: containment is what lets you run the checks (replay, tests) safely, and the checks are what verify the work.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "'A claim is cheap, trust is expensive' is drawn as a balance beam with two weights. The picture does not show a cheap side against an expensive one, so the book's central asymmetry is not carried by the image.",
+   "fix": "Show the cheap side as a single line of text and the expensive side as a stack of checks (replay, rerun, sabotage), so the difference is visible.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "The operating-system section keeps the browser labels on the left ('a different origin', 'app-checked postMessage', 'createRuntime throws', 'snapshots + waiting') while the narration describes syscalls and namespaces. The picture implies createRuntime is an OS mechanism.",
+   "fix": "Replace the four left labels with operating-system terms (syscall filter, namespace, default-deny, copy cost) before 0:33, or fade the browser labels out first.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The 'README warning' card says 'with untrusted code: never', and the narration says the README states it 'in bold'. The quoted README line is 'Do not use createContainer() or container.execute() with untrusted code.' The words 'never' and 'in bold' are not in the quote.",
+   "fix": "Use the README's exact words on the card and cite the bold line, or drop 'in bold'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'It is not empty: it holds cookies' is spoken while the page is still bare; the cookies appear about two seconds later.",
+   "fix": "Show the cookie icon as the word 'cookies' is spoken, or move 'not empty' so the picture lands with it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'Full speed' is not in the README; the line is an inference presented as fact.",
+   "fix": "Remove 'full speed', or cite a source for it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The label 'DOM = its elements' sits over the page mock's bars from about 1:19 to 1:44 (red on red), so it is hard to read.",
+   "fix": "Move the label above the page mock or onto a plain background.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The narration says 'Six lines'. The stage shows five lines of code, plus a comment.",
+   "fix": "Say 'five lines', or make the comment the sixth thing a viewer can count.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'Full speed' is unsourced. The book's own source note says the phrase is not in the README.",
+   "fix": "Drop 'full speed', or source it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The book shows https://app.example.com:443. Browsers hide the default :443 on https, so the address on screen is one a reader never types.",
+   "fix": "Drop :443 from the example, or note that it is the default.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "'Any hole in it is a global emergency' and 'you could not build a more scrutinized primitive if you tried' are unsourced superlatives.",
+   "fix": "Cite them, or soften them to what the sources support.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The 'cookies: own rules, by domain' label sits on the globe, and the cookie arc crosses the wall the picture has just marked with X's, so the picture sends mixed signals.",
+   "fix": "Move the label off the globe and show the cookie crossing with the wall open or marked as allowed.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "'Every login relies on the same wall' and 'any hole in it is a global emergency' are unsourced hyperbole. The 'a sketch, not a count' tag hedges the picture but not the claim.",
+   "fix": "Source the claim or cut 'every login on Earth' to a statement the book can support.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The far side is labelled 'hidden iframe' but is drawn as a large, bordered, visible box, which contradicts the word 'hidden'.",
+   "fix": "Draw the far side as a faint or unlabelled region, or show the iframe at zero size with a caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The 'sandbox: checks no origin' label arrives a few seconds after the narrator names it (narration 1:26, stage 1:32).",
+   "fix": "Move the label earlier so it appears with the phrase it illustrates.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "'vercel.json' is shown as 'config' with no explanation of what it does for the cross-origin setup.",
+   "fix": "Add a short label such as 'headers for the cross-origin setup', or name the file's role in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'every write outside .git = a message' and 'syncFile' rely on a claim that writes inside .git are not re-posted. The quoted sources (VFS listener, change emit) do not show the .git exclusion or the syncFile message.",
+   "fix": "Cite the line that filters .git, or drop the .git clause.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'code keeps running; terminate() ends it' is on screen with no narration and no quoted source. The quoted code only shows the promise rejecting after 60 seconds.",
+   "fix": "Narrate it and cite the code that leaves the iframe running after the timeout.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The same-origin 'Runtime' path draws a red line through the wall to the sandbox, which makes the unsafe path look as if it crosses the wall. It does not.",
+   "fix": "Draw the red cost only on the sandbox side of the wall.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The narration says every write is re-posted as a message. The stage shows the exception ('every write outside .git = a message'), which the narration omits.",
+   "fix": "Add 'outside .git' to the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The copied file list briefly sits over the trusted panel's '/src/main.ts' label while it animates across.",
+   "fix": "Stagger the copy so it lands in the sandbox panel without crossing the original labels.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'That is why almostnode still ships the unsafe path' gives an unsourced reason for the same-origin option. The README documents it only as an explicit opt-in.",
+   "fix": "Cite the reason, or present it as the author's view.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The narration says 'every write after that is re-posted as its own little message'. The stage and the source say writes inside .git are not re-posted.",
+   "fix": "Say 'every write outside .git'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The source list cites a README line saying 'Both modes use the same async API' as support for the claim that the trusted path is synchronous. The book does not acknowledge the wording that cuts the other way.",
+   "fix": "Cite the Basic Usage example alone, or name the README's wording and explain why the synchronous call still holds.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 60-second wait is squeezed into about 8 s, and the 'sped up' caption is too small to read at stage size. A viewer may take the timeout as instant.",
+   "fix": "Enlarge the caption and label the clock '60 s, compressed', or hold the clock for a second at its real rate.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The red dotted line across the wall, meant to show the cost of crossing, is never labelled. The dots are not identified as copies or waits, so the chapter's central cost is shown but not named.",
+   "fix": "Label the dots 'copy' or 'wait' where they cross the wall.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The copied file list lands on top of the source file list and the 'an example' tag, so the two blur together for about a second.",
+   "fix": "Fade the source list out before the copy arrives, or offset the copy.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'Namespace' and 'egress' are not defined for a newcomer, and 'same trade, different currency' is asserted rather than argued from the two costs.",
+   "fix": "Define each in a few words and give one sentence on why a copy-and-wait and a mode switch are the same kind of cost.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "About five seconds of near-empty frame (a single robot) before the scales appear at about 1:12, so the start of the line has little picture behind it.",
+   "fix": "Bring the scales in on the word 'claim' or during the 'book's own idea' label.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The OS slide keeps the browser labels 'app-checked postMessage' and 'createRuntime throws' on the four bones, and 'createRuntime throws' overlaps the 'deny by default' bone at about 0:48.",
+   "fix": "Replace the bone labels with OS-level names once the OS side appears, or drop the browser labels from that slide.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "The final card holds almost still from about 1:48 to 1:56, with only the question mark moving. The measured 0% still-time does not show this stretch.",
+   "fix": "Add a beat to the final card, such as the check mark or the dial, so the held frame moves before the closing line.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "'Cut off the network unless egress is explicitly opened' is a design rule with no source. The cited namespaces text covers only what the network namespace isolates.",
+   "fix": "Cite a source for default-deny egress, or soften the line to a recommendation.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 5 at 1:47: the bones-and-wall picture is replaced by 'cannot contain → cannot verify', with the robot outside the box and a question mark over it, and the narration says 'an agent you cannot contain is an agent you cannot verify'. It is the clearest single frame in the book, the sentence ties it to the shelf's loop books, and picture and words land together.",
+ "confidence": "Medium-high. I read all 27 frame pages and 9 one-second sheets and used the measured sync, pace and loudness. I could not hear the audio, so prosody beyond those figures is unjudged. I checked sources only through their quoted lines, not the repository, so the 'in bold', '.git' and 'code keeps running' claims are unverified rather than shown false.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines carry a quote that matches, and the almostnode claims (ch3 0:21, ch4 1:11) are well sourced. Held down by ch1 0:37 and 1:16: the snippet 'grabs the cookie' with document.cookie, while the RFC 6265 and MDN lines the book cites say HttpOnly cookies are hidden from script. Ch2 1:34 ('tested by every bank, every webmail, every login on Earth') has no source at all, and ch3 1:34 shows the '*' reply without saying what it exposes.",
+   "depth": "The mechanisms are real and named: origin as scheme, host and port, a credentialless iframe, postMessage, structured clone, the 60-second rejection, and syscall filtering. It stops short of the questions an expert would ask: what a '*' reply leaks (ch3 1:34), why HttpOnly matters to the snippet (ch1 0:37), and the operating-system comparison in ch5 0:55 is asserted rather than worked through.",
+   "clarity": "Each beat carries one idea, and the origin, wall and pinhole are drawn in one consistent visual language. Points are lost at ch5 0:55, where 'namespace' and 'egress' are never defined, and at ch1 1:16, where the 'HttpOnly: hidden' label sits beside 'cookies scripts can see' and contradicts it.",
+   "story": "The arc is clear: an agent's code, the browser's wall, how almostnode builds it, the price, then the generalisation. The ch1 0:55 snippet is paid off in ch2 and ch3, the hand-offs ('next: the browser's own wall', 'next: the plumbing') are explicit, and ch5 1:47 closes on a line that ties the book to the shelf.",
+   "visual": "The diagram language is consistent across chapters (pink app, blue iframe, dashed wall), frames are legible, and last frames are clean (ch2 2:03, ch5 2:01). Held back by stretches with little motion (ch4 1:31 to 1:47, ch5 1:07 to 1:12), crowded labels in ch1 1:19 to 1:28 where 'DOM = its elements' sits on the mock page bars, and the README card in ch1 1:26, which shows paraphrase as if quoted.",
+   "sync": "Most labels land within about half a second of the spoken word: ch1 0:55 snippet, ch2 1:07 postMessage, ch4 1:00 onConsole, ch5 1:40 'contained → verifiable'. A few are late: ch5 1:48 '?' appears near 1:51, and ch1 0:24 says 'it is not empty' while the page is still bare for about two seconds. Long stillness is limited.",
+   "sound": "Pace is 131 to 172 words a minute per line and 142 to 155 across chapters, loudness is -17.3 to -17.5 LUFS, and no word is slipped in any chapter. Identifiers are spoken as words ('create runtime', 'the word dangerous') and file names are left off. Held back by long list sentences such as ch1 1:13 and ch3 1:02, and by 'egress' and 'namespace', which a listener cannot look up.",
+   "curiosity": "The closing question ('is this shape unique to browsers', ch4 1:27) is answered in ch5 with the general pattern clearly labelled as such, and the sentence to keep is memorable. The snippets and the cross-reference to the previous almostnode book make you want to open the repository, though the unsourced claim in ch2 1:34 undercuts that."
+  },
+  {
+   "accuracy": "Most lines trace to a quote that supports them, but several claims go past their sources. Ch1 0:37 says the snippet grabs the login cookie, yet the stage marks that cookie 'HttpOnly: hidden' and document.cookie cannot read it. Ch3 0:00 calls 'a different domain' the whole boundary, though ch2 0:48–0:59 showed parent-domain cookies reaching subdomains. Ch5 0:00 promises 'a measured cost' that the book never measures.",
+   "depth": "The architecture walk-through is real: origin parts, the iframe wall, credentialless, the message relay, the copy at init, and the 60-second rejection. But the chapter about cost (ch4) gives no latency, snapshot size, or per-message figure; its only number is the 60-second timeout. Ch5 names the 'same shape' but never explains seccomp or namespaces, which its own sources cite.",
+   "clarity": "Terms are shown on screen before the narration leans on them: the origin's three parts at ch2 0:13, the iframe at ch2 0:36, and 'no cookies, no storage' for credentialless at ch3 0:53. Lines are short and speakable, one idea per beat. The soft spots are ch3 0:42, where 'hidden iframe' is drawn as a large visible box, and ch3 0:12, where 'vercel.json' appears as 'config' with no explanation.",
+   "story": "The arc is clear: ch1 asks what untrusted code really costs, ch2–3 build the wall and the cage, ch4 prices it, and ch5 generalizes to the OS and returns to agents. The ch1 question is paid off in ch4 and the ch5 closing line lands. The closing equation, 'cannot contain → cannot verify', is strong, but its thesis is asserted rather than argued.",
+   "visual": "A consistent palette and captions that stay legible at stage size. The wall, the pinhole and the copy-across ideas are drawn as pictures rather than labels. Held back by ch5 1:15, where the balance beam does not show 'cheap to make, expensive to trust'; ch5 1:48–1:56, where the final card holds almost still; and ch1 1:19–1:44, where 'DOM = its elements' sits over the page's bars.",
+   "sync": "Labels land within about 0.1–0.4 s of the words that name them, and no number appears early. The loudest miss is ch3 1:26–1:32, where 'sandbox: checks no origin' arrives a few seconds after the narrator names it. The frames and the measured stage text agree elsewhere.",
+   "sound": "Measured recording: 142–155 wpm overall, every line within 131–172 wpm, loudness steady at -17.3 to -17.5 LUFS, no slips, longest pause 1.2 s. The script reads well aloud, with short sentences and identifiers spoken as words ('create runtime', 'generate sandbox files'). It stops just short of 9 because the long, dash-stacked sentences in ch5 0:00 and ch3 1:02 are hard for a listener to hold.",
+   "curiosity": "The pinhole-in-a-wall picture and 'a stranger's server' give a model a viewer can reuse. The closing line leaves a question, and the on-screen references to sandbox-runtime.ts make a viewer want to open the code. The gap: the book never asks what the sandbox still cannot stop."
+  },
+  {
+   "accuracy": "Most quoted claims hold against their sources: the origin rule, the createRuntime throw, the 60-second rejection, the wildcard reply and the seccomp and FlexSC lines. Ch1 at 0:37 to 0:56 is the problem: the snippet reads document.cookie, while the same stage labels the cookies 'HttpOnly: hidden', and the cited MDN and RFC text says HttpOnly blocks script access. The chapter never says the snippet reaches only non-HttpOnly cookies. Ch5 at 0:28 to 0:55 keeps browser labels ('createRuntime throws', 'app-checked postMessage') beside the operating-system claims.",
+   "depth": "Ch3 at 1:24 to 1:36 gives real edge cases: the sandbox checks no origin, replies go to '*', and any embedding page can send it code. Ch2 explains the origin rule and cookie scoping precisely. Ch4 names latency, asynchrony and copies but gives no number for any of them, and ch5 offers one citation for OS cost and no concrete syscall filter. It stays an overview where an expert would want measured or quantified trade-offs.",
+   "clarity": "Terms are defined as they appear: origin as scheme, host and port; iframe as 'another site's page, inside yours'; syscall as 'requests to the kernel'. Each line is one idea and most sentences are speakable. HttpOnly is shown but never explained, which muddies ch1, and the 'copies' that ch4 charges for are never named or drawn.",
+   "story": "The arc is clear: ch1 sets the problem as your authority running someone else's code, ch2 builds the wall, ch3 assembles it, ch4 prices it, and ch5 generalises it and returns to agents. The ch1 README 'dangerous' warning pays off in ch3's 'type the word dangerous' flag, and the chapter 4 question is answered in chapter 5. The closing line, 'an agent you cannot contain is an agent you cannot verify', is worth remembering. The ch1 'knife' metaphor is never reprised.",
+   "visual": "Frames are legible at the stage size, the captions are readable, and the wall, pinhole, credentialless iframe and virtual server diagrams carry their ideas (ch2 at 1:34 with the crack in the wall is a good example). Ch4 is weaker: the tags on a wall and a red dotted pipe do not show what they mean, and at 0:29 a copied file list overlaps the source list. Ch5's OS picture reuses browser labels, and the clean last frames are good.",
+   "sync": "Labels appear 0.1 to 0.4 s after the word they name and nothing appears early, which is strong. Motion lands on the words: the bank and webmail grid at 1:32, 'any page that embeds it can send it code' at 1:35, the service-worker GET at 1:44. The holds are minor: the empty wall at 2:01 to 2:06 and the still frames at 0:36 to 0:41 in ch4. The 60-second wait is compressed to about 8 s under a small 'sped up' caption at 0:49.",
+   "sound": "Pace is 131 to 172 wpm, usually 150 to 160, with no slips, steady loudness at about -17 LUFS and pauses near 1.1 s. Identifiers are spoken as words ('create runtime', 'generate sandbox files', 'dangerously-allow-same-origin'). Some sentences run past 30 words, such as ch4 at 0:00 and ch5 at 0:33.",
+   "curiosity": "The planted question, 'is this shape unique to browsers?', is answered in ch5 by a list of OS names rather than a sharper question. The ch3 edge case and the cited file and line numbers make a reader want to open the code. The ch5 closing line gives the reader a usable mental model."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.31,
+   "scores": {
+    "accuracy": 5.5,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 4,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

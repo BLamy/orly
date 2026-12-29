@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
+import { Component, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { GitbookStreamdown } from '@brett_lamy/docstream';
 import { VizEmbed } from '@brett_lamy/docstream/viz';
 import '@brett_lamy/docstream/styles.css';
@@ -294,7 +294,29 @@ function BlogDocument({
   );
 }
 
-export function BlogPanel({ base, onAvailable }: { base: string; onAvailable?: (has: boolean) => void }) {
+/** An article that can't be rendered must not take the video above it down with it: the page used to go blank. */
+class ArticleBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(e: unknown) {
+    console.error('[blog] the article can not be shown', e);
+  }
+  render() {
+    return this.state.failed ? <p className="bp-article-failed">This article can’t be shown right now. The video plays as usual.</p> : this.props.children;
+  }
+}
+
+export function BlogPanel(props: { base: string; onAvailable?: (has: boolean) => void }) {
+  return (
+    <ArticleBoundary key={props.base}>
+      <Article {...props} />
+    </ArticleBoundary>
+  );
+}
+
+function Article({ base, onAvailable }: { base: string; onAvailable?: (has: boolean) => void }) {
   const [markdown, setMarkdown] = useState<string | null>(null);
   const [timingByScene, setTimingByScene] = useState<Record<string, BlogTiming>>({});
   const [missing, setMissing] = useState(false);

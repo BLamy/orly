@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
 import { checkPlan, otherWords, plain, quoteFound } from './book-plan.mjs';
+import { deadSpots, frameAt } from './dead-spots.mjs';
 import { gradedBy, respelled, roundsOf } from './grade-book.mjs';
 import { misheard, placeOf, stillSo } from './listen.mjs';
 import { CALM, captionWords, paced, planSplice, readAgain, reuse, speed, tempoOf, wordTimes } from './narrate-book.mjs';
@@ -140,6 +141,7 @@ test('a book may be planned again, but not take the place of another', () => {
 
 test('a caption that was changed without its spoken form is caught', () => {
   assert.deepEqual(otherWords('Vidu led on ASVspoof 5, by 37 to 25.', 'Vee-doo led on A S V spoof five, by thirty-seven to twenty-five.'), []);
+  assert.deepEqual(otherWords('That is why almostnode ships it.', 'That is why almost node ships it.'), []);
   assert.deepEqual(otherWords('The first test was the painting step alone.', 'The first test judged only the painter.'),
     [{ say: 'was', voice: 'judged only' }, { say: 'painting step alone', voice: 'painter' }]);
   assert.deepEqual(otherWords('Vidu led in both tests.', 'Vee-doo led in both tests. The rest is open.'), [{ say: 'nothing', voice: 'The rest is open' }]);
@@ -223,6 +225,8 @@ test('only reworded lines are recorded again', () => {
   assert.deepEqual(reuse(old, ['one', 'TWO', 'three', 'four', 'five']), [0, null, 2, 3, 4]);
   assert.deepEqual(reuse(old, ['one', 'three', 'four', 'new', 'five']), [0, 2, 3, null, 4]);
   assert.deepEqual(reuse(old, old), [0, 1, 2, 3, 4]);
+  // a caption that only gets its apostrophe sounds as it did; “we’ll” and “well” don't sound alike
+  assert.deepEqual(reuse(['Here are the papers numbers.', 'Well see.'], ["Here are the paper's numbers.", "We'll see."]), [0, null]);
   // most of the chapter is new: better read in one go
   assert.equal(reuse(old, ['a', 'b', 'c', 'd', 'five']), null);
 });
@@ -457,11 +461,13 @@ test('a sign, a decimal without its zero, and numbers in a row are read the way 
     ['It was parked in the low nineties, then the nineteen eighties.', 'It was parked in the low 90s, then the 1980s.'],
     ['They only stretch: ×3 and ×2. Area ×6, the determinant.', 'They only stretch. X3 and X2. Area x6 on the determinant.'],
     ['GPT-4o tried a two hundred task subset once.', 'GPT40 tried a 200 task subset once.'],
+    ['It has a hole in it, the word bech thirty two, a blank.', 'It has a hole in it, the word Betch32, a blank.'],
     ['It slides out the green chute into the queue, thirty-two tall.', 'It slides out the green shoot into the Q, 30 too tall.'],
   ];
   for (const [script, heard] of same) assert.deepEqual(slips(script, heard), [], heard);
   const wrong = [
     ['Kind thirty thousand seventy eight is a blank slot.', 'Kind378 is a blank slot.', 'kind thirty thousand seventy eight → kind378'],
+    ['It has a hole in it, the word bech thirty two, a blank.', 'It has a hole in it, the word Betch33, a blank.', 'bech thirty two → betch33'],
     ['The slope is about minus point zero five.', 'The slope is about -.5.', 'minus point zero five → 0.5'],
     ['Log-decay stops at negative five.', 'Log decay stops at 5.', 'negative five → 5'],
     ['One block has dimension n over two.', 'One block has dimension n 2.', 'over two → 2'],
@@ -484,6 +490,30 @@ test('a hearing kept from an earlier run loses the slips today\'s listener expla
   const kept = (heard) => [{ words: heard.split(' ').map((w, i) => [w, i, i + 1]), differences: [{ at: 1, script: 'twenty six oh seven point one three two eight five', heard: '2607.13285', slip: true }] }];
   assert.equal(readAgain(kept('Archive 2607.13285.'), [text])[0].differences.length, 0);
   assert.equal(readAgain(kept('Archive 2617.13285.'), [text])[0].differences.length, 1);
+});
+
+test('a recording is searched for bytes that look like frames of another kind', () => {
+  // MPEG 1 layer 3 at 96 kbit/s, 44.1 kHz, one channel, as narrate-book.mjs writes it
+  const own = [0xff, 0xfb, 0x70, 0xc0];
+  const { size, seconds, channels } = frameAt(Buffer.from(own), 0);
+  assert.deepEqual([size, Number(seconds.toFixed(4)), channels], [313, 0.0261, 1]);
+  const sound = (extra = {}) => {
+    const b = Buffer.alloc(size * 40);
+    for (let i = 0; i < 40; i++) b.set(own, i * size);
+    for (const [at, bytes] of Object.entries(extra)) b.set(bytes, Number(at));
+    return b;
+  };
+  assert.deepEqual(deadSpots(sound()), []);
+  // 24 bytes long, two channels: three in a row, inside the tenth frame
+  const other = [0xff, 0xf3, 0x14, 0x00];
+  const step = frameAt(Buffer.from(other), 0).size;
+  const inside = 10 * size + 50;
+  assert.equal(frameAt(Buffer.from(other), 0).channels, 2);
+  assert.deepEqual(deadSpots(sound({ [inside]: other, [inside + step]: other })), [], 'two are not enough');
+  assert.deepEqual(deadSpots(sound({ [inside]: other, [inside + step]: other, [inside + 2 * step]: other })), [0.26]);
+  // two that end where the next real frame begins are three in a row as well; one is followed by two real ones, and does no harm
+  assert.deepEqual(deadSpots(sound({ [11 * size - 2 * step]: other, [11 * size - step]: other })), [0.26]);
+  assert.deepEqual(deadSpots(sound({ [11 * size - step]: other })), []);
 });
 
 test('a word that is only missing, or only added, is heard again in its own seconds', () => {

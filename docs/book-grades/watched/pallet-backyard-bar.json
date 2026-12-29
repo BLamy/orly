@@ -1,427 +1,407 @@
 {
  "slug": "pallet-backyard-bar",
  "title": "The Pallet Bar",
- "gradedAt": "2026-12-25",
+ "gradedAt": "2026-12-29",
  "fingerprint": "ee5181b6a8167d1b",
- "watchedAt": "2026-12-25T23:12:27.590Z",
+ "watchedAt": "2026-12-29T08:18:11.352Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
+ "gradedAgain": {
+  "previousMean": 7.19,
+  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
+ },
  "scores": {
   "accuracy": 5.5,
   "depth": 6.5,
   "clarity": 7.5,
-  "story": 8,
-  "visual": 7,
+  "story": 7.5,
+  "visual": 7.5,
   "sync": 8,
   "sound": 8,
-  "curiosity": 7
+  "curiosity": 7.5
  },
- "mean": 7.19,
+ "mean": 7.25,
  "pass": false,
  "notes": {
-  "accuracy": "Most numbers tie out: 47 + 12 + 6 = 65 (ch3 0:22), and the pallet and stool heights match their quotes. Several claims go past their sources: 'stain is colour, not armour' (ch4 0:37) when the cited source says many exterior stains carry water repellents and UV absorbers; the wicking claim (ch4 1:20) cites an additive quote that says nothing about ground moisture; and 'a pallet is half air' (ch3 1:03) has no source. The 17.5-in side tops (ch3 0:49) also cannot span the two-foot wings (ch2 1:15).",
-  "depth": "The mechanisms are present but thin: the shear-wall idea is sourced and stated (ch2 1:27 to 1:55), and the overhang and stool arithmetic is sound (ch3 0:22, ch1 1:04). The top's stiffening role gets one sentence (ch3 1:34), and trade-offs are missing. Pallet choice never mentions checking the heat-treated (HT) or methyl-bromide (MB) stamp (ch1 0:13), which matters for a bar people lean on.",
-  "clarity": "Sentences are short and speakable, each beat carries one idea, and the stage names parts ('stringer: the thick runner', 'the face of the bar', 'side', 'top') as they are described. Weak spots: ch1 1:41-1:54 says the 40 in height 'is the gap that a bar stool needs to slide underneath', which blurs bar height with the space under the overhang; ch4 2:05 says 'epoxy is no escape' without ever introducing epoxy.",
-  "story": "One arc runs through all four chapters: choose the parts, make a U, tie it with a top, protect it. Planted questions pay off: 'Which pallet?' (ch1 0:11) is answered by 'The one' (ch1 1:06), and 'needs a top' (ch2 2:01) is answered by the top in ch3. Each chapter ends on a hook ('next: weather', 'next: joinery'). The final recap is a list rather than a line worth remembering.",
-  "visual": "The frames are legible and share one visual language: dimension arrows, check marks, red 'too short' and 'gap: nothing', and clean last frames. The weakest pictures are the lean test (ch2 1:34 to 1:41), where a flat pallet slides and then rotates rather than a standing panel tipping, and the ch3 tie arcs (1:34 to 1:41), which show no load path. The 'box with no lid' icon (ch3 1:30) is a flat parallelogram.",
-  "sync": "Strong. Picture and voice are within 33-43 ms in all four chapters, and stage labels appear 0.2-0.8 s after the word they show. The '47 + 12 + 6 = 65' build-up (ch3 0:25-0:34) tracks the spoken sum step by step, and nothing sits still for long (0% of each chapter). The bottle opener arrives on the right word but in the wrong place, which counts against visual, not sync.",
-  "sound": "Pace is 149 to 153 wpm over each chapter and about 168 wpm per line, inside the 110 to 170 band. Loudness holds at about -17 LUFS, there are no slips, and no pause is longer than 1.6 s. The caveat is that 4 to 6 lines per chapter were hurried and then stretched to 168 before timing, so the stretch may be audible on those lines.",
-  "curiosity": "Good hooks: why a bar is 40 inches tall, how a top stiffens a box, and why stain and varnish behave differently. The question a careful viewer would ask next, why 6-inch boards and how to check a pallet's treatment, is never raised, and 'next: joinery' is a promise rather than a question."
+  "accuracy": "The arithmetic holds: 47 + 12 + 6 = 65 (ch3 0:25 to 0:36), the 32-in pallet against the 34 to 36 in counter (ch1 0:28), and the 40-in height against the 40 to 42 in bar height (ch1 1:47). Several claims fail their sources. Ch4 1:20 to 1:32 (lawn sinks, wicks water) cites a quote about stain additives that says nothing about ground contact, yet the line is marked verified. Ch3 1:34 to 1:41 says the top ties the pallets so the wings can't swing freely, but its own diaphragm source says a board top is not a full panel. Ch4 2:10 to 2:26 pins the epoxy warning to a Varathane top.",
+  "depth": "The mechanisms are real: a wall resists loads in its own plane (ch2 1:27 to 1:55), stringers rather than deckboards decide where screws bite (ch2 1:06, ch3 1:03 to 1:17), and the 8-in overhang is tied to body size (ch3 0:36 to 0:48). It stops short of what an expert would check first. Ch1 0:13 to 0:52 has the viewer pick pallets with no mention of the heat-treated (HT) or methyl-bromide-fumigated (MB) stamp, and no fastener sizes or counts appear anywhere. The claim that screws alone let the wings swing (ch3 1:21) is asserted, not explained.",
+  "clarity": "Sentences are short and speakable, and each beat carries one idea. The ch3 sum builds one term at a time (ch3 0:25 to 0:36). Two slips cost a little. The same member is called the thick runner at ch2 1:06 and the thick post at ch3 1:13. The U is '47 inches across the face' at ch2 1:15, but ch3 0:22 makes it 47 + 6 + 6, so a newcomer has to reconcile 47 with 59.",
+  "story": "The arc runs pick, then frame, then top, then finish and patio, and each chapter ends on a hook: 'what decides whether it survives its first winter' (ch3 1:43) and 'next: joinery' (ch4 2:23). The ch1 theme of patience at the pile is not called back. The winter question is answered by coatings and ground prep, which is a reasonable payoff but not a sharp one.",
+  "visual": "Most frames are clean and carry the idea: the pallet-selection grid (ch1 0:42 to 1:04), the 47 + 12 + 6 build (ch3 0:25 to 0:36), and the wing-push diagram (ch2 1:42 to 1:55). The weak frames are these. At ch4 1:50 to 1:57 the bottle opener stands on the right stool's seat, not on the bar front as the line says. The side tops at ch3 0:58 to 1:17 are 17.5 in long on wings drawn two feet deep. The 'look straight down' at ch2 0:00 is an oblique view. At ch2 1:37 to 1:42 the panel lies flat and then stands upright, so the tip reads backwards.",
+  "sync": "Labels arrive 0.2 to 0.8 s after the word they name (medians by chapter), and by the tool's test none is late. The 47, +12, +6 and = 65 build lands on the spoken terms (ch3 0:25 to 0:36), and 'elbows above' appears with 'elbows' at ch3 0:45. Motion lands on the words: the lawn tilt at ch4 1:24 to 1:32 and the wing push at ch2 1:42 to 1:55. The miss is in what the label points at, not its timing: the epoxy label sits on the Varathane top at ch4 2:10 to 2:26.",
+  "sound": "Pace is 149 to 153 wpm per chapter, mostly near 168, and it stays even. There are no slips, no music to fight the voice, and clean loudness (about -17 LUFS, peaks near -1.8 dB). Identifiers are spoken out ('forty-seven inches', 'three and a half'). Ch3's line range reaches 185 wpm, above the 170 ceiling, and the hurried lines were time-stretched before measurement, so the audible result there is untested.",
+  "curiosity": "The idea that the U is a fence panel and not furniture (ch2 1:27 to 1:42), with the shear-wall framing, leaves a usable mental model. The episode ends on a next-episode hook that works. Nothing in the book opens a sharper question than 'will it survive the winter', and the sources are only listed, not offered as a next step."
  },
  "issues": [
   {
    "chapter": 1,
    "at": "0:13",
    "severity": "major",
-   "problem": "The pallet advice never says to check the stamp for heat-treated (HT) versus methyl-bromide (MB) treatment. For a bar people lean on, that is the most important check for a salvaged pallet.",
-   "fix": "Add one line: look for the HT stamp, and avoid MB-treated pallets.",
+   "problem": "The book sends the viewer to pick reclaimed pallets for a bar people will eat and drink at, with no mention of checking for the heat-treated (HT) stamp or avoiding methyl-bromide-fumigated (MB) pallets.",
+   "fix": "Add one line on reading the stamp, and say to skip MB-fumigated pallets.",
    "grader": 1
   },
   {
    "chapter": 1,
-   "at": "0:13",
+   "at": "0:41",
    "severity": "major",
-   "problem": "The six-inch cross-board spec is never justified. Its own source says the standard deckboard is about 3 1/4 in and that 3.5 in is an ordinary pallet, so the spec asks the viewer to hunt for an unusual part and the reason is missing.",
-   "fix": "Give the reason for six-inch boards (for example, fewer boards to screw and a wider bearing for the top), or drop the number and say that wide boards are rare and worth looking for.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "1:04",
-   "severity": "major",
-   "problem": "Picks the pallet on size, board width and condition alone and never mentions the treatment mark (heat-treated HT versus methyl-bromide MB) or a chemical smell. That check decides whether a reclaimed pallet should be used at all, and this bar is leaned on and drunk from.",
-   "fix": "Add a beat before 'Which leaves one' that says to reject any pallet marked MB or smelling of chemicals and to use one marked HT, with a note on where the mark is.",
+   "problem": "The stage labels the front pallet '48 x 40 in right size' while the dimension bar above it reads 47 in and the spoken spec is forty-seven inches (frames 42.2 to 52.7).",
+   "fix": "Label it 47 x 40 in, or drop the 48 label.",
    "grader": 2
   },
   {
    "chapter": 1,
    "at": "0:13",
    "severity": "major",
-   "problem": "The pallet choice never mentions the heat-treatment (HT) versus methyl-bromide (MB) stamp, the first safety check for reclaimed pallets. The screws are never described as corrosion-resistant, and the screw lines in ch2 and ch3 do not mention it either.",
-   "fix": "Add one line at the spec step to check for the HT stamp and reject MB-marked pallets, and say the fasteners are exterior-rated (galvanized or stainless).",
-   "grader": 3
+   "problem": "The pallet chapter never tells the viewer to check reclaimed pallets for chemical-treatment stamps (heat-treated HT versus methyl bromide MB) before sanding or building with them, which is the first safety question for salvage wood.",
+   "fix": "Add one beat on reading the stamp and choosing HT pallets over MB ones, sourced to an IPPC or treatment reference.",
+   "grader": 2
   },
   {
-   "chapter": 2,
+   "chapter": 3,
    "at": "1:34",
    "severity": "major",
-   "problem": "The lean test shows the pallet lying flat and sliding, then rotating upright. It never shows a standing panel tipping, which is the point of the line.",
-   "fix": "Start with the panel standing on its edge, push its top corner, and show it rotating about its base. Then add the wing as the second frame.",
+   "problem": "The narration says the top 'ties all three pallets together, so the wings can't swing freely' as settled fact. Its own diaphragm source says diaphragms are plywood or OSB, and the book's paraphrase concedes a screwed plain top is not a full panel.",
+   "fix": "Say the boards tie the pallets but are not a full panel, or add a plywood or OSB sheet or a diagonal brace on screen and in the narration.",
    "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:32",
-   "severity": "major",
-   "problem": "'The top ties all three pallets together, so the wings can't swing freely' overclaims. The book's own source says a plain screwed-down top only helps tie the pallets and is not a full panel.",
-   "fix": "Say the top helps resist the swing, and that a stiff panel such as plywood or OSB is what does the tying properly. Show the wing held by the screws, not a sweep of arcs.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:49",
-   "severity": "major",
-   "problem": "The side tops are 17.5 in long, but each wing is two feet (24 in) deep (ch2 1:15), so a top cannot cover it. One board 19 in wide is also not a standard lumber size.",
-   "fix": "Make the side tops match the wing depth plus overhang, and specify plywood or a glued panel for them.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:03",
-   "severity": "major",
-   "problem": "'A pallet is half air' is a numeric claim with no source, and the deck gaps the book's own sources describe do not clearly support 'half'.",
-   "fix": "Cite a measurement for the open area of a deck, or say 'a pallet top has gaps between its boards' and show them.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:49",
-   "severity": "major",
-   "problem": "The side tops are given as 17.5 x 9.5 in, one per wing, but the wings are two feet (24 in) deep: ch2 1:15 says 'two feet deep on each wing' and the 2 ft label appears at 1:58. A 17.5 in top leaves about 6.5 in of each wing bare, so a builder following the spec would get the bar wrong.",
-   "fix": "Make the wing top 24 in long (and re-check the board needed), or change the wing depth to 17.5 in, and show the same dimension on the stage at both points.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "1:32",
-   "severity": "major",
-   "problem": "Says the top 'ties all three pallets together, so the wings can't swing freely', but the source it cites calls a plain screwed-down top a partial tie, not a full panel, and says diaphragms are usually plywood or OSB. The book never says what the top is made of or that it is not rigid.",
-   "fix": "Say the top stiffens the joint but does not make it rigid; name the sheathing (plywood or OSB) that would, or add a diagonal brace, and soften 'can't swing freely'.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "1:03",
-   "severity": "major",
-   "problem": "The two side tops ('2 pieces: 17.5 x 9.5 in') vanish at about 1:02 with no placement shown. In no frame of ch3 or ch4 does a board sit on a wing, so the built bar shows open, hollow wing ends while the narration says 'one for each wing'.",
-   "fix": "Animate each side top lowering onto its wing before the front top goes on, and show the wing covered in every built frame.",
-   "grader": 3
   },
   {
    "chapter": 3,
    "at": "0:58",
    "severity": "major",
-   "problem": "Ch2 cuts each side pallet to two feet (ch2 0:25), so each wing is 24 in deep. The side tops are 17.5 in long and cannot cover a 24-in wing, and nothing explains the gap.",
-   "fix": "Re-dimension the side tops to the wing depth, or state that the top covers only part of the wing and why that is enough.",
-   "grader": 3
+   "problem": "Chapter 2 says each wing is two feet deep (24 in), but the side tops are 17.5 in long. The stage shows them covering only the front of each wing, and the roughly 6.5-in gap at the back is never addressed.",
+   "fix": "Make the side tops 24 in long, or show the gap and how it is closed.",
+   "grader": 1
   },
   {
-   "chapter": 4,
-   "at": "0:37",
+   "chapter": 3,
+   "at": "1:32",
    "severity": "major",
-   "problem": "'Stain is colour, not armour' overgeneralises. The cited source says many exterior stains include water-repellent additives and UV absorbers, so a viewer learns something untrue about exterior stain. The 'sides: stain only' choice rests on it.",
-   "fix": "Say that plain stain is mostly colour, that exterior stains add repellents and UV absorbers, and that the viewer should check the label. Then justify leaving the sides stain-only.",
-   "grader": 1
+   "problem": "'Put the top back on and it ties all three pallets together... The top is structure, not decoration' overstates the cited diaphragm source, which says diaphragms are usually plywood or OSB. The book's own paraphrase says a screwed-down top 'is not a full panel', and the narration drops that caveat.",
+   "fix": "Say the top braces the wings partly, or add that a plywood or OSB top would tie them fully.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "'Put the top back on and it ties all three pallets together, so the wings can't swing freely. The top is structure.' The only cited source says diaphragms are plywood or OSB and that a plain screwed top is not a full panel. The screwed-board top shown is not that.",
+   "fix": "Say the top adds some stiffness and that real bracing needs sheathing (plywood or OSB) nailed or screwed on every member. Cite that, and drop the claim that the top ties the wings.",
+   "grader": 3
   },
   {
    "chapter": 4,
    "at": "1:20",
    "severity": "major",
-   "problem": "The claim that a bar on lawn sinks, rocks and wicks water up into the wood is cited to a quote about additives. The quote says nothing about ground contact or wicking.",
-   "fix": "Cite a source on ground-contact moisture and wood decay, or drop the wicking claim.",
+   "problem": "The line 'a bar set straight on lawn sinks, rocks, and wicks water' is marked verified, but its quote (exterior stains carry water-repellent additives) says nothing about ground contact, sinking or wicking.",
+   "fix": "Cite a source on ground-contact moisture and decay, or drop the 'verified' label and soften the causal claim.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "2:05",
+   "at": "2:10",
    "severity": "major",
-   "problem": "The UV-topcoat warning, 'every one to three years', is cited to epoxy, but the bar top is Varathane and the sides are stain only. The picture puts 'UV topcoat: every 1 to 3 years' over the whole bar, so a viewer cannot tell which surface needs recoating.",
-   "fix": "Say which surfaces need the UV coat and which product to use for each. Cite a source for the outdoor durability of varnish and stain.",
+   "problem": "'Epoxy yellows in sun' and 'UV topcoat every 1 to 3 years' are drawn over the Varathane bar top. The narration says epoxy, so a viewer cannot tell whether their Varathane needs a UV coat.",
+   "fix": "State whether the chosen topcoat is UV-stable, and label the warning as an epoxy-only note, not a note on the bar top.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:50",
+   "severity": "major",
+   "problem": "The line says the bottle opener is 'screwed to the front', but from 1:50 to 1:57 the opener stands on the right stool's seat.",
+   "fix": "Draw the opener on the front face with visible screw heads, or change the line to match what is shown.",
    "grader": 1
   },
   {
    "chapter": 4,
    "at": "0:37",
    "severity": "major",
-   "problem": "'Stain is colour, not armour' and the water ring that 'you cannot wipe off' are presented as general, but the cited source says many exterior stains include water repellents and UV absorbers. The book never says which kind of stain it means, so a viewer may skip stain that would protect the wood.",
-   "fix": "Say that plain stain gives little protection, that exterior stains with water repellent and UV absorbers do more, and that the ring is typical of a plain stain on bare grain, then point to the label.",
+   "problem": "'Stain is colour, not armour' is stated flatly, but the cited page says many exterior stains add water repellents and UV absorbers. The viewer is told a fact the source qualifies.",
+   "fix": "Say which kind of stain is used, or state the limit: unsealed stain gives no water protection, while exterior stains with repellents give some.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The Varathane block shows dark streaks running down into the wood at the same scale as the stain streaks, which contradicts 'a film that sits on top of the wood rather than inside it' (frames 52.7 to 61.0).",
+   "fix": "Draw the film as a separate layer above the wood with no streaks below it, and label 'inside the wood' only on the stain block.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "major",
+   "problem": "'A bar set straight on lawn sinks, rocks, and wicks water up' is marked verified, but its quote is about exterior stain additives and says nothing about ground moisture, lawn or wicking. The on-stage 'Lawn: soft, uneven, wet' is unsourced too.",
+   "fix": "Cite a source on ground moisture wicking into timber, or mark the line inferred.",
    "grader": 2
   },
   {
    "chapter": 4,
    "at": "2:11",
    "severity": "major",
-   "problem": "The on-screen 'UV topcoat: every 1 to 3 years' sits on the finished bar, which is stained and varnished, but the narration (2:08 to 2:13) makes this an epoxy point. A viewer will read it as a rule for this bar.",
-   "fix": "Name the epoxy in the label, or tie the recoat interval to the varnish's own instructions, and keep the 1 to 3 year figure attached to its source.",
+   "problem": "The on-screen label 'UV topcoat: every 1 to 3 years' stays over the finished bar from 2:11 to the end. Its source (TotalBoat) is about epoxy, but the build uses stain and Varathane, and the sides are stain only.",
+   "fix": "Attach the 1 to 3 year figure to epoxy only, or cite a source for the Varathane top's recoat interval. Otherwise label the top as 'check the can's exterior rating' and drop the number from the closing frames.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:53",
+   "at": "1:20",
    "severity": "major",
-   "problem": "On the 'Bar top: Varathane' block, dark drips still run down into the wood under the film from 0:53 to 1:19, the same as the stain drips, while the narration says the film sits on top rather than inside.",
-   "fix": "Remove the inside drips from the Varathane block so only the pale film sits on top; keep the drips for the stain only.",
+   "problem": "The line 'a bar set straight on lawn sinks, rocks, and wicks water up into the wood beneath its stain' is marked verified, but its quote is about water-repellent additives in exterior stains. The quote does not support lawn contact or wicking.",
+   "fix": "Cite a source about ground contact and moisture wicking in wood (or mark the line as inferred), and stop attaching a stain-additives quote to it.",
    "grader": 3
   },
   {
    "chapter": 1,
-   "at": "0:41",
+   "at": "1:47",
    "severity": "minor",
-   "problem": "The label '48 × 40 in, right size' sits over a spec that says 47 inches.",
-   "fix": "Label the pallet 47 × 40 in, or say 'about 47'.",
+   "problem": "The 40-in height is the counter, not the gap. The stool gap is the 10 to 14 inches between the seat (28 to 30 in) and the 40 to 42 in top, so 'the gap a bar stool needs' is loose.",
+   "fix": "Say the 40-in top sets the counter height and the stool slides under the overhang with room to spare.",
    "grader": 1
   },
   {
    "chapter": 1,
    "at": "0:41",
    "severity": "minor",
-   "problem": "The label '48 x 40 in, right size' sits beside a '47 in' dimension on the same frames, and the spec says 47 in.",
-   "fix": "Label the pallet 47 x 40 in, or say that 48 in is the standard length and 47 in is close enough.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "1:41",
-   "severity": "minor",
-   "problem": "'Forty inches of height ... is the gap that a bar stool needs to slide underneath' blurs bar height (40-42 in) with the space below the overhang. The sourced seat height (28-30 in) leaves about 10-12 in of clearance.",
-   "fix": "Say that the stool seat sits 10 to 12 inches below the top, so it slides under the overhang.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:52",
-   "severity": "minor",
-   "problem": "Narrow deckboards are said to leave 'less solid wood to drive a screw into', but ch2 says the screws go through the stringers, not the boards. The viewer gets two different reasons for the same screws.",
-   "fix": "Say the deckboard width matters for the surface and look, and that the screws go into the stringers.",
+   "problem": "The label '48 x 40 in, right size' sits beside a '47 in' dimension on the same frame. The candidate pallet is 48 in in one label and 47 in in the other.",
+   "fix": "Label the candidate's actual size and show the 47 in spec as the target, or use one number throughout.",
    "grader": 3
   },
   {
    "chapter": 1,
-   "at": "1:18",
+   "at": "1:37",
    "severity": "minor",
-   "problem": "The saw sits on the pallet and appears to cut it while the voice says the front needs 'no cutting at all'.",
-   "fix": "Show the saw set aside, not on the pallet, during that line.",
+   "problem": "The narration and on-screen caption say 'the grey, dented, well-travelled look', but the pallet is drawn tan and brown in every frame.",
+   "fix": "Tint the pallet grey to match the words, or change the words to 'weathered'.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:00",
+   "at": "1:15",
    "severity": "minor",
-   "problem": "The narration says 'look straight down', but the 'seen from above' frames are an angled three-quarter view.",
-   "fix": "Use a true plan view, or change the words to 'look at the bar from above'.",
+   "problem": "The U is called '47 inches across the face', but chapter 3 builds the same width as 47 + 6 + 6, so the numbers a viewer is given for the same width disagree.",
+   "fix": "Say 'a 47-inch front pallet, 59 inches across with the sides' the first time the width appears.",
    "grader": 1
   },
   {
    "chapter": 2,
-   "at": "1:25",
+   "at": "1:06",
    "severity": "minor",
-   "problem": "A glowing silhouette appears beside 'open at the back' and is never explained.",
-   "fix": "Show the figure clearly as the person serving, or remove it.",
+   "problem": "The same member is labelled 'stringer: the thick runner' in chapter 2 and 'stringer: the thick post' in chapter 3.",
+   "fix": "Use one name for the stringer throughout.",
    "grader": 1
   },
   {
    "chapter": 2,
    "at": "0:00",
    "severity": "minor",
-   "problem": "'Look straight down at the bar now' shows the front pallet in a view that reads as lying flat, after ch1 ended with it standing. At 1:34, 'lean on it: it tips' again shows the pallet flat and sliding before it stands, so the tipping direction is unclear.",
-   "fix": "Show the front pallet standing in the top-down shot (a thin strip at 6 in), and in the tipping shot show the upright panel pushed out of its plane with the arrow along the direction of the fall.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "1:25",
-   "severity": "minor",
-   "problem": "A translucent grey figure appears in the open back of the U for about two seconds (1:25-1:27), unlabelled, and vanishes. It reads as a rendering glitch.",
-   "fix": "Make it a clear standing figure with a label such as 'you stand here', or cut it.",
-   "grader": 2
+   "problem": "The narration says 'look straight down' and the label says 'seen from above', but the camera is at an oblique three-quarter angle.",
+   "fix": "Use a true top-down camera for this beat.",
+   "grader": 1
   },
   {
    "chapter": 2,
    "at": "1:37",
    "severity": "minor",
-   "problem": "'Lean on it: it tips' shows the front pallet lying flat on the grid and rotating up, not standing on its edge as the narration describes.",
-   "fix": "Start the push from the standing pallet and show it tipping sideways from its base.",
+   "problem": "When the front pallet tips, it goes from upright to flat and then back to tilted upright, which reads as a reversed or glitched motion.",
+   "fix": "Animate one continuous tip-over, from upright to flat.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The stringer callout here reads 'the thick runner', but chapter 3 calls the same part 'the thick post' at 1:13.",
+   "fix": "Use one name for the part in both chapters.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says 'look straight down at the bar', but the picture for 0:00 to 0:11 is an oblique three-quarter view with the slats visible.",
+   "fix": "Show a true plan view for those seconds, or change the line to 'look down at the bar from above'.",
    "grader": 3
   },
   {
-   "chapter": 3,
-   "at": "1:30",
+   "chapter": 2,
+   "at": "1:36",
    "severity": "minor",
-   "problem": "The 'box with no lid' icon is a flat tan parallelogram that does not read as a box.",
-   "fix": "Draw an open box, or drop the icon.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:13",
-   "severity": "minor",
-   "problem": "The stringer is called 'the thick post' here and 'the thick runner' in chapter 2.",
-   "fix": "Use 'runner' in both chapters.",
-   "grader": 1
+   "problem": "The 'lean on it: it tips' animation shows the panel rotate flat onto the floor, then rise back to upright and tilt. A viewer reads that as a fall and recovery, not a tip.",
+   "fix": "Rotate the panel about its bottom edge from upright to a tilt past the balance point, and stop there.",
+   "grader": 3
   },
   {
    "chapter": 3,
    "at": "1:03",
    "severity": "minor",
-   "problem": "'A pallet is half air' is unsourced, and no figure is given for how much of the deck is gap.",
-   "fix": "Cite a figure for deck gap or soften it to 'a pallet deck has gaps between boards', and keep the screw point that depends on it.",
+   "problem": "The chapter's line range reaches 185 wpm, above the 170 ceiling of the 110 to 170 band, even after the hurried lines were slowed.",
+   "fix": "Re-record or slow the fastest ch3 line and check it on the measured recording.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'One board, cut straight down the middle, gives two pieces of 17.5 by 9.5 in' implies a board about 19 by 35 in, which is not stock lumber, and the one bought item is never specified.",
+   "fix": "State the bought board (size or type, for example a plywood sheet) and check the cut arithmetic against it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 17.5 in wing tops sit on 2 ft (24 in) wings, so about 6.5 in of each wing is left uncovered, and nothing explains this.",
+   "fix": "Show or say where the wing top sits, or change its length to match the wing.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'A pallet is half air' is a numeric-sounding claim with no source in the list.",
+   "fix": "Source it, or drop it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "The 'next: weather' label is partly covered by snow particles in frames from 1:48 to 1:51.",
+   "fix": "Keep the weather overlay out of the label zone.",
    "grader": 2
   },
   {
    "chapter": 3,
    "at": "1:03",
    "severity": "minor",
-   "problem": "'A pallet is half air' has no source; the ch3 sources cover only lines 2, 6 and 7.",
-   "fix": "Cite a source for the open-space figure, or drop the number and state the reason directly.",
+   "problem": "'A pallet is half air' is a figure with no source. The gaps in a standard deck are closer to 40 percent of the face.",
+   "fix": "Source the figure or replace it with 'a pallet is mostly gaps'.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "1:32",
+   "at": "0:49",
    "severity": "minor",
-   "problem": "The top is said to tie the three pallets so the wings cannot swing. The cited source says diaphragms are usually plywood or OSB, and nothing quantifies what a screwed board adds.",
-   "fix": "Say how much a screwed board helps, or name the sheathing a real tie needs, and cite it.",
+   "problem": "'One board, cut straight down the middle, gives two pieces of 17.5 by 9.5 in' implies a board about 19 in wide, which is not a stock lumber width. The 17.5 in length also covers less than the 2 ft wings from ch2 at 0:25.",
+   "fix": "Say the pieces come from a plywood sheet offcut, and state how the wing tops sit relative to the 24 in wings.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:32",
+   "at": "0:37",
    "severity": "minor",
-   "problem": "The patio stones go straight onto levelled soil, but the cited guidance calls for a compacted gravel sub-base.",
-   "fix": "Add the gravel base to the sod-and-level sequence.",
+   "problem": "'Water goes into the grain and leaves a ring you cannot wipe off' has no source. The source cited on that line says exterior stains carry water-repellent additives, which cuts against the claim as worded.",
+   "fix": "Source the claim, or soften it to say a wet glass can leave a ring on stained wood.",
    "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "2:05",
-   "severity": "minor",
-   "problem": "'Epoxy is no escape' names epoxy with no earlier mention. The 1-3 year UV-topcoat figure comes from an epoxy source, but the stage puts it on the Varathane bar top, which the book never says is UV-rated.",
-   "fix": "Introduce epoxy as the alternative when the varnish is explained, and say which topcoat the bar top actually has and whether it is UV-rated.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "1:50",
-   "severity": "minor",
-   "problem": "The bottle opener sits on a stool seat in the frames from 1:50 to 1:57, though the narration says it is 'screwed to the front'.",
-   "fix": "Put the opener on the bar front at top height in those frames, or delay the stool beat until the opener is on the face.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "2:13",
-   "severity": "minor",
-   "problem": "The closing tally ('three pallets, one shelf, one bought board and three coats of stain') leaves out the stools, the Varathane, the patio stones and the screws that the chapters use, so it reads as the full bill.",
-   "fix": "Call it 'the main materials' or add the missing items to the tally.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "1:20",
-   "severity": "minor",
-   "problem": "'Wicks water up into the wood beneath its stain' is cited to the stain-additives page, which does not say this.",
-   "fix": "Cite a source on ground moisture wicking into timber, or soften the line.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "1:50",
-   "severity": "minor",
-   "problem": "The bottle opener, which the voice says is screwed to the front of the bar, is drawn standing on the seat of the right-hand stool.",
-   "fix": "Place the opener on the bar's front face at the height the voice names.",
-   "grader": 3
   },
   {
    "chapter": 4,
    "at": "0:42",
    "severity": "minor",
-   "problem": "The water glass overlaps the title 'Stain is colour, not armour' from about 0:42 to 0:46.",
-   "fix": "Move the title above the glass, or lower the glass.",
+   "problem": "The glass rim sits over the word 'armour' in the 'Stain is colour, not armour' title (frames 42.7 and 46.1).",
+   "fix": "Move the glass or the title so they don't overlap.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:51",
+   "severity": "minor",
+   "problem": "The bottle opener reads as resting on the right stool's seat in frames from about 1:51 to 2:04 rather than screwed to the front face of the bar. At this size it is hard to be sure.",
+   "fix": "Lift the opener clearly onto the front face, or move it so it can't be read as sitting on the seat.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:57",
+   "severity": "minor",
+   "problem": "The 'UV topcoat every 1 to 3 years' interval comes from an epoxy source, but the bar is finished with Varathane and stain, whose UV protection the book never states. The stage labels the bar itself.",
+   "fix": "Say which finish needs the UV topcoat and where that interval applies.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "'Epoxy is no escape' introduces epoxy, which the build never uses, and never explains what Varathane is or whether it is outdoor-rated.",
+   "fix": "Name the top's finish directly ('a clear film finish such as Varathane') and say whether it needs an exterior grade, or drop the epoxy aside.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "2:23",
+   "at": "0:53",
    "severity": "minor",
-   "problem": "The final frame stacks a summary list, a UV label and a 'next: joinery' dashed line over the picture, so there is no clean last frame.",
-   "fix": "End on the bar alone and move the summary into the narration or a title card.",
+   "problem": "The sides get stain only and the chapter never says why vertical wood needs no film. The viewer is left to guess whether the sides are exposed.",
+   "fix": "Add one sentence on why the top needs the film (water pools and beads there), and one on the sides (less direct wetting) with a source, or say the sides are exposed and what to do about it.",
    "grader": 3
   }
  ],
- "bestMoment": "Chapter 3 at 0:22 to 0:36: the 65-inch top is added up on screen as the narration says it, 47 for the front, then +12 for the two side pallets, then +6 for the overhangs. The arithmetic is correct and each label lands on its word, so the picture is doing the explaining.",
- "confidence": "High on sync, pacing and legibility, which I read from the frames and measurements. Medium on accuracy: I judged the source quotes as given and did not open the sources, and the wing-length issue depends on the stated two-foot wings. I did not hear the audio, so sound is judged from the measured figures and transcription notes. I did not use the grader-*.jsonl files in the folder, so this is an independent read.",
+ "bestMoment": "Chapter 2 at 1:42 to 1:55. The push arrow lands on a wing and the whole U twists around the corner while 'they keep it upright' appears on screen. One picture shows why the sides are structure and not storage, and the words, arrow and label arrive together.",
+ "confidence": "Medium-high. I read all 28 pages and all 12 one-second sheets. The wing-depth and bottle-opener findings rest on the frames as shown at reduced size. I could not hear the recording, so the sound score rests on the measured pace, loudness and slip counts. The hurried lines were time-stretched before measurement, so their audible artefacts are unjudged. I did not open the grader-*.jsonl files in the watched folder, or evidence.json, which the brief did not ask for.",
  "each": [
   {
    "accuracy": 5.5,
    "depth": 6.5,
-   "clarity": 8,
+   "clarity": 7.5,
    "story": 8,
-   "visual": 7,
-   "sync": 8.5,
+   "visual": 7.5,
+   "sync": 8,
    "sound": 8,
-   "curiosity": 6.5
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
   },
   {
    "accuracy": 5.5,
-   "depth": 6,
-   "clarity": 7.5,
-   "story": 7.5,
-   "visual": 7,
-   "sync": 8,
-   "sound": 7.5,
-   "curiosity": 7
-  },
-  {
-   "accuracy": 7,
    "depth": 6.5,
    "clarity": 7.5,
-   "story": 8,
-   "visual": 7,
-   "sync": 7.5,
-   "sound": 8,
-   "curiosity": 7.5
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7,
+   "curiosity": 7
   }
  ],
  "reasons": [
   {
-   "accuracy": "Most numbers tie out: 47 + 12 + 6 = 65 (ch3 0:22), and the pallet and stool heights match their quotes. Several claims go past their sources: 'stain is colour, not armour' (ch4 0:37) when the cited source says many exterior stains carry water repellents and UV absorbers; the wicking claim (ch4 1:20) cites an additive quote that says nothing about ground moisture; and 'a pallet is half air' (ch3 1:03) has no source. The 17.5-in side tops (ch3 0:49) also cannot span the two-foot wings (ch2 1:15).",
-   "depth": "The mechanisms are present but thin: the shear-wall idea is sourced and stated (ch2 1:27 to 1:55), and the overhang and stool arithmetic is sound (ch3 0:22, ch1 1:04). The top's stiffening role gets one sentence (ch3 1:34), and trade-offs are missing. Pallet choice never mentions checking the heat-treated (HT) or methyl-bromide (MB) stamp (ch1 0:13), which matters for a bar people lean on.",
-   "clarity": "Each beat carries one idea and the sentences are speakable, with numbers spelled out for the ear. Terms are defined on screen (stringer as 'the thick runner', counter height 34 to 36 in). 'UV topcoat' is used without explanation (ch4 2:05), and the same part is called 'the thick post' in ch3 (1:13) against 'the thick runner' in ch2 (1:06).",
-   "story": "One arc runs through all four chapters: choose the parts, make a U, tie it with a top, protect it. Planted questions pay off: 'Which pallet?' (ch1 0:11) is answered by 'The one' (ch1 1:06), and 'needs a top' (ch2 2:01) is answered by the top in ch3. Each chapter ends on a hook ('next: weather', 'next: joinery'). The final recap is a list rather than a line worth remembering.",
-   "visual": "The frames are legible and share one visual language: dimension arrows, check marks, red 'too short' and 'gap: nothing', and clean last frames. The weakest pictures are the lean test (ch2 1:34 to 1:41), where a flat pallet slides and then rotates rather than a standing panel tipping, and the ch3 tie arcs (1:34 to 1:41), which show no load path. The 'box with no lid' icon (ch3 1:30) is a flat parallelogram.",
-   "sync": "Measured labels land 0.2 to 0.8 s after the word, and none appears early. Motion matches the words: the 'grips' check comes on the word 'grips' (ch3 1:13), the 'gap: nothing' cross on 'gap' (ch2 1:12), and the 65-inch sum builds one term per phrase (ch3 0:22 to 0:36). Nothing is still for long and nothing is clipped.",
-   "sound": "Pace is 149 to 153 wpm over each chapter and about 168 wpm per line, inside the 110 to 170 band. Loudness holds at about -17 LUFS, there are no slips, and no pause is longer than 1.6 s. The caveat is that 4 to 6 lines per chapter were hurried and then stretched to 168 before timing, so the stretch may be audible on those lines.",
-   "curiosity": "The book leaves a usable mental model: a wall resists loads in its own plane (ch2), and a top acts as a tie (ch3). The planted 'Which pallet?' pays off well. The closing tease for joinery names no open question, so the pull to the next chapter is weak."
+   "accuracy": "The arithmetic holds: 47 + 12 + 6 = 65 (ch3 0:25 to 0:36), the 32-in pallet against the 34 to 36 in counter (ch1 0:28), and the 40-in height against the 40 to 42 in bar height (ch1 1:47). Several claims fail their sources. Ch4 1:20 to 1:32 (lawn sinks, wicks water) cites a quote about stain additives that says nothing about ground contact, yet the line is marked verified. Ch3 1:34 to 1:41 says the top ties the pallets so the wings can't swing freely, but its own diaphragm source says a board top is not a full panel. Ch4 2:10 to 2:26 pins the epoxy warning to a Varathane top.",
+   "depth": "The mechanisms are real: a wall resists loads in its own plane (ch2 1:27 to 1:55), stringers rather than deckboards decide where screws bite (ch2 1:06, ch3 1:03 to 1:17), and the 8-in overhang is tied to body size (ch3 0:36 to 0:48). It stops short of what an expert would check first. Ch1 0:13 to 0:52 has the viewer pick pallets with no mention of the heat-treated (HT) or methyl-bromide-fumigated (MB) stamp, and no fastener sizes or counts appear anywhere. The claim that screws alone let the wings swing (ch3 1:21) is asserted, not explained.",
+   "clarity": "Sentences are short and speakable, and each beat carries one idea. The ch3 sum builds one term at a time (ch3 0:25 to 0:36). Two slips cost a little. The same member is called the thick runner at ch2 1:06 and the thick post at ch3 1:13. The U is '47 inches across the face' at ch2 1:15, but ch3 0:22 makes it 47 + 6 + 6, so a newcomer has to reconcile 47 with 59.",
+   "story": "Four chapters run in order: choose, assemble, top, finish. Motifs carry through. Patience at the salvage pile (ch1 1:16) comes back as the thing that decides survival (ch3 1:42) and then as weather (ch4 0:00). The recap and the next-joinery hook (ch4 2:13 to 2:26) close the arc well.",
+   "visual": "Most frames are clean and carry the idea: the pallet-selection grid (ch1 0:42 to 1:04), the 47 + 12 + 6 build (ch3 0:25 to 0:36), and the wing-push diagram (ch2 1:42 to 1:55). The weak frames are these. At ch4 1:50 to 1:57 the bottle opener stands on the right stool's seat, not on the bar front as the line says. The side tops at ch3 0:58 to 1:17 are 17.5 in long on wings drawn two feet deep. The 'look straight down' at ch2 0:00 is an oblique view. At ch2 1:37 to 1:42 the panel lies flat and then stands upright, so the tip reads backwards.",
+   "sync": "Labels arrive 0.2 to 0.8 s after the word they name (medians by chapter), and by the tool's test none is late. The 47, +12, +6 and = 65 build lands on the spoken terms (ch3 0:25 to 0:36), and 'elbows above' appears with 'elbows' at ch3 0:45. Motion lands on the words: the lawn tilt at ch4 1:24 to 1:32 and the wing push at ch2 1:42 to 1:55. The miss is in what the label points at, not its timing: the epoxy label sits on the Varathane top at ch4 2:10 to 2:26.",
+   "sound": "Pace is 149 to 153 wpm per chapter, mostly near 168, and it stays even. There are no slips, no music to fight the voice, and clean loudness (about -17 LUFS, peaks near -1.8 dB). Identifiers are spoken out ('forty-seven inches', 'three and a half'). Ch3's line range reaches 185 wpm, above the 170 ceiling, and the hurried lines were time-stretched before measurement, so the audible result there is untested.",
+   "curiosity": "The idea that the U is a fence panel and not furniture (ch2 1:27 to 1:42), with the shear-wall framing, leaves a usable mental model. The episode ends on a next-episode hook that works. Nothing in the book opens a sharper question than 'will it survive the winter', and the sources are only listed, not offered as a next step."
   },
   {
-   "accuracy": "Ch3 0:49 gives the side tops as 17.5 x 9.5 in, one per wing, but ch2 1:15 ('two feet deep on each wing') and the 2 ft label at 1:58 make each wing 24 in deep, so a 17.5 in top cannot cover it. Ch3 1:32 says a screwed-on top stops the wings swinging, but the diaphragm source it cites says a plain screwed top 'helps tie' and is not a full panel. The 47 + 12 + 6 = 65 sum, the 32 in and 40 in pallet heights, and the 34-36 in counter and 40-42 in bar heights all check out against their sources.",
-   "depth": "Ch2 1:27-1:55 shows real structural logic (a wall resists loads in its own plane, shown with a push test), and ch3 0:36 turns the 8 in overhang into elbow and knee room. Ch4 0:37 gives a mechanism for why stain soaks in while varnish sits on top. Most numbers are simple arithmetic, though, and the expert gaps are real: ch1 1:04 picks a salvage pallet on size and board width alone, with no mention of the heat-treated versus methyl-bromide treatment mark, even though the bar is a place people lean on.",
-   "clarity": "Sentences are short and speakable, each beat carries one idea, and the stage names parts ('stringer: the thick runner', 'the face of the bar', 'side', 'top') as they are described. Weak spots: ch1 1:41-1:54 says the 40 in height 'is the gap that a bar stool needs to slide underneath', which blurs bar height with the space under the overhang; ch4 2:05 says 'epoxy is no escape' without ever introducing epoxy.",
-   "story": "A clear four-part arc: choose the material (ch1), build the U (ch2), tie it with a top (ch3), protect it against weather (ch4). The weather question is set up at ch3 1:44 ('next: weather') and paid off at ch4 0:00, and ch4 ends on 'next: joinery'. The summary at ch4 2:13 lists three pallets, one shelf, one bought board and three coats of stain, but leaves out the stools, the Varathane, the patio stones and the screws the chapters themselves use.",
-   "visual": "The stage is clean and legible throughout. The dimension callouts, the stringer 'holds / gap: nothing' check (ch2 1:06-1:14) and the stain-versus-varnish comparison (ch4 1:08-1:20) carry their ideas without the caption. Weaker frames: ch4 1:50 the bottle opener sits on a stool seat, not on the bar front; ch2 0:00 and 1:34 the front pallet reads as lying flat, so its orientation and tipping direction are unclear; ch2 1:25-1:27 a translucent grey figure flickers in the open back of the U and vanishes; ch1 1:04 the stick figure's hand overlaps the 40 in label.",
-   "sync": "Strong. Picture and voice are within 33-43 ms in all four chapters, and stage labels appear 0.2-0.8 s after the word they show. The '47 + 12 + 6 = 65' build-up (ch3 0:25-0:34) tracks the spoken sum step by step, and nothing sits still for long (0% of each chapter). The bottle opener arrives on the right word but in the wrong place, which counts against visual, not sync.",
-   "sound": "Pace is in band: 149-153 wpm across each chapter, 152-173 per line, with no slips, a longest pause of 1.55 s and -17.3 LUFS. The script is written for the ear, with numbers spoken in full ('seventeen and a half by nine and a half'). Risks: 'Varathane', a brand name, is not handled for pronunciation, and 22 of the 40 lines were slowed to 168 wpm before timing, which may cost some naturalness. There is no music to judge.",
-   "curiosity": "Good hooks: why a bar is 40 inches tall, how a top stiffens a box, and why stain and varnish behave differently. The question a careful viewer would ask next, why 6-inch boards and how to check a pallet's treatment, is never raised, and 'next: joinery' is a promise rather than a question."
+   "accuracy": "Chapters 1 and 2 trace to their quotes: 48 x 40 x 6 in pallets, 34 to 36 in counter, 40 to 42 in bar height, 28 to 30 in seat. Three claims fall short. At 1:20 'a bar set straight on lawn sinks, rocks and wicks water' is marked verified, but its quote is about stain additives and says nothing about ground moisture. At 0:37 'stain is colour, not armour' omits that the same page says many exterior stains add water repellents and UV absorbers. At 0:41 the stage labels the pallet '48 x 40 in' while the spoken spec and dimension bar say 47.",
+   "depth": "The mechanisms are real: a wing resists in-plane push (ch2 at 1:27 to 1:55), a top acts as a diaphragm (ch3 at 1:17), and stain versus film is explained (ch4 at 0:37 to 1:19). It falls short of expert depth. The pallet-picking chapter never mentions checking for chemical-treatment stamps on reclaimed pallets. The top claim is stronger than its source, 'a pallet is half air' is unsourced, and the 17.5 in wing tops leave the 2 ft wings partly uncovered without comment.",
+   "clarity": "Terms are introduced before use: 'stringer' is explained at ch2 1:02, 'counter height' at ch1 0:36, and 'film' is the stated job of the Varathane at ch4 0:49. The sentences are speakable and each beat carries one idea, at a steady 150 to 170 wpm.",
+   "story": "The arc runs pick, then frame, then top, then finish and patio, and each chapter ends on a hook: 'what decides whether it survives its first winter' (ch3 1:43) and 'next: joinery' (ch4 2:23). The ch1 theme of patience at the pile is not called back. The winter question is answered by coatings and ground prep, which is a reasonable payoff but not a sharp one.",
+   "visual": "The 3D pallets and dimension callouts carry the ideas: rejecting by size and split boards in ch1 (0:21 to 0:51), the wing twist and the tipping panel in ch2, and the overhang and elbow diagram in ch3. The frames are clean and legible. It is held back by the ch4 Varathane block, which shows dark streaks running into the wood at the same scale as the stain. It is also held back by the 48 x 40 label on a 47 in pallet and by the glass rim covering the word 'armour' in the ch4 title.",
+   "sync": "Labels land close to their words: the median lag is 0.2 to 0.8 s in every chapter, no number appears early, and no label is late. Motion matches the line, for example the screws in ch3 at 1:05 and the sides in ch2 at 1:02. Nothing is static for long. The only small deduction is the 0.8 s median lag in ch4, which is noticeable but not late.",
+   "sound": "Each chapter runs 149 to 153 wpm with lines at about 168, around -17 LUFS, no slips, and pauses of 1.55 s at most. There is no music to fight the voice. The deduction is that several lines (six in ch1, four in ch3) were hurried by the voice and then slowed to 168, which may leave stretch artifacts, and that ch3's per-line range of 138 to 185 is wide.",
+   "curiosity": "'A U is a fence panel, not furniture' and 'the top is structure, not decoration' give a usable mental model of racking and in-plane resistance. The ch4 'stain is colour, not armour' line is a sharp hook. The ending points to a real next question. It stops short of leaving a question the viewer can take to the code, and the overstated claims would be the first thing a curious viewer checks."
   },
   {
-   "accuracy": "Most sourced lines hold up: the 48x40 pallet and 3.25 in deckboards (ch1 0:24), counter height 34 to 36 in (ch1 0:36), bar height 40 to 42 in (ch1 1:47), and the 1 to 3 year topcoat interval. The numbers don't reconcile, though: ch2 0:25 cuts each wing to two feet, yet ch3 0:58 makes the side tops 17.5 in long, and ch4 2:11 puts a UV topcoat interval on a bar that has no epoxy. Some lines are unsourced or mis-sourced (ch3 1:03 'half air', ch4 1:20 lawn wicking).",
-   "depth": "The mechanisms are real: stringer versus deckboard for screws (ch2 1:02), in-plane shear for the wings (ch2 1:44), stain soaking in versus varnish sitting on top (ch4 0:49), and a compacted sub-base (ch4 1:32). It still reads as a glossy overview. Nothing covers corrosion-resistant fasteners or the heat-treatment versus methyl-bromide stamp that a reclaimed-pallet build needs, and the pallet choice at ch1 0:13 is the place that check belongs.",
-   "clarity": "Terms are shown on screen before the voice needs them: 'counter height' (ch1 0:36), 'stringer: the thick runner' (ch2 1:06). Most lines are short and speakable. The naming drifts, though: the stringer is 'the thick runner' in ch2 and 'the thick post' in ch3 (1:13), and the top is called 'shelf', 'bar top' and 'top' within ch3.",
-   "story": "There is a clear arc: choose the pallet (ch1), build the U (ch2), tie it with a top (ch3), then weather it (ch4). The open-to-the-sky problem set up at ch3 0:06 is closed when the top goes on at ch3 1:43. The 'subscription, not a purchase' close at ch4 2:00 is memorable and sets up the next series cleanly.",
-   "visual": "The diagrams carry the idea well: the 32 in 'too short' pallet (ch1 0:33 to 0:39), the 47 + 12 + 6 = 65 build-up (ch3 0:25 to 0:36), and the twist arrow for the wings (ch2 1:44). The weak frames are the built bar: the side tops never sit on the wings in any frame, so the wing ends look hollow (ch3 1:03 to 1:44, ch4 0:00 to 2:23). The Varathane block also keeps stain-style drips inside the wood (ch4 0:53 to 1:19), and the final frame stacks a summary, a UV label and a 'next' line over the picture.",
-   "sync": "Most labels land 0.2 to 0.8 s after their word and none appear early, for example '47 in' (ch1 0:21) and 'even colour' (ch4 0:35). The gaps are where things change without a visible cause: the two side-top boards disappear at ch3 1:02 with no placement shown, and the saw sits on the pallet at ch1 1:18 while the voice says 'no cutting at all'. Still stretches are short; none runs for long.",
-   "sound": "The recording is even: 149 to 153 words a minute per chapter, lines at 168, no slips, the longest pause 1.55 s, and loudness steady at about -17 LUFS. The script is written for the ear ('a box with no lid' at ch3 1:17, 'a fence panel, not furniture' at ch2 1:27). Held back only slightly by 22 of 40 lines whose audio was slowed to 168 words a minute, and by the absence of any cue for the saw, sander or glass.",
-   "curiosity": "The wing-as-wall idea (ch2 1:42 to 1:54) and the 'box with no lid' picture (ch3 1:17) give the viewer a usable mental model. The close promises the next topic, but the book does not leave a sharp open question about this build, such as how much a screwed top really ties the wings."
+   "accuracy": "Two claims are not carried by their citations. Ch4 1:20 says a bar on lawn 'wicks water up into the wood beneath its stain' and is marked verified, but the quote is about water-repellent additives in exterior stains. Ch3 1:34 says the screwed top 'ties all three pallets together', yet its own source note (a diaphragm is usually plywood or OSB, and a plain screwed top is not a full panel) says the opposite. Ch3 1:03 'a pallet is half air' has no source. The ch1 and ch2 dimensions and the 47 + 12 + 6 = 65 arithmetic check out against their quotes.",
+   "depth": "Ch1 gives the numbers that matter (47 x 40 spec, 34 to 36 in counter, 40 to 42 in bar, 28 to 30 in seat). Ch2 gives a real mechanism: a wall resists loads in its own plane, so the wing stops the push. Ch4 stays shallow: it never says why the sides get no finish, what a Varathane film does outdoors, or how stain penetration works beyond a cartoon. The wing-top sizes in ch3 0:49 (17.5 by 9.5) are not reconciled with the 2 ft wings from ch2.",
+   "clarity": "Lines are short and speakable, and on-screen terms are defined ('stringer: the thick runner', 'gap: nothing'). Two spots lose a newcomer: ch2 0:00 says 'look straight down' over an oblique view, and ch4 2:00 'Epoxy is no escape' introduces epoxy the build never uses, while 'Varathane' is never explained.",
+   "story": "The arc holds. The 40-inch height is set up in ch1 1:41 and paid off by the stool; the 65-inch top is called 'not by accident' in ch3 0:08 and the sum pays it off at 0:22 to 0:36; the closing line hands off to joinery. The finale drifts from structure into finish and the epoxy aside, which weakens the last beat.",
+   "visual": "The picture carries the ideas: ch1 1:04 rejects pallets in sequence and ends on the checked pallet with '0 cuts'; ch2 shows two cuts and the wing that stops the push; ch3 puts the sum on the frame. Held back by the ch4 stain-penetration cutaway, where the dark streaks read as drips, by the ch2 1:34 tip animation, and by ch1 0:41 where the label reads '48 x 40 in right size' beside a '47 in' dimension.",
+   "sync": "Labels land 0.2 to 0.8 s after their word, and no number appears early. Ch3 0:22 builds the sum in step with the voice, and ch4 1:20 to 1:30 shows the wicking as the line is spoken. Held back by the ch2 0:00 oblique view against 'straight down' and by the ch2 1:36 to 1:41 tip, which goes flat and then rises back to upright.",
+   "sound": "Pace is 149 to 153 wpm per chapter, loudness -17 LUFS, peak -1.8 dB, longest pause 1.55 s, and no slips. Four to six lines per chapter had to be time-stretched to 168 wpm to fit the picture, so the even pace may sound mechanical. I could not listen, so that is a risk, not a finding.",
+   "curiosity": "The 'Shopping, not carpentry' hook and the pallet-as-spec idea make a viewer want to test it on a real pallet. The 8-inch overhang tied to elbows and knees is a memorable mental model. The ending asks a clear question (the joinery), but ch3 answers the structure question too confidently to leave a sharp open one."
   }
  ]
 }

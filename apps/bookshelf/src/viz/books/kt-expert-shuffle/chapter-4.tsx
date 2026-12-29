@@ -20,7 +20,6 @@ import {
   PURPLE_SOFT,
   RANK,
   RATIOS,
-  RED,
   ROWS,
   STRAT_COLOR,
   STRAT_NAME,
@@ -113,6 +112,8 @@ function buildScene() {
   const rigSmall = tl.channel('rigSmall', 0);
   const xLabel = tl.channel('xLabel', 0);
   const yLabel = tl.channel('yLabel', 0);
+  const xAxis = tl.channel('xAxis', 0);
+  const yAxis = tl.channel('yAxis', 0);
   const pR = tl.channel('pR', 0);
   const pU = tl.channel('pU', 0);
   const pF = tl.channel('pF', 0);
@@ -162,7 +163,9 @@ function buildScene() {
   tl.tween(stamp, 1, { at: voice.on(0, 'published'), dur: 0.5, ease: ease.pop });
 
   // line 1: axes named; random and uniform climb; uniform's dip
+  tl.tween(xAxis, 1, { at: voice.on(1, 'Across') - 0.1, dur: 1.0, ease: ease.draw });
   tl.tween(xLabel, 1, { at: voice.on(1, 'Across'), dur: 0.6, ease: ease.enter });
+  tl.tween(yAxis, 1, { at: voice.on(1, 'Up the side') - 0.1, dur: 1.0, ease: ease.draw });
   tl.tween(yLabel, 1, { at: voice.on(1, 'Up the side'), dur: 0.6, ease: ease.enter });
   tl.tween(rigSmall, 1, { at: voice.on(1, 'Random') - 0.6, dur: 0.6, ease: ease.move });
   tl.tween(pR, 1, { at: voice.on(1, 'Random'), dur: 2.2, ease: ease.linear });
@@ -196,14 +199,14 @@ function buildScene() {
   tl.tween(wall, 1, { at: l4 + 0.3, dur: 0.9, ease: ease.enter });
   tl.tween(view, FULL, { at: l4 + 0.6, dur: 0.1, ease: ease.linear });
   tl.tween(receipt, 1, { at: voice.on(4, 'cheat'), dur: 0.6, ease: ease.enter });
-  tl.tween(cross, 1, { at: voice.on(4, 'refuses'), dur: 0.5, ease: ease.draw });
+  tl.tween(cross, 1, { at: voice.on(4, 'refuses'), dur: 0.7, ease: ease.move });
   tl.tween(strip, 1, { at: voice.on(4, 'long prefill') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(receipt, 0, { at: voice.on(4, 'counts') - 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(recount, 1, { at: COUNT_A, dur: COUNT_B - COUNT_A, ease: ease.linear });
   tl.tween(liveBadge, 1, { at: voice.on(4, 'live') - 0.1, dur: 0.5, ease: ease.pop });
 
   // line 5: the reshuffle
-  tl.tween(arrows, 1, { at: voice.on(5, 'redistributes'), dur: 1.2, ease: ease.draw });
+  tl.tween(arrows, 1, { at: voice.on(5, 'redistributes'), dur: 3.0, ease: ease.linear });
   tl.tween(comeIn, 1, { at: voice.on(5, 'pulled'), dur: 0.9, ease: ease.move });
   tl.tween(goHome, 1, { at: voice.on(5, 'wallflowers'), dur: 0.9, ease: ease.move });
 
@@ -233,7 +236,7 @@ function buildScene() {
 
   return {
     tl, life, chart, start, tags, rig1, rig2, rig3, stamp, rigSmall, xLabel, yLabel, pR, pU, pF, pFr, pD, dip, m80, v80F, v80R,
-    view, band, m10, v10D, cluster, wall, receipt, cross, strip, recount, liveBadge, arrows, comeIn, goHome, checks, c1, c2,
+    xAxis, yAxis, view, band, m10, v10D, cluster, wall, receipt, cross, strip, recount, liveBadge, arrows, comeIn, goHome, checks, c1, c2,
     lenBar, c3, glowAll, hiD, s1, s2, s3, s4, leads, next,
   };
 }
@@ -300,6 +303,8 @@ export function Render({ s }: { s: SceneState }) {
   const yt: number[] = [];
   for (let t = Math.ceil(v.lo / yStep) * yStep; t <= v.hi; t += yStep) yt.push(t);
   const zoomed = v.b < 60;
+  const xAxis = smooth(s.get(S.xAxis));
+  const yAxis = smooth(s.get(S.yAxis));
 
   // wall look for lines 4-5
   const recount = s.get(S.recount);
@@ -386,7 +391,7 @@ export function Render({ s }: { s: SceneState }) {
         <g opacity={chart}>
           {/* grid and axes */}
           {yt.map((t) => (
-            <g key={`y${t}`}>
+            <g key={`y${t}`} opacity={yAxis}>
               <line x1={CH.x0} x2={CH.x1} y1={Y(t)} y2={Y(t)} stroke="#ffffff" strokeOpacity={0.07} />
               <Txt x={CH.x0 - 12} y={Y(t) + 7} size={20} anchor="end" color={MUTED}>
                 {t}
@@ -394,12 +399,22 @@ export function Render({ s }: { s: SceneState }) {
             </g>
           ))}
           {xt.map((t) => (
-            <Txt key={`x${t}`} x={X(t)} y={CH.y1 + 30} size={20} anchor="middle" color={MUTED}>
+            <Txt key={`x${t}`} x={X(t)} y={CH.y1 + 30} size={20} anchor="middle" color={MUTED} op={xAxis}>
               {`${t}%`}
             </Txt>
           ))}
+          {/* the track: the x axis is there from the start, its scale comes when it is named */}
           <line x1={CH.x0} x2={CH.x1 + 10} y1={CH.y1} y2={CH.y1} stroke={INK} strokeOpacity={0.5} strokeWidth={2} />
-          <line x1={CH.x0} x2={CH.x0} y1={CH.y1} y2={CH.y0 - 20} stroke={INK} strokeOpacity={0.5} strokeWidth={2} />
+          {yAxis > 0.001 && (
+            <g>
+              <line x1={CH.x0} x2={CH.x0} y1={CH.y1} y2={CH.y1 - (CH.y1 - CH.y0 + 20) * yAxis} stroke={INK} strokeOpacity={0.5} strokeWidth={2} />
+              {/* the axis starts at 50, not at zero: a break */}
+              <g opacity={yAxis}>
+                <rect x={CH.x0 - 9} y={CH.y1 - 30} width={18} height={12} fill="#0b0d14" />
+                <path d={`M${CH.x0 - 9},${CH.y1 - 24} l18,-7 M${CH.x0 - 9},${CH.y1 - 17} l18,-7`} stroke={INK} strokeOpacity={0.7} strokeWidth={2} />
+              </g>
+            </g>
+          )}
           <Txt x={(CH.x0 + CH.x1) / 2} y={CH.y1 + 62} size={24} anchor="middle" op={s.get(S.xLabel)} weight={600}>
             % of experts on the cards
           </Txt>
@@ -420,13 +435,6 @@ export function Render({ s }: { s: SceneState }) {
           )}
 
           <g clipPath={`url(#${ID}-clip)`}>
-            {/* the race's start line */}
-            {s.get(S.start) > 0.001 &&
-              ORDER.map((k) =>
-                prog[k] > 0.02 ? null : (
-                  <circle key={k} cx={X(0)} cy={Y(BENCH[k][0])} r={9 * clamp01(s.get(S.start))} fill={STRAT_COLOR[k]} stroke="#0b0d14" strokeWidth={1.5} />
-                ),
-              )}
             {/* lines */}
             {ORDER.map((k) => {
               const d = pathOf(k);
@@ -469,6 +477,13 @@ export function Render({ s }: { s: SceneState }) {
             {s.get(S.v10D) > 0.001 && <circle cx={X(10)} cy={Y(70.22)} r={12 * clamp01(s.get(S.v10D))} fill={GREEN} stroke="#0b0d14" strokeWidth={2} />}
           </g>
 
+          {/* the race's start line */}
+          {s.get(S.start) > 0.001 &&
+            ORDER.map((k) =>
+              prog[k] > 0.02 ? null : (
+                <circle key={k} cx={X(0)} cy={Y(BENCH[k][0])} r={(12 + 1.5 * Math.sin(life * Math.PI * 2 * 30 + ORDER.indexOf(k))) * clamp01(s.get(S.start))} fill={STRAT_COLOR[k]} stroke="#0b0d14" strokeWidth={1.5} />
+              ),
+            )}
           {/* labels that sit outside the clip */}
           {s.get(S.dip) > 0.001 && (
             <g opacity={s.get(S.dip)}>
@@ -487,11 +502,11 @@ export function Render({ s }: { s: SceneState }) {
           )}
           {s.get(S.v80F) > 0.001 && (
             <g opacity={clamp01(s.get(S.v80F))}>
-              <Txt x={X(80) - 18} y={Y(100.67) - 6} size={44} anchor="end" color={HOT} weight={800}>
-                100.67
-              </Txt>
               <Txt x={X(80) - 18} y={Y(100.67) - 52} size={22} anchor="end" color={HOT}>
-                frequency
+                <tspan>frequency </tspan>
+                <tspan x={X(80) - 18} dy={46} fontSize={44} fontWeight={800}>
+                  100.67
+                </tspan>
               </Txt>
             </g>
           )}
@@ -513,11 +528,11 @@ export function Render({ s }: { s: SceneState }) {
           )}
           {s.get(S.v10D) > 0.001 && zoomed && (
             <g opacity={clamp01(s.get(S.v10D))}>
-              <Txt x={X(10) - 24} y={Y(70.22) - 14} size={56} anchor="end" color={GREEN} weight={800}>
-                70.22
-              </Txt>
               <Txt x={X(10) - 24} y={Y(70.22) - 72} size={24} anchor="end" color={GREEN} weight={600}>
-                dynamic update
+                <tspan>dynamic update </tspan>
+                <tspan x={X(10) - 24} dy={58} fontSize={56} fontWeight={800}>
+                  70.22
+                </tspan>
               </Txt>
             </g>
           )}
@@ -551,12 +566,8 @@ export function Render({ s }: { s: SceneState }) {
             const p = smooth(clamp01(s.get(S.tags) * 6 - i));
             if (p <= 0.001) return null;
             const ty = TAG_Y[k];
-            const done = prog[k] > 0.995 && !zoomed;
             return (
               <g key={k} opacity={p}>
-                {done && (
-                  <path d={`M${X(100) + 6},${Y(BENCH[k][10])} C${X(100) + 30},${Y(BENCH[k][10])} ${TAG_X - 40},${ty - 8} ${TAG_X - 8},${ty - 8}`} fill="none" stroke={STRAT_COLOR[k]} strokeWidth={1.5} strokeOpacity={0.7} />
-                )}
                 <rect x={TAG_X} y={ty - 11} width={22} height={6} rx={3} fill={STRAT_COLOR[k]} />
                 <Txt x={TAG_X + 32} y={ty} size={k === 'dynamic' ? 28 : 26} color={STRAT_COLOR[k]} weight={k === 'dynamic' ? 800 : 600}>
                   {STRAT_NAME[k]}
@@ -623,11 +634,16 @@ export function Render({ s }: { s: SceneState }) {
               y1={cellY(m.r) + 4}
               x2={cellX(m.to) + WALL.cell / 2}
               y2={cellY(m.r) + 4}
-              p={clamp01(arrows * 1.6 - i * 0.05)}
+              p={clamp01(arrows * (ROWS + 1) - m.r - i * 0.02)}
               op={arrows * (1 - goHome * 0.999)}
               bend={-34}
             />
           ))}
+          {arrows > 0.001 && comeIn < 0.999 && (
+            <Txt x={WALL.x0 + WALL_W + 30} y={260} size={26} color={GREEN} weight={700} op={clamp01(arrows * 6) * (1 - comeIn)}>
+              seats move
+            </Txt>
+          )}
           {comeIn > 0.001 && (
             <Txt x={WALL.x0 + WALL_W + 30} y={260} size={26} color={PURPLE_SOFT} weight={700} op={comeIn}>
               pulled onto the card
@@ -658,23 +674,24 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
       {wall > 0.001 && <MadeUp x={1240} y={500} anchor="end" text="made-up routing" op={wall} />}
-      {/* yesterday's receipt, crossed out */}
+      {/* yesterday's receipt, set aside: dynamic update does not need it */}
       {s.get(S.receipt) > 0.001 && (
-        <g opacity={s.get(S.receipt)} transform="translate(1020,170)">
+        <g opacity={s.get(S.receipt)} transform={`translate(${1020 + 14 * smooth(s.get(S.cross))},${170 + 10 * smooth(s.get(S.cross))}) rotate(${9 * smooth(s.get(S.cross))},95,115)`}>
           <path d="M0,0 h190 v220 l-19,10 -19,-10 -19,10 -19,-10 -19,10 -19,-10 -19,10 -19,-10 -19,10 -19,-10 Z" fill="#efe9dc" />
           <path d="M0,0 h190 v220 l-19,10 -19,-10 -19,10 -19,-10 -19,10 -19,-10 -19,10 -19,-10 -19,10 -19,-10 Z" fill={`url(#${ID}-paper)`} />
           <text x={95} y={44} fill="#5a4a2a" fontFamily={MONO} fontSize={18} fontWeight={700} textAnchor="middle">
             activation_stats.pt
           </text>
           {HEAT.map((row, r) => row.map((hv, c) => <rect key={`${r}-${c}`} x={14 + c * 10.4} y={68 + r * 24 + 20 - (4 + (hv / 0.9) * 18)} width={7} height={4 + (hv / 0.9) * 18} fill={hv > 0.3 ? '#a8660a' : '#7a7468'} />))}
-          {s.get(S.cross) > 0.001 && (
-            <g stroke={RED} strokeWidth={8} strokeLinecap="round">
-              <line x1={10} y1={10} x2={lerp(10, 180, smooth(s.get(S.cross)))} y2={lerp(10, 220, smooth(s.get(S.cross)))} />
-              <line x1={180} y1={10} x2={lerp(180, 10, smooth(clamp01(s.get(S.cross) * 2 - 1)))} y2={lerp(10, 220, smooth(clamp01(s.get(S.cross) * 2 - 1)))} />
-            </g>
-          )}
-          <Txt x={95} y={268} size={26} anchor="middle" color="#ff8a8e" weight={700} op={s.get(S.cross)}>
-            yesterday
+        </g>
+      )}
+      {s.get(S.receipt) > 0.001 && (
+        <g opacity={s.get(S.receipt) * s.get(S.cross)}>
+          <Txt x={1125} y={128} size={26} anchor="middle" color={MUTED} weight={700}>
+            yesterday's:
+          </Txt>
+          <Txt x={1125} y={156} size={26} anchor="middle" color={MUTED} weight={700}>
+            not needed
           </Txt>
         </g>
       )}

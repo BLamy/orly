@@ -1,0 +1,598 @@
+{
+ "version": 1,
+ "slug": "explained-evaluation",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Contamination",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "A degree-11 polynomial has 12 coefficients, so it can pass through all 12 training points exactly; in exact arithmetic its training error is zero, and the scene's 1e-18 is rounding noise.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Overfitting, lead section",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "if the number of parameters is the same as or greater than the number of observations, then a model can perfectly predict the training data simply by memorizing the data in its entirety"
+      },
+      {
+       "label": "Polynomial interpolation, definition",
+       "url": "https://en.wikipedia.org/wiki/Polynomial_interpolation",
+       "quote": "of degree at most n that interpolates these points"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A model that fits its training points exactly learns the noise in them as well as the pattern, so the wiggles between points are memorized noise.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Overfitting, lead section",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "overfitting occurs when a model begins to … generalize from a trend"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A benchmark drawn from web text can contain questions the model saw in training, and it is common practice to train large models without checking for that.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1, data contamination",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "Since our training dataset is sourced from the internet, it is possible that our model was trained on some of our benchmark test sets"
+      },
+      {
+       "label": "Section 4.1, data contamination",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "While it is common practice to train large models without investigating contamination"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A leaked question is training data, so a model that memorized its training points is exact on it: zero error. That number is correct arithmetic and says nothing about skill.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Overfitting, lead section",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "then a model can perfectly predict the training data simply by memorizing the data in its entirety"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "On new points from the same pattern, the memorizer's error is far above the smooth model's: in the scene 3.74 against 0.031, about 120 times worse, which the line rounds to a hundred.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Overfitting, lead section",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "Such a model will typically fail severely when making predictions"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A four-coefficient model cannot pass through twelve generic points, so its train and fresh errors are close but not equal.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Polynomial interpolation, uniqueness proof: why a smaller polynomial cannot fit every point",
+       "url": "https://en.wikipedia.org/wiki/Polynomial_interpolation",
+       "quote": "a non-zero polynomial of degree at most n can have at most n zeros"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A gap between leaked and fresh scores can point to contamination, but it is not proof, and contamination does not always change the score.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, clean and all-data comparison",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "This suggests that GPT-3 is relatively insensitive to contamination"
+      },
+      {
+       "label": "Section 4.1, overlap analysis",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "Since our overlap analysis is designed to be extremely conservative, we expect it to produce some false positives"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Goodhart's Law",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "Early on it tracks quality closely — that is why we trust it. But every proxy has a flaw somewhere, and this one pays out for a behavior that quality does not.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "when we optimize for a learned proxy of the gold reward, the gold reward initially increases and later decreases"
+      },
+      {
+       "label": "Introduction, Goodhart effect",
+       "url": "https://arxiv.org/abs/1803.04585",
+       "quote": "a Goodhart effect is when optimization causes a collapse of the statistical relationship between a goal which the optimizer intends and the proxy used for that goal"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "When a proxy is optimized, the true quality rises with it at first and only later falls.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "the gold reward initially increases and later decreases"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Once the gold reward turns down, the two scores stop moving together: the gold reward must rise monotonically with the proxy if only one kind of Goodhart is present, and the paper observes nonmonotonic behavior.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Analysis of the gold and proxy scores",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "the gold reward must always increase monotonically with the proxy reward; as we observe nonmonotonic behavior"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Past the turn the proxy keeps rising while the gold reward falls; in the scene's 400-step run that is 2.69 on the proxy against 0.003 for true quality.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction, Goodhart's Law",
+       "url": "https://arxiv.org/abs/1803.04585",
+       "quote": "further optimization is ineffective or harmful"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Goodhart's law: a metric pushed far enough stops being a good measure of its goal, and the regressional and extremal kinds need no one to cheat.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction, Goodhart's Law",
+       "url": "https://arxiv.org/abs/1803.04585",
+       "quote": "further optimization is ineffective or harmful"
+      },
+      {
+       "label": "Regressional and extremal Goodhart",
+       "url": "https://arxiv.org/abs/1803.04585",
+       "quote": "These two classes require selection pressure, but do not involve an intervention on the part of the regulator"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "In Gao et al., a penalty for drifting from the start acted like early stopping, and more proxy training data meant less Goodharting.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "KL penalty, Figure 9 caption",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "We observe the effect of the KL penalty on the gold score as being equivalent to early stopping"
+      },
+      {
+       "label": "Reward model data scaling",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "more data leads to better gold scores and less goodharting"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The more a proxy is optimized, the more the gold reward is lost; the remedy is held-out, adversarial evaluation with humans and models in the loop, not one better number.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Discussion of the gold reward term",
+       "url": "https://arxiv.org/abs/2210.10760",
+       "quote": "which in the limit of optimization, results in an unbounded loss of utility"
+      },
+      {
+       "label": "Overfitting, techniques",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "evaluating its performance on a set of data not used for training"
+      },
+      {
+       "label": "Introduction, dynamic benchmarking",
+       "url": "https://arxiv.org/abs/2104.14337",
+       "quote": "evaluate models and collect data dynamically, with humans and models in the loop"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Calibration",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A calibrated model's stated probability matches how often it is right: a claim of 90 percent is right about 90 percent of the time.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, definition of calibration",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "the probability associated with the predicted class label should reflect its ground truth correctness likelihood"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Fitting a model closely to a few examples makes its confidence extreme; the scene's fit reaches weight 24.8 on eight points, so its output jumps from near 0 to near 1 across a small step.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3, NLL and overconfidence",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "Increased model capacity will lower training NLL, and thus the model will be more (over)confident on average"
+      },
+      {
+       "label": "Section 3, NLL and overconfidence",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "neural networks can overfit to NLL without overfitting to the 0/1 loss"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A steep logistic curve gives near-certain outputs to most points away from its boundary; with weight 24.8, most fresh points sit at 0.99 or higher, not in the middle.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3, NLL and overconfidence",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "the model begins to overfit with respect to NLL"
+      },
+      {
+       "label": "Section 3, NLL and overconfidence",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "Increased model capacity will lower training NLL, and thus the model will be more (over)confident on average"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A reliability diagram groups predictions by stated confidence and plots the accuracy of each group; a calibrated model's bars lie on the diagonal.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, reliability diagrams",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "which show accuracy as a function of confidence"
+      },
+      {
+       "label": "Section 2, reliability diagrams",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "the bars align roughly along the diagonal"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Expected calibration error is a weighted average of the gaps between confidence and accuracy, and equals the average overconfidence only when every bin is overconfident; the scene's ECE of 0.239 is the 24-point figure.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2, expected calibration error",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "ECE is a weighted average of all gaps"
+      },
+      {
+       "label": "Section 2, expected calibration error",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "taking a weighted average of the bins"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Temperature scaling is a post-processing step with one learned parameter, is often the most effective way to calibrate, and does not change the maximum or the predicted class.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "post-processing calibration methods"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "is often the most effective method at obtaining calibrated probabilities"
+      },
+      {
+       "label": "Section 4, temperature scaling",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "does not change the maximum of the softmax function"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Because the predicted class is unchanged, calibration error can fall while accuracy stays the same: in the scene's run the ECE falls from 0.239 to 0.041 with identical predictions.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4, temperature scaling",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "temperature scaling does not affect the model"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "is often the most effective method at obtaining calibrated probabilities"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Real decisions need a model to say when it is likely wrong, not only to be accurate.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1706.04599",
+       "quote": "In real-world decision making systems, classification networks must not only be accurate, but also should indicate when they are likely to be incorrect"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Variance and Significance",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "A score on a finite set of questions is an estimate from a random sample of questions, so the same model scores differently on a different sample.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, question sampling",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "were drawn at random from a … super-population of questions"
+      },
+      {
+       "label": "Section 2, Bernoulli scores",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "a Bernoulli variable"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A model with true skill 0.70 on 100 questions has a standard error of sqrt(0.7 × 0.3 / 100), about 4.6 points, so repeated evaluations spread about that much.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2, standard error of the mean",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "Computing standard errors of the mean using the Central Limit Theorem"
+      },
+      {
+       "label": "Section 2, Bernoulli scores",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "a Bernoulli variable"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "With a standard deviation of 4.6 points, the middle two-thirds of runs fall within about nine points; the gap between the models is one point.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, standard error of the mean",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "Computing standard errors of the mean using the Central Limit Theorem"
+      },
+      {
+       "label": "Section 2, Bernoulli scores",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "a Bernoulli variable"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "In the book's simulation each model is scored on its own sample of questions; sampling both models on the same questions is a different, paired comparison.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, unpaired analysis",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "The naive comparison above misses an opportunity to reduce the standard error when two models evaluate the same set of questions"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The standard error falls with the square root of the number of questions: going from 100 to 10,000 questions cuts it tenfold, from 4.6 to 0.46 points.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3, reducing the variance",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "the simplest way to reduce the variance of … is to increase"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A bigger question set shrinks the noise in the score, so a true small gap shows up more reliably.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, reducing the variance",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "the simplest way to reduce the variance of … is to increase"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "If both models answer the same questions, test their difference, which is usually tighter than two separate error bars. A gap that is not significant at 5% is not shown.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, unpaired analysis",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "The naive comparison above misses an opportunity to reduce the standard error when two models evaluate the same set of questions"
+      },
+      {
+       "label": "Section 4.2, paired differences",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "We can thus reduce the variance with paired differences as long as the conditional means of the model scores are correlated"
+      },
+      {
+       "label": "Section 4.1, Table 5 caption",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "the differences on HumanEval and MGSM are not statistically significant at the 5% level"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Expensive Claim",
+   "claims": [
+    {
+     "id": "c5-2",
+     "claim": "Two independent 100-question draws with true skills 0.70 and 0.71 give the worse-or-equal result in about half of reruns, since the gap is far smaller than the 4.6-point standard error.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, standard error of the mean",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "Computing standard errors of the mean using the Central Limit Theorem"
+      },
+      {
+       "label": "Section 2, Bernoulli scores",
+       "url": "https://arxiv.org/abs/2411.00640",
+       "quote": "a Bernoulli variable"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A benchmark's questions may be in the training data, so a score should be checked on questions written after training.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1, data contamination",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "it is possible that our model was trained on some of our benchmark test sets"
+      },
+      {
+       "label": "Section 4.1, data contamination",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "Accurately detecting test contamination from internet-scale datasets is a new area of research without established best practices"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A metric pushed hard enough stops measuring its goal: optimization past a point is ineffective or harmful. The scene's proxy went from about 0.13 to 2.69 while true quality fell to 0.003.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction, Goodhart's Law",
+       "url": "https://arxiv.org/abs/1803.04585",
+       "quote": "further optimization is ineffective or harmful"
+      },
+      {
+       "label": "Varieties of Goodhart effects",
+       "url": "https://arxiv.org/abs/1803.04585",
+       "quote": "a Goodhart effect is when optimization causes a collapse of the statistical relationship between a goal which the optimizer intends and the proxy used for that goal"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Benchmarks saturate and lose their meaning as models are tuned to them; GLUE saturated within a year of its release.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction, benchmark saturation",
+       "url": "https://arxiv.org/abs/2104.14337",
+       "quote": "GLUE saturated within a year"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Evaluation that actively tries to break a model is how dynamic benchmarks are built: humans and models in the loop, collecting adversarial data.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction, dynamic benchmarking",
+       "url": "https://arxiv.org/abs/2104.14337",
+       "quote": "evaluate models and collect data dynamically, with humans and models in the loop"
+      },
+      {
+       "label": "Discussion, adversarial data",
+       "url": "https://arxiv.org/abs/2104.14337",
+       "quote": "collecting adversarial data with the best available"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

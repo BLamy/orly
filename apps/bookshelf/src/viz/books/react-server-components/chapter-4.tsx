@@ -1,495 +1,608 @@
-// Chapter 4 — Chunks that wake up: reassembly in the browser
-//
-// Grounding: packages/react-client/src/ReactFlightClient.js —
-// chunk status constants (lines ~150): PENDING, BLOCKED, RESOLVED_MODEL,
-// RESOLVED_MODULE, INITIALIZED = 'fulfilled', ERRORED = 'rejected';
-// ReactPromise subclasses Promise.prototype ("we get other methods like
-// .catch"); resolveModel stores raw row text (createResolvedModelChunk) and
-// initializeModelChunk parses lazily on first read (readChunk is the _init of
-// a REACT_LAZY_TYPE wrapper — createLazyChunkWrapper); resolveModule →
-// preloadModule ("we preload all modules as early as possible since it's
-// likely that we'll need them") → requireModule(chunk.value) at first read;
-// processFullStringRow dispatches 'I'→resolveModule, 'T'→resolveText,
-// 'E'→resolveErrorModel. Errors cross as {digest} in prod.
-//
-// Centerpiece: THE CHUNK TABLE — one cell per row id, each a promise-like
-// state machine flipping pending → resolved → fulfilled in sync with the
-// arriving tape, while the page assembles from the cells.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
+// React Server Components, chapter 4: chunks that wake up — a big table of seven cells (one promise per row id) under
+// the browser page; rows pour in from the tape, cells change state in place, and each one fills its patch of the page.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
+import { C, CastDefs, CounterButton, Cursor, FONT, FileCard, FlightText, Ripple, TEXT, Txt, clamp01, lerp, monoW, seg } from './cast';
+import recording from './chapter-4.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const win = (p: number, n: number, i: number, span: number): number =>
-  clamp01((p * (n + span) - i) / span);
+const voice = voiceTrack(recording);
+const ID = 'react-server-components-4';
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+// --- layout ---------------------------------------------------------------------------------------------------------
+const PAGE = { x: 330, y: 56, w: 620, h: 262 };
+const CELL = { y: 386, w: 140, h: 112, gap: 18 };
+const IDS = [2, 0, 1, 3, 4, 5, 6];
+const cellX = (i: number) => 96 + CELL.w / 2 + i * (CELL.w + CELL.gap);
+const C2 = 0;
+const C0 = 1;
+const C1 = 2;
+const C3 = 3;
+const C4 = 4;
+const C5 = 5;
+const C6 = 6;
+const ROWS = ['2:I[…]', '0:[…]', '1:[…]', '3:T11,…', '4:{…}', '5:42', '6:E{…}'];
+const RAW = ['I["./src…', '["$","div"…', '["$","sec…', 'T11,Hello…', '{"user":…', '42', 'E{…}'];
+const STRIP = { x: 40, y: 92, w: 262, step: 27 };
+/** Baseline of the k-th row still waiting on the strip. */
+const stripY = (k: number) => STRIP.y + 60 + k * STRIP.step;
 
-// ---------------------------------------------------------------------------
-// Layout.
-// ---------------------------------------------------------------------------
+// patches of the page
+const P_SEC = { x: 360, y: 158, w: 262, h: 66 };
+const P_CNT = { x: 642, y: 158, w: 280, h: 66 };
+const P_ERR = { x: 360, y: 238, w: 562, h: 64 };
+const SCRIPT = { x: 1120, y: 196 };
 
-const TAPE = { x: 44, y: 128, w: 296, h: 332 } as const;
-const tapeRowY = (i: number): number => TAPE.y + 40 + i * 41;
-const CELL = { x0: 384, y: 142, w: 108, h: 82, dx: 120 } as const;
-const cellX = (i: number): number => CELL.x0 + i * CELL.dx;
-const BROWSER = { x: 384, y: 306, w: 548, h: 296 } as const;
-const DL = { x: 1006, y: 306, w: 218 } as const;
+// which patch each cell feeds, for the last line
+const FEEDS: { x: number; y: number }[] = [
+  { x: P_CNT.x + P_CNT.w / 2, y: P_CNT.y + P_CNT.h },
+  { x: PAGE.x + 14, y: PAGE.y + 130 },
+  { x: P_SEC.x + 70, y: P_SEC.y + P_SEC.h },
+  { x: P_SEC.x + 190, y: P_SEC.y + P_SEC.h },
+  { x: P_SEC.x + 240, y: P_SEC.y + P_SEC.h },
+  { x: P_CNT.x + P_CNT.w - 40, y: P_CNT.y + P_CNT.h },
+  { x: P_ERR.x + P_ERR.w - 60, y: P_ERR.y + P_ERR.h },
+];
 
-const TAPE_ROWS = [
-  { id: '2', txt: '2:I["./src/Counter.js",…]' },
-  { id: '0', txt: '0:["$","div",null,{…}]' },
-  { id: '1', txt: '1:["$","section",null,{…}]' },
-  { id: '3', txt: '3:T11,Hello from server' },
-  { id: '4', txt: '4:{"user":"seb"}' },
-  { id: '5', txt: '5:42' },
-  { id: '6', txt: '6:E{"digest":"1f8a"}' },
-] as const;
+// cell states
+const PENDING = 0;
+const MODEL = 1;
+const MODULE = 2;
+const DONE = 3;
+const REJECTED = 4;
+const STATE_NAME = ['pending', 'resolved_model', 'resolved_module', 'fulfilled', 'rejected'];
 
-const LEGEND = [
-  { t: 'pending', c: colors.MUTED },
-  { t: 'resolved_model', c: colors.ACCENT },
-  { t: 'resolved_module', c: colors.SECONDARY },
-  { t: "'fulfilled'", c: colors.POSITIVE },
-  { t: "'rejected'", c: colors.NEGATIVE },
-] as const;
-
-// camera marks
-// Pushes are gentle on purpose: the tape (x 44), all seven cells (to x 1212)
-// and the browser's bottom edge (y 602) must stay inside the frame.
-const CAM_OPEN: CameraState = { x: 600, y: 360, k: 1.06 };
-const CAM_TABLE: CameraState = { x: 640, y: 365, k: 1.05 };
-const CAM_BROWSER: CameraState = { x: 628, y: 390, k: 1.06 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-// ---------------------------------------------------------------------------
-// Timeline (~99s, ten beats).
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+// --- timeline -------------------------------------------------------------------------------------------------------
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_OPEN, cameraInterp);
+  voice.captions(tl);
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  const life = tl.channel('life', 0);
+  tl.tween(life, 1, { at: 0, dur: voice.duration, ease: ease.linear });
+  const fly = IDS.map((id) => tl.channel(`fly${id}`, 0));
+  const st = IDS.map((id) => tl.channel(`st${id}`, PENDING));
+  const setState = (i: number, v: number, at: number) => tl.tween(st[i], v, { at, dur: 0.35, ease: ease.enter });
+  const land = (i: number, at: number, dur = 0.9) => tl.tween(fly[i], 1, { at, dur, ease: ease.move });
 
-  const tapeU = tl.channel('tapeU', 0); // tape panel + browser frame
-  const tableU = tl.channel('tableU', 0); // chunk table + legend
-  const rowsAU = tl.channel('rowsAU', 0); // rows 2 and 0 land
-  const readU = tl.channel('readU', 0); // root read: page stands up with holes
-  const rowsBU = tl.channel('rowsBU', 0); // rows 1, 3, 4 land
-  const dlU = tl.channel('dlU', 0); // chunk download bar
-  const reqU = tl.channel('reqU', 0); // requireModule: Counter mounts
-  const p5U = tl.channel('p5U', 0); // late promise row 5
-  const errU = tl.channel('errU', 0); // E row → rejected cell
-  const linkU = tl.channel('linkU', 0); // recap threads
-  const closeU = tl.channel('closeU', 0); // closing line
+  // line 0: the tape pours in; the page does not wait
+  const strip = tl.channel('strip', 0);
+  tl.tween(strip, 1, { at: 0, dur: voice.on(0, 'end'), ease: ease.linear });
+  // how many rows have reached the browser, in tape order (2, 0, 1 first; 3 and 4 later; 5 last; then the E row)
+  const onTape = tl.channel('onTape', 0);
+  tl.tween(onTape, 1, { at: 0, dur: 0.35, ease: ease.linear });
+  tl.tween(onTape, 3, { at: 0.35, dur: voice.on(0, 'first bytes') + 0.05, ease: ease.linear });
+  const tapeLbl = tl.channel('tapeLbl', 1);
+  tl.tween(tapeLbl, 0, { at: voice.at(2) - 0.4, dur: 0.5, ease: ease.enter });
+  const pageO = tl.channel('pageO', 0);
+  tl.tween(pageO, 1, { at: 0.2, dur: 0.6, ease: ease.enter });
+  const pageLit = tl.channel('pageLit', 0);
+  tl.tween(pageLit, 1, { at: voice.on(0, 'first bytes'), dur: 0.5, ease: ease.enter });
+  const buildO = tl.channel('buildO', 0);
+  tl.tween(buildO, 1, { at: voice.on(0, 'starts building'), dur: 0.5, ease: ease.enter });
+  const bytes = tl.channel('bytes', 0);
+  tl.tween(bytes, 1, { at: voice.on(0, 'first bytes') - 0.2, dur: 0.6, ease: ease.move });
+  tl.tween(buildO, 0, { at: voice.at(1), dur: 0.5, ease: ease.enter });
+  const skel = tl.channel('skel', 0);
+  tl.tween(skel, 1, { at: voice.at(1) - 0.3, dur: 0.6, ease: ease.enter });
 
-  // — beat 1 · the stream arrives mid-flight —
-  tl.caption({
-    at: 0.5,
-    dur: 7.4,
-    text: 'The tape from chapter two now pours into the browser — and the browser does not wait for the end. The moment the first bytes arrive, React starts building.',
-  });
-  tl.tween(tapeU, 1, { at: 0.8, dur: 1.4, ease: ease.draw });
-  tl.hold(7.9, 0.5);
+  // line 1: a cell for every address — chunks, promises, a table
+  const cells = tl.channel('cells', 0);
+  tl.tween(cells, 1, { at: voice.on(1, 'a cell'), dur: 1.0, ease: ease.linear });
+  const chunksO = tl.channel('chunksO', 0);
+  tl.tween(chunksO, 1, { at: voice.on(1, 'chunks'), dur: 0.5, ease: ease.enter });
+  const promO = tl.channel('promO', 0);
+  tl.tween(promO, 1, { at: voice.on(1, 'real promise'), dur: 0.5, ease: ease.enter });
+  const pendO = tl.channel('pendO', 0);
+  tl.tween(pendO, 1, { at: voice.on(1, 'extra states'), dur: 0.5, ease: ease.enter });
+  const tableO = tl.channel('tableO', 0);
+  tl.tween(tableO, 1, { at: voice.on(1, 'table'), dur: 0.9, ease: ease.draw });
+  [promO, pendO, chunksO].forEach((ch) => tl.tween(ch, 0, { at: voice.end(1) + 0.2, dur: 0.5, ease: ease.enter }));
 
-  // — beat 2 · a table of promises —
-  tl.caption({
-    at: 8.4,
-    dur: 8.2,
-    text: 'For every address on the tape, the client keeps a cell. React calls them chunks, and each one is a real promise with a few extra states. The whole page is a table of promises being kept.',
-  });
-  tl.tween(cam, CAM_TABLE, { at: 8.6, dur: 1.3, ease: ease.move });
-  tl.tween(tableU, 1, { at: 9.0, dur: 2.0, ease: ease.enter });
-  tl.hold(16.6, 0.5);
+  // line 2: a row lands as raw text — resolved_model — parsed only when read
+  land(C2, voice.on(2, 'when a row') - 0.1);
+  setState(C2, MODEL, voice.on(2, 'when a row') + 0.8);
+  land(C0, voice.on(2, 'lands'));
+  setState(C0, MODEL, voice.on(2, 'lands') + 0.9);
+  const focus0 = tl.channel('focus0', 0);
+  tl.tween(focus0, 1, { at: voice.on(2, 'raw text'), dur: 0.4, ease: ease.enter });
+  const modelO = tl.channel('modelO', 0);
+  tl.tween(modelO, 1, { at: voice.on(2, 'resolved model'), dur: 0.4, ease: ease.enter });
+  const rawO = tl.channel('rawO', 0);
+  tl.tween(rawO, 1, { at: voice.on(2, 'nothing is parsed'), dur: 0.4, ease: ease.enter });
+  const reach = tl.channel('reach', 0);
+  tl.tween(reach, 1, { at: voice.on(2, 'somebody reads') - 0.2, dur: 0.8, ease: ease.move });
+  const readO = tl.channel('readO', 0);
+  tl.tween(readO, 1, { at: voice.on(2, 'reads it'), dur: 0.4, ease: ease.enter });
+  [modelO, rawO, readO].forEach((ch) => tl.tween(ch, 0, { at: voice.end(2) + 0.2, dur: 0.5, ease: ease.enter }));
 
-  // — beat 3 · rows land as raw text —
-  tl.caption({
-    at: 17.1,
-    dur: 8.2,
-    text: 'When a row lands, its cell stores the raw text — a state called resolved model. Nothing is parsed yet. A cell only does the work of becoming a value when somebody reads it.',
-  });
-  tl.tween(rowsAU, 1, { at: 17.5, dur: 2.6, ease: ease.linear });
-  tl.hold(25.3, 0.5);
+  // line 3: React reads cell zero — the page stands up with holes
+  setState(C0, DONE, voice.on(3, 'reads cell zero'));
+  tl.tween(reach, 2, { at: voice.on(3, 'reads cell zero'), dur: 0.8, ease: ease.move });
+  const up = tl.channel('up', 0);
+  tl.tween(up, 1, { at: voice.on(3, 'page stands up'), dur: 0.9, ease: ease.pop });
+  const holes = tl.channel('holes', 0);
+  tl.tween(holes, 1, { at: voice.on(3, 'holes'), dur: 0.4, ease: ease.enter });
+  tl.tween(holes, 0.5, { at: voice.on(3, 'holes') + 0.5, dur: 0.6, ease: ease.enter });
+  const fbO = tl.channel('fbO', 0);
+  tl.tween(fbO, 1, { at: voice.on(3, 'fallback'), dur: 0.5, ease: ease.enter });
+  tl.tween(fbO, 0, { at: voice.end(3) + 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(focus0, 0, { at: voice.end(3) + 0.2, dur: 0.5, ease: ease.enter });
 
-  // — beat 4 · the page stands up, with holes —
-  tl.caption({
-    at: 25.8,
-    dur: 8.4,
-    text: 'React reads cell zero and the page stands up — with holes. The lazy references from chapter two become genuine suspense points: each hole shows a fallback until its cell settles.',
-  });
-  tl.tween(cam, CAM_BROWSER, { at: 26.0, dur: 1.4, ease: ease.move });
-  tl.tween(readU, 1, { at: 26.6, dur: 1.8, ease: ease.move });
-  tl.hold(34.2, 0.5);
+  // line 4: the section row arrives and its corner pops in
+  tl.tween(onTape, 5, { at: voice.on(4, 'keep landing') - 0.2, dur: 0.6, ease: ease.linear });
+  land(C1, voice.on(4, 'section row') - 0.2);
+  land(C3, voice.on(4, 'arrives') - 0.1);
+  land(C4, voice.on(4, 'arrives') + 0.3);
+  setState(C1, DONE, voice.on(4, 'its cell settles'));
+  setState(C3, DONE, voice.on(4, 'its cell settles') + 0.25);
+  setState(C4, DONE, voice.on(4, 'its cell settles') + 0.5);
+  const settleO = tl.channel('settleO', 0);
+  tl.tween(settleO, 1, { at: voice.on(4, 'settles'), dur: 0.4, ease: ease.enter });
+  const secPop = tl.channel('secPop', 0);
+  tl.tween(secPop, 1, { at: voice.on(4, 'pops in'), dur: 0.7, ease: ease.pop });
+  const noRefO = tl.channel('noRefO', 0);
+  tl.tween(noRefO, 1, { at: voice.on(4, 'no refetch'), dur: 0.4, ease: ease.enter });
+  [settleO, noRefO].forEach((ch) => tl.tween(ch, 0, { at: voice.end(4) + 0.2, dur: 0.5, ease: ease.enter }));
 
-  // — beat 5 · a corner of the page pops in —
-  tl.caption({
-    at: 34.7,
-    dur: 7.6,
-    text: 'Rows keep landing. The section row arrives, its cell settles, and that corner of the page simply pops in. No refetch, no special reconciliation — just a promise resolving.',
-  });
-  tl.tween(rowsBU, 1, { at: 35.1, dur: 3.4, ease: ease.linear });
-  tl.hold(42.3, 0.5);
+  // line 5: the import cell began downloading at once
+  const focus2 = tl.channel('focus2', 0);
+  tl.tween(focus2, 1, { at: voice.on(5, 'import cell'), dur: 0.5, ease: ease.enter });
+  setState(C2, MODULE, voice.on(5, 'began downloading'));
+  const dl = tl.channel('dl', 0);
+  tl.tween(dl, 1, { at: voice.on(5, 'began downloading'), dur: voice.on(6, 'arrives') - voice.on(5, 'began downloading'), ease: ease.linear });
+  const scriptO = tl.channel('scriptO', 0);
+  tl.tween(scriptO, 1, { at: voice.on(5, 'downloading') - 0.1, dur: 0.5, ease: ease.enter });
+  const preO = tl.channel('preO', 0);
+  tl.tween(preO, 1, { at: voice.on(5, 'preloads'), dur: 0.4, ease: ease.enter });
+  const betO = tl.channel('betO', 0);
+  tl.tween(betO, 1, { at: voice.on(5, 'betting'), dur: 0.4, ease: ease.enter });
+  [preO, betO].forEach((ch) => tl.tween(ch, 0, { at: voice.end(5) + 0.3, dur: 0.5, ease: ease.enter }));
 
-  // — beat 6 · the import cell preloads —
-  tl.caption({
-    at: 42.8,
-    dur: 8.2,
-    text: "The import cell is busier. The instant its row landed, React began downloading the counter's script files — it preloads every module as early as possible, betting it will need them.",
-  });
-  tl.tween(cam, CAM_WIDE, { at: 43.0, dur: 1.3, ease: ease.move });
-  tl.tween(dlU, 1, { at: 43.6, dur: 4.6, ease: ease.linear });
-  tl.hold(51.0, 0.5);
+  // line 6: the script arrives — the reference becomes the real counter, alive
+  const arrive = tl.channel('arrive', 0);
+  tl.tween(arrive, 1, { at: voice.on(6, 'arrives') - 0.3, dur: 0.9, ease: ease.move });
+  setState(C2, DONE, voice.on(6, 'becomes a function'));
+  tl.tween(focus2, 0, { at: voice.on(6, 'real counter'), dur: 0.5, ease: ease.enter });
+  const alive = tl.channel('alive', 0);
+  tl.tween(alive, 1, { at: voice.on(6, 'real counter'), dur: 0.8, ease: ease.pop });
+  const click = tl.channel('click', 0);
+  tl.tween(click, 1, { at: voice.on(6, 'mounts alive'), dur: 1.0, ease: ease.linear });
+  const gifts = tl.channel('gifts', 0);
+  tl.tween(gifts, 1, { at: voice.on(6, 'state'), dur: 0.4, ease: ease.enter });
+  tl.tween(gifts, 2, { at: voice.on(6, 'clicks'), dur: 0.4, ease: ease.enter });
+  tl.tween(gifts, 3, { at: voice.on(6, 'effects'), dur: 0.4, ease: ease.enter });
+  tl.tween(gifts, 0, { at: voice.end(6) + 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(click, 2, { at: voice.on(6, 'clicks') + 0.1, dur: 1.0, ease: ease.linear });
 
-  // — beat 7 · the reference becomes a function —
-  tl.caption({
-    at: 51.5,
-    dur: 8.2,
-    text: 'When the script arrives, the reference finally becomes a function — the real counter — and it mounts alive. State, clicks, effects: everything a server component had to give up.',
-  });
-  tl.tween(reqU, 1, { at: 52.1, dur: 2.2, ease: ease.move });
-  tl.hold(59.7, 0.5);
+  // line 7: row five arrives last; its value threads into the counter's props
+  const focus5 = tl.channel('focus5', 0);
+  tl.tween(focus5, 1, { at: voice.on(7, 'promise'), dur: 0.5, ease: ease.enter });
+  tl.tween(onTape, 6, { at: voice.on(7, 'its row') - 0.2, dur: 0.4, ease: ease.linear });
+  land(C5, voice.on(7, 'arrives last'));
+  setState(C5, DONE, voice.on(7, 'its cell settles'));
+  const thread = tl.channel('thread', 0);
+  tl.tween(thread, 1, { at: voice.on(7, 'threads'), dur: 0.9, ease: ease.draw });
+  const nO = tl.channel('nO', 0);
+  tl.tween(nO, 1, { at: voice.on(7, 'props'), dur: 0.5, ease: ease.enter });
+  const kept = tl.channel('kept', 0);
+  tl.tween(kept, 1, { at: voice.on(7, 'kept'), dur: 0.5, ease: ease.pop });
+  [focus5, thread, kept].forEach((ch) => tl.tween(ch, 0, { at: voice.end(7) + 0.3, dur: 0.5, ease: ease.enter }));
+  const nGone = tl.channel('nGone', 0);
+  tl.tween(nGone, 1, { at: voice.at(8) - 0.3, dur: 0.5, ease: ease.enter });
 
-  // — beat 8 · the tape keeps its promise —
-  tl.caption({
-    at: 60.2,
-    dur: 7.8,
-    text: "Remember the promise that boarded as dollar at five? Its row arrives last, its cell settles, and the value threads into the counter's props. The tape kept its promise.",
-  });
-  tl.tween(p5U, 1, { at: 60.8, dur: 2.2, ease: ease.move });
-  tl.hold(68.0, 0.5);
+  // line 8: an E row lands — the cell rejects — the nearest error boundary catches it
+  tl.tween(onTape, 7, { at: voice.on(8, 'an e row') - 0.5, dur: 0.4, ease: ease.linear });
+  land(C6, voice.on(8, 'lands'));
+  setState(C6, REJECTED, voice.on(8, 'rejects'));
+  const rejO = tl.channel('rejO', 0);
+  tl.tween(rejO, 1, { at: voice.on(8, 'rejects'), dur: 0.4, ease: ease.enter });
+  const boundary = tl.channel('boundary', 0);
+  tl.tween(boundary, 1, { at: voice.on(8, 'error boundary'), dur: 0.7, ease: ease.draw });
+  const digO = tl.channel('digO', 0);
+  tl.tween(digO, 1, { at: voice.on(8, 'digest'), dur: 0.4, ease: ease.enter });
+  const logsO = tl.channel('logsO', 0);
+  tl.tween(logsO, 1, { at: voice.on(8, 'server logs'), dur: 0.4, ease: ease.enter });
+  [rejO, logsO].forEach((ch) => tl.tween(ch, 0, { at: voice.end(8) + 0.3, dur: 0.5, ease: ease.enter }));
 
-  // — beat 9 · when the server fails —
-  tl.caption({
-    at: 68.5,
-    dur: 9.0,
-    text: 'And when the server fails? An E row lands, the cell rejects, and the nearest error boundary catches it — carrying a digest that points at the server logs, not a stack trace for the world.',
-  });
-  tl.tween(errU, 1, { at: 69.1, dur: 2.0, ease: ease.move });
-  tl.hold(77.5, 0.5);
+  // line 9: every row found its cell, every cell fed its patch; the trip back
+  const feeds = tl.channel('feeds', 0);
+  tl.tween(feeds, 1, { at: voice.on(9, 'every row'), dur: 2.4, ease: ease.linear });
+  const wake = tl.channel('wake', 0);
+  tl.tween(wake, 1, { at: voice.on(9, 'woke up'), dur: 0.8, ease: ease.enter });
+  const everyO = tl.channel('everyO', 0);
+  tl.tween(everyO, 1, { at: voice.on(9, 'every row'), dur: 0.5, ease: ease.enter });
+  const everyO2 = tl.channel('everyO2', 0);
+  tl.tween(everyO2, 1, { at: voice.on(9, 'every cell'), dur: 0.5, ease: ease.enter });
+  const back = tl.channel('back', 0);
+  tl.tween(back, 1, { at: voice.on(9, 'one direction') - 0.1, dur: 1.2, ease: ease.draw });
+  const backO = tl.channel('backO', 0);
+  tl.tween(backO, 1, { at: voice.on(9, 'trip back') - 0.1, dur: 0.5, ease: ease.enter });
 
-  // — beat 10 · recap —
-  tl.caption({
-    at: 78.0,
-    dur: 9.4,
-    text: 'Step back. Every row found its cell, and every cell fed its patch of the page. A description crossed the wire and woke up as an interface. One direction remains — the trip back.',
-  });
-  tl.tween(linkU, 1, { at: 78.6, dur: 2.4, ease: ease.draw });
-  tl.tween(closeU, 1, { at: 81.4, dur: 1.4, ease: ease.enter });
-  tl.hold(87.4, 1.2);
-
-  return { tl, cam, tapeU, tableU, rowsAU, readU, rowsBU, dlU, reqU, p5U, errU, linkU, closeU };
+  return {
+    tl,
+    cam,
+    life,
+    fly,
+    st,
+    strip,
+    onTape,
+    pageO,
+    pageLit,
+    buildO,
+    bytes,
+    cells,
+    chunksO,
+    promO,
+    pendO,
+    tableO,
+    focus0,
+    modelO,
+    rawO,
+    reach,
+    readO,
+    up,
+    holes,
+    fbO,
+    settleO,
+    secPop,
+    noRefO,
+    focus2,
+    dl,
+    scriptO,
+    preO,
+    betO,
+    arrive,
+    alive,
+    click,
+    gifts,
+    focus5,
+    thread,
+    nO,
+    kept,
+    rejO,
+    boundary,
+    digO,
+    logsO,
+    feeds,
+    wake,
+    everyO,
+    everyO2,
+    tapeLbl,
+    skel,
+    nGone,
+    back,
+    backO,
+  };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render.
-// ---------------------------------------------------------------------------
-
-interface CellView {
-  stroke: string;
-  label: string;
-  filled: boolean;
-  dash: boolean;
-}
-
-// text colour for a cell's index and state: pending cells read as muted ink,
-// not as their faint dashed outline
-const inkFor = (c: CellView): string => (c.label === 'pending' ? colors.MUTED : c.stroke);
+// --- render ---------------------------------------------------------------------------------------------------------
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const tapeU = s.get(scene.tapeU);
-  const tableU = s.get(scene.tableU);
-  const rowsAU = s.get(scene.rowsAU);
-  const readU = s.get(scene.readU);
-  const rowsBU = s.get(scene.rowsBU);
-  const dlU = s.get(scene.dlU);
-  const reqU = s.get(scene.reqU);
-  const p5U = s.get(scene.p5U);
-  const errU = s.get(scene.errU);
-  const linkU = s.get(scene.linkU);
-  const closeU = s.get(scene.closeU);
+  const S = scene;
+  const life = s.get(S.life);
+  const t = life * voice.duration;
+  const cells = s.get(S.cells);
+  const up = s.get(S.up);
+  const alive = s.get(S.alive);
+  const nO = s.get(S.nO);
+  const boundary = s.get(S.boundary);
+  const wake = s.get(S.wake);
+  const feeds = s.get(S.feeds);
+  const strip = s.get(S.strip);
+  const pageO = s.get(S.pageO);
+  const pageLit = s.get(S.pageLit);
+  const reach = s.get(S.reach);
+  const secPop = s.get(S.secPop);
+  const holes = s.get(S.holes);
+  const arrive = s.get(S.arrive);
+  const dl = s.get(S.dl);
+  const click = s.get(S.click);
+  const gifts = s.get(S.gifts);
+  const thread = s.get(S.thread);
 
-  // which tape rows have landed (drives both tape + cells)
-  const landed: number[] = [
-    win(rowsAU, 2, 0, 1.4), // row id 2 (import)
-    win(rowsAU, 2, 1, 1.4), // row id 0 (root)
-    win(rowsBU, 3, 0, 1.4), // row 1
-    win(rowsBU, 3, 1, 1.4), // row 3
-    win(rowsBU, 3, 2, 1.4), // row 4
-    p5U, // row 5
-    errU, // row 6
-  ];
-
-  const pendingCell: CellView = { stroke: colors.GRID, label: 'pending', filled: false, dash: true };
-  const cells: CellView[] = [
-    // cell 0 — root model
-    landed[1] >= 1
-      ? readU > 0.4
-        ? { stroke: colors.POSITIVE, label: "'fulfilled'", filled: true, dash: false }
-        : { stroke: colors.ACCENT, label: 'resolved_model', filled: false, dash: false }
-      : pendingCell,
-    // cell 1 — section
-    landed[2] >= 1
-      ? rowsBU > 0.9
-        ? { stroke: colors.POSITIVE, label: "'fulfilled'", filled: true, dash: false }
-        : { stroke: colors.ACCENT, label: 'resolved_model', filled: false, dash: false }
-      : pendingCell,
-    // cell 2 — the import
-    landed[0] >= 1
-      ? reqU > 0.6
-        ? { stroke: colors.POSITIVE, label: "'fulfilled'", filled: true, dash: false }
-        : dlU >= 1
-          ? { stroke: colors.SECONDARY, label: 'resolved_module', filled: false, dash: false }
-          : { stroke: colors.SECONDARY, label: 'blocked', filled: false, dash: true }
-      : pendingCell,
-    // cell 3 — text
-    landed[3] >= 1 ? { stroke: colors.POSITIVE, label: "'fulfilled'", filled: true, dash: false } : pendingCell,
-    // cell 4 — shared object
-    landed[4] >= 1 ? { stroke: colors.POSITIVE, label: "'fulfilled'", filled: true, dash: false } : pendingCell,
-    // cell 5 — the promise
-    p5U >= 1 ? { stroke: colors.POSITIVE, label: "'fulfilled'", filled: true, dash: false } : pendingCell,
-    // cell 6 — the error
-    errU >= 1 ? { stroke: colors.NEGATIVE, label: "'rejected'", filled: true, dash: false } : pendingCell,
-  ];
+  const state = (i: number) => s.get(S.st[i]);
+  const fly = (i: number) => s.get(S.fly[i]);
+  const focus = [s.get(S.focus2), s.get(S.focus0), 0, 0, 0, s.get(S.focus5), 0];
+  const cellsShown = (i: number) => clamp01(cells * 9 - i * 1.1);
+  /** How many rows ahead of row i have already left the strip (fractional while flying). */
+  const gone = (i: number) => IDS.slice(0, i).reduce((a, _id, j) => a + fly(j), 0);
+  const onTape = s.get(S.onTape);
+  const stripLeft = onTape - gone(IDS.length);
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* tape panel */}
-        <g opacity={tapeU}>
-          <rect x={TAPE.x} y={TAPE.y} width={TAPE.w} height={TAPE.h} rx={12} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.3} />
-          <text x={TAPE.x + 14} y={TAPE.y + 22} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-            the tape, arriving
-          </text>
-          {/* before the first row lands, the tape is simply waiting */}
-          <text x={TAPE.x + 20} y={TAPE.y + 60} fill={colors.MUTED} fontSize={12} fontFamily={MONO} opacity={clamp01(1 - rowsAU * 4)}>
-            waiting for the first row…
-          </text>
-          {TAPE_ROWS.map((r, i) => {
-            const u = landed[i];
-            if (u <= 0) return null;
-            return (
-              <g key={r.id} opacity={clamp01(u * 1.4)}>
-                <rect x={TAPE.x + 10} y={tapeRowY(i) - 14} width={TAPE.w - 20} height={30} rx={6} fill={colors.BG} stroke={i === 6 && errU > 0.5 ? colors.NEGATIVE : colors.GRID} opacity={0.9} />
-                <text x={TAPE.x + 20} y={tapeRowY(i) + 5} fill={i === 6 ? colors.NEGATIVE : colors.TEXT} fontSize={12} fontFamily={MONO}>
-                  {r.txt.slice(0, Math.round(r.txt.length * clamp01(u * 1.2)))}
-                </text>
-              </g>
-            );
-          })}
-        </g>
+    <Camera {...s.get(S.cam)}>
+      <CastDefs id={ID} />
 
-        {/* chunk table */}
-        <g opacity={tableU}>
-          <text x={cellX(0)} y={CELL.y - 22} fill={colors.MUTED} fontSize={12}>
-            the chunk table — one promise-like cell per row id
-          </text>
-          <text x={cellX(6) + CELL.w} y={CELL.y - 22} textAnchor="end" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-            ReactFlightClient.js
-          </text>
-          {cells.map((c, i) => {
-            const u = win(tableU, cells.length, i, 2.0);
-            if (u <= 0) return null;
-            const x = cellX(i);
-            return (
-              <g key={i} opacity={u}>
-                <rect
-                  x={x}
-                  y={CELL.y}
-                  width={CELL.w}
-                  height={CELL.h}
-                  rx={10}
-                  fill={c.filled ? colors.PANEL : 'none'}
-                  stroke={c.stroke}
-                  strokeWidth={c.filled ? 1.8 : 1.2}
-                  strokeDasharray={c.dash ? '5 4' : undefined}
-                />
-                <text x={x + CELL.w / 2} y={CELL.y + 34} textAnchor="middle" fill={inkFor(c)} fontSize={20} fontFamily={MONO} fontWeight={700}>
-                  {i}
-                </text>
-                <text x={x + CELL.w / 2} y={CELL.y + 58} textAnchor="middle" fill={inkFor(c)} fontSize={12}>
-                  {c.label}
-                </text>
-              </g>
-            );
-          })}
-          {/* legend — fades out while the recap threads run through it */}
-          <g opacity={clamp01(tableU * 1.2) * 0.95 * (1 - 0.88 * clamp01(linkU * 2))}>
-            {LEGEND.map((l, i) => (
-              <g key={l.t}>
-                <circle cx={cellX(0) + 8 + i * 168} cy={CELL.y + CELL.h + 26} r={4} fill={l.c} />
-                <text x={cellX(0) + 18 + i * 168} y={CELL.y + CELL.h + 31} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                  {l.t}
-                </text>
-              </g>
-            ))}
-          </g>
-          <text x={cellX(0)} y={CELL.y + CELL.h + 52} fill={colors.MUTED} fontSize={12} fontFamily={MONO} opacity={tableU * 0.9 * (1 - 0.88 * clamp01(linkU * 2))}>
-            ReactPromise — "We subclass Promise.prototype so that we get other methods like .catch"
-          </text>
-        </g>
-
-        {/* browser frame */}
-        <g opacity={tapeU}>
-          <rect x={BROWSER.x} y={BROWSER.y} width={BROWSER.w} height={BROWSER.h} rx={12} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.4} />
-          <rect x={BROWSER.x} y={BROWSER.y} width={BROWSER.w} height={30} rx={12} fill={colors.BG} stroke={colors.GRID} strokeWidth={1} />
-          {[0, 1, 2].map((i) => (
-            <circle key={i} cx={BROWSER.x + 18 + i * 16} cy={BROWSER.y + 15} r={4.5} fill={colors.GRID} />
+      {/* line 9: every cell feeds its patch — drawn under the page, so each thread disappears into it */}
+      {feeds > 0.01 &&
+        IDS.map((id, i) => {
+          const u = clamp01(feeds * 1.6 - i * 0.1);
+          if (u <= 0.01) return null;
+          const f = FEEDS[i];
+          const col = i === C6 ? C.errorHi : C.tapeHi;
+          return (
+            <path
+              key={id}
+              d={`M${cellX(i)} ${CELL.y - 6} C ${cellX(i)} ${CELL.y - 50} ${f.x} ${PAGE.y + PAGE.h + 50} ${f.x} ${PAGE.y + PAGE.h - 4}`}
+              fill="none"
+              stroke={col}
+              strokeWidth={3.5}
+              opacity={0.9}
+              pathLength={1}
+              strokeDasharray={`${u} 1`}
+            />
+          );
+        })}
+      {/* the browser page */}
+      {pageO > 0.01 && (
+        <g opacity={pageO}>
+          <ellipse cx={PAGE.x + PAGE.w / 2} cy={PAGE.y + PAGE.h / 2} rx={420} ry={200} fill={`url(#${ID}-gB)`} opacity={0.25 + 0.35 * pageLit + 0.4 * wake} />
+          <rect x={PAGE.x} y={PAGE.y + 8} width={PAGE.w} height={PAGE.h} rx={20} fill="#000" opacity={0.35} />
+          <rect x={PAGE.x} y={PAGE.y} width={PAGE.w} height={PAGE.h} rx={20} fill="#1b140d" stroke={C.browserHi} strokeWidth={2.5} strokeOpacity={0.5 + 0.5 * pageLit} strokeDasharray={pageLit > 0.5 ? undefined : '10 8'} />
+          <path d={`M${PAGE.x} ${PAGE.y + 44} H${PAGE.x + PAGE.w}`} stroke={C.browserHi} strokeOpacity={0.45} strokeWidth={2} />
+          {[0, 1, 2].map((k) => (
+            <circle key={k} cx={PAGE.x + 24 + k * 20} cy={PAGE.y + 22} r={6} fill={C.browserHi} opacity={0.6} />
           ))}
-          <text x={BROWSER.x + 34} y={BROWSER.y + 282} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-            the page, assembling
-          </text>
-          {/* React has the first bytes but no page yet */}
-          <text x={BROWSER.x + BROWSER.w / 2} y={BROWSER.y + 150} textAnchor="middle" fill={colors.MUTED} fontSize={14} opacity={clamp01(1 - readU * 4)}>
-            React is building…
-          </text>
-
-          {/* h1 — appears when root is read */}
-          {readU > 0.05 && (
-            <text x={BROWSER.x + 34} y={BROWSER.y + 74} fill={colors.TEXT} fontSize={22} fontWeight={700} opacity={readU}>
-              Notes
-            </text>
+          <Txt x={PAGE.x + PAGE.w - 20} y={PAGE.y + 31} text="BROWSER" size={24} weight={800} anchor="end" color={C.browserHi} spacing={2} />
+          {up < 0.01 && <Txt x={PAGE.x + PAGE.w / 2} y={PAGE.y + 160} text={pageLit > 0.5 ? 'building…' : 'waiting…'} size={28} weight={600} color={C.muted} o={1 - s.get(S.skel)} />}
+          {up < 0.99 && s.get(S.skel) > 0.01 && (
+            <g opacity={s.get(S.skel) * (1 - up)}>
+              {[0, 1, 2].map((k) => {
+                const w = [380, 520, 300][k];
+                const sweep = (t * 0.45 + k * 0.2) % 1;
+                return (
+                  <g key={k}>
+                    <rect x={PAGE.x + 40} y={PAGE.y + 90 + k * 52} width={w} height={22} rx={11} fill="#5b6272" opacity={0.35} />
+                    <rect x={PAGE.x + 40 + (w - 80) * sweep} y={PAGE.y + 90 + k * 52} width={80} height={22} rx={11} fill="#c3ccd8" opacity={0.25} />
+                  </g>
+                );
+              })}
+            </g>
           )}
-
-          {/* Counter slot: dashed hole with spinner → live button */}
-          {readU > 0.15 &&
-            (() => {
-              const x = BROWSER.x + 34;
-              const y = BROWSER.y + 104;
-              const mounted = reqU > 0.7;
-              return (
-                <g opacity={clamp01((readU - 0.15) / 0.6)}>
-                  <rect x={x} y={y} width={190} height={54} rx={10} fill={mounted ? colors.BG : 'none'} stroke={mounted ? colors.ACCENT : colors.GRID} strokeWidth={mounted ? 1.8 : 1.2} strokeDasharray={mounted ? undefined : '6 5'} />
-                  {!mounted ? (
-                    <>
-                      <circle cx={x + 95} cy={y + 27} r={9} fill="none" stroke={colors.MUTED} strokeWidth={2} strokeDasharray="10 32" transform={`rotate(${dlU * 540 + readU * 120} ${x + 95} ${y + 27})`} />
-                      <text x={x + 95} y={y + 70} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                        Suspense fallback
-                      </text>
-                    </>
-                  ) : (
-                    <>
-                      <text x={x + 95} y={y + 33} textAnchor="middle" fill={colors.ACCENT} fontSize={15} fontFamily={MONO} fontWeight={650}>
-                        {p5U >= 1 ? 'Count: 42' : 'Count: 0'}
-                      </text>
-                      {reqU > 0.85 && reqU < 1 && <circle cx={x + 95} cy={y + 27} r={12 + 40 * ((reqU - 0.85) / 0.15)} fill="none" stroke={colors.ACCENT} strokeWidth={1.6 * (1 - (reqU - 0.85) / 0.15)} opacity={1 - (reqU - 0.85) / 0.15} />}
-                    </>
-                  )}
-                </g>
-              );
-            })()}
-
-          {/* section: hole → text pops in */}
-          {readU > 0.3 &&
-            (() => {
-              const x = BROWSER.x + 34;
-              const y = BROWSER.y + 190;
-              const on = rowsBU > 0.9;
-              return (
-                <g opacity={clamp01((readU - 0.3) / 0.6)}>
-                  <rect x={x} y={y} width={BROWSER.w - 68} height={64} rx={10} fill={on ? colors.BG : 'none'} stroke={on ? colors.SECONDARY : colors.GRID} strokeWidth={1.3} strokeDasharray={on ? undefined : '6 5'} />
-                  {on && (
-                    <g opacity={clamp01((rowsBU - 0.9) / 0.1)}>
-                      <text x={x + 20} y={y + 27} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                        section
-                      </text>
-                      <text x={x + 20} y={y + 48} fill={colors.TEXT} fontSize={15}>
-                        Hello from server
-                      </text>
-                    </g>
-                  )}
-                </g>
-              );
-            })()}
-
         </g>
+      )}
+      <Txt x={PAGE.x + PAGE.w / 2} y={PAGE.y + PAGE.h + 40} text="first bytes land → build" size={28} weight={800} color={C.browserHi} o={s.get(S.buildO)} />
 
-        {/* download bar */}
-        {dlU > 0.02 && reqU < 0.95 && (
-          <g opacity={clamp01(dlU * 3) * (1 - clamp01((reqU - 0.7) / 0.25))}>
-            <text x={DL.x} y={DL.y + 6} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              chunk-c3.js
-            </text>
-            <rect x={DL.x} y={DL.y + 14} width={DL.w} height={12} rx={6} fill={colors.BG} stroke={colors.GRID} />
-            <rect x={DL.x + 2} y={DL.y + 16} width={(DL.w - 4) * dlU} height={8} rx={4} fill={colors.SECONDARY} opacity={0.9} />
-            <text x={DL.x} y={DL.y + 46} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              {dlU >= 1 ? 'loaded — requireModule on first read' : 'preloadModule — fetching early'}
-            </text>
-          </g>
-        )}
+      {/* the page standing up: heading and three holes */}
+      {up > 0.01 && (
+        <g opacity={clamp01(up * 2)} transform={`translate(${PAGE.x + PAGE.w / 2} ${PAGE.y + 160}) scale(${0.94 + 0.06 * Math.min(1.1, up)}) translate(${-(PAGE.x + PAGE.w / 2)} ${-(PAGE.y + 160)})`}>
+          {/* section */}
+          <Hole r={P_SEC} t={t} o={1 - secPop} pulse={holes} />
+          {secPop > 0.01 && (
+            <g opacity={clamp01(secPop)}>
+              <rect x={P_SEC.x} y={P_SEC.y} width={P_SEC.w} height={P_SEC.h} rx={12} fill="#2a1f13" stroke={C.browserHi} strokeWidth={2} />
+              <Txt x={P_SEC.x + 18} y={P_SEC.y + 42} text="Hello from server" size={26} weight={700} anchor="start" color="#fff1df" />
+            </g>
+          )}
+          {/* counter */}
+          <Hole r={P_CNT} t={t} o={1 - alive} pulse={holes} />
+          {alive > 0.01 && (
+            <g>
+              <CounterButton
+                id={ID}
+                x={P_CNT.x + P_CNT.w / 2}
+                y={P_CNT.y + P_CNT.h / 2 - 2}
+                s={0.82 * (0.9 + 0.1 * Math.min(1.1, alive))}
+                o={clamp01(alive * 2)}
+                count={nO > 0.5 ? '42' : '…'}
+                press={(click % 1) > 0 && (click % 1) < 0.25 ? Math.sin(((click % 1) / 0.25) * Math.PI) : 0}
+              />
+              <Ripple x={P_CNT.x + P_CNT.w / 2 + 40} y={P_CNT.y + 40} u={click % 1} color={C.browserHi} r={70} />
+              <Cursor x={P_CNT.x + P_CNT.w / 2 + 40 + ((click % 1) < 0.25 ? 0 : 6)} y={P_CNT.y + 44} o={click > 0.01 && click < 1.99 ? clamp01(alive) * clamp01(Math.min(click * 5, (2 - click) * 5)) : 0} />
+            </g>
+          )}
+          {/* the third patch: an error boundary when its row fails */}
+          <Hole r={P_ERR} t={t} o={1 - clamp01(boundary * 2)} pulse={holes} />
+          {boundary > 0.01 && (
+            <g>
+              <rect x={P_ERR.x} y={P_ERR.y} width={P_ERR.w} height={P_ERR.h} rx={12} fill="#2a1312" fillOpacity={clamp01(boundary)} stroke={C.errorHi} strokeWidth={3} pathLength={1} strokeDasharray={`${boundary} 1`} />
+              <Txt x={P_ERR.x + 18} y={P_ERR.y + 41} text="error boundary" size={26} weight={800} anchor="start" color={C.errorHi} o={seg(boundary, 0.5, 1)} />
+              <Txt x={P_ERR.x + P_ERR.w - 18} y={P_ERR.y + 41} text="digest 1f8a" size={26} mono weight={700} anchor="end" color="#ffd9d4" o={s.get(S.digO)} />
+            </g>
+          )}
+        </g>
+      )}
+      <Txt x={P_SEC.x + P_SEC.w / 2 + 140} y={PAGE.y + PAGE.h + 40} text="fallback until it settles" size={28} weight={800} color={C.muted} o={s.get(S.fbO)} />
+      <Txt x={P_ERR.x + P_ERR.w - 18} y={PAGE.y + PAGE.h + 36} text="(an example)" size={22} weight={600} anchor="end" color={C.muted} o={s.get(S.digO)} />
+      <Txt x={P_ERR.x} y={PAGE.y + PAGE.h + 40} text="details stay in server logs" size={28} weight={800} anchor="start" color={C.errorHi} o={s.get(S.logsO)} />
 
-        {/* n = 42 thread from cell 5 into the counter */}
-        {p5U > 0.3 && reqU > 0.7 && (
-          <path
-            d={`M ${cellX(5) + CELL.w / 2} ${CELL.y + CELL.h} C ${cellX(5) + 40} ${CELL.y + 160}, ${BROWSER.x + 260} ${BROWSER.y + 80}, ${BROWSER.x + 226} ${BROWSER.y + 128}`}
-            fill="none"
-            stroke={colors.POSITIVE}
-            strokeWidth={1.4}
-            strokeDasharray="4 4"
-            opacity={clamp01((p5U - 0.3) / 0.5) * 0.85}
-          />
-        )}
-
-        {/* recap threads: row → cell → page */}
-        {linkU > 0.02 &&
-          ([
-            { row: 1, cell: 0, tx: BROWSER.x + 150, ty: BROWSER.y + 66 }, // beside the heading
-            { row: 0, cell: 2, tx: BROWSER.x + 180, ty: BROWSER.y + 104 }, // top edge of the counter
-            { row: 3, cell: 3, tx: BROWSER.x + 300, ty: BROWSER.y + 190 }, // top edge of the section
-          ] as const).map((l, i) => {
-            const u = win(linkU, 3, i, 1.8);
-            if (u <= 0) return null;
-            const x0 = TAPE.x + TAPE.w - 10;
-            const y0 = tapeRowY(l.row);
-            const x1 = cellX(l.cell) + CELL.w / 2;
-            const y1 = CELL.y + CELL.h;
-            // row → dips below the table → rises into the cell's bottom edge → page
+      {/* the tape strip feeding in from the left; rows leave from the top and the rest move up */}
+      {strip > 0.01 && stripLeft > 0.01 && (
+        <g opacity={clamp01(stripLeft)}>
+          <rect x={STRIP.x} y={STRIP.y} width={STRIP.w} height={44 + stripLeft * STRIP.step + 6} rx={14} fill={`url(#${ID}-paper)`} stroke={C.tapeHi} strokeOpacity={0.6} strokeWidth={2} opacity={clamp01(strip * 3)} />
+          <Txt x={STRIP.x + 18} y={STRIP.y + 30} text="the tape" size={24} weight={800} anchor="start" color={C.tapeHi} o={clamp01(strip * 3) * s.get(S.tapeLbl)} />
+          {IDS.map((id, i) => {
+            const arrived = clamp01(onTape - i);
+            if (fly(i) > 0.001 || arrived <= 0.01) return null;
             return (
-              <g key={i} opacity={u * 0.75}>
-                <path d={`M ${x0} ${y0} C ${x0 + 26} ${y0 + 50}, ${x1 - 40} ${y1 + 40}, ${x1} ${y1}`} fill="none" stroke={colors.WARM} strokeWidth={1.2} />
-                <path d={`M ${x1} ${y1} C ${x1} ${y1 + 40}, ${l.tx} ${l.ty - 40}, ${l.tx} ${l.ty}`} fill="none" stroke={colors.WARM} strokeWidth={1.2} />
+              <g key={id} opacity={arrived} transform={`translate(${(1 - arrived) * -60} 0)`}>
+                <FlightText x={STRIP.x + 22} y={stripY(i - gone(i))} text={ROWS[i]} size={24} idColor={i === C6 ? C.errorHi : C.tapeHi} />
               </g>
             );
           })}
+        </g>
+      )}
+      {/* the first bytes reaching the page */}
+      {s.get(S.bytes) > 0.01 && s.get(S.bytes) < 1 && (
+        <circle cx={lerp(STRIP.x + STRIP.w, PAGE.x + 20, s.get(S.bytes))} cy={stripY(0) - 8} r={9} fill={C.tapeHi} />
+      )}
 
-        {/* error toast — drawn last so the recap thread passes under it */}
-        {errU > 0.5 && (
-          <g opacity={clamp01((errU - 0.5) / 0.5)}>
-            <rect x={BROWSER.x + 244} y={BROWSER.y + 110} width={220} height={70} rx={9} fill={colors.BG} stroke={colors.NEGATIVE} strokeWidth={1.4} />
-            <text x={BROWSER.x + 258} y={BROWSER.y + 130} fill={colors.NEGATIVE} fontSize={13} fontWeight={650}>
-              error boundary caught it
-            </text>
-            <text x={BROWSER.x + 258} y={BROWSER.y + 150} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              digest: "1f8a"
-            </text>
-            <text x={BROWSER.x + 258} y={BROWSER.y + 168} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              see server logs
-            </text>
-          </g>
-        )}
+      {/* the table of chunks */}
+      <Txt x={96} y={CELL.y - 24} text="chunks" size={30} weight={800} anchor="start" color={C.tapeHi} o={s.get(S.chunksO) * (1 - s.get(S.promO))} />
+      <Txt x={96} y={CELL.y - 24} text="a chunk = a promise" size={30} weight={800} anchor="start" color={C.tapeHi} o={s.get(S.promO)} />
+      {s.get(S.tableO) > 0.01 && (
+        <rect x={80} y={CELL.y - 12} width={1120} height={CELL.h + 24} rx={20} fill="none" stroke={C.tapeHi} strokeWidth={2} strokeOpacity={0.6} pathLength={1} strokeDasharray={`${s.get(S.tableO)} 1`} />
+      )}
+      {IDS.map((id, i) => (
+        <Cell key={id} i={i} id={id} o={cellsShown(i)} v={state(i)} t={t} focus={focus[i]} dl={i === C2 ? dl : 0} wake={wake} />
+      ))}
+      <Txt x={cellX(C6)} y={CELL.y + CELL.h + 36} text="pending" size={24} weight={700} color={C.muted} o={s.get(S.pendO)} />
 
-        {/* closing line */}
-        {closeU > 0.02 && (
-          <g opacity={closeU}>
-            <rect x={330} y={52} width={620} height={44} rx={12} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.2} />
-            <text x={640} y={80} textAnchor="middle" fill={colors.TEXT} fontSize={17} fontWeight={650}>
-              A description crossed the wire — and woke up as an interface.
-            </text>
+      {/* rows flying from the tape into their cells */}
+      {IDS.map((id, i) => {
+        const u = fly(i);
+        if (u <= 0.001 || u >= 0.999) return null;
+        const x = lerp(STRIP.x + 22, cellX(i) - monoW(ROWS[i].length, 24) / 2, u);
+        const y = lerp(stripY(i - gone(i)), CELL.y + 64, u) - Math.sin(Math.PI * u) * 40;
+        return (
+          <g key={id}>
+            <rect x={x - 8} y={y - 24} width={monoW(ROWS[i].length, 24) + 16} height={34} rx={8} fill="#0f3527" stroke={i === C6 ? C.errorHi : C.tapeHi} strokeWidth={2} />
+            <FlightText x={x} y={y} text={ROWS[i]} size={24} idColor={i === C6 ? C.errorHi : C.tapeHi} />
           </g>
-        )}
-      </Camera>
-    </>
+        );
+      })}
+
+      {/* line 2: labels on cell 0, and the reader */}
+      <Txt x={cellX(C0)} y={CELL.y - 24} text="resolved_model" size={26} mono weight={700} color={C.markerHi} o={s.get(S.modelO)} />
+      <Txt x={cellX(C1) + 110} y={CELL.y - 24} text="raw text, not parsed" size={26} weight={700} anchor="start" color={TEXT} o={s.get(S.rawO) * (1 - s.get(S.readO))} />
+      <Txt x={cellX(C1) + 110} y={CELL.y - 24} text="parsed when read" size={26} weight={700} anchor="start" color={C.tapeHi} o={s.get(S.readO)} />
+      {reach > 0.01 && reach < 2 && (
+        <g opacity={reach <= 1 ? clamp01(reach * 2) : clamp01((2 - reach) * 2)}>
+          <path
+            d={`M${P_SEC.x + 20} ${PAGE.y + PAGE.h} C ${P_SEC.x + 10} ${CELL.y - 40} ${cellX(C0)} ${PAGE.y + PAGE.h + 30} ${cellX(C0)} ${CELL.y - 8}`}
+            fill="none"
+            stroke={C.browserHi}
+            strokeWidth={3.5}
+            pathLength={1}
+            strokeDasharray={`${Math.min(1, reach)} 1`}
+          />
+        </g>
+      )}
+
+      {/* line 4 */}
+      <Txt x={cellX(C1)} y={CELL.y - 24} text="section (row 1) settles" size={28} weight={800} color={C.tapeHi} o={s.get(S.settleO)} />
+      <Txt x={cellX(C4) + 40} y={CELL.y - 24} text="no refetch" size={28} weight={800} color={TEXT} o={s.get(S.noRefO)} />
+
+      {/* line 5: the import cell downloads the counter's script */}
+      <Txt x={cellX(C2) + 4} y={CELL.y - 24} text="cell 2: import" size={28} weight={800} anchor="start" color={C.browserHi} o={s.get(S.focus2) * (1 - s.get(S.alive))} />
+      {s.get(S.scriptO) > 0.01 && arrive < 1 && (
+        <g>
+          {arrive <= 0.01 && (
+            <path
+              d={`M${cellX(C2) + 60} ${CELL.y + 20} C ${700} ${CELL.y - 60} ${SCRIPT.x - 60} ${SCRIPT.y + 120} ${SCRIPT.x} ${SCRIPT.y + 46}`}
+              fill="none"
+              stroke={C.browserHi}
+              strokeWidth={3}
+              strokeDasharray="8 8"
+              strokeDashoffset={-t * 40}
+              opacity={s.get(S.scriptO) * 0.8}
+            />
+          )}
+          <g transform={`translate(${lerp(SCRIPT.x, cellX(C2), arrive)} ${lerp(SCRIPT.y, CELL.y + 50, arrive)}) scale(${1 - 0.5 * arrive})`} opacity={s.get(S.scriptO) * (1 - seg(arrive, 0.8, 1))}>
+            <FileCard x={0} y={0} w={200} h={86} color={C.browserHi}>
+              <Txt x={0} y={-6} text="chunk-c3.js" size={22} mono weight={700} color={C.browserHi} />
+              <rect x={-60} y={14} width={120} height={10} rx={5} fill="#3a2a1a" />
+              <rect x={-60} y={14} width={120 * dl} height={10} rx={5} fill={C.browserHi} />
+            </FileCard>
+          </g>
+        </g>
+      )}
+      <Txt x={SCRIPT.x} y={SCRIPT.y + 92} text="preload now" size={28} weight={800} color={C.browserHi} o={s.get(S.preO)} />
+      <Txt x={SCRIPT.x} y={SCRIPT.y + 128} text="a bet it will be needed" size={24} weight={700} color={C.muted} o={s.get(S.betO)} />
+      <Txt x={SCRIPT.x} y={SCRIPT.y - 64} text="file name: an example" size={22} weight={600} color={C.muted} o={s.get(S.scriptO) * (1 - seg(arrive, 0, 0.5))} />
+
+      {/* line 6: what a server component had to give up */}
+      {['state', 'clicks', 'effects'].map((g, k) => (
+        <Txt key={g} x={PAGE.x + PAGE.w + 34} y={P_CNT.y + 8 + k * 40} text={g} size={30} weight={800} anchor="start" color={C.browserHi} o={clamp01(gifts - k)} />
+      ))}
+
+      {/* line 7: the late value threads into the counter's props */}
+      {thread > 0.01 && (
+        <path
+          d={`M${cellX(C5)} ${CELL.y - 8} C ${cellX(C5)} ${CELL.y - 70} ${P_CNT.x + P_CNT.w - 60} ${PAGE.y + PAGE.h + 40} ${P_CNT.x + P_CNT.w - 60} ${P_CNT.y + P_CNT.h}`}
+          fill="none"
+          stroke={C.tapeHi}
+          strokeWidth={4}
+          pathLength={1}
+          strokeDasharray={`${thread} 1`}
+        />
+      )}
+      <Txt x={PAGE.x + PAGE.w + 34} y={P_CNT.y + 48} text="n = 42" size={34} mono weight={800} anchor="start" color={C.tapeHi} o={nO * (1 - s.get(S.nGone))} />
+      <Txt x={PAGE.x + PAGE.w + 34} y={P_CNT.y + 82} text="(example)" size={22} weight={600} anchor="start" color={C.muted} o={nO * (1 - s.get(S.nGone))} />
+      <Txt x={cellX(C5)} y={CELL.y - 24} text="$@5" size={30} mono weight={800} color={C.markerHi} o={s.get(S.focus5) * (1 - seg(fly(C5), 0.6, 1))} />
+      <Txt x={cellX(C5)} y={CELL.y - 24} text="5:42" size={28} mono weight={800} color={C.tapeHi} o={s.get(S.focus5) * seg(fly(C5), 0.6, 1)} />
+
+      {/* line 8 */}
+      <Txt x={cellX(C6)} y={CELL.y - 24} text="rejected" size={28} weight={800} color={C.errorHi} o={s.get(S.rejO)} />
+
+      <Txt x={PAGE.x + PAGE.w + 34} y={P_CNT.y + 20} text="row → cell" size={30} weight={800} anchor="start" color={C.tapeHi} o={s.get(S.everyO)} />
+      <Txt x={PAGE.x + PAGE.w + 34} y={P_CNT.y + 62} text="cell → patch" size={30} weight={800} anchor="start" color={C.browserHi} o={s.get(S.everyO2)} />
+      {s.get(S.back) > 0.01 && (
+        <g>
+          <path d={`M1160 ${CELL.y + CELL.h + 30} C 900 ${CELL.y + CELL.h + 70} 400 ${CELL.y + CELL.h + 70} 140 ${CELL.y + CELL.h + 34}`} fill="none" stroke={C.serverHi} strokeWidth={4} pathLength={1} strokeDasharray={`${s.get(S.back)} 1`} />
+          {s.get(S.back) > 0.95 && <path d={`M158 ${CELL.y + CELL.h + 22} L140 ${CELL.y + CELL.h + 34} L160 ${CELL.y + CELL.h + 44}`} fill="none" stroke={C.serverHi} strokeWidth={4} strokeLinejoin="round" />}
+          <Txt x={640} y={CELL.y + CELL.h + 96} text="the trip back" size={28} weight={800} color={C.serverHi} o={s.get(S.backO)} />
+        </g>
+      )}
+    </Camera>
   );
+}
+
+/** A hole in the page: a dashed box with a grey fallback shimmer. */
+function Hole({ r, t, o, pulse }: { r: { x: number; y: number; w: number; h: number }; t: number; o: number; pulse: number }) {
+  if (o <= 0.01) return null;
+  const sweep = (t * 0.6) % 1;
+  return (
+    <g opacity={o}>
+      <rect x={r.x} y={r.y} width={r.w} height={r.h} rx={12} fill={C.markerHi} fillOpacity={0.05 + 0.12 * pulse} stroke={C.markerHi} strokeWidth={2.5} strokeDasharray="9 7" />
+      <rect x={r.x + 16} y={r.y + r.h / 2 - 8} width={r.w - 32} height={16} rx={8} fill="#5b6272" opacity={0.5} />
+      <rect x={r.x + 16 + (r.w - 92) * sweep} y={r.y + r.h / 2 - 8} width={60} height={16} rx={8} fill="#c3ccd8" opacity={0.35} />
+    </g>
+  );
+}
+
+/** One chunk: its id, and its state drawn in place. */
+function Cell({ i, id, o, v, t, focus, dl, wake }: { i: number; id: number; o: number; v: number; t: number; focus: number; dl: number; wake: number }) {
+  if (o <= 0.01) return null;
+  const x = cellX(i);
+  const y = CELL.y;
+  const st = Math.round(v);
+  const pop = 1 + 0.08 * Math.sin(Math.PI * clamp01(Math.abs(v - st) * 2));
+  const col = st === DONE ? C.tapeHi : st === REJECTED ? C.errorHi : st === MODULE ? C.browserHi : st === MODEL ? C.markerHi : C.neutral;
+  const fill = st === DONE ? '#0f3527' : st === REJECTED ? '#2a1312' : st === MODULE ? '#2b1d10' : '#141b26';
+  const cx = x;
+  const cy = y + 70;
+  return (
+    <g opacity={o} transform={`translate(${x} ${y + CELL.h / 2}) scale(${pop}) translate(${-x} ${-(y + CELL.h / 2)})`}>
+      {(focus > 0.01 || (wake > 0 && st === DONE)) && <ellipse cx={x} cy={y + CELL.h / 2} rx={110} ry={90} fill={`url(#${ID}-g${st === DONE ? 'T' : st === MODULE ? 'B' : 'A'})`} opacity={Math.max(focus, wake * 0.5)} />}
+      <rect x={x - CELL.w / 2} y={y + 7} width={CELL.w} height={CELL.h} rx={16} fill="#000" opacity={0.35} />
+      <rect x={x - CELL.w / 2} y={y} width={CELL.w} height={CELL.h} rx={16} fill={fill} stroke={col} strokeWidth={2.5 + 1.5 * focus} />
+      <text x={x - CELL.w / 2 + 14} y={y + 38} fontSize={30} fontWeight={800} fill={col} style={{ fontFamily: FONT.mono }}>
+        {id.toString(16)}
+      </text>
+      {st === PENDING && (
+        <g>
+          <circle cx={cx + 24} cy={cy - 4} r={20} fill="none" stroke={C.neutral} strokeOpacity={0.25} strokeWidth={5} />
+          <path d={arc(cx + 24, cy - 4, 20, t * 4 + i, t * 4 + i + 1.6)} fill="none" stroke={C.neutral} strokeWidth={5} strokeLinecap="round" />
+        </g>
+      )}
+      {st === MODEL && <Txt x={x - CELL.w / 2 + 14} y={cy + 20} text={RAW[i]} size={20} mono weight={600} anchor="start" color={C.muted} />}
+      {st === MODEL && <rect x={x - CELL.w / 2 + 14} y={cy - 12} width={CELL.w - 28} height={8} rx={4} fill={C.markerHi} opacity={0.4} />}
+      {st === MODULE && (
+        <g>
+          <circle cx={cx + 24} cy={cy - 4} r={20} fill="none" stroke={C.browserHi} strokeOpacity={0.25} strokeWidth={5} />
+          <path d={arc(cx + 24, cy - 4, 20, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.02, dl))} fill="none" stroke={C.browserHi} strokeWidth={5} strokeLinecap="round" />
+          <path d={`M${cx + 24} ${cy - 14} v16 m-7 -7 l7 7 l7 -7`} fill="none" stroke={C.browserHi} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      {st === DONE && <path d={`M${cx + 8} ${cy - 4} l11 11 l22 -24`} fill="none" stroke={C.tapeHi} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />}
+      {st === REJECTED && (
+        <g stroke={C.errorHi} strokeWidth={6} strokeLinecap="round">
+          <path d={`M${cx + 10} ${cy - 20} l26 26 M${cx + 36} ${cy - 20} l-26 26`} />
+        </g>
+      )}
+      {i === C2 && st === DONE && <Txt x={x - CELL.w / 2 + 22} y={cy + 14} text="ƒ" size={34} weight={800} anchor="start" color={C.browserHi} />}
+    </g>
+  );
+}
+
+function arc(cx: number, cy: number, r: number, a0: number, a1: number): string {
+  const x0 = cx + Math.cos(a0) * r;
+  const y0 = cy + Math.sin(a0) * r;
+  const x1 = cx + Math.cos(a1) * r;
+  const y1 = cy + Math.sin(a1) * r;
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1}`;
 }
 
 export const vizScene = () => scene;

@@ -96,6 +96,13 @@
        "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
        "lines": "37",
        "quote": "Attention on GPU + layered MoE offload"
+      },
+      {
+       "label": "Memory footprint, DeepSeek-V3 (671B): 58 MoE layers out of 61; ~70 GB total GPU, ~1.2–1.3 TB host memory",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_Developer-Technical-Notes.md",
+       "lines": "199",
+       "quote": "- DeepSeek-V3 (671B; 58 MoE layers out of 61): ~**70 GB** total GPU, ~**1.2–1.3 TB** host memory."
       }
      ]
     },
@@ -118,6 +125,13 @@
        "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
        "lines": "34",
        "quote": "Too Huge to run"
+      },
+      {
+       "label": "GPU memory (sum across GPUs), 671B DeepSeek-V3 row: HuggingFace Backend column = theoretical 1400 GB; Unsloth Backend column = NOT SUPPORT; KTransformers Backend column = 70 GB † (footnote: measured peak)",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "35",
+       "quote": "| [671B-DeepSeekV3] GPU memory (sum across GPUs)               | theoretical 1400 GB †                    | <font color='red'>NOT SUPPORT</font> | 70 GB †               |"
       }
      ]
     },
@@ -138,6 +152,13 @@
        "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
        "lines": "33",
        "quote": "[14B-DeepSeekV2-Lite] GPU memory"
+      },
+      {
+       "label": "LoRA GPU memory, [14B-DeepSeekV2-Lite] row: HuggingFace Backend column = 32.12 GB; Unsloth Backend column = 9.64 GB; KTransformers Backend column = 6.08 GB",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "33",
+       "quote": "| [14B-DeepSeekV2-Lite] GPU memory                             | 32.12 GB                                 | 9.64 GB                              | 6.08 GB               |"
       }
      ]
     },
@@ -160,6 +181,13 @@
        "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
        "lines": "20",
        "quote": "and a high-memory CPU"
+      },
+      {
+       "label": "GPU/CPU Memory Footprint, DeepSeek-V3 (671B): ~70 GB total GPU VRAM (multi-GPU), ~1.2–1.3 TB CPU RAM",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "277",
+       "quote": "- DeepSeek-V3 (671B; 61 layers with 58 MoE): ~**70 GB** total GPU VRAM (multi-GPU), ~**1.2–1.3 TB** CPU RAM."
       }
      ]
     }
@@ -534,6 +562,13 @@
        "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
        "lines": "32",
        "quote": "530.38 token/s"
+      },
+      {
+       "label": "LoRA fine-tuning throughput, [14B-DeepSeekV2-Lite] row: HuggingFace Backend column = 303.58 token/s; Unsloth Backend column = 455.37 token/s; KTransformers Backend column = 530.38 token/s",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "32",
+       "quote": "| [14B-DeepSeekV2-Lite] LoRA fine-tuning throughput            | 303.58 token/s                           | 455.37 token/s                       | 530.38 token/s        |"
       }
      ]
     },
@@ -563,6 +598,13 @@
        "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
        "lines": "22",
        "quote": "personalized adaptation can be achieved within hours"
+      },
+      {
+       "label": "AfriMed-QA (MCQ) Accuracy column: V3 base (no LoRA) = 0.5833; KT-LoRA fine-tuned V3 = 0.7930",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "79-80",
+       "quote": "| V3 base (no LoRA)              | 0.5833     |\n| **KT-LoRA fine-tuned V3**      | **0.7930** |"
       }
      ]
     }

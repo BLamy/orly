@@ -29,7 +29,8 @@ export interface BookClaim {
 export interface BookSourcesDoc {
   version: number;
   slug: string;
-  chapters: { number: number; title?: string; claims: BookClaim[] }[];
+  /** `none`: why a chapter has nothing to link to, said openly instead of leaving it out */
+  chapters: { number: number; title?: string; claims: BookClaim[]; none?: string }[];
 }
 
 const hostOf = (u: string) => {
@@ -95,7 +96,7 @@ export function BookSources({
         const claims = ch.claims.filter(
           (c) => !needle || [c.claim, ...c.sources.flatMap((s) => [s.label, s.path, s.url, s.quote])].some((x) => x?.toLowerCase().includes(needle)),
         );
-        if (!claims.length) return null;
+        if (!claims.length && (needle || !ch.none)) return null;
         return (
           <details key={ch.number} className="bs-ch" open={ch.number === currentChapter || !!needle}>
             <summary>
@@ -106,6 +107,7 @@ export function BookSources({
                 </button>
               )}
             </summary>
+            {!claims.length && <p className="bs-none">{ch.none}</p>}
             <ol className="bs-claims">
               {claims.map((c) => (
                 <li key={c.id}>

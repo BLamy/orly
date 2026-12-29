@@ -1,0 +1,387 @@
+{
+ "slug": "memory-before-silence",
+ "title": "Memory Before Silence",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "43ac48515bca683b",
+ "watchedAt": "2026-12-29T08:45:16.658Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 8,
+  "visual": 8,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines trace to quotes that support them: the 200 ms gamble, the 134 ms search, the 430-token ribbon, and the 91.2 vs 83.13 scores. Three things hold it back. Ch4 0:05 says the rails 'run at the same time', yet at 0:10 the right rail follows the café activation, and the two quoted code comments disagree on whether the rails depend on each other. Ch2 0:41 says 'fewer than five hits', but the stage shows 'if only 3 hits', and the quote does not give the number five. Ch4 0:51 says the context is 'ready at about confirm', but the picture shows it complete when the silence bar is about a quarter of the way to 300 ms.",
+  "depth": "The mechanisms are specific and real: cancel-on-new-word, the 100 ms window, the 60 → 28 → 5 funnel, the 0.95 merge threshold, and the separate persona and emotion nodes. Trade-offs are named: a wasted local search (ch1 0:40), a 34 ms pause (ch1 1:01), and a relevant memory left out (ch4 0:27). It is held back by the omitted exception in ch2 0:35 (the source says no backfill when filtering by person) and by never explaining why the code uses 300 ms where the paper uses 500 ms.",
+  "clarity": "The sentences are plain and most terms are defined on screen: schema, entity, episode, barge-in, and VAD. 'Left brain' is first spoken at ch2 0:06 and 'right brain' at ch3 0:06, and neither is ever defined. Ch2 0:35 packs three ideas into one beat. Ch1 0:22–0:30 switches the bet badge between a red ✕ and a '?' before any barge-in, so a viewer reads a failure early.",
+  "story": "The arc is clear. Ch1 opens on a voice assistant that cannot wait for the question to end, ch2 on a store too big for a spoken reply, ch3 adds feelings, and ch4 closes by retracing the path through all of it. The café recurs in every chapter. The closing line, 'without sounding like it stopped to think', pays off the ch1 premise.",
+  "visual": "The frames are clean, legible and well labelled: the ch1 timing bars (0:22–0:56), the ch2 grid going 60 → 28 → 5 with 'top 100' struck through (0:47–1:01), the ch3 two-node payoff at 1:09, and the ch4 ribbon. Nothing clips and the last frame of each line is settled. It is held back by ch3 0:16–0:24, where three unlabelled orange rings sit on screen, by ch3 0:03 where 'uneasy' is drawn as an angry face, and by ch4 0:40–0:49, where the LoCoMo and Mem0 numbers flash too briefly or too small to read.",
+  "sync": "Labels land 0.2 to 0.7 s after the word and none appear early. Motion tracks the narration in all four chapters, nothing is cut off, and the picture stays within 35 ms of the sound. It is held back only by the ch1 bet badge flickering from 0:22 to 0:30, before the speaker resumes at 0:37.",
+  "sound": "Pace is 131 wpm for ch1, 137 for ch2, and 126 to 130 for the others, with lines between 116 and 173 wpm. There are no slips, the mix is voice only at -17 LUFS, and pauses stay under 1.7 s. It is held back by three lines each in ch2 and ch4 that had to be sped up to 168 wpm to fit their slots, by the 173 wpm line in ch3, and by dense sentences such as ch2 0:35 and ch3 0:15 that are hard to follow by ear.",
+  "curiosity": "The speculative search gives a new mental model: start the lookup on a guess, cancel it if the guess is wrong, and pay only for a cheap local search when wrong. The source links point to exact lines, so a curious viewer can go and read stream.py. It is held back a little because the ending restates the thesis rather than leaving an open question."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "The 'the bet' badge shows a red ✕ at about 0:22 and 0:27, and again at 0:29, while it switches to '?' in between. No barge-in has happened, and the narration first mentions a failed wager at 0:37. The icon reads as the wager failing too early.",
+   "fix": "Keep the badge as '?' until the speaker resumes. Show ✕ only on barge-in at 0:37, and remove the flicker.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "The narration says 'with fewer than five hits, it searches the whole store', and the stage shows 'if only 3 hits: search all 60'. The line-5 quote does not state the number five; it only says the code fills from the whole store when it is short.",
+   "fix": "Quote the threshold from the code and use that same number on the stage and in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "major",
+   "problem": "The stage says 'if only 3 hits: search all 60', but the narration at 0:35 says 'with fewer than five hits, it searches the whole store'. A viewer gets two thresholds, and neither number is in the quoted source, which says only that the code backfills from the whole store when short.",
+   "fix": "Confirm the threshold in the code. Use that one number in both the spoken line and the on-screen label, and cite its line in the sources.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:06",
+   "severity": "major",
+   "problem": "'Left brain' is first spoken at ch2 0:06 and 'right brain' at ch3 0:06. Neither is defined on screen or in the narration, though the whole book depends on them. The facts rail and feelings rail only appear in ch4.",
+   "fix": "In ch2, before the first use, add an on-screen label such as 'left brain = facts and entities' and in ch3 'right brain = persona and emotion'. Connect them to the rails shown in ch4.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "major",
+   "problem": "'With fewer than five hits, it searches the whole store' is stated as an unconditional rule. The code comment says the whole-store fill is not used when the query is filtered by person, and the five-hit threshold is not in the quoted code.",
+   "fix": "Qualify the sentence: if too few memories match, the search widens to the whole store, except when filtered to one person. Cite the threshold line.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:06",
+   "severity": "major",
+   "problem": "'The left brain' is used with no definition, and ch3 0:06 uses 'right brain' the same way. Nothing before ch2 introduces the two halves, so a newcomer cannot map them to the facts and feelings rails shown in ch4.",
+   "fix": "Define them in ch2's opening: the left brain holds facts, and the right brain holds feelings and persona.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "The narration says 'repeated evidence adds to a trait's record', but no frame shows evidence being added. The stage shows a static 'merge if ≥ 0.95' scale with '0.934 apart' and '0.964 merged', and neither the narration nor the picture says what merging does.",
+   "fix": "Animate a second evidence mark landing on the existing trait, then the 0.964 pair snapping together. Say the threshold aloud once.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "Ch3 0:16 says 'a mood is not a personality', and 0:41 says 'one turn can still start a trait' with ranking by similarity alone. The chapter never explains why a single turn is allowed to create a trait, so the thesis and the mechanism pull against each other.",
+   "fix": "Add one beat that names this as a trade-off: a new trait starts from one turn, is kept only as a weak claim, and is confirmed by repeated evidence at merge time. Or state it as a known limitation of the design.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "major",
+   "problem": "The ribbon is drawn finished at 0:51 while the silence bar is only about a quarter of the way to the 300 ms mark (roughly 70 ms). The narration says 'ready at about the moment of confirmation', and ch1 puts the search start at 200 ms with 134 ms of work, finishing near 334 ms. The picture tells a viewer the context is ready far earlier than the chapter's own timeline allows.",
+   "fix": "Draw the ribbon completing at the end of the 134 ms search bar (about 334 ms, just past the 300 ms confirm), and keep the green check off until then.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:05",
+   "severity": "major",
+   "problem": "'Run at the same time' and 'the right rail follows activated entities' both appear in one chapter. The feelings rail only moves after the café is activated (0:10-0:15), which is a dependency. The two quoted code comments also disagree: the orchestrator comment says neither rail depends on the other's output, while the brain.py comment says the right brain depends on the left's activation.",
+   "fix": "Show the facts rail running from the start, and the feelings rail starting when the café is activated. Say so in the narration ('the right rail starts once the left rail names an entity'). Check the dependency in the code and quote the line that settles it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The chapter says the memory system 'hides retrieval inside silence', and the stage shows the 134 ms search 'fits inside' a 500 ms wait. Ch1 confirms at 300 ms, and at 0:56 it shows the search overrunning by 34 ms. A viewer comes away believing retrieval is always hidden, which is false for the 300 ms system the book itself describes.",
+   "fix": "Say explicitly that the paper's standard VAD waits 500 ms and this code confirms at 300 ms. State that the 134 ms search fits the paper's window but adds 34 ms at 300 ms, and drop the unqualified 'hides retrieval' claim.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The closing claim is that retrieval fits inside the 500 ms VAD wait. The bar and the 'usual VAD wait (paper)' label use the paper's generic 500 ms, but this system confirms at 300 ms (ch4 0:50 bar, ch1 0:29), and ch1 0:50 shows the search ending 34 ms past confirm. A viewer gets two budgets for one pipeline.",
+   "fix": "On the closing bar, draw the 300 ms confirm and the 334 ms search end. Label 500 ms as the paper's generic VAD wait, and say the search overruns confirm by about 34 ms on the clean path.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The bet icon turns into a red X ('they are probably done') at 0:27-0:29, before anything is decided, then becomes a yellow '?' at 0:32. A red X reads as a failed wager.",
+   "fix": "Keep the bet a neutral yellow '?' until barge-in (0:37) or the confirm (0:44) decides it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The 100 ms window is presented as the retrieval budget, and then the 134 ms search overruns it. The 34 ms overrun is only shown at 0:50, after the viewer has been told the budget.",
+   "fix": "Say in line 4 that the window is the budget and a slower search runs past it while the turn waits, or show the 200 + 134 = 334 ms sum earlier.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'On the clean path, the wager survives... so it can finish after the 300 millisecond mark' reverses the cause. The search starts at the bet and takes about 134 ms, so it ends near 334 ms, which the stage shows at 0:50.",
+   "fix": "Say: the search starts at the bet and takes about 134 ms, so it ends near 334 ms, just past the 300 ms mark.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "'Left brain' is used here and 'right brain' in ch3-4 without ever being defined, though the whole argument rests on the split.",
+   "fix": "Add a gloss at first use: 'the left brain, the factual side', and 'the right brain, the feelings side'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The narration packs three claims into one beat: similarity sweeps only candidates, a wrong schema drops memories, and the fewer-than-five fallback. The source also has an exception (no backfill when filtering by person), which the book omits.",
+   "fix": "Split the line into two beats and mention the per-person exception in the sources or in a short line.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines in ch2 and three in ch4 were hurried to 168 wpm before they fit their slots, so the voice is sped up to fit the picture. The evidence does not say which lines they are.",
+   "fix": "Shorten those lines or move them into longer slots, so the narrator is never sped up.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'The factual store may hold thousands of memories' has no source line, and the stage shows 60 made-up memories.",
+   "fix": "Cite a real store size, or say 'a large store'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines in chapter 2 and three in chapter 4 were hurried at source and time-adjusted. Line-level pace reaches 168 wpm there and 173 in chapter 3. The evidence does not say which lines.",
+   "fix": "Re-record or re-cut the hurried lines at a steady 150 to 160 wpm, and split the longest sentences such as ch3 0:41.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "Three orange bars appear under 'uneasy in cafés' from 0:33 and are never named. The three dots along the baseline are labelled only as 'episode'.",
+   "fix": "Name the bars once, such as 'evidence', when they first appear, and label the dots when they are introduced.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "The narration says each emotion episode stores 'acoustic and semantic evidence', but the verified quote only shows the acoustic_evidence column. The semantic part is unsupported by the cited text.",
+   "fix": "Add a quote for the semantic field, or narrow the claim to the acoustic evidence the source shows.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Facts alone cannot explain why the same topic feels different' is stronger than the source, which says information-centric memory has 'limited capacity for' emotional association.",
+   "fix": "Soften the line to match the source, for example 'Facts alone have limited room for why the same topic feels different'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "Three orange rings sit unlabelled on screen from 0:16 to 0:24 while the narration talks about episodes. They carry no meaning until 'episode: one moment' appears at 0:21.",
+   "fix": "Label the rings as episodes when they first appear, or animate them into the episode row.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:03",
+   "severity": "minor",
+   "problem": "'Uneasy' is drawn as an angry face with downward brows and a frown, and it reads as angry rather than uneasy.",
+   "fix": "Draw a more ambiguous expression for 'uneasy', such as a tight, flat mouth with raised brows.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "Ch3 lines run from 116 to 173 wpm, and the fast end is outside the 110–170 band. Several sentences, such as the 'A transient feeling is not automatically a personality claim...' line, carry two clauses that are hard to follow by ear.",
+   "fix": "Split the longest sentences and even out the pace of the line that runs at 173 wpm.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'Retrieval ranks traits by similarity alone' is not established. The quoted sort orders by score and shows nothing else, so 'alone' is unverified.",
+   "fix": "Quote the scoring term, or say 'ranked by similarity score', after checking for any other ranking input.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The 'uneasy' face is drawn with the same angled brows and frown as anger, so viewers will read it as angry, which muddies the label.",
+   "fix": "Give 'uneasy' a distinct face, such as a wavering mouth and a sideways glance.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The three rings sit almost still from 0:16 to 0:20 under the 'a mood is not a personality' headline, with only small label changes.",
+   "fix": "Add a slow pulse or drift to the episode dots while the line plays, or shorten the hold.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'Mem0 alone 61.68 → with the index 91.20' is on screen for about one second with nothing spoken over it, so the +29.5 point gain, the chapter's strongest comparison, is easy to miss.",
+   "fix": "Hold the label for about three seconds and speak it, for example 'the index lifts Mem0 from 61.7 to 91.2'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The 'top 5' ribbon slides over the reply-context panel while the panel headings are still visible, so 'how to speak to them' is unreadable for about a second.",
+   "fix": "Fade the reply panel out before the ribbon arrives.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'EverMemOS strongest baseline' is not in the quoted source. The quote says only that the baseline EverMemOS reaches 83.13 with 1,899 tokens.",
+   "fix": "Drop 'strongest', or quote the table row that shows it is the best baseline.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The LoCoMo score (91.2 vs 83.13) and the 'Mem0 alone 61.68 → with the index 91.20' label appear for about one second in small type and are never spoken. A viewer cannot read them in time.",
+   "fix": "Either speak these numbers and hold them on screen, or remove them from the stage and keep the sourced comparison in the article.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "EverMemOS is labelled 'strongest baseline' on screen, but the quoted source only says 'baseline, EverMemOS'. The claim that it is the strongest is unsupported by the quotes.",
+   "fix": "Add a quote that ranks the baselines, or change the label to 'a baseline'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The stage says 'run at the same time' while the right rail visibly follows an entity the left rail activated (the arrow at 0:10–0:15). The two statements are not reconciled, and the source itself says the right brain depends on the left brain's activation.",
+   "fix": "Say the query is classified first, then both rails run, with the feelings rail reading the activated entity. Drop 'at the same time' from the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The LoCoMo score line (91.2 vs 83.13) and the '1,899 ÷ 430' line are on screen for about two seconds, too short to read or to link to the narration.",
+   "fix": "Hold each figure for the length of its sentence, or move the numbers into the narration.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:54 to 1:01: the counter goes 60 cells, 28 candidates, 5 picked, and then a red X crosses out the top-100 pile while five green memories stand as dense evidence. The picture carries the thesis of the chapter, that the budget should go to dense evidence and not a larger pile.",
+ "confidence": "High on visual, sync and sound, which come from the frames, the per-second sheets and the measurements. Medium on accuracy: I judged each claim against the quoted lines as given and did not read the code myself. The evidence folder also holds grader-1, grader-2 and grader-3 .jsonl files, which look like earlier grading logs. I did not open them, so this grade rests on the evidence alone. I could not check whether the 500 ms VAD figure in ch4 0:50 is the one the paper intends for a live comparison, or whether the Mem0 'with the index' column header matches the on-screen label.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 8,
+   "clarity": 7,
+   "story": 8,
+   "visual": 8,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines trace to quotes that support them: the 200 ms gamble, the 134 ms search, the 430-token ribbon, and the 91.2 vs 83.13 scores. Three things hold it back. Ch4 0:05 says the rails 'run at the same time', yet at 0:10 the right rail follows the café activation, and the two quoted code comments disagree on whether the rails depend on each other. Ch2 0:41 says 'fewer than five hits', but the stage shows 'if only 3 hits', and the quote does not give the number five. Ch4 0:51 says the context is 'ready at about confirm', but the picture shows it complete when the silence bar is about a quarter of the way to 300 ms.",
+   "depth": "The book explains real mechanisms: speculative classify-and-search, cancel on a new word, the 200 ms bet, the cost of barge-in, the top-5 cut with its cost stated on screen, schema routing with one-hop expansion, and the merge threshold. The numbers carry the argument (200, 134, 334, 430, 1,899, 91.2 vs 83.13). It is held back by what an expert would ask next and does not get: how the 134 ms was measured, and whether the 91.2 and 83.13 scores share the same setup. The trade-offs are named but not sized.",
+   "clarity": "Most terms are defined on screen before the narration relies on them: schema, entity, episode, barge-in, VAD, independent and cross-entity node. Sentences are speakable and each beat carries one idea. It is held back by 'left brain' and 'right brain', which are used from ch2 0:06 onward and never defined, and by ch3, where 'independent' and 'cross-entity' carry most of the chapter without a plain gloss in the narration.",
+   "story": "The arc is clear. Ch1 opens on a voice assistant that cannot wait for the question to end, ch2 on a store too big for a spoken reply, ch3 adds feelings, and ch4 closes by retracing the path through all of it. The café recurs in every chapter. The closing line, 'without sounding like it stopped to think', pays off the ch1 premise.",
+   "visual": "The visual language is consistent and legible: a timeline in ch1, a 60-cell grid in ch2, a constellation in ch3, and rails and a ribbon in ch4. Last frames are clean and nothing is clipped. It is held back by ch3 0:41-0:50, where the merge idea has no moving picture, by the orange three-bar glyph under 'uneasy in cafés' that is never named, and by ch4 0:25-0:27, where the ribbon slides over the reply panel and makes its heading unreadable for about a second.",
+   "sync": "Several cues land on their words: the ch1 labels for 200, 100, 134 and +34 ms appear within a few tenths of the spoken number, and the ch4 path-back stops appear at 1:01-1:09 as they are named. It is held back by ch4 0:51, where the ribbon is shown done before the silence bar reaches the point the narration names; by ch3 0:41-0:50, where 'repeated evidence adds' has no matching motion; and by ch4 0:49, where the Mem0 61.68 to 91.20 figure is on screen for about one second with nothing spoken over it.",
+   "sound": "Pace is 131 wpm over ch1, 137 in ch2, 126 in ch3 and 130 in ch4. Line rates run from 116 to 173 wpm, usually 144 to 158. Every word was heard as written, levels are even (about -17.3 to -17.4 LUFS), and pauses stay under 1.7 s. It is held back by six lines in ch2 and ch4 that were hurried and then time-stretched to 168 wpm, which may sound slightly processed, and by dense sentences such as ch3 0:41, 'Repeated evidence adds to a trait's record. One turn can still start a trait, and retrieval ranks traits by similarity alone.'",
+   "curiosity": "The speculative search gives a new mental model: start the lookup on a guess, cancel it if the guess is wrong, and pay only for a cheap local search when wrong. The source links point to exact lines, so a curious viewer can go and read stream.py. It is held back a little because the ending restates the thesis rather than leaving an open question."
+  },
+  {
+   "accuracy": "Most numbers hold against their quotes: 134 ms, 430 tokens, 1,899 ÷ 430 = 4.4, 200 + 134 = 334, and the 0.934 / 0.964 merge boundary. Two claims pull it down. Ch2 0:35 says 'fewer than five hits' while the stage at 0:43 says 'if only 3 hits: search all 60', and neither number appears in the quoted source. Ch4 1:11–1:22 says retrieval 'fits inside' the 500 ms VAD wait, but ch1 0:36–1:05 confirms at 300 ms and shows the 34 ms it adds. Smaller: ch3 0:06 'semantic evidence' is not in the quoted line, which only shows acoustic_evidence, and ch3 0:00 'cannot explain' stretches a source that says 'limited capacity'.",
+   "depth": "The mechanisms are specific and real: cancel-on-new-word, the 100 ms window, the 60 → 28 → 5 funnel, the 0.95 merge threshold, and the separate persona and emotion nodes. Trade-offs are named: a wasted local search (ch1 0:40), a 34 ms pause (ch1 1:01), and a relevant memory left out (ch4 0:27). It is held back by the omitted exception in ch2 0:35 (the source says no backfill when filtering by person) and by never explaining why the code uses 300 ms where the paper uses 500 ms.",
+   "clarity": "The sentences are plain and most terms are defined on screen: schema, entity, episode, barge-in, and VAD. 'Left brain' is first spoken at ch2 0:06 and 'right brain' at ch3 0:06, and neither is ever defined. Ch2 0:35 packs three ideas into one beat. Ch1 0:22–0:30 switches the bet badge between a red ✕ and a '?' before any barge-in, so a viewer reads a failure early.",
+   "story": "The café question from ch2 0:00 recurs through ch3 and ch4, which ties the arc together, and ch4 1:11 closes on a memorable line. Ch3 0:16 ('a mood is not a personality') and ch3 0:41 ('one turn can still start a trait') pull against each other, and the chapter never resolves the tension. The 300 ms versus 500 ms gap set up in ch1 is left open as well.",
+   "visual": "The frames are clean, legible and well labelled: the ch1 timing bars (0:22–0:56), the ch2 grid going 60 → 28 → 5 with 'top 100' struck through (0:47–1:01), the ch3 two-node payoff at 1:09, and the ch4 ribbon. Nothing clips and the last frame of each line is settled. It is held back by ch3 0:16–0:24, where three unlabelled orange rings sit on screen, by ch3 0:03 where 'uneasy' is drawn as an angry face, and by ch4 0:40–0:49, where the LoCoMo and Mem0 numbers flash too briefly or too small to read.",
+   "sync": "Labels land 0.2 to 0.7 s after the word and none appear early. Motion tracks the narration in all four chapters, nothing is cut off, and the picture stays within 35 ms of the sound. It is held back only by the ch1 bet badge flickering from 0:22 to 0:30, before the speaker resumes at 0:37.",
+   "sound": "Pace is 131 wpm for ch1, 137 for ch2, and 126 to 130 for the others, with lines between 116 and 173 wpm. There are no slips, the mix is voice only at -17 LUFS, and pauses stay under 1.7 s. It is held back by three lines each in ch2 and ch4 that had to be sped up to 168 wpm to fit their slots, by the 173 wpm line in ch3, and by dense sentences such as ch2 0:35 and ch3 0:15 that are hard to follow by ear.",
+   "curiosity": "The chapter endings pose sharp questions: why the code waits 300 ms where the paper's VAD waits 500 ms (ch1 0:36, ch4 1:12), and what the 0.934 / 0.964 merge boundary is doing (ch3 0:43). The exact code-line citations make a viewer want to open the repository."
+  },
+  {
+   "accuracy": "Most lines trace to quoted code or paper text: the 200 ms bet, 100 ms window and 300 ms confirm (ch1 0:21-0:36), the 134 ms and 430-token figures (ch4 0:31-0:42), and the 91.2 vs 83.13 score (ch4 0:40). Three claims overreach the evidence. Ch2 0:43 says fewer than five hits always searches the whole store, but the code comment excludes person-filtered queries and the threshold is not quoted. Ch3 0:47 says traits are ranked 'by similarity alone', but the quoted sort shows only the score. Ch4 1:12 says retrieval 'fits inside' the 500 ms wait, while the system confirms at 300 ms (ch1 0:29), and ch1 0:50 shows the search ending 34 ms past confirm.",
+   "depth": "The mechanisms come with numbers and trade-offs: the 200 ms bet and its 100 ms window (ch1 0:21-0:36), the wasted local search on barge-in (ch1 0:36-0:45), the 60 to 28 to 5 funnel with its cost of dropping relevant memories (ch2 0:54, ch4 0:27), and the 0.95 merge threshold with 0.934 and 0.964 shown (ch3 0:43). An expert would respect this. It is held back by the unexplained person-filter exception (ch2 0:43) and the 300 vs 500 ms ambiguity (ch4 1:12).",
+   "clarity": "Most narration is speakable, and terms such as schema, entity, barge-in and cross-entity are defined on screen. 'Left brain' (ch2 0:06) and 'right brain' (ch3 0:06) are used cold and never defined, and 'affect' (ch4 1:01) is not explained either. Ch1 0:43 reverses cause and effect: 'the wager survives... so it can finish after the 300 millisecond mark'. Ch3 0:41 packs several ideas into one beat.",
+   "story": "There is a clear arc. The café query recurs (ch2 0:07, ch3 0:59, ch4 0:00). Ch1's opening question about not waiting for the sentence to end is answered by the silence closing of ch4. Ch4's path back lays out the earlier chapters in order. The closing line, 'without sounding like it stopped to think' (ch4 1:11), is worth remembering. The ch4 1:01 recap is a little heavy.",
+   "visual": "Each idea is drawn so the picture carries it without the caption: the timeline with bet and window (ch1 0:21-0:53), the 60 to 28 to 5 funnel with the top-100 pile crossed out (ch2 0:54-1:01), and the two-node split (ch3 1:09). Settled frames are clean with no clipping. The 'uneasy' face in ch3 0:08-0:15 reads as anger, and the ch4 1:01 path icons are abstract until they are named.",
+   "sync": "Motion lands on the words. The search pill starts on 'local' (ch1 0:10), the bet appears at 'wagers' (ch1 0:25), the café glow arrives at 'current entity' (ch3 1:06), and the funnel count moves at 'picked' (ch2 0:47). Labels trail their words by 0.2 to 0.7 s and none come early. Every chapter reaches a settled last frame before it ends. The one still stretch is ch3 0:16-0:20.",
+   "sound": "The chapter-level pace sits in the band at 126 to 137 wpm, with no slips, no music, and loudness near -17 LUFS. Line-level pace reaches 171 to 173 wpm in chapters 1 and 3. Three lines in chapter 2 and three in chapter 4 were hurried and then time-adjusted, which a listener may hear. Long sentences such as ch3 0:41 are dense for the ear.",
+   "curiosity": "The split between a mood and a personality (ch3 0:16) and the wrong-schema drop (ch2 0:35) both leave a sharp question. The wager-and-window framing is a new mental model, and the cited code makes you want to open stream.py."
+  }
+ ]
+}

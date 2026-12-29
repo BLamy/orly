@@ -1,0 +1,379 @@
+{
+ "slug": "rr-dash",
+ "title": "rr-dash: Time Travel on a Stream",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "08720b9053e3fa13",
+ "watchedAt": "2026-12-29T09:04:34.144Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6,
+  "clarity": 7,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.38,
+ "pass": false,
+ "notes": {
+  "accuracy": "The rr claims in ch1 0:00 hold up against their quotes: replay is deterministic, the executable must not change, and the CPU-feature caveat is real. Two claims break the book's own examples. Ch2 0:56-1:13 shows line 36 at 41 hits, with the 128 on lines 34-35, but ch4 1:37 says 'line 36 ran 128 times'. Ch4 0:31-0:42 types '$ rr replay -g 5120' into a pane labelled 'replay debugger', which implies the debugger takes the command when it is really run from a shell. The architecture claims (ch1 0:25-1:43, ch2 0:08-1:35, ch3 0:10-1:13) cite nothing, so they cannot be checked here.",
+  "depth": "The mechanisms are real and shown: the latest-wins fold (ch2 0:18), tombstones (ch2 0:29), the offset cursor (ch3 0:38), and an rr command that parks at a recorded event (ch4 0:31). What's missing is what an expert would probe: the window in ch2 0:44 where a recording's streams are deleted before the fresh index entry lands, why the tick count is stored but never used, and what a re-upload costs. 'No database, no migrations' (ch1 1:34) is praised and its trade-offs are never tested.",
+  "clarity": "Most lines are speakable and each chapter has one idea. Several terms go undefined: 'tick' (ch4 0:26-0:35, never explained), 'gutter' (ch3 0:49, used before ch4 introduces it at 0:07), 'idempotency' (ch2 0:42), and 'point link' (ch4 1:36). 'rr' is never expanded in the narration. Ch2 1:35 'enough to stream a trace in live' is awkward to say aloud.",
+  "story": "A clean arc. Ch1 poses 'how often did it run?' and 'where in time?' (0:19–0:25); ch2 gives the address, ch3 makes it live, and ch4 pays off with the gutter counts and the rr command. Each chapter ends with a handoff ('Next: the shape that data takes', 'chapter four spends it'), and the last line returns to the determinism promise of ch1 0:00.",
+  "visual": "Most diagrams carry the idea: the index with stale, fresh and tombstone entries (ch2 0:20-0:42), the live-file tailer (ch3 0:26-0:52), and the flame chart built bottom-up (ch4 1:16-1:27). The faults are small. In ch3 0:34-0:52 the 'byte offset' label runs under the top edge of the page panel in several frames. The long-trace waveform runs off the right edge with no end cap (ch1 1:04-1:07, ch2 1:28-1:33), which reads as clipping. The retrace fold shows an unexplained '128' (ch4 1:41-2:03).",
+  "sync": "Labels arrive 0.1–0.4 s after the word and nothing appears early. The ch4 anchors, playhead, event list and flame chart move on cue, and the ch3 phase flip lands on 'phase flips to failed' (1:27). The one early item is the ch2 0:58 example box, which shows about five seconds before 'an example' is said. Nothing is cut off at any chapter's end.",
+  "sound": "Pace is 137-145 wpm per chapter, and every line sits in the 129-179 band. Loudness is steady at -17.3 to -17.4 LUFS, there are no slips, and the longest pause is 1.47 s. The only gap is that 'rr' is never spoken in full, so the ear gets no gloss for it.",
+  "curiosity": "The copyable 'rr replay -g 5120' and the struck-out 'it's probably fine' give a viewer something to try, and the closing line lands. But the tick never gets a value and the book never says where the code lives, so the viewer is left with an open question about ticks and no pointer to answer it."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "The upload script, sidecar, append-only logs and index (ch1 0:39–1:21, and similar claims in ch2 and ch3) have no source or code reference. The only sources are rr behaviour and the durable-streams catch-up header, so the architecture the book teaches can't be checked from the evidence given.",
+   "fix": "Link the file or PR each design claim describes, or mark these as this project's choices rather than facts about the tools.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:41",
+   "severity": "major",
+   "problem": "The stage shows a '7 streams' badge beside the heading 'six streams per recording' on the same frames (1:38–1:49), so the count contradicts itself. The narration says 'seven streams' at 0:00 and 'a handful' at 1:35.",
+   "fix": "Make the badge and heading agree, e.g. 'seven streams: six per recording plus the index'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "On re-upload, each recording stream is deleted and recreated before the fresh index entry lands. The book never says what a reader sees if the upload dies between those steps, and that is the obvious edge case for this design.",
+   "fix": "Name the window and say how a re-upload recovers, or state the accepted risk.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "'Tick count' is half of the address the book promises and then pays off (ch2 1:12, ch4 0:24 to 0:42), but 'tick' is never defined. So 'an event, not a tick' (ch4 0:40) and the ticks bar mean nothing to a newcomer. The RCB paper cited in ch4 is never tied to a narrated claim.",
+   "fix": "Add one spoken sentence at ch2 1:12, such as: 'A tick is how many conditional branches the CPU has retired so far, the counter rr uses to pin an exact moment.'",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "The depth stops at the happy path. The index and streams grow without limit, and tombstones are never removed. The cited Wikipedia removal policy is quoted in the sources but never used, so the trade-off is never named.",
+   "fix": "Add one beat naming the cost (the index keeps every tombstone until it is compacted) and how it is handled, then use the cited removal point.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:37",
+   "severity": "major",
+   "problem": "The AI analyst's example says 'line 36 ran 128 times'. Chapter 2 (0:56-1:13) shows line 36 at 41 hits and the 128 on lines 34-35, so the book gives line 36 two different counts.",
+   "fix": "Make the analyst cite the main loop (line 34 or 35) for 128, or use 41 for line 36, so the numbers match chapter 2.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "The narration says 'Paste it into the replay debugger', and the stage shows '$ rr replay -g 5120' inside a pane labelled 'replay debugger' (0:35-0:42). A viewer would learn the command is typed into the debugger, when it is run from a shell and opens the debugger.",
+   "fix": "Say 'run it in a terminal, and the replay debugger opens at that event'. Label the pane 'terminal', or show the shell prompt outside the debugger.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "Ch2 1:12 says the points pair (event number plus tick count) is 'an address in time', and ch4 0:20 repeats 'the tick count'. The tick never appears as a number, and the replay command (0:31) uses only event 5120. The caption 'an event, not a tick' (0:40) is never explained in the narration, so a viewer can't tell why half the address is dropped.",
+   "fix": "Show a tick value in the popover and say in one sentence why the command uses only the event (or what the tick is for).",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:37",
+   "severity": "major",
+   "problem": "The claim 'line 36 ran 128 times' is backed by the link rr replay -g 2101. Points only record a first execution, and the count lives in the hits stream. The book's own ch2 rule says this, so the example teaches a false model: a first-hit point proves a count.",
+   "fix": "Cite the hits count for the 128, and cite the point only for 'first ran at event 2101', or drop the count from that line.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'rr' is never expanded in the narration. The only gloss ('record-and-replay debugger') is a label that flashes at 0:11 and is not spoken.",
+   "fix": "Say 'rr, the record-and-replay debugger' in line 0.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The architecture claims (the recorder's flat files, the upload script, the sidecar, 'no relational database, no migrations') have no source, so accuracy cannot be checked from this evidence. The same holds for ch2 0:08-1:35 and ch3 0:10-1:13.",
+   "fix": "Cite the repository files or the design doc for these claims, or say plainly that they describe this project's design.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "In the blobs card the 'trace.tar.zst' label runs into the wheel icon (frame at 78 s, still visible at 79–80 s).",
+   "fix": "Shorten the label or move the icon right.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "In the blob box, the 'trace.tar.zst' label runs into the spoked wheel icon.",
+   "fix": "Shift the label left or shrink the icon.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'Idempotency' is used with no definition. A newcomer has to infer it from the stage.",
+   "fix": "Add a short gloss, such as 're-uploading gives the same result as uploading once'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The linetrace and stacks waveforms run off the right edge of the stage with no end cap (also at ch1 1:04-1:07). Meant to show 'too long', they read as clipping.",
+   "fix": "End the waveform with a visible cap and a 'continues' marker inside the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The last line, 'enough to stream a trace in live', is awkward to say aloud and reads as a mistake.",
+   "fix": "Write 'enough to stream a trace live'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The stage shows a '7 streams' badge beside 'six streams per recording' and the narration says 'seven streams'. The index is counted in one and not in the other.",
+   "fix": "Say 'the index plus six streams per recording' once, and use one count after that.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The example box '{ line: 36, hits: 41 }' appears about five seconds before the narrator says 'an example' (1:03), so the viewer reads it as real data first.",
+   "fix": "Hold the box until the narration says 'an example'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "various",
+   "severity": "minor",
+   "problem": "Line-level pace sits at the fast end of the 110–170 wpm band: ch2 usually 168 (three lines hurried and had to be slowed to be timed), ch3 up to 175, and ch4 up to 179 with a usual 168.",
+   "fix": "Cut words from the fastest lines so they land nearer 150–160 wpm.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Idempotency' is used with no gloss. 'Blunter' gets the idea across, but the term itself is never defined.",
+   "fix": "On first use, say 'idempotent, meaning a repeat upload gives the same result'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "Superseded and tombstoned entries are struck through, which reads as the index being edited, against the on-stage line 'index never edited' (0:41 to 0:42).",
+   "fix": "Mark stale and deleted rows with a grey badge instead of a strike-through.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The 'byte offset' label is partly hidden under the top edge of the page panel in several frames (0:34-0:52).",
+   "fix": "Move the label above the cursor, or give the page panel a lower top edge.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The 'checking the counts agree' check shows 'fold 128 = stream 128', but the card a few seconds earlier shows line trace at 256. The viewer cannot tell which count is being compared.",
+   "fix": "Label which count is compared (for example 'hits, main loop') or show the line-trace totals agreeing.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The narration says 'the gutter counts tick upward', but no gutter is drawn in chapter 3 and the word is not introduced until chapter 4 (0:07).",
+   "fix": "Say 'the hit counts tick upward' here, or introduce the gutter visually before using the word.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The 'byte offset' caption under the live file is partly hidden by the top edge of the page panel in frames from about 0:34 to 0:49. I saw this in the reduced pages and the one-per-second sheet; I could not check it at full size.",
+   "fix": "Move the caption above the live file, or move the page panel down.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The page panel's right-hand column of numbers (81, 26, 55, rising to 128, 41, 87) has no label, so the picture never says what it counts. The ch2 example shows the same numbers as per-branch hits.",
+   "fix": "Label the column as per-branch hits, matching the ch2 example.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The narration says 'the gutter counts tick upward', but the picture shows a 'page' panel of counts. 'Gutter' is not introduced until ch4 0:07.",
+   "fix": "Say 'the counts tick upward on the page' here, or define the gutter when it is first named.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The 'byte offset' label is partly covered by the top edge of the page panel in most frames from 0:34 to 0:52.",
+   "fix": "Move the label above the live file, or push the page panel down about 20 px.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The popover shows a 'ticks' bar with no number (0:24-0:35), so the 'tick count' the narration promises is never shown.",
+   "fix": "Show the tick count as a number beside the bar, or drop 'tick count' from the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The log scale labels '1' at the bottom, but no line in the example has one hit. The narration's 'one hit' is never shown on a line.",
+   "fix": "Give one line a '1' chip, or drop 'one hit' from the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The events panel is empty from about 1:05 to 1:10 while the narration says 'what the program printed'. Stdout and the syscalls only appear at 1:10-1:12.",
+   "fix": "Bring the first events in with the words 'what the program printed', or shorten the empty stretch.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The AI analyst example says 'line 36 ran 128 times' (the lru.rs gutter does show 128 at line 36), while ch2 0:58 says line 36 ran 41 times (src/main.rs). Two different line-36 counts in one book invite confusion.",
+   "fix": "Use a line number that isn't reused, or name the file in the analyst's answer.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The arXiv quote attached to this line ('we pair the RCB count with the complete state of general-purpose registers') describes pairing ticks with register state. It doesn't support the claim that the -g command parks you at an event.",
+   "fix": "Move that citation to the tick-pair sentence (ch2 1:12) and keep the -g usage citation here.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The flame chart and the events show a local 'key = \"a\"' on evict_oldest, but the code shown for evict_oldest (lines 41–42) has no key variable; its local is 'oldest'.",
+   "fix": "Label the local 'oldest', or add a key variable to the shown code.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The log-scale legend shows a '1', but no line in the example gutter has a single hit, so 'one hit … stays readable' is never shown on a line.",
+   "fix": "Add a one-hit line to the example gutter, or show the 1 chip beside a source line.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch4 0:31 to 0:42: the copied 'rr replay -g 5120' lands in the replay debugger at 'event 5120, an event, not a tick'. It closes the address promised in ch2 and ties the stream data to a real debugger. It is the moment a friend would most want to try for themselves.",
+ "confidence": "High for visual, sync and sound: I read all 29 pages and 11 sheets and checked them against the on-stage text and the measures. Medium for accuracy: I judged the rr and durable-streams claims against the quotes in the brief, not the full wiki pages or papers. I did not open evidence.json or the grader-*.jsonl files in the watched folder, so nothing here comes from them.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6,
+   "depth": 6,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The rr claims in ch1 0:00 hold up against their quotes: replay is deterministic, the executable must not change, and the CPU-feature caveat is real. Two claims break the book's own examples. Ch2 0:56-1:13 shows line 36 at 41 hits, with the 128 on lines 34-35, but ch4 1:37 says 'line 36 ran 128 times'. Ch4 0:31-0:42 types '$ rr replay -g 5120' into a pane labelled 'replay debugger', which implies the debugger takes the command when it is really run from a shell. The architecture claims (ch1 0:25-1:43, ch2 0:08-1:35, ch3 0:10-1:13) cite nothing, so they cannot be checked here.",
+   "depth": "The mechanisms are concrete: the CPU-feature caveat (ch1 0:00), the event-versus-tick distinction (ch4 0:40), tombstones, chunking, and a phase flag whose failed run stays viewable (ch3 1:24-1:36). It stops short of trade-offs. Ch2 0:29-0:42 introduces tombstones while its own cited source says tombstones are eventually removed, and the book never says when that happens here. Ticks are named but never given a number.",
+   "clarity": "Most lines are speakable and each chapter has one idea. Several terms go undefined: 'tick' (ch4 0:26-0:35, never explained), 'gutter' (ch3 0:49, used before ch4 introduces it at 0:07), 'idempotency' (ch2 0:42), and 'point link' (ch4 1:36). 'rr' is never expanded in the narration. Ch2 1:35 'enough to stream a trace in live' is awkward to say aloud.",
+   "story": "The spine is strong. Ch2 1:17 plants 'event 5120' and promises that chapter four spends it; ch4 0:20-0:24 pays it with the same pin, and the same command returns at the close (ch4 2:01). Ch3 ends on an honest failed-run state, and the book closes on 'evidence'. I held back a point because the line-36 contradiction between ch2 and ch4 weakens the analyst payoff.",
+   "visual": "Most diagrams carry the idea: the index with stale, fresh and tombstone entries (ch2 0:20-0:42), the live-file tailer (ch3 0:26-0:52), and the flame chart built bottom-up (ch4 1:16-1:27). The faults are small. In ch3 0:34-0:52 the 'byte offset' label runs under the top edge of the page panel in several frames. The long-trace waveform runs off the right edge with no end cap (ch1 1:04-1:07, ch2 1:28-1:33), which reads as clipping. The retrace fold shows an unexplained '128' (ch4 1:41-2:03).",
+   "sync": "The measured labels land 0.1-0.4 s after their word, and no number appears early. The main lapse is ch4 1:05-1:10, where the events panel stays empty while the narration says 'what the program printed' and stdout only appears at 1:10. The ch2 fold and tombstone labels land on the words, and the ch1 'addressable data' title comes in on cue at 1:49.",
+   "sound": "Pace is 137-145 wpm per chapter, and every line sits in the 129-179 band. Loudness is steady at -17.3 to -17.4 LUFS, there are no slips, and the longest pause is 1.47 s. The only gap is that 'rr' is never spoken in full, so the ear gets no gloss for it.",
+   "curiosity": "The hooks are sharp: 'a source file that remembers its own execution' (ch4 0:00), 'an event, not a tick' (ch4 0:40), and the struck-through 'it's probably fine' (ch4 1:38-1:40), which makes the viewer want the code. It ends on 'evidence you can interrogate', a clean last frame. It falls just short of 9 because no tool question is left open."
+  },
+  {
+   "accuracy": "Sourced claims hold up: ch1 0:00 (determinism, CPU features, a folder rr can replay) matches the rr wiki and portability quotes, and ch3 0:38 (offset cursor, caught up) matches the durable-streams protocol. Most of the book describes this project's own design (ch1 0:39–1:21, ch2 0:08–0:54, ch3 0:26–0:49) with no source or code reference, so a viewer can't check it. Ch4 0:31 cites a paper that doesn't back the replay command, and ch4 1:37 says line 36 ran 128 times while ch2 0:58 says line 36 ran 41.",
+   "depth": "The mechanisms are real and shown: the latest-wins fold (ch2 0:18), tombstones (ch2 0:29), the offset cursor (ch3 0:38), and an rr command that parks at a recorded event (ch4 0:31). What's missing is what an expert would probe: the window in ch2 0:44 where a recording's streams are deleted before the fresh index entry lands, why the tick count is stored but never used, and what a re-upload costs. 'No database, no migrations' (ch1 1:34) is praised and its trade-offs are never tested.",
+   "clarity": "Each beat carries one idea, and most terms are defined on screen (tombstone, tailer, sidecar, fold). Two things trip a newcomer: ch2 1:41 shows '7 streams' and 'six streams per recording' together, and 'tick' never has a value (ch4 0:26). 'Idempotency' (ch2 0:42) is used without definition, and 'gutter' (ch3 0:49) is used before ch4 explains it.",
+   "story": "A clean arc. Ch1 poses 'how often did it run?' and 'where in time?' (0:19–0:25); ch2 gives the address, ch3 makes it live, and ch4 pays off with the gutter counts and the rr command. Each chapter ends with a handoff ('Next: the shape that data takes', 'chapter four spends it'), and the last line returns to the determinism promise of ch1 0:00.",
+   "visual": "Frames read well, and the colour for each stream carries across all four chapters. The ch4 code popover and replay command are the clearest pictures. Held back by ch2 1:41 (the '7 streams' badge beside 'six streams per recording'), ch3 0:50 (unlabelled counts in the page panel), ch1 1:18 (a label runs into an icon), and ch4 0:26 (a tick bar with no number).",
+   "sync": "Labels arrive 0.1–0.4 s after the word and nothing appears early. The ch4 anchors, playhead, event list and flame chart move on cue, and the ch3 phase flip lands on 'phase flips to failed' (1:27). The one early item is the ch2 0:58 example box, which shows about five seconds before 'an example' is said. Nothing is cut off at any chapter's end.",
+   "sound": "The measured recording is clean: no slips, steady loudness (-17.3 to -17.4 LUFS), pauses under 1.5 s, and no music competing with the voice. Pace is the weak point. Whole-chapter rates are 137–145 wpm, but line-level rates sit at the fast end (ch2 and ch4 usually 168, ch4 up to 179), and in ch2 three lines were hurried enough that the audio had to be slowed to be timed.",
+   "curiosity": "The copyable 'rr replay -g 5120' and the struck-out 'it's probably fine' give a viewer something to try, and the closing line lands. But the tick never gets a value and the book never says where the code lives, so the viewer is left with an open question about ticks and no pointer to answer it."
+  },
+  {
+   "accuracy": "The rr claims match their quotes: determinism, the unchanged binary, the CPU-feature caveat (ch1 0:00), and -g parking at an event (ch4 0:31). The durable-streams claims (ch3 0:38 to 0:52) also match. Two things hold it back. At ch4 1:37, 'line 36 ran 128 times' is backed by a point link, but points record only a first execution and the count lives in hits. And at ch2 1:15 the 'tick count' is never explained, so the RCB paper cited in ch4 is never tied to a narrated claim.",
+   "depth": "The chapters show mechanisms (append-only logs, fold, tombstones, chunking, a live cursor) but weigh almost no trade-offs. At ch2 0:29 the index and streams are said to grow without limit and tombstones stay forever, and the cited removal policy is never used. The numbers are all 'made-up' or 'example' counts, so the book shows a shape rather than what a real run does. The rr payoff in ch4 (0:31 to 0:42) is real, but the depth stops there.",
+   "clarity": "Pacing is good (137 wpm overall, most lines near 150) and most beats are drawn before they are named. 'Tick' is the main gap: it is used at ch2 1:15 and ch4 0:26 and never defined, even though the payoff depends on it. 'Idempotency' (ch2 0:44) is undefined, and 'gutter' is used in ch3 0:49 before ch4 introduces it. Line 36 is 41 hits in main.rs at ch2 1:09 but 128 hits in lru.rs at ch4 0:09, which invites confusion.",
+   "story": "The arc works. Ch1 promises an address for every moment, ch2 plants event 5120 with 'chapter four spends it', and ch4 pays it off with 'rr replay -g 5120' at 0:31 to 0:42. Live extraction (ch3) is a real middle turn, and the ch4 recap at 1:40 ties the four chapters together. The closing line at 1:54 ('A deterministic recording is evidence') is memorable.",
+   "visual": "The frames are clean and legible at 776 px, and the picture usually carries the idea: the upload fan-out (ch1 0:41 to 0:56), the fold with the strike-through (ch2 0:20 to 0:31), and the flame chart building from the bottom (ch4 1:16 to 1:27). The weaker spots are the abstract boxes of ch3 (0:17 to 0:30), a 'byte offset' label partly hidden under the page panel (ch3 0:40 to 0:52), and the 'trace.tar.zst' text running into the wheel icon (ch1 1:18).",
+   "sync": "Labels land 0.1 to 0.4 s after the word they show, and no number appears early. The examples line up: 41 + 87 = 128 at ch2 1:12, 'event 5120' at ch2 1:17, and 'last one wins' at ch3 0:59. The failed-state pill and the events panel both arrive within about a second of their words. The one mismatch is that ch3 0:49 names a gutter the picture does not show.",
+   "sound": "Pace is 137 wpm overall, with lines from 131 to 176 and usually about 152 to 168. Loudness is steady at about -17 LUFS, with no slips and no pause longer than 1.5 s. Numbers are spoken in words ('a hundred and twenty eight', 'eighty seven'), and there is no music to compete with the voice. Three ch2 lines were hurried above 170 wpm before the sound was slowed, which the listener never hears.",
+   "curiosity": "The payoff makes you want to try it: copy the command, paste it into the replay debugger, and land on event 5120 with the line 'an event, not a tick' (ch4 0:31 to 0:42). The question the book raises and never answers is 'what is a tick?', which reads as a gap more than a hook. The AI analyst rule that every claim must cite a point (ch4 1:26) is a sharp idea, though its example undercuts it."
+  }
+ ]
+}

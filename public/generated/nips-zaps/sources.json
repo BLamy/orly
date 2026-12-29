@@ -1,0 +1,904 @@
+{
+ "version": 1,
+ "slug": "nips-zaps",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Address on Your Profile",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A zap is a lightning payment that comes back to nostr as a receipt. And it starts in the least exotic place imaginable: a profile event, with a payment address sitting in the content.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "140",
+       "quote": "The zap receipt is not a proof of payment, all it proves is that some nostr user fetched an invoice"
+      },
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "138",
+       "quote": "You are trusting the author of the zap receipt for the legitimacy of the payment"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "A lud16 lightning address is written like an email address, name@domain, and a wallet turns it into a GET request rather than a message to an inbox.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "LUD-16",
+       "repo": "lnurl/luds@913c49e5b65081473eed7889eee5f806dd30f049",
+       "path": "16.md",
+       "lines": "10",
+       "quote": "a SERVICE can offer human-readable addresses for users or specific internal endpoints that use the format <username>@<domainname>"
+      },
+      {
+       "label": "LUD-16",
+       "repo": "lnurl/luds@913c49e5b65081473eed7889eee5f806dd30f049",
+       "path": "16.md",
+       "lines": "12",
+       "quote": "Upon seeing such an address, WALLET makes a GET request to https://<domain>/.well-known/lnurlp/<username>"
+      },
+      {
+       "label": "Protocol flow, step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "15",
+       "quote": "or by decoding their lud16 field on their profile"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A name@domain lightning address becomes a GET request to https://domain/.well-known/lnurlp/name, so the domain is the server and the name is the path.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "LUD-16",
+       "repo": "lnurl/luds@913c49e5b65081473eed7889eee5f806dd30f049",
+       "path": "16.md",
+       "lines": "12",
+       "quote": "makes a GET request to https://<domain>/.well-known/lnurlp/<username> endpoint"
+      },
+      {
+       "label": "LUD-16, example",
+       "repo": "lnurl/luds@913c49e5b65081473eed7889eee5f806dd30f049",
+       "path": "16.md",
+       "lines": "12",
+       "quote": "the request is to be made to https://bitcoin.org/.well-known/lnurlp/satoshi"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The client makes a plain HTTP GET on the lightning address, and the wallet's JSON reply gives a callback URL and the minimum and maximum amounts.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "LUD-16",
+       "repo": "lnurl/luds@913c49e5b65081473eed7889eee5f806dd30f049",
+       "path": "16.md",
+       "lines": "12",
+       "quote": "Upon seeing such an address, WALLET makes a GET request"
+      },
+      {
+       "label": "LUD-06, response",
+       "repo": "lnurl/luds@913c49e5b65081473eed7889eee5f806dd30f049",
+       "path": "06.md",
+       "lines": "22",
+       "quote": "The URL from LN SERVICE which will accept the pay request parameters"
+      },
+      {
+       "label": "LUD-06, response",
+       "repo": "lnurl/luds@913c49e5b65081473eed7889eee5f806dd30f049",
+       "path": "06.md",
+       "lines": "24",
+       "quote": "Min millisatoshi amount LN SERVICE is willing to receive"
+      },
+      {
+       "label": "LUD-06, response",
+       "repo": "lnurl/luds@913c49e5b65081473eed7889eee5f806dd30f049",
+       "path": "06.md",
+       "lines": "23",
+       "quote": "Max millisatoshi amount LN SERVICE is willing to receive"
+      },
+      {
+       "label": "Appendix B, example",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "80",
+       "quote": "const amount = sats * 1000"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A response with allowsNostr set to true tells clients the endpoint takes zap requests, and nostrPubkey is the key that signs its receipts.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix C",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "103",
+       "quote": "Add an allowsNostr field and set it to true"
+      },
+      {
+       "label": "Appendix C",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "102",
+       "quote": "where nostrPubkey is the nostr pubkey your server will use to sign zap receipt events"
+      },
+      {
+       "label": "Protocol flow, step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "15",
+       "quote": "If allowsNostr exists and it is true, and if nostrPubkey exists and is a valid BIP 340 public key in hex"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A zap receipt is made only when the invoice's description is a zap request, and without allowsNostr the client asks for an ordinary lnurl invoice, so no receipt reaches nostr.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Protocol flow, step 2",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "16",
+       "quote": "If the user's lnurl pay request endpoint supports nostr, the client SHOULD use this NIP to request a zap receipt rather than a normal lnurl invoice"
+      },
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "122",
+       "quote": "Zap receipts are only created when the invoice description (committed to the description hash) contains a zap request note"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Payment Request, Signed",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "To ask for an invoice, the sender composes an event: kind nine seven three four, the zap request. It looks like any note: seven fields, the last one a signature. Its tags say where the receipt goes and how much.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "29",
+       "quote": "A zap request is an event of kind 9734"
+      },
+      {
+       "label": "Appendix A, relays",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "31",
+       "quote": "relays is a list of relays the recipient's wallet should publish its zap receipt to"
+      },
+      {
+       "label": "Appendix A, amount",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "32",
+       "quote": "amount is the amount in millisats the sender intends to pay"
+      },
+      {
+       "label": "NIP-01, event fields",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "19-28",
+       "quote": "\"id\": <32-bytes lowercase hex-encoded sha256 of the serialized event data>… \"sig\": <64-bytes lowercase hex of the signature"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The request's tags give the relays for the receipt, the amount in millisats, the recipient's pubkey as p, and the zapped event as e.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A, relays",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "31",
+       "quote": "relays is a list of relays the recipient's wallet should publish its zap receipt to"
+      },
+      {
+       "label": "Appendix A, amount",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "32",
+       "quote": "amount is the amount in millisats the sender intends to pay"
+      },
+      {
+       "label": "Appendix A, example",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "50",
+       "quote": "[\"amount\", \"21000\"]"
+      },
+      {
+       "label": "Appendix A, p",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "34",
+       "quote": "p is the hex-encoded pubkey of the recipient"
+      },
+      {
+       "label": "Appendix A, e",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "38",
+       "quote": "e is an optional hex-encoded event id"
+      },
+      {
+       "label": "Appendix B, example",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "80",
+       "quote": "const amount = sats * 1000"
+      },
+      {
+       "label": "Appendix B, example",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "78",
+       "quote": "const sats = 21"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A zap request is not published to relays, because its amount and recipient tags would tell the whole network what is tipped, so it goes to the callback instead.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix A",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "29",
+       "quote": "A zap request is an event of kind 9734 that is not published to relays"
+      },
+      {
+       "label": "Future Work",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "191",
+       "quote": "Zaps can be extended to be more private by encrypting zap request notes to the target user"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The signed request is JSON-encoded, URI-encoded, and sent as the nostr query parameter of an HTTP GET to the callback URL.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "68",
+       "quote": "nostr is the 9734 zap request event, JSON encoded then URI encoded"
+      },
+      {
+       "label": "Appendix B",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "65",
+       "quote": "sent using a HTTP GET request to the recipient's callback url"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Why sign something no relay will ever see? Because the wallet server is about to bake this exact request into the invoice — and later, anyone will want proof that the sender really asked for that payment.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Protocol flow, step 6",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "20",
+       "quote": "the server should fetch a description hash invoice where the description is this zap request note and this note only"
+      },
+      {
+       "label": "NIP-01, event fields",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "\"sig\": <64-bytes lowercase hex of the signature of the sha256 hash of the serialized event data"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The callback responds with a bolt11 invoice in its pr field, and that invoice's description hash commits to the zap request.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix B",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "71",
+       "quote": "This request should return a JSON response with a pr key, which is the invoice the sender must pay to finalize their zap"
+      },
+      {
+       "label": "LUD-06, response",
+       "repo": "lnurl/luds@913c49e5b65081473eed7889eee5f806dd30f049",
+       "path": "06.md",
+       "lines": "97",
+       "quote": "pr: string, // bech32-serialized lightning invoice"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Invoice That Remembers",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The wallet hashes the zap request's JSON with SHA-256, as nostr hashes a serialized event to make its id.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-01, event id",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "32",
+       "quote": "To obtain the event.id, we sha256 the serialized event"
+      },
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "137",
+       "quote": "SHA256(description) SHOULD match the description hash in the bolt11 invoice"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "SHA-256 always gives a 256-bit digest, and the scene computes that digest of the JSON text of the request it shows, by code, so the bits are that digest.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "FIPS 180-4",
+       "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf#page=26",
+       "quote": "The final result of SHA-256 is a 256-bit message digest"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A bolt11 invoice carries a 256-bit SHA-256 hash of its description in the h field, which commits the invoice to that description.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BOLT 11, h field",
+       "repo": "lightning/bolts@191462825ae341f0a27098765c075f01ca9bc6c2",
+       "path": "11-payment-encoding.md",
+       "lines": "151",
+       "quote": "256-bit description of purpose of payment (SHA256). This is used to commit to an associated description"
+      },
+      {
+       "label": "BOLT #11",
+       "repo": "lightning/bolts@191462825ae341f0a27098765c075f01ca9bc6c2",
+       "path": "11-payment-encoding.md",
+       "lines": "1",
+       "quote": "BOLT #11: Invoice Protocol for Lightning Payments"
+      },
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "135",
+       "quote": "The zap receipt MUST have a bolt11 tag containing the description hash bolt11 invoice"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Change one character of the request and the digest scatters, so the invoice no longer matches. Paying it pays for that exact request: its recipient and note. The amount is checked separately.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "FIPS 180-4",
+       "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf#page=4",
+       "quote": "Any change to a message will, with a very high probability, result in a different message digest"
+      },
+      {
+       "label": "Appendix F",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "170",
+       "quote": "The invoiceAmount contained in the bolt11 tag of the zap receipt MUST equal the amount tag of the zap request (if present)"
+      },
+      {
+       "label": "BOLT 11, checking an invoice",
+       "repo": "lightning/bolts@191462825ae341f0a27098765c075f01ca9bc6c2",
+       "path": "11-payment-encoding.md",
+       "lines": "223-224",
+       "quote": "MUST check that the SHA2 256-bit hash in the h field exactly matches the hashed description"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The invoice travels back to the sender, their lightning wallet pays it, and sats move through the lightning network — outside nostr entirely. Nostr has not seen any part of this zap yet. That changes next.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Protocol flow, step 7",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "21",
+       "quote": "On receiving the invoice, the client MAY pay it or pass it to an app that can pay the invoice"
+      },
+      {
+       "label": "Theory of operation, step 3",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "29",
+       "quote": "sends it (kind 23194) to the relay(s) specified in the connection URI"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "One digest, two worlds: a nostr event fingerprinted inside a lightning invoice. The invoice is tied to that exact request now. Whether it gets paid is another matter, and nostr has heard nothing of it yet.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "136",
+       "quote": "The zap receipt MUST contain a description tag which is the JSON-encoded zap request"
+      },
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "137",
+       "quote": "SHA256(description) SHOULD match the description hash in the bolt11 invoice"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Receipt",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The invoice settles, and now — for the first time in this whole story — a zap receipt gets published to nostr. And notice who publishes it: not the sender. The wallet server does.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Protocol flow, step 8",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "22",
+       "quote": "the recipient's lnurl server MUST generate a zap receipt as described in Appendix E, and publish it to the relays specified in the zap request"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A zap receipt is a kind 9735 event signed with the endpoint's nostrPubkey; its p tag is the recipient, its P tag the sender, and its e tag the zapped note.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix F",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "169",
+       "quote": "The zap receipt event's pubkey MUST be the same as the recipient's lnurl provider's nostrPubkey"
+      },
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "9",
+       "quote": "9735 is a zap receipt, representing the confirmation by the recipient's lightning wallet"
+      },
+      {
+       "label": "Appendix E, p",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "134",
+       "quote": "MUST include the p tag (zap recipient)"
+      },
+      {
+       "label": "Appendix E, P",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "134",
+       "quote": "optional P tag from the pubkey of the zap request (zap sender)"
+      },
+      {
+       "label": "Appendix E, e",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "134",
+       "quote": "optional e tag from the zap request"
+      },
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "135",
+       "quote": "The `zap receipt` MUST have a `bolt11` tag containing the description hash bolt11 invoice"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The receipt's description tag holds the JSON of the zap request, and its SHA-256 should match the invoice's description hash, so anyone can re-hash it.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "136",
+       "quote": "The zap receipt MUST contain a description tag which is the JSON-encoded zap request"
+      },
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "137",
+       "quote": "SHA256(description) SHOULD match the description hash in the bolt11 invoice"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The receipt goes to the relays named in the zap request's relays tag, which the sender chose, and the recipient's wallet signs it.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Protocol flow, step 8",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "22",
+       "quote": "publish it to the relays specified in the zap request"
+      },
+      {
+       "label": "Appendix A, relays",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "31",
+       "quote": "relays is a list of relays the recipient's wallet should publish its zap receipt to"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The NIP has clients check that the receipt's pubkey is the endpoint's nostrPubkey, that the invoice amount equals the amount tag, and that the description matches the description hash.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix F",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "169",
+       "quote": "The zap receipt event's pubkey MUST be the same as the recipient's lnurl provider's nostrPubkey"
+      },
+      {
+       "label": "Appendix F",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "170",
+       "quote": "The invoiceAmount contained in the bolt11 tag of the zap receipt MUST equal the amount tag of the zap request (if present)"
+      },
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "137",
+       "quote": "SHA256(description) SHOULD match the description hash in the bolt11 invoice"
+      },
+      {
+       "label": "Appendix F",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "170",
+       "quote": "The `invoiceAmount` contained in the `bolt11` tag of the `zap receipt` MUST equal the `amount` tag of the `zap request` (if present)"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "No. The receipt only shows that the wallet's key published it, so you have to trust the wallet that signed it.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "140",
+       "quote": "The zap receipt is not a proof of payment, all it proves is that some nostr user fetched an invoice"
+      },
+      {
+       "label": "Appendix E",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "138",
+       "quote": "You are trusting the author of the zap receipt for the legitimacy of the payment"
+      },
+      {
+       "label": "Appendix B, example",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "78",
+       "quote": "const sats = 21"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A zap receipt is an ordinary kind 9735 event, and NIP-47 lets a wallet run as a nostr service that a client reaches over relays.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "9",
+       "quote": "This NIP defines two new event types for recording lightning payments between users"
+      },
+      {
+       "label": "Rationale",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "11",
+       "quote": "Custodians may implement this, or the user may run a bridge that bridges their wallet/node and the Nostr Wallet Connect protocol"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Your Wallet on a Leash",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Nostr Wallet Connect carries requests between a client and the wallet over a nostr relay, as end-to-end encrypted direct messages.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Theory of operation",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "23",
+       "quote": "Fundamentally NWC is communication between a client and wallet service by the means of E2E-encrypted direct messages over a nostr relay"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Pairing is one string, usually scanned from the wallet: a scheme, the wallet's public key, a relay, and a secret. Whoever holds the secret can spend, up to the limits set for it. Treat it like a password.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Theory of operation, step 1",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "25",
+       "quote": "The wallet application may provide this URI using a QR screen, or a pasteable string, or some other means"
+      },
+      {
+       "label": "Nostr Wallet Connect URI",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "138",
+       "quote": "The connection URI includes the secret key of the client and only the public key of the wallet service"
+      },
+      {
+       "label": "Nostr Wallet Connect URI",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "149",
+       "quote": "Keys can be revoked and created at will and have arbitrary constraints (eg. budgets)"
+      },
+      {
+       "label": "Example pay invoice flow",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "332",
+       "quote": "wallet service verifies that the author's key is authorized to perform the payment"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "A wallet service publishes an info event (kind 13194) on the relay listing the capabilities it supports, and the client reads it there.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Info event",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "45",
+       "quote": "The info event should be a replaceable event that is published by the wallet service on the relay to indicate which capabilities it supports"
+      },
+      {
+       "label": "Events",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "39",
+       "quote": "NIP-47 info event: 13194"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A pay_invoice request is a kind 23194 event, its content is encrypted with NIP-44, and it carries a p tag for the wallet service.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Events",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "40",
+       "quote": "NIP-47 request: 23194"
+      },
+      {
+       "label": "Request and response events",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "73",
+       "quote": "The content of requests and responses is encrypted with [NIP44](44.md)"
+      },
+      {
+       "label": "Request and response events",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "70",
+       "quote": "Both the request and response events SHOULD contain one p tag, containing the public key of the wallet service if this is a request"
+      },
+      {
+       "label": "Request example",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "89",
+       "quote": "\"method\": \"pay_invoice\", // method, string"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The wallet decrypts, pays over lightning, and answers with a response event pointing back at the request: result type pay invoice, the preimage as proof, and the fee it cost. Four millisats, in this case.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "pay_invoice response",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "188",
+       "quote": "\"fees_paid\": 123, // value in msats, optional"
+      },
+      {
+       "label": "Request and response events",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "70",
+       "quote": "The response event SHOULD contain an e tag with the id of the request event it is responding to"
+      },
+      {
+       "label": "BOLT 11, payment hash",
+       "repo": "lightning/bolts@191462825ae341f0a27098765c075f01ca9bc6c2",
+       "path": "11-payment-encoding.md",
+       "lines": "145",
+       "quote": "Preimage of this provides proof of payment"
+      },
+      {
+       "label": "Theory of operation, step 4",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "31",
+       "quote": "Once the payment is complete the **wallet service** will send an encrypted `response` (kind 23195) to the **user** over the relay(s) in the URI."
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Clients can check a zap receipt against the endpoint's nostrPubkey and the invoice amount, using the NIP's validation steps.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix F",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "167",
+       "quote": "Zaps MUST be validated using the following steps"
+      },
+      {
+       "label": "Appendix F",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "57.md",
+       "lines": "169",
+       "quote": "The zap receipt event's pubkey MUST be the same as the recipient's lnurl provider's nostrPubkey"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "A custodian can run the wallet, so the service can hold the balance. Each connection can get its own key, which can have a budget and be revoked.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Rationale",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "11",
+       "quote": "Custodians may implement this, or the user may run a bridge that bridges their wallet/node and the Nostr Wallet Connect protocol"
+      },
+      {
+       "label": "Nostr Wallet Connect URI",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "47.md",
+       "lines": "149",
+       "quote": "Keys can be revoked and created at will and have arbitrary constraints (eg. budgets)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

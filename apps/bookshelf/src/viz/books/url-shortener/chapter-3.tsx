@@ -11,6 +11,7 @@ import {
   Drum,
   GREEN_LIT,
   Glow,
+  KeyIcon,
   LINK,
   Label,
   LinkPlate,
@@ -65,20 +66,8 @@ const CHECK = { x: 1060, y: 320 };
 const WALL = { x0: 360, x1: 920, y0: 196, y1: 548 };
 const WALL_LINES = 160;
 const TARGET_Y = 452;
-/** the index's jumps: halving the interval toward our row */
-const JUMPS: number[] = (() => {
-  let lo = WALL.y0;
-  let hi = WALL.y1;
-  const out: number[] = [WALL.y0];
-  for (let i = 0; i < 8; i++) {
-    const mid = (lo + hi) / 2;
-    out.push(mid);
-    if (TARGET_Y > mid) lo = mid;
-    else hi = mid;
-  }
-  out.push(TARGET_Y);
-  return out;
-})();
+/** the index's jumps: a few levels of a tree, each much nearer to our row (not to scale) */
+const JUMPS = [WALL.y0, TARGET_Y - 84, TARGET_Y + 34, TARGET_Y];
 
 function buildScene() {
   const tl = new Timeline();
@@ -179,31 +168,41 @@ function buildScene() {
   const threadLab = vis(tl, 'threadLab', voice.on(5, 'thread') - 0.1);
 
   // line 6: the race
+  const RACE_END = voice.at(7) - 0.3; // the wall leaves just before the next line
   const hideStore = tl.channel('hideStore', 0);
   tl.tween(hideStore, 1, { at: voice.end(5) + 0.2, dur: 0.6, ease: ease.move });
-  tl.tween(hideStore, 0, { at: voice.end(6) + 0.3, dur: 0.7, ease: ease.move });
+  tl.tween(hideStore, 0, { at: RACE_END + 0.1, dur: 0.7, ease: ease.move });
   const wall = run(tl, 'wall', voice.on(6, 'builds') - 0.1, 1.0, ease.move);
-  const wallOff = run(tl, 'wallOff', voice.end(6) + 0.2, 0.6);
+  const wallOff = run(tl, 'wallOff', RACE_END, 0.6);
   const sinkRow = tl.channel('sinkRow', 0);
   tl.tween(sinkRow, 1, { at: voice.on(6, 'builds') - 0.1, dur: 1.0, ease: ease.move });
-  tl.tween(sinkRow, 0, { at: voice.end(6) + 0.3, dur: 0.8, ease: ease.move });
+  tl.tween(sinkRow, 0, { at: RACE_END + 0.1, dur: 0.8, ease: ease.move });
+  const RACE_AT = voice.on(6, 'watch') - 0.05;
   const jump = run(tl, 'jump', voice.on(6, 'logarithmic'), 1.4, ease.linear);
-  const idxLab = vis(tl, 'idxLab', voice.on(6, 'logarithmic') - 0.1, voice.end(6) + 0.2);
-  const crawl = run(tl, 'crawl', voice.on(6, 'crawl') - 0.1, voice.end(6) - voice.on(6, 'crawl') + 0.3, ease.linear);
-  const scanLab = vis(tl, 'scanLab', voice.on(6, 'crawl') - 0.1, voice.end(6) + 0.2);
-  const count = vis(tl, 'count', voice.on(6, 'three hundred') - 0.1, voice.end(6) + 0.2);
+  tl.set(jump, 0, RACE_AT);
+  tl.tween(jump, 1, { at: RACE_AT, dur: 1.2, ease: ease.linear });
+  const idxLab = vis(tl, 'idxLab', voice.on(6, 'logarithmic') - 0.1, RACE_END);
+  // the scan: the share of the wall it has checked, at one steady pace
+  const SCAN_RATE = 0.09;
+  const crawl = tl.channel('crawl', 0);
+  const C0 = voice.on(6, 'crawl') - 0.1;
+  tl.tween(crawl, SCAN_RATE * (RACE_AT - C0), { at: C0, dur: RACE_AT - C0, ease: ease.linear });
+  tl.set(crawl, 0, RACE_AT);
+  tl.tween(crawl, SCAN_RATE * (RACE_END + 0.6 - RACE_AT), { at: RACE_AT, dur: RACE_END + 0.6 - RACE_AT, ease: ease.linear });
+  const scanLab = vis(tl, 'scanLab', voice.on(6, 'crawl') - 0.1, RACE_END);
+  const count = vis(tl, 'count', voice.on(6, 'three hundred') - 0.1, RACE_END);
 
   // line 7: one request, one row, one object
   const client2 = vis(tl, 'client2', voice.on(7, 'write is done'), voice.end(7) + 0.4, 0.5, 0.5);
   const trip = tl.channel('trip', 0);
   tl.tween(trip, 1, { at: voice.on(7, 'one request') - 0.3, dur: voice.on(7, 'one row') - voice.on(7, 'one request') + 0.3, ease: ease.move });
   tl.tween(trip, 2, { at: voice.on(7, 'one row') + 0.3, dur: voice.on(7, 'one object') - voice.on(7, 'one row') - 0.2, ease: ease.move });
-  tl.tween(trip, 3, { at: voice.on(7, 'response') - 0.3, dur: 1.1, ease: ease.move });
+  tl.tween(trip, 3, { at: voice.on(7, 'response') - 0.1, dur: voice.on(7, 'back') - voice.on(7, 'response') + 0.2, ease: ease.move });
   const l1 = vis(tl, 'l1', voice.on(7, 'one request') - 0.05, voice.end(7) + 0.4);
   const l2 = vis(tl, 'l2', voice.on(7, 'one row') - 0.05, voice.end(7) + 0.4);
   const l3 = vis(tl, 'l3', voice.on(7, 'one object') - 0.05, voice.end(7) + 0.4);
   const newCard = run(tl, 'newCard', voice.on(7, 'one object') - 0.1, 0.5, ease.enter);
-  const resp = vis(tl, 'resp', voice.on(7, 'response') - 0.05, voice.end(7) + 0.4);
+  const resp = vis(tl, 'resp', voice.on(7, 'back') - 0.05, voice.end(7) + 0.4);
 
   // line 8: the pace
   const pace = vis(tl, 'pace', voice.on(8, 'Four') - 0.1, undefined, 0.6);
@@ -295,13 +294,19 @@ export function Render({ s }: { s: SceneState }) {
   else if (trip > 1 && trip <= 2) {
     const u = smooth(trip - 1);
     tripPt = u < 0.4 ? { x: lerp(cellMid(0), PATH_X, u / 0.4), y: ROW_Y + 40 } : { x: lerp(PATH_X, STORE.x + 40, (u - 0.4) / 0.6), y: lerp(ROW_Y + 40, STORE.y - 30, (u - 0.4) / 0.6) };
-  } else if (trip > 2) tripPt = { x: lerp(STORE.x + 40, C2.x, smooth(trip - 2)), y: lerp(STORE.y - 30, C2.y, smooth(trip - 2)) - bump(trip - 2) * 60 };
+  } else if (trip > 2) {
+    // along the same curve the return trail draws
+    const u = smooth(clamp01(trip - 2));
+    const a = { x: STORE.x + 40, y: STORE.y - 30 };
+    const c = { x: (a.x + C2.x) / 2, y: (a.y + C2.y) / 2 - 120 };
+    tripPt = { x: (1 - u) * (1 - u) * a.x + 2 * u * (1 - u) * c.x + u * u * C2.x, y: (1 - u) * (1 - u) * a.y + 2 * u * (1 - u) * c.y + u * u * C2.y };
+  }
 
-  const storeOp = store;
-  const stX = lerp(STORE.x, 1100, hideStore);
-  const stY = lerp(STORE.y, 470, hideStore);
-  const stW = lerp(STORE.w, 220, hideStore);
-  const stH = lerp(STORE.h, 88, hideStore);
+  const storeOp = store * (1 - hideStore);
+  const stX = STORE.x;
+  const stY = STORE.y;
+  const stW = STORE.w;
+  const stH = STORE.h;
   const threadOp = (1 - hideStore) * clamp01(thread * 3);
 
   return (
@@ -329,6 +334,7 @@ export function Render({ s }: { s: SceneState }) {
           {reqDot > 0.01 && reqDot < 1.99 ? <circle cx={reqX} cy={CLIENT.y} r={11} fill={AMBER} /> : null}
           <Machine uid={UID} x={WEB.x} y={WEB.y} w={240} h={110} opacity={s.get(S.web)} label="web server" />
           <Label x={WEB.x} y={WEB.y + 84} text="reverse proxy" size={28} color={SOFT} opacity={s.get(S.proxy)} />
+          <Label x={WEB.x} y={WEB.y + 118} text="forwards requests" size={24} color={SOFT} weight={500} opacity={s.get(S.proxy)} />
           <Machine uid={UID} x={WRITE.x} y={WRITE.y} w={240} h={110} opacity={s.get(S.write)} label="write service" />
         </g>
       ) : null}
@@ -383,7 +389,8 @@ export function Render({ s }: { s: SceneState }) {
             );
           })()
         : null}
-      <Label x={640} y={456} text="a fast hash table" size={32} color={SOFT} opacity={s.get(S.hashLab)} />
+      {s.get(S.noTwo) > 0.01 ? <KeyIcon x={s.get(S.dbx) - 8} y={s.get(S.dby) + 14} s={30} opacity={s.get(S.noTwo) * s.get(S.check)} /> : null}
+      <Label x={640} y={456} text="link → path" size={32} family={mono} color={SOFT} opacity={s.get(S.hashLab)} />
       {/* the stuffing: cards flying from the paste into the drum */}
       {s.get(S.stuff) > 0.01 && s.get(S.stuff) < 0.999
         ? Array.from({ length: 6 }, (_, i) => {
@@ -398,7 +405,7 @@ export function Render({ s }: { s: SceneState }) {
       {storeOp > 0.01 ? (
         <g>
           <ObjectStore uid={UID} x={stX} y={stY} w={stW} h={stH} cards={4 + (sink > 0.99 ? 1 : 0) + (s.get(S.newCard) > 0.5 ? 1 : 0)} opacity={storeOp} />
-          <Label x={stX} y={stY + stH / 2 + lerp(34, 28, hideStore)} text="object store" size={lerp(32, 26, hideStore)} color={BLUE_LIT} weight={700} opacity={s.get(S.storeLab) * storeOp} />
+          <Label x={stX} y={stY + stH / 2 + 34} text="object store" size={32} color={BLUE_LIT} weight={700} opacity={s.get(S.storeLab) * storeOp} />
           <Label x={STORE.x - STORE.w / 2 - 24} y={STORE.y + 10} text="like Amazon S3" size={28} color={SOFT} anchor="end" opacity={s.get(S.s3) * storeOp} />
         </g>
       ) : null}
@@ -446,12 +453,13 @@ export function Render({ s }: { s: SceneState }) {
           {Array.from({ length: WALL_LINES }, (_, i) => {
             const y = WALL.y0 + (i / (WALL_LINES - 1)) * (WALL.y1 - WALL.y0);
             if ((y - WALL.y0) / (WALL.y1 - WALL.y0) > wall) return null;
-            const scanned = s.get(S.crawl) * 0.06 * (WALL.y1 - WALL.y0) + WALL.y0 > y;
+            const scanned = s.get(S.crawl) * (WALL.y1 - WALL.y0) + WALL.y0 > y;
             return <line key={i} x1={WALL.x0} y1={y} x2={WALL.x1} y2={y} stroke={scanned ? AMBER : '#3e5f70'} strokeOpacity={scanned ? 0.7 : 0.55} strokeWidth={1.2} />;
           })}
           {/* the crawler */}
-          {s.get(S.crawl) > 0.001 ? <circle cx={WALL.x0 - 18} cy={WALL.y0 + s.get(S.crawl) * 0.06 * (WALL.y1 - WALL.y0)} r={10} fill={AMBER} /> : null}
-          {/* the index: big halving jumps */}
+          {s.get(S.crawl) > 0.001 ? <circle cx={WALL.x0 - 18} cy={WALL.y0 + s.get(S.crawl) * (WALL.y1 - WALL.y0)} r={10} fill={AMBER} /> : null}
+          {s.get(S.crawl) > 0.001 ? <line x1={WALL.x0} y1={WALL.y0 + s.get(S.crawl) * (WALL.y1 - WALL.y0)} x2={WALL.x1} y2={WALL.y0 + s.get(S.crawl) * (WALL.y1 - WALL.y0)} stroke={AMBER} strokeWidth={3} opacity={0.9} /> : null}
+          {/* the index: a few big jumps */}
           {s.get(S.jump) > 0.001
             ? (() => {
                 const j = s.get(S.jump) * (JUMPS.length - 1);
@@ -480,6 +488,7 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={WALL.x1 + 120} y={250} text="index:" size={30} color={GREEN_LIT} weight={700} anchor="start" opacity={s.get(S.idxLab)} />
           <Label x={WALL.x1 + 120} y={290} text="logarithmic" size={30} color={GREEN_LIT} weight={700} anchor="start" opacity={s.get(S.idxLab)} />
           <Label x={WALL.x1 + 120} y={328} text="time" size={30} color={GREEN_LIT} weight={700} anchor="start" opacity={s.get(S.idxLab)} />
+          <Label x={WALL.x1 + 120} y={372} text="a few tree levels" size={24} color={SOFT} weight={600} anchor="start" opacity={s.get(S.idxLab)} />
           <Label x={(WALL.x0 + WALL.x1) / 2} y={150} text="360,000,000 rows" size={44} family={mono} weight={800} opacity={s.get(S.count)} />
         </g>
       ) : null}
@@ -504,6 +513,17 @@ export function Render({ s }: { s: SceneState }) {
         <g opacity={s.get(S.client2)}>
           <Laptop x={C2.x} y={C2.y} s={0.9} />
           <Label x={C2.x} y={C2.y + 76} text="1 request" size={30} weight={700} opacity={s.get(S.l1)} />
+          {trip > 2.001 ? (
+            <path
+              d={`M${STORE.x + 40},${STORE.y - 30} Q${(STORE.x + 40 + C2.x) / 2},${(STORE.y - 30 + C2.y) / 2 - 120} ${C2.x},${C2.y}`}
+              fill="none"
+              stroke={GREEN_LIT}
+              strokeWidth={3}
+              pathLength={1}
+              strokeDasharray={`${smooth(clamp01(trip - 2))} 1`}
+              opacity={0.7}
+            />
+          ) : null}
           {trip > 0.01 && trip < 2.99 ? (
             trip > 2 ? <LinkPlate uid={UID} x={tripPt.x} y={tripPt.y - 30} slot={25} glow={0.6} /> : <Dot2 x={tripPt.x} y={tripPt.y} />
           ) : null}
@@ -522,7 +542,8 @@ export function Render({ s }: { s: SceneState }) {
       {/* ── line 8: the pace, the master and its standby ── */}
       {pace > 0.01 ? (
         <g opacity={pace}>
-          <Label x={(ROW_X + ROW_END) / 2} y={ROW_Y - 62} text="4 writes / second" size={34} weight={800} />
+          <Label x={(ROW_X + ROW_END) / 2} y={ROW_Y - 62} text="4 writes / second on average" size={32} weight={800} />
+          <Label x={ROW_END + 16} y={ROW_Y - 62} text="peak: higher" size={24} color={RED} weight={700} anchor="start" />
           {/* the writes, four a second, arriving at the row */}
           {Array.from({ length: 6 }, (_, i) => {
             const t0 = Math.floor(clock * 4) / 4 - i * 0.25;

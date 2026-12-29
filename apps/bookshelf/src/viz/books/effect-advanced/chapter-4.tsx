@@ -48,13 +48,16 @@ const CY = [190, 410];
 const NAMES = ['checking', 'savings'];
 /** what each cell shows at each step (a step channel moves between them, flipping) */
 const VALS = [
-  [100, 90, 100, 90, 100, 90],
-  [20, 30, 20, 25, 35],
+  [100, 90, 100, 90],
+  [20, 25, 35],
 ];
 const VERS = [
-  [1, 1, 1, 2, 1, 2],
-  [1, 2, 1, 2, 3],
+  [1, 1, 1, 2],
+  [1, 2, 3],
 ];
+/** what the first run's writes would make the cells, shown only as pending (they never land) */
+const PENDING = ['$90', '$30'];
+const GHOST_X = 528;
 
 // ── the journal ──
 const J = { x0: 760, x1: 1200, y0: 120, y1: 480 };
@@ -87,8 +90,8 @@ function buildScene() {
   tl.tween(coin, 1, { at: voice.on(0, 'money') - 0.1, dur: 1.6, ease: ease.move });
   flipTo(0, 1, voice.on(0, 'two writes'));
   const example = vis(tl, 'example', voice.on(0, 'money'), voice.on(0, 'Locks') - 0.2);
-  const eye = vis(tl, 'eye', voice.on(0, 'peeks'), voice.on(0, 'Locks') - 0.2, 0.5, 0.5);
-  const total = vis(tl, 'total', voice.on(0, 'vanished') - 0.1, voice.on(0, 'Locks') - 0.2, 0.4, 0.5);
+  const eye = vis(tl, 'eye', voice.on(0, 'peeks'), voice.on(0, 'Locks') - 0.55, 0.5, 0.4);
+  const total = vis(tl, 'total', voice.on(0, 'vanished') - 0.1, voice.on(0, 'Locks') - 0.55, 0.4, 0.4);
   const lock0 = vis(tl, 'lock0', voice.on(0, 'Locks'), voice.at(1) - 0.1, 0.5, 0.6);
   const box = tl.channel('box', 0); // 1 around the cells, 2 around cells and journal
   tl.tween(box, 1, { at: voice.on(0, 'better'), dur: 0.8, ease: ease.move });
@@ -148,14 +151,14 @@ function buildScene() {
   tl.tween(inked[1], 1, { at: land, dur: 0.5, ease: ease.move });
   const pulse = tl.channel('pulse', 0);
   tl.tween(pulse, 1, { at: land, dur: 0.6, ease: ease.move });
-  flipTo(0, 3, land + 0.4);
-  flipTo(1, 1, land + 0.4);
+  // the writes are only shown pending: the race comes first, and this commit never lands
+  const ghost = tl.channel('ghost', 0);
+  tl.tween(ghost, 1, { at: land + 0.35, dur: 0.6, ease: ease.move });
+  tl.tween(ghost, 0, { at: voice.at(6), dur: 0.5, ease: ease.move });
   const allNone = vis(tl, 'allNone', voice.on(5, 'all#2'), voice.at(6) - 0.1);
 
   // line 6: rewind, then fiber B
   const rw = voice.at(6);
-  flipTo(0, 4, rw + 0.1);
-  flipTo(1, 2, rw + 0.1);
   tl.tween(inked[0], 0, { at: rw, dur: 0.5, ease: ease.move });
   tl.tween(inked[1], 0, { at: rw, dur: 0.5, ease: ease.move });
   tl.tween(chk[0], 0, { at: rw, dur: 0.3, ease: ease.move });
@@ -163,8 +166,9 @@ function buildScene() {
   tl.tween(gate, 0, { at: rw, dur: 0.4, ease: ease.move });
   const fiberB = vis(tl, 'fiberB', voice.on(6, 'second fiber'), voice.at(7) + 1.0, 0.6, 0.6);
   const depCoin = tl.channel('depCoin', 0);
-  tl.tween(depCoin, 1, { at: voice.on(6, 'commits') - 0.2, dur: 1.0, ease: ease.move });
-  flipTo(1, 3, voice.on(6, 'savings#2') + 0.1);
+  tl.tween(depCoin, 1, { at: voice.on(6, 'deposits'), dur: 1.0, ease: ease.move });
+  tl.tween(depCoin, 2, { at: voice.on(6, 'commits'), dur: 0.5, ease: ease.move }); // into the cell, as fiber B commits
+  flipTo(1, 1, voice.on(6, 'commits') + 0.2);
   const ourV1 = tl.channel('ourV1', 0);
   tl.tween(ourV1, 1, { at: voice.on(6, 'version'), dur: 1.4, ease: ease.linear });
 
@@ -195,8 +199,8 @@ function buildScene() {
   tl.tween(inked[0], 1, { at: land2, dur: 0.5, ease: ease.move });
   tl.tween(inked[1], 1, { at: land2, dur: 0.5, ease: ease.move });
   tl.tween(pulse, 2, { at: land2, dur: 0.6, ease: ease.move });
-  flipTo(0, 5, land2 + 0.4);
-  flipTo(1, 4, land2 + 0.4);
+  flipTo(0, 3, land2 + 0.4);
+  flipTo(1, 2, land2 + 0.4);
   const opt = vis(tl, 'opt', voice.on(8, 'optimistic'), voice.on(8, 'It also') - 0.3);
   const noHeld = vis(tl, 'noHeld', voice.on(8, 'no locks'), voice.on(8, 'It also') - 0.3);
   const cost = vis(tl, 'cost', voice.on(8, 'conflicts'), voice.on(8, 'It also') - 0.3);
@@ -238,7 +242,7 @@ function buildScene() {
   const noLock2 = vis(tl, 'noLock2', voice.on(10, 'without'), voice.at(11) - 0.1, 0.4, 0.5);
 
   // line 11: TxRef and its family
-  const fam = tl.channel('fam', 0); // the checking cell moves to the centre
+  const fam = tl.channel('fam', 0); // the account cells leave; a plain TxRef takes the centre
   tl.tween(fam, 1, { at: voice.at(11), dur: 1.2, ease: ease.move });
   const members = [
     vis(tl, 'f0', voice.on(11, 'queues'), undefined, 0.5),
@@ -255,7 +259,7 @@ function buildScene() {
   return {
     tl, life, step, coin, example, eye, total, lock0, box, txref, badges, counts, journal, fiberA, noLock, noLockX,
     privateL, arrows, rows, inked, run, bet, pencil, still, outside, chk, gate, current, pulse, allNone, fiberB, depCoin,
-    ourV1, moved, crumple, run2, opt, noHeld, cost, twice, sfx, sfxX, journalOut, cellsDim, txq, cons, takeTry, retry,
+    ourV1, ghost, moved, crumple, run2, opt, noHeld, cost, twice, sfx, sfxX, journalOut, cellsDim, txq, cons, takeTry, retry,
     asleep, poll, pollX, watch, prod, offer, qv, wakePulse, taken, ok, noLock2, fam, members, block, txb, hop, atomic,
   };
 }
@@ -360,24 +364,20 @@ export function Render({ s }: { s: SceneState }) {
     let y = CY[i];
     let op = 1 - cellsDim * 0.45;
     if (famCell) {
-      if (i === 0) {
-        x = lerp(CX, 640, smooth(fam));
-        y = lerp(CY[0], 300, smooth(fam));
-        op = lerp(op, 1, fam);
-      } else op *= 1 - fam;
+      op *= 1 - fam;
     }
     const alert = i === 1 && chk[1] < 0 ? -chk[1] : 0;
     els.push(
-      <Cell key={`cell${i}`} x={x} y={y} name={NAMES[i]} stepV={v(S.step[i])} cell={i} badge={badge} glow={glow + gate * 0.3} opacity={op} tag={v(S.txref) * (famCell && i === 0 ? 1 - fam : 1)} alert={alert} />,
+      <Cell key={`cell${i}`} x={x} y={y} name={NAMES[i]} stepV={v(S.step[i])} cell={i} badge={badge} glow={glow + gate * 0.3} opacity={op} tag={v(S.txref)} alert={alert} />,
     );
   });
 
   // ── line 0: the coin, the peek, the locks ──
   const coin = v(S.coin);
   if (coin > 0.01) {
-    const x = CX + 40 * bump(coin);
-    const y = lerp(CY[0], (CY[0] + CY[1]) / 2, smooth(coin));
-    els.push(<Coin key="coin" x={x + 170 * smooth(coin)} y={y} text="$10" opacity={Math.min(1, coin * 4)} />);
+    const x = lerp(CX + 116, CX + 186, smooth(coin)) + 30 * bump(coin);
+    const y = lerp(CY[0] + 26, (CY[0] + CY[1]) / 2, smooth(coin));
+    els.push(<Coin key="coin" x={x} y={y} text="$10" opacity={Math.min(1, coin * 4)} />);
   }
   over.push(
     <Label key="ex" x={CX} y={48} size={28} color={SOFT} opacity={v(S.example)}>
@@ -439,7 +439,7 @@ export function Render({ s }: { s: SceneState }) {
     if (u > 0.6 && live) {
       const ia = span(u, 0.6, 1);
       // ruled lines
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 4; i++) {
         kids.push(<line key={`rl${i}`} x1={J.x0 + 22} y1={rowY(i) + 22} x2={J.x1 - 22} y2={rowY(i) + 22} stroke="#c9bb95" strokeWidth={1.5} opacity={ia} />);
       }
       kids.push(
@@ -571,9 +571,26 @@ export function Render({ s }: { s: SceneState }) {
   const pk = pulse - Math.floor(pulse);
   if (pk > 0.01 && pk < 0.99) {
     [0, 1].forEach((i) => {
-      const x = lerp(J.x0 - 10, CX + CW / 2, smooth(pk));
+      const x = lerp(J.x0 - 10, pulse < 1 ? GHOST_X + 60 : CX + CW / 2, smooth(pk));
       const y = lerp(rowY(2 + i), CY[i], smooth(pk));
       els.push(<circle key={`pl${i}`} cx={x} cy={y} r={12} fill={PURPLE_LIT} opacity={bump(pk)} />);
+    });
+  }
+
+  // line 5: the writes, pending beside the cells (dashed: not landed)
+  const gh = v(S.ghost);
+  if (gh > 0.01) {
+    [0, 1].forEach((i) => {
+      const y = CY[i];
+      const dx = (1 - smooth(gh)) * 50;
+      els.push(
+        <g key={`gh${i}`} opacity={gh} transform={`translate(${dx} 0)`}>
+          <rect x={GHOST_X - 62} y={y - 46} width={124} height={92} rx={20} fill={PURPLE} fillOpacity={0.12} stroke={SOFT} strokeWidth={2.5} strokeDasharray="8 7" />
+          <text x={GHOST_X} y={y + 2} fontSize={40} fontWeight={800} fontFamily={colors.font.ui} fill={SOFT} textAnchor="middle" dominantBaseline="middle">
+            {PENDING[i]}
+          </text>
+        </g>,
+      );
     });
   }
 
@@ -601,15 +618,18 @@ export function Render({ s }: { s: SceneState }) {
     const fy = 500;
     els.push(<Fiber key="fb" uid={UID} x={fx} y={fy} name="fiber B" w={180} h={56} size={24} phase={t * 0.6} opacity={fb} />);
     over.push(
-      <Label key="dep" x={fx} y={fy - 56} size={26} color={SOFT} opacity={fb * (1 - span(v(S.depCoin), 0.05, 0.2))}>
+      <Label key="dep" x={fx + 104} y={fy + 2} anchor="start" size={26} color={SOFT} opacity={fb * (1 - span(v(S.depCoin), 1.5, 1.9))}>
         deposit $5 (an example)
       </Label>,
     );
     const dc = v(S.depCoin);
-    if (dc > 0.01 && dc < 0.999) {
-      const x = lerp(fx - 60, CX + 60, smooth(dc));
-      const y = lerp(fy - 20, CY[1], smooth(dc)) - bump(dc) * 60;
-      els.push(<Coin key="dc" x={x} y={y} text="+$5" />);
+    if (dc > 0.01 && dc < 1.999) {
+      const u = Math.min(dc, 1);
+      const m = Math.max(0, dc - 1);
+      const park = { x: CX + CW / 2 + 44, y: CY[1] + 14 };
+      const x = lerp(lerp(fx - 60, park.x, smooth(u)), CX + 40, smooth(m));
+      const y = lerp(lerp(fy - 20, park.y, smooth(u)) - bump(u) * 60, CY[1] + 20, smooth(m));
+      els.push(<Coin key="dc" x={x} y={y} text="+$5" opacity={1 - span(m, 0.5, 1)} />);
     }
   }
   over.push(
@@ -747,32 +767,57 @@ export function Render({ s }: { s: SceneState }) {
     const ms = S.members.map((m) => v(m));
     const cx = 640;
     const cy = 300;
+    // a plain TxRef at the centre: a value with its version, no particular account
+    const nodeA = smooth(clamp01(fam));
+    els.push(
+      <g key="txnode" opacity={nodeA}>
+        <Glow uid={UID} kind="gPurple" x={cx} y={cy} r={200} opacity={0.6} />
+        <rect x={cx - 110} y={cy - 54} width={220} height={108} rx={24} fill={`url(#${UID}-steel)`} stroke={PURPLE_LIT} strokeWidth={3} />
+        <rect x={cx + 34} y={cy - 40} width={58} height={34} rx={17} fill={PURPLE} stroke={PURPLE_LIT} strokeWidth={2} />
+        <text x={cx + 63} y={cy - 22} fontSize={22} fontWeight={800} fontFamily={colors.font.ui} fill="#f3e8ff" textAnchor="middle" dominantBaseline="middle">
+          v
+        </text>
+      </g>,
+    );
+    over.push(
+      <Label key="txnodeL" x={cx - 20} y={cy + 12} size={34} font={mono} weight={750} color={PURPLE_LIT} opacity={nodeA}>
+        TxRef
+      </Label>,
+    );
     FAM.forEach((f, i) => {
       const a = ms[i];
       if (a <= 0.01) return;
       const w = f.name.length * 17 + 60;
-      els.push(<line key={`fl${i}`} x1={f.x} y1={f.y} x2={lerp(f.x, cx, 0.62)} y2={lerp(f.y, cy, 0.62)} stroke={PURPLE_LIT} strokeWidth={3} opacity={0.6 * a} />);
+      const h = 112;
+      els.push(<line key={`fl${i}`} x1={f.x} y1={f.y} x2={lerp(f.x, cx, 0.7)} y2={lerp(f.y, cy, 0.7)} stroke={PURPLE_LIT} strokeWidth={3} opacity={0.6 * a} />);
+      // each collection holds its own small TxRefs
+      const minis: ReactElement[] = [];
+      for (let k = 0; k < 3; k++) {
+        const mx = f.x - 46 + k * 46;
+        minis.push(<rect key={k} x={mx - 17} y={f.y + 10} width={34} height={26} rx={7} fill={PURPLE} fillOpacity={0.55} stroke={PURPLE_LIT} strokeWidth={2} />);
+      }
       els.push(
         <g key={`fb${i}`} opacity={a}>
-          <rect x={f.x - w / 2} y={f.y - 40} width={w} height={80} rx={20} fill={`url(#${UID}-steel)`} stroke={PURPLE_LIT} strokeWidth={3} />
+          <rect x={f.x - w / 2} y={f.y - h / 2} width={w} height={h} rx={20} fill={`url(#${UID}-steel)`} stroke={PURPLE_LIT} strokeWidth={3} />
+          {minis}
         </g>,
       );
       over.push(
-        <Label key={`fn${i}`} x={f.x} y={f.y + 1} size={28} font={mono} weight={700} opacity={a}>
+        <Label key={`fn${i}`} x={f.x} y={f.y - 22} size={28} font={mono} weight={700} opacity={a}>
           {f.name}
         </Label>,
       );
     });
     over.push(
-      <Label key="blk" x={cx} y={cy + 112} size={30} color={PURPLE_LIT} opacity={v(S.block)}>
-        TxRef: the building block
+      <Label key="blk" x={cx} y={cy + 96} size={30} color={PURPLE_LIT} opacity={v(S.block)}>
+        each made of TxRefs
       </Label>,
     );
     const tb = v(S.txb);
     if (tb > 0.01) {
       const a = FAM[0];
       const b = FAM[3];
-      els.push(<rect key="txb" x={a.x - 150} y={a.y - 70} width={300} height={b.y - a.y + 140} rx={30} fill={PURPLE} fillOpacity={0.08} stroke={PURPLE_LIT} strokeWidth={3} strokeDasharray="12 9" strokeDashoffset={-t * 10} opacity={tb} />);
+      els.push(<rect key="txb" x={a.x - 160} y={a.y - 70} width={360} height={b.y - a.y + 140} rx={30} fill={PURPLE} fillOpacity={0.08} stroke={PURPLE_LIT} strokeWidth={3} strokeDasharray="12 9" strokeDashoffset={-t * 10} opacity={tb} />);
       over.push(
         <Label key="txbL" x={a.x} y={(a.y + b.y) / 2} size={30} font={mono} weight={700} color={PURPLE_LIT} opacity={tb}>
           Effect.tx
@@ -780,7 +825,7 @@ export function Render({ s }: { s: SceneState }) {
       );
       const hp = v(S.hop);
       if (hp > 0.01) {
-        const x = a.x + 110 + bump(hp) * 30;
+        const x = a.x + 165 + bump(hp) * 10;
         const y = lerp(a.y + 30, b.y - 30, smooth(hp));
         els.push(<Tile key="hop" x={x} y={y} v={7} s={44} opacity={tb} />);
       }

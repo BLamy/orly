@@ -7,6 +7,24 @@
    "title": "Hot and Cold",
    "claims": [
     {
+     "id": "c1-0",
+     "claim": "DeepSeek-V3 has 256 routed experts per MoE layer; Qwen3-Next-80B-A3B, the model in the project's benchmark, has 512.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "DeepSeek-V3 report, MoE layer structure",
+       "url": "https://arxiv.org/abs/2412.19437",
+       "quote": "Each MoE layer consists of 1 shared expert and 256 routed experts"
+      },
+      {
+       "label": "Qwen3-Next-80B-A3B-Instruct config.json",
+       "url": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct/raw/main/config.json",
+       "quote": "\"num_experts\": 512"
+      }
+     ]
+    },
+    {
      "id": "c1-1",
      "claim": "Now serve traffic and watch where the router actually sends tokens. Every request rains hits across the grid — and the rain can be far from uniform.",
      "caption": 1,
@@ -68,6 +86,28 @@
        "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
        "lines": "103",
        "quote": "| `frequency` | Places most frequently activated experts on GPU | Best performance when activation statistics are available |"
+      },
+      {
+       "label": "generate_gpu_experts_masks",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts_base.py",
+       "lines": "170",
+       "quote": "across all layers to be placed on GPU."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The README says more GPU experts means higher GPU memory use and that this 'May cause OOM'; it does not say the server dies at boot.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "kt-num-gpu-experts guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "558",
+       "quote": "More GPU experts = lower latency but higher GPU memory usage (May cause OOM)"
       }
      ]
     },
@@ -477,6 +517,21 @@
        "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
        "lines": "188",
        "quote": "| 80% | 79.71 | 79.20 | 89.20 | 100.67 | 92.31 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "At 10%, dynamic update reports 70.22, and every static strategy reports between 56.57 and 58.60.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Performance table, 10% row",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "181",
+       "quote": "| 10% | 56.63 | 56.57 | 57.18 | 58.60 | 70.22 |"
       }
      ]
     },

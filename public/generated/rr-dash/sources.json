@@ -1,0 +1,133 @@
+{
+ "version": 1,
+ "slug": "rr-dash",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Trace Is Not Yet a Tool",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A deterministic recording replays a whole execution exactly, as long as the program is unchanged and the machine has the CPU features the program used. On disk, it is a folder that rr can replay.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Usage: recording",
+       "url": "https://github.com/rr-debugger/rr/wiki/Usage",
+       "quote": "saves the execution history of your application"
+      },
+      {
+       "label": "Usage: replaying a trace directory",
+       "url": "https://github.com/rr-debugger/rr/wiki/Usage",
+       "quote": "rr replay some-other-trace-dir"
+      },
+      {
+       "label": "Usage: determinism",
+       "url": "https://github.com/rr-debugger/rr/wiki/Usage",
+       "quote": "Because rr replay is entirely deterministic, the restarted replay session will execute exactly the same sequence of instructions"
+      },
+      {
+       "label": "Usage: executable image",
+       "url": "https://github.com/rr-debugger/rr/wiki/Usage",
+       "quote": "must not change before you replay the recording"
+      },
+      {
+       "label": "rr Trace Portability: caveat",
+       "url": "https://robert.ocallahan.org/2017/09/rr-trace-portability.html",
+       "quote": "the user is responsible for ensuring the destination machine supports all instructions and other CPU features used by the recorded program"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Shape of a Recording",
+   "claims": [
+    {
+     "id": "c2-3",
+     "claim": "Deletion is the same trick. A tombstone, an entry whose deleted flag is true, is appended, and the fold hides that recording. The index itself is never edited.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Motivation",
+       "url": "https://en.wikipedia.org/wiki/Tombstone_(data_store)",
+       "quote": "creates a (usually temporary) tombstone record"
+      },
+      {
+       "label": "Removal of tombstones",
+       "url": "https://en.wikipedia.org/wiki/Tombstone_(data_store)",
+       "quote": "there is a policy to remove tombstones completely"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Watching Extraction Live",
+   "claims": [
+    {
+     "id": "c3-3",
+     "claim": "The page holds an offset cursor of its own. It pumps the live stream from where it left off, reading on until the stream says it is caught up.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Stream-Up-To-Date (catch-up)",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "610",
+       "quote": "when returning partial data due to server-defined chunk size limits"
+      },
+      {
+       "label": "Stream-Up-To-Date (required header)",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "664",
+       "quote": "to indicate the client is caught up with all available data"
+      },
+      {
+       "label": "Reading a stream: Stream-Next-Offset",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/concepts.md",
+       "lines": "45",
+       "quote": "Store this value and use it for your next request to resume where you left off"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The DevTools Face",
+   "claims": [
+    {
+     "id": "c4-3",
+     "claim": "And the payoff of the payoff is one copyable command. Paste it into the replay debugger, and it parks you at that event of the recorded run.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Usage: -g / --goto",
+       "url": "https://github.com/rr-debugger/rr/wiki/Usage",
+       "quote": "execute forward until event is reached before debugging"
+      },
+      {
+       "label": "Usage: -e / --num-events",
+       "url": "https://github.com/rr-debugger/rr/wiki/Usage",
+       "quote": "maximum number of events (syscall enter/exit, signal, CPU interrupt"
+      },
+      {
+       "label": "Counting retired conditional branches (RCB)",
+       "url": "https://arxiv.org/abs/1705.05937",
+       "quote": "we pair the RCB count with the complete state of general-purpose registers"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

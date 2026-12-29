@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { bareLines, bareNumbers, numbersIn, passages, sums } from './bare-numbers.mjs';
 import { weekUsed } from './claude-session.mjs';
 import { keep, pageText } from './source-text.mjs';
-import { askedOf, audited, checkFacts, forbids, galleryName, mergePlan, notRecorded, realAndMadeUp, remark, retimeArticle, staying, timedLines, withWindows } from './renew-book.mjs';
+import { askedOf, audited, checkFacts, forbids, galleryName, mergePlan, notRecorded, realAndMadeUp, remark, retimeArticle, staying, timedLines, withWindows, whyNone } from './renew-book.mjs';
 import { says, waitsFor } from './stale-words.mjs';
 import { paced } from './narrate-book.mjs';
 import { story } from './paper-book.mjs';
@@ -406,4 +406,10 @@ test('the passage of a source that has the number is offered, and joins the quot
     assert.deepEqual(plan({ more: [...more, long, ...more].map((m) => ({ ...m, claim: states })) }).plan.chapters[0].lines[1].claim.sources, [long]);
     assert.ok(mergePlan(book, facts(fact, fact, fact), direct({ line: 0, show: show('answers'), more }, { line: 1, show: show('stack') }, { line: 2, show: show('first') }), { locateIn: () => ({ error: 'the quote is not there' }) }).errors.some((e) => /chapter 1 line 0: the quote is not there/.test(e)));
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a chapter without a single source says why, in words a reader understands', () => {
+  const isnt = whyNone([{ status: 'unfounded', problem: "The code it describes isn't public. No public repository has it." }, { status: 'none' }]);
+  assert.match(isnt, /isn’t public, so there is nothing to link to/);
+  assert.match(whyNone([{ status: 'unfounded', problem: 'Nobody has measured this.' }]), /No public source was found/);
 });

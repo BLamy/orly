@@ -1,0 +1,243 @@
+{
+ "version": 1,
+ "slug": "agent-browser-replay-tape",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Recorded, Not by Choice",
+   "none": "The code this chapter describes isn’t public, so there is nothing to link to.",
+   "claims": []
+  },
+  {
+   "number": 2,
+   "title": "What the Tape Is Made Of",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "agent-browser is a CLI an agent drives one command at a time: open, snapshot, click and fill are among its commands.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Intro",
+       "repo": "vercel-labs/agent-browser@335ab46ba904ae5f899f7024edbcd93d2464e705",
+       "path": "README.md",
+       "lines": "13",
+       "quote": "a browser it can drive one command at a time"
+      },
+      {
+       "label": "Quick start",
+       "repo": "vercel-labs/agent-browser@335ab46ba904ae5f899f7024edbcd93d2464e705",
+       "path": "README.md",
+       "lines": "32",
+       "quote": "interactive elements, each with a ref"
+      },
+      {
+       "label": "Core commands",
+       "repo": "replayio/agent-browser@79ef5764fa4f2d3e21f9da412ecb80bfab1fb001",
+       "path": "skills/agent-browser/references/commands.md",
+       "lines": "34",
+       "quote": "Clear and type"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Replay Browser records everything a browser session does, with no per-event selection, so interactions, navigations, renders and failures are all kept without anyone choosing.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "What can be recorded / intro",
+       "url": "https://docs.replay.io/reference/replay-runtimes/replay-chrome",
+       "quote": "records everything a browser session does"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Retry Loop at Close",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "The relay waits one second between checks while a recording is still being written after the browser closes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pause between checks, in milliseconds (one second)",
+       "repo": "replayio/plugins@e28b93519e2ce3a729f85a2affab40de8d481e1a",
+       "path": "claude-code/replayio/live/relay.mjs",
+       "lines": "281",
+       "quote": "await new Promise(resolve => setTimeout(resolve, 1000))"
+      },
+      {
+       "label": "Checks repeat while a recording's status is 'recording', up to UPLOAD_WAIT_S",
+       "repo": "replayio/plugins@e28b93519e2ce3a729f85a2affab40de8d481e1a",
+       "path": "claude-code/replayio/live/relay.mjs",
+       "lines": "280",
+       "quote": "for (let i = 0; i < UPLOAD_WAIT_S && linked.some(r => r.recordingStatus === 'recording'); i++) {"
+      },
+      {
+       "label": "Why it waits: Chromium finishes writing a recording after the browser closes",
+       "repo": "replayio/plugins@e28b93519e2ce3a729f85a2affab40de8d481e1a",
+       "path": "claude-code/replayio/live/relay.mjs",
+       "lines": "279",
+       "quote": "Replay Chromium finishes writing a recording after the browser closes, and an unfinished one can't upload."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The Replay CLI uploads with a REPLAY_API_KEY from the environment; in CI there is no login step, only that key.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Authentication",
+       "url": "https://docs.replay.io/reference/replay-cli/commands",
+       "quote": "you can create an API key in Replay DevTools and add it to your CI/CD environment"
+      },
+      {
+       "label": "Authentication",
+       "repo": "replayio/replay-cli@83295b3ed27d7e08a6a947f8e1a854fffc4f0407",
+       "path": "packages/replayio/README.md",
+       "lines": "25",
+       "quote": "You can use an `REPLAY_API_KEY` environment variable for authentication instead if you prefer."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "A Witness You Can Just Watch",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "agent-browser has a record command that writes a WebM or MP4 video for a person to watch, and its recording docs never mention Replay, so it is a separate witness.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Intro",
+       "url": "https://agent-browser.dev/recording",
+       "quote": "Use record to capture browser automation as a WebM or MP4 video"
+      },
+      {
+       "label": "Human-readable demos",
+       "url": "https://agent-browser.dev/recording",
+       "quote": "when the video is meant for a person to watch"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "record start takes a file path and pipes frames to ffmpeg, which writes the file; the recording docs list only ffmpeg as a requirement and name no Replay account.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Requirements",
+       "url": "https://agent-browser.dev/recording",
+       "quote": "Recording pipes frames into ffmpeg"
+      },
+      {
+       "label": "Basic workflow",
+       "url": "https://agent-browser.dev/recording",
+       "quote": "agent-browser record start ./demo.webm"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Recording samples the screen 30 times a second by default, so each step shows up in the video as the screen changes while the run plays out.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Frame rate",
+       "url": "https://agent-browser.dev/recording",
+       "quote": "Recording captures 30 frames per second by default"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "record stop saves the file, and the default WebM output is compatible with all modern browsers and video players.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Commands",
+       "url": "https://agent-browser.dev/recording",
+       "quote": "Stop the active recording and save the file"
+      },
+      {
+       "label": "Output Format",
+       "repo": "replayio/agent-browser@79ef5764fa4f2d3e21f9da412ecb80bfab1fb001",
+       "path": "skills/agent-browser/references/video-recording.md",
+       "lines": "166",
+       "quote": "Compatible with all modern browsers and video players"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The file is a plain video. Long recordings can use significant disk space, so check the size before you share one.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limitations",
+       "url": "https://agent-browser.dev/recording",
+       "quote": "Long recordings can use significant disk space"
+      },
+      {
+       "label": "Bitrate of 60 fps compared with 30 fps",
+       "repo": "vercel-labs/agent-browser@335ab46ba904ae5f899f7024edbcd93d2464e705",
+       "path": "docs/content/docs/recording.mdx",
+       "lines": "188",
+       "quote": "60 fps roughly doubles the bitrate of 30 fps."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A run leaves a local video only if someone starts one with record start. That video is built for a person to watch, or for debugging and CI evidence.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Intro",
+       "url": "https://agent-browser.dev/recording",
+       "quote": "Use record to capture browser automation as a WebM or MP4 video"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "To be sure the whole file is written, run record stop before you close the browser. A shell trap on exit makes sure that stop still runs when the run fails.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limitations",
+       "url": "https://agent-browser.dev/recording",
+       "quote": "Use record stop before closing a session if you need the file flushed."
+      },
+      {
+       "label": "Handle Recording in Error Cases",
+       "repo": "replayio/agent-browser@79ef5764fa4f2d3e21f9da412ecb80bfab1fb001",
+       "path": "skills/agent-browser/references/video-recording.md",
+       "lines": "142",
+       "quote": "trap cleanup EXIT"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

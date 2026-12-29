@@ -1,0 +1,479 @@
+{
+ "slug": "wasm-vm-loop",
+ "title": "The wasm-vm Proof Loop",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "c5618484ab07bb0d",
+ "watchedAt": "2026-12-29T08:32:02.656Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "gradedAgain": {
+  "previousMean": 7.31,
+  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
+ },
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.44,
+ "pass": false,
+ "notes": {
+  "accuracy": "The numbers and quotes on the stage match the evidence: 760 and 559, fnv64, the retired count, the sha256 and Exited(0) in ch2 at 1:19 to 1:26, and the ADDIW example in ch3 that the charter supports. It is held back by ch5 at 0:23, which presents a contested design claim (a reviewer cannot see the run) as settled fact, and by ch1 at 0:30 and ch2 at 1:19, which call the tape replayable but show only three digests. Smaller gaps: the ch4 lap labels at 0:57 and the four named artifacts at 1:23 are not in the cited sources.",
+  "depth": "Real mechanisms: predict-before-look (ch3 0:39-0:59), hit counts as ground truth (ch3 1:21), digests with a clean exit (ch2 1:14-1:26), and the refutation loop. Trade-offs are missing: the cost of recording, how often verdicts are refuted, whether a critic can miss bugs, and what dropping rr costs (ch2 0:54, ch5 0:47) are never weighed. An expert would respect the ADDIW example but would want the cost side.",
+  "clarity": "Terms are defined as they arrive ('guest = the machine being emulated', 'verified is terminal', 'refuted sends it back'), each beat carries one idea, and the sentences speak well. It is held back by 'rr' left unexpanded in the narration at ch2 0:49 and ch5 0:47, by the dense list of gates at ch2 0:07 to 0:25, and by the unlabelled hex halves in ch3 at 0:44.",
+  "story": "The arc is clear: a claim (ch1), a recorded run (ch2), an attack (ch3), a refutation loop (ch4), and why a critic beats a reviewer (ch5). The question planted in ch4 at 1:52 ('why not just ask a model to read the diff?') is paid off at ch5 0:00, and the 'we will watch them bite' promise is kept in ch3 and ch4. The ch5 recap at 1:22 to 1:37 repeats the loop and the 559 count from ch1, which softens the ending.",
+  "visual": "Frames are clean and legible, the tape and ring motifs carry the ideas, and each chapter ends on a clear last frame (the 559/760 grid, the VERDICT stamp, the ring with the question). Weak spots: ch5 0:39-0:44 shows an empty, crossed-out critic panel that reads like a broken image; labels collide with shapes or overrun boxes at ch1 1:19, ch2 0:35, ch4 1:06 and ch5 0:59.",
+  "sync": "Measured cues land on the words: 559 at ch1 1:26, ADDIW at ch3 0:38, NOT EVIDENCE on 'Nothing' at ch2 0:44, and the VERDICT stamp at ch3 1:53. No number appears early. Some labels come two to four seconds before the voice (ch3 0:51 'CHECK / CAPTION', ch5 0:21 'agree / disagree'). The 'side by side' claim at ch4 0:52 is shown as two boxes one after another that then fade.",
+  "sound": "Whole-chapter pace runs 138-151 wpm, loudness is steady at -17.4 LUFS, there are no slips, and the script writes 'word instruction' rather than 'addiw' for the ear. Some lines run past the 170 band (ch2 up to 192, ch3 up to 176), and four ch5 lines were time-stretched to 168, which can colour a voice. 'rr' is never handled as a spoken word.",
+  "curiosity": "'Predict before you look' and 'the attacker gives up' are both memorable ideas. The ADDIW example and 'the edge case nobody wrote down' make the viewer want to open a trace. It falls short of 9 because the book never shows a real trace line that the viewer could go and check."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "Line 3 calls the evidence 'replayable after the fact' and 'every syscall', and cites the rr project page. The repo's evidence of record is the guest instruction trace with digests, and ch2 0:54 says the rr recording is waived since 2026-09-01. The cited AGENTS.md line mentions retired guest instructions, not syscalls.",
+   "fix": "Describe the evidence as every instruction the emulated machine ran, frozen as digests. Drop 'replayable' and 'every syscall' unless a repo source states them, or cite the replay mechanism used in this repo.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The evidence is called 'every instruction, every syscall, replayable after the fact', which is rr-style replay. Ch2 then waives rr and freezes only three digests (fingerprint, count, hash) at 1:19 to 1:26. Ch3 has the critic replay to trace line 91442, but the book never says where the full trace is kept or how it is re-run.",
+   "fix": "State what is kept: the full guest trace file, or a deterministic re-run that reproduces the digests. Use 'replayable' only if that is true, and avoid borrowing the rr description.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:13",
+   "severity": "major",
+   "problem": "The chapter freezes only digests into evidence/e3-t15 (fnv64, retired count, sha256, exit). Chapter 3 then has the critic 'replay the tape' to trace line 91442 with a per-line digest. The book never says where the full trace is kept, how large it is, or how a critic gets to it.",
+   "fix": "Add one beat on where the full trace is stored, its size (4.1 billion retired instructions), and how a critic reopens a line from it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "E3-T15 is opened in ch2 as the running example and left at 'implemented, not done'. Ch3 switches to a charter example (ADDIW) and never says whether E3-T15 was verified or refuted, so the planted thread is dropped.",
+   "fix": "Close the thread: give E3-T15's verdict in ch3 or ch4, or label the ch3 attack explicitly as a hypothetical run and say so.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "'Hit count = ground truth' overstates what a hit count shows. It proves a line executed, not that it is correct. The chapter never says what the method misses, and the verdict is presented as settled.",
+   "fix": "Add a line on limits: a hit shows the code ran, not that it is right; the critic is also a model; 'verified' means one session failed to break it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The stage shows 'lap 2 · refuted' and 'lap two rework run', but the cited E3-T14 log has one VERDICT: refuted (line 453) before the rework entry (line 516). The rework folder's run is labelled 'first recorded run' in the citation. A second refutation may exist between lines 516 and 667, but no cited line shows it.",
+   "fix": "Cite the second verdict if it exists. If it does not, show lap 1 refuted, then 'rework run' and 'verified' without a lap 2 refutation.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "The stage labels E3-T14 'lap 2 · refuted', but the cited verification log quotes one 'VERDICT: refuted' (line 453). A viewer would learn of a second refutation that the sources do not show.",
+   "fix": "Cite the second verdict with its line, or drop the lap 2 label and keep only what the log supports.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "'Verified is not the worker giving up... it is the attacker giving up', and 'the critic runs out of ways to break the claim', imply the attacks are exhaustive. The source says only 'if the verifier fails to break it'. A verified task can still be wrong, and the book does not say so.",
+   "fix": "Say that verified means the critic's attack failed within its budget, and show that this bounded search is what the claim rests on.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The argument compares the critic with a reviewer that only reads the diff, and claims that only the critic catches 'the edge case nobody wrote down'. A second model given the same run or evidence could also catch it, and no cited source supports 'only one'. The strawman weakens the argument.",
+   "fix": "State the real difference: the critic has access to the run and an adversarial mandate. Remove 'only one of those catches' or support it with a measured comparison.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "The reviewer is presented as unable to see the run: 'The reviewer cannot see the run... None of that is in the text.' That is a design choice, not a fact. A second model given the same tape could check the register and the branch. The real difference the book shows is the adversarial brief plus access to the tape, not the model.",
+   "fix": "Say that this reviewer was given only the diff, and name what makes the critic different (the instruction to refute, and the tape). Mark the comparison as the authors' design argument, not a law.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The narration says a passive reviewer is caught by the edge case only the critic finds ('only one of those catches the edge case nobody wrote down'). No source supports this comparison; the sources cover what the verifier receives, not how a reviewer performs.",
+   "fix": "Show a case where a reading of the diff missed the edge case and the replay found it, with the trace line, or soften the line to a design argument that the critic is built to look for that case.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'A full processor emulator' goes beyond the cited README, which says 'a from-scratch virtual machine in Rust'.",
+   "fix": "Use the README's wording, or cite a source for 'full processor'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The refuted card covers the 'implemented' timeline label, and the red arrow crosses the 'in progress' label (1:22).",
+   "fix": "Move the refuted card above the track or offset the arrow so the stage labels stay readable.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'This is a full processor emulator in Rust' goes beyond the cited README line, 'A from-scratch virtual machine in Rust'.",
+   "fix": "Use the README wording, or cite the source for 'full processor emulator'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The film strip is still sliding in from the right in the final frame, so it is clipped at the stage edge. The last frame is not clean.",
+   "fix": "Finish the slide-in before the last line, or remove the strip from the final frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "At the settled frame of line 7 (85.5 s), the REFUTED card sits over the 'in progress' and 'implemented' node labels, so both are hard to read.",
+   "fix": "Move the card above the track, or offset the labels when a card passes over them.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "Line 3 cites the rr project page for 'every syscall, replayable after the fact', but chapter 2 says the rr recording is waived and the evidence of record is the guest trace with digests.",
+   "fix": "Cite the guest-trace policy for the replay claim, and mark the rr source as the old model or drop it from this line.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The refuted card sits on the 'implemented' label as it passes the wall, its REFUTED stamp covers its own TASK label, and the 'refuted → in progress' arrow runs through the 'in progress' label.",
+   "fix": "Lift the refuted card above the track while it moves, and route the return arrow below the labels.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "'Verifier' and 'critic' name the same role, and the narration and the badge use different words for it. A newcomer may take them for two roles.",
+   "fix": "Introduce the role once as 'the critic (the verifier)' and use that one term from then on.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'scratch2.rs' runs past the edge of its example box.",
+   "fix": "Widen the box or shorten the filename label.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "'rr' is spoken before it is defined, and the on-screen definition only appears after the narration has used it.",
+   "fix": "Define rr on first use in the narration, for example 'the rr recorder for the host program'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "Some lines run past the 110-170 wpm band (up to 192 wpm). In ch5, four lines were time-stretched to 168 wpm, which can colour the voice.",
+   "fix": "Shorten or split the fastest lines in ch2. Re-record the four hurried ch5 lines at a natural pace instead of stretching them.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The gate rail is shown as four fixed gates (fmt, clippy, tests, browser build). The cited source says gates are selected from the risk table, in ascending cost.",
+   "fix": "Say 'the gates for this task's risk, cheapest first', and show that the set can vary.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'rr' is spoken without being expanded for the ear. The expansion ('recorder for the host program') appears on screen at 0:59 and is never spoken. Ch5 at 0:55 uses 'old rr recordings' with no expansion either.",
+   "fix": "Expand it the first time it is spoken, for example 'the old rr host recorder', and keep the same expansion in ch5.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'Rr' is spoken as a bare word ('the old rr host recording is waived') with no cue for how to say it. Chapter 5 at 0:47 does the same.",
+   "fix": "Spell it 'R R' in the script, or add a short gloss the first time it is said.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "'Hunk' is used in the narration and on screen without any explanation for a newcomer.",
+   "fix": "Add 'a hunk, a block of changed lines' on first use.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "Each register shows two hex boxes (0xffff_ffff | ffff_ff00, and 0x0000_0000 | ffff_ff00). The narration says 'the upper half is zero', but the screen never labels which box is the upper half.",
+   "fix": "Label the boxes 'upper 32' and 'lower 32'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The 64-bit value 0xffff_ffff_ffff_ff00 appears as two unlabeled 32-bit boxes, so a viewer may read two separate numbers. The red upper half only makes sense if the split is already known.",
+   "fix": "Label the boxes 'upper 32 bits' and 'lower 32 bits' once, or show one 64-bit value with its upper half highlighted.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "'A suite that only ever ratchets tighter' is stronger than the cited line ('the pipeline gets stricter'). Nothing cited rules out tests being removed or rewritten.",
+   "fix": "Use 'a suite that grows with every verified task' or cite a source that says tests are never removed.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The four artifact types (committed tests, golden traces, fuzz seeds, verify targets) are not in the cited lines, which mention only promoted tests and permanent artifacts.",
+   "fix": "Cite the charter section that lists these artifact types, or shorten the list to what the sources name.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The in-progress card covers the 'record' and 'free runs' labels on the ring, and the lap rings cut through the 'user-mode network core' caption.",
+   "fix": "Move the task card outside the ring, or drop the ring labels while the card is on it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The labels 'lap 2 · refuted' and 'lap 3 · verified' are not in the cited E3-T14 sources, which show one 'VERDICT: refuted'. 'Lap 3' and 'version three rerun' are two names for what may be one run, which confuses the viewer.",
+   "fix": "Cite the lap-2 verdict, or drop the lap numbers. Use one name for the rerun on screen and in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The four artifact kinds ('committed tests, golden traces, fuzz seeds, standing verify targets') are stated as what each verified lap leaves behind. The cited lines say only 'promoted tests' and 'permanent artifacts'.",
+   "fix": "Cite a source for the four kinds, or introduce them as examples ('such as').",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The NEXT card and the gear icon cover the centre label 'stricter each lap' (100.5 s) and the 'tests' label (104.1 s). At 66.2 s the critic icon covers the 'record' label and the task card covers 'free runs'.",
+   "fix": "Keep the NEXT card and the gear out of the centre label's area, and move the critic icon off the ring labels.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "'Committed tests, golden traces, fuzz seeds, standing verify targets' goes beyond the quoted line, which says only 'promoted tests'. The book gives no source for the list.",
+   "fix": "Quote the charter section that lists the artifact kinds, or reduce the list to what the quote supports.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The in-progress task card sits on the ring's 'free runs' and 'record' labels, and the lap rings run through 'user-mode network core' from 0:52 to 1:16.",
+   "fix": "Move the task card off the ring labels and place the network-core caption on a clear backing or outside the rings.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The golden icon and the NEXT card cover the centre text 'stricter each lap' at the moment it should be read.",
+   "fix": "Hold the icon until the text has faded, or move NEXT off the centre line.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The closing line says '559 of 760 are verified: an emulator built on recordings you can check', but 201 tasks are not verified and ch2 describes digests, not replayable recordings.",
+   "fix": "Say 'and 201 are not yet verified', and say what can be checked (the digests and the trace).",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The critic panel is an empty crossed-out box for about five seconds (0:39 to 0:44). It reads like a broken image, and the narration does not explain it.",
+   "fix": "Label the panel ('no diff read') or show the tape alone during that window.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'environment stripped' and 'sabotage: tests must go red' run past the edges of their boxes.",
+   "fix": "Widen the boxes or shorten the labels so the text stays inside the frame.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'sabotage: tests must go red' and 'environment stripped' run past the edges of their cards (65 s, 68 s), and the 'works on my machine' bubble overlaps the cards at 68 s.",
+   "fix": "Wrap or shrink the text to fit, and place the bubble clear of the cards.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "Four lines were hurried and then time-stretched to 168 wpm before measurement, which may be audible. One ch2 line reads at 192 wpm, above the 170 band.",
+   "fix": "Shorten the fastest lines in the script instead of stretching the audio, then re-record them at natural speed.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The closing recap (1:22 to 1:37) repeats the loop and the '559 of 760' count already shown in ch1. It softens the ending.",
+   "fix": "Cut the recap to one line, or replace it with the single new point: what a verified task now adds to the gates.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "'The buffer that grew unbounded' is an invented example placed beside real evidence, with no source and no label that it is hypothetical.",
+   "fix": "Label it as a hypothetical, or use an example from the charter.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "For about five seconds the critic panel is an empty, crossed-out box at the moment the critic is introduced, so it reads as absent rather than as the side that holds the run.",
+   "fix": "Show the tape on the critic side as soon as the critic appears, and dim the reviewer side.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'Environment stripped' runs past the edge of the clean-clone box, and 'sabotage: tests must go red' runs past its card.",
+   "fix": "Widen both boxes, or wrap the captions onto two lines inside them.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "1:22-1:37 recaps the loop from chapters 1 and 2 almost word for word, and '559 of 760' is said three times (ch1 1:25, ch5 1:37, ch5 1:46).",
+   "fix": "Cut the recap to one line and state the count once, at the close.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch3, 0:51 to 1:20: the caption-versus-check beat. The prediction 'x5 = 0xffff_ffff_ffff_ff00' is written before the cursor moves, and the tag reads CAPTION, then CHECK. The replay lands on trace line 91442, a red X falls on the prediction, and OPINION sits beside EVIDENCE. The book shows the method rather than telling the viewer about it, and it explains why the claim is only a claim.",
+ "confidence": "High on sync, timing, and what is on screen: I read all 35 frame pages and the 13 every-second sheets, including the on-stage text timings. Medium on accuracy: I could not open the cited GitHub files, so I relied on the quote-match report, and I could not hear the audio, so the pace, loudness and slip figures are taken from the measurement report. I did not open the grader-*.jsonl files in the evidence folder, so this grade is independent of them. Not judged: whether the cited repository's claims are true beyond the quoted lines.",
+ "each": [
+  {
+   "accuracy": 6,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 9,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The on-stage numbers match the evidence: 559/760, trace retired=4125455605, the fnv64 and sha256 values, and the ADDIW register values. Two claims go past their sources. Ch1 0:36 calls the tape 'replayable' and says 'every syscall', citing the rr project page and no syscall line, yet ch2 0:54 says the rr recording is waived and the evidence is digests. Ch4 0:57 shows 'lap 2 · refuted', but the cited log has only one refutation (line 453) before the rework entry (line 516). The ch5 1:08 claim that only the critic catches edge cases is asserted, not sourced.",
+   "depth": "Real mechanisms: predict-before-look (ch3 0:39-0:59), hit counts as ground truth (ch3 1:21), digests with a clean exit (ch2 1:14-1:26), and the refutation loop. Trade-offs are missing: the cost of recording, how often verdicts are refuted, whether a critic can miss bugs, and what dropping rr costs (ch2 0:54, ch5 0:47) are never weighed. An expert would respect the ADDIW example but would want the cost side.",
+   "clarity": "Each beat carries one idea and the sentences are speakable. Some terms arrive unexplained: 'rr' is spoken at ch2 0:54 and only defined on screen afterwards, 'hunk' at ch3 1:21 is never explained, and 'digest' and 'ecall' appear without definition in ch1 and ch2. 'A full processor emulator' at ch1 0:00 is broader than the README's 'from-scratch virtual machine'.",
+   "story": "Strong arc: claim, evidence, attack, refutation, compounding, and the question 'why not just ask a model to read the diff?' is planted in ch4 and answered in ch5. The running task E3-T15 opens in ch2 and ends at 'implemented, not done' (ch2 1:40), but ch3 switches to a charter example at 0:39 and never says whether E3-T15 passed or failed.",
+   "visual": "Frames are clean and legible, the tape and ring motifs carry the ideas, and each chapter ends on a clear last frame (the 559/760 grid, the VERDICT stamp, the ring with the question). Weak spots: ch5 0:39-0:44 shows an empty, crossed-out critic panel that reads like a broken image; labels collide with shapes or overrun boxes at ch1 1:19, ch2 0:35, ch4 1:06 and ch5 0:59.",
+   "sync": "Measured labels land about 0.2 s after their word and none early. The ADDIW numbers appear as the narration names them (ch3 0:44-0:59), the lap labels in ch4 meet their words (0:57-1:03), and the 0 hits card arrives with the 'never ran' line (ch3 1:34-1:35). Motion, captions and cues agree throughout, and nothing is cut off.",
+   "sound": "Whole-chapter pace runs 138-151 wpm, loudness is steady at -17.4 LUFS, there are no slips, and the script writes 'word instruction' rather than 'addiw' for the ear. Some lines run past the 170 band (ch2 up to 192, ch3 up to 176), and four ch5 lines were time-stretched to 168, which can colour a voice. 'rr' is never handled as a spoken word.",
+   "curiosity": "The ADDIW example, the predict-first rule and the closing question make a viewer want to open AGENTS.md and the task logs. The strawman in ch5 1:08 lets the 'why not a model' question feel closed too quickly, which costs some pull."
+  },
+  {
+   "accuracy": "The numbers and quotes on the stage match the evidence: 760 and 559, fnv64, the retired count, the sha256 and Exited(0) in ch2 at 1:19 to 1:26, and the ADDIW example in ch3 that the charter supports. It is held back by ch5 at 0:23, which presents a contested design claim (a reviewer cannot see the run) as settled fact, and by ch1 at 0:30 and ch2 at 1:19, which call the tape replayable but show only three digests. Smaller gaps: the ch4 lap labels at 0:57 and the four named artifacts at 1:23 are not in the cited sources.",
+   "depth": "The ch3 ADDIW example is concrete: a predicted register value, a trace line, predict-then-look, and falsification set against sufficiency through hit counts. The book stays at the level of process, though. It never says what the method misses: a hit count shows that a line ran, not that it is right; the critic is also a model; and 'verified' only means one session failed to break the claim. The costs and trade-offs of recording are also absent. Ch3 at 1:21 and ch5 at 0:47 are where those limits belong.",
+   "clarity": "Terms are defined as they arrive ('guest = the machine being emulated', 'verified is terminal', 'refuted sends it back'), each beat carries one idea, and the sentences speak well. It is held back by 'rr' left unexpanded in the narration at ch2 0:49 and ch5 0:47, by the dense list of gates at ch2 0:07 to 0:25, and by the unlabelled hex halves in ch3 at 0:44.",
+   "story": "The arc is clear: a claim (ch1), a recorded run (ch2), an attack (ch3), a refutation loop (ch4), and why a critic beats a reviewer (ch5). The question planted in ch4 at 1:52 ('why not just ask a model to read the diff?') is paid off at ch5 0:00, and the 'we will watch them bite' promise is kept in ch3 and ch4. The ch5 recap at 1:22 to 1:37 repeats the loop and the 559 count from ch1, which softens the ending.",
+   "visual": "The metaphors carry the ideas: the claim-versus-evidence scale (ch1 0:44), the tape with trace lines and hunks that have zero hits (ch2 1:06, ch3 1:21 to 1:47), and the ring with lap colours (ch4). It is held back by label collisions: the refuted card covers the node labels in ch1 at 1:25, the NEXT card and gear cover 'stricter each lap' and 'tests' in ch4 at 1:40 to 1:48, text overflows its cards in ch5 at 1:05, and the film strip is clipped at the stage edge in the final frame of ch1.",
+   "sync": "Measured at 0.2 s median with no label early and none late. Each step lands on its word: 'Trust me, I checked' at 0:45, 'trace fnv64' at 1:19 on 'instruction', the red X on the failed prediction at 1:04, and the critic on 'hostile' at 1:48. The opening grid of ch1 builds in step with the narration, and nothing stays still for long.",
+   "sound": "Chapter pace runs 138 to 151 wpm, with most lines between 134 and 176; there are no slips, the loudness is steady at -17.4 LUFS, and the longest pause is 1.77 s. Identifiers are written for the ear ('seven hundred sixty', 'a word instruction'). It is held back by one ch2 line at 192 wpm, by four ch5 lines that were time-stretched to 168 wpm (possibly audible), and by the unexpanded 'rr'.",
+   "curiosity": "'Predict before you look' and 'the attacker gives up' are both memorable ideas. The ADDIW example and 'the edge case nobody wrote down' make the viewer want to open a trace. It falls short of 9 because the book never shows a real trace line that the viewer could go and check."
+  },
+  {
+   "accuracy": "Most claims match their quotes: the queue and gates (ch1 0:00, ch2 0:00), the digests (fnv64, retired count, sha256, Exited(0) at ch2 1:19-1:26) and the ADDIW example (ch3 0:38-1:08) all trace to the cited text. Held back by ch5 1:08, 'only one of those catches the edge case nobody wrote down', which no source supports; by ch4 0:56, 'lap 2 · refuted', where the quoted log shows one VERDICT: refuted; and by ch4 1:04, which reads verified as the critic having run out of ways to break the claim, overstating a bounded search.",
+   "depth": "The mechanism is real: predict before looking, hit counts, digest fields, the verdict structure, and the E3-T14 rework lap. Missing are how large a tape is and where the full trace lives. Chapter 2 at 1:13 freezes only digests, yet chapter 3 at 0:55 has the critic replay 'the tape'. There are also no refutation rates, no account of what the critic misses, and no cost comparison with rr. An expert would ask these at once.",
+   "clarity": "Sentences are short and speakable, and most terms are defined on screen (guest, ecall, sign extend, clippy, rr). 'Verifier' and 'critic' are used for one role without saying so (ch1 1:14, ch3 0:00), and 'hunk', 'retired instruction' and 'digest' are never defined. The 64-bit value in ch3 0:44-1:20 is split into two unlabeled boxes, which a newcomer will misread.",
+   "story": "The arc is strong. 'We will watch them bite' (ch1 1:14) is paid off in ch3 and ch4. 'Someone hostile gets the tape next' (ch2 1:40) is paid off in ch3. The question 'why not just ask a model' (ch4 1:44) is answered in ch5, and the E3-T14 history makes the loop concrete. Held back by ch5 1:22-1:37, which recaps the loop nearly word for word, and by stating 559 of 760 three times.",
+   "visual": "The pictures carry the ideas: the scale tipping, the state machine with its wall, the cost-ordered rail, the tape of digests, a predicted value crossed out against an observed one, and the verdict stamps. The last frames are clean. Held back by overlaps the measurements missed: ch4 0:52-1:16 rings run through 'user-mode network core', ch4 1:06 a card covers 'free runs' and 'record', ch4 1:40 an icon and the NEXT card cover 'stricter each lap', and ch5 0:59 text runs out of its boxes. ch5 0:38 also shows the critic as an empty crossed-out box just as the critic is introduced.",
+   "sync": "Measured cues land on the words: 559 at ch1 1:26, ADDIW at ch3 0:38, NOT EVIDENCE on 'Nothing' at ch2 0:44, and the VERDICT stamp at ch3 1:53. No number appears early. Some labels come two to four seconds before the voice (ch3 0:51 'CHECK / CAPTION', ch5 0:21 'agree / disagree'). The 'side by side' claim at ch4 0:52 is shown as two boxes one after another that then fade.",
+   "sound": "Pace averages 138-151 wpm, loudness holds at -17.4 LUFS across all five chapters, every word was heard, and pauses stay under 1.8 s. Identifiers are spoken as words, with no hex or instruction names in the narration. Held back by 'rr' said as a bare word (ch2 0:49, ch5 0:47) with no pronunciation cue, and by single lines up to 176 wpm in ch1 and ch3.",
+   "curiosity": "The book ends on a sharp question and an instruction to check the recording, with repository links, and the ADDIW example invites the reader to open the charter. It is held back because it never says where the tape lives, which is the first thing a curious viewer would look for."
+  }
+ ]
+}

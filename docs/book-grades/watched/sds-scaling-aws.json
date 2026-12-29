@@ -1,0 +1,447 @@
+{
+ "slug": "sds-scaling-aws",
+ "title": "Scaling to Millions",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "7ab3e61e5f3e4795",
+ "watchedAt": "2026-12-29T08:34:50.304Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "gradedAgain": {
+  "previousMean": 7.38,
+  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
+ },
+ "scores": {
+  "accuracy": 7,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 8,
+  "visual": 7,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7
+ },
+ "mean": 7.31,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to their quotes: the Elastic IP lines (ch1 0:12), the Multi-AZ, subnet and load-balancer lines (ch2 0:25 to 1:03), and the auto scaling and CloudFront lines are supported. The weak point is ch3 0:34 to 0:50, where a spinning-disk latency from an old Jeff Dean table (250 µs from memory, 30 ms from disk per MB, '120× longer') is stated as the present-day gap. Ch1 0:25 cites load-balancer listener ports as if they were the box's firewall, and the ch4 1:19 closing line has no source line at all.",
+  "depth": "Mechanisms are right where the book names them: vertical scaling with real m5 sizes (ch1 1:03 to 1:24), the load balancer terminating TLS (ch2 1:03), read replicas, and the warm-up caveat for autoscaling (ch4 0:37). The trade-offs a senior engineer would look for are missing: replica lag and stale reads (ch3 1:03 to 1:14), cache invalidation (ch3 0:34 to 0:50), and failover time. Federation, sharding and NoSQL get one line and three labels with no cost named (ch4 1:04 to 1:19), which keeps this a glossy overview in its last stretch.",
+  "clarity": "Sentences are short and speakable, one idea per beat, and the key terms that get defined (vertical scaling, stateless, private subnet, read-only replica) are defined on the stage or by the picture. 'Availability zone' is never explained, though ch2 0:25 onward and ch4 0:12 depend on it. 'Failover copy', 'reverse proxies', 'edge' and 'origin' go undefined in the narration, so a newcomer learns that zones exist but not what one is.",
+  "story": "Strong arc. The 'files' label planted at the end of ch1 (1:39) pays off as the first eviction in ch2 (0:12). Each chapter ends by naming the next bottleneck ('next: take it apart', 'autoscaling comes next', 'next: grow and shrink on its own'). The closing 'one box → a city of millions' calls back to ch1's single box and ch2's 'small city', which is a real payoff rather than a summary.",
+  "visual": "Metaphors carry the idea well: the box growing with vCPU and memory labels (ch1 1:05 to 1:24), the 100-dot grid aimed at the master (ch2 1:50), the billing staircase (ch4 0:44 to 0:50), and the skyline with one small box (ch4 1:19 to 1:38). It is held back by three things: the stage is blank for about four seconds at ch4 1:19 to 1:23 before the closing box appears; the orange write line in ch3 1:08 to 1:14 runs through the memory cache, so writes look as if they go through the cache; and at ch4 1:14 'writes strain it' sits over the word 'master' beside a second 'master' label. The 'stateless' label in ch3 fades to a ghost as the narration says it.",
+  "sync": "The measured labels appear about 0.4 s after the word, and no number arrives early. In the frames I checked, motion lands on the words: the port labels at ch1 0:31, the load balancer at ch2 1:06, and the alarm at ch4 0:31. The one early label is 'private subnet' in ch2, which shows several seconds before the voice says 'private'. Nothing is cut off at a chapter's end.",
+  "sound": "Pace is 135–142 wpm per chapter and 124–169 per line, inside the band. Loudness is steady at −17.4 LUFS, there are no slips, and pauses run 1.0–1.7 s. Identifiers are mostly spelled out for the ear ('microseconds', 'processor', 'content delivery network'). Deductions: 'NoSQL' (ch4 1:17) is not handled for pronunciation, and three lines per chapter had to be time-stretched to fit the pace cap.",
+  "curiosity": "Each chapter closes on a question (ch1 'take it apart', ch2 'the next bottleneck is already forming', ch3 'teach this city to grow and shrink'). The book stays at the level of a vendor deck and never points to the code or a real trade-off a viewer could test, so the curiosity it leaves is general rather than sharp."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The measurements show three lines per chapter in chapters 1, 3 and 4 were delivered fast and then slowed to 168 words a minute to be timed. The top-of-band pace sounds hurried in those lines, and the recording does not say which lines they are.",
+   "fix": "Re-record those lines at a normal pace, or shorten them so they fit their picture without speeding up.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "'Only three ports stay open… remote login, whitelisted addresses only' is a firewall policy the sources don't support. The quoted ports 80 and 443 come from a load balancer's listener configuration, and nothing cited covers remote login or its whitelist.",
+   "fix": "Cite a source for a single-box firewall policy, or present the rule as the author's advice rather than a sourced fact.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "'Availability zone' is used from this line on, and the next two chapters depend on it, but it is never defined. Newcomers will not know what a zone is or why spreading across zones protects the system.",
+   "fix": "Define it once in plain words, such as a separate data centre in the same region, and keep the term after that.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "major",
+   "problem": "The narration says 'reverse proxies in front, application servers behind'. Neither cited source (Multi-AZ docs, slide 80) mentions proxies. On screen the two tiers are identical blue servers by 1:31, and the labels are gone by then.",
+   "fix": "Cite a source for the proxy/app-server split or cut the claim. Keep the two tier labels on their groups until the narration ends.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "The line's central claim, that the internet cannot reach the private subnet, is drawn as a red dashed line for about two seconds (0:48–0:50). The 0:50 frame shows only a faint tick.",
+   "fix": "Draw a solid barrier or closed gate at the private subnet's edge and hold it through 'cannot reach'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:40",
+   "severity": "major",
+   "problem": "'a miss goes to the origin' is faint text against the top edge of the stage and is up for about one second. The narration never mentions a miss, so the sourced CDN mechanism never reaches the viewer.",
+   "fix": "Move the label inside the frame beside the edge-to-origin arrow and hold it through the narration. Add 'on a miss, it fetches from the origin' to the line at 1:31.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "major",
+   "problem": "'reverse proxies in front, application servers behind' is drawn as six identical server icons, and the labels are gone after about six seconds. The split is also unsourced: the line's sources cite only 'Scale them independently'.",
+   "fix": "Draw the proxies with a distinct icon and hold their label. Add a source for the reverse-proxy split, or cut the claim.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "The disk figure (30 ms per MB, '120× longer') comes from an older latency table for spinning disks, but the narration presents it as the general disk cost. A viewer today, on SSD-backed databases, would learn a gap that is far too large.",
+   "fix": "Say the figure is for spinning disks and date it, or use a current SSD figure with its own citation and scope the 120× claim to that medium.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The orange write line runs from the web tier through the memory cache to the master, while the narration says writes go to the master. The picture makes the cache look like part of the write path.",
+   "fix": "Route the write line around the cache, or label it 'writes bypass cache' while it is drawn.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "Read replicas are shown as copies with no lag, and 'updates copied across read replicas' never says that a read can return older data than the last write. Cache staleness is also never raised, so the central trade-off of the chapter is missing.",
+   "fix": "Add one beat on replication lag and one on how the cache learns that content has changed.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "The stage states 'memory 250 µs' against 'disk 30 ms, 120× longer'. These come from a decades-old latency table and overstate the gap on the SSD-backed cloud volumes this book is about, where a 1 MB read is far faster than 30 ms. The book presents them as current.",
+   "fix": "Date the figures (for example 'on 2009-era disks') or replace them with current measured numbers for the volume type, and say the ratio shrinks on SSDs.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "Read replicas are presented as simple copies that take reads. Nothing says they update asynchronously and can serve stale data, which is the trade-off a reader needs.",
+   "fix": "Add a sentence in the narration (replica reads can lag the master) and show a brief lag on the 'updates copied across' arrows.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "The chapter's one rule, writes to the master and reads to the replicas, is drawn as a single orange line from the web tier through the memory-cache box to the master. No read path leaves the web tier for the replicas, so the picture suggests every write passes through the cache.",
+   "fix": "Draw the write path straight to the master, apart from the cache, and show the read path as cache then replica with separate arrows. Keep 'writes → master' and 'reads → replicas' on screen for the whole sentence.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "Session state moves into the memory cache, which becomes a new single point of failure just after chapter 1 warned about one. Read replicas copy updates asynchronously, so a read can be stale, and the book never says so.",
+   "fix": "Add one beat after the session line: the cache must be replicated or it is a new single point of failure. Add one after the replica line: replicas can lag the master, so a read can be a moment stale.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "The latency figures 250 µs and 30 ms come from an old Jeff Dean talk, and the disk figure reflects older hardware. The book states the 120× gap as current, with no date on screen or in the narration.",
+   "fix": "Say when the figures were measured, for example 'on hardware from around 2009', or cite current numbers and keep the ratio as a rough illustration.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "major",
+   "problem": "The stage is empty for about four seconds (1:19 to 1:23) while the summary sentence begins. The closing box only appears at 1:24, so the summary opens on nothing.",
+   "fix": "Put a visual on the stage as the summary begins, such as the single box or the skyline, so the first line lands on something.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "Federation, sharding and NoSQL are named in one line with a short label each. A viewer cannot tell when to pick one, what each costs, or what breaks.",
+   "fix": "Give each option one sentence on its cost, such as losing joins across functions for federation, or rebalancing for sharding.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "major",
+   "problem": "The stage is blank from about 1:20 to 1:23 while the closing line 'Step back and the whole journey fits in one sentence' plays. Nothing moves under the book's last sentence.",
+   "fix": "Keep the fleet or the city on screen and cross-fade into the single box, rather than clearing the stage.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Only three ports stay open' is cited to a load-balancer listener document, which describes a load balancer's ports, not the box's firewall. 'Remote login' has no source at all.",
+   "fix": "Cite a source for host firewall practice, or present the three-port rule as the book's own recommendation.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Only three ports stay open' is sourced to load-balancer listener docs (80/443). That describes a load balancer, not the box's firewall, and the remote-login rule has no source.",
+   "fix": "Cite host firewall or security-group guidance for the three-port rule, or say what each port is for.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:05",
+   "severity": "minor",
+   "problem": "The narration names 'web server' and 'SQL database' in ch1, but the stage does not label the blue server or purple cylinder until chapter 2.",
+   "fix": "Put the two labels on those objects in chapter 1 as they are named.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The server and the database vanish from the box for about three seconds (0:25–0:28) while 'Lock the doors before anyone knocks' is spoken. The chapter is empty at the start of its second scene.",
+   "fix": "Keep the server and database in the box and let the ports slide in over them, rather than clearing the stage.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "'an example' captions sit under the gauges (ch1 0:54–1:13), under the profiler bars and the server group (ch2 0:00–0:12, 1:10–1:16), and under the autoscale group (ch4 0:22–0:25). They read like leftover template text.",
+   "fix": "Give them a real caption, or remove them.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The container grows to show the bigger box and then shrinks back by about 1:14, so the upgrade isn't kept on screen.",
+   "fix": "Hold the bigger box when the 8 vCPU step lands.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "Three lines in each of chapters 1, 3 and 4 were hurried: the voice ran past 168 words a minute before the sound was slowed. The ch3 0:47 line is also 35 words long, which is hard on the ear.",
+   "fix": "Re-render the hurried lines at a steady pace, and split the long sentence in two.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The private-subnet idea (the internet cannot reach it) appears as a tiny red 'no route in' label for about two seconds, which is easy to miss.",
+   "fix": "Hold the label for the length of the sentence and make it large enough to read.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "A faint 'a miss goes to the origin' label sits at the top of the frame for several seconds, and neither the origin nor a cache miss is explained in the narration.",
+   "fix": "Either narrate the miss-to-origin step or remove the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Availability zone' is used without definition (ch2 0:25, ch4 0:12). 'Read replica' (ch3 1:03) and 'write master' (ch2 1:18) are also undefined.",
+   "fix": "Give each term a short gloss on first use, for example 'a separate data centre in the same region'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Encrypted at rest' sits on the bucket rim and is half-hidden at the line change.",
+   "fix": "Place the label above the bucket, clear of its rim.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'the load tests show the lone web server buckling at peak hours' is presented as a measured result. The stage has no 'example' label there, unlike the traffic and profiler charts.",
+   "fix": "Say 'in an example system' in the narration, or label the stage as an example.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'no route in' is a set of faint red dashes held for one second, and is hard to see in the frame.",
+   "fix": "Draw a clear blocked arrow and hold it through 'the internet cannot reach'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'no practical size limit' and 'encrypted at rest' are overlapped by the bucket's rim while they fade in.",
+   "fix": "Position the labels above the bucket.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'The master exhales' is spoken while the master graphic does not change. The health bar from 0:16–0:33 is never shown recovering.",
+   "fix": "Show the master's health arc turning from red to green when the line starts.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "'not enough' flashes for one second as the bottleneck label goes, so the verdict is barely seen.",
+   "fix": "Hold the stamp until the end of 'Here, it is not enough.'",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The red 'writes strain it' label sits on top of the word 'master', and a second 'master' label sits beside it, so both are hard to read at that moment.",
+   "fix": "Move the warning label above the master and keep only one master label.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The label 'writes strain it' overlaps the 'master' label on the cylinder for about a second (frame at 1:14.7) while the master moves.",
+   "fix": "Stagger the two labels or hold the master still until the label clears.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "'Or its own queue' is spoken and labelled for about two seconds, but no queue is drawn in the summary.",
+   "fix": "Draw a small queue beside the copies in the 'its own queue' beat.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The caveat 'a new instance warms up first' is drawn in dark olive on near-black and fades before it can be read. A faint window and figure also overlay the traffic chart around 0:53.",
+   "fix": "Raise the caveat's contrast and hold it until the narration ends. Remove or fade out the overlay before the chart is redrawn.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The stage is blank for about a second when the closing line starts (frame at 1:22.7).",
+   "fix": "Keep the box or traffic chart on screen across the change into the closing line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "NoSQL is named in the narration and on screen, but the line's quoted source supports only federation and sharding.",
+   "fix": "Add a quote that supports NoSQL, or drop NoSQL from the source line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "'a new instance warms up first' is dim text under the faded curve. The book's one honest caveat is hard to read.",
+   "fix": "Brighten the label and hold it through the line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'writes strain it' sits on top of the 'master' label and the database, so the phrase that motivates federation is garbled for about a second.",
+   "fix": "Offset the phrase below the master label.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The 'its own queue' pill collides with the title 'one box → a city of millions' during the fade.",
+   "fix": "Fade the pill out before the title lands.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3, 0:50–0:54. The session badges leave the three web servers and gather in the memory cache until the servers are empty and identical. 'Stateless' is shown without any words, and the picture carries the idea the narration needs for autoscaling.",
+ "confidence": "High on what was on screen and when: I read all 25 frame pages, and the per-second sheets for chapter 2 only (not chapters 1, 3 or 4). Medium on accuracy: I took the program's quote matching as given and did not open the cited sources. I did not listen to the recording, so sound is judged from the measured figures alone. The dated latency figures are judged from my own knowledge of current storage, not a live check.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 6.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims trace to their quotes: the Elastic IP lines (ch1 0:12), the Multi-AZ, subnet and load-balancer lines (ch2 0:25 to 1:03), and the auto scaling and CloudFront lines are supported. The weak point is ch3 0:34 to 0:50, where a spinning-disk latency from an old Jeff Dean table (250 µs from memory, 30 ms from disk per MB, '120× longer') is stated as the present-day gap. Ch1 0:25 cites load-balancer listener ports as if they were the box's firewall, and the ch4 1:19 closing line has no source line at all.",
+   "depth": "Mechanisms are right where the book names them: vertical scaling with real m5 sizes (ch1 1:03 to 1:24), the load balancer terminating TLS (ch2 1:03), read replicas, and the warm-up caveat for autoscaling (ch4 0:37). The trade-offs a senior engineer would look for are missing: replica lag and stale reads (ch3 1:03 to 1:14), cache invalidation (ch3 0:34 to 0:50), and failover time. Federation, sharding and NoSQL get one line and three labels with no cost named (ch4 1:04 to 1:19), which keeps this a glossy overview in its last stretch.",
+   "clarity": "Sentences are short and speakable, one idea per beat, and the key terms that get defined (vertical scaling, stateless, private subnet, read-only replica) are defined on the stage or by the picture. 'Availability zone' is never explained, though ch2 0:25 onward and ch4 0:12 depend on it. 'Failover copy', 'reverse proxies', 'edge' and 'origin' go undefined in the narration, so a newcomer learns that zones exist but not what one is.",
+   "story": "Strong arc. The 'files' label planted at the end of ch1 (1:39) pays off as the first eviction in ch2 (0:12). Each chapter ends by naming the next bottleneck ('next: take it apart', 'autoscaling comes next', 'next: grow and shrink on its own'). The closing 'one box → a city of millions' calls back to ch1's single box and ch2's 'small city', which is a real payoff rather than a summary.",
+   "visual": "Metaphors carry the idea well: the box growing with vCPU and memory labels (ch1 1:05 to 1:24), the 100-dot grid aimed at the master (ch2 1:50), the billing staircase (ch4 0:44 to 0:50), and the skyline with one small box (ch4 1:19 to 1:38). It is held back by three things: the stage is blank for about four seconds at ch4 1:19 to 1:23 before the closing box appears; the orange write line in ch3 1:08 to 1:14 runs through the memory cache, so writes look as if they go through the cache; and at ch4 1:14 'writes strain it' sits over the word 'master' beside a second 'master' label. The 'stateless' label in ch3 fades to a ghost as the narration says it.",
+   "sync": "The measured labels appear about 0.4 s after the word, and no number arrives early. In the frames I checked, motion lands on the words: the port labels at ch1 0:31, the load balancer at ch2 1:06, and the alarm at ch4 0:31. The one early label is 'private subnet' in ch2, which shows several seconds before the voice says 'private'. Nothing is cut off at a chapter's end.",
+   "sound": "The pace runs 124 to 169 words a minute, about 140 across the film, inside the 110 to 170 band. Loudness is -17.4 LUFS with no slips, and identifiers are spoken in full ('microseconds', 'megabyte', 'processor'). The top of the band is where it sits: ch1 usually 163 and ch3 usually 166. In three lines per chapter the take ran fast and was slowed to 168 afterward, so those lines sound hurried.",
+   "curiosity": "The 'one box' image and the 'benchmark, profile, fix, repeat' loop give the viewer a model to take away. Nothing leaves a sharp open question for the next viewing: the chapter ends are tidy teasers, not questions, and nothing points at a real system, a measurement, or code the viewer could try."
+  },
+  {
+   "accuracy": "Most lines trace to their quotes: the Elastic IP lines (ch1 0:12), the M5 doubling (ch1 1:03–1:13), the Multi-AZ standby (ch2 0:25), and the CloudFront 24-hour default. Two weaken it. The ch3 0:42–0:50 figures (250 µs vs 30 ms, '120× longer') come from a decades-old latency table, and the disk figure is far slower than current cloud SSD storage, yet the book gives it as current. The ch2 1:25 'reverse proxies in front, application servers behind' has no matching source.",
+   "depth": "Real mechanisms are named: Multi-AZ failover, subnets, load-balancer TLS termination, read replicas, session state in a cache, instance warm-up, queues. The trade-offs an expert expects are missing: replica lag and stale reads (ch3 1:03), cache loss or invalidation, and the load balancer as its own single point of failure (ch2 1:06). The 100:1 ratio is an illustrative example, flagged as one.",
+   "clarity": "Each beat carries one idea and the captions are readable. Terms used without definition: 'availability zone' (ch2 0:25, ch4 0:12), 'read replica' (ch3 1:03), 'write master' (ch2 1:18), 'reverse proxy' (ch2 1:25). In ch1 0:03–0:11 the narration says 'web server' and 'SQL database' before the stage labels them, which only happens in ch2.",
+   "story": "The arc holds: one box (ch1) is taken apart (ch2), its read load is fixed (ch3), and the fleet breathes (ch4). Ch1's 'benchmark, profile, fix, repeat' loop returns in the ch4 closing card, and 'one box → a city of millions' pays off ch1's opening. Each chapter ends with a hook into the next. The ch4 'long tail' list is the weakest stretch.",
+   "visual": "The look is clean, consistent and legible at the big-page scale. The strongest picture is ch3 0:50–0:54, where session badges leave the servers for the cache. Weak spots: the 'internet cannot reach' idea in ch2 0:48–0:50 is a two-second red dashed line; the reverse-proxy and app-server tiers look identical (ch2 1:31); the 'master exhales' claim (ch3 1:15) changes nothing on screen; 'its own queue' (ch4 1:35) has no picture; and a few labels collide or fade out.",
+   "sync": "Labels land on their words: the measured median is 0.4 s after the word, and no number appears before it. Picture and sound stay within 33 ms of each other on live playback. The ch4 queue, thumbnails and warm-up beats (0:48–1:04) and the ch2 load balancer (1:06) all land on the spoken word. Small deductions for the blank stage at ch4 1:22 and the briefly visible 'application servers' label.",
+   "sound": "Pace is 135–142 wpm per chapter and 124–169 per line, inside the band. Loudness is steady at −17.4 LUFS, there are no slips, and pauses run 1.0–1.7 s. Identifiers are mostly spelled out for the ear ('microseconds', 'processor', 'content delivery network'). Deductions: 'NoSQL' (ch4 1:17) is not handled for pronunciation, and three lines per chapter had to be time-stretched to fit the pace cap.",
+   "curiosity": "Each chapter closes on a question (ch1 'take it apart', ch2 'the next bottleneck is already forming', ch3 'teach this city to grow and shrink'). The book stays at the level of a vendor deck and never points to the code or a real trade-off a viewer could test, so the curiosity it leaves is general rather than sharp."
+  },
+  {
+   "accuracy": "Most numbers check out against their quotes: 250 µs and 30 ms, the 120× ratio, the M5 sizes (2 vCPU/8 GiB, 4/16, 8/32), the 50% CPU target, and the 24-hour CloudFront default. Held below 8 by lines that outrun their sources: the ports and remote-login whitelist (ch1 0:25), the reverse-proxy split (ch2 1:17), NoSQL (ch4 1:04), and the disk figure at ch3 0:34, a dated number stated as current.",
+   "depth": "The mechanisms are real: standby failover, read replicas, session state, instance warm-up, and queue decoupling. Held back by trade-offs an expert would raise and the book skips. Chapter 3 moves sessions into a memory cache at 0:47, which becomes a new single point of failure just after chapter 1 warned about one at 1:24. Replicas copy asynchronously, so a read can be stale, and this is never said. Federation and sharding get four seconds at ch4 1:15–1:19.",
+   "clarity": "The picture explains most terms: vertical versus horizontal, read-only replicas, the fence around the private subnet. 'Stateless' is defined in words at ch3 0:47–0:59. Terms never defined on stage or in narration: availability zone (only 'zone 1' and 'zone 2' labels), failover, origin, and reverse proxy. Sentences are short and speakable, and 'Three tenants, one apartment' carries a whole idea in four words.",
+   "story": "The arc is clear: one rented machine (ch1 0:03), then eviction and multi-AZ (ch2), then cache and replicas (ch3), then autoscaling and the city (ch4). Each chapter ends on a line that sets up the next ('take it apart', 'the next bottleneck', 'one chapter remains'). The single-point-of-failure warning at ch1 1:24 is answered at ch2 1:03 with the red-X test. 'Stateless' is planted at ch3 0:47 and paid off at ch4 0:12. The closing line returns to the opening box. Loose end: the remote-login whitelist is never revisited.",
+   "visual": "The strongest frames build a picture through motion: the memory-versus-disk bars at ch3 0:40–0:50 ('120× longer'), the traffic curve with autoscale steps at ch4 0:30–0:50, and the VPC fence at ch2 0:41. Weaker where the idea is not drawn: six identical proxy and app-server icons at ch2 1:25–1:31, a write path that runs through the cache at ch3 1:11–1:14, a near-invisible 'a miss goes to the origin' at ch2 1:40, and empty stages at ch1 0:25–0:28 and ch4 1:19–1:23.",
+   "sync": "Labels appear 0–0.4 s after the word, and no number comes early; the picture stays within 33 ms of the voice. Held back by stage clears under narration (ch1 0:25–0:28, and ch4 1:19–1:23, where the closing line is spoken over black) and by one-second stamps that vanish before the line ends ('not enough' at ch3 0:33, 'no route in' at ch2 0:49).",
+   "sound": "Pace per line runs 124–169 wpm (usually 148–166), inside the band. Loudness is steady at -17.4 to -17.5 LUFS, peaks under -1.5 dB, no slips, and sound and picture stay within 33 ms. Identifiers are spoken for the ear ('processor', 'secure web', 'megabyte', 'microseconds'). Held back by three hurried lines in each of chapters 1, 3 and 4, and by long sentences such as the 35-word line at ch3 0:47.",
+   "curiosity": "'Never jump to the final architecture' and 'one box becomes a city of millions' stick. Federation, sharding and NoSQL are a real hook at ch4 1:15–1:19, but they flash by greyed out. The book cites sources but never tells a viewer what to read next or what to look for in the code, so the pull is moderate."
+  }
+ ]
+}

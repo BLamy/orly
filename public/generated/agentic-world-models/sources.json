@@ -1,0 +1,1127 @@
+{
+ "version": 1,
+ "slug": "agentic-world-models",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Sparse Reward Problem",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "In outcome-reward RL the whole rollout is scored once, at the end, as success or failure.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "4.1.3 Process Supervision RL with GRPO",
+       "url": "https://arxiv.org/abs/2402.03300",
+       "quote": "Outcome supervision only provides a reward at the end of each output"
+      },
+      {
+       "label": "Setup",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "We provide a reward of 1 if final tests for a task pass, and a reward of 0 otherwise"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Watch the tape. One reward arrives after the last step. Its normalized score is copied onto every action card, while observation cards stay dark.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "4.1.2 Outcome Supervision RL with GRPO",
+       "url": "https://arxiv.org/abs/2402.03300",
+       "quote": "of all tokens in the output as the normalized reward"
+      },
+      {
+       "label": "Method (GRPO objective)",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "applied uniformly to its action-token positions"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "That pulse has to explain every choice along the way, and it reaches each action equally. Every observation along the way gets zero training signal.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "4.1.2 Outcome Supervision RL with GRPO",
+       "url": "https://arxiv.org/abs/2402.03300",
+       "quote": "of all tokens in the output as the normalized reward"
+      },
+      {
+       "label": "Method (GRPO objective)",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "applied uniformly to its action-token positions"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Each observation carries real information the policy could learn from.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "treats terminal outputs"
+      },
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "a dense training signal waiting to be used"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "So the fix keeps the exact same rollout and forward pass, but draws a second lesson from it. Watch the tape relight, card by card.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "The two terms share one forward pass, require no teacher model, and add no extra rollouts"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The observation term is a supervised loss on the environment's own tokens and uses no reward.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "training the same policy to predict the terminal responses caused by its own actions"
+      },
+      {
+       "label": "5.5 Verifier-Free Adaptation",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "without any reward signal"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Supervised fine-tuning is RL with a constant positive advantage, so both losses can share one rollout at no extra cost.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "By restating SFT as RL with constant positive advantage, this can be implemented at no additional cost"
+      },
+      {
+       "label": "Hybrid loss section",
+       "url": "https://cameronrwolfe.substack.com/p/agentic-world-models",
+       "quote": "becomes equivalent to a supervised next-token prediction objective up to a constant scaling factor"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The combined objective is the GRPO loss on action tokens plus a cross-entropy loss on observation tokens.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction, Eq. (1)",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "adds auxiliary cross-entropy on environment-observation tokens to the usual GRPO loss on action tokens"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Masking Trick",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "An agent trajectory mixes tokens the agent generated with environment observations it only reads.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "ECHO adds a complementary cross-entropy loss on environment-observation tokens"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Training runs both kinds of tokens through one loss, and that turns out to be the whole trick.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Token-level loss section",
+       "url": "https://cameronrwolfe.substack.com/p/agentic-world-models",
+       "quote": "we can still compute the same token-level GRPO loss"
+      },
+      {
+       "label": "Introduction, Eq. (1)",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "adds auxiliary cross-entropy on environment-observation tokens to the usual GRPO loss on action tokens"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Supervised fine-tuning equals RL with a flat, constant, positive advantage, up to a constant scale.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Hybrid loss section",
+       "url": "https://cameronrwolfe.substack.com/p/agentic-world-models",
+       "quote": "becomes equivalent to a supervised next-token prediction objective up to a constant scaling factor"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "By restating SFT as RL with constant positive advantage"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "There is one loss, with a mask that routes each token to the action part or the observation part.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Implementation sketch",
+       "url": "https://cameronrwolfe.substack.com/p/agentic-world-models",
+       "quote": "observation_mask = <... mask identifying observation tokens ...>"
+      },
+      {
+       "label": "Introduction, Eq. (1)",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "adds auxiliary cross-entropy on environment-observation tokens to the usual GRPO loss on action tokens"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "GRPO is a clipped policy-gradient method with group-normalized advantages and no learned value function.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Method",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "optimizes a clipped policy-gradient objective with group-normalized advantages and no learned value function"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "That advantage is uneven on purpose. Some rollouts beat their group's average more than others, so the pulses on this path are spiky.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Method",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "each rollout receives a scalar group-normalized advantage"
+      },
+      {
+       "label": "Method",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "applied uniformly to its action-token positions"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Observation tokens get a supervised cross-entropy term with a constant positive advantage.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Hybrid loss section",
+       "url": "https://cameronrwolfe.substack.com/p/agentic-world-models",
+       "quote": "Assigning a constant positive advantage for observation tokens."
+      },
+      {
+       "label": "Introduction, Eq. (1)",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "adds auxiliary cross-entropy on environment-observation tokens"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Per token, the loss is the action mask times the GRPO term plus the observation mask times a constant weight.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Implementation sketch",
+       "url": "https://cameronrwolfe.substack.com/p/agentic-world-models",
+       "quote": "# constant weight applied to observation tokens"
+      },
+      {
+       "label": "Implementation sketch",
+       "url": "https://cameronrwolfe.substack.com/p/agentic-world-models",
+       "quote": "action_mask = <... mask identifying action tokens ...>"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The two paths sum into one loss over the whole trajectory.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction, Eq. (1)",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "adds auxiliary cross-entropy on environment-observation tokens to the usual GRPO loss on action tokens"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "The observation term adds no model, no rollouts and no forward pass: it reuses the logits already computed for the policy update.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction, Eq. (1)",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "it uses the same logits already computed for the policy update, but gathers them at a different set of token positions"
+      }
+     ]
+    },
+    {
+     "id": "c2-11",
+     "claim": "Observations get dense supervision and actions get reward-weighted RL, in one pass over the rollout.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "The two terms share one forward pass"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Echo and the Field Study",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "ECHO tests the masked objective on terminal agents that type commands.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "We test this hypothesis in TerminalBench-style Docker task environments"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "ECHO keeps RL on action tokens and adds cross-entropy on terminal output tokens, on Terminal-Bench 2.0.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "treats terminal outputs"
+      },
+      {
+       "label": "Method",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "ECHO simply gathers the already-computed logits at terminal-output positions"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Pass@1 rose from 2.70 to 5.17 at 8B (1.9x) and from 5.17 to 10.79 at 14B (2.1x), so ECHO roughly doubled it.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Results",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "2.70 to 5.17; at 14B, it rises from 5.17 to 10.79"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "An 8B ECHO model reaches plain GRPO's peak in 1.5 to 2.3 times fewer training steps.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Results",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "At 8B, ECHO reaches the GRPO-only peak in $1.5$ – $2.3\\times$ fewer training steps"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "For Qwen3-8B the timeout rate fell from 19.8% to 9.0%.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Trajectory statistics (Table 3)",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "ECHO cuts TB2 timeouts from $19.8\\%$ to $9.0\\%$"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "An Echo trained model also predicts another, stronger agent's terminal outputs better, though it never trained on them.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "5.2 Environment-token cross-entropy",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "This evaluation is intentionally off-policy: the evaluated models did not generate these"
+      },
+      {
+       "label": "Contributions",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "ECHO sharply lowers environment-token cross-entropy across model families"
+      },
+      {
+       "label": "Qwen3-14B environment-token cross-entropy on TBLite, before (0.30) and after ECHO (0.23); the Figure 3 text",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "0.30 $\\to$ 0.23 on TBLite"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A second study runs the same objective on two other environments, forth-lang and deepdive.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Environments",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "The second environment we experiment on is deepdive"
+      },
+      {
+       "label": "forth-lang",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "the under-resourced programming language forth"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "forth-lang is an unfamiliar, complex language whose outputs are deterministic and predictable.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "forth-lang",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "submit_code and run_code represent highly predictable but complex environment dynamics"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "deepdive is a web-search task with simple dynamics, but its results are hard to predict and mostly need memorizing.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "deepdive",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "its environment dynamics are simple"
+      },
+      {
+       "label": "deepdive",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "because predicting them mostly requires memorization"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "On forth lang, training only on code execution outputs did about as well as training on every observation, and came out ahead in one run.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "forth-lang, Qwen3-4B",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "ECHO (code) showing very similar behavior as ECHO (all)"
+      },
+      {
+       "label": "forth-lang, 200-turn setting",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "in the 200-step setting, ECHO (code) is the strongest"
+      },
+      {
+       "label": "forth-lang, Qwen3-4B",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "Neither the tool choice nor the value of alpha seems to make a difference"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "In forth lang, held-out eval scores suddenly dropped after about five hundred steps in one run. The authors could not tell whether overfitting or a random crash caused it.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "forth-lang, Qwen3-4B",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "after around 500 steps, forth-lang evals started to suddenly drop"
+      },
+      {
+       "label": "forth-lang, Qwen3-4B",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "We see two possible explanations for this behavior"
+      },
+      {
+       "label": "forth-lang, Qwen3-4B",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "A random crash"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "Deepdive overfit after about one epoch, because its outputs mostly need memorizing to predict.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "deepdive",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "roughly 560 steps for one epoch"
+      },
+      {
+       "label": "deepdive",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "Overfitting in forth-lang came late or never, but in deepdive it comes after one epoch"
+      },
+      {
+       "label": "deepdive",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "that was due to the memorization-heavy nature of the environment leading to overfitting"
+      }
+     ]
+    },
+    {
+     "id": "c3-12",
+     "claim": "Memorizable tool outputs help in a single epoch but cause heavy overfitting over several epochs.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "deepdive, conclusion",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "tools whose outputs can be memorized are useful in single epoch training"
+      },
+      {
+       "label": "deepdive, conclusion",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "will lead to heavy overfitting in a multi-epoch setting"
+      }
+     ]
+    },
+    {
+     "id": "c3-13",
+     "claim": "Echo trained agents write fewer tokens per trajectory, and in forth lang the code-only version's tool calls return longer outputs.",
+     "caption": 13,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Trajectory statistics (Table 3)",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "Tokens : average completion tokens per trial"
+      },
+      {
+       "label": "forth-lang, token usage",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "ECHO (code) tends to produce fewer model tokens but gets longer responses"
+      },
+      {
+       "label": "forth-lang, token usage",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "the tool calls that are being made use shorter inputs and produce longer outputs"
+      },
+      {
+       "label": "Table 3 (TerminalBench-2.0 trajectory statistics), Qwen3-8B row: Tokens GRPO 43.2k, ECHO 30.3k",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "| Qwen3-8B | 19.8 | 9.0 | $-55\\%$ | 24.3 | 19.8 | $-18\\%$ | 43.2k | 30.3k | $-30\\%$ |"
+      }
+     ]
+    },
+    {
+     "id": "c3-14",
+     "claim": "Benefits do not transfer uniformly. The same method clearly helps where the world is complex but predictable, and can hurt where success means memorizing.",
+     "caption": 14,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "roughly doubles TerminalBench-2.0 pass@1"
+      },
+      {
+       "label": "forth-lang-test verdict",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "world modeling clearly and consistently helps generalization in the training domain"
+      },
+      {
+       "label": "deepdive, 10-step setting",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "world modeling hurts performance compared to pure RL"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The PaW Dials",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "PaW is a policy and world-modeling co-training method with three designs added to the same loop.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "the first policy and world-modeling co-training method for RL"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "PaW combines three key designs"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Each transition is scored by the policy's entropy over its action.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.1 WM data selection",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "action-entropy-based WM data selection"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The world-model loss uses only the top 75% highest-entropy transitions.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Experimental setup",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "For PaW, we set entropy selection ratio to $\\alpha=0.75$ and the clipping threshold to $\\rho=0.2$"
+      },
+      {
+       "label": "3.1 WM data selection",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "the world-model loss is computed only on selected transitions"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The RL loss still covers every action; only the world-model loss is filtered.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.1 WM data selection",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "The RL loss is computed on all generated actions in the rollout groups"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The idea: don't let redundant, low-informative action consequences dominate the world modeling loss. Spend supervision on the transitions the policy was least sure of.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.1 WM data selection",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "using all transitions for WM learning can overweight redundant or low-informative action consequences"
+      },
+      {
+       "label": "3.1 WM data selection",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "action-entropy-based WM data selection"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "PaW replaces the per-token cross-entropy on observations with a clipped mean absolute error loss.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.2 Clipped MAE",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "we replace the per-token CE loss"
+      },
+      {
+       "label": "3.2 Clipped MAE",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "with a mean MAE loss"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "An observation token whose predicted probability exceeds 0.2 is dropped from the auxiliary loss.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.2 Clipped MAE",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "are treated as sufficiently learned and are removed from the auxiliary target"
+      },
+      {
+       "label": "Experimental setup",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "the clipping threshold to $\\rho=0.2$"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "That clip tames two failure modes at once: memorizing observations verbatim, and one rare token that happens to be wrong taking a huge share of training.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.2 Clipped MAE",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "forcing the model to further fit one observed realization may encourage memorization of arbitrary surface details"
+      },
+      {
+       "label": "Gradient analysis (Figure 2)",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "assigns a disproportionately large gradient share to noisy tokens"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The third intervention is a weight set per rollout group, not a filter on transitions.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.3 Reward-adaptive balance",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "as a reward-adaptive coefficient for each rollout group"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "In GRPO a group shares one prompt; a high-reward group gets a smaller world-model weight, so the reward dominates.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "4.1.2 Outcome Supervision RL with GRPO",
+       "url": "https://arxiv.org/abs/2402.03300",
+       "quote": "Formally, for each question"
+      },
+      {
+       "label": "3.3 Reward-adaptive balance",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "allowing the base RL objective to dominate"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "Groups with low or zero reward get a stronger world-model weight.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.3 Reward-adaptive balance",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "Low-return groups receive stronger WM supervision"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "PaW helps GRPO and the GiGPO variant, across several model families.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Model families",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "we apply GRPO w/ PaW to different model families and scales"
+      },
+      {
+       "label": "Related work",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "estimates relative advantages at both the episode and step levels"
+      },
+      {
+       "label": "Table 3, WebShop success rate (%): columns RL, Model, Vanilla, w/ PaW; GRPO on Qwen3-1.7B gives 45.4 vanilla and 54.2 with PaW",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "| GRPO | Qwen3-1.7B | 45.4 | 54.2 +8.8 |"
+      },
+      {
+       "label": "Table 3, WebShop success rate (%): columns RL, Model, Vanilla, w/ PaW; GRPO on Llama3.2-3B-Instruct gives 4.0 vanilla and 62.2 with PaW",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "| GRPO | Llama3.2-3B-Instruct | 4.0 | 62.2 +58.2 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-12",
+     "claim": "PaW's gains are largest where the reward is sparse.",
+     "caption": 12,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Sparse-reward analysis",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "PaW can improve RL robustness by mitigating sparse-reward failures"
+      },
+      {
+       "label": "Table 3, WebShop success rate (%): columns RL, Model, Vanilla, w/ PaW; GRPO on Llama3.2-3B-Instruct gives 4.0 vanilla and 62.2 with PaW",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "| GRPO | Llama3.2-3B-Instruct | 4.0 | 62.2 +58.2 |"
+      },
+      {
+       "label": "Table 3, WebShop success rate (%): columns RL, Model, Vanilla, w/ PaW; GRPO on Qwen2.5-14B-Instruct gives 74.7 vanilla and 77.1 with PaW",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "| GRPO | Qwen2.5-14B-Instruct | 74.7 | 77.1 +2.4 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-13",
+     "claim": "The recipe has three knobs: filter the uncertain actions, clip the loss, and balance the weight per group.",
+     "caption": 13,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "PaW combines three key designs"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Standalone Simulator",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "Qwen-AgentWorld is a separate world-model network used as a decoupled simulator, apart from the agent it trains.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "decoupling the agent from the world model"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "as a decoupled environment simulator"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The model covers seven domains, including terminals, web search, and MCP tool servers.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "seven agent environments through long chain-of-thought reasoning: MCP, Search, Terminal, Software Engineering, Android, Web, and OS"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Stage one is next-token training on non-thinking trajectories, keeping only turns that carry world knowledge.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "3.2 Continual pretraining",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "CPT trains under the standard next-token prediction objective"
+      },
+      {
+       "label": "3.2 Turn-level loss masking",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "identify turns that carry genuine world knowledge and thus have meaningful learning value"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Stage two adds reasoning traces, trained on 7,094 trajectories chosen by rejection sampling.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.3 Stage 2: SFT",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "apply rejection sampling to curate the final training set"
+      },
+      {
+       "label": "3.3 Rejection sampling (Table 4)",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "the pipeline retains 7,094 trajectories"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Stage three is RL with GSPO, scored on five dimensions.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3.4 RL stage",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "We employ GSPO"
+      },
+      {
+       "label": "Judge prompts",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "All prompts score predictions on the same five dimensions"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The reward blends rubric judgment and rule checks 9:1, which limits reward hacking.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Reward design",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "We combine the two signals at 9:1 (rubric:rule)"
+      },
+      {
+       "label": "Reward design",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "effectively mitigating reward hacking induced by open-ended rewards"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Deterministic terminal output has to match exactly. A timestamp only has to match in format and range. And the simulator can be told to inject errors and pagination, harsher than real runs.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Reward design",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "Deterministic content (echo output, file reads, computation results) must match exactly"
+      },
+      {
+       "label": "Reward design",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "Runtime metadata (timestamps, PIDs, memory addresses, session tokens) requires only format and range verification"
+      },
+      {
+       "label": "Environment adaptation (Sim RL)",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "Control instructions then modify the simulation style and content to produce conditions more extreme or targeted than what real deployments provide"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The result ships its own exam: agent world bench, two thousand one hundred seventy samples across those same seven domains.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AgentWorldBench",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "contains 2,170 evaluation samples in total"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "across all seven domains"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "Now the payoff, called Sim R L. Once trained, the twin can stand in for the real environment in training, but on tool servers the gains depend on control instructions and the detailed starting state.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limitations and takeaways",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "Sim RL effectiveness depends on providing the world model with a sufficiently detailed initial state"
+      },
+      {
+       "label": "MCP results (Table 7)",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "standard Sim RL without control instructions provides no meaningful gain"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "On WideSearch, controllable Sim RL matches or slightly beats training on a live search engine, 50.3% to 45.6% F1 by item.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Real RL vs. Sim RL",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "Sim RL tracks or slightly exceeds Real RL throughout the overlapping range"
+      },
+      {
+       "label": "Real RL vs. Sim RL",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "F1 by Item reaches 50.3%, compared to 45.6% for Real RL"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "Swap in an ordinary model that was never trained this way and it barely helps — it does not know the environment well enough, so there is little gain to learn from.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Simulator comparison (Table 6)",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "using Qwen3.6-Plus as the simulator yields only marginal gains"
+      },
+      {
+       "label": "Simulator comparison (Table 6)",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "Sim RL (w/ Qwen3.6-Plus) | 66.7 | 47.8"
+      },
+      {
+       "label": "Simulator comparison (Table 6)",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "improves the Claw-Eval score from 65.4 to 69.7"
+      },
+      {
+       "label": "Table 6 (Claw-Eval, QwenClawBench), Sim RL with Qwen-AgentWorld-397B-A17B: 65.4 to 69.7 and 47.9 to 55.0",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "Sim RL with Qwen-AgentWorld-397B-A17B as the simulator improves the Claw-Eval score from 65.4 to 69.7 (+4.3) and QwenClawBench from 47.9 to 55.0 (+7.1)"
+      },
+      {
+       "label": "Table 6, Sim RL with Qwen3.6-Plus row: 66.7 and 47.8",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "| Sim RL (w/ Qwen3.6-Plus) | 66.7 | 47.8 |"
+      }
+     ]
+    },
+    {
+     "id": "c5-12",
+     "claim": "Sparse reward leaves a dense training signal unused, and a mask folds the look-ahead signal into the policy's loss.",
+     "caption": 12,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "between expert demonstrations and sparse outcome rewards there exists a dense training signal waiting to be used"
+      }
+     ]
+    },
+    {
+     "id": "c5-13",
+     "claim": "ECHO's gain is real, overfitting needed watching, and PaW's three designs keep the gain honest.",
+     "caption": 13,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2605.24517",
+       "quote": "roughly doubles TerminalBench-2.0 pass@1"
+      },
+      {
+       "label": "Conclusions",
+       "url": "https://primeintellect.ai/blog/true-agents-model-the-world",
+       "quote": "Overfitting is likely a greater concern with ECHO than with pure RL"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2606.02388",
+       "quote": "PaW combines three key designs"
+      }
+     ]
+    },
+    {
+     "id": "c5-14",
+     "claim": "Qwen-AgentWorld is a decoupled simulator for agentic RL, and its simulated environments yield gains beyond real-environment training alone.",
+     "caption": 14,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2606.24597",
+       "quote": "yielding gains that surpass real-environment training alone"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

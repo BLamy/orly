@@ -208,7 +208,7 @@ remove, and those chapters are the known trade-off.
 Still 0 books pass (the bar is every dimension >= 8 and mean >= 8.5). Visual is still the weakest dimension, and the grader
 sees still frames only, so motion, sound and narration quality stay unjudged.
 
-## 2026-12-25 — graded by playing the books
+## 2026-12-29 — graded by playing the books, since December 25
 
 Until now a grader read a book's script and looked at still frames. From this run on it gets the book itself: `watch-book.mjs`
 plays every chapter in the site's own player with its real recording, keeps three or four frames for every spoken line, measures when
@@ -218,10 +218,10 @@ counts. After a fix, five reviewers come back with the last round's notes, one f
 its reviewer's own field. The rubric and the bar are the same as before.
 
 These scores are not comparable with the ones above. The graders now see faults that a transcript hides, so older books
-come out lower: 5 older books that had a grade before were played as they were, 7.09 on average before and 6.74 played.
+come out lower: 6 older books that had a grade before were played as they were, 7.06 on average before and 6.70 played.
 
-[2026-12-25-watched.json](2026-12-25-watched.json) holds 73 books that were played and 112 that keep their grade of 2026-10-15
-(marked as read, not played). **0 of the 73 pass.** The bar is every dimension at 8 or more and a mean of 8.5.
+[2026-12-29-watched.json](2026-12-29-watched.json) holds 102 books that were played and 83 that keep their grade of 2026-10-15
+(marked as read, not played). **0 of the 102 pass.** The bar is every dimension at 8 or more and a mean of 8.5.
 
 ### The 28 daily papers of August and December 2026
 
@@ -275,58 +275,88 @@ average against the 7.91 published, no book more than 0.13 away. The published g
 | the-work-map | 7.75 | 7.69 |
 | sealed-exam | 7.69 | 7.75 |
 
-### 42 older books, renewed
+### 72 older books, renewed
 
 Each was brought up to date with `renew-book.mjs` ([older-books.md](../older-books.md)): every line given its source, the lines
 that were wrong said again and recorded, every scene drawn again by Opus 5.5 on the recording's clock, then played and graded by
-three graders who had never seen it. The 4 that were also played before they were renewed went from 6.78 to 7.81. All 42 had an October grade, given from the transcript (6.65 on average, not comparable), and get 7.46 now. None passes. A critical fault is counted once for each grader who named it.
+three graders who had never seen it. The 6 that were also played before they were renewed went from 6.70 to 7.76. All 72 had an October grade, given from the transcript (6.67 on average, not comparable), and get 7.46 now. None passes. A critical fault is counted once for each grader who named it.
 
 | book | October, read | old book, played | renewed, played | below 8 | critical faults |
 |---|---|---|---|---|---|
 | deepseek-v41-kv-cache | 7.25 | 6.88 | **7.94** | accuracy 7.5, clarity 7.0, visual 7.5 | none |
+| jacobian-conjecture | 6.63 | — | **7.94** | accuracy 7.5, clarity 7.5, visual 7.0 | none |
 | differential-dataflow | 6.75 | — | **7.88** | depth 7.0, clarity 7.5, visual 7.5 | none |
 | explained-inference | 7.63 | 6.75 | **7.88** | accuracy 7.5, depth 7.5, sound 7.5 | none |
 | key-value-store | 6.81 | 6.88 | **7.81** | accuracy 7.0, depth 7.5, clarity 7.5, visual 7.5 | none |
+| nips-the-relay | 6.38 | — | **7.75** | accuracy 7.5, depth 7.0, visual 7.5, sound 7.5 | none |
+| nips-who-you-are | 6.81 | — | **7.75** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.5, curiosity 7.5 | none |
+| react-server-components | 6.94 | 6.56 | **7.75** | accuracy 7.0, depth 7.5, sync 7.5 | none |
 | repo-to-skill | 6.69 | — | **7.75** | accuracy 7.5, depth 7.5, clarity 7.5, story 7.5, curiosity 7.5 | none |
+| the-orly-loop | 6.81 | — | **7.75** | accuracy 7.5, depth 7.0, clarity 7.5, visual 7.5, sound 7.5 | none |
 | wasm-vm-internals | 6.38 | — | **7.75** | accuracy 6.5, depth 7.5, clarity 7.5, visual 7.5 | none |
-| agent-codeowners | 6.50 | — | **7.69** | accuracy 7.0, depth 7.0, clarity 7.5, visual 7.5 | none |
+| explained-evaluation | 6.81 | — | **7.69** | accuracy 7.0, depth 7.0, clarity 7.5, visual 7.5 | none |
 | nips-threads-and-reactions | 6.75 | — | **7.69** | accuracy 7.0, depth 7.0, clarity 7.5, story 7.5, curiosity 7.5 | none |
+| nips-zaps | 6.75 | — | **7.69** | accuracy 7.5, depth 7.5, clarity 7.0, visual 7.5 | none |
 | world-model-rl | 6.63 | — | **7.69** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.5, sound 7.5 | none |
+| arex | 6.81 | — | **7.63** | accuracy 7.5, depth 7.5, clarity 7.0, story 7.5, visual 7.5 | none |
+| explained-sandboxing | 6.81 | — | **7.63** | accuracy 6.5, depth 7.0, clarity 7.5, visual 7.5 | none |
+| explained-sequence-models | 6.50 | — | **7.63** | accuracy 7.5, depth 7.5, story 7.0, visual 7.5, sound 7.5 | none |
+| memory-before-silence | 6.81 | — | **7.63** | accuracy 7.0, depth 7.5, clarity 7.0, sound 7.5 | none |
 | nips-proof-of-work | 6.75 | — | **7.63** | accuracy 7.0, depth 7.0, story 7.5, visual 7.5, sound 7.5 | none |
-| sds-load-balancer | 6.44 | — | **7.63** | accuracy 7.0, depth 7.0, clarity 7.5, visual 7.5, curiosity 7.5 | none |
 | social-feed | 6.81 | 6.63 | **7.63** | accuracy 7.5, depth 6.5, visual 7.5, sound 7.5, curiosity 7.0 | none |
-| effect-advanced | 6.56 | — | **7.56** | accuracy 7.5, depth 7.0, clarity 7.5, story 7.5, visual 7.5, curiosity 7.5 | none |
+| arxiv-deeploop | 6.94 | 6.50 | **7.56** | accuracy 7.0, depth 7.0, clarity 7.5, sync 7.5, sound 7.5 | none |
+| cedar-garden-bench | 6.56 | — | **7.56** | accuracy 7.0, depth 6.5, visual 7.5, curiosity 7.5 | none |
+| celld | 6.63 | — | **7.56** | accuracy 6.5, clarity 7.5, visual 7.0, sound 7.5 | none |
 | esp32-reset-to-radio | 6.75 | — | **7.56** | accuracy 7.5, depth 7.0, clarity 7.5, story 7.5, visual 7.5, curiosity 7.5 | none |
 | explained-neural-nets | 6.75 | — | **7.56** | accuracy 7.5, depth 7.0, story 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
+| explained-probability | 6.81 | — | **7.56** | depth 7.0, clarity 7.5, story 6.5, visual 7.5 | none |
+| kt-expert-shuffle | 6.50 | — | **7.56** | accuracy 6.5, depth 6.5, clarity 7.5, sound 7.5 | none |
 | kt-first-token | 6.63 | — | **7.56** | accuracy 7.5, depth 6.5, clarity 7.5, story 7.5, visual 7.5 | none |
 | limix-2-contextual-mechanism | 6.69 | — | **7.56** | accuracy 7.0, depth 7.5, clarity 7.0, story 7.5, visual 7.0 | none |
-| sds-mint | 6.81 | — | **7.56** | depth 6.5, clarity 7.5, story 7.5, visual 7.5, curiosity 7.0 | none |
+| recordings-become-practice | 6.75 | — | **7.56** | depth 6.5, clarity 7.5, story 7.0, visual 7.5, curiosity 7.5 | none |
 | arxiv-latent-moe | 6.75 | — | **7.50** | accuracy 6.5, depth 7.5, clarity 7.0, visual 7.5, curiosity 7.5 | none |
 | explained-synthetic-data | 6.69 | — | **7.50** | accuracy 6.5, depth 6.5, clarity 7.5, visual 7.5 | none |
-| url-shortener | 6.50 | — | **7.50** | accuracy 7.0, depth 7.0, clarity 7.5, visual 7.0, sound 7.5, curiosity 7.5 | none |
+| mental-world-modeling | 6.81 | — | **7.50** | accuracy 7.5, depth 7.5, clarity 7.0, story 7.0, visual 6.5 | none |
+| sds-load-balancer | 6.44 | — | **7.50** | accuracy 7.0, depth 6.5, clarity 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
+| sds-web-crawler | 6.81 | — | **7.50** | accuracy 6.0, depth 6.5, clarity 7.5, visual 7.5 | none |
+| slack-clone-replay-loop | 6.81 | — | **7.50** | accuracy 6.5, depth 7.0, clarity 7.5, visual 7.0, curiosity 7.5 | none |
+| effect-advanced | 6.56 | — | **7.44** | accuracy 7.0, depth 7.5, story 7.0, visual 7.5, sync 7.0, curiosity 7.5 | none |
 | electric-internals | 6.69 | — | **7.44** | accuracy 7.0, depth 6.5, clarity 7.5, story 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
-| nips-long-form | 6.50 | — | **7.44** | accuracy 7.0, depth 6.5, clarity 7.0, story 7.5, visual 7.5, curiosity 7.5 | none |
+| nips-an-app-on-every-kind | 6.56 | — | **7.44** | accuracy 7.0, depth 6.5, clarity 7.5, story 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
+| nips-long-form | 6.50 | — | **7.44** | accuracy 7.0, depth 6.5, clarity 7.0, story 7.0, visual 7.5 | none |
 | nips-the-event | 6.63 | — | **7.44** | accuracy 7.0, depth 7.0, clarity 7.5, story 7.5, visual 7.0, curiosity 7.5 | none |
-| explained-sequence-models | 6.50 | — | **7.38** | accuracy 7.0, depth 7.0, clarity 7.5, story 6.5, visual 7.5, curiosity 7.5 | none |
+| wasm-vm-loop | 6.75 | — | **7.44** | accuracy 6.5, depth 6.5, clarity 7.5, visual 7.0, sound 7.5 | none |
+| agent-codeowners | 6.50 | — | **7.38** | accuracy 6.0, depth 7.0, clarity 7.0, story 7.5, visual 7.5, curiosity 7.5 | none |
+| agentic-world-models | 6.63 | — | **7.38** | accuracy 6.5, depth 7.0, clarity 7.0, visual 7.5, sound 7.5, curiosity 7.5 | none |
+| arxiv-small-giants | 6.88 | — | **7.38** | accuracy 6.5, depth 7.0, clarity 7.0, story 7.5, visual 7.5, curiosity 7.5 | none |
+| coherence-theater | 6.81 | — | **7.38** | accuracy 5.5, depth 6.0, clarity 7.5, visual 7.5, curiosity 7.5 | none |
 | kt-amx-path | 6.63 | — | **7.38** | accuracy 6.5, depth 7.0, clarity 7.0, story 7.5, visual 7.5, sound 7.5 | none |
 | neohorse-routing-harness | 6.44 | — | **7.38** | accuracy 7.5, depth 7.0, clarity 6.5, story 7.5, visual 7.5, sound 7.0 | none |
-| sds-query-cache | 6.50 | — | **7.38** | accuracy 7.0, depth 6.5, clarity 7.5, story 7.0, visual 7.5, curiosity 7.0 | none |
+| rr-dash | 6.56 | — | **7.38** | accuracy 6.5, depth 6.0, clarity 7.0, visual 7.5, curiosity 7.5 | none |
+| sds-mint | 6.81 | — | **7.38** | accuracy 7.0, depth 6.5, clarity 7.5, story 7.5, visual 7.5, sound 7.5, curiosity 7.0 | none |
+| sds-sales-rank | 6.44 | — | **7.38** | accuracy 6.5, depth 6.5, clarity 7.5, story 7.0, curiosity 7.0 | none |
+| url-shortener | 6.50 | — | **7.38** | accuracy 7.0, depth 6.5, clarity 7.5, story 7.5, visual 7.5, curiosity 7.0 | none |
 | hifi-umi | 6.44 | — | **7.31** | accuracy 7.5, depth 7.0, clarity 6.5, story 7.5, visual 7.0, sound 7.5, curiosity 7.5 | none |
-| how-to-build-a-shed | 6.56 | — | **7.31** | accuracy 7.0, depth 6.5, clarity 7.0, visual 7.0, sound 7.5, curiosity 7.5 | none |
-| kt-expert-shuffle | 6.50 | — | **7.31** | accuracy 6.0, depth 6.5, clarity 7.0, visual 7.5, curiosity 7.5 | none |
-| kt-tuning-home | 6.69 | — | **7.31** | accuracy 6.5, depth 6.5, clarity 7.0, visual 6.5, curiosity 7.5 | none |
-| sds-sales-rank | 6.44 | — | **7.31** | accuracy 7.0, depth 6.0, clarity 7.0, story 7.5, visual 7.5, curiosity 7.0 | none |
+| sds-scaling-aws | 6.56 | — | **7.31** | accuracy 7.0, depth 6.5, clarity 7.0, visual 7.0, curiosity 7.0 | none |
 | electric-agents | 6.69 | — | **7.25** | accuracy 7.0, depth 6.5, clarity 6.5, visual 7.0, sound 7.5, curiosity 7.5 | none |
 | explained-fine-tuning | 6.75 | — | **7.25** | accuracy 6.0, depth 6.5, clarity 7.5, story 7.0, visual 7.5, curiosity 7.5 | none |
+| kt-tuning-home | 6.69 | — | **7.25** | accuracy 6.5, depth 6.5, clarity 7.0, visual 7.0, sound 7.5, curiosity 7.5 | none |
+| one-project-many-environments | 6.38 | — | **7.25** | accuracy 6.5, depth 6.5, clarity 7.5, story 7.5, visual 7.0, curiosity 7.0 | none |
+| pallet-backyard-bar | 6.44 | — | **7.25** | accuracy 5.5, depth 6.5, clarity 7.5, story 7.5, visual 7.5, curiosity 7.5 | none |
+| sam-sovereign-agent-mesh | 6.81 | — | **7.25** | accuracy 7.0, depth 7.0, clarity 7.0, story 7.0, visual 7.0, curiosity 7.0 | none |
 | turbovla | 6.63 | — | **7.25** | accuracy 7.0, depth 7.0, clarity 7.0, story 7.5, visual 7.0, sync 7.5, sound 7.5, curiosity 7.5 | none |
-| pallet-backyard-bar | 6.44 | — | **7.19** | accuracy 5.5, depth 6.5, clarity 7.5, visual 7.0, curiosity 7.0 | none |
+| buzz | 6.44 | — | **7.19** | accuracy 6.5, depth 6.5, clarity 7.0, story 7.5, visual 7.0, sound 7.5, curiosity 7.0 | none |
+| sds-query-cache | 6.50 | — | **7.19** | accuracy 6.5, depth 6.5, clarity 7.5, visual 7.0, sound 7.0, curiosity 7.0 | none |
+| dp-harness-handbook | 6.31 | — | **7.13** | accuracy 6.0, depth 6.0, clarity 7.0, story 7.5, visual 7.5, sound 7.5, curiosity 7.0 | none |
 | explained-math | 6.44 | — | **7.13** | accuracy 7.5, depth 6.5, clarity 7.0, story 6.0, visual 7.5, sound 7.5, curiosity 7.0 | none |
+| how-to-build-a-shed | 6.56 | — | **7.13** | accuracy 6.5, depth 7.0, clarity 7.5, visual 6.5, sync 7.5, sound 7.0, curiosity 7.0 | none |
 | the-world-compiler | 6.69 | — | **7.13** | accuracy 6.5, depth 6.5, clarity 7.0, story 7.5, visual 6.5, curiosity 7.0 | none |
-| cedar-garden-bench | 6.56 | — | **7.06** | accuracy 6.5, depth 6.0, clarity 7.0, story 7.5, visual 7.0, sound 7.5, curiosity 7.0 | none |
 | electric-stream-protocol | 6.38 | — | **6.94** | accuracy 6.5, depth 6.0, clarity 7.0, story 7.0, visual 7.0, sync 7.5, sound 7.5, curiosity 7.0 | none |
+| bootstrapping-the-evidence-loop | 6.81 | — | **6.88** | accuracy 5.0, depth 7.0, clarity 6.0, story 7.5, visual 6.5, sound 7.0 | none |
 | replay-qa-week | 6.69 | — | **6.88** | accuracy 6.0, depth 4.5, clarity 7.5, visual 7.5, sound 6.5, curiosity 6.5 | none |
+| agent-browser-replay-tape | 6.69 | — | **6.75** | accuracy 5.5, depth 6.0, clarity 6.5, story 7.0, visual 6.5, sound 7.5, curiosity 7.0 | none |
 
-By dimension: accuracy 6.99, depth 6.81, clarity 7.31, story 7.68, visual 7.37, sync 8.18, sound 7.80, curiosity 7.54.
+By dimension: accuracy 6.88, depth 6.88, clarity 7.33, story 7.69, visual 7.38, sync 8.17, sound 7.75, curiosity 7.61.
 
 ### One new book, added on December 26
 
@@ -334,12 +364,11 @@ By dimension: accuracy 6.99, depth 6.81, clarity 7.31, story 7.68, visual 7.37, 
 |---|---|---|---|---|
 | one-gulp | 7.69 | 7.73 | **7.52** | accuracy 6.8, depth 7.7, clarity 7.2, visual 7.0, sync 7.3, sound 7.5 |
 
-### 2 older books, played for comparison
+### One older book, played for comparison
 
 | book | mean | below 8 |
 |---|---|---|
 | jeva-fresh-decisions | **7.50** | accuracy 7.5, clarity 7.0, story 7.5, visual 6.5, sync 7.5 |
-| react-server-components | **6.56** | accuracy 5.5, depth 7.0, clarity 6.5, story 7.5, visual 6.0, sync 6.5, sound 6.0, curiosity 7.5 |
 
 What holds the older books back, in the graders' words: claims without a source (no `sources.json`), labels of 9 to 12 pixels, crowded
 stages, and stretches where nothing moves.

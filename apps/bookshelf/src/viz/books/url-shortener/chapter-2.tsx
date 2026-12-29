@@ -80,7 +80,7 @@ const ROTS: number[] = [];
 // ── the tape: 21 cells at the top ──
 const TS = 46;
 const TG = 8;
-const TX0 = 640 - (STEPS * TS + (STEPS - 1) * TG) / 2;
+const TX0 = 640 - ((STEPS + 1) * TS + STEPS * TG) / 2 + (TS + TG); // centred with room for a 22nd cell on the left
 const TY = 92;
 const tapeX = (j: number) => TX0 + j * (TS + TG) + TS / 2;
 
@@ -89,7 +89,9 @@ const CLOUD = (() => {
   const rand = mulberry32(62);
   return Array.from({ length: 10000 }, () => ({ x: 60 + rand() * 1160, y: 230 + rand() * 340, tw: rand() }));
 })();
-const NEED = { x: 1010, y: 300 };
+const LIT = { x0: 495, x1: 785, y0: 400, y1: 570 }; // 290 × 170 of the 1160 × 340 cloud: one eighth
+const inLit = (p: { x: number; y: number }) => p.x >= LIT.x0 && p.x <= LIT.x1 && p.y >= LIT.y0 && p.y <= LIT.y1;
+const NEED = { x: 640, y: 520 };
 
 // ── MD5 scatter: inputs spread uniformly over a wide field ──
 const SCATTER = (() => {
@@ -188,14 +190,16 @@ function buildScene() {
   place(voice.on(6, 'machine') + 1.0, 640, 130, 84, 0.5);
   const plateToTape = run(tl, 'plateToTape', voice.on(6, 'machine') - 0.2, 0.7);
   const divLab = vis(tl, 'divLab', voice.on(6, 'Divide') - 0.1, voice.on(7, 'keeps') - 0.3);
-  const divCount = vis(tl, 'divCount', voice.on(7, 'Twenty') - 0.1, voice.after(7, 'result') + 0.25);
-  const remLab = vis(tl, 'remLab', voice.on(6, 'remainder') - 0.1, voice.on(7, 'Twenty'));
+  const RUN_AT = voice.end(6) + 0.1; // the loop runs fast and is done as the voice says “twenty one”
+  const divCount = vis(tl, 'divCount', RUN_AT, voice.after(7, 'result') + 0.25);
+  const remLab = vis(tl, 'remLab', voice.on(6, 'remainder') - 0.1, RUN_AT);
+  const most22 = vis(tl, 'most22', voice.on(7, 'most hashes') - 0.05, voice.after(7, 'result') + 0.25);
   const div = tl.channel('div', 0);
   tl.tween(div, 1, { at: voice.on(6, 'sixty two') - 0.2, dur: voice.after(6, 'symbol') - voice.on(6, 'sixty two') + 0.3, ease: ease.linear });
   tl.tween(div, 2, { at: voice.on(6, 'Divide again') - 0.1, dur: voice.after(6, 'another symbol') - voice.on(6, 'Divide again') + 0.1, ease: ease.linear });
   tl.tween(div, 3, { at: voice.on(6, 'Every division'), dur: 1.3, ease: ease.linear });
   tl.tween(div, 4, { at: voice.on(6, 'character'), dur: 1.2, ease: ease.linear });
-  tl.tween(div, STEPS, { at: voice.on(7, 'Twenty'), dur: voice.after(7, 'spent') - voice.on(7, 'Twenty'), ease: ease.linear });
+  tl.tween(div, STEPS, { at: RUN_AT, dur: voice.on(7, 'twenty') + 0.1 - RUN_AT, ease: ease.linear });
   const keep = run(tl, 'keep', voice.on(7, 'keeps') - 0.1, 0.6, ease.draw);
   const grey = run(tl, 'grey', voice.on(7, 'first seven') - 0.1, 0.6);
   const lift = run(tl, 'lift', voice.after(7, 'result') + 0.25, 1.0);
@@ -203,9 +207,10 @@ function buildScene() {
 
   // line 8: 62^7
   const s62 = run(tl, 's62', voice.on(8, 'sixty two choices') - 0.1, 0.9, ease.linear);
-  const power = run(tl, 'power', voice.on(8, 'seventh') - 0.6, 0.8);
+  const power = run(tl, 'power', voice.on(8, 'would give') - 0.5, 0.7);
   const cloud = run(tl, 'cloud', voice.on(8, 'three and a half') - 0.15, 1.6, ease.enter);
   const tril = vis(tl, 'tril', voice.on(8, 'three and a half') - 0.15);
+  const lit = run(tl, 'lit', voice.on(8, 'Most hashes') - 0.05, 1.0);
   const need = vis(tl, 'need', voice.on(8, 'three hundred'), undefined, 0.6);
   const cloudOff = run(tl, 'cloudOff', voice.end(8) + 0.4, 0.8);
   const numsOff = run(tl, 'numsOff', voice.end(9) + 0.3, 0.6);
@@ -233,7 +238,7 @@ function buildScene() {
     tl, cam, clock, spin, px, py, ps, plateIn, nums, b7, bUnique, bSafe, qmark, counter, count, countLab, guess, walk, flood,
     everyLab, neck, cross, plateClear, md5, inA, inB, feed, md5Lab, scatter, scatterOff, bar, hex, bitsLab, tooLong,
     tooLongOff, barUp, ring, gDig, gLow, gUp, groupLabs, big62, legal, extra, fall, redPlus, redSlash, esc, stamp, tape,
-    plateToTape, divLab, divCount, remLab, div, keep, grey, lift, ringOff, s62, power, cloud, tril, need, cloudOff, numsOff, uni,
+    plateToTape, divLab, divCount, remLab, most22, div, keep, grey, lift, ringOff, s62, power, cloud, tril, lit, need, cloudOff, numsOff, uni,
     drum, drop1, scan1, ok1, drop2, clash, remint, drop3, ok2, recipe, hollow,
   };
 }
@@ -294,7 +299,6 @@ export function Render({ s }: { s: SceneState }) {
   if (count > 0 && plateClear < 1) {
     chars = String(count).padStart(7, '0');
   }
-  if (tooLong > 0.01 && tooLongOff < 1) chars = MD5_HEX.slice(0, 7);
   const plateOp = s.get(S.plateIn) * (1 - plateToTape);
   const showFinal = lift > 0.001;
   if (showFinal) chars = LINK;
@@ -375,11 +379,13 @@ export function Render({ s }: { s: SceneState }) {
           draw={(ctx) => {
             ctx.save();
             const n = Math.floor(CLOUD.length * clamp01(cloud * 1.05));
+            const litV = s.get(S.lit);
             for (let i = 0; i < n; i++) {
               const p = CLOUD[i];
               const tw = 0.25 + 0.2 * Math.sin(clock * 1.5 + p.tw * 40);
-              ctx.globalAlpha = tw * cloudOp;
-              ctx.fillStyle = '#9fb0cc';
+              const inside = inLit(p);
+              ctx.globalAlpha = tw * cloudOp * (inside ? 1 + 0.9 * litV : 1 - 0.75 * litV);
+              ctx.fillStyle = inside && litV > 0.01 ? mix('#9fb0cc', '#e6edf6', litV) : '#9fb0cc';
               ctx.fillRect(p.x, p.y, 1.8, 1.8);
             }
             ctx.restore();
@@ -494,7 +500,7 @@ export function Render({ s }: { s: SceneState }) {
               const x0 = BX0 + plateWidth(40) + 6 + j * 40 * 1.14;
               if (clamp01(tooLong * 3 - j * 0.08) < 0.6 || x0 + 40 > 1150) continue;
               xs.push(x0 + 20);
-              str += MD5_HEX[7 + j];
+              str += MD5_HEX[j];
             }
             return str ? (
               <text x={xs.join(' ')} y={151} fontSize={33} fontFamily={mono} fontWeight={700} fill="#ffd4dc" textAnchor="middle" dominantBaseline="middle">
@@ -609,7 +615,7 @@ export function Render({ s }: { s: SceneState }) {
               <g opacity={s.get(S.esc)}>
                 <Label x={pa.x + 10} y={pa.y - 12} text="%2B" size={34} family={mono} color={RED} weight={800} anchor="start" />
                 <Label x={pb.x + 10} y={pb.y + 22} text="%2F" size={34} family={mono} color={RED} weight={800} anchor="start" />
-                <Label x={890} y={290} text="they need escaping" size={30} color={RED} weight={700} anchor="start" />
+                <Label x={890} y={290} text="reserved in a URL" size={30} color={RED} weight={700} anchor="start" />
               </g>
             );
           })()
@@ -621,7 +627,9 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={BX0 + barBits * bpx + 66} y={barY + 2} text={done ? '0' : '÷ 62'} size={40} family={mono} weight={800} color={AMBER} anchor="middle" />
         </g>
       ) : null}
-      <Label x={1060} y={330} text={`${Math.min(STEPS, Math.max(4, Math.floor(div + (f > 0.6 ? 1 : 0))))} divisions`} size={36} weight={700} opacity={s.get(S.divCount)} />
+      <Label x={1060} y={318} text={`${Math.min(STEPS, Math.max(4, Math.floor(div + (f > 0.6 ? 1 : 0))))} divisions`} size={36} weight={700} opacity={s.get(S.divCount)} />
+      <Label x={1060} y={356} text="this example" size={26} color={SOFT} weight={600} opacity={s.get(S.divCount)} />
+      <Label x={1060} y={430} text="most hashes: 22" size={30} color={SOFT} weight={700} opacity={s.get(S.most22)} />
       <Label x={RC.x + 230} y={RC.y - RC.r - 6} text="remainder → symbol" size={30} weight={600} color={GREEN_LIT} anchor="start" opacity={s.get(S.remLab)} />
       {/* the peeled piece of the bar falling into the dial, and the picked symbol flying up to the tape */}
       {div > 0 && !done
@@ -694,6 +702,9 @@ export function Render({ s }: { s: SceneState }) {
               ) : null,
             );
           })()}
+          {s.get(S.most22) > 0.01 ? (
+            <rect x={tapeX(-1) - TS / 2} y={TY - TS / 2} width={TS} height={TS} rx={5} fill="none" stroke={SOFT} strokeWidth={2} strokeDasharray="6 5" opacity={s.get(S.most22) * (1 - clamp01(lift * 2.5))} />
+          ) : null}
           {keep > 0.01 && lift < 0.2 ? (
             <path
               d={`M${tapeX(0) - TS / 2 - 6},${TY + TS / 2 + 14} L${tapeX(0) - TS / 2 - 6},${TY + TS / 2 + 24} L${tapeX(6) + TS / 2 + 6},${TY + TS / 2 + 24} L${tapeX(6) + TS / 2 + 6},${TY + TS / 2 + 14}`}
@@ -725,7 +736,7 @@ export function Render({ s }: { s: SceneState }) {
           for (let i = 0; i < 7; i++) {
             const sx = pX - plateWidth(pS) / 2 + pS * 0.14 + i * pS * 1.14 + pS / 2;
             const u = stag(s62, i, 7, 2);
-            const x = lerp(sx, 590, power);
+            const x = lerp(sx, 610, power);
             const y = lerp(pY + pS * 0.65 + 30, 330, power);
             els.push(<Label key={`s${i}`} x={x} y={y} text="62" size={lerp(30, 90, power)} family={mono} weight={700} color={GREEN_LIT} opacity={u * (1 - power * 0.9)} />);
           }
@@ -733,45 +744,64 @@ export function Render({ s }: { s: SceneState }) {
         const big = power * (1 - smooth(clamp01(tril * 1.3)));
         if (big > 0.01) {
           els.push(
-            <text key="pow" x={620} y={336} fontSize={110} fontFamily={mono} fontWeight={800} fill={INK} textAnchor="middle" dominantBaseline="middle" opacity={big}>
+            <text key="pow" x={640} y={336} fontSize={110} fontFamily={mono} fontWeight={800} fill={INK} textAnchor="middle" dominantBaseline="middle" opacity={big}>
               62<tspan dy={-44} fontSize={60}>7</tspan>
             </text>,
           );
         }
         if (tril > 0.01) {
-          // after line 8 the two numbers tuck under the plate while the drum checks names
+          // three columns: all names, the part most hashes reach, and what we need. After line 8 they tuck to the
+          // top while the drum checks names: the first two stack on the left, the need stays on the right.
           const t = cloudOffV;
-          const lx = lerp(360, 360, t);
-          const ly = lerp(360, 232, t);
-          const rx = lerp(960, 960, t);
-          const sz = lerp(56, 30, t);
+          const litV = s.get(S.lit);
+          const need = s.get(S.need);
+          const sz = lerp(44, 30, t);
+          const sub = lerp(28, 24, t);
+          const col = (x0: number, x1: number, y0: number, y1: number) => ({ x: lerp(x0, x1, t), y: lerp(y0, y1, t) });
+          const A = col(250, 250, 330, 205);
+          const B = col(640, 250, 330, 285);
+          const C = col(1030, 1030, 330, 205);
+          const shade = (x: number, y: number, rx: number, key: string, op: number) => (
+            <ellipse key={key} cx={x} cy={y + 6} rx={lerp(rx, 0, t)} ry={90} fill={`url(#${UID}-shade)`} opacity={(1 - t) * op} />
+          );
           els.push(
             <g key="nums" opacity={1 - numsOff}>
-              <ellipse cx={lx} cy={ly + 10} rx={lerp(330, 0, t)} ry={110} fill={`url(#${UID}-shade)`} opacity={1 - t} />
-              <text x={lx} y={ly - 64} fontSize={46} fontFamily={mono} fontWeight={800} fill={INK} textAnchor="middle" dominantBaseline="middle" opacity={tril * (1 - t)}>
-                62<tspan dy={-18} fontSize={28}>7</tspan>
+              {shade(A.x, A.y, 230, 'sa', 1)}
+              <text x={A.x} y={A.y - 58} fontSize={40} fontFamily={mono} fontWeight={800} fill={INK} textAnchor="middle" dominantBaseline="middle" opacity={tril * (1 - t)}>
+                62<tspan dy={-16} fontSize={24}>7</tspan>
               </text>
-              <Label x={lx} y={ly} text="3,521,614,606,208" size={sz} family={mono} weight={800} opacity={tril} />
-              <Label x={lx} y={ly + lerp(50, 32, t)} text="≈ 3.5 trillion names" size={lerp(30, 24, t)} color={SOFT} opacity={tril} />
+              <Label x={A.x} y={A.y} text="3,521,614,606,208" size={lerp(38, 30, t)} family={mono} weight={800} opacity={tril} />
+              <Label x={A.x} y={A.y + lerp(44, 32, t)} text="≈ 3.5 trillion names" size={sub} color={SOFT} opacity={tril} />
             </g>,
           );
-          const need = s.get(S.need);
+          if (litV > 0.01) {
+            els.push(
+              <g key="most" opacity={litV * (1 - numsOff)}>
+                {shade(B.x, B.y, 200, 'sb', 1)}
+                {cloudOp > 0.01 ? (
+                  <rect x={LIT.x0} y={LIT.y0} width={LIT.x1 - LIT.x0} height={LIT.y1 - LIT.y0} rx={8} fill="none" stroke={SOFT} strokeWidth={1.5} strokeDasharray="6 6" opacity={cloudOp * 0.7} />
+                ) : null}
+                <Label x={B.x} y={B.y} text="≈ 0.44 trillion" size={sz} family={mono} weight={800} />
+                <Label x={B.x} y={B.y + lerp(44, 32, t)} text="most hashes" size={sub} color={SOFT} />
+              </g>,
+            );
+          }
           if (need > 0.01) {
             els.push(
               <g key="need" opacity={need * (1 - numsOff)}>
-                <ellipse cx={rx} cy={ly + 10} rx={lerp(260, 0, t)} ry={110} fill={`url(#${UID}-shade)`} opacity={1 - t} />
-                <Label x={rx} y={ly} text="360,000,000" size={sz} family={mono} weight={800} color={GREEN_LIT} />
-                <Label x={rx} y={ly + lerp(50, 32, t)} text="needed in 3 years" size={lerp(30, 24, t)} color={SOFT} />
+                {shade(C.x, C.y, 200, 'sc', 1)}
+                <Label x={C.x} y={C.y} text="360,000,000" size={sz} family={mono} weight={800} color={GREEN_LIT} />
+                <Label x={C.x} y={C.y + lerp(44, 32, t)} text="needed in 3 years" size={sub} color={SOFT} />
               </g>,
             );
             if (cloudOp > 0.01) {
               const pulse = 1 + 0.25 * Math.sin(clock * 4);
               els.push(
                 <g key="ours" opacity={cloudOp * need}>
-                  <Glow uid={UID} kind="gGreen" x={NEED.x} y={NEED.y + 160} r={40 * pulse} />
-                  <circle cx={NEED.x} cy={NEED.y + 160} r={3.5} fill={GREEN_LIT} />
-                  <circle cx={NEED.x} cy={NEED.y + 160} r={18 * pulse} fill="none" stroke={GREEN_LIT} strokeWidth={2} />
-                  <line x1={NEED.x - 14} y1={NEED.y + 146} x2={rx - 40} y2={ly + 74} stroke={GREEN_LIT} strokeWidth={1.5} strokeOpacity={0.7} />
+                  <Glow uid={UID} kind="gGreen" x={NEED.x} y={NEED.y} r={40 * pulse} />
+                  <circle cx={NEED.x} cy={NEED.y} r={3.5} fill={GREEN_LIT} />
+                  <circle cx={NEED.x} cy={NEED.y} r={16 * pulse} fill="none" stroke={GREEN_LIT} strokeWidth={2} />
+                  <line x1={NEED.x + 16} y1={NEED.y - 8} x2={C.x - 60} y2={C.y + 62} stroke={GREEN_LIT} strokeWidth={1.5} strokeOpacity={0.7} />
                 </g>,
               );
             }

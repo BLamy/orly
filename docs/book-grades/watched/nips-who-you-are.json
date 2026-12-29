@@ -1,0 +1,387 @@
+{
+ "slug": "nips-who-you-are",
+ "title": "Who You Are",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "27bf49406c3763d9",
+ "watchedAt": "2026-12-29T09:07:12.012Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "The figures hold. In ch2 0:31–0:52 the 256 bits regroup into 52 five-bit numbers that match the key bit for bit, and the letters on screen (8, 0, c, v, v, 0) spell the npub's opening. The NIP-24, NIP-05 and NIP-39 quotes support their lines. Held back by ch5 0:25, where 'every proof contains the same sentence' overstates NIP-39, which says a proof SHOULD carry that text and that older proofs word it differently. Also held back by ch1 1:18 and ch5 1:25, 'the key never changes', which is stated without what a leaked key costs.",
+  "depth": "Concrete mechanisms: the 256 bits regrouped into 52 five-bit numbers with one padded bit (ch2 0:31), the TLV types with a 23-byte relay length (ch2 1:14), the well-known HTTP lookup and the no-redirect rule (ch3 0:13), petname paths (ch4 0:49), and the replace-and-unfollow edge (ch4 0:36 to 0:49). Held back because 'signed' is never explained (ch1 0:14 to 0:25): nothing shows how a signature is checked, so the seal stays a sticker.",
+  "clarity": "Ch2 defines bech32 well: 'five bits per letter' and 'exactly thirty-two letters' land on screen. But 'nip' (ch1 0:38) and 'relay' (ch1 1:05) are used before anyone says what they are, and the crossed-out kind 0 card in ch5 at 0:07 is never explained. Ch2 1:07-1:36 packs three new terms into each line.",
+  "story": "A clear arc. The title question 'who you are' (ch1 0:00) is answered in ch5 1:25 with 'you are your key; the rest is a coat', and every chapter ends on a 'next:' that the following chapter pays off. The repeated list recaps drag a little in the middle, but the closing line lands and the coat metaphor holds across all five chapters.",
+  "visual": "The strongest frames carry the idea: the 256-bit grid being regrouped (ch2 0:16 to 0:40), the numbers turning into letters (ch2 0:42 to 0:52), the replace-and-unfollow sequence (ch4 0:38 to 0:49), and the red X at the door (ch2 1:30). Held back by low-contrast labels (ch3 0:36 relays, ch4 1:08 'anyone can read it'), a leftover ghost card under the relay (ch1 1:14), and small italic 'made-up' labels that are hard to read.",
+  "sync": "Named things land quickly. Labels appear 0.1–0.7 s after their word, and the proof cards, the match check and the dropped relay all change when the narrator names them. Two small lags: the byte count in ch1 0:02–0:05 reaches 32 about two seconds after 'thirty-two' is said, and the npub appears on the ch5 proof cards at 0:27, before 'followed by this key's n pub' at about 0:33.",
+  "sound": "Chapter pace runs 140 to 152 wpm, inside the band; loudness is steady at about -17.4 LUFS; no slips in any line. Identifiers are spoken for the ear ('nip nineteen', 'kind ten thousand eleven', 'bech thirty two', 'n pub'). Held back by ch2, whose lines run 150 to 177 wpm and usually 172, above the 170 top of the band.",
+  "curiosity": "The coats metaphor and the 'key never changes' hook give a clear mental model to take away. The chapter-end hooks ('next: npub', 'next: who you follow', the 'proof on other sites?' ring) pull the viewer forward, and 'you are your key; the rest is a coat' is quotable enough to repeat."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "'The key underneath never changes' is offered as a feature with no cost. If the private key leaks, the identity leaks with it, and the book never says so. Ch5 closes on 'guard it' without giving the consequence.",
+   "fix": "Add one line on what a leaked key means for the identity. Before saying what can or cannot be done about it, check the spec for any key-migration NIP.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'Nostr' and 'NIP' are used from the first line and never explained, so a newcomer does not know what kind of thing the protocol is or what a NIP is. 'Relay' is first spoken at 1:05 with no definition beyond the box.",
+   "fix": "Add one spoken line at 0:00: nostr is an open protocol where identities are keys and relays pass signed events around; a NIP is one of its spec documents. Name the relay in the same line.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "The book rests on 'signed by the key', but no line or frame shows how a signature is checked. The seal is a sticker on the card, so a viewer cannot tell what makes a signed event trustworthy.",
+   "fix": "Add one beat in which a client checks the signature against the pubkey and a changed byte fails the check.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The 'deprecated = ignore it' arrows land on the current name and display_name rows. The struck-out displayName and username labels sit off the card, so a viewer could read display_name as the deprecated key.",
+   "fix": "Show the camel-case keys inside the card and point the arrows at them, so no arrow lands on name or display_name.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The narration says every proof contains the same sentence. NIP-39 says a proof SHOULD carry that text and notes that proofs made under earlier versions use different text, so 'every' overstates the spec.",
+   "fix": "Say the spec asks each proof to carry the sentence, and that older proofs word it differently, so clients still have to accept them.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The concentric 'coats' recap is drawn five times (ch1 1:21, ch2 1:36, ch3 1:18, ch4 1:13, ch5 1:00). Each one restates the narration's list in labelled boxes, so the picture repeats the caption and adds no new idea.",
+   "fix": "Keep one full recap in ch5. In the other chapters show only the new coat arriving on the existing key, or drop the ring diagram.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The narration and the frame say every proof contains the same sentence. NIP-39 says a proof SHOULD carry it, and earlier proofs use other wording, so a viewer would take every existing proof to read this way.",
+   "fix": "Say that newer proofs should carry the sentence and that older ones word it differently.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The narration says every proof contains the same sentence. NIP-39 says proofs SHOULD carry that text and that proofs made under earlier versions use different text, so the claim overstates the spec.",
+   "fix": "Say each proof should carry that sentence, and that proofs made under older versions of NIP-39 use different text.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The byte counter counts up from 0 through 2, 15 and 29 before reaching 32 at about 0:05. 'Thirty-two' is spoken around 0:02, so the number lands about two seconds late.",
+   "fix": "Show 32 as the narrator says 'thirty-two', or count faster so the number lands with the word.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "'Standardized' overstates NIP-24, whose quoted text says it 'keeps track of' extra optional fields.",
+   "fix": "Use 'documented' or 'wrote down'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The banner is called 'wide', but the spec's size, about 1024x768, is 4:3, and the frame draws a 4:3 box.",
+   "fix": "Drop 'wide', or say the spec's size and let the picture match it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "A ghost card sits under the relay at 1:14 (frame 74.4 s), and the relay disappears around 1:18, so 'relays must keep the newest' loses its picture.",
+   "fix": "Remove the ghost and keep the relay on screen while the old card is discarded.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'The key underneath never changes' is stated as fact, but no quote supports it. Line 6 cites NIP-EE, which concerns a separate signing key for group messages.",
+   "fix": "Cite NIP-01 for the identity key, or soften the line to say nothing about rotation.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The byte counter shows 8 while the narrator says 'thirty-two' at about 2.5 s, and reaches 32 only at about 5 s, roughly 2.5 s after the word.",
+   "fix": "Finish the count by about 2.5 s, or start at 32 and fill the bar, so the number is right when 'thirty-two' is said.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "NIP-24 is described as having 'standardized' the extra fields. The quoted text says it keeps track of fields that are not defined elsewhere but have become de facto standards, so it documents them rather than standardizing them.",
+   "fix": "Say NIP-24 wrote down the extra fields clients had already been using.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'Relay' is used here for the first time and 'nip' was used at 0:38, but neither is explained, so a newcomer has no idea what a relay is or what a NIP is.",
+   "fix": "Define relay and NIP in one sentence the first time each is used.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Chapter 2 lines run 150 to 177 wpm, usually 172, above the 170 top of the band. The fastest lines are the dense ones.",
+   "fix": "Add a pause before the dense lines or trim words so the fastest lines fall under 170 wpm.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'If the host is kind' uses 'kind' in the sense of generous, but the book has used 'kind' for event kinds since ch1 (kind 0, kind 3, kind 10011). A newcomer may stumble.",
+   "fix": "Say 'if the host offers one' or 'if the host includes relays'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The stage goes blank for about a second between the GET request and the nostr.json card. It reads as a dropout.",
+   "fix": "Keep the request arrow or the server on screen until the card slides in.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The relays map labels ('relays: recommended, not required' and 'wss://relay.example.com') are drawn in faded, low-contrast colour and are hard to read.",
+   "fix": "Raise the contrast of the relay labels to full opacity.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'Plain web requests, no special infrastructure' omits that browser-based clients need a CORS header on the file and that fetchers must ignore redirects, both in the cited NIP-05 text.",
+   "fix": "Add a line saying browser apps need a CORS header and that redirects are ignored.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The relays block is faded or dim at first, is readable only for about two seconds, and has faded to an empty card by 0:40, so the last frame of the line shows nothing.",
+   "fix": "Hold the relays block on screen until the line ends at 0:40 instead of fading it out at 0:39.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The follow arrows to david and frank run almost on top of each other, so they read as one doubled line.",
+   "fix": "Offset the two arrows or move frank's node so the paths separate.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The arrow from you to frank runs through david's node, which reads as a second arrow to david.",
+   "fix": "Curve the arrow to frank around david's node.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "After the relay is shown as 'dropped', the second new device still displays the graph for about a second, which contradicts the 'nothing returns' message that follows.",
+   "fix": "Clear the second device's graph as soon as its request goes to the dropped relay, so nothing shows when 'dropped' appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The narration says a new kind-3 list 'must always carry every follow'. NIP-02 says a new list 'should contain all entries'.",
+   "fix": "Change 'must' to 'should' to match NIP-02.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The arrows to david and frank overlap near david, so for a moment they look like one double-thick arrow and the new follow is hard to read.",
+   "fix": "Offset the two arrows so they do not overlap.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The line about guarding the key is backed by a quote from NIP-EE, an MLS messaging spec, about a separate signing key. That quote does not support the identity claim; NIP-01's 'each user has a keypair' does.",
+   "fix": "Cite NIP-01 for the keypair and drop NIP-EE from this line.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The alphabet is counted as one of 'five layers of claims', but ch4 says the name and alphabet 'only lead to this key', and ch5 itself says every layer but the alphabet can change. The alphabet is not a claim.",
+   "fix": "Call the alphabet an encoding, not a claim, or change the count to four claims plus the encoding.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The npub appears on all three proof cards before the narration names it ('followed by this key's n pub', about 0:33).",
+   "fix": "Hold the npub back until the narration says it, or let the cards show only the sentence until then.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "An unlabelled white bar sits across the alphabet ring from about 1:17 to 1:25, while 'every layer but the alphabet' is said. Nothing says what it means.",
+   "fix": "Label it as the fixed layer, or remove it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "A white bar covers the alphabet ring at 1:17 and again at 1:25 (frames 77 s and 85 s). It looks like a rendering artifact.",
+   "fix": "Remove the bar or make it a deliberate, labelled highlight.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The kind 0 card is crossed out with a red X, which implies proofs are kept out of the profile, but no line says so.",
+   "fix": "Add a caption: 'proofs are not in kind 0'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The clock icons beside each proof are not explained, so the durability point has no visual key.",
+   "fix": "Label the icons, for example 'checked when you look'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'Five layers of claims' counts the alphabet, which the book elsewhere calls an encoding that never changes and so is not a claim.",
+   "fix": "Say 'five layers: four claims and an alphabet', or drop the count.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The kind 0 card is crossed out with a red X, but nothing says why the profile is absent from the proof.",
+   "fix": "Caption it 'profile, not a proof', or narrate why kind 0 is not used for proofs.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:40-0:52: the 256 bits are regrouped into 52 five-bit numbers, each number is mapped through the bech32 alphabet, and the letters spell 80cvv0, which is then read aloud as 'you can read it aloud'. The picture carries the idea with real numbers that match the key, and a friend can check them.",
+ "confidence": "High on the on-screen content (I read all 26 frame pages and all 11 per-second sheets) and on the quoted sources, which I took as the program's matches rather than re-fetching the specs. Medium on sound: I judged it from the measurements and did not listen, and ch4 has three time-stretched lines I cannot hear. Not checked: the nprofile example string at ch2 1:20-1:22 and the proof IDs at ch5 0:22-0:26. I did not open the grader-*.jsonl files in the folder, so this grade comes from the evidence alone.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 6.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The figures hold. In ch2 0:31–0:52 the 256 bits regroup into 52 five-bit numbers that match the key bit for bit, and the letters on screen (8, 0, c, v, v, 0) spell the npub's opening. The NIP-24, NIP-05 and NIP-39 quotes support their lines. Held back by ch5 0:25, where 'every proof contains the same sentence' overstates NIP-39, which says a proof SHOULD carry that text and that older proofs word it differently. Also held back by ch1 1:18 and ch5 1:25, 'the key never changes', which is stated without what a leaked key costs.",
+   "depth": "The mechanics are real: the bit regrouping, the nprofile TLV boxes, the petname chain, the replace-and-drop edge in ch4 0:36–0:49, and the deleted tweet in ch5 0:48. It stays a tour, though. Nothing goes beyond the quoted numbers, and it never says what a leaked key costs (ch1 1:18, ch5 1:25), which is the main trade-off of the whole design.",
+   "clarity": "Ch2 is the model: one idea per beat, numbers spelled out, and a payoff a newcomer can follow. Held back by ch1 0:00, where 'nostr' and 'NIP' are used from the first line and never explained, and where 'relay' is first spoken at 1:05 with no definition beyond the box. Also ch3 0:27, 'if the host is kind', reuses the word that has meant an event kind since ch1 (kind 0, kind 3, kind 10011).",
+   "story": "A clear arc. The title question 'who you are' (ch1 0:00) is answered in ch5 1:25 with 'you are your key; the rest is a coat', and every chapter ends on a 'next:' that the following chapter pays off. The repeated list recaps drag a little in the middle, but the closing line lands and the coat metaphor holds across all five chapters.",
+   "visual": "The strongest frames show a process: the 256-bit grid regrouping and the alphabet spelling the npub (ch2 0:31–0:52), the GET to nostr.json (ch3 0:13–0:27), the dropped relay answering with a '?' device (ch4 1:03–1:13), and the match check and deleted tweet in ch5. Held back by the concentric 'coats' recap, drawn five times (ch1 1:21, ch2 1:36, ch3 1:18, ch4 1:13, ch5 1:00). Each one restates the narration's list in labelled boxes, so the picture adds nothing the caption does not.",
+   "sync": "Named things land quickly. Labels appear 0.1–0.7 s after their word, and the proof cards, the match check and the dropped relay all change when the narrator names them. Two small lags: the byte count in ch1 0:02–0:05 reaches 32 about two seconds after 'thirty-two' is said, and the npub appears on the ch5 proof cards at 0:27, before 'followed by this key's n pub' at about 0:33.",
+   "sound": "The measured pace sits in band (140–151 wpm overall, lines 128–178), with no slips. The script is written for the ear: 'nip nineteen', 'bob dot example', 'kind ten thousand eleven', 'bech thirty two'. There is no music to balance. Pauses are used, and the longest one (1.94 s, ch2) falls where a viewer needs time to read the stage.",
+   "curiosity": "The coats metaphor and the 'key never changes' hook give a clear mental model to take away. The chapter-end hooks ('next: npub', 'next: who you follow', the 'proof on other sites?' ring) pull the viewer forward, and 'you are your key; the rest is a coat' is quotable enough to repeat."
+  },
+  {
+   "accuracy": "Most claims trace to a quote, and the bech32 arithmetic holds: ch2 0:31 to 0:52 maps 7, 15, 24, 12, 12, 15 to 8, 0, c, v, v, 0, matching the npub. Held back by ch5 0:25, which says every proof contains the same sentence, while NIP-39 only says a proof SHOULD carry it and older proofs use other wording. Also ch1 0:40 says NIP-24 'standardized' the extras, but the quoted text says it 'keeps track of' them.",
+   "depth": "Concrete mechanisms: the 256 bits regrouped into 52 five-bit numbers with one padded bit (ch2 0:31), the TLV types with a 23-byte relay length (ch2 1:14), the well-known HTTP lookup and the no-redirect rule (ch3 0:13), petname paths (ch4 0:49), and the replace-and-unfollow edge (ch4 0:36 to 0:49). Held back because 'signed' is never explained (ch1 0:14 to 0:25): nothing shows how a signature is checked, so the seal stays a sticker.",
+   "clarity": "Terms are defined before use (hex, npub, kind, petname), each beat carries one idea, and the coat metaphor stays consistent across all five chapters. Held back a little by the dense ch2 1:00 line 'Map each five-bit number through that alphabet' and by 'signed' going unexplained at ch1 0:14.",
+   "story": "A clear arc runs profile, encoding, name, graph, proof. Each chapter ends with a 'next' cue that the next one pays off (ch2 1:36, ch3 1:18, ch4 1:13). The open question 'who runs it? not shown' (ch3 0:48) is planted and left open on purpose. The closing line 'You are your key; the rest is a coat' (ch5 1:25) lands. Held back slightly by the same ring diagram recapped at the end of every chapter.",
+   "visual": "The strongest frames carry the idea: the 256-bit grid being regrouped (ch2 0:16 to 0:40), the numbers turning into letters (ch2 0:42 to 0:52), the replace-and-unfollow sequence (ch4 0:38 to 0:49), and the red X at the door (ch2 1:30). Held back by low-contrast labels (ch3 0:36 relays, ch4 1:08 'anyone can read it'), a leftover ghost card under the relay (ch1 1:14), and small italic 'made-up' labels that are hard to read.",
+   "sync": "Labels appear 0.1 to 0.7 s after the word; the count-ups track the narration (64 hex characters at 0:05 in ch2); '3 green checks' lands at 0:44 in ch5 and the drop to 2 at 0:53 matches 'delete the tweet'. Nothing stays still for long. Held back only by transition ghosts (ch1 1:14) and a white bar over the alphabet ring (ch5 1:17 and 1:25).",
+   "sound": "Chapter pace runs 140 to 152 wpm, inside the band; loudness is steady at about -17.4 LUFS; no slips in any line. Identifiers are spoken for the ear ('nip nineteen', 'kind ten thousand eleven', 'bech thirty two', 'n pub'). Held back by ch2, whose lines run 150 to 177 wpm and usually 172, above the 170 top of the band.",
+   "curiosity": "It leaves sharp open questions: 'who runs it? not shown' (ch3 0:48), 'the name can move' (ch3 1:05), and 'relay dropped it: nothing returns' (ch4 1:11). It also hands over a model a viewer can check by hand: the first six npub characters follow from the key's bits (ch2 0:31 to 0:52). A viewer would want to open the spec."
+  },
+  {
+   "accuracy": "The core technical content checks out. In ch2 at 0:40-0:52 the 52 five-bit groups (7, 15, 24, ...) regroup the key's 256 bits and reproduce the NIP-19 example npub 80cvv07tjdr..., and the NIP-05, NIP-02 and NIP-39 rules are quoted accurately. Overstatements cost points: ch5 at 0:25 says every proof contains the same sentence, but NIP-39 says proofs SHOULD carry it and older proofs use different text; ch4 at 0:36 says a new kind-3 list 'must' carry every follow, where NIP-02 says 'should'.",
+   "depth": "Real values carry the mechanics: the bit regrouping in ch2 0:14-0:52, the nprofile type-length-value boxes at 1:14-1:22, the petname chain david.erin in ch4 0:49-1:02, and NIP-05's identification-not-verification point at ch3 0:40. Held back by gaps an expert would notice: ch1 0:14 says 'signed' without showing how a signature ties the event to the key, and ch3 0:13 omits the CORS and no-redirect rules that browser fetchers must follow.",
+   "clarity": "Ch2 defines bech32 well: 'five bits per letter' and 'exactly thirty-two letters' land on screen. But 'nip' (ch1 0:38) and 'relay' (ch1 1:05) are used before anyone says what they are, and the crossed-out kind 0 card in ch5 at 0:07 is never explained. Ch2 1:07-1:36 packs three new terms into each line.",
+   "story": "The strongest part of the book. The coat metaphor counts up across the chapters ('two coats so far' ch2 1:36, 'three coats now' ch3 1:18, a graph added ch4 1:13), ch4's 'one kind of claim remains' is paid off in ch5 0:00, and the closing line 'You are your key; the rest is a coat' is one a viewer keeps. Docked slightly for counting the alphabet as one of 'five layers of claims' at ch5 1:00, though the book itself calls it an encoding that never changes.",
+   "visual": "Most frames read without the caption: the 5-bit grid and letter mapping (ch2 0:31-0:52), the npub bounced at the door (ch2 1:27-1:37), and the match check (ch3 0:46). Held back by the ch1 'deprecated = ignore it' arrows at 0:57, which land on the current name and display_name rows rather than the struck-out camel-case keys; by the ch4 second device still showing the graph after 'dropped' (1:10); by the ch3 relays block fading out before its line ends (0:36-0:40); and by the same coat-ring image reused through most of the five chapters, which goes monotonous.",
+   "sync": "Labels land close to their words, with a median of 0.1 to 0.7 s by the measure, and no number shows early. Two exceptions. In ch1 at 0:00-0:05 the byte counter reads 8 when 'thirty-two' is spoken at about 2.5 s and does not reach 32 until about 5 s. In ch4 at 1:10 the graph lingers on the second device about a second after the relay is shown dropping it.",
+   "sound": "Pace runs 140-152 wpm per chapter, no slips were heard, peaks sit at -1.6 to -1.9 dB, and loudness is steady at -17.3 to -17.4 LUFS. The script is written for the ear: 'n pub', 'nip nineteen', 'bob dot example' and 'bech thirty two' are all spoken as they should be. The only hold-back is ch4, where three lines hurried and were time-stretched before measuring, so a listener hears a stretched voice in those lines.",
+   "curiosity": "'The name is decoration' (ch3 1:15), 'follow the key, not the name', and 'one question left: how does this key prove it is you' (ch5 0:00) all pull the viewer forward. Docked because the book never points to the spec text or to code, and its last line closes the loop rather than opening a new question."
+  }
+ ]
+}

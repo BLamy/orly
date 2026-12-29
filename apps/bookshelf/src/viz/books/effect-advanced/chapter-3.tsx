@@ -147,6 +147,11 @@ function buildScene() {
     tl.tween(P, n + 1, { at: at0 + 0.5, dur: 0.3, ease: ease.move });
     rd.slice(0, 3).forEach((ch, i) => tl.tween(ch, n + 1, { at: at0 + 0.75 + i * 0.25, dur: 0.6, ease: ease.move }));
   }
+  const names = [
+    vis(tl, 'nm0', voice.on(4, 'placed') - 0.1, voice.at(5) - 0.2),
+    vis(tl, 'nm1', voice.on(4, 'captured') - 0.1, voice.at(5) - 0.2),
+    vis(tl, 'nm2', voice.on(4, 'shipped') - 0.1, voice.at(5) - 0.2),
+  ];
   const sameOrder = vis(tl, 'sameOrder', voice.on(4, 'in publish order'), voice.at(5) - 0.2);
   const replayGlow = tl.channel('replayGlow', 0);
   tl.tween(replayGlow, 1, { at: voice.on(4, 'replay ring'), dur: 2.2, ease: ease.linear });
@@ -154,7 +159,9 @@ function buildScene() {
   // line 5: billing falls behind
   const bSleep = tl.channel('bSleep', 0);
   tl.tween(bSleep, 1, { at: voice.on(5, 'billing'), dur: 0.6, ease: ease.enter });
-  const counter = vis(tl, 'counter', voice.on(5, 'backlog'), voice.at(8) - 0.2);
+  // the counter leaves as the parked publish lands: 256, 255 as billing takes one, then the publish fills it again
+  const counter = vis(tl, 'counter', voice.on(5, 'backlog'), voice.on(7, 'slides'), 0.5, 0.3);
+  const band = vis(tl, 'band', voice.on(5, 'backlog'), voice.at(8) - 0.2);
   for (const [n, word] of [
     [3, 'grows'],
     [4, 'event'],
@@ -178,12 +185,12 @@ function buildScene() {
   tl.tween(waitFly, 1, { at: voice.on(6, 'next publish') - 0.2, dur: 0.7, ease: ease.move });
   const parked = tl.channel('parked', 0);
   tl.tween(parked, 1, { at: voice.on(6, 'parks'), dur: 0.4, ease: ease.enter });
+  const slowest = vis(tl, 'slowest', voice.on(6, 'parks') + 0.1, voice.on(7, 'Backpressure') - 0.4, 0.5, 0.4);
   const tags = [vis(tl, 'tagD', voice.on(6, 'dropping'), voice.at(7) - 0.1), vis(tl, 'tagS', voice.on(6, 'sliding'), voice.at(7) - 0.1)];
 
   // line 7: one take, the publish slides home
   tl.tween(rd[1], 4, { at: voice.on(7, 'takes'), dur: 0.5, ease: ease.move });
   tl.tween(bSleep, 0, { at: voice.on(7, 'takes') - 0.2, dur: 0.4, ease: ease.move });
-  tl.tween(rd[1], 6, { at: voice.on(7, 'slides') - 0.3, dur: 0.5, ease: ease.move });
   tl.tween(waitFly, 2, { at: voice.on(7, 'slides'), dur: 0.5, ease: ease.move });
   tl.tween(P, 260, { at: voice.on(7, 'slides') + 0.35, dur: 0.3, ease: ease.move });
   tl.tween(parked, 0, { at: voice.on(7, 'slides') + 0.2, dur: 0.4, ease: ease.move });
@@ -195,6 +202,7 @@ function buildScene() {
   tl.tween(fly, 260.999, { at: moves, dur: 0.5, ease: ease.move });
   tl.tween(flyOn, 0, { at: moves + 0.5, dur: 0.1, ease: ease.linear });
   tl.tween(P, 261, { at: moves + 0.45, dur: 0.3, ease: ease.move });
+  tl.tween(rd[1], 5, { at: moves + 0.45, dur: 0.3, ease: ease.move }); // billing takes the next one as it lands: still full
   tl.tween(rd[0], 261, { at: moves + 0.7, dur: 0.4, ease: ease.move });
   tl.tween(rd[2], 261, { at: moves + 0.8, dur: 0.4, ease: ease.move });
   const bp = vis(tl, 'bp', voice.on(7, 'Backpressure'), voice.at(8) - 0.2);
@@ -249,7 +257,7 @@ function buildScene() {
 
   return {
     tl, life, rack0, cons0, ev0, subIn, ringIn, pubIn, ev0Fly, burst, capLbl, cells, replay, code, scope, threads, needles,
-    ownPos, compete, competeX, P, rd, fly, flyOn, tIn, tOut, sameOrder, replayGlow, bSleep, counter, caught, sped,
+    names, slowest, band, ownPos, compete, competeX, P, rd, fly, flyOn, tIn, tOut, sameOrder, replayGlow, bSleep, counter, caught, sped,
     waitFly, parked, tags, bp, lost0, late, lateNeedle, future, rep, repLbl, lay, crowdOut, pipe, line1, svc, methods,
     handOff, broad, tug, tugLbl, tx,
   };
@@ -344,7 +352,7 @@ export function Render({ s }: { s: SceneState }) {
       }
     }
     // the backlog band (billing), inside the ring
-    const bs = Math.max(v(S.bSleep), v(S.counter) * (P - rd[1] > 0.5 ? 1 : 0));
+    const bs = Math.max(v(S.bSleep), v(S.band) * (P - rd[1] > 0.5 ? 1 : 0));
     const backlog = P - rd[1];
     if (bs > 0.01 && backlog > 0.05) {
       const a0 = thetaOf(rd[1] - 0.5);
@@ -366,7 +374,7 @@ export function Render({ s }: { s: SceneState }) {
     </g>,
   );
   over.push(
-    <Label key="hubL" x={lay.x - (R + 40) * lay.k * 0.72} y={lay.y + (R + 40) * lay.k * 0.72} size={36} weight={750} color={PURPLE_LIT} opacity={span(ringIn, 0.3, 1) * (1 - v(S.bp)) * (1 - v(S.code))}>
+    <Label key="hubL" x={lay.x - 180 * lay.k} y={lay.y + 205 * lay.k} anchor="end" size={36} weight={750} color={PURPLE_LIT} opacity={span(ringIn, 0.3, 1) * (1 - v(S.bp)) * (1 - v(S.code))}>
       PubSub
     </Label>,
   );
@@ -565,6 +573,18 @@ export function Render({ s }: { s: SceneState }) {
       </Label>,
     );
   }
+  // line 4: the order's three events, named, in the order they went in
+  S.names.forEach((ch, k) => {
+    const a = v(ch);
+    if (a > 0.01) {
+      els.push(<EventTile key={`nm${k}`} x={c.x} y={c.y - 58 + k * 58 + (1 - a) * -10} name={EVENTS[k]} size={22} opacity={a * crowd} />);
+    }
+  });
+  over.push(
+    <Label key="slowest" x={lay.x} y={lay.y - (R + 62)} size={32} color={AMBER} opacity={v(S.slowest)}>
+      the slowest reader sets the pace
+    </Label>,
+  );
   const ctr = v(S.counter);
   if (ctr > 0.01) {
     const back = Math.max(0, Math.round(P - rd[1]));
@@ -584,7 +604,7 @@ export function Render({ s }: { s: SceneState }) {
     );
     over.push(
       <Label key="sped" x={c.x} y={c.y + 104} size={24} color={SOFT} opacity={v(S.sped)}>
-        sped up
+        skipping ahead
       </Label>,
     );
   }
@@ -593,7 +613,7 @@ export function Render({ s }: { s: SceneState }) {
     const a = thetaOf(P - 25);
     const p = toStage(polar(0, 0, R + 84, a).x, polar(0, 0, R + 84, a).y);
     over.push(
-      <Label key="rpL" x={p.x} y={p.y} size={28} color="#e9d5ff" opacity={rpLbl * (1 - v(S.bp))}>
+      <Label key="rpL" x={p.x} y={p.y} size={28} color="#e9d5ff" opacity={rpLbl * (1 - v(S.bp)) * (1 - v(S.slowest))}>
         replay: 50
       </Label>,
     );
@@ -620,7 +640,7 @@ export function Render({ s }: { s: SceneState }) {
     </Label>,
   );
   over.push(
-    <Label key="lost0" x={PUB.x} y={PUB.y + 70} size={30} weight={700} color={GREEN} opacity={v(S.lost0) * crowd}>
+    <Label key="lost0" x={PUB.x} y={PUB.y + 72} size={34} weight={800} color="#6ee7b7" opacity={v(S.lost0) * crowd}>
       lost: 0
     </Label>,
   );
@@ -720,13 +740,15 @@ export function Render({ s }: { s: SceneState }) {
   if (tug > 0.01) {
     const cx = 900;
     const cy = 300;
-    const wob = Math.sin(t * 3.1) * 10;
+    // they pull in turn: the tile is dragged one way, then the other, and the pulling arm lights
+    const pullAB = Math.sin((t - voice.on(11, 'state')) * 2.4);
+    const wob = pullAB * 34;
     const fa = { x: 720, y: 170 };
     const fb = { x: 1100, y: 170 };
     els.push(
       <g key="tug" opacity={tug}>
-        <line x1={fa.x + 60} y1={fa.y + 26} x2={cx - 30 + wob} y2={cy - 40} stroke={mix('#60a5fa', '#fb7185', 0.4)} strokeWidth={5} strokeLinecap="round" />
-        <line x1={fb.x - 60} y1={fb.y + 26} x2={cx + 30 + wob} y2={cy - 40} stroke={mix('#60a5fa', '#fb7185', 0.4)} strokeWidth={5} strokeLinecap="round" />
+        <line x1={fa.x + 60} y1={fa.y + 26} x2={cx - 30 + wob} y2={cy - 40} stroke={mix('#60a5fa', '#fb7185', clamp01(-pullAB))} strokeWidth={4 + 4 * clamp01(-pullAB)} strokeLinecap="round" />
+        <line x1={fb.x - 60} y1={fb.y + 26} x2={cx + 30 + wob} y2={cy - 40} stroke={mix('#60a5fa', '#fb7185', clamp01(pullAB))} strokeWidth={4 + 4 * clamp01(pullAB)} strokeLinecap="round" />
         <Tile x={cx + wob} y={cy} v={1} s={120} text="100" glow={1} />
         <Fiber uid={UID} x={fa.x} y={fa.y} name="fiber A" w={180} h={58} size={24} phase={t * 0.8} />
         <Fiber uid={UID} x={fb.x} y={fb.y} name="fiber B" w={180} h={58} size={24} phase={t * 0.8 + 1} />

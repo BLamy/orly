@@ -1,0 +1,1238 @@
+{
+ "version": 1,
+ "slug": "wasm-vm-loop",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Claim Is Not Evidence",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "This is a full processor emulator in Rust, built by an agent loop. Seven hundred sixty tasks sit in one ordered queue, worked one at a time.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "tasks/QUEUE.md, header",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/QUEUE.md",
+       "lines": "5",
+       "quote": "559 / 760 tasks verified"
+      },
+      {
+       "label": "README, first line",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "README.md",
+       "lines": "21",
+       "quote": "A from-scratch virtual machine in Rust"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "A worker takes the highest-priority task whose dependencies are all verified, reads its task file, and works it.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "tasks/README.md, priority queue",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "29-30",
+       "quote": "taking the highest-priority task whose depends_on are all verified"
+      },
+      {
+       "label": "AGENTS.md, worker protocol step 1",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "155",
+       "quote": "Read the whole task file"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "An implementer being satisfied is a claim, and every other rule in AGENTS.md serves that one rule.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, the one rule",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "9",
+       "quote": "An implementer being satisfied is a claim"
+      },
+      {
+       "label": "AGENTS.md, the one rule",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "12",
+       "quote": "Every other rule in this file serves that one"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A deterministic recording of the run that satisfied the implementer is evidence, and the evidence of record is the guest trace of every retired guest instruction.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, policy update 2026-09-01",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "199",
+       "quote": "no rr trace is required for any task"
+      },
+      {
+       "label": "AGENTS.md, policy update 2026-09-01",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "200",
+       "quote": "evidence of record is the guest layer"
+      },
+      {
+       "label": "AGENTS.md, evidence layers table",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "212",
+       "quote": "every retired guest instruction, architectural state digests"
+      },
+      {
+       "label": "rr project page, what it records",
+       "url": "https://rr-project.org/",
+       "quote": "captures all inputs to those processes from the kernel"
+      },
+      {
+       "label": "rr project page, what replay preserves",
+       "url": "https://rr-project.org/",
+       "quote": "rr replay guarantees that execution preserves instruction-level control flow"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The doctrine is to show the session where the claim worked, in full, so that anyone can interrogate it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, the one rule",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "18-19",
+       "quote": "here is the session where it worked, in full; interrogate it"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Every task moves through pending, in progress and implemented, and the worker stops at implemented.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, task lifecycle",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "43",
+       "quote": "pending → in-progress → implemented → verified"
+      },
+      {
+       "label": "AGENTS.md, worker protocol step 7",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "190",
+       "quote": "Set `status: implemented`, rebuild queue, commit"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Only the adversarial verifier can set verified, which is terminal, and no agent takes both roles on one task.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, task lifecycle",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "43",
+       "quote": "terminal; only the verifier sets this"
+      },
+      {
+       "label": "tasks/README.md, lifecycle",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "43",
+       "quote": "only an adversarial verifier can grant it"
+      },
+      {
+       "label": "AGENTS.md, roles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "38",
+       "quote": "never both roles on the same task"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A refuted verdict sends the task back to in-progress for semantic rework.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, task lifecycle",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "45",
+       "quote": "refuted → in-progress (semantic rework)"
+      },
+      {
+       "label": "tasks/README.md, adversarial verification protocol",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "64",
+       "quote": "Back to the implementer"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "559 of those 760 tasks are verified so far — each past a critic that tried to break it. Next: how a worker earns its recording.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "tasks/QUEUE.md, header",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/QUEUE.md",
+       "lines": "5",
+       "quote": "559 / 760 tasks verified"
+      },
+      {
+       "label": "tasks/README.md, adversarial verification protocol",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "65",
+       "quote": "If the verifier fails to break it"
+      },
+      {
+       "label": "tasks/README.md, task states",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "44",
+       "quote": "parks historical landed work that lacks current exact-head proof"
+      },
+      {
+       "label": "tasks/README.md, task states",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "45",
+       "quote": "neither active nor verified"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Worker Records the Run",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A worker implements one task and clears the gates in ascending cost: format, strictest lint, tests, then the wasm32 build.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, roles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "23",
+       "quote": "implements exactly one task from the top of the queue"
+      },
+      {
+       "label": "AGENTS.md, worker protocol step 3",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "158",
+       "quote": "Select gates from the risk table, in ascending cost"
+      },
+      {
+       "label": "AGENTS.md, worker protocol step 3",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "160",
+       "quote": "cargo fmt --check` → `cargo clippy -- -D warnings"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A failure at any stage returns the work to the top, and clippy runs with -D warnings, so a warning fails the linter gate and sends the work back.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "AGENTS.md, the gauntlet",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "387",
+       "quote": "a failure at ANY stage returns the worker to the top"
+      },
+      {
+       "label": "AGENTS.md, worker protocol step 3",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "160",
+       "quote": "cargo clippy -- -D warnings"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The worker may run ad hoc runs, printf and scratch binaries as often as it likes, with no limit.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, worker protocol step 4",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "180",
+       "quote": "Drive the code however you want"
+      },
+      {
+       "label": "AGENTS.md, worker protocol step 4",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "180-181",
+       "quote": "ad-hoc runs, printf, scratch binaries"
+      },
+      {
+       "label": "AGENTS.md, roles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "24",
+       "quote": "ephemeral runs, no limit"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The worker submits only the diff, a claim and the recorded final run, so the inner-loop runs never reach the verifier.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "AGENTS.md, roles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "24-25",
+       "quote": "submits three things: the diff, a claim, and recorded evidence of the final happy run"
+      },
+      {
+       "label": "AGENTS.md, worker protocol step 4",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "181",
+       "quote": "nothing here is evidence"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "No. Since 2026-09-01 no rr trace is required; the evidence of record is the guest layer, with instruction traces and state digests.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, policy update 2026-09-01",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "199",
+       "quote": "no rr trace is required for any task"
+      },
+      {
+       "label": "AGENTS.md, policy update 2026-09-01",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "200",
+       "quote": "evidence of record is the guest layer"
+      },
+      {
+       "label": "AGENTS.md, policy update 2026-09-01",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "200",
+       "quote": "instruction traces, state digests, Spike/QEMU"
+      },
+      {
+       "label": "AGENTS.md, policy update 2026-09-01",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "198",
+       "quote": "Policy update — 2026-09-01"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The recorded run must execute every behavior the diff changes, because the verifier holds the recording against the diff.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, worker protocol step 5",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "183-184",
+       "quote": "every behavior your diff changes should actually execute during it"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The final run is frozen as digests in an evidence folder: a trace fingerprint, a retired-instruction count, a final-state hash and a clean exit.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "evidence/e3-t15/README.md",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t15/README.md",
+       "lines": "3",
+       "quote": "This directory freezes the final native and browser happy runs"
+      },
+      {
+       "label": "native-alpine.evidence, trace fingerprint",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t15/native-alpine.evidence",
+       "lines": "2",
+       "quote": "trace fnv64=2055fdb40425bcb7"
+      },
+      {
+       "label": "native-alpine.evidence, retired count",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t15/native-alpine.evidence",
+       "lines": "3",
+       "quote": "trace retired=4125455605"
+      },
+      {
+       "label": "native-alpine.evidence, final state hash",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t15/native-alpine.evidence",
+       "lines": "4",
+       "quote": "state sha256=5818d71379d664103ea256bb270ca04494e3f515029a4eef21192f30b932610c"
+      },
+      {
+       "label": "native-alpine.evidence, exit",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t15/native-alpine.evidence",
+       "lines": "5",
+       "quote": "outcome=Exited(0)"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The worker then writes a Verification log entry with the commit, the commands, the evidence paths and a paragraph on what the recording shows.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, worker protocol step 6",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "187-188",
+       "quote": "commit hash, exact commands run, evidence paths"
+      },
+      {
+       "label": "AGENTS.md, worker protocol step 6",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "188-189",
+       "quote": "one paragraph stating what the recording demonstrates"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The status becomes implemented, which is not verified; only the adversarial verifier can make it verified.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, worker protocol step 7",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "190",
+       "quote": "Set `status: implemented`, rebuild queue, commit"
+      },
+      {
+       "label": "tasks/README.md, lifecycle",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "43",
+       "quote": "only an adversarial verifier can grant it"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Critic Attacks the Tape",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The verifier is a fresh session that did not write the code, does not trust the worker's summary, and sets out to refute.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, roles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "27",
+       "quote": "never the one that implemented"
+      },
+      {
+       "label": "AGENTS.md, roles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "28",
+       "quote": "does not trust the worker's summary"
+      },
+      {
+       "label": "AGENTS.md, verifier charter",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "283",
+       "quote": "Your goal is to refute"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The verifier receives the task file with its acceptance criteria, the diff and the evidence paths, and no agent takes both roles on one task.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, verifier charter",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "281",
+       "quote": "You receive: the task file (claims, acceptance criteria, attack list)"
+      },
+      {
+       "label": "AGENTS.md, verifier charter",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "282-283",
+       "quote": "and the evidence paths from the Verification log"
+      },
+      {
+       "label": "AGENTS.md, roles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "38",
+       "quote": "never both roles on the same task"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The first attack looks for one point in the evidence where the program contradicts the claim, and the verifier predicts before it looks.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, roles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "30-31",
+       "quote": "find one point in the evidence where the program contradicts the claim"
+      },
+      {
+       "label": "AGENTS.md, verifier charter",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "292",
+       "quote": "PREDICT, THEN VERIFY"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A prediction must be written before the state is inspected, because one made after looking is only a caption; addiw sign-extends its 32-bit result.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, verifier charter",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "293-294",
+       "quote": "A prediction made after looking is a caption, not a check"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, example",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "298",
+       "quote": "After the addiw, the trace shows x5 sign-extended from bit 31"
+      },
+      {
+       "label": "RISC-V unprivileged spec, ADDIW",
+       "repo": "riscv/riscv-isa-manual@2c955229b05f39d2dd4762eb2d96d3b7e4051f75",
+       "path": "src/unpriv/rv64.adoc",
+       "lines": "47-48",
+       "quote": "produces the proper sign extension of a 32-bit result"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, example entry",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "355",
+       "quote": "Predicted x5 = 0xffff_ffff_ffff_ff00 after"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, example entry",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "356",
+       "quote": "`addiw x5, x6, -1`"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "In the charter's example entry, the predicted x5 value fails: the observed value has zero upper 32 bits at trace line 91442, which is rr event 48123.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, verifier charter, example entry",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "351",
+       "quote": "Example log entry"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, example entry",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "356",
+       "quote": "observed 0x0000_0000_ffff_ff00 at trace line 91442"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Every finding must cite a point anyone can jump to, because an assertion with no such point is only an opinion.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, verifier charter",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "306",
+       "quote": "Every finding cites a point"
+      },
+      {
+       "label": "AGENTS.md, verifier charter",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "307-308",
+       "quote": "\"The atomics are wrong\" is an opinion"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The sufficiency attack holds the recording against the diff, and hit counts are the ground truth for whether each changed hunk ran.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, verifier charter, COVERAGE",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "184-185",
+       "quote": "Hold the recording against the diff"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, COVERAGE",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "312-313",
+       "quote": "hit-count is ground truth"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Changed code the recording never ran is either unproven, which needs a run that exercises it, or dead, and the verifier decides which; the example's misaligned store never ran.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, worker protocol step 5",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "185",
+       "quote": "Changed code the recording never ran is either unproven or"
+      },
+      {
+       "label": "AGENTS.md, worker protocol step 5",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "186",
+       "quote": "dead, and the verifier gets to decide which"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, example entry",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "358-359",
+       "quote": "never executed in the recorded run"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, example entry",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "358",
+       "quote": "src/bus.rs:141-158 (this diff) never"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "A worker can fail both ways, so the example verdict is refuted with two findings: the claim is contradicted and it is not covered.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, roles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "35-36",
+       "quote": "the evidence contradicts the claim, or the evidence doesn't cover the claim"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, example entry",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "354",
+       "quote": "VERDICT: refuted"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, VERDICT",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "346",
+       "quote": "VERDICT: verified | refuted | needs-evidence"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Refuted Means Start Over",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A refuted verdict sends the task back to in-progress with the report, and the work laps the whole pipeline again.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, verifier charter, VERDICT",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "348-349",
+       "quote": "back to `in-progress` with the report as the worker's new context"
+      },
+      {
+       "label": "AGENTS.md, the gauntlet",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "387",
+       "quote": "a failure at ANY stage returns the worker to the top"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Failure means starting over from the top, because a fix applied mid-pipeline never re-earned the earlier gates.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, the gauntlet",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "391",
+       "quote": "Failure means starting over, not patching in place"
+      },
+      {
+       "label": "AGENTS.md, the gauntlet",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "391-392",
+       "quote": "a fix applied mid-pipeline never re-earned the earlier gates"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The new context is the verifier's report: each failed prediction with its observed value, its citation and a demand.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, verifier charter, VERDICT",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "347",
+       "quote": "prediction, observed value, citation, one-sentence demand"
+      },
+      {
+       "label": "AGENTS.md, the gauntlet",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "388",
+       "quote": "with the failure report as new context"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Each status change regenerates tasks/QUEUE.md, which marks a refuted task [!] and keeps its dependents from starting until it is verified.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "AGENTS.md, task lifecycle",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "52",
+       "quote": "regenerates tasks/QUEUE.md"
+      },
+      {
+       "label": "tools/build_queue.py, status marks",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tools/build_queue.py",
+       "lines": "26",
+       "quote": "\"refuted\": \"!\""
+      },
+      {
+       "label": "tasks/README.md, priority queue",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "29-30",
+       "quote": "taking the highest-priority task whose depends_on are all verified"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "This is not hypothetical. The networking task in this very repository went around the loop — its evidence folder holds the lap two rework run and the version three rerun, side by side.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "E3-T14 task file, verification log",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/epic-3-civilization/E3-T14-slirp-smoltcp-core.md",
+       "lines": "453",
+       "quote": "VERDICT: refuted"
+      },
+      {
+       "label": "E3-T14 task file, rework entry",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/epic-3-civilization/E3-T14-slirp-smoltcp-core.md",
+       "lines": "516",
+       "quote": "IMPLEMENTED at `6bbbe9c`"
+      },
+      {
+       "label": "E3-T14 task file, first recorded run",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/epic-3-civilization/E3-T14-slirp-smoltcp-core.md",
+       "lines": "560",
+       "quote": "evidence/e3-t14-rework/native-alpine.evidence"
+      },
+      {
+       "label": "evidence/e3-t14-rework/README.md, v3 run",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t14-rework/README.md",
+       "lines": "35",
+       "quote": "evidence/e3-t14-rework/native-alpine-v3.evidence"
+      },
+      {
+       "label": "tasks/QUEUE.md, E3-T14",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/QUEUE.md",
+       "lines": "173",
+       "quote": "Slirp-style user-mode network core on smoltcp with NAT"
+      },
+      {
+       "label": "evidence/e3-t14-rework/native-alpine.evidence, first run",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t14-rework/native-alpine.evidence",
+       "lines": "3",
+       "quote": "trace retired=4421704713"
+      },
+      {
+       "label": "evidence/e3-t14-rework/native-alpine-v3.evidence, v3 run",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t14-rework/native-alpine-v3.evidence",
+       "lines": "3",
+       "quote": "trace retired=4654237747"
+      },
+      {
+       "label": "E3-T14 task file, verification log",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/epic-3-civilization/E3-T14-slirp-smoltcp-core.md",
+       "lines": "758",
+       "quote": "VERDICT: verified"
+      },
+      {
+       "label": "E3-T14 task file, verification log",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/epic-3-civilization/E3-T14-slirp-smoltcp-core.md",
+       "lines": "667",
+       "quote": "IMPLEMENTED at `a74a46c`"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A task is verified only when the adversarial verifier fails to refute it, and the lap ends there.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, the one rule",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "11-12",
+       "quote": "and fail to refute it"
+      },
+      {
+       "label": "tasks/README.md, adversarial verification protocol",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "65",
+       "quote": "If the verifier fails to break it"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Each verified task deposits promoted tests, golden traces and fuzz seeds into the early gates, and the critic keeps what survives.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, the gauntlet",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "392",
+       "quote": "every verified task deposits promoted tests"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, SUITE",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "331-332",
+       "quote": "Judge what survives as a permanent artifact"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Verified tasks make the pipeline stricter, and the next worker faces the promoted tests, traces and seeds that critics kept.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, verifier charter, SUITE",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "340",
+       "quote": "with one line of why"
+      },
+      {
+       "label": "AGENTS.md, the gauntlet",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "393",
+       "quote": "so the pipeline gets stricter"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Each refutation, rework and re-attack leaves the suite stricter, which the project calls the compounding the whole system is built for.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, the gauntlet",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "394",
+       "quote": "the compounding the whole system is built for"
+      },
+      {
+       "label": "AGENTS.md, the gauntlet",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "393",
+       "quote": "so the pipeline gets stricter"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Why the Critic Beats a Reviewer",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "The verifier receives the diff together with the evidence paths, so a reviewer given only the diff reads the author's account of the change.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "AGENTS.md, verifier charter",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "282-283",
+       "quote": "and the evidence paths from the Verification log"
+      },
+      {
+       "label": "AGENTS.md, roles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "28",
+       "quote": "does not trust the worker's summary"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The verifier inspects the full runtime of the recording, including memory, registers and scheduling, which a diff does not contain.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "AGENTS.md, worker protocol",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "192",
+       "quote": "the verifier inspects the full runtime of your recording"
+      },
+      {
+       "label": "AGENTS.md, worker protocol",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "192-193",
+       "quote": "memory, registers, scheduling, every syscall"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The critic can point to any place in the recording, by trace line and digest for the guest layer or by rr event where rr is used, and anyone can reopen that point.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AGENTS.md, policy update 2026-09-01",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "199",
+       "quote": "no rr trace is required for any task"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, every finding cites a point",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "306-307",
+       "quote": "re-openable by anyone via"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, every finding cites a point",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "307",
+       "quote": "For guest traces: file + line number + digest"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Repeated chaos and stress runs of the deterministic harnesses, with varied seeds and schedules, stand in for rr chaos recordings.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, policy update 2026-09-01",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "202",
+       "quote": "Concurrency claims substitute repeated chaos/stress runs of the deterministic harnesses"
+      },
+      {
+       "label": "AGENTS.md, policy update 2026-09-01",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "203",
+       "quote": "for rr chaos recordings"
+      },
+      {
+       "label": "AGENTS.md, policy update 2026-09-01",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "198",
+       "quote": "Policy update — 2026-09-01"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "On high-risk work it reruns from a clean clone, and breaks the code on purpose to see tests go red. Works on my machine is a refutation.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AGENTS.md, risk and task-size policy",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "78",
+       "quote": "no automatic cold clone, sabotage, or novel attack"
+      },
+      {
+       "label": "AGENTS.md, verifier charter",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "326-327",
+       "quote": "sabotage-check the new tests once"
+      },
+      {
+       "label": "AGENTS.md, verifier charter, MOCK & ENV HUNT",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "322-323",
+       "quote": "is a refutation, not an excuse"
+      },
+      {
+       "label": "AGENTS.md, risk and task-size policy",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "80",
+       "quote": "full prescribed gauntlet, threat-model attacks, exact-head evidence, and final cold clone"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The verifier may invent attacks beyond the task's own list.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "tasks/README.md, adversarial verification protocol",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "62",
+       "quote": "the verifier is encouraged to invent more"
+      },
+      {
+       "label": "AGENTS.md, verifier charter",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "326",
+       "quote": "invent one bounded attack"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Work runs one task at a time; the worker records the final run, a fresh session attacks it, and a refutation sends the work back.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "tasks/README.md, priority queue",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "29",
+       "quote": "Work is done one task at a time"
+      },
+      {
+       "label": "AGENTS.md, worker protocol step 5",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "182",
+       "quote": "Record the final happy run"
+      },
+      {
+       "label": "AGENTS.md, roles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "27",
+       "quote": "never the one that implemented"
+      },
+      {
+       "label": "tasks/README.md, adversarial verification protocol",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/README.md",
+       "lines": "64",
+       "quote": "Back to the implementer"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Every verified task adds tests to the gates. 559 of 760 are verified: an emulator built on recordings you can check, not stories you have to trust.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "tasks/QUEUE.md, header",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/QUEUE.md",
+       "lines": "5",
+       "quote": "559 / 760 tasks verified"
+      },
+      {
+       "label": "E3-T14 task file, verification log",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "tasks/epic-3-civilization/E3-T14-slirp-smoltcp-core.md",
+       "lines": "502",
+       "quote": "no promotion while the task is refuted"
+      },
+      {
+       "label": "AGENTS.md, the gauntlet",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "AGENTS.md",
+       "lines": "392",
+       "quote": "every verified task deposits promoted tests"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

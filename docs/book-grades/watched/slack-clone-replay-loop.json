@@ -1,0 +1,395 @@
+{
+ "slug": "slack-clone-replay-loop",
+ "title": "Looping the Slack Clone with Replay",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "1022335cbd32a96e",
+ "watchedAt": "2026-12-29T08:58:13.751Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most sourced claims hold: the emulator listens on every interface (ch1 0:56-1:15), the signing key is made on first use (ch1 1:19-1:29), and the offset, producer-id and 409 facts (ch2 0:26-1:10) match their quotes. Held back by ch4 0:45 'sharing one clock', which has no source and whose cited quote (top-left placement) is about layout, not timing; by ch4 1:04 'addressable to the millisecond', which has no source; and by ch3 0:14-1:30, where the 'made-up ids' label tells a viewer the recording identifiers are invented. The script-behaviour claims (env vars, health polling, seeding) carry no citation.",
+  "depth": "The mechanisms are real and specific: ports counted up from a base, environment variables as the only wiring, a bind on every interface, a key generated on first use, offsets and producer ids, and a finally block that SIGKILL skips (ch5 0:54). The edge cases are the strongest part. It is thin on numbers: only 1280x720 and 800x800 appear. The 409 refusal named in the sources is absent from the narration (ch2 1:07), and the choice of a threshold of two is never explained (ch3 0:46).",
+  "clarity": "One idea per beat, and most terms are defined on the stage (worker, offset, gate, receipt). Undefined for a newcomer: 'the doctrine' from the earlier books (ch1 0:00), 'environment variables' (ch1 0:34), 'producer id' (ch2 0:57), 'Playwright' (ch4 0:12), and 'SIGKILL' (ch5 0:45). The narration is speakable throughout.",
+  "story": "A clean arc: world (ch1), witnesses (ch2), evidence must be new (ch3), a watchable film (ch4), closing lap (ch5). The planted question is paid off: 'a recording is only evidence if the world it recorded holds still' (ch1 1:36) returns as 'the world is disposable, the evidence is not' (ch5 1:00). The closing line 'the loop closes again' is apt but a little flat.",
+  "visual": "The frames are clean and legible, with no clipping, and the ring and gate card carry their ideas. Weak spots: the ch2 message bubbles are unreadable bars, and the 'producer id catches a retry' label has no refused write drawn beside it (ch2 1:07). In ch4 the films are blank bars, so 'proof you can watch' never shows anything being watched, and the 'a sketch, not a screen capture' label is gone after 0:35. Ch1 0:00 and ch5 0:12 lean on text-in-boxes that repeat the narration.",
+  "sync": "Measured labels land 0.3 to 0.5 s after their word, none early. The gate counts (ch3 0:50 to 0:58), the 'created' tags, the 'Ada's seat' tags, and the 'all 4 visible' checks all arrive with their words. Nothing sits still for long (0% still in every chapter). The weakest point is 'retry', which is named but not enacted (ch2 1:07).",
+  "sound": "Chapter averages sit within 140 to 168 wpm, with no slips, steady loudness at about -17.3 LUFS, and pauses of at most 1.65 s. Some lines run above the 110 to 170 band (172 wpm in ch1 and ch5, 176 in ch4) and three lines per chapter were time-stretched to fit. Otherwise it is written for the ear, and 'twelve eighty by seven twenty' is spoken out.",
+  "curiosity": "The hooks are sharp: 'stale evidence is worse than none, because it convinces you' (ch3 0:00), 'a runner killed with SIGKILL never reaches it' (ch5 0:45), and 'trust me' crossed out (ch5 1:02). It leaves a usable mental model, that evidence needs a world that holds still. But no code or config is ever shown, so there is little to go and look at."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "The line says the emulate CLI raises a durable-streams service, but none of the quoted sources names durable streams among its services. The quotes only cover the port increment and the seed file.",
+   "fix": "Quote the emulate line that lists the durable-streams service, or cite the exact service list.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "'Whoever doubts the claim needn't take the author's word' overreaches. The sources show uploads go to a team and need a login. They do not show that outside readers can open the links.",
+   "fix": "State who can open the links, or cite the access setting that makes them public.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "The narration says a doubter 'needn't take the author's word' because the links lead to the team's recordings. The sources only say uploads go to a team and need a login, so an outside viewer may not be able to open the links.",
+   "fix": "Say the links open the team's copies for anyone with team access, and cite the access rule.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "The 'made-up ids' label under the recordings list stays on screen for over a minute, which tells a viewer the real recording identifiers are invented, against the narration that says the script lists every recording on the machine.",
+   "fix": "Label the list 'example ids', or remove the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "The gate (at least two new, 0/1/2 outcomes), the reporter-upload setting, and the summary contents are stated with no source. Only the receipt line in ch3 is cited, so the chapter's mechanism cannot be checked.",
+   "fix": "Cite the script lines for the gate threshold, the reporter setting and the summary writer, as the other chapters do.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "'Sharing one clock' has no matching source. The Playwright quote covers video placement, not time alignment. Each capture starts when its page opens, so the two timelines may not line up.",
+   "fix": "Show and cite the alignment step (for example, trimming both films to the first action), or drop 'one clock'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "'Every network hop and render, addressable to the millisecond' is unsourced and states more than a viewer can check.",
+   "fix": "Cite what a Replay recording captures, or narrow the claim to what can actually be queried.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "The 'proof you can watch' beat shows blank film strips. The 'a sketch, not a screen capture' label appears only from 0:29 to 0:35, so the watch beat reads like real footage.",
+   "fix": "Keep the sketch label on the watch beat, or show a real frame grab from one recording at 1:19.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "'Sharing one clock' is unsourced. The cited Playwright quote (top-left placement) is about layout, not timing. Each Playwright video starts when its page opens, so the two films are not shown to share a zero point.",
+   "fix": "Cite Playwright's video start behaviour and show how the films are aligned (for example by a shared start event), or drop 'one clock'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "'Addressable to the millisecond' is a precise claim about Replay recordings with no source.",
+   "fix": "Cite the Replay timing documentation, or remove 'to the millisecond'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "The narration says the two films 'share one clock' once stacked. The method it gives (scale to the same height, hstack) pairs frames from each file's own start, so a crossing in one film is not guaranteed to fall at the same frame in the other. The Playwright line cited for this says nothing about time.",
+   "fix": "Align both films to a shared start (for example, the first send) before stacking, or say the offset is approximate and drop 'one clock'. Cite a source for whichever is true.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "'Another machine can reach them and change what a run sees' is an inference. The cited listen-default quotes do not show that a run can be changed.",
+   "fix": "Cite a case where a run was changed, or soften to 'could'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The closing claim that evidence needs a world that 'holds still' conflicts with the previous line, which says the signing key is regenerated on first use.",
+   "fix": "Say which parts of the world are fixed (seed data) and which are not (keys), or pin the key so the claim holds.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The claims about the script's own behaviour (environment variables, health polling, seeding) have no citation, so a viewer cannot check them.",
+   "fix": "Cite the script lines that set the variables and poll the health endpoint.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "'Emulator' is used before it is defined; the stand-in explanation comes at 0:56.",
+   "fix": "Define 'emulator' as a local stand-in service on first use.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "In each chapter three lines are hurried and then time-stretched to 168 wpm, so the audio is altered on those lines.",
+   "fix": "Trim those lines or set a slower voice rate so no stretching is needed.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The env-var wiring ('never learns a real address') and the health polling ('round trip after round trip', 0:44) are unsourced.",
+   "fix": "Cite the chat app's env-var reads and the health-check loop.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The narration calls the app 'a real app', but the stage labels it 'an example app: chat for two'. The same contradiction returns in ch5 at 0:00.",
+   "fix": "Say 'an example app' in both places.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "A red 'not in the seed' marker appears on a cell of the durable-streams box, and nothing in the narration explains what wrote it or why it matters.",
+   "fix": "Name the outside write in the narration, or remove the marker.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The red strikethrough runs across 'real auth provider' and 'real streaming service', which makes both labels hard to read.",
+   "fix": "Strike through the dashed box, or lower the strike so the words stay legible.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Producer id catches a retry' is labelled, but no refused duplicate write is drawn. 'Producer id' is also never defined for a newcomer.",
+   "fix": "Draw the duplicate chip being refused with a 409 label, and define producer id in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Playwright' is named but never explained for a newcomer.",
+   "fix": "Add a short gloss, such as 'a browser-testing tool', on first use.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Producer ids catch a retried write' is shown only as a label next to two entries; no refused or duplicate write is drawn, and 'producer id' is never defined.",
+   "fix": "Draw a duplicate write being dropped at the same moment, and gloss 'producer id'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "'Two independent witnesses' overstates it: both recordings come from one run against one shared stream.",
+   "fix": "Say 'two witnesses' or 'two recordings'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The label 'producer id catches a retry' is drawn over a picture in which no retry happens, so the frame asserts the claim without showing it.",
+   "fix": "Show a duplicate append arriving and being refused (the 409) before the label appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'Two more lines cross, each landing twice: once in the sender window, once through the stream in the other one' is a dense sentence for the ear, and 'landing twice' is not visible as a count on screen.",
+   "fix": "Split it into two short sentences and show the two landings in turn.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'Both born in the last few seconds' is not what the gate checks. The gate compares identifiers against the before set, not ages.",
+   "fix": "Say 'both new since the before set'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The reporter upload toggle switches on for about a second, which reads as upload being enabled while the narration says the reporter is told not to upload.",
+   "fix": "Keep the toggle off throughout, or animate it as a switch being turned off.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The recording ids are labelled 'made-up ids' under a list that reads like real recordings, which suggests the recordings may be fake.",
+   "fix": "Label them 'example ids' or drop the label.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The reporter toggle switches to 'on' for about a second before settling to 'off', while the voice says the reporter is told not to upload.",
+   "fix": "Keep the toggle off throughout, or animate the flip deliberately so it reads as a change of state.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The recording is fast in places: lines in ch1 and ch5 reach 172 wpm and ch4 reaches 176, all above the 170 ceiling. The evidence does not say which lines these are.",
+   "fix": "Trim or add a beat to the fastest lines so they land at 170 wpm or under, rather than time-stretching them.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'They are for interrogation, not for watching' overstates the source, which says recordings can be opened in DevTools, an interactive playback tool.",
+   "fix": "Say the recordings are read with tools more than watched as film, and cite the DevTools line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The stagger and crossing diagrams are idealised bars. The 'a sketch, not a screen capture' tag appears only at 0:29, so later frames can pass as real captures.",
+   "fix": "Repeat the sketch tag on every frame that shows the film layout and timing.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'ffmpeg' and 'hstack' appear on screen but the voice only says 'a video welder', so a newcomer sees a tool name they were never told.",
+   "fix": "Say 'ffmpeg' aloud, or label the box 'video welder (ffmpeg)'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Six stops' matches the ring, but the teardown that closes the lap is not one of the six. It appears later, outside the ring, at 0:45.",
+   "fix": "Show the teardown as a seventh stop, or say 'six stops and a teardown'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'A runner killed with SIGKILL never reaches it' is ambiguous about what 'it' is.",
+   "fix": "Say 'never reaches the finally block'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'SIGKILL' is spoken and drawn but never explained, so a viewer who does not know signals cannot follow why the finally block is skipped.",
+   "fix": "Add a short gloss: 'SIGKILL, the signal no process can catch'.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch5 1:02 to 1:10: the 'the evidence: not part of the teardown' card stays put while 'the world: disposable' fades and 'trust me' is crossed out. It is the whole doctrine in one picture, the words land on the beats, and the frame stays clean.",
+ "confidence": "Medium-high. I am high on what the frames show and on the timings. I am medium on the source checks, since I judged the quotes from the evidence text, not the papers. I could not judge the audio by ear, only from the measurements. I could not tell whether the two films are time-aligned or whether the receipt links are public. I did not open grader-*.jsonl or evidence.json in the book folder, so this grade rests on the pages, sheets and text only.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most quotes support their lines: ch1 0:55 and 1:03 (listen on all interfaces, start command gives no host) and ch5 0:45 (finally runs, SIGKILL does not). Several lines overreach their sources: ch1 0:22 says the emulate CLI raises a durable-streams service, but no quoted line names it; ch3 1:29 says viewers 'needn't take the author's word', but the sources only show that uploads go to a team and need a login; ch4 0:45 says the two films 'share one clock', which the Playwright quote on video placement does not establish; ch4 1:04 claims 'every network hop and render, addressable to the millisecond' with no source.",
+   "depth": "The mechanisms are present but kept shallow: port auto-increment, env-var wiring, offsets, the before/after diff, and finally versus SIGKILL. Missing: how the health check polls, what a producer id is and what a 409 refusal does (ch2 0:57 names it and never shows it), and what a Replay recording holds. Concrete numbers are few (200, 1280x720, 2560 wide). An expert would want more on the mechanism.",
+   "clarity": "One idea per beat, and most terms are defined on the stage (worker, offset, gate, receipt). Undefined for a newcomer: 'the doctrine' from the earlier books (ch1 0:00), 'environment variables' (ch1 0:34), 'producer id' (ch2 0:57), 'Playwright' (ch4 0:12), and 'SIGKILL' (ch5 0:45). The narration is speakable throughout.",
+   "story": "A clean arc: world (ch1), witnesses (ch2), evidence must be new (ch3), a watchable film (ch4), closing lap (ch5). The planted question is paid off: 'a recording is only evidence if the world it recorded holds still' (ch1 1:36) returns as 'the world is disposable, the evidence is not' (ch5 1:00). The closing line 'the loop closes again' is apt but a little flat.",
+   "visual": "The frames are clean and legible, with no clipping, and the ring and gate card carry their ideas. Weak spots: the ch2 message bubbles are unreadable bars, and the 'producer id catches a retry' label has no refused write drawn beside it (ch2 1:07). In ch4 the films are blank bars, so 'proof you can watch' never shows anything being watched, and the 'a sketch, not a screen capture' label is gone after 0:35. Ch1 0:00 and ch5 0:12 lean on text-in-boxes that repeat the narration.",
+   "sync": "Measured labels land 0.3 to 0.5 s after their word, none early. The gate counts (ch3 0:50 to 0:58), the 'created' tags, the 'Ada's seat' tags, and the 'all 4 visible' checks all arrive with their words. Nothing sits still for long (0% still in every chapter). The weakest point is 'retry', which is named but not enacted (ch2 1:07).",
+   "sound": "Chapter averages sit within 140 to 168 wpm, with no slips, steady loudness at about -17.3 LUFS, and pauses of at most 1.65 s. Some lines run above the 110 to 170 band (172 wpm in ch1 and ch5, 176 in ch4) and three lines per chapter were time-stretched to fit. Otherwise it is written for the ear, and 'twelve eighty by seven twenty' is spoken out.",
+   "curiosity": "The hooks are sharp: 'stale evidence is worse than none, because it convinces you' (ch3 0:00), 'a runner killed with SIGKILL never reaches it' (ch5 0:45), and 'trust me' crossed out (ch5 1:02). It leaves a usable mental model, that evidence needs a world that holds still. But no code or config is ever shown, so there is little to go and look at."
+  },
+  {
+   "accuracy": "Most sourced claims hold: the emulator listens on every interface (ch1 0:56-1:15), the signing key is made on first use (ch1 1:19-1:29), and the offset, producer-id and 409 facts (ch2 0:26-1:10) match their quotes. Held back by ch4 0:45 'sharing one clock', which has no source and whose cited quote (top-left placement) is about layout, not timing; by ch4 1:04 'addressable to the millisecond', which has no source; and by ch3 0:14-1:30, where the 'made-up ids' label tells a viewer the recording identifiers are invented. The script-behaviour claims (env vars, health polling, seeding) carry no citation.",
+   "depth": "The mechanisms are real and specific: ports counted up from a base, environment variables as the only wiring, a bind on every interface, a key generated on first use, offsets and producer ids, and a finally block that SIGKILL skips (ch5 0:54). The edge cases are the strongest part. It is thin on numbers: only 1280x720 and 800x800 appear. The 409 refusal named in the sources is absent from the narration (ch2 1:07), and the choice of a threshold of two is never explained (ch3 0:46).",
+   "clarity": "Lines are short and speakable, and the stage labels track the words. Terms appear before they are defined: 'emulator' is said at ch1 0:22 and only explained at 0:56, and 'Playwright' (ch2 0:00) and 'producer id' (ch2 1:07) are never explained. The ch2 1:06-1:10 'each landing twice' sentence is hard to follow, and ch5 0:54-0:58 'never reaches it' has no clear antecedent.",
+   "story": "The arc is clear: stale evidence (ch3 0:06), then the before/after gate, the receipt (ch3 1:29), the film (ch4), and the closing 'the world is disposable, the evidence is not' (ch5 1:00). The question of what makes evidence new is paid off in ch3 and returns in ch5. Held back by the ch5 1:10 recap, which is a list rather than a payoff, and by ch1 1:29 'holds still', which the regenerated signing key undercuts (ch1 1:19-1:29).",
+   "visual": "The frames are uncluttered, the captions and labels are legible, and the ring, gate, welder and teardown diagrams carry their ideas. Weaker frames show a word in a box that repeats the narration ('a claim is cheap' at ch1 0:02, 'trust me' at ch5 1:03). The 'made-up ids' label (ch3 0:14-1:30) misleads. The stagger and crossing bars in ch4 0:55-1:04 are a sketch, but the 'sketch' tag appears only once, at 0:29. The reporter toggle flicks on for about a second at ch3 1:08 while the narration says it is off.",
+   "sync": "Motion covers every line, and nothing holds still for long (0% still). Labels appear 0.3 to 0.5 s after their word and none early: 'health 200' at ch1 1:16, '2 pass' at ch3 0:50, 'SIGKILL never reaches it' at ch5 0:54, and '4 of 4 visible' at ch2 1:29. Nothing is cut off at a chapter's end.",
+   "sound": "Pace is 141-150 wpm per chapter, with each line between 118 and 176. Loudness is -17.3 to -17.4 LUFS with peaks under -1.5 dB, there are no slips, and the longest pause is 1.65 s. Expansions are handled well: '1280 x 720' is spoken as 'twelve eighty by seven twenty', and 'ffmpeg' becomes 'a video welder'. Held back by three hurried lines per chapter that had to be time-stretched to 168 wpm; the evidence doesn't say which lines, and a listener may hear the stretch.",
+   "curiosity": "The 'not byte for byte' point about the signing key (ch1 1:21-1:29) and the SIGKILL edge case (ch5 0:54) both make a viewer want to read the code, and the closing line is memorable. The ch2 'independent witnesses' claim (1:32) is a hook but it is overstated. Held back by the ch5 recap, which spends the last 15 seconds listing what was seen rather than opening a new question."
+  },
+  {
+   "accuracy": "The emulate and durable-streams claims are well sourced, and the quotes support them: the emulators bind every interface (ch1 1:03), a signing key is made on first use (ch1 1:15), and offsets, producer ids and the 409 are backed (ch2 0:57). Much of the mechanism has no source at all: the health polling and env-var wiring (ch1 0:34, 0:44), the login bounce (ch2 0:13), and the whole of ch3 (the before/after diff, the 0/1/2 gate, the reporter toggle, the summary contents). Ch4 0:45 says the two films 'share one clock', but the method given (scale to the same height, hstack) pairs frames from each file's own start, and the Playwright line cited says nothing about time. Ch1 0:02 and ch5 0:00 call the app 'a real app' where the stage says 'an example app'.",
+   "depth": "The mechanisms are specific and an expert would recognise them: the emulators listen on every interface because the start command passes no host (ch1 1:03), the signing key is regenerated on each first use (ch1 1:15), the stream orders appends by offset with producer ids and a 409 for a stale Stream-Seq (ch2 0:57), and SIGKILL skips the finally block (ch5 0:45). The gate's logic (ch3 0:46 to 0:58, one witness throws) is a good edge case. It stops short of trade-offs: nothing says why the emulators are not bound to loopback, what a failed worker does to the gate, or how the two films are aligned in time (ch4 0:45).",
+   "clarity": "Most terms are on screen before the voice uses them, and each beat carries one idea. Gaps for a newcomer: 'SIGKILL' (ch5 0:45) and 'producer ids' (ch2 1:00) are never explained; 'ffmpeg' is drawn on screen at ch4 0:38 while the voice only says 'a video welder'; and the ch5 1:10 recap says 'a diff insist the evidence was new' without saying what the diff is.",
+   "story": "The arc is clear: a doctrine (ch1 0:00), a world that has to hold still (ch1 1:36), two witnesses (ch2), a gate for new evidence (ch3), a film (ch4), and a close that returns to the doctrine ('the world is disposable, the evidence is not', ch5 0:57). The 'holds still' question is answered by the teardown in ch5. The ch5 recap at 1:10 repeats every chapter, which costs a little momentum.",
+   "visual": "The frames are clean, legible and consistently drawn, and the picture carries most of each idea: the STALE stamp on last week's id (ch3 0:07), the gate counter (ch3 0:58), the hstack (ch4 0:42), and the playhead sweep (ch4 0:55). Weaker frames: at ch2 1:00 'producer id catches a retry' is a label over a picture where no retry happens; at ch1 1:13 a red 'not in the seed' marker appears with nothing to explain it; at ch1 1:02 the strikethrough runs over 'real streaming service', which hurts legibility; and at ch3 0:00 'made-up ids' under a list of recordings reads as if the recordings are fake.",
+   "sync": "Labels land 0.3 to 0.5 s after their word and none arrives early. The big moments hit their words: 'health → 200' at ch1 1:16 when the voice says 'the health check goes green' at 1:15, and '2 → pass' at ch3 1:05. Small misses: the reporter toggle flashes 'on' for about a second at ch3 1:08 before it settles to 'off' while the voice says the reporter is told not to upload, and the 'not in the seed' marker at ch1 1:13 is not named by the voice.",
+   "sound": "Pace is 141 to 150 words a minute per chapter and 118 to 176 by line, with the three over-fast lines slowed to 168. There are no slips, pauses stay under 1.65 s, and loudness is about -17 LUFS with clean peaks. Identifiers are spoken for the ear ('twelve eighty by seven twenty'). Some sentences are dense for the ear, most clearly ch2 1:08 'Two more lines cross, each landing twice: once in the sender window, once through the stream in the other one', which needs a second listen.",
+   "curiosity": "The 'one clock' claim and the 'two halves of one event' sketch both raise a real question, and the sources name files to open (start.ts, the PROTOCOL.md sections). The ch3 gate and summary are the parts a curious viewer would most want to open in code, and the book names no file there."
+  }
+ ]
+}

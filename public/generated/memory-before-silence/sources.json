@@ -1,0 +1,827 @@
+{
+ "version": 1,
+ "slug": "memory-before-silence",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Hundred-Millisecond Wager",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The stream transcribes while the user is still speaking, so retrieval can start before the turn ends, because real-time dialogue allows only a short added latency.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3, speech tail",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "While the user speaks, we obtain the transcript"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "while real-time dialogue permits only 100–200 milliseconds of additional latency"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "After six characters of transcript, the stream classifies the text and starts a local search, with no network call.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "feed, speculation trigger",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "311",
+       "quote": "len(text) >= self.spec_min_chars"
+      },
+      {
+       "label": "_speculate",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "300",
+       "quote": "c = self.vm.classify(text)"
+      },
+      {
+       "label": "VoiceStream signature",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "225",
+       "quote": "spec_min_chars=6"
+      },
+      {
+       "label": "_speculate docstring",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "295",
+       "quote": "本地分类器 + 本地向量 Search，0 LLM/网络，放线程里跟读麦克风并发"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A new partial transcript cancels the running speculative search and starts a fresh one.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_kick",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "313",
+       "quote": "self._spec.cancel()"
+      },
+      {
+       "label": "_kick",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "315",
+       "quote": "self._spec = asyncio.create_task(self._speculate(text))"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "After 200 ms of silence the stream runs the same kick again, betting that the speaker has finished.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "feed, gamble",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "415",
+       "quote": "边说边预取 / 200ms 赌说完补发"
+      },
+      {
+       "label": "VoiceStream docstring timeline",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "225",
+       "quote": "gamble_s=0.2, confirm_s=0.3"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The 200 ms gamble leaves 100 ms before the 300 ms confirmation, and the code's own comment names that window as the one for retrieval.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "VoiceStream docstring timeline",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "236",
+       "quote": "中间那 100ms 就是留给检索的窗口"
+      },
+      {
+       "label": "VoiceStream signature",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "225",
+       "quote": "gamble_s=0.2, confirm_s=0.3"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "If the speaker resumes, the stream drops the speculative search, and the only loss is one local search.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "feed, barge-in",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "406",
+       "quote": "barge-in：又开口了 → 丢弃这次投机"
+      },
+      {
+       "label": "VoiceStream docstring",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "238",
+       "quote": "下一帧有人声就把这次投机取消，白跑一次本地检索而已"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "On the clean path, the wager survives. Retrieval takes about 134 milliseconds, so it can finish after the 300 millisecond mark.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "VoiceMem completes retrieval in 134 ms"
+      },
+      {
+       "label": "_confirm",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "328",
+       "quote": "turn = await (self._spec or self._speculate(self._text))"
+      },
+      {
+       "label": "SOUND_ONLY_SILENCE_S comment",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "197",
+       "quote": "confirm_s（300ms）"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The confirmed turn waits for that search to finish, so the pause the user hears grows by however long the search still has to run.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_confirm",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "328",
+       "quote": "turn = await (self._spec or self._speculate(self._text))"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "VoiceMem completes retrieval in 134 ms"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "A VAD threshold is commonly set to $500$  ms"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Left-Brain Funnel",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Top-100 retrieval from a large store is more than a speech model can take.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "the top-100 output common in text agent memory is more than a speech model can take"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "overwhelms the limited context capacity of speech-language models"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The slot and entity steps run on the cognitive graph alone, without a vector call, and only then does ranking use vectors.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SearchData docstring",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/leftbrain/brain.py",
+       "lines": "348",
+       "quote": "纯认知图操作，不调用向量库"
+      },
+      {
+       "label": "_speculate",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "300",
+       "quote": "c = self.vm.classify(text)"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Schema routing limits the candidate pool to memories filed under the matched schemas, so the backend searches a subset of the store.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "The backend searches only this candidate pool rather than the full memory"
+      },
+      {
+       "label": "SearchCogGraph",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/leftbrain/brain.py",
+       "lines": "308",
+       "quote": "memory_ids_for_slots_v2"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A fuzzy entity match then adds the people or things actually named to that band.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_search_data_impl",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/leftbrain/brain.py",
+       "lines": "415",
+       "quote": "return entity_mids | slot_mem_ids, activated_names"
+      },
+      {
+       "label": "_pool_mode",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/leftbrain/brain.py",
+       "lines": "54",
+       "quote": "return os.environ.get(_POOL_MODE_ENV, \"union\")"
+      },
+      {
+       "label": "Section 3.1, Retrieval",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "expands the matched entities and those contained in the matched schemas through strong and weak one-hop connections"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The pool also takes memories of entities one hop away from the matched ones, so related memories are reached without an exact name.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "_search_data_impl",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/leftbrain/brain.py",
+       "lines": "394",
+       "quote": "一跳邻居扩散：把直接匹配实体的一跳邻居"
+      },
+      {
+       "label": "Section 3.1, Retrieval",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "expands the matched entities and those contained in the matched schemas through strong and weak one-hop connections"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A wrong schema drops memories, and the paper calls the schema setting critical. When fewer than five candidates match, the code searches the whole store to fill the slots.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "The setting of schemas is critical here"
+      },
+      {
+       "label": "Rank",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/leftbrain/brain.py",
+       "lines": "465",
+       "quote": "不足时从全库补齐——但按人过滤时不能这样做"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Ranking keeps the top five and deletes nothing, so the other candidates stay in the store.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Rank",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/leftbrain/brain.py",
+       "lines": "484",
+       "quote": "final_hits = _dedupe_near(hits)[:top_k]"
+      },
+      {
+       "label": "Rank signature",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/leftbrain/brain.py",
+       "lines": "445",
+       "quote": "top_k: int = 5,"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The gains come from a denser candidate pool, not a larger one.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "which indicates that the gains come from a denser candidate pool rather than a larger one"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Affect Constellation",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Information-centric memory has limited room for emotional association and long-term affect.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, Emotion-Aware Retrieval",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "remain information-centric, with limited capacity for"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each emotion episode stores acoustic and semantic evidence, and it can be looked up by its turn.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "emotion_episodes schema",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/utils/audio/emotion/graph_memory.py",
+       "lines": "168",
+       "quote": "acoustic_evidence TEXT NOT NULL"
+      },
+      {
+       "label": "add_attribution",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/utils/audio/emotion/graph_memory.py",
+       "lines": "258",
+       "quote": "INSERT OR REPLACE INTO emotion_episodes"
+      },
+      {
+       "label": "episode_for_turn",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/utils/audio/emotion/graph_memory.py",
+       "lines": "440",
+       "quote": "def episode_for_turn"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Episodes are kept apart from persistent person nodes, because a situational reaction is not a stable trait.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2, Persona Graph",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "Collapsing the two would either mistake situational reactions for stable traits"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Independent nodes hold properties of the person that span topics, such as a stable style of response.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, Persona Graph",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "including enduring dispositions, behavioral regularities, and affective tendencies supported by longitudinal evidence"
+      },
+      {
+       "label": "SLOTS",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/traits_store.py",
+       "lines": "42",
+       "quote": "\"表达风格\", \"思维模式\""
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Cross-entity nodes hold feelings tied to a real entity from the left brain, through a link to that entity.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2, Persona Graph",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "linking each node to a left-brain entity"
+      },
+      {
+       "label": "write, entity anchors",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/brain.py",
+       "lines": "567",
+       "quote": "anchor_type=\"entity\""
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Repeated evidence adds to a trait's record. One turn can still start a trait, and retrieval ranks traits by similarity alone.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "add, new trait",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/traits_store.py",
+       "lines": "162",
+       "quote": "0.9, now, now))"
+      },
+      {
+       "label": "search_scored",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/traits_store.py",
+       "lines": "255",
+       "quote": "scored.sort(key=lambda t: -t[0])"
+      },
+      {
+       "label": "write",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/brain.py",
+       "lines": "595",
+       "quote": "for slot_name, label in traits:"
+      },
+      {
+       "label": "add",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/traits_store.py",
+       "lines": "146",
+       "quote": "已经有意思相同的 claim 就并进去，不新建节点"
+      },
+      {
+       "label": "MERGE_THRESHOLD",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/traits_store.py",
+       "lines": "38",
+       "quote": "MERGE_THRESHOLD = 0.95"
+      },
+      {
+       "label": "MERGE_THRESHOLD comment",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/traits_store.py",
+       "lines": "36",
+       "quote": "是 0.964（该合并）"
+      },
+      {
+       "label": "MERGE_THRESHOLD comment",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/traits_store.py",
+       "lines": "37",
+       "quote": "是 0.934（不该合并）"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A session-end pass rewrites each slot's summary from the entities that have memory evidence, and each trait keeps the left-brain fact it came from.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "module docstring",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/attribution_manager.py",
+       "lines": "6",
+       "quote": "长期：session结束时，看这个slot下所有entity"
+      },
+      {
+       "label": "run_long_term",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/attribution_manager.py",
+       "lines": "105",
+       "quote": "只汇总真正有 memory 证据的 entity"
+      },
+      {
+       "label": "module docstring",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/traits_store.py",
+       "lines": "58",
+       "quote": "左脑 fact 的原文（渲染时当"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "At query time, the partial transcript activates independent nodes, and cross-entity nodes tied to the entities the left brain found.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, Retrieval",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "A streaming matcher jointly activates independent and cross-entity persona"
+      },
+      {
+       "label": "search",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/brain.py",
+       "lines": "436",
+       "quote": "作锚点（联合检索：右脑依赖左脑激活结果）"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Independent nodes say who the person tends to be, and cross-entity nodes say whom or what an emotion concerns.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2, Persona Graph",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "preserves whom or what an emotion concerns"
+      },
+      {
+       "label": "Section 3.2, Persona Graph",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "encode user-intrinsic properties"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Five Memories Before the Reply",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The left-brain ranking and the right-brain search run concurrently after the left brain has classified the query.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Search, concurrent rails",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/orchestrator.py",
+       "lines": "774",
+       "quote": "两者互不依赖对方输出，可以并发"
+      },
+      {
+       "label": "Search, thread pool",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/orchestrator.py",
+       "lines": "785",
+       "quote": "rb_future = pool.submit("
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The right brain searches with the entities the left brain activated, and cross-entity nodes follow those entities.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "search",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/rightbrain/brain.py",
+       "lines": "436",
+       "quote": "作锚点（联合检索：右脑依赖左脑激活结果）"
+      },
+      {
+       "label": "Section 3.2, Retrieval",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "cross-entity nodes linked to the entities activated by the left brain"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The reply builder keeps facts in one labelled section, and the right brain's notes on persona, emotion and how to speak in a second.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "build_memory_context",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/memory_api.py",
+       "lines": "55",
+       "quote": "MEMORY CONTEXT (things you remember about the user):"
+      },
+      {
+       "label": "build_memory_context",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/memory_api.py",
+       "lines": "69",
+       "quote": "HOW TO SPEAK TO THIS USER (internal"
+      },
+      {
+       "label": "build_reply_context_prompt",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/utils/fusion/prompt_builder.py",
+       "lines": "119",
+       "quote": "[Semantic memory] Left-brain facts relevant to this turn:"
+      },
+      {
+       "label": "format_persona_block",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/utils/fusion/prompt_builder.py",
+       "lines": "34",
+       "quote": "header = \"[Persona]\""
+      },
+      {
+       "label": "_format_emotional_block",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/utils/fusion/prompt_builder.py",
+       "lines": "79",
+       "quote": "[Emotional context]"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A top-five cut keeps the context small, because wider retrieval would overwhelm the speech model.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "whereas restricting retrieval to top-5 risks omitting relevant memories"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "overwhelms the limited context capacity of speech-language models"
+      },
+      {
+       "label": "Search signature",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/orchestrator.py",
+       "lines": "707",
+       "quote": "top_k: int = 5,"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The paper reports 430 memory tokens and 134 ms of retrieval at its K=5 operating point.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7, Conclusion",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "430 memory tokens and 134 ms of retrieval"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "VoiceMem completes retrieval in 134 ms"
+      },
+      {
+       "label": "README, token usage",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "README.md",
+       "lines": "640",
+       "quote": "**1,899 for EverMemOS**"
+      },
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "reaching 91.2 on LoCoMo with"
+      },
+      {
+       "label": "Section 5.4, RQ2",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "baseline, EverMemOS, reaches $83.13$ with $1{,}899$ tokens"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The routing and streaming layer is separate from the memory engine underneath, which can be replaced.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "the lower layer is fully independent"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "remains fully interchangeable"
+      },
+      {
+       "label": "Table, backends",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "| Mem0 | 61.68 | 91.20 | +29.52 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "That compact context is ready at about the moment of confirmation. The speech model gets it with the confirmed turn, carrying what happened and why it matters to this person.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "feed, turn_over",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "437",
+       "quote": "StreamState(\"turn_over\", turn.text, None, turn, self.vm, pcm)"
+      },
+      {
+       "label": "feed, speaking state",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/stream.py",
+       "lines": "367",
+       "quote": "self._ready_memory(), None, self.vm)"
+      },
+      {
+       "label": "unpack",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/reply.py",
+       "lines": "126",
+       "quote": "return text, (memory_context or turn_or_text.memory_context)"
+      },
+      {
+       "label": "build_memory_context",
+       "repo": "xzf-thu/VoiceMem@e8384e087bd2f44eb05fc7ae1a3c525ea8244179",
+       "path": "voicemem/memory_api.py",
+       "lines": "69",
+       "quote": "HOW TO SPEAK TO THIS USER (internal"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Retrieval is hidden inside the silence that a standard VAD already waits out.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 7, Conclusion",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "A four-stage streaming query then hides the entire retrieval inside the silence that a"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.26005",
+       "quote": "A VAD threshold is commonly set to $500$  ms"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

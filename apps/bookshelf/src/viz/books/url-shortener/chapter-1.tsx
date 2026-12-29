@@ -56,7 +56,7 @@ const CTY = 46 - 150 * CK;
 const rnd = (k: number) => frac(Math.sin(k * 12.9898 + 78.233) * 43758.5453);
 
 // ── the crowd: ten million users, drawn as a sunflower of dots ──
-const CROWD = 420;
+const CROWD = 300;
 const crowd = Array.from({ length: CROWD }, (_, i) => {
   const f = Math.sqrt((i + 0.5) / CROWD);
   const a = i * 2.39996;
@@ -356,8 +356,16 @@ export function Render({ s }: { s: SceneState }) {
               <circle key={i} cx={545 + i * 24} cy={240} r={7} fill={i === 0 ? GREEN_LIT : '#3a4a66'} opacity={i === 0 ? 0.6 + 0.4 * bump(frac(clock * 0.8)) : 1} />
             ))}
           </Machine>
-          <Label x={555} y={462} text="Pastebin" size={36} color={SOFT} opacity={clamp01(names * 2) * box * (1 - smooth(gather * 3))} />
-          <Label x={740} y={462} text="Bitly" size={36} color={SOFT} opacity={clamp01(names * 2 - 1) * box * (1 - smooth(gather * 3))} />
+          {/* two separate examples: a paste service and a link shortener */}
+          <g opacity={clamp01(names * 2) * box * (1 - smooth(gather * 3))}>
+            <PasteCard uid={UID} x={418} y={462} w={26} h={34} tag={false} lines={3} />
+            <Label x={530} y={462} text="Pastebin" size={36} color={SOFT} />
+          </g>
+          <Label x={652} y={462} text="or" size={28} color={SOFT} weight={500} opacity={clamp01(names * 2 - 1) * box * (1 - smooth(gather * 3))} />
+          <g opacity={clamp01(names * 2 - 1) * box * (1 - smooth(gather * 3))}>
+            <LinkPlate uid={UID} x={720} y={462} slot={8} chars="       " glow={0} />
+            <Label x={804} y={462} text="Bitly" size={36} color={SOFT} />
+          </g>
         </g>
       ) : null}
       <PasteCard uid={UID} x={lerp(220, 600, smooth(cardGo)) + Math.sin(clock * 1.3) * 3 * (1 - cardGo)} y={300 + Math.cos(clock * 1.1) * 4 * (1 - cardGo)} w={lerp(150, 80, smooth(cardGo))} h={lerp(190, 100, smooth(cardGo))} opacity={cardIn * (1 - clamp01((cardGo - 0.75) * 4))} rot={lerp(-6, 0, smooth(cardGo))} />
@@ -375,7 +383,14 @@ export function Render({ s }: { s: SceneState }) {
             const x = lerp(p.bx, CC.x + ddx * CC.r, u);
             const y = lerp(p.by, CC.y + ddy * CC.r * 0.95, u) - bump(u) * 40;
             const emit = wGrow > 0.5 && rnd(i * 13) < 0.07 ? 0.5 + 0.5 * bump(frac(clock * 0.6 + rnd(i))) : 0;
-            return <circle key={i} cx={x} cy={y} r={lerp(5, 4, cm)} fill={mix('#c3cfe2', AMBER, emit)} opacity={0.35 + 0.6 * u} />;
+            // a person: a head and a pair of shoulders
+            const k = lerp(1, 0.68, cm) * lerp(0.7, 1, u);
+            return (
+              <g key={i} fill={mix('#c3cfe2', AMBER, emit)} opacity={0.35 + 0.6 * u}>
+                <circle cx={x} cy={y - 4.2 * k} r={3.3 * k} />
+                <path d={`M${x - 5.6 * k},${y + 6 * k} Q${x - 5.6 * k},${y - 0.4 * k} ${x},${y - 0.4 * k} Q${x + 5.6 * k},${y - 0.4 * k} ${x + 5.6 * k},${y + 6 * k} Z`} />
+              </g>
+            );
           })}
         </g>
       ) : null}
@@ -463,7 +478,7 @@ export function Render({ s }: { s: SceneState }) {
           <g key={m.name} opacity={1 - snap}>
             <rect x={x - BAR_W / 2} y={yTop} width={BAR_W} height={h * clamp01(b)} fill={TEAL} />
             <rect x={x - BAR_W / 2} y={PAN_Y - 3} width={BAR_W} height={3} fill={TEAL} />
-            <Label x={x} y={PAN_Y - h - 26} text={`${m.name} ${m.bytes}`} size={28} opacity={clamp01(b * 2)} />
+            <Label x={x} y={PAN_Y - h - 26} text={m.name === 'path' ? 'path ≤ 255' : `${m.name} ${m.bytes}`} size={28} opacity={clamp01(b * 2)} />
           </g>
         );
       })}
@@ -471,9 +486,9 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={950} y={300} text="metadata: 7 + 4 + 5 + 255 bytes" size={28} color={TEAL} weight={600} opacity={sumLab} />
       <g opacity={sum * (1 - clamp01(tuck * 1.5))}>
         <Label x={950} y={410} text="≈ 1.27 KB" size={92} family={mono} weight={700} />
-        <Label x={950} y={478} text="per paste" size={32} color={SOFT} />
+        <Label x={950} y={478} text="per paste, at most" size={32} color={SOFT} />
       </g>
-      <Label x={185} y={512} text="1.27 KB / paste" size={30} weight={700} opacity={sum * clamp01(tuck * 2 - 1) * (1 - gridOff)} />
+      <Label x={185} y={512} text="≤ 1.27 KB / paste" size={30} weight={700} opacity={sum * clamp01(tuck * 2 - 1) * (1 - gridOff)} />
 
       {/* ── line 5: months ── */}
       {pour > 0.001 && pour < 0.999

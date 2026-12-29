@@ -56,6 +56,8 @@ with one file, `public/generated/<SLUG>/sources.json`, authored beside `blog.md`
 - **Quote verbatim** when a claim rests on wording. Keep excerpts short.
 - **Coverage.** At least 70% of each chapter's captions must be the `caption` of some claim (the validator enforces it);
   the rest is connective tissue. Do not pad claims to hit the number; make the narration say checkable things.
+- A chapter with nothing to link to says why, in `"none": "The code this chapter describes isn’t public, so there is nothing to link
+  to."`. The page shows it. Without claims and without that word the book isn’t bound.
 - **Honesty about confidence.** `verified`: you read the source and it says this. `paraphrase`: the source says it in
   other words (keep the quote). `inferred`: your own reading of the code's behaviour; the caption itself should sound
   like an inference ("which means…"), not a fact. Contested or version-dependent behaviour is shown as such.

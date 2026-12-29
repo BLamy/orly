@@ -1,499 +1,431 @@
 {
  "slug": "react-server-components",
  "title": "React Server Components",
- "gradedAt": "2026-12-25",
- "fingerprint": "5df101082a444d2c",
- "watchedAt": "2026-12-25T07:30:09.711Z",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "a1b643f93c084af0",
+ "watchedAt": "2026-12-29T08:52:28.436Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
+ "round": 3,
  "scores": {
-  "accuracy": 5.5,
-  "depth": 7,
-  "clarity": 6.5,
-  "story": 7.5,
-  "visual": 6,
-  "sync": 6.5,
-  "sound": 6,
-  "curiosity": 7.5
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 8,
+  "story": 8,
+  "visual": 8,
+  "sync": 7.5,
+  "sound": 8,
+  "curiosity": 8
  },
- "mean": 6.56,
+ "mean": 7.75,
  "pass": false,
  "notes": {
-  "accuracy": "The book has no sources file, so no claim is traced to anything, including 'React's own test fixture' (ch1 0:10). The error texts on the stage (ch3 0:45-1:24) and the wire markers read like React's own, but the viewer is given nothing to check them against. Ch4 1:25 says the promise 'boarded as dollar at five', while ch3 0:30 and its table (0:37) say the promise crossed as $@8 with row 8 to follow. The book contradicts itself on its one recurring example.",
-  "depth": "Ch2 gives enough of the row format for a reader to parse a tape: hex id, optional tag, length-framed T rows, $L and $@ references. Ch4 names real chunk states and ch2 shows the writtenObjects reuse. Missing: no numbers anywhere (no byte sizes, no bundle-size comparison), and the cost of the old answers is asserted in one line (ch1 0:31) and never shown.",
-  "clarity": "Ch1 and ch5 are easy to follow: one idea per beat, and terms like Flight and chunk are introduced before use. Ch2 at 0:38-1:15 stacks sigils ('Dollar L two', 'dollar at five') and a five-tag legend, which a newcomer cannot hold in one pass. Ch3 at 1:12 ('no diplomatic pouch') is an obscure phrase for this audience.",
-  "story": "Each chapter hands the next one a thread: the wire (ch1 1:37), the gate (ch2 1:50), the 'hold that thought' use-server door (ch3 0:52), and the dollar-at-five promise from ch2 that pays off in ch4 at 1:25. Ch5 opens the door and reverses the tape, so the arc closes. The recap cards at ch5 1:37 repeat the chapter's summary and soften the ending.",
-  "visual": "The split screen (ch1 0:28-0:43), the gate table (ch3 0:19-0:40) and the chunk cells filling in (ch4 0:11-0:51) carry the idea. Against that: the client panel is cut off by the stage's right edge from about 0:44 to 1:14 (ch1); the ch2 caption sits on the bottom row of the tape while row labels cover the code (0:24-0:49); ch3 0:45-1:24 stacks three error cards down the left; and each chapter closes on a small text card (about 11 px on the stage) that restates the narration.",
-  "sync": "Most labels land on their word: the tree at ch1 0:12-0:13, the import row at ch2 1:03-1:15, the cell turning 'stores' at ch4 0:22, and the chip leaving the browser as 'what leaves the browser is tiny' is said (ch5 0:37-0:42). The weakness is time with nothing moving under the voice. Ch4 is still 67% of its length, with holds of 7-10 s at 0:02-0:09, 0:36-0:46 and 1:15-1:25; ch1 is still at 0:02-0:11 and 0:14-0:22.",
-  "sound": "Ch1 and ch3 run at 181 words a minute, and the voice's typical rate is about 182, rising to 217 on ch1 line 2 (0:10). Both are above the 110-170 range. Sigils were garbled in ch2 and ch3: 'dollar L two' came out as 'l2' and 'dollar at five' as '2 5' (ch2 0:49), and 'dollar' was dropped while 'dollar at eight' came out as '8' (ch3 0:11 and 0:30). Apart from that the level is steady, there is no music to fight the voice, and the longest pause is 1.5 s (ch4).",
-  "curiosity": "The tape of rows and the customs gate are mental models a viewer can carry away, and they make ReactFlightServer.js worth opening. The closing line, 'Now you can read the tape for yourself' (ch5 1:50), is a direct invitation to do that, and the one marked door and the written-once rule each set up a further question."
+  "accuracy": "Most claims trace to their quotes, and the code-level ones (shared-object dedup, resolved_model, preload, production digest) hold. Three claims go past their sources: ch5 0:46 'no route handler, no endpoint you wrote by hand' has no support in its cited callServer lines, and React's own fixture writes a route by hand; ch3 1:37 'its file is never even loaded' where the cited loader only skips running the code; ch2 0:41 'an element is an array of four' is the production form only.",
+  "depth": "Real mechanisms and numbers carry it: the 75K gzipped libraries, the 11.2K and 63.3K bundle sizes, T11 = 17 bytes, hex row ids, dedup, lazy chunks, the null-prototype refusal. It stops short of 8 because an expert would ask for the trade-offs the book never reaches: server actions are publicly callable endpoints (ch5 1:03–1:43), the cost of serializing large props, and the dev-versus-production difference that ch2 0:41 drops.",
+  "clarity": "Terms arrive before they are used: Flight rows (ch2 0:12), a chunk as a promise (ch4 0:11–0:25), holes and promise markers (ch2 0:55–1:07). Ch2 0:19–0:40 asks a newcomer to parse id, tag and body together, and it holds because the annotations appear one at a time. Sentences are speakable throughout.",
+  "story": "The question in ch1 ('where does the UI live?') is answered in ch1, the tape in ch2, the gate in ch3, the browser side in ch4 and the return trip in ch5. The 'hold that thought' planted at ch3 0:58 pays off as 'use server' in ch5, the promise at five is set up in ch2 and paid off at ch4 1:38, and the counter goes 42 to 43 across ch5. The closing line 'Now you can read the tape for yourself' lands.",
+  "visual": "The core pictures work: ch1 1:19–1:33 turns the sealed counter into a lock on the wire with the code arriving later, and ch4 draws each chunk's state as it changes. The weak spots are ch2, which is almost all text (right for a text format, but flat), the ch3 gate frames, which repeat with one object each, the wire tangle in ch4 2:00–2:20, and tape labels hanging outside their box at ch4 0:01–0:05.",
+  "sync": "Labels land on their words within about 0.3 to 0.5 s, and the audio stays within 34 ms of the picture, so the mechanics are tight. Two claims run ahead of the picture: ch4 1:09 'the instant its row landed' (row 2 is on the tape at 0:02, but its download starts at 1:10), and ch4 0:07 'the moment the first bytes arrive' (rows show on the tape from 0:02, while building starts at 0:08).",
+  "sound": "Pace runs 137–150 wpm per chapter with lines between 124 and 178, the voice is even at −17.3 LUFS, and the longest pause is 2.07 s (ch4). There is one slip: ch4 1:38 drops 'dollar', so 'the promise … at five' loses its key next to the $@5 on screen. Several lines were time-stretched to 168 wpm, which I cannot judge by ear.",
+  "curiosity": "The customs-gate model and the 'one law' summary (data by value, components by reference, other functions blocked) give a viewer a portable mental model. The 'hold that thought' hook and the closing 'read the tape for yourself', with file-and-line sources, point to a clear next step."
  },
  "issues": [
   {
    "chapter": 1,
-   "at": "0:44",
+   "at": "1:33",
    "severity": "major",
-   "problem": "The CLIENT panel runs past the right edge of the stage from about 0:44 to 1:14, so its border and the 'clicks' label are cut off while the server tree slides across.",
-   "fix": "Lay out both panels to fit the 1280 px stage through the whole transition, or pan the camera so neither panel is clipped.",
-   "grader": 1
+   "problem": "'What crosses the wire is neither the markup nor the program' repeats the chapter 2 overstatement. A page load sends HTML as well as the description.",
+   "fix": "Say the wire carries a description in Flight, not HTML, and add that a page load also sends HTML rendered from that tree (the next chapter's point).",
+   "grader": 3
   },
   {
    "chapter": 1,
-   "at": "0:10",
+   "at": "0:53",
    "severity": "major",
-   "problem": "The narration runs at 181 wpm, with the voice typically at about 182 and peaking at 217 on line 2. Ch3 is the same, at 181. Both are above the 110-170 range and rush the viewer.",
-   "fix": "Cut the words per line in the densest lines and re-record at 140-160 wpm; use the pauses the stage already allows.",
-   "grader": 1
+   "problem": "Depth is held back: 'React's answer is to run each component where it belongs' is presented as the answer with no cost. A viewer hears no trade-off (extra server work per request, props that must serialize, bundle split), so the split reads as free.",
+   "fix": "Add one beat on what the split costs and when a component should stay on the client, before the server-side walkthrough starts.",
+   "grader": 3
   },
   {
-   "chapter": 1,
-   "at": "0:10",
-   "severity": "major",
-   "problem": "No claim is traced to a source, and the book has no sources file, although the claims are about React's wire format. 'React's own test fixture' is unattributed.",
-   "fix": "Add a sources file that names the React source files (ReactFlightServer.js, ReactFlightClient.js and the others quoted) and gives the exact text the stage shows, so each claim can be checked.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "major",
-   "problem": "From 0:44 to 1:15 the CLIENT panel runs off the right edge of the stage: its right border and most of its label are cut off while the server panel grows. The framing looks broken for half a minute.",
-   "fix": "Settle both panels inside the stage before the zoom, or pan the camera so the client box stays whole.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:10",
-   "severity": "major",
-   "problem": "Nothing in the book is cited: there is no sources file. 'React's own test fixture' cannot be checked, so no claim meets the traceable-to-source standard.",
-   "fix": "Add a sources file that names the fixture and the React files shown on screen (ReactFlightServer.js, ReactFlightClient.js, ReactFlightReplyServer.js) with the commit they were read from, and cite the error strings quoted in ch3 and ch5.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
+   "chapter": 2,
    "at": "0:00",
    "severity": "major",
-   "problem": "The whole chapter is recorded at 181 wpm, and the voice runs at 182 while speaking. That is above the 110 to 170 band for narration.",
-   "fix": "Re-record at about 150 to 160 wpm: add pauses after lines 2, 4 and 6, and shorten lines 3 and 7.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "major",
-   "problem": "The CLIENT panel runs off the right edge of the stage, its right border missing, from about 0:44 to 1:16, while the server panel stays in the middle. It is centred again from about 1:16.",
-   "fix": "Scale or re-lay the diagram so both panels stay inside the 1280 px stage through 0:44-1:15.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:10",
-   "severity": "major",
-   "problem": "All five chapters say 'Sources: none', so no claim can be traced. Claims such as 'React's own test fixture' (ch1 0:10), and the internal names and error texts (ch3 0:40-1:24, ch5 1:23), cannot be checked from the book.",
-   "fix": "Add a sources file that ties each claim to a React source path and quote, or drop the 'test fixture' attribution.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:22",
-   "severity": "major",
-   "problem": "Chapter 1 runs at 181 wpm overall, and line 2 runs at 217 wpm, well outside the 110-170 band. Lines 2, 6 and 7 are the fastest.",
-   "fix": "Cut about a tenth of the words in chapter 1, or add a beat after each long line, and aim for 170 wpm or below.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:24",
-   "severity": "major",
-   "problem": "The caption box sits over the bottom row of the tape, and the annotation labels ('row id (hex)', 'optional tag', 'newline ends the row') sit on top of the row text they describe, so the format being explained is hard to read.",
-   "fix": "Move the caption off the tape and place each annotation in a fixed gutter beside its row, with a leader line, so no label covers code.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:49",
-   "severity": "major",
-   "problem": "Sigil phrases were garbled in the recording: 'dollar L two' came out as 'l2' and 'dollar at five' as '2 5'. The same loss happens to 'dollar' in ch3 0:11 and to 'dollar at eight' (heard as '8', ch3 0:30). Core notation is hard to hear, and a viewer who hears it is misled.",
-   "fix": "Speak each sigil as a spelled-out sequence with a pause (for example, 'dollar sign, capital L, two'), and check the recording against the script for every sigil line.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:02",
-   "severity": "major",
-   "problem": "Tape text is 13 to 14 px on the stage (captions are 22 px), and in the first ten seconds it is dim and nearly unreadable. The code the chapter is about is the smallest text on screen.",
-   "fix": "Enlarge the tape to 18 px or more with higher contrast, or open on the zoomed lens view.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:24",
-   "severity": "major",
-   "problem": "The caption box covers row 4 of the tape from 0:24 to 0:38, while the lens explains the row format. The 'row id' and 'body' labels also sit on top of row 1.",
-   "fix": "Move the captions below the stage or to a side panel during lens shots, and keep the labels clear of the rows.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:49",
-   "severity": "major",
-   "problem": "The speech-to-text heard 'dollar L two' as 'l2' and 'two dollar at five' as '2 5'. The notation is garbled in the very line that defines it.",
-   "fix": "Say the marker clearly ('a dollar sign, then L two') and pause before each address. Check the other 'dollar' lines in ch3 and ch5 the same way.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:49",
-   "severity": "major",
-   "problem": "'Dollar' is lost or garbled in the sigil lines. 'dollar L two' came out as 'l2' and 'two dollar at five' as '2 5' (ch2 0:49); 'dollar' is dropped at ch3 0:11; 'dollar at eight' became '8' at ch3 0:30; and 'dollar h' is dropped at ch5 0:23.",
-   "fix": "Say the sigil names slowly with a pause before each ('dollar sign, L, two'), or write the sigil on screen as it is spoken, and re-record those lines.",
+   "problem": "'Crack open the response for a server components page and you will not find markup' is false for a page load. The first document is HTML rendered from the same tree, with the Flight rows embedded in script tags. The example shows a Flight request, not the page, and the cited source covers only the row format.",
+   "fix": "Say that a Flight response (the RSC payload) contains no markup, then add that the first page load also returns HTML rendered from the same tree.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:22",
+   "at": "1:49",
    "severity": "major",
-   "problem": "Chapter 3 also runs at 181 wpm, with line 2 at 213 wpm, line 3 at 211 and line 8 at 210.",
-   "fix": "Split and trim lines 2, 3 and 8. The rest of the chapter is at a usable pace.",
-   "grader": 3
+   "problem": "The reference is described as 'a module address, an export name, a promise of script files'. The row holds a module address, a list of chunk file names and an export name, and no promise appears anywhere. Chapter 2 at 1:08 states this correctly ('the script files that hold it').",
+   "fix": "Use 'a module address, the script files that hold it, and an export name', matching chapter 2. Check ch1's 'promise to ship its real code' wording for the same slip.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:25",
+   "at": "1:09",
    "severity": "major",
-   "problem": "The callback says 'the promise that boarded as dollar at five', but ch3 0:30 says a promise crosses as dollar at eight, with its table row showing $@8 and row 8 to follow. A viewer is told two different numbers for the same promise, and ch3 never shows a promise boarding as five.",
-   "fix": "Name the chapter-2 promise explicitly in ch4 ('the promise from chapter two, dollar at five'), or change ch3's example to use five, so the same promise has the same number everywhere.",
-   "grader": 1
+   "problem": "The narration says React began the counter's preload 'the instant its row landed'. On screen, row 2 is on the tape by about 0:02 and its cell holds raw text by about 0:28, but the download arrow and 'preload now' appear only around 1:15, roughly 45 s after the cell fills.",
+   "fix": "Start the preload (download arrow and file card) when cell 2 first fills at about 0:28, or reword the line to say the preload starts once the row is parsed and show it then.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:02",
+   "at": "1:09",
    "severity": "major",
-   "problem": "Nothing moves for 7-10 s at a time (0:02-0:09 on an empty 'React is building', 0:36-0:46 on a fallback, 1:15-1:25 on a static 'Count: 0') while the narration carries on, which is 67% of the chapter.",
-   "fix": "Tie a visible change to each line: cells settle as their rows are named, the fallback resolves as the lazy reference is named, and a click or state change shows the counter alive.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:59",
-   "severity": "major",
-   "problem": "The narration says the download starts 'the instant its row landed', but the import row is on the tape at 0:22 and cell 2 stays 'blocked' with no preload until about 1:01, when the chunk-c3.js bar first appears.",
-   "fix": "Start the preloadModule bar when row 2 lands (about 0:22), or change the line so it says React fetches the module when it reaches the import.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:01",
-   "severity": "major",
-   "problem": "'React is building...' is on screen from 1.5 s, while the tape reads 'waiting for the first row...' until 21.5 s. The narration says React starts building when the first bytes arrive, at about 0:06.",
-   "fix": "Keep the builder idle until row 0 appears, or move 'React starts building' to the first row.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "major",
-   "problem": "Nothing moves for about two-thirds of the chapter: 2.5-9.5 s, 13-21 s, 24-32 s, 36-46 s, 52-59 s and 75.5-85.5 s. Rows and cells change in single steps, and the frames at 1.6 s and 9.3 s are identical.",
-   "fix": "Stream the bytes into the tape as they arrive and fill each cell as it parses, so something moves on every beat.",
+   "problem": "The narration says 'the instant its row landed, React began downloading' the counter's scripts. On the tape, row 2 lands at 0:02 and its cell settles at about 0:27, but the download only appears at 1:10 to 1:17. The picture contradicts the claim.",
+   "fix": "Start the download icon when cell 2 turns resolved (about 0:28), or reword the line to 'as soon as the cell is read' so the picture matches.",
    "grader": 3
   },
   {
    "chapter": 5,
-   "at": "0:34",
+   "at": "0:46",
    "severity": "major",
-   "problem": "'Click the counter' is narrated at 0:34, but no pointer or press appears on the stage from 0:34 to 0:46 (frames at 36.8 s and 39.7 s). Chapter 1 shows a pointer for 'clicks', so the trigger for the whole return trip is never seen.",
-   "fix": "Show the cursor landing on Count: 42 and a press at 0:35, before the stub dials.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "0:34",
-   "severity": "major",
-   "problem": "The book says the call has 'no route handler, no endpoint you wrote by hand', and ch3 0:52 calls 'use server' 'the one legal door'. It never says that every server function is a POST endpoint any client can call, so 'use server' marks what can be called rather than granting access.",
-   "fix": "Add one line: each server function is a public endpoint, so check the caller inside it. Drop 'the one legal door' or qualify it.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "1:39",
-   "severity": "minor",
-   "problem": "The closing card 'One tree. Two computers. One wire.' restates the narration in small type over a dimmed stage for about 8 s, with nothing moving; each chapter ends the same way.",
-   "fix": "Replace the closing text card with a picture of the next chapter's first object, or cut the card and let the last frame hold the diagram.",
+   "problem": "The narration says 'No route handler, no endpoint you wrote by hand' and the picture crosses out a route-handler box. The cited callServer lines do not show that, and React's own fixture writes a route by hand (region.js:227 decodes req.body; :237 is the action handler).",
+   "fix": "Say that a framework sets up the endpoint and cite the code that does it, or drop the claim. In the fixture, show the route handler that receives the POST.",
    "grader": 1
   },
   {
    "chapter": 1,
-   "at": "0:02",
-   "severity": "minor",
-   "problem": "The 'ONE COMPUTER' label is dim grey at about 15 px on near-black, and the opening holds for about ten seconds on an empty box before the tree appears.",
-   "fix": "Brighten the label and start the tree sooner, or shorten the hold.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:47",
-   "severity": "minor",
-   "problem": "Form is drawn as a server component (purple) and never explained. Ch5 later has a form that posts, so the placement is a question the viewer is left with.",
-   "fix": "Add one sentence on why Form stays on the server.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:02",
-   "severity": "minor",
-   "problem": "'ONE COMPUTER' and its dashed box are dim grey on near-black for the first 26 s, and the 13-14 px labels in chapter 1 are hard to read at the stage's reduced size.",
-   "fix": "Raise the label contrast and size.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:01",
-   "severity": "minor",
-   "problem": "The opening question, 'where does the UI live?', is posed and then never returned to after chapter 1.",
-   "fix": "Answer it on the chapter 5 closing card at about 1:48, in the book's own words.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Integrated loudness is about -23 LUFS in every chapter, which is quiet for a voice-only player with no other audio.",
-   "fix": "Normalize the narration to about -16 LUFS.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:49",
-   "severity": "minor",
-   "problem": "The narration says the promise is 'kept by row five' at 0:49, but row 5 ('5:42') does not appear on the tape until 1:35.",
-   "fix": "Show row 5 arriving as the narration names it, or move the mention of row five to where it appears.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:49",
-   "severity": "minor",
-   "problem": "The client 'div' tree appears at 0:54, five to eight seconds after 'That is a div, spelled as data' is spoken.",
-   "fix": "Time the client tree to the word 'div'.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:24",
-   "severity": "minor",
-   "problem": "From 0:24 to about 0:28 the caption panel covers the bottom of the tape (rows 3 and 4), hiding the rows the line describes.",
-   "fix": "Move the caption above the tape or to a band clear of the rows.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "'Printed in hex' is said at 0:10, but no row id above 9 ever appears, so the claim is never shown. The pencil icon at the left of the tape is never explained.",
-   "fix": "Show a row such as 10 or a in the tape, and gloss the icon or remove it.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:45",
-   "severity": "minor",
-   "problem": "Three error cards stack down the left of the stage for about 40 s, and at 1:35 the 'Counter' chip overlaps the bottom of an error card.",
-   "fix": "Show one error at a time, or fan the cards out with room for the chip, so each card is readable and nothing overlaps.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:02",
-   "severity": "minor",
-   "problem": "The narration says class instances 'would arrive as a hollow shell of itself', which implies the gate lets them through. On screen React refuses them outright with an error.",
-   "fix": "Say that React refuses them outright, and that if they were sent as text their methods would be lost.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "1:03",
-   "severity": "minor",
-   "problem": "Error boxes stack down the left third of the stage by 1:06, and the 'a class instance' pill sits under the third box, partly hidden.",
-   "fix": "Fade out earlier boxes when the next one appears, and keep the pill clear of the boxes.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:33",
-   "severity": "minor",
-   "problem": "The 'a promise' row appears at 0:37, about six seconds after the narration names the promise at about 0:31. 'Only plain objects' also appears about two seconds after its line.",
-   "fix": "Show the table row when 'dollar at eight' is said, at about 0:33.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
    "at": "0:42",
    "severity": "minor",
-   "problem": "The passing function is 'onClick' from 0:42 to 0:52 and 'delay()' from 0:53 to 0:58, with no reason for the change. The gate is two bars that never close, although the line says it 'slams shut'.",
-   "fix": "Keep one function, and animate the gate closing at 0:42.",
+   "problem": "The caption 'The old answers pick a side' plays over the React split diagram (server and browser joined by the wire), so the new model is on screen during the old-answers line.",
+   "fix": "Show the all-in-browser layout first and bring in the split at 'React's answer'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'An element is an array of four' is the production form only, per its own source ('In a production build'). The narration does not say so.",
+   "fix": "Add 'in a production build' to the sentence.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "The shared-object demo ($4 reused in row 6, 'used in two places', 'every other mention') shows for about two seconds (around 2:00–2:02). The big frame at 2:02 shows only 'crosses once', so the second mention is easy to miss.",
+   "fix": "Hold the second mention for about three seconds and draw an arrow from row 6 to row 4.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The example 'T11 = 17 bytes, in hex' is on screen for about a second and is gone before the narrator reaches 'give their length instead'.",
+   "fix": "Hold the annotation until about 0:46.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'An element is an array of four' is stated without qualification. The cited source gives that tuple for production builds; development builds add fields.",
+   "fix": "Begin with 'In a production build, an element is an array of four…'.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:40",
+   "at": "1:37",
    "severity": "minor",
-   "problem": "Terms are used before they are defined: 'closure' (ch3 0:40), 'prototype' (ch3 1:02), 'Suspense' (ch4 0:32), 'error boundary' (ch4 1:36) and 'manifest' (ch5 1:02).",
-   "fix": "Gloss each in a few words the first time it is used.",
+   "problem": "'On the server, its file is never even loaded' goes past the cited loader, which replaces the exports and skips running the file. The code is read but never run, and the on-stage label says 'code never runs'.",
+   "fix": "Say 'its code never runs on the server'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The calendar icon with '16' shows about two seconds before the narration names a date (0:19).",
+   "fix": "Bring the calendar in at 'A date carries a marker'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The line says React 'names two ways through'. The quoted React message contains only 'Functions cannot be passed directly to Client Components'. The two routes come from the docs, not from the error text.",
+   "fix": "Attribute the two routes to the docs, or quote the full React message if it names them.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "'Strings and numbers are already text.' Numbers cross as JSON numbers (serializeNumber returns the number itself), and the on-screen '42 → 42' shows exactly that.",
+   "fix": "Say 'strings and numbers cross unchanged'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "A red-topped calendar tile labelled '16' appears before the date example, so it reads as a date before the date is introduced.",
+   "fix": "Bring the tile in with the date example at 0:19, or use a plain number tile here.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "'A promise of script files' is wrong for what crosses the wire. The tape carries the list of chunk file names (['c3','chunk-c3.js']), not a promise. The promise is the client's later preload.",
+   "fix": "Say 'a module address, an export name, and the names of the script files that hold it'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "'On the server, its file is never even loaded' is stated as a general fact. The cited source is only the webpack node loader, so it may not hold for other bundlers.",
+   "fix": "Qualify it ('in this bundler's server build') or cite the bundler-specific path.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:55",
+   "severity": "minor",
+   "problem": "The file-name text './src/Counter.js' and the chunk list overhang both legs of the gate, so the text runs across the gate outline.",
+   "fix": "Shrink the text or widen the gate so the file names sit inside the arch.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The date card reads '16' in a calendar icon, which looks like a day of the month. The actual $D date only appears about three seconds later.",
+   "fix": "Show the $D date (or a clock) on the card from the start, not a bare number.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:14",
+   "at": "1:38",
    "severity": "minor",
-   "problem": "The narration says 'State, clicks, effects', but the counter is never clicked or changed on screen; it shows a static 'Count: 0'.",
-   "fix": "Show a click on the counter that changes it to 1, so the claim that it is alive is shown rather than said.",
+   "problem": "Line 7 says the promise's row 'arrives last', but on the frames and the sheet 6:E lands after 5:42, at about 1:53.",
+   "fix": "Change to 'arrives late' or 'after the rest of the page is up'.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:36",
+   "at": "1:38",
    "severity": "minor",
-   "problem": "'A digest that points at the server logs, not a stack trace' is true of production builds only. Development builds send the message and the stack.",
-   "fix": "Say 'in a production build, the browser gets only a digest'.",
+   "problem": "Sound slip: 'dollar' is dropped, so 'the promise … as at five' loses the key to the $@5 on screen.",
+   "fix": "Re-record the line with 'dollar' clearly spoken.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The tape labels '0:[…]' and '1:[…]' hang outside the tape box between 0:01 and 0:05.",
+   "fix": "Clip them inside the box, or fade them in once the box has landed.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "The row-to-cell and cell-to-patch wires cross into a tangle by 2:12–2:20, so the picture stops reading as a flow.",
+   "fix": "Route the wires separately, or show one cell's path at a time.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "Row landing and cell settling don't match on screen. Rows 2, 0 and 1 are on the tape by about 0:08, yet their cells keep spinning until about 0:28 and about 0:58, while the narration at 0:53 says 'the section row arrives, its cell settles'.",
+   "fix": "Hold each row on the tape until its cell settles, or show the arrival and the cell fill as one step.",
    "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:10",
+   "at": "1:38",
    "severity": "minor",
-   "problem": "The chunk-table legend and the ReactPromise quote are 13 px, about 8 px at page size, and are too small to read on the stage.",
-   "fix": "Raise them to about 18 px, or cut the quote.",
+   "problem": "Narration says 'Its row arrives last'. On screen, row 6 (the E error row) lands at about 1:53, after row 5 (5:42 at about 1:46).",
+   "fix": "Say 'its row arrives late', or move the error row earlier in the sequence.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The recording dropped 'dollar', so the line reads 'boarded as at five'. That removes the key word for the $@5 example.",
+   "fix": "Re-record line 7 with 'dollar' clearly voiced.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "A chunk tile '6' appears in the cell row from about 0:19 and stays pending for most of the chapter, but no row 6 is on the tape until the E row at 1:53.",
+   "fix": "Show '6' on the tape with the other addresses, or add it to chapter 2's tape, so the error row has a visible source.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "'The moment the first bytes arrive, React starts building' does not match the picture: rows show on the tape from 0:02, but the browser says 'waiting…' until 0:08.",
+   "fix": "Start the building cue at the first row, or say 'as soon as the first bytes arrive' so the narration matches the frames.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:45",
+   "at": "1:38",
    "severity": "minor",
-   "problem": "'No refetch, no special reconciliation' overstates it: React still reconciles the new subtree on commit.",
-   "fix": "Say 'no refetch' and drop 'no special reconciliation'.",
+   "problem": "Speech-to-text shows 'dollar' lost in 'the promise that boarded as dollar at five'. That drops the name of the $ marker in the chapter's payoff line.",
+   "fix": "Re-record line 7 with 'dollar' audible and check the take before release.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:14",
+   "at": "1:29",
    "severity": "minor",
-   "problem": "'State, clicks, effects' is narrated while the counter is a still box reading 'Count: 0', and no click is shown anywhere in chapter 4.",
-   "fix": "Show one click that moves Count from 0 to 1 locally.",
+   "problem": "After the import becomes a live function, the counter reads 'Count: …' until 1:47, which looks like loading. Chapter 1 showed the counter at 'Count: 0'.",
+   "fix": "Show the counter's starting value ('Count: 0') so it reads as a live, not a loading, component.",
    "grader": 3
   },
   {
    "chapter": 5,
-   "at": "0:37",
+   "at": "1:03",
    "severity": "minor",
-   "problem": "The narration says 'Click the counter', but no cursor or click appears on the counter; the chip simply leaves the stub.",
-   "fix": "Draw a cursor press on the counter just before the stub dials.",
+   "problem": "The refusal card 'Client Functions cannot be passed directly to Server Functions' is on screen for about a second, while 'React refuses again' runs from 1:00 to 1:04.",
+   "fix": "Hold the refusal card for two to three seconds.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "0:23",
+   "at": "1:03",
    "severity": "minor",
-   "problem": "The wire label reads 'now: client → server' from 0:23 to 0:34, while the narration says the client receives the stub, which moves server to client.",
-   "fix": "Reverse the arrow for that beat, or label the direction of each beat.",
+   "problem": "The refusal 'Client Functions cannot be passed directly to Server Functions' is on screen for about half a second, too short to read while the narrator says 'React refuses again'.",
+   "fix": "Hold the message for about two seconds.",
    "grader": 2
   },
   {
    "chapter": 5,
-   "at": "0:40",
+   "at": "1:03",
    "severity": "minor",
-   "problem": "The '{id, args: [42]}' pill appears on the wire at 0:37 and vanishes at 0:42 before reaching the gate, so the outgoing call is never seen travelling.",
-   "fix": "Animate the pill across the wire to the reverse gate.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "1:01",
-   "severity": "minor",
-   "problem": "The 'Error' box runs off the right edge at 0:59 to 1:02 while the caption covers its lower part.",
-   "fix": "Settle the layout before the box appears, and keep the caption clear of it.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "0:59",
-   "severity": "minor",
-   "problem": "The stale 'Client Functions cannot be passed' error box is still on the stage at about 1:02 (frame 61.5). It overlaps the caption and is clipped at the right edge of the frame.",
-   "fix": "Fade the error out before the server step starts at 0:59.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "0:59",
-   "severity": "minor",
-   "problem": "'Closures intact' is vague. The function runs on the server with its own server-side scope, and nothing from the client's closure carries over.",
-   "fix": "Replace the phrase with 'runs on the server, next to the data'.",
+   "problem": "The refusal, 'Client Functions cannot be passed directly to Server Functions', is faint and on screen for about a second, and it is absent from the large frames. The payoff of the line is hard to read.",
+   "fix": "Hold the message at full contrast for about 2 s beside the refused function.",
    "grader": 3
   }
  ],
- "bestMoment": "Ch2 at 1:47: the $4 references in rows 6 and 7 arc back to the single written copy of {\"user\":\"seb\"} in row 4, under the label 'written once, referenced forever', and the arrows land as 'once' is said. The picture is the idea itself, that a shared object crosses only once.",
- "confidence": "Medium. I read all 35 pages and the frame timings agree with the measurements, so the visual and sync scores are firm. I could not hear the recording, so pace and slips rest on the measured numbers. Accuracy is judged from what I know of React's wire format, because the book cites nothing. I did not open evidence.json or the grader-*.jsonl files in the same folder, since they were not part of the brief.",
+ "bestMoment": "Chapter 3 at 1:37, 'So how did the counter cross in chapter two?' The 'use client' note goes dark ('code never runs') and a sealed proxy forms at the gate. It pays off a question planted in chapter 2, and the voice, labels and picture land together.",
+ "confidence": "Medium overall: high on what is on screen and on the timing, since I read all 35 frame pages and the 15 contact sheets and the measured numbers agree with them; medium on the accuracy calls, which rest on the quoted sources rather than the React repository. I could not judge how it looks at full speed, since I had stills and one-second sheets. The chapter 3 stage-text list stops at 1:50 although labels run to 2:18, so I judged that range from the frames. I did not open the grader-*.jsonl files in the folder.",
  "each": [
   {
-   "accuracy": 5.5,
-   "depth": 6.5,
-   "clarity": 6.5,
-   "story": 7,
-   "visual": 6,
-   "sync": 6.5,
-   "sound": 6,
-   "curiosity": 7.5
-  },
-  {
-   "accuracy": 6,
-   "depth": 7,
-   "clarity": 6.5,
-   "story": 7.5,
-   "visual": 6,
-   "sync": 7.5,
-   "sound": 6,
-   "curiosity": 7.5
-  },
-  {
-   "accuracy": 5.5,
+   "accuracy": 7,
    "depth": 7.5,
-   "clarity": 7,
-   "story": 7.5,
-   "visual": 6.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
    "sync": 6.5,
-   "sound": 6,
-   "curiosity": 7.5
+   "sound": 7,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
   }
  ],
  "reasons": [
   {
-   "accuracy": "The book has no sources file, so no claim is traced to anything, including 'React's own test fixture' (ch1 0:10). The error texts on the stage (ch3 0:45-1:24) and the wire markers read like React's own, but the viewer is given nothing to check them against. Ch4 1:25 says the promise 'boarded as dollar at five', while ch3 0:30 and its table (0:37) say the promise crossed as $@8 with row 8 to follow. The book contradicts itself on its one recurring example.",
-   "depth": "Ch2 gives real mechanisms: hex row ids, the I/T/E/H/R/C tags, lazy and promise holes, and the written-once rule (1:40-1:51). Ch3 shows the proxy's $$typeof and $$id fields (1:25-1:45), and ch4 shows that resolved_model keeps the raw text until someone reads it (0:20). Trade-offs are thin: there is no cost of the round trip, and nothing on what the closure rule rules out beyond a list of refusals.",
-   "clarity": "Ch1 and ch5 are easy to follow: one idea per beat, and terms like Flight and chunk are introduced before use. Ch2 at 0:38-1:15 stacks sigils ('Dollar L two', 'dollar at five') and a five-tag legend, which a newcomer cannot hold in one pass. Ch3 at 1:12 ('no diplomatic pouch') is an obscure phrase for this audience.",
-   "story": "The opening question, 'where does the UI live?', is answered at ch1 1:39. The promise to 'hold that thought' about use server (ch3 0:52) is paid off at ch5 0:11, and each chapter ends by setting up the next. The promise planted in ch2 and called back in ch4 breaks on its number, which weakens the thread at its most important point.",
-   "visual": "The split screen (ch1 0:28-0:43), the gate table (ch3 0:19-0:40) and the chunk cells filling in (ch4 0:11-0:51) carry the idea. Against that: the client panel is cut off by the stage's right edge from about 0:44 to 1:14 (ch1); the ch2 caption sits on the bottom row of the tape while row labels cover the code (0:24-0:49); ch3 0:45-1:24 stacks three error cards down the left; and each chapter closes on a small text card (about 11 px on the stage) that restates the narration.",
-   "sync": "Most labels land on their word: the tree at ch1 0:12-0:13, the import row at ch2 1:03-1:15, the cell turning 'stores' at ch4 0:22, and the chip leaving the browser as 'what leaves the browser is tiny' is said (ch5 0:37-0:42). The weakness is time with nothing moving under the voice. Ch4 is still 67% of its length, with holds of 7-10 s at 0:02-0:09, 0:36-0:46 and 1:15-1:25; ch1 is still at 0:02-0:11 and 0:14-0:22.",
-   "sound": "Ch1 and ch3 run at 181 words a minute, and the voice's typical rate is about 182, rising to 217 on ch1 line 2 (0:10). Both are above the 110-170 range. Sigils were garbled in ch2 and ch3: 'dollar L two' came out as 'l2' and 'dollar at five' as '2 5' (ch2 0:49), and 'dollar' was dropped while 'dollar at eight' came out as '8' (ch3 0:11 and 0:30). Apart from that the level is steady, there is no music to fight the voice, and the longest pause is 1.5 s (ch4).",
-   "curiosity": "The tape of rows and the customs gate are mental models a viewer can carry away, and they make ReactFlightServer.js worth opening. The closing line, 'Now you can read the tape for yourself' (ch5 1:50), is a direct invitation to do that, and the one marked door and the written-once rule each set up a further question."
+   "accuracy": "Most claims trace to their quotes, and the code-level ones (shared-object dedup, resolved_model, preload, production digest) hold. Three claims go past their sources: ch5 0:46 'no route handler, no endpoint you wrote by hand' has no support in its cited callServer lines, and React's own fixture writes a route by hand; ch3 1:37 'its file is never even loaded' where the cited loader only skips running the code; ch2 0:41 'an element is an array of four' is the production form only.",
+   "depth": "Real mechanisms and numbers carry it: the 75K gzipped libraries, the 11.2K and 63.3K bundle sizes, T11 = 17 bytes, hex row ids, dedup, lazy chunks, the null-prototype refusal. It stops short of 8 because an expert would ask for the trade-offs the book never reaches: server actions are publicly callable endpoints (ch5 1:03–1:43), the cost of serializing large props, and the dev-versus-production difference that ch2 0:41 drops.",
+   "clarity": "Terms arrive before they are used: Flight rows (ch2 0:12), a chunk as a promise (ch4 0:11–0:25), holes and promise markers (ch2 0:55–1:07). Ch2 0:19–0:40 asks a newcomer to parse id, tag and body together, and it holds because the annotations appear one at a time. Sentences are speakable throughout.",
+   "story": "The arc is clear: the question (ch1 0:00), the split, the wire, the gate, the client, the trip back. Planted items pay off: the $@5 promise is set up in ch2 0:58–1:07 and ch3 0:37–0:45 and paid in ch4 1:38–1:51, and 'hold that thought' (ch3 1:10) pays in ch5 1:03. The closing line (ch5 2:04–2:10) is one a viewer would repeat.",
+   "visual": "The core pictures work: ch1 1:19–1:33 turns the sealed counter into a lock on the wire with the code arriving later, and ch4 draws each chunk's state as it changes. The weak spots are ch2, which is almost all text (right for a text format, but flat), the ch3 gate frames, which repeat with one object each, the wire tangle in ch4 2:00–2:20, and tape labels hanging outside their box at ch4 0:01–0:05.",
+   "sync": "Labels land 0.2–0.5 s after their word, and motion matches the words across nearly every chapter (ch1 0:45–0:53 bundle stack, ch4 1:03 section pops in). The misses are small: a calendar appears before the date is named (ch3 0:17), line 7 of ch4 says the promise row 'arrives last' while 6:E lands after it, and the shared-object demo in ch2 lasts about two seconds.",
+   "sound": "Pace runs 137–150 wpm per chapter with lines between 124 and 178, the voice is even at −17.3 LUFS, and the longest pause is 2.07 s (ch4). There is one slip: ch4 1:38 drops 'dollar', so 'the promise … at five' loses its key next to the $@5 on screen. Several lines were time-stretched to 168 wpm, which I cannot judge by ear.",
+   "curiosity": "It ends on 'Now you can read the tape for yourself', and every claim points to a line of code, which invites the viewer to look. The lasting mental model is that directions to code cross the wire and code never does."
   },
   {
-   "accuracy": "The React mechanisms match how the library works as far as I could check from the names given: the row tags, the $-prefixed references, the chunk states (resolved_model, blocked, fulfilled), and the error strings quoted in ch3 and ch5. But the book has no sources file, so no claim can be traced, and 'React's own test fixture' (ch1 0:10) cannot be checked. The digest-only error claim (ch4 1:36) holds for production builds, not development.",
-   "depth": "Ch2 gives enough of the row format for a reader to parse a tape: hex id, optional tag, length-framed T rows, $L and $@ references. Ch4 names real chunk states and ch2 shows the writtenObjects reuse. Missing: no numbers anywhere (no byte sizes, no bundle-size comparison), and the cost of the old answers is asserted in one line (ch1 0:31) and never shown.",
-   "clarity": "Terms are introduced before use and each chapter follows the one before. The notation is hard to follow by ear: $L2, $@5, $h4 and $D are spoken as 'dollar L two' and similar, and the speech-to-text drops or garbles 'dollar' in several lines. At about 181 wpm in ch1 and ch3 the sentences come fast. Ch1 draws Form as a server component (0:47) and never says why.",
-   "story": "Each chapter hands the next one a thread: the wire (ch1 1:37), the gate (ch2 1:50), the 'hold that thought' use-server door (ch3 0:52), and the dollar-at-five promise from ch2 that pays off in ch4 at 1:25. Ch5 opens the door and reverses the tape, so the arc closes. The recap cards at ch5 1:37 repeat the chapter's summary and soften the ending.",
-   "visual": "The picture carries the idea at its key beats: the server/client split (ch1 0:28), the rows and their roles under the lens (ch2 0:24), the chunk cells wired to the page (ch4 1:52), and the reversed gate (ch5 0:48). But the client panel in ch1 runs off the right edge from 0:44 to 1:15, the caption covers the tape's row 4 in ch2 0:24 to 0:38, and the tape text is 13 to 14 px on the stage. Ch3's stacked error boxes fill a third of the stage by 1:06.",
-   "sync": "Labels land on their words in nearly every frame: 'Flight' with the packet, 'module id', 'chunk files' and 'export name' with their parts, and 'Count: 42' at ch4 1:29 as the promise settles. Lapses: the client 'div' tree appears 5 to 8 s after 'That is a div' (ch2 0:49 to 0:54), and ch5 0:23 to 0:34 keeps the 'now: client → server' label while the client receives the stub. Long holds with nothing moving sit at ch1 2.5 to 11 s and ch3 3 to 12 s.",
-   "sound": "Loudness is even at about -22.5 LUFS, pauses stay under 1.6 s, and ch1 and ch4 were heard word for word. But ch1 and ch3 run at about 181 wpm, with the voice at 182 to 183 while speaking, above the 110 to 170 band. The spoken 'dollar' marker is lost by the speech-to-text at ch2 0:49, ch3 0:17 and 0:34, and ch5 0:25.",
-   "curiosity": "The book names real things a viewer can look up (ReactFlightServer.js, renderModelDestructive, ReactFlightReplyServer.js) and ends on an invitation to read the tape. The opening line ('in two places at once') sets a clear question. It gives no link or path to the source, so the curious viewer's next step is only the names on screen."
+   "accuracy": "Most lines cite a file and line or a docs quote that supports them, and the frames show the right things: App and Counter in the fixture, the sealed counter as a lock, row 2 as an import, row 5 as a promise. Three loose claims hold it back: ch3 at 1:49 calls the reference 'a promise of script files', but the row holds a list of file names (ch2 at 1:08 says 'the script files that hold it'); ch3 at 0:13 says numbers are 'already text'; and ch3 at 0:58 says React 'names two ways through', but the quoted React message has only its first sentence.",
+   "depth": "Covers the row format, hole and promise strings, dedup of shared objects, chunk states from resolved_model to rejected, preload, production error digests, server-reference stubs, the manifest lookup and the hidden action-id field, with sourced sizes (11.2K, 63.3K, 75K, 17 bytes). An expert gets real mechanisms, but it never says how the bundler maps a client reference to its chunk list at build time, and the edge cases stop at the gate's refusals.",
+   "clarity": "Terms are introduced before use, and most beats carry one idea in speakable sentences. The dense stretches are ch2 at 0:25 to 0:55 (address, tag, body, newline, four-element arrays and $ markers in about forty seconds) and ch5 at 1:48 to 2:01 (three directional claims at once).",
+   "story": "The question in ch1 ('where does the UI live?') is answered in ch1, the tape in ch2, the gate in ch3, the browser side in ch4 and the return trip in ch5. The 'hold that thought' planted at ch3 0:58 pays off as 'use server' in ch5, the promise at five is set up in ch2 and paid off at ch4 1:38, and the counter goes 42 to 43 across ch5. The closing line 'Now you can read the tape for yourself' lands.",
+   "visual": "The frames carry the idea rather than the caption: App dissolves into a div past a dashed 'code stays here' line (ch1 1:04 to 1:19), the sealed counter becomes a lock and a dashed hole, 'not HTML' and 'not code' are crossed out, and the gate slams shut on onClick in red (ch3 0:45). The frames are legible at stage size and clean at each chapter's last frame. Held back by the ch2 tape cards, where the H and E cards cover the ends of rows 0 and 1 (ch2 1:28 to 1:31), and by a '16' calendar tile that shows in ch3 at 0:17, before the date it stands for.",
+   "sync": "Most motion lands on its word, and the stage labels trail the speech by 0.2 to 0.5 s. The miss is in ch4: the tape shows rows 2, 0 and 1 landing by about 0:08, yet the import cell only fills at about 0:28 and the section cell settles near 0:58. The narration says the counter's preload began 'the instant its row landed' (1:09), but the download appears around 1:15, roughly 45 s after the cell fills. The ch5 refusal ('Client Functions cannot be passed directly to Server Functions') is on screen for about half a second at 1:03.",
+   "sound": "The recording is clean: about -17 LUFS, peaks under -0.8 dB, no music, longest pause 2.07 s. Chapter averages run 137 to 150 wpm, but line rates span 123 to 178 with most near 168, the top of the band. Three or four lines per chapter were time-stretched to 168 before measuring, so a listener hears altered speech there. Ch4 at 1:38 drops 'dollar' ('boarded as at five'), which removes the key word for the $@5 example. The script is written for the ear, with 'dollar sign' spelled out.",
+   "curiosity": "The customs-gate model and the 'one law' summary (data by value, components by reference, other functions blocked) give a viewer a portable mental model. The 'hold that thought' hook and the closing 'read the tape for yourself', with file-and-line sources, point to a clear next step."
   },
   {
-   "accuracy": "The protocol details check out against React's internals as far as I know them: the $L and $@ references, $h server references, $Q, $W and $D, the E digest, and the quoted error texts. But the book has no sources, so none of it can be traced, and ch5 0:34 ('no endpoint you wrote by hand') and ch3 0:52 ('the one legal door') leave out that every server function is a public endpoint. ch4 0:59 says the download starts 'the instant its row landed', but the picture shows it starting at 1:01.",
-   "depth": "Real mechanisms throughout: row framing and hex ids (ch2 0:10-0:36), the $L, $@ and $h references, chunk states that parse lazily (ch4 0:20), the E digest (ch4 1:36), the written-once dedupe (ch2 1:38), the gate's own error texts (ch3 0:45-1:24), and the form-post fallback (ch5 1:21). It is held back by the missing trade-offs (no cost of the wire, no security of server functions), and by ch4 1:14, which claims 'state, clicks, effects' that the picture never shows.",
-   "clarity": "Most beats carry one idea, and the sigil lessons in ch2 0:21-1:15 are taught step by step. Several terms are never defined: 'closure' (ch3 0:40), 'prototype' (ch3 1:02), 'Suspense' (ch4 0:32) and 'manifest' (ch5 1:02). Chapter 3 packs about eleven beats and three error boxes into 1:55, and its passenger changes from onClick to delay() at 0:53 with no reason given.",
-   "story": "The threads pay off across chapters: the promise planted as 'dollar at five' (ch2 0:49) returns in ch4 1:25, and 'hold that thought' (ch3 0:52) is answered in ch5 0:11. Each chapter ends on a handoff to the next. The opening question, 'where does the UI live?' (ch1 0:01-0:13), is never returned to after chapter 1, and the closing line 'Now you can read the tape for yourself' (ch5 1:48) is good but flat.",
-   "visual": "The split tree (ch1 0:22-0:52) and the row tape with its graph arrows (ch2 0:51-1:05) show the idea rather than restating the narration. Against that, the CLIENT panel runs off the right edge from about 0:44 to 1:16, ch4 is still for two-thirds of its length with 13 px labels, the caption covers the tape at ch2 0:24-0:28, and a stale error box sits clipped at the edge in ch5 1:02.",
-   "sync": "Playback held to 27-31 ms, and most beats land on their words: the note dissolves on 'dissolves' (ch1 0:57), the Flight tags arrive with their narration (ch2 1:17-1:39), and the server steps follow the words (ch5 1:02). The misses are ch4 0:01 ('React is building' shown before any row arrives), ch4 0:22-1:06 (the import cell stays blocked for about 40 s while the narration says the download is instant), and ch5 0:34 ('Click the counter' with no pointer on the stage).",
-   "sound": "The recording is clean: no slips in ch1 or ch4, and elsewhere the losses are the word 'dollar'. But ch1 and ch3 both run at 181 wpm, with single lines at 210-217 wpm, outside the 110-170 band. 'Dollar' is lost or garbled at ch2 0:49, ch3 0:11 and 0:30, and ch5 0:23, so the sigil notation does not reach the ear, and the level of about -23 LUFS is low for a voice-only player.",
-   "curiosity": "'Now you can read the tape for yourself' (ch5 1:48) and the one-law card (ch3 1:44) give a sharp mental model, and the on-stage file names (ReactFlightServer.js, ReactFlightClient.js, ReactFlightActionServer.js) send a viewer toward the code. It does not say where to begin reading."
+   "accuracy": "Most claims trace to their quoted source, and the numbers match the sources (75K, 11.2K, 63.3K; T11 = 17 bytes). The headline claim at ch2 0:00, 'you will not find markup', is false for a page load, which also returns HTML; ch1 1:33 repeats it. Ch3 1:49 calls the tape's chunk list 'a promise', which it is not.",
+   "depth": "The mechanisms are specific: hex row ids, $L and $@ holes, the dedupe table, the sealed proxy, the chunk states. The split is presented as 'React's answer' at ch1 0:53 with no cost named, and the wire is shown only on the happy path plus one error case.",
+   "clarity": "Each beat carries one idea and the sentences speak well. Terms arrive before they are used: Flight at ch1 1:33, row at ch2 0:12, chunk at ch4 0:11, gate at ch3 0:06. The one soft spot is 'neither the markup nor the program' at ch1 1:33, which a newcomer would take too literally.",
+   "story": "Ch1 asks where the UI lives and ch5 answers 'one program, two computers'. Ch3 holds 'that thought' for ch5's use server. The $@5 promise planted in ch2 returns at ch4 1:38 and fills the counter with 42. The closing line, 'Now you can read the tape for yourself', is useful but not memorable.",
+   "visual": "Ch1 and ch3 carry their ideas in the picture: the boundary, the lock on the counter, the gate refusing onClick. Weaker frames: ch3 0:17 shows a calendar card reading '16', which looks like a day of the month; ch3 1:55 has file names overhanging the gate's legs; ch4 1:29 shows the live counter as 'Count: …', which reads as loading.",
+   "sync": "Labels land on their words within about 0.3 to 0.5 s, and the audio stays within 34 ms of the picture, so the mechanics are tight. Two claims run ahead of the picture: ch4 1:09 'the instant its row landed' (row 2 is on the tape at 0:02, but its download starts at 1:10), and ch4 0:07 'the moment the first bytes arrive' (rows show on the tape from 0:02, while building starts at 0:08).",
+   "sound": "Chapter averages run 137 to 150 wpm, inside the 110 to 170 band, though single lines reach 178. There is no music to fight the voice, peaks sit between -0.8 and -1.9 dB, and the longest pause is 2.07 s (ch4). One word is lost: 'dollar' at ch4 1:38, which removes the name of the marker in the chapter's payoff line.",
+   "curiosity": "Naming React's own source files and functions tells a viewer where to look, and models such as 'directions to code, never the code' and 'a name, not a body' stick. The book leaves few open questions, though: nothing at ch5 2:10 asks what a viewer should try next, such as what happens to state across a server action."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 6.56,
+   "scores": {
+    "accuracy": 5.5,
+    "depth": 7,
+    "clarity": 6.5,
+    "story": 7.5,
+    "visual": 6,
+    "sync": 6.5,
+    "sound": 6,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it",
+   "old": true
+  },
+  {
+   "round": 2,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8,
+    "visual": 8,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

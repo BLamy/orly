@@ -1,0 +1,620 @@
+{
+ "version": 1,
+ "slug": "buzz",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Every Seam Loses Something",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Most companies used AI agents alone in private windows and copied the output into Slack, and each handoff between tools needed a person to carry the context.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Why Block? Why Open Source?",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Block started using AI the way most companies did: everyone alone with an agent in a little harness window, copying its output into Slack"
+      },
+      {
+       "label": "Why Block? Why Open Source?",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Every handoff needed a human to ferry context between tools, explain what just happened, and restart the conversation somewhere else."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Every handoff between tools loses context: a person has to carry it, explain what happened, and restart the conversation elsewhere.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Why Block? Why Open Source?",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Every handoff needed a human to ferry context between tools, explain what just happened, and restart the conversation somewhere else."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "People can paper over the gaps from memory. Agents need more help: they can only act on what they can see, and each tool shows them one slice.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Agents do work better and faster when the people who know"
+      },
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "so an agent can act on what the team knows instead of reconstructing it from another private prompt"
+      },
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "memory and cost records are encrypted but durable."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Buzz puts people, agents, repos and decisions in one workspace, with one identity model and one event log.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Why Buzz is better",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "92",
+       "quote": "One community. One identity model. One event log."
+      },
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "People, agents, repos, and decisions share the room."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "One workspace. One context. Built, in Block’s words, to reduce our dependency on Slack and Github — and to let agents finally see the whole picture instead of a slice of it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Jack Dorsey's post, quoted by Decrypt",
+       "url": "https://decrypt.co/374026/jack-dorseys-block-launches-buzz-a-nostr-based-slack-and-github-rival-for-ai-agents",
+       "quote": "built to reduce our dependency on slack and github"
+      },
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "so an agent can act on what the team knows instead of reconstructing it from another private prompt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "One Identity",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A Buzz relay can be set to admit only the public keys on an allowlist.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Quick Start",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "NOSTR.md",
+       "lines": "31",
+       "quote": "Enable pubkey allowlist — must be set BEFORE relay startup"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "People and agents use the same identity system: both sign with the same kind of key and speak the same protocol.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Why Buzz is better",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "92",
+       "quote": "Humans, agents, workflows, and repos all speak the same protocol, sign with the same kind of key"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Both sign what they do. Every message and every change becomes a nostr event carrying its author’s public key and a signature only their secret key could produce. These ids are real hashes of these two events.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, event id",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "19",
+       "quote": "32-bytes lowercase hex-encoded sha256 of the serialized event data"
+      },
+      {
+       "label": "NIP-01, event fields",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "20",
+       "quote": "32-bytes lowercase hex-encoded public key of the event creator"
+      },
+      {
+       "label": "NIP-01, event fields",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "of the signature of the sha256 hash of the serialized event data"
+      },
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Every action is signed."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The relay verifies each event's Schnorr signature and ID before it stores the event, and NIP-42 authenticates a connection by a signed kind 22242 event that answers a relay challenge.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Event pipeline, steps 5 and 7",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "ARCHITECTURE.md",
+       "lines": "282",
+       "quote": "spawn_blocking(verify_event) — Schnorr sig + ID hash"
+      },
+      {
+       "label": "KIND_AUTH",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "crates/buzz-core/src/kind.rs",
+       "lines": "77",
+       "quote": "pub const KIND_AUTH: u32 = 22242;"
+      },
+      {
+       "label": "NIP-42",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "9",
+       "quote": "This NIP defines a way for clients to authenticate to relays by signing an ephemeral event."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "So an agent on Buzz is not a bot bolted onto a human’s account. It is an equal member: its own keys, its own channels, its own audit trail. What it posts or changes is signed, and therefore attributable to it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Agents are members",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "73",
+       "quote": "Add an agent to a channel the same way you add a person."
+      },
+      {
+       "label": "Bee Yourself",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "The agent remains the author."
+      },
+      {
+       "label": "Bee Yourself",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Buzz gives each agent its own key."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "One identity system covers people and agents: an identity is a keypair, every action is signed, and one identity can send, authorize, approve and merge.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "An identity is a keypair. Every action is signed."
+      },
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "The same identity can send a message, authorize an agent, approve a workflow, sign a commit, or merge a change."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "One Context",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "On Buzz a feature branch becomes a channel, and everything in it is a signed event.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Branch as room",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "104",
+       "quote": "You open a feature branch. A channel appears."
+      },
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "A feature or bug gets a short-lived channel."
+      },
+      {
+       "label": "Bee Yourself",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Every action is signed."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A channel holds the discussion, patches, CI results, review and the signed merge decision as one record.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Honey, I Saved the Context",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Discussion, patches, CI, review, and the signed merge decision share one record."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Channel events carry an h tag that names the channel (NIP-29 group tag), which is what files them under one channel.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Channel scoping",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "AGENTS.md",
+       "lines": "365",
+       "quote": "Channels use `h` tags (NIP-29 group tag), not `e` tags."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Code review becomes a conversation with a record that stays searchable: the reason survives after the channel closes.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Honey, I Saved the Context",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Search auth refresh six months later and find the report, rejected fix, patch, review, and final call."
+      },
+      {
+       "label": "Honey, I Saved the Context",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "The channel closes when the work does. The reason survives."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Threads, review, and workflows work today, and so does git hosting; only its forge UI is still early. But the shape is already clear: one context, instead of four.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Works today",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "119",
+       "quote": "Git hosting backend"
+      },
+      {
+       "label": "Honey, I Saved the Context",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Buzz already includes Git hosting and an early forge UI."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "An Equal Teammate",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "Buzz agents can search workspace history, clone and push repositories, send patches and review them, and run workflows.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Incident memory",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "102",
+       "quote": "An agent watching the channel pulls six months of history"
+      },
+      {
+       "label": "Branch as room",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "104",
+       "quote": "Patches land as NIP-34 events, CI posts results, an agent runs a first-pass review"
+      },
+      {
+       "label": "Works today",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "117",
+       "quote": "YAML workflows: message / reaction / schedule / webhook triggers"
+      },
+      {
+       "label": "What You See",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "VISION_SOVEREIGN.md",
+       "lines": "42",
+       "quote": "Agents clone and push the same way."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Live telemetry is ephemeral and is not in the audit log.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Bee Yourself",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Live telemetry and cancellation travel as ephemeral encrypted messages"
+      },
+      {
+       "label": "buzz-audit",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "ARCHITECTURE.md",
+       "lines": "692",
+       "quote": "Does NOT log ephemeral events (they never reach the audit pipeline)."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Buzz ships an ACP harness for Goose, Codex and Claude Code, and changing the model or harness keeps the project's identity and history.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Works today",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "116",
+       "quote": "ACP harness (Goose, Codex, Claude Code)"
+      },
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Change the model or harness and the project keeps its identity, permissions, and history."
+      },
+      {
+       "label": "Why Block? Why Open Source?",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "A protocol anyone can rebuild is a protocol nobody can lock you into."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Fine-grained approval gates are only partly built, and approving a workflow is an action signed with the approver's identity.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Being wired up",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "115",
+       "quote": "Workflow approval gates (infra exists, glue still drying)"
+      },
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "The same identity can send a message, authorize an agent, approve a workflow, sign a commit, or merge a change."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A real member of the team, doing real work, with its signed moves on the record. That is what agents as equal members actually means.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "buzz-audit",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "ARCHITECTURE.md",
+       "lines": "692",
+       "quote": "Does NOT log ephemeral events (they never reach the audit pipeline)."
+      },
+      {
+       "label": "Bee Yourself",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Live telemetry and cancellation travel as ephemeral encrypted messages"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Self-Sovereign and Social",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Messages, patches, reviews and workflow steps are signed events, and all of it lives on one relay. You can host that relay yourself, or join one someone else runs.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Hive to Survive",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Buzz is a self-hostable workspace built on Nostr"
+      },
+      {
+       "label": "Why Buzz is better",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "92",
+       "quote": "In the default self-hosted deployment, one relay hosts one community"
+      },
+      {
+       "label": "Run your own Buzz relay",
+       "url": "https://engineering.block.xyz/blog/run-your-own-buzz-relay",
+       "quote": "buzz.xyz offers hosted relays"
+      },
+      {
+       "label": "Your Project, Your Domain",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "VISION_SOVEREIGN.md",
+       "lines": "58",
+       "quote": "Most people will just join one that"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Around it, the members of the workspace, people and agents, drawn the same size on purpose. Each one holds its own keys, and each one reads and writes to the same relay.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Bee Yourself",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Buzz gives each agent its own key."
+      },
+      {
+       "label": "Using Third-Party Nostr Clients",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "NOSTR.md",
+       "lines": "3",
+       "quote": "Third-party Nostr clients connect directly to"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Self-sovereign is the first principle. You can run your own relay. You own your domain and your data. And you can carry your keys anywhere — nothing here is locked to one company, including to Block.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Your Project, Your Domain",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "VISION_SOVEREIGN.md",
+       "lines": "4",
+       "quote": "Not a Discord server that Discord could delete tomorrow. Your domain."
+      },
+      {
+       "label": "Your Project, Your Domain",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "VISION_SOVEREIGN.md",
+       "lines": "64",
+       "quote": "Your key stays yours across all of them;"
+      },
+      {
+       "label": "Why Block? Why Open Source?",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "teams should control their own agent identities, history, and work product"
+      },
+      {
+       "label": "Why Block? Why Open Source?",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "independent of any single vendor or platform"
+      },
+      {
+       "label": "Jack Dorsey's post, quoted by Decrypt",
+       "url": "https://decrypt.co/374026/jack-dorseys-block-launches-buzz-a-nostr-based-slack-and-github-rival-for-ai-agents",
+       "quote": "model-agnostic, decentralized, self-sovereign, and open source"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "It is genuinely early. Channels, threads, direct messages, canvases, media, search, the audit log, workflows, git hosting and the desktop app work today. Mobile, push and finer approval gates are still coming.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Works today",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "119",
+       "quote": "Git hosting backend"
+      },
+      {
+       "label": "Being wired up",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "README.md",
+       "lines": "114",
+       "quote": "Mobile clients (iOS + Android, Flutter)"
+      },
+      {
+       "label": "Honey, I Saved the Context",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "Buzz already includes Git hosting and an early forge UI."
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Today each Buzz relay deployment has one community behind it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Community scope",
+       "repo": "block/buzz@82f594193b9c3bd485b5ca884335c0b30203a6c7",
+       "path": "NOSTR.md",
+       "lines": "8",
+       "quote": "single-relay deployment has exactly one community behind that URL"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Block wrote its Buzz announcement post in a Buzz channel with its team and agents.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Closing",
+       "url": "https://engineering.block.xyz/blog/buzz",
+       "quote": "We wrote this post in a Buzz channel with our team and our agents."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -5,6 +5,53 @@
   "subtitle": "Bayes, the bell curve, entropy, and the Kalman filter",
   "animal": "animal.webp",
   "accent": "#fbbf24",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,17 +61,17 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        4.841,
-        9.195,
-        16.858,
-        21.931,
-        30.662,
-        36.675,
-        42.562,
-        48.947,
-        52.953
+        6.337,
+        12.335,
+        20.836,
+        27.962,
+        39.631,
+        46.17,
+        53.631,
+        60.953,
+        66.206
       ],
-      "duration": 55.542
+      "duration": 77.002
     },
     {
       "number": 2,
@@ -34,18 +81,18 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        5.329,
-        10.797,
-        14.303,
-        16.173,
-        19.923,
-        24.288,
-        27.562,
-        33.971,
-        38.684,
-        43.154
+        5.716,
+        12.463,
+        18.397,
+        21.155,
+        26.51,
+        32.329,
+        37.19,
+        44.103,
+        49.714,
+        54.967
       ],
-      "duration": 51.037
+      "duration": 64.054
     },
     {
       "number": 3,
@@ -55,17 +102,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        6.711,
-        15.081,
-        21.874,
-        27.69,
-        33.669,
-        39.521,
-        44.734,
-        50.016,
-        57.075
+        7.775,
+        17.373,
+        25.237,
+        32.029,
+        38.999,
+        46.33,
+        52.474,
+        58.953,
+        67.11
       ],
-      "duration": 64.087
+      "duration": 75.543
     },
     {
       "number": 4,
@@ -75,18 +122,18 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        6.095,
-        9.95,
-        16.196,
-        21.142,
-        27.075,
-        32.31,
-        38.51,
-        45.058,
-        50.329,
-        57.063
+        7.046,
+        12.944,
+        19.948,
+        26.121,
+        32.872,
+        42.539,
+        49.675,
+        56.389,
+        62.343,
+        70.424
       ],
-      "duration": 63.715
+      "duration": 86.894
     }
   ]
 }

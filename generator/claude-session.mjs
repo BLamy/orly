@@ -5,7 +5,7 @@
 // no MCP servers, no subagents and no memory, so a run is the same wherever it is started from: it doesn't read what an
 // earlier session noted about the project (a grader must not know what the author hopes for) and leaves no notes behind.
 // The CLI's own transcript is off: a session that looks at pages saves up to 90 MB of pictures, and `out` has every word.
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, createWriteStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +33,7 @@ export function claudeSession({ model, prompt, out, effort, tools = 'Read,Grep,G
   return new Promise((done) => {
     const child = spawn('npx', args, { cwd: ROOT, env, stdio: ['pipe', 'pipe', 'pipe'] });
     const file = createWriteStream(out, { mode: 0o600 });
-    let [buffer, err, result, usage, replies] = ['', '', null, null, []];
+    let [buffer, err, result, usage, replies, switched] = ['', '', null, null, [], ''];
     child.stdout.on('data', (d) => {
       buffer += d;
       for (let i = buffer.indexOf('\n'); i >= 0; i = buffer.indexOf('\n')) {
@@ -45,6 +45,11 @@ export function claudeSession({ model, prompt, out, effort, tools = 'Read,Grep,G
           const e = JSON.parse(line);
           if (e.type === 'result') [result, replies] = [e, [...replies, e.result ?? '']];
           if (e.type === 'rate_limit_event') usage = e.rate_limit_info ?? e;
+          // When a filter of the provider declines a message, the CLI goes on with an older model by itself. Nobody asked for that one.
+          if (e.type === 'system' && /fallback/.test(e.subtype ?? '') && e.fallback_model && !switched) {
+            switched = `${e.original_model} was declined (${e.api_refusal_category ?? e.trigger ?? 'no reason given'}), and the session would have gone on with ${e.fallback_model}. Stopped: no other model is used`;
+            endAll(child.pid);
+          }
         } catch { /* not a JSON line */ }
       }
     });
@@ -53,7 +58,9 @@ export function claudeSession({ model, prompt, out, effort, tools = 'Read,Grep,G
     child.stdin.end(prompt);
     child.on('close', (code) => {
       file.end();
-      const failed = !result || result.is_error || code !== 0;
+      const others = Object.keys(result?.modelUsage ?? {}).filter((m) => !m.startsWith(model) && !m.startsWith('claude-haiku'));   // the CLI's own small chores are done by Haiku
+      if (others.length) switched ||= `${others.join(', ')} did part of the work instead of ${model}`;
+      const failed = !result || result.is_error || code !== 0 || !!switched;
       const row = {
         at: new Date().toISOString(),
         label,
@@ -61,7 +68,8 @@ export function claudeSession({ model, prompt, out, effort, tools = 'Read,Grep,G
         models: Object.fromEntries(Object.entries(result?.modelUsage ?? {}).map(([m, u]) => [m, Number((u.costUSD ?? 0).toFixed(3))])),
         ok: !failed,
         code,
-        limited: failed && LIMIT.test(`${result?.result ?? ''} ${err}`),
+        ...(switched ? { switched } : {}),
+        limited: failed && !switched && LIMIT.test(`${result?.result ?? ''} ${err}`),
         turns: result?.num_turns,
         minutes: Number(((Date.now() - started) / 60000).toFixed(1)),
         cost: Number((result?.total_cost_usd ?? 0).toFixed(3)),
@@ -70,9 +78,17 @@ export function claudeSession({ model, prompt, out, effort, tools = 'Read,Grep,G
       mkdirSync(dirname(logFile()), { recursive: true });
       appendFileSync(logFile(), `${JSON.stringify(row)}\n`);
       // A session that started a search in the background answers twice: its answer, then a note once the search ends.
-      done({ ...row, text: replies.findLast((t) => jsonIn(t)) ?? result?.result ?? '', err: err.slice(-2000) });
+      done({ ...row, text: replies.findLast((t) => jsonIn(t)) ?? result?.result ?? '', err: switched || err.slice(-2000) });
     });
   });
+}
+
+/** A process and everything it started: npx, the CLI, and what that runs. */
+function endAll(pid) {
+  let below = [];
+  try { below = execFileSync('pgrep', ['-P', String(pid)], { encoding: 'utf8' }).split('\n').filter(Boolean); } catch { /* it started nothing */ }
+  below.forEach(endAll);
+  try { process.kill(Number(pid), 'SIGTERM'); } catch { /* gone already */ }
 }
 
 const logFile = () => process.env.ORLY_SESSION_LOG ?? join(ROOT, '.orly-work', 'sessions.jsonl');

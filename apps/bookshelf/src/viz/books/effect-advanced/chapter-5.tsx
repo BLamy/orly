@@ -163,6 +163,7 @@ function buildScene() {
   tl.tween(ghost, 2, { at: voice.on(6, 'builds'), dur: 0.9, ease: ease.move });
   const asked = vis(tl, 'asked', voice.on(6, 'ask'), voice.on(6, 'builds') - 0.1, 0.5, 0.4);
   const memo = vis(tl, 'memo', voice.on(6, 'memoized'), voice.at(7) - 0.1);
+  const branch2 = vis(tl, 'branch2', voice.on(6, 'two branches') - 0.1, voice.at(7) - 0.1, 0.5, 0.5);
   const pools = vis(tl, 'pools', voice.on(6, 'one database'), voice.at(7) + 0.5);
 
   // line 7: built bottom up, inside a scope; acquire with its release
@@ -215,7 +216,7 @@ function buildScene() {
   return {
     tl, life, tangle, many, which, gather, layerIn, describes, prov, fail, req, type, repo, effect, provR, open, provide,
     sqlUp, seal, hidden, viewer, merge, plug2, surface, grow, mailer, smtp, repoPulse, app, sealAll, ghost, asked, memo,
-    pools, slots, scope, built, fin, acquire, release, knows, launch, hum, w1, w2, until, stop, arrows, dark, never, gk, ideas,
+    pools, branch2, slots, scope, built, fin, acquire, release, knows, launch, hum, w1, w2, until, stop, arrows, dark, never, gk, ideas,
     good,
   };
 }
@@ -423,8 +424,23 @@ export function Render({ s }: { s: SceneState }) {
     ring('s3', G.Smtp.x, G.Smtp.y - H / 2, sa);
     ring('s4', G.Sql.x, G.Sql.y - H / 2, sa);
   }
-  // the ghost SqlClient (line 6)
+  // the ghost SqlClient (line 6), asked for by a second branch
   const gh = v(S.ghost);
+  const br = v(S.branch2);
+  if (br > 0.01) {
+    const sb: Box = { x: 1138, y: 268, w: 196, h: 76 };
+    const u = clamp01(gh - 1);
+    // its line runs to the ghost, then follows it into the one real client
+    const tx = lerp(1140, G.Sql.x + G.Sql.w / 2 - 30, smooth(u));
+    const ty = G.Sql.y - (u > 0.5 ? H / 2 : 48);
+    graph.push(<path key="br2L" d={`M ${sb.x} ${sb.y + sb.h / 2 + 4} C ${sb.x} ${sb.y + 80} ${tx} ${ty - 50} ${tx} ${ty}`} fill="none" stroke={SOFT} strokeWidth={3} strokeDasharray="7 7" opacity={0.8 * br} />);
+    graph.push(<Sock key="br2" b={sb} plugs={[]} notches={[sb.x]} name="" op={br} dashed />);
+    over.push(
+      <Label key="br2N" x={sb.x} y={sb.y + 1} size={22} color={SOFT} opacity={br}>
+        another branch
+      </Label>,
+    );
+  }
   if (gh > 0.01 && gh < 1.999) {
     const u = clamp01(gh - 1);
     const b: Box = { x: lerp(1140, G.Sql.x, smooth(u)), y: G.Sql.y, w: 180, h: 96 };
@@ -482,11 +498,11 @@ export function Render({ s }: { s: SceneState }) {
   const pr = v(S.provR) * (1 - grow);
   over.push(
     <Label key="provR" x={F.x - (plug2 > 0.01 ? 90 * plug2 : 0)} y={fTop - 44} size={28} color={INK} opacity={pr}>
-      {plug2 > 0.5 ? 'UserRepository' : 'provides: UserRepository'}
+      {plug2 > 0.02 ? 'UserRepository' : 'provides: UserRepository'}
     </Label>,
   );
   over.push(
-    <Label key="provS" x={F.x + 130} y={fTop - 44} size={28} color={TEAL} opacity={plug2 * (1 - grow)}>
+    <Label key="provS" x={F.x + 130} y={fTop - 44} size={28} color={TEAL} opacity={span(plug2, 0.7, 1) * (1 - grow)}>
       + SqlClient
     </Label>,
   );
@@ -541,20 +557,20 @@ export function Render({ s }: { s: SceneState }) {
 
   // ── line 6: memoized ──
   over.push(
-    <Label key="asked" x={1140} y={300} size={26} color={SOFT} opacity={v(S.asked)}>
+    <Label key="asked" x={1140} y={196} size={26} color={SOFT} opacity={v(S.asked)}>
       asked twice
     </Label>,
   );
   over.push(
-    <Label key="memo" x={1140} y={280} size={30} weight={750} color={GREEN} opacity={v(S.memo)}>
+    <Label key="memo" x={1140} y={196} size={30} weight={750} color={GREEN} opacity={v(S.memo)}>
       memoized
     </Label>,
   );
   over.push(
-    <Label key="pools" x={1140} y={330} size={28} color={TEAL} opacity={v(S.pools)}>
+    <Label key="pools" x={1140} y={404} size={28} color={TEAL} opacity={v(S.pools)}>
       1 client,
     </Label>,
-    <Label key="pools2" x={1140} y={366} size={28} color={TEAL} opacity={v(S.pools)}>
+    <Label key="pools2" x={1140} y={440} size={28} color={TEAL} opacity={v(S.pools)}>
       not 2 pools
     </Label>,
   );
@@ -566,9 +582,12 @@ export function Render({ s }: { s: SceneState }) {
       <rect key="scope" x={205} y={58} width={860} height={436} rx={30} fill="none" stroke={SOFT} strokeWidth={2.5} strokeDasharray="12 9" strokeDashoffset={-t * 8} opacity={0.75 * sc * (1 - gk)} />,
     );
     over.push(
-      <Label key="scopeL" x={275} y={58} size={26} color={SOFT} opacity={sc * (1 - gk)}>
-        scope
-      </Label>,
+      <g key="scopeL" opacity={sc * (1 - gk)}>
+        <rect x={216} y={40} width={520} height={36} rx={8} fill={colors.BG} />
+        <Label x={226} y={58} anchor="start" size={26} color={SOFT}>
+          scope: closes its resources when it ends
+        </Label>
+      </g>,
     );
   }
   const fin = v(S.fin);
@@ -595,9 +614,12 @@ export function Render({ s }: { s: SceneState }) {
   if (finL > 0.01) {
     over.push(
       <g key="finL" opacity={clamp01(v(S.knows) * 3) * sc * (1 - gk)}>
-        <circle cx={1100} cy={G.Repo.y} r={13} fill="#0f2a22" stroke={GREEN} strokeWidth={3} />
-        <Label x={1124} y={G.Repo.y + 1} anchor="start" size={26} color={GREEN}>
+        <circle cx={1090} cy={G.Repo.y} r={13} fill="#0f2a22" stroke={GREEN} strokeWidth={3} />
+        <Label x={1112} y={G.Repo.y + 1} anchor="start" size={26} color={GREEN}>
           finalizer
+        </Label>
+        <Label x={1112} y={G.Repo.y + 33} anchor="start" size={22} color={SOFT}>
+          = its cleanup
         </Label>
       </g>,
     );
@@ -686,11 +708,11 @@ export function Render({ s }: { s: SceneState }) {
     );
   }
   over.push(
-    <Label key="never" x={1155} y={390} size={26} color={GREEN} opacity={v(S.never)}>
-      teardown you
+    <Label key="never" x={1084} y={388} anchor="start" size={26} color={GREEN} opacity={v(S.never)}>
+      its order:
     </Label>,
-    <Label key="never2" x={1155} y={424} size={26} color={GREEN} opacity={v(S.never)}>
-      never wrote
+    <Label key="never2" x={1084} y={420} anchor="start" size={26} color={GREEN} opacity={v(S.never)}>
+      automatic
     </Label>,
   );
 
@@ -706,7 +728,7 @@ export function Render({ s }: { s: SceneState }) {
       i === 0 ? (
         <PullPacket uid={UID} x={x} y={y + dy} r={22} />
       ) : i === 1 ? (
-        <Tile x={x} y={y + dy} v={3} s={50} />
+        <Tile x={x} y={y + dy} v={3} s={50} text="" />
       ) : i === 2 ? (
         <RingIcon x={x} y={y + dy} r={24} />
       ) : i === 3 ? (

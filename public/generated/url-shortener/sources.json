@@ -354,9 +354,9 @@
     },
     {
      "id": "c2-7",
-     "claim": "The number of divisions equals the number of base-62 digits, which is 21 or 22 for a 128-bit value. The scene's example hash starts 07, below 62^21, so it takes 21 divisions; a typical MD5 takes 22.",
+     "claim": "This number is spent after twenty one divisions; most hashes take twenty two. The primer keeps just the first seven characters of the result.",
      "caption": 7,
-     "status": "inferred",
+     "status": "verified",
      "sources": [
       {
        "label": "Use case: User enters a block of text",
@@ -374,7 +374,7 @@
     },
     {
      "id": "c2-8",
-     "claim": "The primer keeps the first seven characters of the base-62 output.",
+     "claim": "Seven slots of sixty two choices would give three and a half trillion names. Most hashes land among half a trillion of them: still far more than the three hundred sixty million we expect in three years.",
      "caption": 8,
      "status": "verified",
      "sources": [

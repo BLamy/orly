@@ -5,6 +5,26 @@
   "subtitle": "A proposal: environments as overlays on project defaults",
   "animal": "animal.webp",
   "accent": "#1f6fb2",
+  "renewed": {
+    "on": "2026-12-29",
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,15 +34,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        8.452,
-        14.501,
-        24.288,
-        30.361,
-        41.855,
-        51.967,
-        60.013
+        10.8,
+        19.411,
+        30.603,
+        37.668,
+        52.064,
+        63.427,
+        71.174
       ],
-      "duration": 69.521
+      "duration": 82.714
     },
     {
       "number": 2,
@@ -32,16 +52,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        10.739,
-        21.049,
-        30.801,
-        40.24,
-        49.993,
-        60.198,
-        70.461,
-        78.541
+        12.401,
+        24.331,
+        35.447,
+        46.237,
+        58.009,
+        70.012,
+        81.69,
+        91.034
       ],
-      "duration": 87.678
+      "duration": 102.548
     },
     {
       "number": 3,
@@ -51,20 +71,21 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.696,
-        16.428,
-        22.349,
-        31.092,
-        37.86,
-        46.045,
-        56.924,
-        65.376,
-        77.055,
-        86.54,
-        97.222,
-        107.067
+        8.102,
+        19.771,
+        26.417,
+        36.287,
+        45.579,
+        54.524,
+        66.495,
+        76.582,
+        89.164,
+        99.866,
+        111.519,
+        123.398
       ],
-      "duration": 115.96
+      "duration": 135.157
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

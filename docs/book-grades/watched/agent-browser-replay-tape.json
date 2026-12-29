@@ -1,0 +1,459 @@
+{
+ "slug": "agent-browser-replay-tape",
+ "title": "Agent Browser & the Replay Tape",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "cd4d8ad2b86161a2",
+ "watchedAt": "2026-12-29T08:00:56.408Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 5.5,
+  "depth": 6,
+  "clarity": 6.5,
+  "story": 7,
+  "visual": 6.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7
+ },
+ "mean": 6.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "Ch2 line 0 and most of ch4 (30 fps, disk space, record stop before close, EXIT trap, needs ffmpeg) trace to quotes that hold. Ch1 (0:10 to 1:31) describes a whole launch gauntlet with exact strings (REPLAY_REQUIRED:, agent-browser install, no off switch) and cites nothing. Ch3 (0:10) takes its loop behaviour from the Claude Code plugin's relay.mjs, not from agent-browser, and the six-try count and the three report states (0:54) appear in no quoted line. Ch4 (0:44) is marked 'verified' although its quote only says record captures a WebM or MP4.",
+  "depth": "Ch3 gives a real mechanism: poll one second apart, up to six tries, a named set of outcomes, and the CI key path. Ch4 gives the number that matters (30 fps, shown as a counter that runs at that rate). Ch1 is three if-checks with no account of what each one tests and no reason for Chromium-only; the always-on recording is asserted but its trade-offs are never discussed. Ch2 stops at a list of event types and does not say what a tape holds beyond that.",
+  "clarity": "The narration is short, speakable and mostly one idea per line, and the tape metaphor is defined on stage (ch1 0:05, 'the tape = what the browser did'). A newcomer still meets undefined terms: 'accessibility tree' and 'ref' (ch2 0:20 to 0:30), 'render' and 'navigation' (ch2 0:27), 'runtime' (ch1 0:29), 'token' (ch1 0:40). Ch3 is the clearest chapter.",
+  "story": "The through-line works. Ch2's 'how does it end?' (1:04) is answered by ch3's close, and ch3's 'the other witness' (1:13) is answered by ch4's video. Ch1's 'the price of admission' (1:30) is the book's best line, but the book then ends on a shell-trap tip and the unnarrated 'someone has to set this up' (ch4 1:08), which is weaker than the arc built before it.",
+  "visual": "Ch2 and ch4 let the picture carry the idea: the red failed-request mark and 'nobody picked' (ch2 0:39 to 0:59), and the frame counter running at 30 fps (ch4 0:16 to 0:27). Ch1's gate is cluttered: the portcullis bars run over 'the run' and the '3' badge (ch1 0:14 to 0:19), and the pass path repeats the same cage six times. Some glyphs are hard to read (the shrug with an X at ch3 0:58, the hook at ch2 0:49). Ch2 colours (teal, blue, purple) are never keyed.",
+  "sync": "Motion lands on the words throughout. The red failure appears at 0:46 as 'fails outright' is said (ch2). 'replayio upload' appears on the words at 0:41 (ch3). 'REPLAY_API_KEY' appears at 0:52 on 'access key' (ch3). Labels arrive a median 0.2 to 0.5 s after their word, no number arrives early, and no still stretch lasts while something is being named.",
+  "sound": "The measured recording is clean: every word heard as written, no slips, loudness steady at -17.3 to -17.4 LUFS in every chapter, and no pause over 2.1 s. Average pace is 131 to 146 wpm. Ch4 has three lines that were hurried and then time-stretched to 168 wpm, and ch2 has a line at 177 wpm, so the script overruns its slots in places. Identifiers are spoken as words ('replayio upload', 'access key'). No music, so nothing competes with the voice.",
+  "curiosity": "'No off switch' (ch1 1:23) and 'the other witness' (ch3 1:13) open real questions: who can read the tape, and what survives if the run is killed. The sources list links the code, so a viewer can go and look. The book never says where the tape is stored or who can read it, which is the question its own 'no off switch' line invites."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "The whole launch gauntlet (three checks, the REPLAY_REQUIRED: tag, 'agent-browser install', 'no off switch', 'there is no flag to turn this off') is stated as fact. The sources line says the code is not public and there is nothing to link, so a viewer cannot check any of it.",
+   "fix": "Cite a source for each check and each exact string, or frame the chapter openly as an illustration ('here is what a launch could look like') and soften the absolute 'no off switch' claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "The second gate's 'not found → stop' state shows for about one second (the STOP banner appears only at 0:38). The frame that ends the line (0:39.9) shows gate 2 green and passed, with the ball moving on, while the voice says 'the run stops right there'. A viewer may take a missing runtime as passing.",
+   "fix": "Hold the red stopped state through 0:40, keep the cage shut and the ball halted, and drop the green 'found' state from the same frame before gate 3 opens.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "The gate design, the tagged REPLAY_REQUIRED error, the recording flag, 'no off switch' and 'Replay only rides along with chromium' are stated as fact with no source. The chapter itself says the code is not public, so a viewer cannot check any of it and the book does not say how it knows.",
+   "fix": "Cite a public doc, test output or released code for each claim, or say plainly that this describes one version of the behaviour and point to where that is shown.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "major",
+   "problem": "'Replay', 'Replay Chrome' and 'runtime' are used from the first gate on and never defined. The central product name is never explained to a newcomer.",
+   "fix": "Add one defined sentence before 0:19, for example that Replay is the service that records a browser session, which the cited docs support ('records everything a browser session does').",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "The stage shows 'found ✓', then 'not found → stop' with a red STOP banner, then the gate turns green with a check and the run passes to gate 3. The narration says the run 'stops right there', so the picture contradicts it.",
+   "fix": "Show the not-found branch as a stop that stays on screen (red gate, run stopped), or show found and not-found as two separate cases. Do not flip back to green.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "major",
+   "problem": "The three gates, the Replay Chrome lookup, 'mac or linux', the tagged error and 'no flag to turn this off' are all stated as fact with no source, though the page says the code is not public. A viewer cannot check any of it.",
+   "fix": "Source each specific to public docs, or cut the unsourced specifics. Say plainly that the launch behaviour is described from observation or code and is not yet documented, and drop the absolute 'no flag' claim unless it is documented.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "major",
+   "problem": "'Replay' and 'Replay Chrome' are used from the first mention without a definition, and 'chromium' is never explained. A newcomer cannot tell what Replay is or why it matters.",
+   "fix": "Add one defining sentence before 0:19, for example: 'Replay records a browser run so it can be replayed and inspected later.' Define chromium in a clause.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "'Opening the page and snapshotting the accessibility tree both land on the tape — a navigation, then a full render' maps open to navigation and snapshot to a full render with no source. The only inferred source (line 5) says Replay records everything, not what each command emits.",
+   "fix": "Cite the event list for open and snapshot, or describe the events generically and drop 'full render'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:05",
+   "severity": "major",
+   "problem": "Stage labels read 'commands: an example' and 'commands and timestamps: an example', and the timestamps 0:04, 0:07 and 0:09 sit beside them. The words 'an example' look like placeholder text left on screen, which undermines the picture.",
+   "fix": "Remove the literal 'an example' wording. Label the sample as a sample run (for example 'sample run') or use a real run's timestamps.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "Lines 2 to 4 (the open and snapshot land as a navigation then a render, each click or fill is a timestamped point beside its render, and the failed request) have no source. Only lines 0 and 5 are sourced, and line 5's quote ('records everything') does not describe these per-event details.",
+   "fix": "Source the per-event claims to Replay's docs or recording format, or label them as an illustration of how the tape would look.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "The loop behaviour is cited to replayio/plugins claude-code/replayio/live/relay.mjs, which is the Claude Code plugin's relay, not agent-browser's code. The page does not show agent-browser uses it. The six-try count (UPLOAD_WAIT_S's value) and the three report states at 0:54 do not appear in any quoted line.",
+   "fix": "Cite agent-browser's own close path, or say the Replay Claude Code relay does this. Quote the UPLOAD_WAIT_S value and the status names from the source that defines them.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "'Up to six times' is not supported by the quote. The cited code shows the loop bound as UPLOAD_WAIT_S and a one-second sleep, but not the value six.",
+   "fix": "Quote the constant's value from the source, or drop the count and say 'a bounded number of times'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "Six of the eight lines in this chapter have no source. Line 4 ('runs replayio upload with that recording's id') and line 6 ('reports exactly why: still writing, already uploaded, or nothing found') are stated as fact.",
+   "fix": "Cite the upload call and the report branch of the close loop, or soften the lines to what the code is shown to do.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "After six failed tries the book never says whether the recording is lost, kept on disk or retried later, and never gives the total wait (about six seconds). The viewer is left at the 'nothing found' case with the main consequence missing.",
+   "fix": "State the worst-case wait and what happens to the recording, with a source, or say the outcome is not covered.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "The loop is attributed to 'agent browser close', but its only source is replayio/plugins claude-code/replayio/live/relay.mjs, which belongs to the Claude Code plugin. The six-try limit is not in the quoted code, since UPLOAD_WAIT_S has no value shown. If agent-browser's close does not run this logic, the viewer is told something false.",
+   "fix": "Cite agent-browser's own close code. If it is the plugin's relay, say so in the narration and quote the value of UPLOAD_WAIT_S. Source the report reasons and the replayio upload step too, since those lines (0, 2, 3, 4, 6) have no source at all.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "The narration says 'On the third try, the recording finishes writing' as fact, while the stage says 'an example, not a measurement' under the same counter. The viewer is told both that it happens on try three and that the timing is illustrative.",
+   "fix": "Say 'in this example' in the narration, or drop the label and show a measured count with its source.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "Line 5 is tagged 'verified', but its only quote says the intro 'Use record to capture browser automation as a WebM or MP4 video'. It does not say a video is made only when someone starts record, and it does not mention debugging or CI evidence.",
+   "fix": "Find a source that states the 'only if' condition and the debugging and CI use, or soften the line to what the docs say and drop the 'only if'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The '3' badge is drawn behind the portcullis bars, and the 'the run' label sits on the bars, so the third check is hard to read.",
+   "fix": "Move the badges and the label off the bars, or raise their contrast.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The pass path repeats the same portcullis image for about 20 s (frames 1:03 to 1:21), which spends time on a repeat instead of new information.",
+   "fix": "Collapse the pass path into one beat showing the three gates opening, and use the time for the mechanism.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "Headings and labels sit over the cage bars: 'the run', 'Is it Chromium?', 'Is Replay Chrome here?', 'Installed for this platform?' and 'Replay Chrome installed' (1:05). The gate '3' badge is half-hidden inside the bars from 0:14 to 0:20.",
+   "fix": "Put the headings on a dark plate above the cage and enlarge the gate badges so they clear the bars.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The cage bars run through the 'the run' label and the 'Is it Chromium?' heading, and the small '3' badge sits behind the bars. The same cage image is reused for most of the chapter.",
+   "fix": "Move the labels above the cage or thin the bars behind text. Vary the picture for at least one of the gates.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "'A navigation, then a full render' and 'sitting right next to the render it caused' are specific claims about what the tape stores, with no source line.",
+   "fix": "Cite the Replay Chrome docs or the agent-browser snapshot docs for event ordering, or drop 'full render'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The colour key (teal = navigation, blue = render, purple = interaction) is never stated, and 'interactions' is on screen for about one second.",
+   "fix": "Keep a small legend on screen for the whole chapter and hold each label for at least two seconds.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 'nobody picked' icon is a hook with a red X, which reads more as a fishing hook than as 'no selection'.",
+   "fix": "Use a clearer 'no selection' glyph, such as a filter icon with a strike-through.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0 claims that open, snapshot, click and fill are agent-browser commands, but the quoted lines do not name them. 'Clear and type' is a heading only.",
+   "fix": "Quote the command list that names open, snapshot, click and fill.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "'Accessibility tree' is used with no explanation, so a newcomer cannot follow why a snapshot matters.",
+   "fix": "Add a short gloss, for example 'the list of elements on the page a program can read'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 'nobody picked' icon, a crossed-out claw hanging from a line, is hard to read as 'nobody chose which to keep'.",
+   "fix": "Use a clearer symbol, such as an automatic switch labelled 'auto', that reads at a glance.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The interactions, navigations, renders and failure groups are highlighted by dimming, but the colours used earlier have no key. A viewer cannot tell which tile is which.",
+   "fix": "Add a small legend beside the tape that maps each colour to its category, and keep it on screen while the groups are highlighted.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "'Still writing, already uploaded, or nothing found' is a specific list of outcomes with no source line.",
+   "fix": "Add a source for the status values, or say they are examples.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The narration says 'On the third try, the recording finishes writing' as if it happened. The stage marks it 'an example, not a measurement' only in small grey text, which the voice never says.",
+   "fix": "Make the narration say 'for example' ('say, on the third try...') so the voice and the stage agree.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The shrug glyph with a red X over it is small and partly obscured, so it reads as a rendering glitch.",
+   "fix": "Draw it larger, or use a plain 'no result' symbol.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "In the none-ready case, 'already uploaded' is highlighted green with no line saying why that outcome is the one shown. Separately, '<recording id>' at 0:42 reads like a template placeholder rather than a value.",
+   "fix": "Say which case the highlight stands for, or show a real-looking id such as rec_ followed by a short string.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "After '6 of 6, none ready', the report list highlights 'already uploaded' in teal, which implies one outcome was chosen. The narration lists three possible reasons.",
+   "fix": "Show all three reasons with equal weight, or highlight them in turn with a label saying each is one possibility.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The empty dashed boxes labelled 'the other witness' with a play icon are not explained. Their meaning only becomes clear in chapter 4.",
+   "fix": "Label the boxes as the local video file (for example 'demo.webm') so the link to chapter 4 is visible.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The line is marked 'verified', but the quote (record captures a WebM or MP4) does not support 'only if someone starts one with record start' or 'for debugging and CI evidence'.",
+   "fix": "Change the label to 'paraphrase' or add a quote that supports 'only' and the purposes listed.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "'No Replay account involved' is drawn as a crossed-out key on stage, but it is inferred from the docs not mentioning one.",
+   "fix": "Say 'the docs name no Replay account' on screen, or cite a source that states the requirement.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'A shell trap on exit makes sure that stop still runs when the run fails' is overstated. An EXIT trap does not run if the shell is killed with SIGKILL.",
+   "fix": "Say the trap runs on normal exit and most failures, and that a killed shell will not run it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'Someone has to set this up' appears on stage for the last 1.5 s and is not narrated, so it reads as an unexplained closer that undercuts the chapter's point.",
+   "fix": "Narrate it, or replace it with a callback to 'the price of admission' or 'witness'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'That video is built for a person to watch, or for debugging and CI evidence' has support only for 'a person to watch'. The debugging and CI-evidence part is unsourced.",
+   "fix": "Cite the debugging or CI use, or cut it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The narration says 'the same web format any browser plays', but the cited text says 'all modern browsers and video players'. The narration overstates it.",
+   "fix": "Say 'any modern browser', as the stage label already does.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "unknown (3 lines)",
+   "severity": "minor",
+   "problem": "In three lines the narrator hurried, so the audio was time-stretched to 168 words a minute before measurement. Stretched speech can sound unnatural even when the pace figure is right.",
+   "fix": "Shorten those three lines in the script rather than stretching the audio.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The last line, 'someone has to set this up', ends on a flat note and does not sum up the two-witness idea the book has built.",
+   "fix": "Close on the contrast: the tape goes to Replay for machines to read, and the video stays local for people to watch.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'A shell trap on exit makes sure that stop still runs when the run fails' overstates the guarantee. An EXIT trap does not run when the shell is killed with SIGKILL or the machine loses power. An expert viewer would notice.",
+   "fix": "Say the trap runs on normal exit and on errors, and note that a hard kill bypasses it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The narration says the file is 'the same web format any browser plays', while the stage says 'plays in any modern browser' and the source says 'all modern browsers'. The narration drops 'modern' and overclaims.",
+   "fix": "Change the narration to 'any modern browser' to match the stage and the source.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The closing line 'someone has to set this up' is a flat ending. It does not return to the two-witness idea the chapter sets up.",
+   "fix": "Close on the contrast: one witness written for the platform, one written for a person, and the trap is what makes the second one reliable.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch2 0:46 to 0:55: a red failed-request mark appears on the tape as 'and this time a request fails outright' is said. Then 'nobody picked' appears with a struck-out hook, and 'interactions', 'navigations' and 'renders' each light up on their word. The picture shows the claim (everything is kept, nothing is selected) without needing the caption, and it lands exactly on the narration.",
+ "confidence": "Medium-high. High on visual and sync, since I read all 26 pages and the small sheets and checked label timing against the words. Medium on accuracy: I could check only the quotes listed, not the code, so I could not tell whether agent-browser calls relay.mjs or whether ch1's checks exist. Sound scores rest on the measured figures, since I could not hear the recording. I did not open the grader-*.jsonl transcripts in the evidence folder; I graded from the pages and the evidence text.",
+ "each": [
+  {
+   "accuracy": 5.5,
+   "depth": 6,
+   "clarity": 6.5,
+   "story": 7,
+   "visual": 6.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6,
+   "depth": 6.5,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 5,
+   "depth": 5.5,
+   "clarity": 6,
+   "story": 7,
+   "visual": 6.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 6.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Ch2 line 0 and most of ch4 (30 fps, disk space, record stop before close, EXIT trap, needs ffmpeg) trace to quotes that hold. Ch1 (0:10 to 1:31) describes a whole launch gauntlet with exact strings (REPLAY_REQUIRED:, agent-browser install, no off switch) and cites nothing. Ch3 (0:10) takes its loop behaviour from the Claude Code plugin's relay.mjs, not from agent-browser, and the six-try count and the three report states (0:54) appear in no quoted line. Ch4 (0:44) is marked 'verified' although its quote only says record captures a WebM or MP4.",
+   "depth": "Ch3 gives a real mechanism: poll one second apart, up to six tries, a named set of outcomes, and the CI key path. Ch4 gives the number that matters (30 fps, shown as a counter that runs at that rate). Ch1 is three if-checks with no account of what each one tests and no reason for Chromium-only; the always-on recording is asserted but its trade-offs are never discussed. Ch2 stops at a list of event types and does not say what a tape holds beyond that.",
+   "clarity": "The narration is short, speakable and mostly one idea per line, and the tape metaphor is defined on stage (ch1 0:05, 'the tape = what the browser did'). A newcomer still meets undefined terms: 'accessibility tree' and 'ref' (ch2 0:20 to 0:30), 'render' and 'navigation' (ch2 0:27), 'runtime' (ch1 0:29), 'token' (ch1 0:40). Ch3 is the clearest chapter.",
+   "story": "The through-line works. Ch2's 'how does it end?' (1:04) is answered by ch3's close, and ch3's 'the other witness' (1:13) is answered by ch4's video. Ch1's 'the price of admission' (1:30) is the book's best line, but the book then ends on a shell-trap tip and the unnarrated 'someone has to set this up' (ch4 1:08), which is weaker than the arc built before it.",
+   "visual": "Ch2 and ch4 let the picture carry the idea: the red failed-request mark and 'nobody picked' (ch2 0:39 to 0:59), and the frame counter running at 30 fps (ch4 0:16 to 0:27). Ch1's gate is cluttered: the portcullis bars run over 'the run' and the '3' badge (ch1 0:14 to 0:19), and the pass path repeats the same cage six times. Some glyphs are hard to read (the shrug with an X at ch3 0:58, the hook at ch2 0:49). Ch2 colours (teal, blue, purple) are never keyed.",
+   "sync": "Motion lands on the words throughout. The red failure appears at 0:46 as 'fails outright' is said (ch2). 'replayio upload' appears on the words at 0:41 (ch3). 'REPLAY_API_KEY' appears at 0:52 on 'access key' (ch3). Labels arrive a median 0.2 to 0.5 s after their word, no number arrives early, and no still stretch lasts while something is being named.",
+   "sound": "The measured recording is clean: every word heard as written, no slips, loudness steady at -17.3 to -17.4 LUFS in every chapter, and no pause over 2.1 s. Average pace is 131 to 146 wpm. Ch4 has three lines that were hurried and then time-stretched to 168 wpm, and ch2 has a line at 177 wpm, so the script overruns its slots in places. Identifiers are spoken as words ('replayio upload', 'access key'). No music, so nothing competes with the voice.",
+   "curiosity": "'No off switch' (ch1 1:23) and 'the other witness' (ch3 1:13) open real questions: who can read the tape, and what survives if the run is killed. The sources list links the code, so a viewer can go and look. The book never says where the tape is stored or who can read it, which is the question its own 'no off switch' line invites."
+  },
+  {
+   "accuracy": "Chapter 1 carries the largest unsourced load: the three gates, the tagged REPLAY_REQUIRED error, the recording flag, 'no off switch' and 'Replay only rides along with chromium' (0:11–1:31) are stated as fact with no source, and the chapter says the code is not public. Chapter 3 cites only two of its eight lines, and 'up to six times' (0:10) rests on a quote that shows a loop bound with no value. Chapter 4 is the best sourced; the 30 fps, ffmpeg and EXIT-trap claims match their quotes, but 'debugging and CI evidence' (0:44–0:56) has no support.",
+   "depth": "The retry loop (ch3 0:10–0:36: one second apart, tries 1 to 3, then ready) and the EXIT trap (ch4 0:56–1:09) are real mechanisms an engineer would respect, and the 30 fps counter (ch4 0:18–0:27) is concrete. Chapter 2 stays generic: it never says what an event contains or what a 'full render' is. Chapter 3 never says what happens to the recording after six failed tries, or how long the close waits in total.",
+   "clarity": "The narration is short and speakable; ch2 0:00–0:59 is a model of one idea per beat, and 'the tape' and 'the video' carry across chapters. But 'Replay', 'Replay Chrome' and 'runtime' appear from ch1 0:19 and are never defined for a newcomer, and 'accessibility tree' (ch2 0:20–0:30) goes unexplained.",
+   "story": "The arc works. Ch1's 'unless something caught it' is paid off by ch3's upload, and ch3's 'only one of the two witnesses' (1:07) sets up ch4 directly. The closing line 'someone has to set this up' (ch4 1:08) is a flat last note rather than a line worth keeping, and it does not sum up the two-witness idea.",
+   "visual": "Ch2 (the failure lit red among the events, 0:39–0:59) and ch3 (the six-try ring, with tries 4 to 6 dimmed as not needed) carry their ideas in the picture. Ch1 is busier: headings and the gate '3' badge sit over the cage bars (0:11–0:20), and the second gate's stop state is hard to read (see sync).",
+   "sync": "Most labels land 0.2 to 0.5 s after the word they name, and motion follows the narration: the ch3 try counter steps 1, 2, 3 with the voice, and the ch4 frame counter ticks at 30 per second. The miss is ch1 0:33–0:40: 'not found → stop' shows for about a second, and the frame that ends the line (0:39.9) shows gate 2 green and passed while the voice says the run stops.",
+   "sound": "The measured recording is clean: 141 to 175 words a minute per line in ch1, no slips in any chapter, -17.4 LUFS, longest pause 2.06 s, and no music, so the voice carries the book. It is held back by three hurried ch4 lines that were time-stretched to 168 words a minute, which I could not hear, and by 'replayio upload' (ch3 0:36–0:45), whose pronunciation is not handled.",
+   "curiosity": "The two-witness model (a tape for the machine, a video for a person) and the 'nobody is watching' CI framing give a viewer a new way to sort what an agent run leaves behind. The narration never points a curious viewer at a file or function to read; the links sit only in the sources panel."
+  },
+  {
+   "accuracy": "Chapter 1 states the three launch gates, the Replay Chrome lookup, 'mac or linux' and 'no flag to turn this off' with no source, though the page says the code is not public. Chapter 3 (0:10 to 0:45) attributes the one-second, six-try loop to the Claude Code plugin's relay.mjs, not to agent-browser close, and the quoted code never gives the value of UPLOAD_WAIT_S that makes it six. Chapter 4 at 0:45 to 0:56 is tagged 'verified', but its quote only says the CLI can write a WebM or MP4, so 'only if someone starts one' and 'debugging and CI' are unsupported. Chapter 4 lines 1 to 3 are well sourced, and the 30 fps line matches its quote.",
+   "depth": "Chapter 3 gives real numbers (one second between checks, six tries, three report reasons, REPLAY_API_KEY), and chapter 4 gives 30 fps and the file-size trade-off, which an expert would respect. Chapter 1 names the three gates but never says what each check tests beyond its name. Chapter 2 stays at 'every command becomes an event', with no event types, refs or failure detail beyond one red tile at 0:46. Few trade-offs are named apart from disk space at 0:35.",
+   "clarity": "The narration is short and speakable, and the tape metaphor is set up clearly ('the tape = what the browser did', 0:06). But 'Replay' and 'Replay Chrome' are used from 0:19 of chapter 1 without a definition, and 'chromium', 'accessibility tree', 'recording id', 'render' and 'shell trap' go unexplained for a newcomer. The on-screen 'an example' labels in chapter 2 (0:05 to 0:39) and chapter 3 (0:13 to 0:36) also blur what is real.",
+   "story": "The arc holds. Chapter 1's hook ('session gone, unless something caught it', 0:00) is paid off by the close loop in chapter 3. Chapter 2's 'that is next' (1:04) leads into chapter 3, and chapter 3's 'the other witness' (1:13) opens chapter 4. The closing line 'someone has to set this up' (chapter 4, 1:08) is flat and gives the viewer nothing to carry away.",
+   "visual": "The picture carries most of the ideas: the tape, the gate, the retry ring, the crossed-out shrug and the video file all read without captions. Chapter 1 at 0:34 to 0:40 shows 'found' then 'not found, stop' with a STOP banner, then the gate turns green and passes, which contradicts the 'run stops right there' narration. Bars run through 'Is it Chromium?' and 'the run' (0:14 to 0:21), and chapter 2 at 0:49 to 0:58 colour-codes tiles with no key.",
+   "sync": "Labels land 0.2 to 0.5 s after the word, none early, and motion follows the voice: 'navigation' and 'render' at 0:27 and 0:28 of chapter 2, 'replayio upload' at 0:41 of chapter 3, REPLAY_API_KEY at 0:52, and 'or for debugging and CI' at 0:53 of chapter 4. The stage was never still for long. The only mismatch is the found, stop, pass sequence in chapter 1, which is a logic problem rather than a timing one.",
+   "sound": "Pace is 140, 131, 135 and 146 words a minute by chapter, inside the band. No slips, and the longest pause is 2.06 s. Line by line, chapter 2 runs from 114 to 177 words a minute, so the pace is uneven, and three chapter 4 lines were hurried and time-stretched. Loudness of about -17 LUFS with peaks near -1.7 dB is quiet for a narration-only book. Identifiers are spoken as words, and CI is expanded.",
+   "curiosity": "The opening hook is strong (chapter 1, 0:00), and 'no off switch' (chapter 1, 1:23) is a sharp, uncomfortable idea. Apart from the code links in the article, the chapters leave no open question a viewer could chase, and the ending points to nothing to look at next."
+  }
+ ]
+}

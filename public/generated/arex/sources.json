@@ -1,0 +1,869 @@
+{
+ "version": 1,
+ "slug": "arex",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Expensive Guess",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Deep-research answers often must satisfy several coupled constraints at once.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "a valid answer must often satisfy multiple coupled constraints simultaneously"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Finding an answer that meets every constraint is costly because the search space is large and sparsely informative, so the valid overlap is small; the paper gives no size for it.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Discovering an answer that jointly satisfies all constraints is costly because it requires navigating a large and sparsely informative search space"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "More search does not by itself guarantee progress: early errors can persist and exhausted directions can be revisited.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "it does not guarantee systematic progress: early errors may persist, exhausted directions may be revisited"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Checking a proposed candidate can be split into simpler, constraint-wise checks.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "evaluating a proposed candidate can often be decomposed into substantially simpler constraint-wise checks"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The paper names constraint types: temporal relations, entity relations and evidence requirements among them. Date, relation and source fit those types; location is the book's own example and the paper does not name it.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "§3.1 Recursive Research Task Synthesis",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "These constraints may describe temporal relations, numerical properties, entity relations, technical attributes, or evidence requirements"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Those checks reveal more than pass or fail. They show which claims are supported, and how strongly.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Such verification reveals not only whether the current answer is correct, but also which claims are supported, which remain unresolved, and where the available evidence conflicts"
+      },
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "constraint-level belief estimates govern both continuation and termination"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The unresolved checks become the next research problem, narrower and more targeted.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "isolate the remaining uncertainty, and formulate a more targeted next research problem"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Converting a provisional answer into a partially verified state shows what to keep and what to pursue.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "By converting a provisional answer into a partially verified state"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The key challenge is to find which constraints remain unresolved and direct search at them, not to search longer.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "The key challenge is therefore not merely to search longer"
+      },
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "directs subsequent research toward unresolved or weakly supported claims"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Evidence on a Tape",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The quickstart starts with a system message holding the research policy and a user message holding the question.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "SYSTEM_PROMPT_MAIN",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_prompts.py",
+       "lines": "4",
+       "quote": "Plan briefly, search from useful angles, read the most relevant pages, and produce a grounded final answer with source URLs."
+      },
+      {
+       "label": "_initial_messages",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_client.py",
+       "lines": "172",
+       "quote": "SYSTEM_PROMPT_MAIN.format(tool_des=tool_des)"
+      },
+      {
+       "label": "_initial_messages",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_client.py",
+       "lines": "173",
+       "quote": "USER_PROMPT_MAIN.format(question=question)"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The model replies with a tagged function call, and the parser returns the function name and its arguments.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "SYSTEM_PROMPT_MAIN, tool-use format",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_prompts.py",
+       "lines": "13",
+       "quote": "<function=tool_name>"
+      },
+      {
+       "label": "extract_fn_call_multi",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_tool_schema.py",
+       "lines": "99",
+       "quote": "def extract_fn_call_multi(text: str) -> list[dict[str, Any]] | None:"
+      },
+      {
+       "label": "extract_fn_call_multi, returned function name",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_tool_schema.py",
+       "lines": "117",
+       "quote": "match.group(1).strip()"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The quickstart has three actions: web search, Google Scholar, and visit.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Quick Start",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "README.md",
+       "lines": "45",
+       "quote": "AREX calls `search`, `google_scholar`, and `visit` in XML tool-call format"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The runner executes each call, waits for the service, and formats the results as evidence.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "run",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_client.py",
+       "lines": "158",
+       "quote": "observations = [self.tools.run_action(fn_call) for fn_call in fn_calls]"
+      },
+      {
+       "label": "search",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_http_tools.py",
+       "lines": "90",
+       "quote": "response.raise_for_status()"
+      },
+      {
+       "label": "search",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_http_tools.py",
+       "lines": "91",
+       "quote": "results.append(self._format_search_result(query, page, response.json(), use_scholar=use_scholar))"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Each observation is wrapped as a tool_response and appended to the message list, which grows each round.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "run",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_client.py",
+       "lines": "159",
+       "quote": "messages.append({\"role\": \"user\", \"content\": \"<tool_response>"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A visited page is cut to a maximum length, then an extractor prompt keeps the parts that help the goal.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "visit",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_http_tools.py",
+       "lines": "109",
+       "quote": "if len(content) > self.visit_page_max_chars:"
+      },
+      {
+       "label": "_summarize_page",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_http_tools.py",
+       "lines": "115",
+       "quote": "raw = self.summarize_page(EXTRACTOR_PROMPT.format(webpage_content=content, goal=goal))"
+      },
+      {
+       "label": "EXTRACTOR_PROMPT",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_prompts.py",
+       "lines": "42",
+       "quote": "Extract the parts of the webpage that help answer the goal."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Each new observation can change the next query. The loop can run six hundred rounds, but nothing checks the tape against the model's limit, so a long run can fail first.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AREXReActClient.__init__",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_client.py",
+       "lines": "70",
+       "quote": "max_rounds: int = 600,"
+      },
+      {
+       "label": "AREXReActClient.__init__",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_client.py",
+       "lines": "104",
+       "quote": "self.max_tokens = max_tokens"
+      },
+      {
+       "label": "_chat_payload",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_client.py",
+       "lines": "191",
+       "quote": "payload[\"max_tokens\"] = self.response_max_tokens"
+      },
+      {
+       "label": "§5.3 Context-Update Behavior",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "If the active context reaches the 128K-token limit, the agent must invoke update_context before continuing its research."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "When a reply has no tool call, the runner strips the hidden thinking and returns the text as the answer.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "run",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_client.py",
+       "lines": "151",
+       "quote": "if not fn_calls:"
+      },
+      {
+       "label": "run",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_client.py",
+       "lines": "152",
+       "quote": "return AREXReActResult(strip_thinking(response), messages, round_idx)"
+      },
+      {
+       "label": "strip_thinking",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_client.py",
+       "lines": "38",
+       "quote": "return re.sub(r\"<think>.*?</think>\", \"\", text or \"\", flags=re.DOTALL)"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The released runner is the core of the inner loop: act, observe, append, repeat. The paper's context update and structured finish tools are not in it.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§2.2 Inner Research Loop",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "During long-horizon research, the model may invoke update_context to consolidate the accumulated trajectory into a more compact research state"
+      },
+      {
+       "label": "§2.2 Inner Research Loop",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "It then invokes finish to externalize a provisional answer, its supporting evidence, and an answer-level confidence score"
+      },
+      {
+       "label": "Quick Start",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "README.md",
+       "lines": "45",
+       "quote": "the runner executes those tools and feeds `<tool_response>` observations back to the model until AREX produces a final plain-text answer."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Confidence Gate",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The paper's outer loop is a second loop; the quickstart returns the first reply that has no tool call and has no confidence score or outer loop.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "§2.1 Overall Framework",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "The outer self-improvement loop evaluates the provisional result using its confidence score."
+      },
+      {
+       "label": "run",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_client.py",
+       "lines": "152",
+       "quote": "return AREXReActResult(strip_thinking(response), messages, round_idx)"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A structured finish gives the provisional answer, its supporting evidence, and a confidence score.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§2.1 Overall Framework",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "It then outputs a provisional answer together with supporting evidence and an answer-level confidence score"
+      },
+      {
+       "label": "§2.2.2 Structured Answer Externalization",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "and $s^{(k)}\\in[0,100]$ is an answer-level confidence score"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The confidence score reflects completeness, consistency, provenance and temporal validity of the answer.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§2.2.2 Structured Answer Externalization",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "The confidence score reflects the estimated completeness, consistency, provenance, and temporal validity of the answer."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "At or above the threshold, the outer loop accepts the answer as final.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§2.3 Outer Self-Improvement Loop",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "the current answer is accepted and returned as the final answer"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Below the threshold, the outer loop asks whether the trajectory contains useful progress.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§2.3 Outer Self-Improvement Loop",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Otherwise, the model evaluates whether the current research trajectory contains useful information that can support further improvement."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A recoverable trajectory keeps its reliable findings and turns the remaining issues into a targeted objective.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§2.3 Outer Self-Improvement Loop",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "preserves reliable findings and reusable evidence"
+      },
+      {
+       "label": "§2.3 Outer Self-Improvement Loop",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "useful findings are preserved and converted into a targeted objective for refinement"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A trajectory that is too noisy or misleading is discarded, and the next round starts from the original problem.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§2.3 Outer Self-Improvement Loop",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "the current trajectory is too noisy, misleading, or uninformative to support further refinement"
+      },
+      {
+       "label": "§2.3 Outer Self-Improvement Loop",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "initialized solely from the original problem"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The rounds are capped; if none clears the threshold, the completed answer with the highest confidence is returned.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§2.3 Outer Self-Improvement Loop",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "The process is bounded by a predefined maximum number of rounds."
+      },
+      {
+       "label": "§2.3 Outer Self-Improvement Loop",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "the system returns the completed answer with the highest confidence score"
+      },
+      {
+       "label": "§5.3 Recursive Self-Improvement",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "With ACU, the same outer loop raises accuracy from 71.4 to 82.5, a gain of 11.1 points."
+      },
+      {
+       "label": "§5.1 Evaluation protocols",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Each episode allows at most 300 inner research loop turns and 5 outer self-improvement loop operations"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The paper gives no fix: 39 to 45 percent of its errors still scored 60 or higher, and the threshold is never given a value.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.3 Answer-Level Confidence Score",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Incorrect final outputs retain a large low-confidence mass: 61.0% of errors without ACU and 55.2% with ACU fall below 60."
+      },
+      {
+       "label": "§2.2.2 Structured Answer Externalization",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "The confidence score reflects the estimated completeness, consistency, provenance, and temporal validity of the answer."
+      },
+      {
+       "label": "§5.3 Answer-Level Confidence Score",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Correct final outputs concentrate in the 90–100 bin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Keep the State, Lose the Clutter",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A long research run piles up verified evidence, failed queries, hypotheses, duplicates and outdated plans.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "the interaction history continually accumulates verified evidence, failed queries, speculative hypotheses, duplicated observations, and outdated plans"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Keeping the full history can distract reasoning, and blind truncation can discard needed evidence.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Retaining the full history can distract subsequent reasoning, whereas indiscriminate truncation may discard evidence needed for later verification"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The paper's agent learns to call a context-update tool itself, when it decides the research state has changed.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "AREX therefore learns to autonomously invoke a dedicated context-update tool during research"
+      },
+      {
+       "label": "§2.2.1 Autonomous Context Updating",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "The model autonomously determines when to invoke update_context"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Picture the history as a ribbon. It folds by meaning, not by message age. Verified findings and source identifiers stay together.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§2.2.1 Autonomous Context Updating",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "where the next useful action depends on semantic progress rather than message position or token count"
+      },
+      {
+       "label": "§2.2.1 Autonomous Context Updating",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "preserves verified findings and their source identifiers"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The refreshed state keeps candidates, unresolved constraints, validity concerns, rejections and the next plan.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§2.2.1 Autonomous Context Updating",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "The refreshed state preserves verified findings and their source identifiers, current candidates, unresolved constraints, validity concerns, rejected candidates, and the next-step plan"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Redundant observations, superseded conclusions and obsolete plans are removed in the update.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§2.2.1 Autonomous Context Updating",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Redundant observations, superseded conclusions, and obsolete plans are removed."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "After an update, the model acts from the compact state and recent steps, not from the full history.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§2.2.1 Autonomous Context Updating",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "without requiring the model to repeatedly reconstruct progress from the complete interaction history"
+      },
+      {
+       "label": "§5.3 Recursive Self-Improvement",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "ACU raises BrowseComp accuracy from 59.6 to 71.4, an absolute gain of 11.8 points"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The model chooses when to update, after a subproblem, a rejected candidate, a conflict, or a plan change.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§2.2.1 Autonomous Context Updating",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "for example after resolving a meaningful subproblem, eliminating a major candidate, reconciling conflicting evidence, or changing its research plan"
+      },
+      {
+       "label": "§5.3 Context-Update Behavior",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "AREX invokes update_context in 80.3% of BrowseComp cases. Updates occur at a mean active-context size of 25,721 tokens and a median of 25,386 tokens, well below the configured 128K-token upper bound."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The quickstart's tools are search, google_scholar and visit, with no update_context; its only summary is the per-page extractor that runs inside visit.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Quick Start",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "README.md",
+       "lines": "45",
+       "quote": "AREX calls `search`, `google_scholar`, and `visit` in XML tool-call format"
+      },
+      {
+       "label": "_summarize_page",
+       "repo": "VectorSpaceLab/arex-model@cee9bd6d3891c00ef95fd4274edf312aedde1b65",
+       "path": "src/arex_http_tools.py",
+       "lines": "115",
+       "quote": "raw = self.summarize_page(EXTRACTOR_PROMPT.format(webpage_content=content, goal=goal))"
+      },
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "AREX therefore learns to autonomously invoke a dedicated context-update tool during research"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Reward the Turning Point",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Teacher trajectories record actions, tool calls, observations, intermediate analysis and the final structured answer.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§3.2 Teacher Trajectory Collection and Quality Control",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Each trajectory records model actions, tool calls, retrieved observations, intermediate analysis, and the final structured answer."
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Runs with invalid tool use, ignored observations, unsupported references or answers the evidence cannot rebuild are discarded.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§3.2 Teacher Trajectory Collection and Quality Control",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Trajectories containing invalid or unreliable tool executions, ignored observations, or unsupported references are discarded."
+      },
+      {
+       "label": "§3.2 Teacher Trajectory Collection and Quality Control",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "The final answer must be reconstructable from the collected evidence."
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "A trajectory-level outcome reward judges the whole run at once.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§4.2 Step-aware Reinforcement Learning",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Standard group-relative policy optimization methods compute a sequence-level reward and propagate the resulting advantage to all generated tokens in the trajectory."
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A single outcome reward cannot show which intermediate action produced decisive progress.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "final rewards do not reveal which intermediate actions produced decisive progress"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The paper marks a small set of critical steps and replays them in mid-training.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§4.1 Key-step Focused Mixed-Capability Consolidation",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Most steps are routine transitions, whereas a small number correspond to critical research decisions"
+      },
+      {
+       "label": "§4.1 Multi-stage Agentic Mid-training",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "replaying selected key steps from browse-intensive long-horizon trajectories"
+      },
+      {
+       "label": "§5.4 Ablation Studies",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Replacing key-step focused supervision with equal-budget random-step replay reduces BrowseComp accuracy from 82.5 to 74.1"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "In reinforcement learning, successful trajectories give the marked steps a bounded auxiliary bonus.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§4.2 Step Reward Shaping",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "We directly add a bounded auxiliary bonus to annotated key steps in successful trajectories."
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Each step's ratio is averaged over its own tokens, then steps and trajectories are averaged in turn, so a run's weight does not grow with its token count; the paper states the goal as stopping longer trajectories from dominating.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "§4.2 Step-aware Group Policy Optimization",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "This prevents trajectories with more interaction steps from dominating the objective solely because of their length"
+      },
+      {
+       "label": "§4.2 Step-aware Group Policy Optimization",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "We then apply hierarchical averaging over steps and trajectories to prevent longer trajectories from dominating the training objective."
+      },
+      {
+       "label": "§4.2 Step-aware Group Policy Optimization",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "The length normalization keeps the policy-ratio scale comparable across assistant steps of different lengths."
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The paper leaves it to future work: key-step labels need a verifiable reference answer, and inference never uses them.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§4.1 Key-step Focused Mixed-Capability Consolidation",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "All annotations are constructed offline for training tasks with verifiable reference answers and are not used during evaluation or inference."
+      },
+      {
+       "label": "§6 Conclusion",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "Future work will investigate more general and autonomous mechanisms for estimating step utility and assigning fine-grained training signals."
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "AREX alternates an inner research loop with an outer loop that audits the answer, and the key-step annotations serve as bounded shaping signals.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "AREX alternates between an inner research loop that gathers evidence and constructs a provisional answer, and an outer self-improvement loop that audits the answer constraint-wise, identifies unresolved claims"
+      },
+      {
+       "label": "§4.2 Step Reward Shaping",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "The key-step annotations described in Section 4.1 are reused as bounded auxiliary shaping signals."
+      },
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2607.21461",
+       "quote": "We instantiate AREX as a dense 4B model (Turbo) and a Mixture-of-Experts model with 122B total parameters and 10B activated parameters (Base)."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

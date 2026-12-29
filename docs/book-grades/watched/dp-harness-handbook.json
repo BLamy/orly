@@ -1,0 +1,455 @@
+{
+ "slug": "dp-harness-handbook",
+ "title": "The Harness Handbook",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "1e657191d66dbfd2",
+ "watchedAt": "2026-12-29T08:03:40.881Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "gradedAgain": {
+  "previousMean": 7.06,
+  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
+ },
+ "scores": {
+  "accuracy": 6,
+  "depth": 6,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 7
+ },
+ "mean": 7.13,
+ "pass": false,
+ "notes": {
+  "accuracy": "Every number on the stage matches its quote: 55.4 and 74.7, 38.3 vs 28.3 and 45.6 vs 26.7, 0.102M to 0.089M and 0.058M to 0.053M, and the percentages check out. Two things weaken it. Ch1 0:04 shows 'harness 2,267 files' as if it described any harness, but the same source table gives Terminus-2 six files. Ch3 0:20-0:32 draws repeated review rounds as the method, though the quoted appendix calls the one-shot pass the default. Ch1 0:43 'Attention everywhere is attention nowhere' sits under 'the paper names' with no source.",
+  "depth": "Three phases, the head-to-head win rates and the token costs are all given, which is more than a surface overview. Missing: what the judges judged, that the comparison rests on 30 requests per harness (a small sample, yet the book says 'wins' flatly), why the two win rates (28.3 and 38.3) do not sum to 100, and what the Handbook costs to build. Ch3 0:42 says 'a guide is only worth its cost' and then measures only planner tokens. Apart from the 'wrong?' tag at ch2 1:14, no edge cases or failure modes appear.",
+  "clarity": "Each narration line carries one idea and reads well aloud; 'progressive disclosure' is defined on the spot at ch2 0:13. Several on-stage terms are never explained: 'planner' (ch1 0:27), 'win rate' (ch3 0:58), and a red 'left open' tag (ch3 0:31-0:42) shown beside 'settled', which flashes for about a second, with no narration to say what it means. The phase tabs '1 facts / 2 stages / 3 guide' (ch3 0:03) are ungrammatical and the weakest copy.",
+  "story": "There is a clear three-part arc: the problem (ch1), the structure (ch2), then the build and the payoff (ch3). 'Where does the behavior live?' (ch1 0:21) is paid off by the descent through L1, L2 and L3 in ch2 1:00 to 1:10. The closing line (ch3 1:16) is memorable. 'Does it match the code?' (ch2 1:21) is answered only by 'anchored back to the real code' and a tick, with no measure of how well it matches.",
+  "visual": "Frames are clean and legible at stage size, nothing clips, and the ends of ch1 (1:14) and ch3 are clean. The yellow path from 'question' through L1, L2 and L3 (ch2 0:59-1:10) shows localization as navigation. Weaker: the L1 and L2 pictures are placeholder bars, and the narrated 'wall of code become three clean levels' (ch1 1:01) is never drawn. The grid stays a grid, and L1-L3 just appear inside the Handbook box at about 1:12.",
+  "sync": "Labels appear 0.1 to 0.4 s after their words, no number comes early, and the picture stays within 38 ms of the sound. The win-rate bars and token figures arrive on their words (ch3 0:57 and 1:10). No stretch of any chapter is still, and nothing I checked is late or cut off.",
+  "sound": "Clean recording at -17.4 LUFS with no slips, no music competing with the voice, and no pause longer than 1.14 s. Chapter-average pace is 139-143 wpm, but line by line it runs from 121 to 175 wpm, and ch2 and ch3 sit near the top of the 110-170 band (usually 168). Dense lines such as ch3 0:52 ('Judged head to head...') would breathe better a little slower.",
+  "curiosity": "Strong hooks: 'where does it live?', 'built how? worth it?', and the arXiv number at the close. But the planted questions go unpaid, so the viewer is left with loose threads rather than a sharp model to take to a real harness. 'Check it against the source' is the only line that points at the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:04",
+   "severity": "major",
+   "problem": "The stage label 'harness 2,267 files' (0:04-0:24) presents the Codex count as the count for 'the harness'. The same source table gives Terminus-2 six source files, so a viewer learns a false generalization in the first seconds.",
+   "fix": "Label it 'Codex harness: 2,267 files', or show both counts (Codex 2,267, Terminus-2 6).",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:21",
+   "severity": "major",
+   "problem": "The planted question 'where does the remember-past-tool-results behavior live?' (0:21) is never answered. Ch2 uses a different example ('delete a file'), and no later frame returns to the request.",
+   "fix": "Use the ch1 request as the L3 example in ch2, or close with a frame that shows where that behavior sits in the Handbook.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:04",
+   "severity": "major",
+   "problem": "'harness 2,267 files' is printed over a generic grid from 0:04 to 1:14, while the narration speaks of 'the harness' in general. The source gives 2,267 for the Codex harness and 6 for Terminus-2, so a viewer will take 2,267 as the typical size.",
+   "fix": "Name the harness on screen ('Codex harness, 2,267 source files'), or show both harnesses' counts side by side.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "The first numbers and names appear with no definitions: 'Codex', 'Terminus-2', '55.4%' and '74.7%', and 'the planner' from 0:25. Nothing says what a harness being tested is, what the planner does, or what 'reference files found' is measured against.",
+   "fix": "Add one narration line before 0:48, for example: 'Codex and Terminus-2 are two harnesses tested. The planner is the model that plans the edit. Codex's planner finds 55% of the files a stronger model's plan names.'",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The chapter ends on 'does it match the code?' (1:21), and no accuracy evidence follows. Ch3 shows 'anchors checked' ticks and win rates, but nothing measures how closely the Handbook matches the code.",
+   "fix": "State whatever check the authors ran on the anchors, or say plainly that the question is open.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "The paths 'tools/file_ops.py L32-78', 'policy/permissions.py L15-66' and 'runtime/sandbox.py L40-112' look like real anchors, but none of the cited sources names them. Only the 'example: delete a file' header marks them as illustrative.",
+   "fix": "Use real anchors from the cited harness (the book already cites critic.py), or label the paths 'made up, for shape only' on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The three levels are generic boxes labelled 'a generic example' (L1 0:25 to 0:35, L2 0:36 to 0:46). A viewer never sees a real overview, stage card or unit card, so the promise of 'three clean levels' is delivered only as diagrams.",
+   "fix": "Show one real L1 summary and one real L2 stage card from the cited Handbook, each held on screen long enough to read a sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "Ch 2 poses 'wrong?' and 'does it match the code?'. Ch 3 answers only 'anchors checked', which is a process step, not evidence that a Handbook is correct. The question the book raised is left unanswered.",
+   "fix": "Say how often a Handbook is wrong, if the paper reports it. If not, say that correctness was not measured, and do not imply that anchor checks settle it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "On screen, level 2 is 'L2 stages', but the narration calls its boxes 'working units', and level 3 is 'one unit'. Ch 3 then uses 'stage' for a different idea. A newcomer cannot tell which noun belongs to which level.",
+   "fix": "Use one noun per level: 'stage' for L2 and its parts, and 'unit' only for L3. Drop 'working units' from the L2 narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The phase-two picture shows several review rounds ('round 2', 'round 3', 'budget') as the method. The quoted appendix says the one-shot pass is the default, and the quoted code docstring says one actor, one critic, optionally one revise round.",
+   "fix": "Say a reviewer can repeat the pass, and show the single pass as the default. Or cite the paper's loop variant by name.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "A red 'left open' tag (0:31-0:42) appears beside the stage box right after 'settled' flashes, and no narration explains it. A viewer cannot tell whether something is unfinished or done.",
+   "fix": "Explain it in the voice (e.g. 'what the budget leaves unsettled stays flagged'), or remove the tag.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The head-to-head rests on 30 requests per harness and on judges that the narration never names. 'Win rate' is never defined, the two rates (28.3 and 38.3) do not sum to 100, and the remaining share is not explained. The chapter says 'wins' with no sense of uncertainty.",
+   "fix": "Say 'three AI judges compared 30 requests per harness', define win rate, and say what the rest of the share is (ties or losses).",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The narration says a reviewer repeats 'until it settles or the budget ends', and the stage shows round 1 to 3, 'settled' and 'left open'. The cited default is 'oneshot' (one draft and one file-assignment pass), and the critic code's docstring says 'optionally one revise round'. A viewer would take the iterative loop to be the default method.",
+   "fix": "Say the default is a single draft and review. Present the repeated rounds, up to a budget, as the authors' option, and label the round sequence that way on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "major",
+   "problem": "'Give a harness a readable map, and the planner plans its edits better and cheaper' generalises from two harnesses, 30 requests each, judged by three models, to a general rule. No spread or uncertainty is shown, and the win rates are stated as fact rather than as the authors' result.",
+   "fix": "Say 'On two harnesses, across 30 requests each, the authors' judges preferred the plans made with the Handbook, and those plans used fewer tokens', and attribute it to the paper.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The win-rate result (+10.0 and +18.9) comes from the authors' own test: 30 requests per harness, judged by three models. The narration and the win-rate panel present it as settled. The 'authors' own numbers' attribution appears only on the token chart at 1:14.",
+   "fix": "On the win-rate panel and in the narration, say 'the authors' test: 30 requests per harness, judged by three models', and say it is a single study.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The win-rate bars do not add up: 28.3% + 38.3% and 26.7% + 45.6% are well short of 100%. The rest of each bar is never named, so a viewer cannot tell what the gap means.",
+   "fix": "Name the remainder on the chart (ties, or whatever the paper calls it), or show all three parts of each comparison.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The narration says 'a reviewer can check and repeat until it settles', and the stage shows rounds 2 and 3. The cited appendix calls the 'oneshot' mode 'the default', one stage draft and one file-assignment with no review rounds, and the code docstring says 'optionally one revise round'. The chapter presents the loop as the normal mechanism.",
+   "fix": "Check which mode produced the reported results. If the default is single-pass, say the review loop is an option and show the single-pass path. (Confidence is medium: I could not confirm the default from the excerpts.)",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "'A guide is only worth its cost' is followed only by planner cost per request. The one-time cost of building the Handbook (phase two makes model calls) is never shown, so the 'pays off' verdict is incomplete.",
+   "fix": "Show the build cost, or say on screen that the study does not report it.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Attention everywhere is attention nowhere' is placed inside 'the paper names' and reads as the paper's claim. No quoted source supports it, and 'tokens burn' has no source either.",
+   "fix": "Split the aphorism off as the narrator's own line, after the citation.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The 55.4% and 74.7% 'reference files found' are not tied to an arm. The source row has a second column (69.7 and 83.9) that the chapter never shows, so a viewer cannot tell whose numbers these are.",
+   "fix": "Label the arm (e.g. 'planner alone') and say what the reference is.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The narration promises 'a wall of code become three clean levels', but the grid never changes. L1-L3 appear inside the Handbook box at about 1:12.",
+   "fix": "Animate the grid into the L1-L3 stack, or change the line to 'a wall of code gets a three-level map'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The recall figures 55.4% and 74.7% do not say which arm they measure (planner alone or with the Handbook). The source row also gives a second figure per harness that the book leaves out.",
+   "fix": "Label the arm on screen, and say the comparison is against a stronger model's plan.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "'Codex' and 'Terminus-2' are used from 0:48 without being described as agent harnesses. 'The paper' (0:40) is not named until the end, at 1:25.",
+   "fix": "On first use, add 'Codex and Terminus-2, two coding-agent harnesses' and 'the Harness Handbook paper, arXiv 2607.13285'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "The label 'harness 2,267 files' sits on a generic example, but 2,267 is the Codex harness's file count from the paper's Table 2.",
+   "fix": "Label it 'Codex harness · 2,267 files'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'Tokens burn' is a claim with no citation. The baseline token figure appears only later, in ch 3.",
+   "fix": "Cite the baseline token use here, or drop the claim.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "From about 0:15 to 0:21 the 'remember past tool results' tag sits over an almost still grid for around six seconds, while the narration moves on.",
+   "fix": "Add a small motion (the planner moving, or the request highlighting its target) during the pause.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The L3 anchors 'tools/file_ops.py L32-78', 'policy/permissions.py L15-66' and 'runtime/sandbox.py L40-112' look like real code citations, but they are invented for the example.",
+   "fix": "Mark them 'illustrative paths' on the stage, or use an obvious placeholder such as 'file.py L10-40'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The book asks 'does it match the code?' and never reports how often the Handbook matches the code. 'anchors checked' (ch3 0:40) is shown but not explained, so the question stays open.",
+   "fix": "State what the anchor check found, or say plainly that matching was not measured and what the checks did cover.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "In each frame from 1:11 to 1:24, a dark translucent box sits behind the caption at the lower left. It reads as a leftover artifact.",
+   "fix": "Remove the box or align it with the caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The L3 anchors 'tools/file_ops.py · L32–78', 'policy/permissions.py · L15–66' and 'runtime/sandbox.py · L40–112' look like real repository paths but are invented. Only the unit title says 'example'.",
+   "fix": "Mark the paths as illustrative, or use placeholder names such as 'path/to/file.py'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The 'key state' pill appears on level 2, but the narration names only role, inputs and outputs, and dependencies.",
+   "fix": "Add 'and its key state' to the narration, or remove the pill.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The yellow leader line from the 'question' pill is drawn across the pill's own text, so the word looks struck through.",
+   "fix": "Start the line at the pill's edge.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "In the one-second sheet, the 'your question' pill seems to overlap the 'deep' label at the bottom of the slider for about a second. The sheets are too small to confirm this, and the measured check found no overlap.",
+   "fix": "Check it on the full-size stage and, if it overlaps, move the pill.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'A guide is only worth its cost' sets up a cost question, but the book measures only planner tokens. The cost of building the Handbook (the model calls in phase two) is never given.",
+   "fix": "Add the build cost if the paper reports one, or change the line to 'a guide is only worth its planner savings'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:03",
+   "severity": "minor",
+   "problem": "The phase tabs read '1 facts', '2 stages', '3 guide'. 'facts' as a noun label is ungrammatical and reads like a copy error.",
+   "fix": "Use 'Facts', 'Stages', 'Guide', or verbs that match the narration: 'Extract', 'Propose', 'Synthesize'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The narration says 'Planner cost per request drops', but the measure is planner tokens per request, not money.",
+   "fix": "Say 'planner tokens per request drops'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'win rate' is never defined. 28.3% and 38.3% do not sum to 100, so a viewer cannot tell what the remainder is (ties, or another plan).",
+   "fix": "Define a win on screen once, and say how ties are counted.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'left open' appears from 0:31 to 0:42 with no narration and no explanation.",
+   "fix": "Narrate it, for example: 'a stage with no settled home stays left open'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'A guide is only worth its cost' is never backed by the cost of building the Handbook. Phase II uses model calls (ch3 0:20), but how many is not stated.",
+   "fix": "State the build cost in calls or time, or drop the cost framing.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The 'left open' pill (0:31 to 0:42) is never explained. The top pill reads '1 facts', which looks like a typo.",
+   "fix": "Say what 'left open' means in the narration (for example, 'anything the budget did not settle is marked left open'). Change '1 facts' to 'facts'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The narration says the authors 'measured who plans better', but the verdicts come from three models judging the plans. Line 5 then says 'judged'.",
+   "fix": "Use 'judged' in both places, and say that the judges are models.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Same model, better plans — mainly because it could find its way' states a cause. The source only supports that handbook access and navigation are the one difference between the two arms, which is a design fact, not a measured cause.",
+   "fix": "Say 'the only difference between the two arms is handbook access and navigation', which is what the source supports.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'0.102M' and '0.089M' are shown with an unexplained 'M'.",
+   "fix": "Write 'million tokens per request' once, on the chart or in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The arXiv number 2607.13285 is read as a long digit string, which is a pronunciation risk the script does not handle.",
+   "fix": "Say the number in groups ('two six oh seven, dot, one three two eight five') or say 'the paper's arXiv number, shown on screen'.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch2 1:03 to 1:08: a single yellow path starts at the question, drops through the L1 box to the L2 card, then down to 'check it against the source' on the code grid. It is the whole navigation idea in one picture, timed to 'Read L1... follow L2... open L3'.",
+ "confidence": "High on visuals, sync and the on-screen numbers, since I read every frame page and contact sheet and checked the labels against the measured list. Medium on accuracy: I checked claims against the quotes in the brief, not the paper, and I could not confirm which column of Table 1 holds the 55.4% and 74.7% figures. I could not hear the audio, so sound rests on the measured pace, loudness and slip counts. I did not open the grader-*.jsonl files in the evidence folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 6,
+   "depth": 6,
+   "clarity": 7,
+   "story": 6,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6,
+   "depth": 6,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Every number on the stage matches its quote: 55.4 and 74.7, 38.3 vs 28.3 and 45.6 vs 26.7, 0.102M to 0.089M and 0.058M to 0.053M, and the percentages check out. Two things weaken it. Ch1 0:04 shows 'harness 2,267 files' as if it described any harness, but the same source table gives Terminus-2 six files. Ch3 0:20-0:32 draws repeated review rounds as the method, though the quoted appendix calls the one-shot pass the default. Ch1 0:43 'Attention everywhere is attention nowhere' sits under 'the paper names' with no source.",
+   "depth": "Three phases, the head-to-head win rates and the token costs are all given, which is more than a surface overview. Missing: what the judges judged, that the comparison rests on 30 requests per harness (a small sample, yet the book says 'wins' flatly), why the two win rates (28.3 and 38.3) do not sum to 100, and what the Handbook costs to build. Ch3 0:42 says 'a guide is only worth its cost' and then measures only planner tokens. Apart from the 'wrong?' tag at ch2 1:14, no edge cases or failure modes appear.",
+   "clarity": "Each narration line carries one idea and reads well aloud; 'progressive disclosure' is defined on the spot at ch2 0:13. Several on-stage terms are never explained: 'planner' (ch1 0:27), 'win rate' (ch3 0:58), and a red 'left open' tag (ch3 0:31-0:42) shown beside 'settled', which flashes for about a second, with no narration to say what it means. The phase tabs '1 facts / 2 stages / 3 guide' (ch3 0:03) are ungrammatical and the weakest copy.",
+   "story": "The order problem, map, three levels, proof is clear, and the closing line lands. But the planted question in ch1 ('where does the remember-past-tool-results behavior live?', 0:21) is never answered: ch2 switches to a different 'delete a file' example, and nothing later returns to the request. Ch2 ends on 'does it match the code?' (1:21) with no accuracy evidence after it; ch3 answers only 'built how?' and 'worth it?'.",
+   "visual": "Frames are clean and legible at stage size, nothing clips, and the ends of ch1 (1:14) and ch3 are clean. The yellow path from 'question' through L1, L2 and L3 (ch2 0:59-1:10) shows localization as navigation. Weaker: the L1 and L2 pictures are placeholder bars, and the narrated 'wall of code become three clean levels' (ch1 1:01) is never drawn. The grid stays a grid, and L1-L3 just appear inside the Handbook box at about 1:12.",
+   "sync": "Labels appear 0.1 to 0.4 s after their words, no number comes early, and the picture stays within 38 ms of the sound. The win-rate bars and token figures arrive on their words (ch3 0:57 and 1:10). No stretch of any chapter is still, and nothing I checked is late or cut off.",
+   "sound": "Clean recording at -17.4 LUFS with no slips, no music competing with the voice, and no pause longer than 1.14 s. Chapter-average pace is 139-143 wpm, but line by line it runs from 121 to 175 wpm, and ch2 and ch3 sit near the top of the 110-170 band (usually 168). Dense lines such as ch3 0:52 ('Judged head to head...') would breathe better a little slower.",
+   "curiosity": "Strong hooks: 'where does it live?', 'built how? worth it?', and the arXiv number at the close. But the planted questions go unpaid, so the viewer is left with loose threads rather than a sharp model to take to a real harness. 'Check it against the source' is the only line that points at the code."
+  },
+  {
+   "accuracy": "Every number matches its quote: 55.4% and 74.7% (ch1 0:48), 28.3 to 38.3% and 26.7 to 45.6% (ch3 0:57), +10.0 and +18.9, 0.102 to 0.089M and 0.058 to 0.053M (ch3 1:10). The framing is the weak point. ch3 0:20 presents repeated review rounds as the process, but the cited default is one-shot. ch1 0:04 prints '2,267 files' as the size of 'the harness', but that figure is for Codex only (Terminus-2 has 6). ch2 0:54 shows file paths that no cited source supports.",
+   "depth": "The mechanisms are real: the three-phase build (ch3 0:00 to 0:42), the program-graph extraction, and the review loop. The book never shows real Handbook content, since ch2 0:25 to 0:57 is generic boxes. It also omits the build cost ('worth its cost', ch3 0:42), the n=30-per-harness sample, and the staleness problem raised at ch1 0:11 ('the harness keeps changing'), which it never answers.",
+   "clarity": "The narration is speakable and well ordered, and the arc is easy to follow. Several load-bearing terms are never defined: 'Codex' and 'Terminus-2' (ch1 0:48), 'win rate' (ch3 0:57; 28.3% and 38.3% do not sum to 100, so the remainder is unexplained), and 'left open' (ch3 0:31 to 0:42). 'The paper' (ch1 0:40) is not named until 1:25. The levels are called 'stages' and 'units' in ch2 but 'stage cards' and 'unit cards' in ch3.",
+   "story": "There is a clear three-part arc: the problem (ch1), the structure (ch2), then the build and the payoff (ch3). 'Where does the behavior live?' (ch1 0:21) is paid off by the descent through L1, L2 and L3 in ch2 1:00 to 1:10. The closing line (ch3 1:16) is memorable. 'Does it match the code?' (ch2 1:21) is answered only by 'anchored back to the real code' and a tick, with no measure of how well it matches.",
+   "visual": "The ch1 frames at 0:53 to 1:00 (arcs across one wall of code, 'no map' in red) and the ch3 bar charts carry their ideas and stay legible. The ch2 frames are five generic boxes with 'a generic example' labels and repeat across the chapter. The last frame of each chapter is clean. A faint dark box sits behind the caption in the ch2 1:11 to 1:24 frames.",
+   "sync": "Labels land about 0.1 to 0.4 s after the word (median) and no number appears early. The pipeline pills (ch3 0:04), 'settled' (ch3 0:29), 'win rate +10.0' (ch3 0:58) and '-12.7%' (ch3 1:11) all match their words. Lateness is small: 'working units' (ch2 0:37) and 'cheaper' (ch3 1:18) each arrive about 1 s after the word. Nothing sits still for long.",
+   "sound": "Overall pace is 139 to 143 wpm, inside the band. Line-level pace ranges from 121 to 175 and is usually 156 to 168, so several lines in ch2 and ch3 run above the 170 ceiling. Loudness is steady at -17.4 LUFS, there are no slips, and pauses stay under 1.14 s. The script is written for the ear, with numbers spoken as words ('nearly nineteen'). The arXiv id is read as digits and appears only on screen.",
+   "curiosity": "The book leaves a clear mental model: one behavior spans several files (ch1 0:53), and progressive disclosure (ch2 0:12). The attribution 'mainly because it could find its way' (ch3 0:52) and the reviewer loop invite a look at the code. The article and sources are linked, but apart from 'does it match the code?' the book leaves no sharp open question."
+  },
+  {
+   "accuracy": "Most numbers match their sources: tokens 0.102M to 0.089M and 0.058M to 0.053M (the percentages check out), win rates 28.3 to 38.3 and 26.7 to 45.6, recall 55.4 and 74.7, and the bars are drawn to scale. The weak points are framing. Ch 3 at 0:52 presents a 30-request, three-model-judged study as settled, and at 0:20 it describes an iterative review loop that the cited appendix does not make the default. Ch 2 at 0:48 shows invented file paths.",
+   "depth": "Ch 1 names the problem clearly and ch 3 gives three real results, but the book never says what the Handbook costs to build, even though ch 3 at 0:42 says 'a guide is only worth its cost'. It also omits the sample size behind the win rates, what the rest of each win-rate bar is, and what happens to a Handbook when the code changes, which ch 1 at 0:11 has just made the premise.",
+   "clarity": "Terms arrive before they are defined: 'planner' (ch 1 at 0:25), 'Codex' and 'Terminus-2' and the '55.4%' figures (ch 1 at 0:48), and 'win rate' (ch 3 at 0:52). 'Stage', 'unit' and 'working units' overlap across levels (ch 2 at 0:36 to 0:46). The L1 to L3 idea itself is easy to follow: ch 2 at 0:12 defines progressive disclosure before using it.",
+   "story": "The arc is tight: where the behavior lives (ch 1), how the map is layered (ch 2), how it is built and whether it pays (ch 3). 'Where does it live?', 'built how?' and 'worth it?' are each answered, and the closing line is memorable. It loses a point on 'wrong?' and 'does it match the code?' (ch 2 at 1:14 to 1:24), which ch 3 answers only with 'anchors checked', not with any evidence that a Handbook is right.",
+   "visual": "The pictures carry the ideas: the planner's search with red 'missed' tags (ch 1 at 0:27 to 0:38), the depth slider and the question path down L1, L2, L3 (ch 2 at 0:13 to 1:10), and the three-phase grid with check and cross marks (ch 3 at 0:09 to 0:42). Held back by a leader line that runs through its own 'question' label (ch 2 at 0:59), a 'left open' pill with no explanation (ch 3 at 0:31 to 0:42), and 'anchors checked' in dim green on black (ch 3 at 0:40).",
+   "sync": "Labels land 0.1 to 0.4 s after the word, none early, and the bars grow in step with the spoken numbers (ch 3 at 0:57 to 1:16). A few on-screen items have no matching words: 'key state' (ch 2 at 0:43), 'check it against the source' (ch 2 at 1:06) and 'left open' (ch 3 at 0:31 to 0:42).",
+   "sound": "The recording is clean and even: about 139 wpm per chapter, lines between 121 and 175 wpm, -17.4 LUFS in every chapter with peaks at -1.6 to -1.8 dB, no slips, and pauses of about a second. The script is written for the ear. Reading the arXiv number 2607.13285 aloud at 1:16 in ch 3 is a pronunciation risk the script does not handle.",
+   "curiosity": "It leaves a usable mental model: read the top level, follow the level below, and open the code only at the bottom. The source links and file anchors invite the viewer to check the code. It does not leave a sharp open question: ch 1 at 0:11 says the harness keeps changing, but nothing follows up on how the map stays correct as the code moves."
+  }
+ ]
+}

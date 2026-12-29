@@ -1,403 +1,439 @@
 {
  "slug": "nips-long-form",
  "title": "Long Form",
- "gradedAt": "2026-12-26",
+ "gradedAt": "2026-12-29",
  "fingerprint": "83c83240ea170d75",
- "watchedAt": "2026-12-26T00:16:25.985Z",
+ "watchedAt": "2026-12-29T08:21:31.508Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
+ "gradedAgain": {
+  "previousMean": 7.44,
+  "reason": "The page was read before its article and its sources had come up, so the graders were told the book had neither"
+ },
  "scores": {
   "accuracy": 7,
   "depth": 6.5,
   "clarity": 7,
-  "story": 7.5,
+  "story": 7,
   "visual": 7.5,
   "sync": 8.5,
   "sound": 8,
-  "curiosity": 7.5
+  "curiosity": 8
  },
  "mean": 7.44,
  "pass": false,
  "notes": {
-  "accuracy": "The kind numbers, the 256-bit SHA-256 digest, the 9802 highlight and the addressable range 30000 to 39999 all match the quoted NIP text. Two lines overreach: ch 2 at 0:38 says an address link 'always' lands on the current version, though a relay may hold no copy, and ch 5 at 1:03 says 'its media' rides on a signed event while the screen reads 'a tag, not an event'. The '134 of 256 bits differ' in ch 3 at 1:00 reads as one real re-hash, but it is an illustrative figure.",
-  "depth": "The mechanisms are real: the replace-the-old-version rule, address versus hash links with their trade-off, the avalanche count, imeta variants with a blurhash, and a highlight's references. 'Anyone can verify' (ch 5 at 1:11) is shown with check marks but never explained, so the signature, the book's closing claim, goes unexplained. An expert would also want the ch 2 'living pointer' taken past 'a relay may have dropped it' to what a client does when the newest copy is missing.",
-  "clarity": "Each beat carries one idea, the lines are speakable, and the screen defines kind, coordinate and the addressable range as they come up. But 'nostr' (ch 1 at 0:00, the first spoken word), 'relay' and 'hash' (ch 3 at 0:00, 'It is the hash of the file itself') are never defined for a newcomer, and the 'nostr' pill on the card reads like a topic tag.",
-  "story": "The planted questions pay off in order: 'a typo tomorrow?' (ch1 at 1:43) is answered in ch2, 'a bare link?' (ch3 at 1:23) in ch4, and 'one sentence?' (ch4 at 1:19) in ch5. The Why Relays Matter article returns in ch5 at 0:00. Ch5 ends on a dry recap rather than a memorable line, and the promise of 'dumb pipes, durable words' is never closed.",
-  "visual": "Frames are clean and legible, and nothing is clipped. The page-folds-into-event sequence (ch 1 at 0:12 to 0:41), the address-versus-hash pair (ch 2 at 0:42 to 1:14) and the red scatter (ch 3 at 0:57 to 1:11) carry the idea without the caption. Weaker: the third 'small' video variant (ch 4 at 0:52) is a dashed box with 'an example' and no size, and the 'hash mismatch' label (ch 3 at 1:04) sits on the top row of the grid.",
-  "sync": "Labels land a median 0.3 to 0.8 s after the word they show, no number appears early, and nothing is still for long. The evil.host row turns red as 'a host swaps the file' is said (ch 3 at 0:57), and the address link appears as its coordinate is named (ch 2 at 0:42). I found nothing that arrives late or early.",
-  "sound": "Pace is in band at chapter level: 132 to 151 words a minute overall, with lines from 124 to 177. Loudness is steady at -17.3 to -17.5 LUFS, there are no slips, and pauses run 1.0 to 1.5 s. The script is written for the ear: kind numbers are spoken in full and imeta is called 'a media tag'. Held back by six lines (three in ch 3, three in ch 4) that were time-stretched to fit the band, and by a few lines above 170 wpm (ch 1, 2, 4).",
-  "curiosity": "Each chapter leaves a sharp question and a usable model: an address is a living pointer and a hash is a snapshot (ch2 1:01), and an article has two clocks, history and freshness (ch1 1:05). The viewer wants the next chapter more than the spec, though, because no real event JSON or code is shown."
+  "accuracy": "Most lines match their quotes: the kind 30023 tags (NIP-23), replace-by-address (NIP-01), the x tag as a SHA-256 (NIP-94), fallback and audio tracks (NIP-71), kind 9802 highlights (NIP-84). Held back by ch2 0:38, 'you always land on whatever is current', which the caption qualifies as 'the latest it can find'; by ch5 1:03-1:19, 'each rides on a signed event', while its own card reads 'imeta: a tag, not an event'; and by ch3 0:58, a specific '134 of 256 bits differ' for a file labelled made-up, with no note that the count is illustrative.",
+  "depth": "The mechanisms are specific and right: kind:author:label as the address (ch2 at 0:00 to 0:14), the x tag as a 256-bit digest (ch3 at 0:15 to 0:29), and the avalanche count with its coin-flip baseline (ch3 at 0:54 to 1:11). It is held back by the missing trust model: ch3 at 1:15 says 'integrity for free', but the book never says the x tag is only as trustworthy as the signed event that carries it, and 'signed' appears once, at ch5 at 1:03. Trade-offs are thin, and the d tag is never named.",
+  "clarity": "Sentences are short, speakable, and mostly one idea per beat. Held back by: 'hash' used at ch2 0:00 before ch3 defines it; 'relay' used at ch1 0:27 with no definition; 'regular' shown on screen at ch5 1:05 without explanation; and the ch2 'label' never tied to the d tag, which is absent from ch1's event card (ch1 0:21-1:48).",
+  "story": "Each chapter ends on a question the next one answers: the typo at ch1 1:43 is answered in ch2, the bare-link question at ch4 0:00 is answered in ch4, and 'one sentence?' at ch4 1:19 is answered in ch5. The evil.host fallback planted at ch3 0:31 pays off at ch3 0:54. But the title's thesis, 'Why Relays Matter', is never returned to, and ch5 closes on an inventory line at 1:03 rather than one worth keeping.",
+  "visual": "The address-versus-hash diagram (ch2 0:38-1:25), the bit grid turning red on the evil.host copy (ch3 0:58), and the blur-to-photo sequence (ch4 0:30-0:45) carry their ideas on their own. Weakest frames: ch1 0:41-0:53, where the hard-break rule is grey bars; ch4 0:36-0:37, where the placeholder is an empty outline while 'blurred placeholder' is said; ch3 0:27, where 'also useful' sits on the event card's border; and ch3 1:11-1:25, where 'integrity for free' sits over the grid and its label.",
+  "sync": "Labels land 0.3-0.8 s after the word they show, no number appears before it is said, and picture and sound stayed within 28-29 ms in the live play. The one clearly late cue is ch4 0:36: the blur appears about 1.5 s after 'blurred placeholder' is spoken. Nothing holds still for long in any chapter.",
+  "sound": "Chapter averages run 132-151 wpm inside the 110-170 band, with loudness near -17 LUFS, a longest pause of 1.5 s, and no slips. There is no music, so the voice carries everything, and the script is written to be heard, with identifiers spelled for the ear. Held back slightly by the hurried lines in ch3 and ch4 that were slowed before timing; I could not hear whether that left artefacts.",
+  "curiosity": "'Living pointer or snapshot' (ch2 1:03) and 'a file's name is its hash' (ch3 0:00-1:25) are sharp mental models. The typo, bare-link and one-sentence questions each leave a reason to keep watching. The last chapter's close gives no question forward, which costs a little."
  },
  "issues": [
   {
    "chapter": 1,
+   "at": "0:21",
+   "severity": "major",
+   "problem": "The event card never shows a d tag, yet ch2 builds the whole address on the 'label' (the d tag) and never names it. A viewer cannot connect the label to anything in the event.",
+   "fix": "Add a 'd why-relays' row to the event card at 0:21 and say 'the d tag, which we call the label' in ch2.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
    "at": "0:00",
    "severity": "major",
-   "problem": "'nostr', 'relay' and 'hash' are used before they are defined. The first spoken word is 'On nostr', and the 'nostr' pill on the card reads like a topic tag. Chapter 3 at 0:00 says 'It is the hash of the file itself' with no meaning given.",
-   "fix": "Add a one-line gloss at the start: 'nostr is a protocol where signed events are stored by relay servers'. Define hash once in ch 3 as a fingerprint of the file's bytes.",
+   "problem": "'Event', 'relay' and 'kind' are used before the narration defines them, so a newcomer has only the pictures to go on.",
+   "fix": "Add one spoken sentence early in the chapter: an event is a signed note, a relay is a server that stores events, and kind is the event's type number.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:38",
+   "severity": "major",
+   "problem": "'Follow it and you always land on whatever is current' is an overclaim. A relay may not hold the newest version, which the book itself says at 0:51, and the caption reads 'the latest it can find'.",
+   "fix": "Say 'you land on the newest version the relay can find', so the claim matches the caption and the relay caveat.",
    "grader": 1
   },
   {
    "chapter": 2,
    "at": "0:38",
    "severity": "major",
-   "problem": "'Follow it and you always land on whatever is current' overstates. A relay may hold no copy, or only an older one. The screen says 'lands on the latest it can find', but the narration drops that.",
-   "fix": "Say 'you land on the newest version the relay still holds', and keep 'it can find' on screen.",
-   "grader": 1
+   "problem": "Narration says an address link 'always' lands on whatever is current. The stage says 'lands on the latest it can find', and NIP-01 says relays may differ and older versions MAY be discarded.",
+   "fix": "Say the link lands on the newest version the client can find, so the voice matches the stage's hedge.",
+   "grader": 3
   },
   {
-   "chapter": 2,
-   "at": "0:38",
+   "chapter": 3,
+   "at": "1:12",
    "severity": "major",
-   "problem": "'Follow it and you always land on whatever is current' overstates the protocol and contradicts the on-screen caveat 'lands on the latest it can find'. Relays may drop older versions, and a relay that lacks the newest version can return an older one.",
-   "fix": "Say 'you land on the newest version that relay still holds', and keep the on-screen caveat.",
+   "problem": "'Integrity for free' is claimed, but the book never says the x tag is only as trustworthy as the signed event that carries it. 'Signed' appears once, at ch5 1:03, so the trust model is missing where it matters.",
+   "fix": "Add one narrated beat in ch3 near 1:12: the hash proves the copy matches the x tag, and the signed event proves who published that tag.",
    "grader": 2
   },
   {
-   "chapter": 2,
-   "at": "0:38",
+   "chapter": 5,
+   "at": "1:05",
    "severity": "major",
-   "problem": "The narration says an address link 'always' lands on whatever is current. The stage says 'lands on the latest it can find'. If no relay holds the newest version, the link lands on an older one or on nothing, so a viewer learns something false.",
-   "fix": "Say the link lands on the newest version a relay can give you, and show the caveat in the narration as well as on the stage.",
+   "problem": "The narration says its media 'rides on a signed event anyone can verify', but the card beside it reads 'imeta: a tag, not an event'. The picture contradicts the claim, and the cited NIP-92 line only says media info may sit in the event.",
+   "fix": "Say that the media info is a tag inside the article's signed event, or drop 'its media' from the list.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The highlighted sentence 'Every post you have ever made lives on a relay' is an unsourced absolute. ch2 says a relay may drop old versions (0:28) and may have dropped a hash-linked version (0:51). The book never reconciles these, so a viewer can leave believing relays keep everything.",
+   "fix": "Highlight a sentence the book can back, or add a narrated caveat in ch5 that relays may drop events.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "A highlight quotes 'the exact words' but is tagged with the article's living address. The narration then says it 'still resolves' after an edit, even if the quoted sentence is gone. This contradicts ch2, which recommends a hash for citation.",
+   "fix": "State the trade-off: the address keeps the link alive but the quote can drift. Or tag the specific event id for exact quotes and explain why.",
    "grader": 3
   },
   {
    "chapter": 5,
    "at": "1:03",
    "severity": "major",
-   "problem": "'Its media ... each rides on a signed event' contradicts the screen, which reads 'imeta: a tag, not an event'. Media travels as an imeta tag inside the article's own event.",
-   "fix": "Say 'its files are signed events, and its media rides as a tag on the article's event', and keep the 'a tag, not an event' label.",
+   "problem": "Narration says the article, its files, its media and its highlights 'each rides on a signed event', but the on-screen imeta card reads 'a tag, not an event' (1:05 to 1:19).",
+   "fix": "Say media travels as tags inside the signed note, or remove 'its media' from the list.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'Relay' and 'nostr' are used before anything defines them. A newcomer meets 'a string a relay stores' with no idea what a relay is.",
+   "fix": "Define a relay in one clause at first use, as a server that stores and serves events.",
    "grader": 1
   },
   {
-   "chapter": 5,
-   "at": "1:11",
-   "severity": "major",
-   "problem": "'Anyone can verify' is shown as check marks but never explained. Nothing says what the signature proves or how a reader checks it, and this is the book's closing claim.",
-   "fix": "Add one beat: each event carries its author's signature over a hash of its contents, and any client checks that signature against the author's public key.",
+   "chapter": 1,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "'No database row' is misleading. Relays keep events in databases; the point is that the article is not a row in the author's own publishing system.",
+   "fix": "Replace it with 'not a row in a publisher's own system' or similar.",
    "grader": 1
   },
   {
-   "chapter": 5,
-   "at": "1:03",
-   "severity": "major",
-   "problem": "The narration says the article, its files, its media and the highlights 'each rides on a signed event', but the picture labels imeta 'a tag, not an event', and ch4 presents imeta as a tag. A viewer learns that media is its own signed event, which NIP-92 does not say.",
-   "fix": "Say that the file is a signed kind 1063 event and the media in the article is a tag that points at it, then keep the picture's label.",
+   "chapter": 1,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'The event is not a copy of the article, it is the article' and 'any client can rebuild the whole page' overreach. The event holds only what the author put in its tags and content; the source for this line is marked inferred.",
+   "fix": "Say the event carries the article's text and the metadata its tags hold, and that a client renders it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The hard-break rule, which the narration calls one of the two hard rules, is drawn as grey bars. Only the phone-and-laptop frame at 0:52 shows the effect.",
+   "fix": "Show real sample text with a visible hard break, then the same text reflowed on two widths.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'There is no attachment and no database row' is unsourced and misleading. Relays usually keep events in a database, and a newcomer may take the line literally.",
+   "fix": "Say 'no attachment: the article is one string, stored by a relay like any other event'.",
    "grader": 2
   },
   {
    "chapter": 1,
    "at": "0:53",
    "severity": "minor",
-   "problem": "The second rule is read as a rule on the event's content. NIP-23 says clients must not support adding HTML to Markdown, so the paraphrase drops who the rule binds.",
-   "fix": "Say 'the editor must not let authors add HTML to the Markdown'.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "'nostr', 'relay', 'event', 'kind' and 'client' are used before anything defines them. The pictures define some of them, but the narration never does.",
-   "fix": "Add one spoken gloss before 'On nostr': a network where clients publish signed events to relays, which store them.",
+   "problem": "'A client, not the author, decides how it renders' is stated as the spec's rule. The quoted rule is that clients must not support adding HTML to Markdown, so the rendering claim is the book's inference.",
+   "fix": "Mark it as an inference, or cite the rule accurately.",
    "grader": 2
   },
   {
    "chapter": 1,
-   "at": "1:05",
+   "at": "0:27",
    "severity": "minor",
-   "problem": "The narration says 'published-at tag' while the picture and the spec say 'published_at'.",
-   "fix": "Say 'published_at' in the narration, as the picture does.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "1:19",
-   "severity": "minor",
-   "problem": "'Any client can rebuild the whole page from its tags and its content string' overclaims. NIP-23 carries other metadata such as a cover image, which the book never shows and the 'whole page' claim leaves out.",
-   "fix": "Say the event carries the title, summary, topics and body, and that other metadata such as a cover image also travels as tags.",
+   "problem": "'There is no attachment and no database row' is misleading, since relays usually store events in a database.",
+   "fix": "Say the article is not a separate file or record; it is one event.",
    "grader": 3
   },
   {
    "chapter": 1,
-   "at": "0:12",
+   "at": "0:53",
    "severity": "minor",
-   "problem": "'The long-form spec' is never named. The stage does not show NIP-23 or its number, so a viewer who wants to check the claim has no way to find it.",
-   "fix": "Put 'NIP-23' on screen when the spec is first named, and link or cite it in the on-screen text.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:33",
-   "severity": "minor",
-   "problem": "The 'no attachment' caption is drawn in dark grey on black and is almost invisible at 0:33 to 0:41.",
-   "fix": "Raise its contrast to match the 'no database row' label.",
+   "problem": "'A client, not the author, decides how it renders' goes beyond NIP-23, which only bars HTML inside the markdown.",
+   "fix": "Use the narrower rule: no HTML in the markdown, so the reader's client renders plain markdown.",
    "grader": 3
   },
   {
    "chapter": 2,
    "at": "0:00",
    "severity": "minor",
-   "problem": "'Book one sorted events into ranges' refers to another book that a viewer of this one may never have seen, so the opening line is unclear.",
-   "fix": "Open with 'The first step is to sort events into ranges', or otherwise drop the reference.",
-   "grader": 3
+   "problem": "'Hash' is used ('its name is not the hash') before ch3 defines it as the fingerprint of a file's bytes.",
+   "fix": "Give a one-clause definition at first use in ch2, or move the definition up.",
+   "grader": 1
   },
   {
    "chapter": 2,
    "at": "0:00",
    "severity": "minor",
-   "problem": "The third part of the name is called 'a chosen label' and never named as the d tag. A viewer who opens NIP-01 will not connect the two.",
-   "fix": "Name it: 'a chosen identifier, the d tag'. Show the d tag on the stage.",
-   "grader": 3
+   "problem": "'A chosen label' is never tied to the d tag a viewer will see in a client. 'Relay' is used from ch1 at 0:27 and never defined in words.",
+   "fix": "Say 'a chosen label, stored in a d tag', and define relay once, in ch1 at 0:27.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'Follow it and you always land on whatever is current' overclaims. The on-screen caption says 'lands on the latest it can find', and the narration drops that qualifier.",
+   "fix": "Say 'you land on the newest version the client can find'.",
+   "grader": 2
   },
   {
    "chapter": 3,
-   "at": "1:00",
+   "at": "0:58",
    "severity": "minor",
-   "problem": "'134 of 256 bits differ' reads as the measured result of a real swap. The 'made-up example' label sits on the server cards, not beside the number.",
-   "fix": "Say 'an example swap flips about 134 of 256 bits', or put the made-up label beside the count.",
+   "problem": "'134 of 256 bits differ' is a specific count for a file labelled 'made-up example', and the counter climbs from 112, so it reads as a measurement. The book never says it is an illustration.",
+   "fix": "Say 'in one re-hash of this example, 134 bits differ' or label the count as illustrative.",
    "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "The 'hash mismatch' label sits on the top row of the hash grid and crowds the coin-flip caption. The 'x' badge at 0:17 also overlaps the grid's corner.",
-   "fix": "Move the label above the grid with clear space, and offset the 'x' badge outside the grid.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:00",
-   "severity": "minor",
-   "problem": "'134 of two hundred fifty-six differ' is presented as a measured result, but no source gives it. The cited avalanche sources describe single-bit flips, and the chapter re-hashes a different file.",
-   "fix": "Say it was computed for a named file, or give only the expected figure (about 128) and show the 134 as one example.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:54",
-   "severity": "minor",
-   "problem": "'A bad mirror cannot lie about what it is serving' overclaims: a mirror can withhold or refuse the file. The chapter also says integrity comes free without saying that the x tag is only trustworthy because the author signed the event, which is first mentioned in ch5.",
-   "fix": "Say 'a bad mirror cannot pass off a different file as this one', and add that the x tag is trusted because it sits in an event the author signed.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:29",
-   "severity": "minor",
-   "problem": "'Any of them will do' is supported only by a NIP-71 sentence about video URLs. The picture then lists evil.host as an equal fallback before the chapter says a bad host exists.",
-   "fix": "Say 'any of them will do, once you have checked the bytes', and cite NIP-94 or drop the video citation.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:29",
-   "severity": "minor",
-   "problem": "Labels crowd or straddle the card edges: 'also useful' sits on the event card's bottom border (0:29), 'hash mismatch' touches the top of the grid (1:04), and the x badge covers the grid's corner in every frame.",
-   "fix": "Move the labels inside their cards and offset the x badge clear of the grid.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:54",
-   "severity": "minor",
-   "problem": "'134 of 256 bits differ' is presented as the result of re-hashing the file. No hash was computed; it is a plausible made-up figure. The 'made-up example' badge sits on the cards, not on the number.",
-   "fix": "Say 'in one made-up swap, 134 of 256 bits differ; a random change averages about 128', or mark the number as an example on screen.",
-   "grader": 3
   },
   {
    "chapter": 3,
    "at": "1:11",
    "severity": "minor",
-   "problem": "'A bad mirror cannot lie about what it is serving' omits that an honest re-encode of the same picture also changes the hash and fails the check. A viewer learns the check is more discriminating than it is.",
-   "fix": "Add one line: any re-encode, even an honest one, changes the hash, so the check verifies the exact bytes, not the picture.",
+   "problem": "'Integrity comes free' and 'a bad mirror cannot lie' skip the point that the x tag is trusted only because the event naming it is signed. The signature is not mentioned until ch5.",
+   "fix": "Add one line: the x tag sits inside an event the author signed, so the name cannot be swapped either.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The 'also useful' label sits on the bottom border of the event card, which reads as a layout error.",
+   "fix": "Move the label inside the card or clear of its edge.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The 'integrity for free' label and shield overlap the grid and the 'its own name' label, and the check marks cover the server thumbnails.",
+   "fix": "Give the label clear space above the grid and move the check marks off the thumbnails.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'Any of them will do' is supported by NIP-71 video wording ('weighted equally'). The NIP-94 quote given for fallback says 'fallback file sources in case', which reads as backups, not equal sources.",
+   "fix": "Cite NIP-94 accurately, and say the x tag check is what makes any copy usable.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The 'also useful' label sits on the bottom border of the event card.",
+   "fix": "Move the label clear of the border.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The 'hash mismatch' label overlaps the top edge of the red grid.",
+   "fix": "Move the label clear of the grid.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines in ch3 and three in ch4 were hurried and then slowed after recording. The stretched audio may have artifacts that the measurements do not show.",
+   "fix": "Regenerate those lines at a slower rate instead of stretching them, then listen to them.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'Any of them will do' is said while evil.host sits on the fallback list (0:31 to 1:25), so a viewer hears every mirror as equally usable before the verification step.",
+   "fix": "Say 'any of them will do once you have checked it', or move the check ahead of the claim.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:17",
+   "at": "0:54",
    "severity": "minor",
-   "problem": "The 'x' badge clips the corner of the hash grid, and the 'also useful' label sits on the event card's border (0:27 to 0:29). Both read as layout errors.",
-   "fix": "Move the badge inside the grid frame and place the 'also useful' label clear of the card edge.",
+   "problem": "'A bad mirror cannot lie about what it is serving' overstates it. The mirror can serve the wrong bytes; the client only refuses them.",
+   "fix": "Say 'a bad mirror can serve the wrong bytes, but it cannot pass them off as the file the author named'.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "various",
+   "at": "1:00",
    "severity": "minor",
-   "problem": "Three lines in ch3 and three in ch4 were time-stretched to reach 168 wpm, and the ch1 to ch5 line paces run from 124 to 177 wpm. The stretch may sound processed, and the spread makes the pace less even.",
-   "fix": "Regenerate the rushed lines at the target pace instead of stretching them, and check that no line runs past 170 wpm.",
+   "problem": "'134 of 256 bits differ' reads as a measurement, but it is an illustrative figure. The sources give an expected value near 128 with a spread of about 8.",
+   "fix": "Mark the figure as an example, or say 'about 128 on average; 134 here'.",
    "grader": 3
   },
   {
-   "chapter": 4,
-   "at": "0:52",
+   "chapter": 3,
+   "at": "1:03",
    "severity": "minor",
-   "problem": "The 'small' video variant has no dimensions and carries the placeholder label 'an example'. The 'full size, medium, and small' claim shows only two real sizes.",
-   "fix": "Give the small variant a real size and bitrate, such as 640x360, and drop the placeholder tag.",
-   "grader": 1
+   "problem": "The 'hash mismatch' label crowds the top of the red grid and sits against the subtitle 'a coin flip would give about 128'.",
+   "fix": "Move the label clear of the grid, or place it below the grid.",
+   "grader": 3
   },
   {
-   "chapter": 4,
-   "at": "1:15",
+   "chapter": 3,
+   "at": "0:00",
    "severity": "minor",
-   "problem": "'A photo inline and a video at any size' overclaims. A video is available at the sizes its author lists.",
-   "fix": "Say 'at whatever sizes its author lists'.",
-   "grader": 1
+   "problem": "Three lines per chapter in ch3 and ch4 were read too fast and then slowed in the recording itself, which may leave stretch artifacts in the voice. I could not hear the audio to check.",
+   "fix": "Re-record those lines at a steady pace instead of time-stretching them.",
+   "grader": 3
   },
   {
    "chapter": 4,
    "at": "0:36",
    "severity": "minor",
-   "problem": "When the narrator says 'preview', the picture shows an empty outline; the blur only appears at 0:38. The narration's 'blurred placeholder first' has no visible blur for about two seconds.",
-   "fix": "Draw the blurred placeholder at the word 'preview' (0:36), not at 'blur first'.",
+   "problem": "'The blurred placeholder first' is spoken about 0:36, but the card stays an empty outline until about 0:38, so the picture is about 1.5 s behind the words.",
+   "fix": "Show the blur by 0:36, or move the spoken words to the blur's appearance.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The third video variant reads 'small, an example' with no resolution or bitrate, so it looks unfinished next to the two real variants.",
+   "fix": "Fill it in with a resolution and bitrate, for example 640x360 at 800 kbps.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The third variant shows only 'small' and 'an example', with no dimension or bitrate, unlike the two above it, so a viewer cannot see it is smaller.",
+   "fix": "Give it a resolution and bitrate like the other two.",
    "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:56",
+   "at": "0:52",
    "severity": "minor",
-   "problem": "The third video variant, 'small', is a dashed stub labelled 'an example' with no dimensions or bitrate, so the size the narrator names is never shown as data.",
-   "fix": "Give the small variant a real dimension and bitrate, like the other two.",
+   "problem": "The video variant cards appear 0.8 s after their words (median), the slowest label lag in the book.",
+   "fix": "Bring the cards in on the word, or let the variant list build as the narrator speaks.",
    "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Some lines were spoken fast, up to 177 wpm in ch4, and three lines each in ch3 and ch4 were time-stretched to 168 wpm to bring them under the band. Stretching can cost naturalness.",
-   "fix": "Re-voice those lines at a slower rate instead of stretching the audio.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:45",
-   "severity": "minor",
-   "problem": "'The player reads them like a menu and picks one that fits' is marked verified, but the cited NIP-71 text is about audio tracks and says nothing about selection. The claim is a reasonable inference, labelled as a fact.",
-   "fix": "Mark it as how a player can use the variants, or cite a source that describes selection.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:55",
-   "severity": "minor",
-   "problem": "Three empty imeta cards with no values show for about 3 seconds (0:55 to 0:58) before their fields fill in. That is dead time while the narration describes the three sizes.",
-   "fix": "Fill each card as its size is named, or show the three sizes already populated when the narration introduces them.",
-   "grader": 3
   },
   {
    "chapter": 5,
-   "at": "1:04",
+   "at": "1:05",
    "severity": "minor",
-   "problem": "The close recaps the book's terms rather than asking a question or paying off the chain from ch 1 to 4, so the book ends without a hook.",
-   "fix": "End on an open question, for example: what happens to a highlight when the relay that holds the article drops it?",
+   "problem": "'Kind 9802 · regular' and 'kind 1063 · regular' appear on screen, but the book never explains what 'regular' means, although it explains 'addressable' in ch2.",
+   "fix": "Add one line on the regular range, either in ch2 beside the range ruler or at this point.",
    "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The closing line is an inventory of the three link types and the rule, so the book ends without the line worth keeping, and 'Why Relays Matter' is never returned to.",
+   "fix": "End on one line that ties relays to the name, hash and pointer, and calls back to the title.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The closing line ends flat. It does not call back to the title thesis 'dumb pipes, durable words' or to ch1's 'the event is the article', so the arc does not close.",
+   "fix": "End on a line that returns to the title thesis.",
+   "grader": 2
   },
   {
    "chapter": 5,
    "at": "0:48",
    "severity": "minor",
-   "problem": "Replies, reactions and 'highlight the highlight' are not supported by any cited source. The cited NIP-01 sentence only says other events can refer to a highlight by its id.",
-   "fix": "Cite the reaction and reply NIPs, or soften the line to 'other events can point at it'.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "1:03",
-   "severity": "minor",
-   "problem": "The book's last line is a recap. It does not return to the title 'Long Form' or leave a question, so the viewer ends on the summary rather than an open question.",
-   "fix": "End on a question, for example what a reader keeps when the relay drops the highlight.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "0:38",
-   "severity": "minor",
-   "problem": "'Edit the article and it still resolves' is true of the link, but the highlighted words may be gone from the new version. The highlight then points at text that no longer exists, and the chapter does not say so.",
-   "fix": "Add that the link still resolves, but the quoted words may no longer appear in the new version.",
+   "problem": "Replies and reactions to a highlight are claimed but not sourced. The cited NIP-01 e tag only says it refers to an event.",
+   "fix": "Cite NIP-10 or NIP-25 for replies and reactions, or soften the claim.",
    "grader": 3
   },
   {
    "chapter": 5,
    "at": "1:03",
    "severity": "minor",
-   "problem": "The narration says 'its media rides on a signed event', but the stage card reads 'imeta: a tag, not an event'. The two contradict each other on the same frame.",
-   "fix": "Say the media tag sits inside the signed note, or drop 'media' from the list of things that ride on their own event.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "The closing line is a recap ('only the article is addressable, and its edits update that same address'). It is not a line worth remembering, and the book's 'dumb pipes, durable words' promise is never closed.",
-   "fix": "End on a line that ties back to the opening promise, for example about relays keeping the words, or a crisp restatement of one address and one current version.",
+   "problem": "The closing line is a recap of the chapter. After a strong question chain, the book ends without a line worth remembering.",
+   "fix": "End on a question or one memorable line that points beyond the book.",
    "grader": 3
   }
  ],
- "bestMoment": "Chapter 3 at 0:57 to 1:11. 'But suppose a host swaps the file' turns the evil.host row red, its hash scatters into a red field, and the count lands on '134 of 256 bits differ' against a coin-flip caption. The picture alone shows why a bad mirror can't pass the check.",
- "confidence": "High on visual, sync and the measured sound: I read every big page and the per-second sheets, and the sound figures are the measurements given. Medium on accuracy and depth: I checked the claims against the quoted NIP text and general knowledge of NIP-01, 23, 71, 84, 92 and 94, not the full specs. I could not hear the recording, so the six time-stretched lines (three in ch 3, three in ch 4) are unjudged for timbre, and the evidence does not say which lines they are. I did not open the grader-*.jsonl files in the folder, so this grade is independent of them.",
+ "bestMoment": "ch3 at 0:54 to 1:11: the evil.host copy is re-hashed, and the bits of the hash turn red as the narrator says 134 of two hundred fifty-six differ. Then 'a coin flip would give about 128' makes the number checkable. It shows 'a file's name is its hash' in one picture, with a sourced number.",
+ "confidence": "High on sync, visuals and measurements: I read all 26 pages and all 11 one-per-second sheets, and checked the numbers against evidence.json. Medium on accuracy: the NIP quotes were excerpts, not full specs, so the paraphrase checks rest on those excerpts, and I could not confirm the 134-of-256 figure came from a real re-hash of the sample file. Low on sound beyond the measurements, since I could not listen, so the artifacts of the time-stretched lines are unjudged. I did not read the grader-*.jsonl files in the folder.",
  "each": [
   {
    "accuracy": 7,
-   "depth": 6.5,
-   "clarity": 7,
-   "story": 8,
-   "visual": 7.5,
-   "sync": 8.5,
-   "sound": 8,
-   "curiosity": 7
-  },
-  {
-   "accuracy": 7,
-   "depth": 6.5,
+   "depth": 7,
    "clarity": 7,
    "story": 7,
    "visual": 7.5,
    "sync": 8.5,
    "sound": 8,
-   "curiosity": 7.5
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
   },
   {
    "accuracy": 7,
-   "depth": 6.5,
-   "clarity": 7.5,
+   "depth": 6,
+   "clarity": 7,
    "story": 7.5,
    "visual": 8,
    "sync": 8.5,
-   "sound": 7.5,
-   "curiosity": 7.5
+   "sound": 8,
+   "curiosity": 8
   }
  ],
  "reasons": [
   {
-   "accuracy": "The kind numbers, the 256-bit SHA-256 digest, the 9802 highlight and the addressable range 30000 to 39999 all match the quoted NIP text. Two lines overreach: ch 2 at 0:38 says an address link 'always' lands on the current version, though a relay may hold no copy, and ch 5 at 1:03 says 'its media' rides on a signed event while the screen reads 'a tag, not an event'. The '134 of 256 bits differ' in ch 3 at 1:00 reads as one real re-hash, but it is an illustrative figure.",
-   "depth": "The mechanisms are real: the replace-the-old-version rule, address versus hash links with their trade-off, the avalanche count, imeta variants with a blurhash, and a highlight's references. 'Anyone can verify' (ch 5 at 1:11) is shown with check marks but never explained, so the signature, the book's closing claim, goes unexplained. An expert would also want the ch 2 'living pointer' taken past 'a relay may have dropped it' to what a client does when the newest copy is missing.",
-   "clarity": "Each beat carries one idea, the lines are speakable, and the screen defines kind, coordinate and the addressable range as they come up. But 'nostr' (ch 1 at 0:00, the first spoken word), 'relay' and 'hash' (ch 3 at 0:00, 'It is the hash of the file itself') are never defined for a newcomer, and the 'nostr' pill on the card reads like a topic tag.",
-   "story": "The chapters hand questions to each other: 'if the author fixes a typo' (ch 1 at 1:43) is answered in ch 2; 'a file?' (ch 2 at 1:24) opens ch 3; 'a bare link?' (ch 3 at 1:23) opens ch 4; 'one sentence?' (ch 4 at 1:19) opens ch 5 on the same article card. The arc is planted and paid off, but the last line (ch 5 at 1:04) is a recap of the book's terms, not a payoff of that chain.",
-   "visual": "Frames are clean and legible, and nothing is clipped. The page-folds-into-event sequence (ch 1 at 0:12 to 0:41), the address-versus-hash pair (ch 2 at 0:42 to 1:14) and the red scatter (ch 3 at 0:57 to 1:11) carry the idea without the caption. Weaker: the third 'small' video variant (ch 4 at 0:52) is a dashed box with 'an example' and no size, and the 'hash mismatch' label (ch 3 at 1:04) sits on the top row of the grid.",
-   "sync": "Labels land a median 0.3 to 0.8 s after the word they show, no number appears early, and nothing is still for long. The evil.host row turns red as 'a host swaps the file' is said (ch 3 at 0:57), and the address link appears as its coordinate is named (ch 2 at 0:42). I found nothing that arrives late or early.",
-   "sound": "Pace is in band at chapter level: 132 to 151 words a minute overall, with lines from 124 to 177. Loudness is steady at -17.3 to -17.5 LUFS, there are no slips, and pauses run 1.0 to 1.5 s. The script is written for the ear: kind numbers are spoken in full and imeta is called 'a media tag'. Held back by six lines (three in ch 3, three in ch 4) that were time-stretched to fit the band, and by a few lines above 170 wpm (ch 1, 2, 4).",
-   "curiosity": "Each chapter closes on a question that makes you want the next one, and 'a coordinate is a living pointer, the hash is a snapshot' is a sharp model to carry away. The book ends on a recap rather than an open question, and nothing points at a real event, code or source to look up."
+   "accuracy": "Most lines match their quotes: the kind 30023 tags (NIP-23), replace-by-address (NIP-01), the x tag as a SHA-256 (NIP-94), fallback and audio tracks (NIP-71), kind 9802 highlights (NIP-84). Held back by ch2 0:38, 'you always land on whatever is current', which the caption qualifies as 'the latest it can find'; by ch5 1:03-1:19, 'each rides on a signed event', while its own card reads 'imeta: a tag, not an event'; and by ch3 0:58, a specific '134 of 256 bits differ' for a file labelled made-up, with no note that the count is illustrative.",
+   "depth": "Real mechanisms: the three-part address and the 30000-39999 range (ch2 0:00), the newest-version rule, address links versus hash links (ch2 0:38-1:14), 256-bit digests against the coin-flip baseline of about 128 (ch3 0:58), fallback hosts, and one imeta per video variant with a separate audio track (ch4 1:06). It stays an overview in places: signatures appear only at ch5 1:05, and the d tag, which is what ch2 calls the 'label', is never named.",
+   "clarity": "Sentences are short, speakable, and mostly one idea per beat. Held back by: 'hash' used at ch2 0:00 before ch3 defines it; 'relay' used at ch1 0:27 with no definition; 'regular' shown on screen at ch5 1:05 without explanation; and the ch2 'label' never tied to the d tag, which is absent from ch1's event card (ch1 0:21-1:48).",
+   "story": "Each chapter ends on a question the next one answers: the typo at ch1 1:43 is answered in ch2, the bare-link question at ch4 0:00 is answered in ch4, and 'one sentence?' at ch4 1:19 is answered in ch5. The evil.host fallback planted at ch3 0:31 pays off at ch3 0:54. But the title's thesis, 'Why Relays Matter', is never returned to, and ch5 closes on an inventory line at 1:03 rather than one worth keeping.",
+   "visual": "The address-versus-hash diagram (ch2 0:38-1:25), the bit grid turning red on the evil.host copy (ch3 0:58), and the blur-to-photo sequence (ch4 0:30-0:45) carry their ideas on their own. Weakest frames: ch1 0:41-0:53, where the hard-break rule is grey bars; ch4 0:36-0:37, where the placeholder is an empty outline while 'blurred placeholder' is said; ch3 0:27, where 'also useful' sits on the event card's border; and ch3 1:11-1:25, where 'integrity for free' sits over the grid and its label.",
+   "sync": "Labels land 0.3-0.8 s after the word they show, no number appears before it is said, and picture and sound stayed within 28-29 ms in the live play. The one clearly late cue is ch4 0:36: the blur appears about 1.5 s after 'blurred placeholder' is spoken. Nothing holds still for long in any chapter.",
+   "sound": "Chapter averages run 132-151 wpm inside the 110-170 band, with loudness near -17 LUFS, a longest pause of 1.5 s, and no slips. There is no music, so the voice carries everything, and the script is written to be heard, with identifiers spelled for the ear. Held back slightly by the hurried lines in ch3 and ch4 that were slowed before timing; I could not hear whether that left artefacts.",
+   "curiosity": "'Living pointer or snapshot' (ch2 1:03) and 'a file's name is its hash' (ch3 0:00-1:25) are sharp mental models. The typo, bare-link and one-sentence questions each leave a reason to keep watching. The last chapter's close gives no question forward, which costs a little."
   },
   {
-   "accuracy": "Most claims trace to the quoted NIPs, and the 'made-up example' label keeps the article honest. Two lines contradict their own sources or pictures: ch5 at 1:03 says the media 'rides on a signed event', but the picture labels imeta 'a tag, not an event'; ch2 at 0:38 says an address link 'always' lands on the current version, but the picture says 'lands on the latest it can find'. The 134-bit figure in ch3 at 1:00 has no stated origin.",
-   "depth": "Each chapter names a real mechanism: addressable coordinates versus hashes, the 256-bit digest and its mismatch, one imeta per variant, and the highlight's a tag. It stays close to the spec's tag list, though. Ch3 at 1:11 says 'integrity comes free' without saying the check is only as trustworthy as the author's signature, and no real event JSON or edge case (for example, two versions with the same created_at) is shown.",
-   "clarity": "The narration is speakable, and each beat holds one idea; the pictures define most terms. Still, 'nostr' is used at ch1 0:00 and 'relay' at ch1 0:27 with no gloss, and 'kind', 'client' and 'digest' reach a newcomer before anything defines them.",
-   "story": "Every chapter ends on a question that the next one answers: the typo (ch1 1:43 to ch2 0:28), the file (ch2 1:24 to ch3), the bare link (ch3 1:23 to ch4), and the one sentence (ch4 1:19 to ch5). The book never returns to its title, and it ends on a recap at ch5 1:03 ('Only the article is addressable, and its edits update that same address') rather than a line worth remembering.",
-   "visual": "The pictures carry the ideas: the number line for address ranges (ch2 0:00), the relay slot holding version 1 then version 2 (ch2 0:30), and the 256-cell hash grid that scatters on a swap (ch3 1:00). Frames are legible at stage size and the last frames are clean. The weak spots are small: the third video variant in ch4 0:56 is an empty stub with no size or bitrate, the blur stage is an empty outline for about two seconds (ch4 0:36), and labels crowd the hash grid in ch3 (0:29 'also useful', 1:04 'hash mismatch').",
-   "sync": "Labels appear 0.3 to 0.8 s after the word they name, no number shows before it is spoken, and nothing sits still for long. The fold in ch1 0:27, the match in ch3 0:50, and the mismatch in ch3 1:00 all move with the words. The only early stand-ins are the kind, author and label boxes in ch2 0:00, which appear several seconds before the voice names them, a case the rubric allows.",
-   "sound": "Pace is 132 to 151 wpm per chapter, and loudness holds at -17.3 to -17.5 LUFS across all five. No word was slipped, and pauses run about 1.1 to 1.5 s. Numbers are spelled for the ear ('two hundred fifty-six bits', 'kind one thousand sixty-three') and hashes are never read aloud. Some lines run fast (up to 177 wpm in ch4), and three lines each in ch3 and ch4 were time-stretched to 168 wpm, which may cost some naturalness.",
-   "curiosity": "Each chapter leaves a sharp question and a usable model: an address is a living pointer and a hash is a snapshot (ch2 1:01), and an article has two clocks, history and freshness (ch1 1:05). The viewer wants the next chapter more than the spec, though, because no real event JSON or code is shown."
+   "accuracy": "Most claims trace to a quote, and the on-screen numbers match the narration (ch3 at 0:58 to 1:11: 134 of 256 bits). It is held back by ch5 at 0:00 to 0:13, where the highlighted sentence 'Every post you have ever made lives on a relay' is an unsourced absolute that ch2 at 0:28 ('may drop the old') and 0:51 ('a relay may have dropped it') contradicts; the book never reconciles them. Paraphrases are also stated as spec rules: ch1 at 0:53 (client decides rendering) and ch2 at 0:38 ('always land on whatever is current').",
+   "depth": "The mechanisms are specific and right: kind:author:label as the address (ch2 at 0:00 to 0:14), the x tag as a 256-bit digest (ch3 at 0:15 to 0:29), and the avalanche count with its coin-flip baseline (ch3 at 0:54 to 1:11). It is held back by the missing trust model: ch3 at 1:15 says 'integrity for free', but the book never says the x tag is only as trustworthy as the signed event that carries it, and 'signed' appears once, at ch5 at 1:03. Trade-offs are thin, and the d tag is never named.",
+   "clarity": "Sentences are speakable, each beat carries one idea, and the chapters run in order. It is held back by terms used before they are explained: 'relay' is first used at ch1 at 0:27 and never defined in words, and ch2 at 0:00 to 0:14 says 'a chosen label' without telling a viewer that this is the d tag they will see in a client. The 'two clocks' passage (ch1 at 1:05 to 1:19) is clear.",
+   "story": "The chapter chain works: each chapter ends on a question and the next answers it (ch1 at 1:43 'a typo tomorrow' is answered in ch2 at 0:28; ch2 at 1:14 'a file' opens ch3; ch3 at 1:11 'a bare link' opens ch4; ch4 at 1:19 'one sentence' opens ch5). It is held back by the close: ch5 at 1:03 to 1:19 ends on a flat line with no callback to 'dumb pipes, durable words' or to ch1's 'the event is the article', and its highlighted sentence contradicts ch2.",
+   "visual": "The pictures carry the ideas: the address link versus the hash link (ch2 at 0:38 to 1:25), the bit grids that turn red on a bad copy (ch3 at 0:54 to 1:11), and the imeta cards (ch4 at 0:13 to 0:45). It is held back by small collisions, 'also useful' sitting on a card border at ch3 at 0:29 and 'hash mismatch' on the grid edge at ch3 at 1:04, and by the unlabeled 'small' variant at ch4 at 0:52 to 1:10. Frames are clean on the last frame of each line.",
+   "sync": "Labels land on their words: the median lag is 0.3 to 0.8 s in every chapter, none early and none late; live playback stayed within 29 ms; no stretch was still (stillShare 0). The blur placeholder shows at ch4 at 0:38 before the sharp image at 0:40, as narrated. It is held back a little by the 0.8 s median lag of the video variant cards at ch4 at 0:52 to 1:10.",
+   "sound": "Pace is 132 to 151 wpm per chapter, inside the 110 to 170 band; loudness is −17.3 to −17.5 LUFS; no slips were heard. Identifiers are written for the ear ('two hundred fifty-six bits', 'kind nine thousand eight hundred and two'). It is held back by three hurried lines in ch3 and three in ch4, which were slowed after recording (the sound was time-stretched), and by peaks at −1.7 to −1.9 dB, which leave little headroom.",
+   "curiosity": "Two sharp models leave a viewer wanting more: the coordinate as a living pointer and the hash as a snapshot (ch2 at 1:01 to 1:14), and a file's name being its own hash (ch3 at 0:15). Each chapter ends on a question. It stops short because the book never shows a real event or a line of code the viewer could go and read."
   },
   {
-   "accuracy": "Most claims trace to the quoted NIP text: kind 30023 and 9802, the title, summary and t tags, published_at versus created_at, and 256 bits for SHA-256. Ch2 at 0:38 says an address link 'always' lands on the current version, but the stage itself says 'lands on the latest it can find'. Ch3 at 0:54 presents '134 of 256 bits differ' as the outcome of a re-hash, though it is a made-up figure. Ch5 at 1:03 says media 'rides on a signed event' while its own card reads 'imeta: a tag, not an event'.",
-   "depth": "The mechanisms are real: the addressable coordinate, the relay's replace rule, the two link types, hash verification, bit avalanche, imeta variants, and the highlight's source tag. The edge cases an expert would ask about are missing. A legitimate re-encode changes the hash and fails the check (ch3 at 1:11 says a bad mirror 'cannot lie' without this caveat). An edit can remove the highlighted words while the highlight 'still resolves' (ch5 at 0:38). The d identifier is never named (ch2 from 0:00). There are no trade-offs.",
-   "clarity": "Lines are short, speakable, and mostly introduce one idea per beat, with terms appearing on stage before use. Weak spots: ch2 at 0:00 opens with 'Book one', a reference a viewer of this book cannot place. 'Label' stands in for the d tag, and the blurhash placeholder is shown on stage but never named in the narration.",
-   "story": "The planted questions pay off in order: 'a typo tomorrow?' (ch1 at 1:43) is answered in ch2, 'a bare link?' (ch3 at 1:23) in ch4, and 'one sentence?' (ch4 at 1:19) in ch5. The Why Relays Matter article returns in ch5 at 0:00. Ch5 ends on a dry recap rather than a memorable line, and the promise of 'dumb pipes, durable words' is never closed.",
-   "visual": "The frames are clean and carry the ideas: the page folding into kind 30023 (ch1 at 0:18 to 0:41), the two link types (ch2 at 0:42 to 1:25), and the file's hash grid turning red as evil.host is re-hashed (ch3 at 0:58 to 1:11). Weak spots: in ch3 the 'x' badge clips the grid corner and 'also useful' sits on the card border (0:17 to 0:29). In ch1 the 'no attachment' caption is nearly invisible (0:33).",
-   "sync": "Labels appear 0.3 to 0.8 s after their word, and none is early. The picture moves on the word: 'new hash' appears as it is said (ch2 at 0:32), and in ch4 the imeta fields fill in as they are named (0:13 to 0:30). The '134' counter arrives on its number (ch3 at 1:00). Live playback held within 29 ms of the sound. Held back only by the static hold on the closing question (ch1 at 1:33 to 1:48) and the 0.8 s median lag on ch4 labels.",
-   "sound": "Pace is in band at 132 to 151 wpm per chapter, loudness is steady at about -17.4 LUFS with peaks under -1.7 dB, pauses stay under 1.5 s, and no word slipped. Per-line pace runs from 124 to 177 wpm, and three lines in ch3 and three in ch4 were time-stretched, which may sound processed. The script is written for the ear, with numbers spelled out ('one thousand sixty-three', 'nine thousand eight hundred and two'). I judged the measurements and the script, not the audio.",
-   "curiosity": "Each chapter ends on a question or a new mental model (two clocks, two kinds of link, a file's name is its hash), which pulls the viewer forward. Nothing points to the spec. The narration says 'the long-form spec' (ch1 at 0:12) but never names NIP-23, and the book has no links or source list, so there is no next step to take."
+   "accuracy": "Most claims trace to the quoted NIP text, and the chapter 3 bit-flip reasoning is sound. Three statements overreach. Ch2 at 0:38 says an address link 'always' lands on the current version, though the stage says 'latest it can find' and NIP-01 lets relays differ. Ch5 at 0:23 to 0:38 tags a quote of 'the exact words' with a living address, so after an edit the highlight 'still resolves' even if the quoted sentence is gone; this contradicts ch2's advice to cite by hash. The '134 of 256' in ch3 at 1:00 is illustrative, not measured.",
+   "depth": "Each mechanism is named: the addressable coordinate, relay replacement, the hash as identity, imeta variants, the highlight's source tag. It is still a tour. There is no replaceable-versus-addressable distinction, and what a client does with missing or conflicting versions gets one line. The address-versus-hash trade-off is shown in a picture but never costed. The only numbers are an illustrative 134 and tag counts, so an expert gets little beyond the spec's own text.",
+   "clarity": "Each beat has one idea and the sentences are speakable at 124 to 173 wpm. But 'event' and 'relay' are never defined in the narration (ch1 0:00 to 0:27), and 'kind' appears only as a label, so a newcomer has to learn them from the pictures. Phrases a newcomer would misread include 'a bad mirror cannot lie' (ch3 0:54) and 'no database row' (ch1 0:27).",
+   "story": "The question chain is the book's strongest feature: 'a typo tomorrow?' (ch1 1:43) is answered in ch2, 'a file?' (ch2 1:24) in ch3, 'a bare link?' (ch3 1:23) in ch4, and 'one sentence?' (ch4 1:19) in ch5. It is held back by the ending. Ch5 at 1:03 to 1:19 recaps the book instead of closing on a line worth remembering.",
+   "visual": "The frames are clean and carry the idea without the caption: the page folding into kind 30023 (ch1 0:14 to 0:41), the one-slot swap (ch2 0:15 to 0:38), and the scattered bits of a bad mirror (ch3 0:54 to 1:11). The weak spots are small: the 'hash mismatch' label crowds the grid and subtitle at ch3 1:03 to 1:06, and the imeta card in ch5 contradicts its narration at 1:05.",
+   "sync": "Labels arrive 0.3 to 0.8 s after the word they show, and the picture stayed within 28 to 29 ms of the sound. Motion lands on the words: kind 30023 appears on 'kind 30023' (ch1 0:14), and the hash link appears as 'the other link carries a hash' is said (ch2 0:52). Nothing is cut off, and no stretch of more than a few seconds sits still.",
+   "sound": "Every line falls in the 124 to 173 wpm band and the chapters run 132 to 151 wpm. Loudness is steady at -17.3 to -17.5 LUFS, pauses are at most 1.5 s, and no word was slipped. Identifiers are spoken for the ear ('kind nine thousand eight hundred and two', 'two hundred fifty-six bits'). The minus: in ch3 and ch4 three lines per chapter were hurried and then slowed in the recording itself, which may leave audible stretch artifacts.",
+   "curiosity": "Each chapter ends on a sharp question the next one answers, and the two-link model (address moves, hash stays) is a reusable idea. The sources are NIP links a viewer can open. It falls short of 9 because the book never names the cost of pointing a quote at a living address, which is the most interesting open question it raises."
   }
  ]
 }

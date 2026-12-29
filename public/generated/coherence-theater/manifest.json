@@ -5,6 +5,43 @@
   "subtitle": "How correction gets priced out of socio-technical systems",
   "animal": "animal.webp",
   "accent": "#3a8b3a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,15 +51,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        12.341,
-        23.766,
-        36.072,
-        52.745,
-        63.67,
-        81.55,
-        95.645
+        14.86,
+        28.378,
+        42.301,
+        61.035,
+        73.867,
+        93.929,
+        110.39
       ],
-      "duration": 109.507
+      "duration": 127.106
     },
     {
       "number": 2,
@@ -32,17 +69,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        14.884,
-        34.203,
-        53.917,
-        72.632,
-        89.141,
-        103.92,
-        118.85,
-        138.529,
-        156.107
+        16.814,
+        38.443,
+        60.449,
+        81.415,
+        99.957,
+        116.598,
+        133.404,
+        155.43,
+        175.746
       ],
-      "duration": 169.134
+      "duration": 190.775
     },
     {
       "number": 3,
@@ -52,17 +89,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        15.499,
-        32.427,
-        49.343,
-        67.617,
-        84.242,
-        102.238,
-        119.757,
-        137.473,
-        156.2
+        17.399,
+        36.368,
+        55.189,
+        75.49,
+        95.047,
+        115.777,
+        135.263,
+        155.502,
+        176.335
       ],
-      "duration": 171.409
+      "duration": 191.009
     },
     {
       "number": 4,
@@ -72,15 +109,15 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        16.405,
-        32.636,
-        51.444,
-        69.138,
-        89.224,
-        112.165,
-        135.258
+        18.375,
+        36.538,
+        57.359,
+        76.686,
+        99.076,
+        124.435,
+        150.121
       ],
-      "duration": 153.254
+      "duration": 165.74
     },
     {
       "number": 5,
@@ -90,15 +127,16 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        19.668,
-        38.291,
-        53.941,
-        76.057,
-        95.283,
-        122.079,
-        139.877
+        21.79,
+        42.407,
+        57.827,
+        82.286,
+        103.967,
+        133.754,
+        153.367
       ],
-      "duration": 155.574
+      "duration": 172.961
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

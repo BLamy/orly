@@ -1,0 +1,945 @@
+{
+ "version": 1,
+ "slug": "nips-who-you-are",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Profile Event",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A nostr identity is a 32-byte public key, and a profile's name, picture and bio are fields in events that key signs.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-01, event fields",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "20",
+       "quote": "32-bytes lowercase hex-encoded public key of the event creator"
+      },
+      {
+       "label": "NIP-01, signing",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "13",
+       "quote": "Each user has a keypair."
+      },
+      {
+       "label": "NIP-01, kind 0",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "92",
+       "quote": "is set to a stringified JSON object"
+      },
+      {
+       "label": "NIP-19, example key",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "19.md",
+       "lines": "23",
+       "quote": "3bf0c63fcb93463407af97a5e5ee64fa883d107ef9e558472c4eb9aaaefa459d"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The first layer is the profile. It is an ordinary signed event, of kind zero, whose content field carries one string.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-01, event fields",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "27",
+       "quote": "<arbitrary string>"
+      },
+      {
+       "label": "NIP-01, kind 0",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "92",
+       "quote": "is set to a stringified JSON object"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A kind-0 content string is a JSON object holding name, display name, about and website.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, kind 0",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "92",
+       "quote": "is set to a stringified JSON object"
+      },
+      {
+       "label": "NIP-24, kind 0 fields",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "24.md",
+       "lines": "15",
+       "quote": "an alternative, bigger name with richer characters than"
+      },
+      {
+       "label": "NIP-24, kind 0 fields",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "24.md",
+       "lines": "16",
+       "quote": "a web URL related in any way to the event author"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A later draft, nip twenty four, wrote down the extras clients had been inventing: a richer display name, a website, a wide banner image, and a bot flag that owns up to automation.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-24, status and scope",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "24.md",
+       "lines": "9",
+       "quote": "This NIP keeps track of extra optional fields"
+      },
+      {
+       "label": "NIP-24, banner",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "24.md",
+       "lines": "17",
+       "quote": "an URL to a wide (~1024x768) picture"
+      },
+      {
+       "label": "NIP-24, bot",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "24.md",
+       "lines": "18",
+       "quote": "a boolean to clarify that the content is entirely or partially the result of automation"
+      },
+      {
+       "label": "NIP-01, kind 0, points to NIP-24",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "92",
+       "quote": "[Extra metadata fields](24.md#kind-0) may be set."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "NIP-24 lists displayName and username as deprecated and calls the extra fields de facto standards.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-24, deprecated fields",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "24.md",
+       "lines": "23",
+       "quote": "These are fields that should be ignored or removed when found in the wild"
+      },
+      {
+       "label": "NIP-24, scope",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "24.md",
+       "lines": "9",
+       "quote": "not defined anywhere else but have become"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Kind 0 is replaceable: for each public key, relays must store the latest one, and older ones may be discarded.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, replaceable events",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "only the latest event MUST be stored by relays, older versions MAY be discarded"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Replacement is per pubkey and kind, so a new kind-0 event from the same key replaces the old one and the key stays the same.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-01, replaceable events",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "97",
+       "quote": "for each combination of `pubkey` and `kind`, only the latest event MUST be stored by relays"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Dressed for Humans",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The 32-byte key is 64 hex characters, and NIP-19 is the spec for showing such keys to people.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-01, pubkey",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "20",
+       "quote": "32-bytes lowercase hex-encoded public key of the event creator"
+      },
+      {
+       "label": "NIP-19, scope",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "19.md",
+       "lines": "9",
+       "quote": "This NIP standardizes bech32-formatted strings that can be used to display keys, ids and other information in clients"
+      },
+      {
+       "label": "NIP-05, pointer to NIP-19 display format",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "76",
+       "quote": "Keys in NIP-19"
+      },
+      {
+       "label": "NIP-19, example key",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "19.md",
+       "lines": "23",
+       "quote": "3bf0c63fcb93463407af97a5e5ee64fa883d107ef9e558472c4eb9aaaefa459d"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A 32-byte key is 256 bits, and bech32 encoding is a regrouping of those same bits.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-01, pubkey",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "20",
+       "quote": "32-bytes lowercase hex-encoded public key of the event creator"
+      },
+      {
+       "label": "BIP-340, 32-byte key as a 256-bit integer",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "111",
+       "quote": "returns the 256-bit unsigned integer"
+      },
+      {
+       "label": "BIP-173, convertbits",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "215",
+       "quote": "Re-arrange those bits into groups of 5, and pad with zeroes at the end if needed"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "256 bits in groups of five, padded with zeros at the end, make 52 groups, each from 0 to 31; the bech32 alphabet has 32 characters.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "BIP-173, convertbits",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "215",
+       "quote": "Re-arrange those bits into groups of 5, and pad with zeroes at the end if needed"
+      },
+      {
+       "label": "BIP-173, five-bit values",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "146",
+       "quote": "[ord(x) & 31 for x in s]"
+      },
+      {
+       "label": "BIP-173, character set",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "280",
+       "quote": "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+      },
+      {
+       "label": "NIP-19, example npub: 52 data characters plus a 6-character checksum",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "19.md",
+       "lines": "23",
+       "quote": "npub180cvv07tjdrrgpa0j7j7tmnyl2yr6yr7l8j4s3evf6u64th6gkwsyjh6w6"
+      },
+      {
+       "label": "BIP-173, mainnet P2WSH: 32-byte program after bc1 is 59 characters: version, 52 data, 6 checksum",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "66",
+       "quote": "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3"
+      },
+      {
+       "label": "Bech32 characters needed to hold a 256-bit secret, with four padding zero bits",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0093.mediawiki",
+       "lines": "555",
+       "quote": "obtain 52 bech32 characters (260 bits of data) from the 256-bit secret"
+      },
+      {
+       "label": "Codex32 seed sizes, columns: bits, bytes, payload characters, encoded length, checksum; this is the 256-bit row (52 payload characters)",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0093.mediawiki",
+       "lines": "242",
+       "quote": "| 256 || 32 || 52 || 74 || Regular"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The bech32 alphabet is chosen to minimize confusable characters, and its unmixed case is easy to read aloud.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "BIP-173, footnote on the character set",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "90",
+       "quote": "The character set is chosen to minimize ambiguity according to"
+      },
+      {
+       "label": "BIP-173, rationale",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "72",
+       "quote": "efficient to read out loud"
+      },
+      {
+       "label": "NIP-19, example: the key starts 8 0 c v v 0",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "19.md",
+       "lines": "23",
+       "quote": "npub180cvv07tjdrrgpa0j7j7tmnyl2yr6yr7l8j4s3evf6u64th6gkwsyjh6w6"
+      },
+      {
+       "label": "BIP-173, character set",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "280",
+       "quote": "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+      },
+      {
+       "label": "BIP-173, data part",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "89",
+       "quote": "only consists of alphanumeric characters excluding \"1\", \"b\", \"i\", and \"o\""
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Add the prefix npub, so a human knows what kind of thing they hold, and six checksum letters at the end that catch most typos. This is the real encoding of our key, computed, not typed.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "BIP-173, checksum",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "153",
+       "quote": "any error affecting at most 4 characters"
+      },
+      {
+       "label": "BIP-173, disclosure",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "413",
+       "quote": "and deletion of fewer than 5 consecutive characters"
+      },
+      {
+       "label": "NIP-19, example",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "19.md",
+       "lines": "23",
+       "quote": "translates to `npub180cvv07tjdrrgpa0j7j7tmnyl2yr6yr7l8j4s3evf6u64th6gkwsyjh6w6`"
+      },
+      {
+       "label": "BIP-173, checksum",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "127",
+       "quote": "The last six characters of the data part form a checksum"
+      },
+      {
+       "label": "BIP-173, mainnet P2WSH: 32-byte program after bc1 is 59 characters: version, 52 data, 6 checksum",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0173.mediawiki",
+       "lines": "66",
+       "quote": "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3"
+      },
+      {
+       "label": "Bech32 characters needed to hold a 256-bit secret, with four padding zero bits",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0093.mediawiki",
+       "lines": "555",
+       "quote": "obtain 52 bech32 characters (260 bits of data) from the 256-bit secret"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "An nprofile packs typed boxes: type 0 is the 32-byte key, type 1 is a relay hint, in the same bech32 alphabet.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-19, TLV types",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "19.md",
+       "lines": "44",
+       "quote": "it will be the 32 bytes of the profile public key"
+      },
+      {
+       "label": "NIP-19, TLV relay",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "19.md",
+       "lines": "48",
+       "quote": "a relay in which the entity (profile or event) is more likely to be found"
+      },
+      {
+       "label": "NIP-19, TLV",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "19.md",
+       "lines": "31",
+       "quote": "a binary-encoded list of `TLV` (type-length-value)"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "npub keys MUST NOT be used in NIP-01 events or NIP-05 JSON; keys in those places are hex.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-05, hex keys",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "74",
+       "quote": "Public keys must be in hex format"
+      },
+      {
+       "label": "NIP-19, use",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "19.md",
+       "lines": "68",
+       "quote": "`npub` keys MUST NOT be used in NIP-01 events or in NIP-05 JSON responses, only the hex format is supported there."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The next layer, NIP-05, is an email-like name at a domain, set in the profile.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-05, identifier",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "9",
+       "quote": "(an email-like address)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "A Name You Can Say",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A NIP-05 identifier looks like an email address, but it is resolved by a web request to the domain, not by email servers.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-05, identifier",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "9",
+       "quote": "(an email-like address)"
+      },
+      {
+       "label": "NIP-05, lookup",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "11",
+       "quote": "use these values to make a GET request to"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The client splits the identifier and asks one well-known path on that domain, with the name as a query. Plain web requests; browser apps also need a CORS header on that file.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-05, CORS",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "95",
+       "quote": "to ensure it can be validated by pure JS apps running in modern browsers"
+      },
+      {
+       "label": "NIP-05, redirects",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "103",
+       "quote": "Fetchers MUST ignore any HTTP redirects"
+      },
+      {
+       "label": "NIP-05, lookup",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "11",
+       "quote": "use these values to make a GET request to `https://<domain>/.well-known/nostr.json?name=<local-part>`"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The response has a names map of hex keys and an optional, recommended relays map.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-05, names",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "13",
+       "quote": "a mapping of names to hex formatted public keys, in lowercase"
+      },
+      {
+       "label": "NIP-05, relays",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "53",
+       "quote": "can be used to help clients learn in which relays the specific user may be found"
+      },
+      {
+       "label": "NIP-05, npub",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "76",
+       "quote": "are only meant to be used for display in client UIs, not in this NIP"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Checking is one comparison: the domain's key against the signing key. A match means the name points at that key, not that you know who runs it.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-05, identification",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "61",
+       "quote": "Identification, not verification"
+      },
+      {
+       "label": "NIP-05, identification",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "63",
+       "quote": "The NIP-05 is not intended to"
+      },
+      {
+       "label": "NIP-05, match",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "13",
+       "quote": "the client then concludes that the given pubkey can indeed be referenced by its identifier"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "An identifier _@domain can be displayed as just the domain.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-05, root identifier",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "80",
+       "quote": "choose to display it as just the `<domain>`"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The domain can later return a different key for a name, so clients must keep the key, not the name.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-05, keys not addresses",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "70",
+       "quote": "Clients must always follow public keys, not NIP-05 addresses"
+      },
+      {
+       "label": "NIP-05, key changes",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "72",
+       "quote": "starts returning the public key"
+      },
+      {
+       "label": "NIP-05, keys not addresses",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "05.md",
+       "lines": "72",
+       "quote": "the client must keep a primary reference to `abc...def`, not `bob@bob.com`"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Who You Listen To",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The follow list is a public event: the follows and nicknames sit in its tags, and the content is not used.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-02, content",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "02.md",
+       "lines": "13",
+       "quote": "The `.content` is not used."
+      },
+      {
+       "label": "NIP-51, public items",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "51.md",
+       "lines": "11",
+       "quote": "Public items in a list are specified in the event `tags` array"
+      },
+      {
+       "label": "NIP-02, example",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "02.md",
+       "lines": "21",
+       "quote": "[\"p\", \"91cf9..4e5ca\", \"wss://alicerelay.com/\", \"alice\"],"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Each p tag names one profile the author follows, so the list is a set of edges from the author.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-02, p tags",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "02.md",
+       "lines": "9",
+       "quote": "one for each of the followed/known profiles one is following"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The fourth slot is a petname: what you call them, whatever their profile says. Your address book, in your words, readable by anyone.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-02, petname",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "02.md",
+       "lines": "11",
+       "quote": "a local name (or \"petname\") for that profile"
+      },
+      {
+       "label": "NIP-51, public items",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "51.md",
+       "lines": "11",
+       "quote": "Public items in a list are specified in the event"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A new kind-3 list replaces the old one, and it should contain every follow, so a follow left out is dropped.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-02, overwrite",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "02.md",
+       "lines": "30",
+       "quote": "Every new following list that gets published overwrites the past ones, so it should contain all entries."
+      },
+      {
+       "label": "NIP-01, replaceable events",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "only the latest event MUST be stored by relays"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Petnames compose across lists. You call him david. David's list calls her erin. So a client can show a stranger as david dot erin: a name built from a chain of follows.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-02, petname paths",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "02.md",
+       "lines": "55",
+       "quote": "Charlie can be displayed as `~/erin/charlie` in the current user's context"
+      },
+      {
+       "label": "NIP-02, resolution",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "02.md",
+       "lines": "57",
+       "quote": "A path is resolved one component at a time"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Only while a relay keeps it. Relays must store the newest copy, but the NIP backs up a list only if one believes a relay will store it for sufficient time.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, replaceable events",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "only the latest event MUST be stored by relays, older versions MAY be discarded"
+      },
+      {
+       "label": "NIP-02, backup",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "02.md",
+       "lines": "38",
+       "quote": "If one believes a relay will store their events for sufficient time"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Proofs, Not Passwords",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "One question left: how does this key prove it is you on older platforms? nip thirty nine uses i tags, in their own event: kind ten thousand eleven.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-39, abstract",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "11",
+       "quote": "Users can declare their control over one or more online identities"
+      },
+      {
+       "label": "NIP-39, example event",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "15",
+       "quote": "\"kind\": 10011,"
+      },
+      {
+       "label": "NIP list, NIP-39",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "README.md",
+       "lines": "59",
+       "quote": "[NIP-39: Linking Profiles to Other Platforms](39.md)"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Each i tag holds a platform:identity string and a proof, such as a GitHub Gist ID, a tweet ID or a Mastodon post ID.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-39, proof",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "28",
+       "quote": "String or object that points to the proof of owning this identity"
+      },
+      {
+       "label": "NIP-39, i tag",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "27",
+       "quote": "This is the platform name (for example `github`)"
+      },
+      {
+       "label": "NIP-39, github",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "50",
+       "quote": "Proof: A GitHub Gist ID."
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Each proof should carry the same sentence: verifying that I control the following nostr public key, followed by this key's n pub. The claim points out; the proof points straight back.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-39, verification text",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "36",
+       "quote": "For every claim type, the proof SHOULD have the text"
+      },
+      {
+       "label": "NIP-39, earlier versions",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "42",
+       "quote": "because proofs created under earlier versions of this NIP use different text"
+      },
+      {
+       "label": "NIP-39, verification text",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "39",
+       "quote": "Verifying that I control the following Nostr public key: <npub encoded public key>"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A client can fetch the proof from its platform and check that it contains the user's npub.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-39, verifying",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "42",
+       "quote": "Clients verifying a claim SHOULD accept any proof published by `<identity>` that contains the user's npub"
+      },
+      {
+       "label": "NIP-39, github location",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "51",
+       "quote": "This can be located at `https://gist.github.com/<identity>/<proof>`."
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A proof is a public post fetched from its platform, so once it is deleted the check fails.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-39, proof location",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "86",
+       "quote": "This can be located at"
+      },
+      {
+       "label": "NIP-39, abstract",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "39.md",
+       "lines": "11",
+       "quote": "declare their control over one or more online identities"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Step back and count the coats. A profile it signed. An alphabet it is spoken in. A name at a domain. A graph of who it follows. And witnesses on other networks. Five layers of claims.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-02, scope",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "02.md",
+       "lines": "9",
+       "quote": "one for each of the followed/known profiles one is following"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Whoever holds the private key can sign as you. The spec rotates only a separate signing key, never the identity key, so guard the private key.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, signing",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "01.md",
+       "lines": "13",
+       "quote": "Each user has a keypair."
+      },
+      {
+       "label": "NIP-EE, identity key and signing key",
+       "repo": "nostr-protocol/nips@8b67ed190132be48668d8d0e04384e25f842435c",
+       "path": "EE.md",
+       "lines": "135",
+       "quote": "The signing key MUST be different from the user's Nostr identity key"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

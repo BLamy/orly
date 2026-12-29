@@ -321,6 +321,11 @@ class FakeAudio {
   /** Chromium's rule for <audio>: not a note before a tap, muted or not */
   needsTap = false;
   starved = false;
+  error = null;
+  /** where a jump trips the decoder: [from, to] in seconds */
+  deadSpots = [];
+  /** how often the file was opened again */
+  loads = 0;
   listeners = new Map();
   position = 0;
   get currentTime() {
@@ -329,6 +334,19 @@ class FakeAudio {
   set currentTime(t) {
     this.position = t;
     this.emit('seeking');
+    if (this.deadSpots.some(([from, to]) => t >= from && t < to)) this.fail(3);
+  }
+  /** Broken from now on, and the browser says so a moment later. */
+  fail(code) {
+    this.error = { code };
+    queueMicrotask(() => this.emit('error'));
+  }
+  load() {
+    this.loads++;
+    this.error = null;
+    this.position = 0;
+    this.paused = true;
+    this.playbackRate = 1;
   }
   get ended() {
     return this.position >= this.duration;
@@ -346,6 +364,7 @@ class FakeAudio {
     const error = this.refusals.shift();
     if (this.needsTap) throw refusal('NotAllowedError');
     if (error && !(error === 'NotAllowedError' && this.muted)) throw refusal(error);
+    if (this.error) throw refusal('NotSupportedError');
     if (this.ended) this.position = 0;
     if (!this.paused) return;
     this.paused = false;
@@ -357,7 +376,7 @@ class FakeAudio {
     this.emit('pause');
   }
   advance(ms) {
-    if (this.paused || this.starved) return;
+    if (this.paused || this.starved || this.error) return;
     this.position = Math.min(this.duration, this.position + ms / 1000);
     if (!this.ended) return;
     this.paused = true;
@@ -684,7 +703,104 @@ test('a recording that breaks halfway leaves a silent picture too', async () => 
   audio.emit('error');
   run(2000);
   assert.equal(at().status, 'playing');
+  assert.equal(at().broken, true);
   near(at().t, 4, 0.1);
+  controller.setMedia(null);
+  assert.equal(at().broken, false, 'that was about the recording before');
+});
+
+test('a jump that trips the decoder goes on just past that spot, with sound', async () => {
+  const audio = new FakeAudio();
+  audio.deadSpots = [[5, 5.03]];
+  audio.playbackRate = 1.5;
+  const { controller, run, at } = player({ audio });
+  await controller.play();
+  run(1000);
+  controller.seek(5.01);
+  await settle();
+  assert.equal(audio.loads, 1);
+  assert.equal(audio.error, null);
+  assert.equal(at().broken, false);
+  assert.equal(audio.playbackRate, 1.5, 'opening it again forgets the speed');
+  near(audio.position, 5.07, 0.005);
+  run(1000);
+  assert.equal(at().status, 'playing');
+  assert.equal(audio.paused, false);
+  near(audio.position, 6.07, 0.05);
+  near(at().t, audio.position, 0.1);
+});
+
+test('a jump made with a media key gets past such a spot as well', async () => {
+  const audio = new FakeAudio();
+  audio.deadSpots = [[5, 5.03]];
+  const { controller, run, at } = player({ audio });
+  await controller.play();
+  run(8000);
+  audio.currentTime = 5;
+  await settle();
+  run(1000);
+  assert.equal(at().status, 'playing');
+  near(audio.position, 6.06, 0.05);
+  near(at().t, 6.06, 0.1);
+  for (let i = 0; i < 6; i++) {
+    audio.currentTime = 5.01;
+    await settle();
+    run(400);
+  }
+  assert.equal(at().broken, false, 'the same spot once more is no reason to give up');
+  assert.equal(audio.paused, false);
+  near(audio.position, 5.47, 0.05);
+});
+
+test('a paused player gets past such a spot as well, and stays paused', async () => {
+  const audio = new FakeAudio();
+  audio.deadSpots = [[5, 5.03]];
+  const { controller, run, at } = player({ audio });
+  controller.seek(5);
+  await settle();
+  assert.equal(at().status, 'paused');
+  assert.equal(audio.paused, true);
+  near(at().t, 5.06, 0.005);
+  await controller.play();
+  run(1000);
+  assert.equal(audio.paused, false);
+  near(at().t, 6.06, 0.1);
+});
+
+test('a recording that is broken for good is let go of, and tried again at the next jump', async () => {
+  const audio = new FakeAudio();
+  audio.deadSpots = [[4, 9]];
+  const { controller, run, at } = player({ audio });
+  await controller.play();
+  controller.seek(5);
+  for (let i = 0; i < 8; i++) await settle();
+  assert.equal(audio.loads, 3, 'it stops trying');
+  assert.equal(at().broken, true);
+  run(1000);
+  assert.equal(at().status, 'playing');
+  near(at().t, 6.18, 0.1);
+  controller.seek(2);
+  await settle();
+  run(1000);
+  assert.equal(at().status, 'playing');
+  assert.equal(audio.paused, false, 'the sound is back');
+  assert.equal(at().broken, false);
+  near(audio.position, 3, 0.05);
+  near(at().t, 3, 0.1);
+});
+
+test('a jump in a recording that never opened leaves the silent picture playing', async () => {
+  const audio = new FakeAudio();
+  audio.load = () => audio.fail(4);
+  audio.fail(4);
+  const { controller, run, at } = player({ audio });
+  await controller.play();
+  run(500);
+  controller.seek(5);
+  await settle();
+  run(1000);
+  assert.equal(at().status, 'playing');
+  near(at().t, 6, 0.1);
 });
 
 test('a recording shorter than its chapter still reaches the end', async () => {

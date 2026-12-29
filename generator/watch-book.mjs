@@ -68,9 +68,19 @@ async function listen(file, lines, duration, voice) {
 /** Give each caption's words the times they were heard at. */
 export const wordsPerLine = (lines, heard) => lines.map((l, i) => (heard[i]?.length ? { ...l, words: captionWords(l.text, heard[i]) } : l));
 
-/** What a viewer finds under the video: the article and the list of sources, with where their links go. */
-async function underTheVideo(page) {
-  await page.waitForSelector('.bp-below-video .bs-ch', { timeout: 6000 }).catch(() => {});
+/** What a viewer finds under the video: the article and the list of sources, with where their links go. A busy computer takes
+ *  its time to bring them, so whatever the book has is waited for. (Books were once graded as having neither, because the page
+ *  was read after six seconds.) */
+async function underTheVideo(page, slug) {
+  const has = { article: existsSync(join(ROOT, 'public/generated', slug, 'blog.md')), sources: existsSync(join(ROOT, 'public/generated', slug, 'sources.json')) };
+  await page.waitForFunction((want) => {
+    const below = document.querySelector('.bp-below-video');
+    if (document.querySelector('.bp-article-failed')) return true;
+    const list = below?.querySelector('.bs');
+    const words = [...(below?.children ?? [])].filter((x) => x !== list).map((x) => x.innerText).join(' ').trim().split(/\s+/).length;
+    return (!want.article || words > 40) && (!want.sources || !!list?.querySelector('.bs-head span')?.textContent?.trim());
+  }, has, { timeout: 90000 }).catch(() => { throw new Error(`${slug}: ${has.article ? 'its article' : ''}${has.article && has.sources ? ' or ' : ''}${has.sources ? 'its list of sources' : ''} never came up under the video`); });
+  if (await page.evaluate(() => !!document.querySelector('.bp-article-failed'))) throw new Error(`${slug}: its article (blog.md) can't be rendered`);
   return page.evaluate(() => {
     const below = document.querySelector('.bp-below-video');
     if (!below) return null;
@@ -131,7 +141,7 @@ async function watchChapter(browser, { base, slug, chapter, dir, keep }) {
     // the big button is there only while the player is paused, which it is for every picture; someone watching never sees it
     await page.addStyleTag({ content: '.bp-bigplay{display:none!important}' });
 
-    const around = chapter.number === 1 ? await underTheVideo(page) : undefined;
+    const around = chapter.number === 1 ? await underTheVideo(page, slug) : undefined;
     const duration = chapter.duration;
     // At the very end the player puts up its end card and, a moment later, starts the next chapter. Stay short of that.
     const last = Math.min(duration, await page.evaluate(() => document.querySelector('audio')?.duration || Infinity)) - 0.15;

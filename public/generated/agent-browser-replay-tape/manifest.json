@@ -4,6 +4,26 @@
   "title": "Agent Browser & the Replay Tape",
   "animal": "animal.webp",
   "accent": "#198a8a",
+  "renewed": {
+    "on": "2026-12-29",
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -13,16 +33,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        9.067,
-        16.951,
-        26.158,
-        35.051,
-        46.568,
-        54.475,
-        61.951,
-        70.879
+        10.364,
+        19.427,
+        29.945,
+        40.118,
+        53.69,
+        63.014,
+        71.63,
+        81.843
       ],
-      "duration": 79.227
+      "duration": 91.874
     },
     {
       "number": 2,
@@ -32,14 +52,14 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        9.16,
-        16.509,
-        24.439,
-        32.519,
-        39.183,
-        49.737
+        10.613,
+        20.714,
+        29.829,
+        39.113,
+        46.969,
+        59.015
       ],
-      "duration": 56.61
+      "duration": 67.971
     },
     {
       "number": 3,
@@ -49,15 +69,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        7.779,
-        15.685,
-        23.348,
-        30.43,
-        37.953,
-        45.65,
-        56.749
+        10.242,
+        19.33,
+        28.151,
+        36.833,
+        45.515,
+        54.759,
+        67.356
       ],
-      "duration": 64.087
+      "duration": 76.143
     },
     {
       "number": 4,
@@ -67,14 +87,15 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        8.104,
-        14.884,
-        24.068,
-        31.417,
-        40.635,
-        50.898
+        8.853,
+        16.533,
+        27.153,
+        35.775,
+        44.214,
+        56.246
       ],
-      "duration": 55.635
+      "duration": 69.414
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

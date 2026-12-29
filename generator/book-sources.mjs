@@ -13,7 +13,8 @@
 //             "repo": "electric-sql/electric@<40-hex sha>", "path": "packages/agents-runtime/…/manager-worker.md",
 //             "lines": "12-40", "quote": "a short verbatim excerpt" },
 //           { "label": "Durable Streams protocol", "url": "https://…" } ] } ] } ] }
-// Rules (docs/book-quality.md §Sources): every chapter has claims; every claim has >= 1 source; repo sources pin a commit
+// Rules (docs/book-quality.md §Sources): every chapter has claims, or says in `none` why there is nothing to link to (its code isn't
+// public, say), and the page shows that; every claim has >= 1 source; repo sources pin a commit
 // SHA (not a branch) and name a path; web sources are https; ids are unique; `caption` indexes a real narration caption
 // (0-based, the manifest's cue index); and >= --min-coverage of each chapter's captions are the `caption` of some claim
 // (the rest are connective tissue; say so by keeping coverage honest, not by padding claims). A claim marked "inferred"
@@ -47,7 +48,8 @@ if (doc.version !== 1) errors.push('version must be 1');
 for (const mc of manifest.chapters) {
   const ch = (doc.chapters || []).find((c) => c.number === mc.number);
   if (!ch || !(ch.claims || []).length) {
-    errors.push(`chapter ${mc.number}: no claims`);
+    if ((ch?.none ?? '').length < 20) errors.push(`chapter ${mc.number}: no claims, and no word about why ("none")`);
+    else warns.push(`chapter ${mc.number}: nothing to link to: ${ch.none}`);
     continue;
   }
   const nCaps = (mc.cues || []).length;

@@ -1,0 +1,756 @@
+{
+ "version": 1,
+ "slug": "mental-world-modeling",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Right Scene, the Wrong Action",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A world model that tracks the physical scene but not what each agent believes predicts the wrong action for a scene that looks right.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "predicts the wrong action for the right-looking scene"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "In the paper's Figure 2 example, the mug is moved to the cabinet while its owner looks away. The caption does not say where the mug starts; the desk is the book's own detail.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "to the cabinet while she looks away."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The physical transition is computed first and changes only the physical facts that physically change, so the cabinet now holds the mug.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "physical_transition_prompt",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "169",
+       "quote": "characters, relations, and environment facts that physically change."
+      },
+      {
+       "label": "_simulate_branch",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/engine.py",
+       "lines": "198",
+       "quote": "physical_reply = await self.llm.json_call("
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A target's belief changes only through perception, so a belief about a mug moved while the target looks away stays put. The mental transition updates beliefs only when the carrier would be perceived.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1, embodied cognition premise",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "mental state is updated through sensory access to the world"
+      },
+      {
+       "label": "mental_transition_prompt",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "202",
+       "quote": "mental_action is empty, still update the mental state only when the physical"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A model that tracks only objects predicts the wrong action for the scene that looks right. The README's example of that wrong action is someone searching for an object that was silently moved.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "predicts the wrong action for the right-looking scene (top)"
+      },
+      {
+       "label": "Overview (current main)",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "README.md",
+       "lines": "72",
+       "quote": "someone searching for an object that was silently moved"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Coupling the two layers makes the predicted action follow the target's belief, as the Figure 2 caption says.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "tracks her belief predicts what she will actually do (bottom)."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Mentis is the paper's own baseline program for mental world modeling.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "a training-free benchmark baseline implementation that operationalizes MWM"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The paper's conclusion: a model that tracks the world but not the world as the target understands it misses why the target acts.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 8, Conclusion",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "the model looks at the world, but not at the world as the target agent understands it"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Show Each Agent Only Their World",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The world state is what the parser extracts from the story at that moment, and state parsing is a measured source of error.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "state_prompt",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "54",
+       "quote": "Parse the scene at the current moment into the world state s_t."
+      },
+      {
+       "label": "Overview",
+       "url": "https://mental-world.github.io/",
+       "quote": "The mental world model is an omniscient simulator"
+      },
+      {
+       "label": "Section 7.2, Bottleneck Localization",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "mainly transition simulation and state parsing"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The target receives a first-person partial observation rendered from the global state, not the global state itself.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "a target agent observes only a partial, first-person rendering of this global state"
+      },
+      {
+       "label": "observation_prompt",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "73",
+       "quote": "Render the target agent's first-person observation from the world state"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The physical observation keeps entities, relations and environment facts the target can see, hear, touch or locate.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "observation_prompt, physical_observation",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "77",
+       "quote": "entities, relations, and environment facts the target can see, hear, touch, locate,"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Because the observation keeps only what the target can perceive and nulls what is inaccessible, an unseen gift location comes out null.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "observation_prompt",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "78",
+       "quote": "Preserve keys; put null for"
+      },
+      {
+       "label": "observation_prompt, physical_observation",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "77",
+       "quote": "entities, relations, and environment facts the target can see, hear, touch, locate,"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The target's own beliefs, goals, intentions, emotions, preferences and norms enter the mental observation.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "observation_prompt, mental_observation",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "82",
+       "quote": "agent's own beliefs, goals, intentions, emotions, preferences, and norms, plus only"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Other people's mental states enter the observation only as cue-supported inferences; hidden global mental state is not to be copied as mind reading.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "observation_prompt, mental_observation",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "83",
+       "quote": "cue-supported inferences about other agents. Do not copy hidden global mental state"
+      },
+      {
+       "label": "MODALITY_GUIDANCE, text",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "25",
+       "quote": "every observable mental cue (behavior, speech, gaze, expression)"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The Observation schema has two typed keys, physical_observation and mental_observation.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Observation",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/schema.py",
+       "lines": "94",
+       "quote": "physical_observation: PhysicalState = Field(default_factory=PhysicalState)"
+      },
+      {
+       "label": "Observation",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/schema.py",
+       "lines": "95",
+       "quote": "mental_observation: MentalState = Field(default_factory=MentalState)"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "It lets cue-supported guesses about others into the observation; the paper admits such states are recorded as if seen. Its fix, to ask or defer when evidence is thin, Mentis does not do.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix M.2, Closing the Gap",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "when the evidence is thin the right behavior is to ask or defer"
+      },
+      {
+       "label": "Appendix M.2, Closing the Gap",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "mental states here are recorded as if they had been observed"
+      },
+      {
+       "label": "Appendix B.3, Limitations of the Baseline",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "over-inference of mental states"
+      },
+      {
+       "label": "Table 17, roadmap",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "Maintain distributions or ranked hypotheses over mental variables"
+      },
+      {
+       "label": "observation_prompt",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "83",
+       "quote": "cue-supported inferences about other agents. Do not copy hidden global mental state"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Fork Every Possible Future",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Each candidate action is simulated in its own branch before a deterministic rule selects one.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "simulates the coupled successor state of every branch"
+      },
+      {
+       "label": "_pipeline",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/engine.py",
+       "lines": "92",
+       "quote": "lambda plan: self._simulate_branch(state, plan, stats)"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each option is decomposed into a physical action and a mental action.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "decomposes each candidate into its physical and mental aspects"
+      },
+      {
+       "label": "ACTION_RULES",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "96",
+       "quote": "physical_action is the physical execution, physical carrier, or direct physical-world"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The branches run in parallel, at most six at once. Each starts from the same state and is simulated alone. Scoring then compares them side by side.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_pipeline, gather_limited",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/engine.py",
+       "lines": "92",
+       "quote": "lambda plan: self._simulate_branch(state, plan, stats)"
+      },
+      {
+       "label": "branch_concurrency",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "config.yaml",
+       "lines": "6",
+       "quote": "branch_concurrency: 6"
+      },
+      {
+       "label": "gather_limited",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/utils.py",
+       "lines": "41",
+       "quote": "async with semaphore:"
+      },
+      {
+       "label": "COMPARATIVE_DISCIPLINE",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "257",
+       "quote": "Additionally output relative_rank for every branch"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The physical transition runs first and decides what moves, who speaks and what the environment allows.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "physical_transition_prompt",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "166",
+       "quote": "identify the physical carrier in physical_action, check reachability,"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The mental transition takes the predicted physical future as input, and may update beliefs, goals, emotions and norms.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "mental_transition_prompt",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "193",
+       "quote": "physical future as the perceived/audible/visible carrier through which mental"
+      },
+      {
+       "label": "mental_transition_prompt",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/prompts.py",
+       "lines": "198",
+       "quote": "update beliefs, attention, goals, intentions, emotions, preferences"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The physical and mental results are joined into one WorldState per branch.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_simulate_branch",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/engine.py",
+       "lines": "219",
+       "quote": "branch.successor = WorldState(physical_state=branch.physical, mental_state=branch.mental)"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Every branch that produced a successor is written into the successor_states output, keyed by option id.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_pipeline, output",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/engine.py",
+       "lines": "118",
+       "quote": "\"successor_states\": {"
+      },
+      {
+       "label": "_pipeline, output",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/engine.py",
+       "lines": "119",
+       "quote": "b.plan.option_id: b.successor.as_dict() for b in branches if b.successor is not None"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A branch that fails records its error and is left out of scoring, while the other branches go on.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_score_branches",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "mentis/engine.py",
+       "lines": "232",
+       "quote": "alive = [b for b in branches if not b.failed and b.successor is not None]"
+      },
+      {
+       "label": "Output Format (current main)",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "README.md",
+       "lines": "281",
+       "quote": "while the decision proceeds over the surviving branches"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The project's own description: nothing is selected before the branch that justifies it is built.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "04 the implementation",
+       "url": "https://mental-world.github.io/",
+       "quote": "Nothing is selected before the branch that justifies it is built."
+      },
+      {
+       "label": "FAQ (current main)",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "README.md",
+       "lines": "302",
+       "quote": "With 4 options: 1 state parse + 1 observation + 1 action decomposition + 4×2 transitions + 1 batch scoring"
+      },
+      {
+       "label": "FAQ (current main)",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "README.md",
+       "lines": "302",
+       "quote": "The direct baseline uses 1 call."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Find the Bottleneck in the Branches",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The benchmark has 448 records: 320 text, 100 image and 28 sounding-video stories.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 7 header",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "All (448) | Text (320) | Image (100) | Video (28)"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "spanning text, image, and sounding-video realistic stories"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Table 4 averages eight models over seven setups, from an options-only floor with no story to the full Mentis pipeline.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 4 caption",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "Avg averages the eight models"
+      },
+      {
+       "label": "Table 4 setups",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "No story at all; measures guessability of the option set."
+      },
+      {
+       "label": "Table 4 setups",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "Target observation, per-option branch simulation, value evaluation."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Direct answering (S1) averages 63.3 and full Mentis (S6) averages 87.9 across the eight models.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 4, S1 row",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "| S1 | direct answer | 63.3 |"
+      },
+      {
+       "label": "Table 4, S6 row",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "| S6 | full MWM ( Mentis ) | 87.9 |"
+      },
+      {
+       "label": "Table 4, S0 row",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "| S0 | choice-only floor | 31.3 |"
+      },
+      {
+       "label": "Table 4, S2 row",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "| S2 | $+$ CoT | 74.6 |"
+      },
+      {
+       "label": "Table 4, S3 row",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "| S3 | $+$ SC@6 | 77.9 |"
+      },
+      {
+       "label": "Table 4, S4 row",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "| S4 | $+$ free-text state | 80.3 |"
+      },
+      {
+       "label": "Table 4, S5 row",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "| S5 | $+$ structured state | 82.6 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Removing the mental channel lowers the eight-model average by 12.1 points, from 87.9 to 75.8 (87.9 minus 75.8 is 12.1).",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.1, Necessity Ladder",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "Removing the mental channel (A1) costs 12.1 points on average"
+      },
+      {
+       "label": "Table 4, A1 row",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "| A1 | $-$  mental | 75.8 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Removing the physical channel lowers the average further, to 71.4 (87.9 minus 16.5 is 71.4).",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.1, Necessity Ladder",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "removing the physical channel (A2) costs 16.5"
+      },
+      {
+       "label": "Table 4, A2 row",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "| A2 | $-$  physical | 71.4 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Predicting the two transitions independently gives 81.5, below the joint transition at 87.9.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 4, A3 row",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "| A3 | decoupled transition | 81.5 |"
+      },
+      {
+       "label": "Section 7.1, Necessity Ladder",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "the joint physical-mental transition outperforms modeling the two channels separately"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "An oracle test swaps one stage's output for the correct annotation; correct transitions gain the most, +3.5.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.2, Bottleneck Localization",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "An oracle intervention replaces one predicted intermediate artifact with its gold annotation"
+      },
+      {
+       "label": "Section 7.2, Bottleneck Localization",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "Transition simulation is the largest single bottleneck."
+      },
+      {
+       "label": "Table 5 discussion",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "Gold transitions gain $+3.5$ , gold states $+2.8$ , gold observations $+1.7$ , and skipping action decomposition $+0.7$ ."
+      },
+      {
+       "label": "Section 7.2, Bottleneck Localization",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "All runs use gpt-5.6-sol"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The strongest predictive configuration scores 90.7 and the human reference scores 98.5.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.2, Table 5 discussion",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "the strongest predictive configuration already sits at 90.7"
+      },
+      {
+       "label": "Section 7.1, Necessity Ladder",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "humans reach 98.5 under the identical protocol"
+      },
+      {
+       "label": "Table 4, S6 row",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "| S6 | full MWM ( Mentis ) | 87.9 | 90.7 | 90.1 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Not by itself. A right answer can rest on a wrong state, and the paper says that should be reported apart from the score. The public release leaves out the ablation and oracle probes that would test it.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix M.1, Closing the Gap",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "A system that is right for the wrong reason, a correct choice resting on an unfaithful state"
+      },
+      {
+       "label": "Appendix M.1",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "that outcome-process divergence should be reported on its own, never averaged away"
+      },
+      {
+       "label": "FAQ (current main)",
+       "repo": "mental-world/Mentis@7c6ea55e007a64233c3a0f987b6d229476f3fdf6",
+       "path": "README.md",
+       "lines": "308",
+       "quote": "Analysis-only scaffolding is not part of the release."
+      },
+      {
+       "label": "Appendix B.3, Limitations of the Baseline",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "Mentis should be read as a baseline implementation, not as the final architecture"
+      },
+      {
+       "label": "Appendix M.3, Longer horizons",
+       "url": "https://arxiv.org/abs/2607.27201",
+       "quote": "Everything in this paper is a single step"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

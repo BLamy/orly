@@ -5,6 +5,43 @@
   "subtitle": "How a node earns identity, a route, and a tool call",
   "animal": "animal.webp",
   "accent": "#3a8b3a",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,17 +51,17 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        4.923,
-        10.82,
-        17.171,
-        23.278,
-        27.562,
-        32.311,
-        39.091,
-        44.432,
-        48.634
+        7.14,
+        14.185,
+        21.358,
+        28.423,
+        33.739,
+        40.368,
+        49.716,
+        56.431,
+        63.476
       ],
-      "duration": 52.617
+      "duration": 69.862
     },
     {
       "number": 2,
@@ -34,16 +71,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        4.888,
-        9.125,
-        13.375,
-        18.239,
-        22.605,
-        28.271,
-        33.089,
-        38.162
+        6.746,
+        12.264,
+        17.508,
+        23.333,
+        29.352,
+        38.9,
+        44.858,
+        50.774
       ],
-      "duration": 40.31
+      "duration": 61.091
     },
     {
       "number": 3,
@@ -53,15 +90,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        4.876,
-        10.948,
-        15.72,
-        21.664,
-        26.749,
-        32.938,
-        39.672
+        6.777,
+        13.779,
+        19.415,
+        26.627,
+        33.116,
+        40.506,
+        51.717
       ],
-      "duration": 44.211
+      "duration": 60.451
     },
     {
       "number": 4,
@@ -71,16 +108,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        4.156,
-        11.343,
-        16.463,
-        21.327,
-        27.434,
-        32.845,
-        38.928,
-        46.695
+        8.116,
+        16.096,
+        22.444,
+        28.411,
+        34.962,
+        41.395,
+        48.135,
+        56.678
       ],
-      "duration": 54.01
+      "duration": 66.672
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

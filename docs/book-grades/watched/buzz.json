@@ -1,0 +1,435 @@
+{
+ "slug": "buzz",
+ "title": "Buzz",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "bdf20878fc1d527f",
+ "watchedAt": "2026-12-29T08:28:45.689Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 7
+ },
+ "mean": 7.19,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines trace to a quote, but several claims go past their sources. Ch1 0:00 says 'most teams' work this way, while the cited source describes Block's own pre-Buzz practice. Ch4 0:27 says searches and reads are not logged, but the only cited line covers ephemeral telemetry. Ch5 0:38 lists channels, DMs, canvases, search and the desktop app as 'work today', and only git hosting is quoted. Ch2 0:31 says the displayed ids are real hashes, but nothing cited confirms those values.",
+  "depth": "Real mechanisms are named: the signature and id check before storage (ch2 0:39), the NIP-42 challenge as kind 22242 (ch2 0:52), the h tag that routes channel events (ch3 0:47), and the exclusion of ephemeral telemetry from the audit log (ch4 0:27). The chapters still read as a product overview. No trade-off is weighed (what happens if a secret key is lost, what an allowlist costs, how relays retain data), and the only number is 22242. The approval-gate admission at ch4 0:59 is the one honest limit shown.",
+  "clarity": "Each chapter carries one idea in short, speakable sentences, and keypairs, threads and relays are built visually before the narration names them. 'Nostr' is never defined in the narration (ch2 0:24), and 'h tag' is spoken at ch3 0:45 without explanation. Only the 'h = #fix-auth-refresh' label on stage helps a newcomer with it.",
+  "story": "The arc holds across five chapters: the seam problem (ch1), one identity (ch2), one thread (ch3), an agent acting inside that thread (ch4), and a self-hosted relay (ch5). The fix-auth-refresh thread carries from ch3 into ch4, and the 'reason survives' payoff at ch3 1:08 answers 'every seam loses something' from ch1. The close, 'Block wrote its own post in a Buzz channel' (ch5 1:12), is a good callback, though 'the bet underneath it all' is flatter than the lines before it.",
+  "visual": "The fix-auth-refresh thread (ch3 0:29 to 0:47) is the strongest picture: events arrive as cards with signatures, then h tags light up and the reasoning and result pull out of the record. The identity frames in ch2 separate Maya from Goose only by colour, and the ch1 lanes are abstract. Small clashes: the 'human sign-off' label runs into the thread box (ch4 1:03), the search overlay covers the 'an example thread' label (ch4 0:13), and the crossed-out Block glyph (ch4 0:42) reads as 'blocked'.",
+  "sync": "Labels land 0.1 to 0.4 s after their word (median). Motion matches what is named: Maya at ch2 0:12, Goose at 0:15, 'bad seal' at 0:42, 'human sign-off' at ch4 0:59, the 'equal members' label at ch4 1:16. The stage moves through every chapter, and no frame lags the voice by more than the measured 38 ms.",
+  "sound": "Chapter rates sit at 138 to 148 wpm, every line is in the 110 to 170 band, there are no slips, and loudness is -17.4 LUFS. Three lines in ch2 and three in ch5 were hurried and then slowed in processing, so ch5 runs from 111 to 173 wpm per line. Re-recording those lines at a steady pace would sound more natural than a stretched delivery. The writing is mostly speakable; ch2 0:39 is one long clause that a listener has to hold.",
+  "curiosity": "The 'nothing to see' device at ch2 0:11 makes the viewer hunt for a difference between Maya and Goose and find none, which is a real hook. The honest note on approval gates (ch4 0:52) raises the question of who should sign off. The book ends without an open question, though, and it never points at the code even though every source is a GitHub file."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'Here is how most teams work today' generalizes to all teams from one company's account. The cited source describes Block's own pre-Buzz practice of copying agent output into Slack.",
+   "fix": "Scope the claim to Block ('Here is how Block worked before Buzz'), or cite a source about how other teams work.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Lines run at 143 to 173 words a minute and usually sit near 165, at the top of the 110 to 170 band. Several lines are at or past the top, and some lines in chapters 2 and 5 were hurried and had to be slowed to fit.",
+   "fix": "Trim the words in the fast lines, or give the pictures more time, so the narrator sits nearer 145 to 155 words a minute.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "'These ids are real hashes of these two events' appears over ids that are not in any cited source. NIP-01 defines an event id as a SHA-256 hash but says nothing about these values, so a viewer is told a checkable fact that nothing here establishes.",
+   "fix": "Compute the two ids from the serialized events, cite the check, or soften the line to 'an event id is a SHA-256 hash of the event'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "The narration says the ids are real hashes of the two events. The cards are labelled 'keys and signatures: examples', and nothing in the evidence shows the ids were computed.",
+   "fix": "Compute the ids from the two serialized events and show that, or relabel the cards as illustrative and drop 'real hashes'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'Relay' is used in the first line with no definition, and 'nostr' at 0:24 is never explained. A newcomer hears two undefined terms in the first 30 seconds.",
+   "fix": "Add a clause defining a relay as a server that stores signed messages for the workspace, and nostr as the open signed-message standard.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "major",
+   "problem": "Line 4 says the agent has 'its own audit trail' and gives Goose its own box. Chapter 4 at 0:35 says its changes sit 'in the same audit log as everyone else's' and draws one shared log with Maya and Goose entries. A viewer learns two different models of the audit trail.",
+   "fix": "Pick one model. If there is one shared log, say 'its own entries in the shared audit log' and redraw the ch 2 box. If each identity has its own trail, redraw the ch 4 single log.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "The narration says every one of these events carries an h tag. The cited line (AGENTS.md:365) only says channels use h tags rather than e tags, and the patch, CI and merge events are not shown to carry one.",
+   "fix": "Say channel events are filed by an h tag, or cite the code path that sets it on each event type.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "The narration says an agent's 'searches and reads are not logged'. The only cited line covers ephemeral live telemetry (ARCHITECTURE.md:692), so the searches and reads claim is unsupported.",
+   "fix": "Cite the code path that excludes searches and reads, or cut that clause and keep the telemetry line, which is supported.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "It says an agent's searches and reads are not logged. No quote supports that; the only cited exclusion covers ephemeral telemetry.",
+   "fix": "Cite the audit exclusion for searches and reads, or cut the claim. If it is wrong, it is critical.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "'Its searches and reads are not logged' has no source. The only quote is that ephemeral events never reach the audit pipeline, which covers live telemetry, not searches or reads. This is the accountability claim the chapter most needs to back.",
+   "fix": "Source it to the audit code, or cut it to what is shown: live telemetry is ephemeral and not logged.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:38",
+   "severity": "major",
+   "problem": "The list 'channels, threads, direct messages, canvases, media, search, the audit log, workflows, git hosting and the desktop app work today' has only git hosting backed by a quote. The other items are unsourced.",
+   "fix": "Cite a README line for each item in the list, or cut the list to what is cited.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "Desktop app, canvases, media and direct messages are said to work today. Only git hosting is quoted as working, and mobile is quoted as being wired up.",
+   "fix": "Quote the works-today list from the README for each item, or drop the unquoted ones.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "'Channels, threads, direct messages, canvases, media, search, the audit log, workflows, git hosting and the desktop app work today' is a maturity claim. Only git hosting and the mobile clients are cited; the other items have no source.",
+   "fix": "Cite each 'works today' item to the README list, or trim both the on-screen list and the line to what is sourced.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:32",
+   "severity": "major",
+   "problem": "'Your keys go with you' and ch 2's 'secret key: only you' (0:03) present self-sovereignty as a pure gain. The book never says what happens if a key is lost, leaked or rotated, which is the central trade-off. This gap is what holds depth below 8.",
+   "fix": "Add one beat on key loss, recovery or revocation with its trade-off, and cite what the relay actually does.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The red seam line crosses the 'agent tools' label as it appears.",
+   "fix": "Shift the seam or the label so the line clears the word.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'A decision made in chat never reaches the code review' is an absolute the source does not make. The quote says handoffs need a person to carry context.",
+   "fix": "Soften it to 'often never reaches the code review'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Here is how most teams work today' generalizes from Block's own account of its company ('the way most companies did') and states it as fact about the industry.",
+   "fix": "Attribute it ('Block's team worked the way most companies do') or soften it to 'many teams'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "Maya and Goose appear with no example label. The 'made-up names' disclosure first appears in chapter 3, so a viewer takes them as real team members in chapters 1 and 2.",
+   "fix": "Mark them 'example members' the first time they appear (ch 1 at 0:31) and again in ch 2 at 0:12.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Nostr' is spoken as if known, and the narration never says what it is. A newcomer meets the word only in the on-stage caption 'nostr: signed messages, open standard'.",
+   "fix": "Add one sentence: 'Nostr is the open protocol Buzz is built on.'",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The 'shipping the auth fix' card sits under Maya's avatar and is partly hidden by it.",
+   "fix": "Lay the card out below the avatar with clear space.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The bad seal card sits beside the relay and is never shown refused, so the verify step looks like storing.",
+   "fix": "Show the bad seal bouncing off the relay with a red mark while the good one is stored.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Nostr' is spoken with no pronunciation cue, so the ear gets an unexplained word.",
+   "fix": "Name the protocol once, with the pronunciation the team uses, and write it out as a short phrase on the first use.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The stage labels the keys 'example keys', yet line 2 says 'These ids are real hashes of these two events'. Nothing in the evidence shows those ids were computed from these events.",
+   "fix": "Show the serialized event and its SHA-256 in a snippet, or drop 'real' and label the ids as examples.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The bad-seal example sits outside the relay and never visibly bounces. Only the good event is shown being stored, so 'checks that signature before it stores anything' is told, not shown.",
+   "fix": "Animate the bad-seal event bouncing off with a red mark and a 'rejected' label before the good event is stored.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Relay' and 'nostr' are used in the narration before anything defines them. The stage calls nostr 'an open standard' only in a label at 0:29.",
+   "fix": "Define the relay in one clause at its first use, and say what nostr is on first mention.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The measurement says three lines were hurried and time-stretched back to 168 wpm. The lines aren't identified, and stretching can colour the voice.",
+   "fix": "Rewrite the hurried lines shorter or with more punctuation, re-record rather than stretch, and list which lines they are.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'sit side by side, forever, in one searchable thread' overclaims. Retention depends on the relay operator, and the source says only that 'the reason survives' and can be found six months later.",
+   "fix": "Say 'stay side by side in one searchable thread, for as long as the relay keeps them'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Carries an h tag' is spoken without saying what an h tag is. The on-stage 'h = #fix-auth-refresh' label is the only help.",
+   "fix": "Say 'a tag called h, which names the channel' the first time it is used.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The h tags sit on the right of each row, and no event is shown being filed into the thread, though the narration says the client library files them there.",
+   "fix": "Animate each event leaving its source and landing in the thread, with its h tag visible.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'The reasoning and the result sit side by side, forever' overclaims. The source says 'the reason survives' and 'searchable'; nothing supports 'forever'.",
+   "fix": "Say 'stay searchable' or 'survive after the channel closes'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The first thread item changes from 'chat message' (0:23) to 'the token refresh races on cold start' (0:32) to 'bug report' (0:46). A viewer may take this for a new event.",
+   "fix": "Keep one label for that slot and change the text only when the narration says so.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'An h tag naming the channel' and 'the client library files them into the same thread' are jargon a newcomer cannot follow. The picture shows the tag but not what it does.",
+   "fix": "Say what the tag is for in plain words ('a label that files each event under its channel') and show one event flowing into the thread.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The Block logo with a strike-through beside 'no lock-in' reads as 'blocked' rather than 'not locked to Block'.",
+   "fix": "Replace the glyph with the words 'not locked to Block', or drop it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The 'human sign-off' label runs into the edge of the thread panel while the sign-off avatar is on screen.",
+   "fix": "Move the label above the avatar, clear of the thread panel.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The search overlay covers the 'an example thread' caption during the search.",
+   "fix": "Move the caption or hide it while the search runs.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'Harness' is never defined, so a viewer who does not know the term hears a list of product names.",
+   "fix": "Add 'a harness is the program that runs the agent' before the list.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The 'human sign-off' label runs into the left edge of the thread card from about 0:59 to 1:08.",
+   "fix": "Move the label above the avatar, or shift the avatar right.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The narration lists harnesses for Goose, Codex and Claude Code, but the picture shows only Codex and Claude Code plugged into the Goose agent. The crossed-out 'Block' icon at 0:49-0:53 is hard to read.",
+   "fix": "Show all three harness tags, including Goose, and drop the crossed-out icon or label it plainly.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'Self-sovereign is the first principle' is not in the cited quotes. The Dorsey quote gives 'self-sovereign' as one of four adjectives, not as a first principle.",
+   "fix": "Drop 'first' or cite the vision document that calls it the first principle.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The narration was hurried in three lines, and the audio was then slowed in processing, so the delivery pace varies from 111 to 173 wpm within the chapter.",
+   "fix": "Re-record the hurried lines at a steady pace instead of stretching them. Ch2 has the same issue in three lines.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The 'works today' slide is a box of ticks, a list rather than a picture, and its right half stays empty until about 0:45.",
+   "fix": "Show the features as tiles arriving at the relay, and fill the right column from the start.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Same issue in chapter 5: three lines were hurried and time-stretched to 168 wpm, and the lines aren't identified.",
+   "fix": "Rewrite or re-record those lines, and list them in the measurement so they can be checked.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 0:29 to 0:47. The fix-auth-refresh thread fills one signed event at a time (bug report, patch, checks, LGTM, merge call), and then every row sprouts an h tag. The picture makes the whole argument, that one shared tag puts a change in one place, without any caption having to say it.",
+ "confidence": "High on visual, sync and sound: I read every frame sheet and the one-per-second sheets, and used the measurement block for pace, loudness and label timing. Medium on accuracy: I judged the quotes as supplied and did not open the source repository, so I could not check whether searches and reads are logged, whether the displayed ids are real hashes, or the works-today list beyond git hosting. I did not listen to the recording, so the sound scores rest on the measured figures.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 8.5,
+   "sound": 7,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines trace to a quote, but several claims go past their sources. Ch1 0:00 says 'most teams' work this way, while the cited source describes Block's own pre-Buzz practice. Ch4 0:27 says searches and reads are not logged, but the only cited line covers ephemeral telemetry. Ch5 0:38 lists channels, DMs, canvases, search and the desktop app as 'work today', and only git hosting is quoted. Ch2 0:31 says the displayed ids are real hashes, but nothing cited confirms those values.",
+   "depth": "Real mechanisms are named: the signature and id check before storage (ch2 0:39), the NIP-42 challenge as kind 22242 (ch2 0:52), the h tag that routes channel events (ch3 0:47), and the exclusion of ephemeral telemetry from the audit log (ch4 0:27). The chapters still read as a product overview. No trade-off is weighed (what happens if a secret key is lost, what an allowlist costs, how relays retain data), and the only number is 22242. The approval-gate admission at ch4 0:59 is the one honest limit shown.",
+   "clarity": "Each chapter carries one idea in short, speakable sentences, and keypairs, threads and relays are built visually before the narration names them. 'Nostr' is never defined in the narration (ch2 0:24), and 'h tag' is spoken at ch3 0:45 without explanation. Only the 'h = #fix-auth-refresh' label on stage helps a newcomer with it.",
+   "story": "The arc holds across five chapters: the seam problem (ch1), one identity (ch2), one thread (ch3), an agent acting inside that thread (ch4), and a self-hosted relay (ch5). The fix-auth-refresh thread carries from ch3 into ch4, and the 'reason survives' payoff at ch3 1:08 answers 'every seam loses something' from ch1. The close, 'Block wrote its own post in a Buzz channel' (ch5 1:12), is a good callback, though 'the bet underneath it all' is flatter than the lines before it.",
+   "visual": "The fix-auth-refresh thread (ch3 0:29 to 0:47) is the strongest picture: events arrive as cards with signatures, then h tags light up and the reasoning and result pull out of the record. The identity frames in ch2 separate Maya from Goose only by colour, and the ch1 lanes are abstract. Small clashes: the 'human sign-off' label runs into the thread box (ch4 1:03), the search overlay covers the 'an example thread' label (ch4 0:13), and the crossed-out Block glyph (ch4 0:42) reads as 'blocked'.",
+   "sync": "Stage labels land 0.1 to 0.4 s after the word they show, no number appears early, and the picture stays within 38 ms of the sound. Examples: 'verify, then store' and 'bad seal' at ch2 0:40 to 0:42 match the narration, the h tags at ch3 0:47 match the spoken tag, and the '5 actions' count at ch4 0:24 matches 'five ordinary teammate actions'. The only slip is the 'shipping the auth fix' card sitting under Maya's avatar at ch2 0:27.",
+   "sound": "Chapter rates sit at 138 to 148 wpm, every line is in the 110 to 170 band, there are no slips, and loudness is -17.4 LUFS. Three lines in ch2 and three in ch5 were hurried and then slowed in processing, so ch5 runs from 111 to 173 wpm per line. Re-recording those lines at a steady pace would sound more natural than a stretched delivery. The writing is mostly speakable; ch2 0:39 is one long clause that a listener has to hold.",
+   "curiosity": "The 'nothing to see' device at ch2 0:11 makes the viewer hunt for a difference between Maya and Goose and find none, which is a real hook. The honest note on approval gates (ch4 0:52) raises the question of who should sign off. The book ends without an open question, though, and it never points at the code even though every source is a GitHub file."
+  },
+  {
+   "accuracy": "Most claims are backed by quotes that hold: the allowlist (ch2 0:00), the kind 22242 auth event (ch2 0:52), the ACP harness list (ch4 0:39) and one community per relay (ch5 1:00). Three claims outrun their quotes: ch3 0:45 says every event carries an h tag, but the source only says channels use h tags; ch4 0:27 says searches and reads are not logged, with no source for that; ch5 0:40 lists the desktop app, canvases, media and direct messages as working today, with no quote for most of them. Ch2 0:36 calls the ids real SHA-256 hashes on cards labelled 'examples', and nothing in the evidence shows they were computed.",
+   "depth": "The chapters move from key to signature to relay check to challenge-response to h-tag routing, and the audit log is precise about what is ephemeral. They never say what an event contains, what happens when a key is lost or rotated, what the allowlist means for agents, or what a partly built approval gate risks (ch4 0:52). That is a respectable overview, but an expert would want the mechanisms and trade-offs, so it sits at 6.",
+   "clarity": "Maya and Goose give a newcomer anchors, 'keypair' is defined before use, and most lines speak well. But 'relay' is the first word of ch2 0:00 with no definition, 'nostr' at ch2 0:24 is never explained, and 'h tag' (ch3 0:45) and 'harness' (ch4 0:39) are used as if known.",
+   "story": "The arc runs seams (ch1), identity (ch2), one thread (ch3), an agent that acts (ch4), self-hosting (ch5), and the callbacks pay off. The 'reason evaporates' set up at ch1 0:16 returns as the six-months search at ch3 1:08, and the 'reduce our dependency on Slack and Github' quote at ch1 1:00 comes back as Block writing its own post in a Buzz channel at ch5 1:12. Ch5 re-summarises ch4's 'equal members' and 'signed record', which slackens the final chapter.",
+   "visual": "The stage is clean in all five chapters: labels are legible at stage size, nothing is clipped, and each last frame is settled. Ch1's tracks and ch2's key and relay pictures carry their ideas. Ch3 and ch5 lean on word lists in boxes (the thread card, the 'works today' checklist), and the h-tag routing at ch3 0:45 to 1:01 shows tags stuck to rows with no event being filed. The 'bad seal' at ch2 0:42 is never shown being refused, so the verify step reads as storing.",
+   "sync": "Labels land 0.1 to 0.4 s after their word (median). Motion matches what is named: Maya at ch2 0:12, Goose at 0:15, 'bad seal' at 0:42, 'human sign-off' at ch4 0:59, the 'equal members' label at ch4 1:16. The stage moves through every chapter, and no frame lags the voice by more than the measured 38 ms.",
+   "sound": "Overall pace is 138 to 148 words a minute with pauses, inside the band. Per line it is mostly 150 to 170 and usually about 165, with ch1 lines reaching 173 (ch1 0:00 chapter). Ch2 and ch5 had hurried lines that were slowed before timing, which means the narrator was rushing to fit the picture. Nothing slipped and loudness is steady at about -17.4 LUFS.",
+   "curiosity": "Hooks work: 'the reason survives', the 'one honest note' on approval gates at ch4 0:52, and the closing line that Block wrote its post in a Buzz channel. The book names nothing to look up (no NIP, no file) and never shows the refusal case, so the sharpest question, what the relay does with a bad seal, is left open on screen."
+  },
+  {
+   "accuracy": "Ch 2 at 1:05 says the agent has 'its own audit trail', and the frame gives Goose its own box. Ch 4 at 0:35 says its changes sit 'in the same audit log as everyone else's' and draws one shared log, so the book contradicts itself on the central identity point. Ch 4 at 0:35 also says searches and reads are not logged with no source, and ch 5 at 0:50 lists canvases, media, DMs, search and desktop app as working today with only git hosting cited. Most quotes do match: NIP-01 ids, the verify-before-store path, kind 22242, the h-tag convention.",
+   "depth": "Ch 2 gives real mechanisms: SHA-256 ids, a Schnorr check before storage, NIP-42 challenge and kind 22242, a pubkey allowlist. But 'secret key: only you' (ch 2, 0:03) and 'your keys go with you' (ch 5, 0:32) never say what happens when a key is lost, leaked or rotated, which is the central trade-off of self-sovereignty. The single-relay limit gets one line at ch 5, 0:56. That gap holds depth at 7.",
+   "clarity": "Ch 2 at 0:00 uses 'relay' and ch 2 at 0:24 uses 'nostr' before anything defines them, and ch 4 at 0:39 says 'harness' without explanation. Ch 3 at 0:45 ('an h tag', 'the client library') is jargon a newcomer can't parse. The pictures do the work for keypairs (ch 2, 0:00-0:11) and channels (ch 3, 0:16-0:25), which keeps this from going lower.",
+   "story": "The planted problem in ch 1 ('every seam loses something', 0:16) is paid off in ch 3 at 1:08 (reasoning and result searchable) and the agent in ch 4 answers the 'one slice' problem from ch 1 at 0:38. The closing line 'Block wrote its own post in a Buzz channel' (ch 5, 1:12) is memorable. The audit-trail contradiction between ch 2 and ch 4 weakens the chapter-to-chapter logic.",
+   "visual": "Ch 2 (0:00-0:11) and ch 4 (0:27-0:39) carry their ideas in pictures and end on clean frames. Weaker spots: ch 5 at 0:41-0:56 is a box of ticks with its right half empty until about 0:45; ch 1 at 0:00-0:16 shows tiles filled with decorative dots; ch 2 at 0:42 never visibly bounces the bad seal; ch 4 at 0:42-0:53 shows Codex and Claude Code as harnesses but no Goose harness.",
+   "sync": "Labels land 0.1-0.4 s after their word throughout, nothing is clipped, and nothing shows before it is named. Examples: ch 1 at 0:38 ('an agent sees one slice'), ch 3 at 0:46 ('merge call'), ch 4 at 0:59 ('human sign-off'). Deductions are small: the last frames of ch 2 change only the seal's glow, and ch 3 at 0:46 renames the first thread item mid-chapter.",
+   "sound": "Pace is 146-165 wpm in the typical line, the longest pause is 1.49 s, loudness holds at -17.4 LUFS, and there are no slips. Held back by the hurried lines: three in ch 2 and three in ch 5 ran fast and were time-stretched back to 168 wpm, which can colour the voice. Some ear-unfriendly sentences also stack several clauses, for example the ch 2 relay-check line at 0:39.",
+   "curiosity": "The ch 5 close (1:12) is a sharp, memorable hook, and 'the SHA-256 ids' and 'approval gates: partly built' (ch 4, 0:52) make a viewer want to check the code. The question a viewer most wants answered, what happens when a key is lost, is left open."
+  }
+ ]
+}

@@ -1,0 +1,491 @@
+{
+ "slug": "explained-evaluation",
+ "title": "Evaluation",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "d9a449ff8cc8a883",
+ "watchedAt": "2026-12-29T08:17:37.601Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines rest on the right passage: overfitting and interpolation (ch1 0:13), GPT-3's contamination passage (ch1 0:37), temperature scaling (ch3 1:11) and the standard error (ch4 0:26). The toy scenes are then described as measurements: ch2 0:33 says 'real gradient steps… recorded live' and ch5 1:04 says 'we watched one climb', yet both refer to a drawn curve labelled 'our own example'. ch1 0:27 also gives a training error of 10⁻¹⁸ for an exact fit, which is zero in exact arithmetic.",
+  "depth": "Each chapter names the right mechanism: interpolation and memorization (ch1), a proxy that diverges past its peak with a KL-penalty and more-data remedy (ch2 1:31), reliability bins and ECE (ch3 0:42–1:30), and sample size against standard error (ch4 1:07). It stops short where an expert would press: the 'not significant' stamp (ch5 0:40) and the paired test's 'usually tighter' (ch4 1:38) are asserted, not computed, and contamination checks (ch1 1:52) are named but never shown.",
+  "clarity": "Lines are short, speakable, and one idea per beat, and the reliability diagram and dial in ch3 (0:42–1:36) explain themselves on screen. Several terms go undefined: 'raw scores' and 'probability squash' (ch3 1:11), 'held-out' (ch2 1:55), and 'standard error' with its sigma formula (ch4 1:16). The 'GLUE saturated in a year' label (ch5 1:19) has no spoken reference.",
+  "story": "A clear arc: a memorizer (ch1), a proxy that outruns quality (ch2), overconfidence (ch3), noisy gains (ch4), then a gauntlet (ch5). Planted questions pay off: 'where did the questions come from?' (ch1 1:52) returns at ch5 0:46, and 'better, or lucky?' (ch4 0:11) returns as the luck station. The gap is calibration, which is not one of the gauntlet's three stations, though the closing row names 'exaggerated confidence'.",
+  "visual": "Many frames carry the idea without their caption: the overfit curve clinging to its noise (ch1 0:30–0:37), the dial softening the cliff while the bars climb to the diagonal (ch3 1:11–1:36), and the balance tipping toward 'broken? a whisper is enough' (ch5 1:48–2:01). It is held back by an unannounced x-axis zoom from 55–85 to 69–72 at about ch4 1:18–1:22, by labels crossed by curves (ch1 0:23–0:34), and by stamps over the badge (ch5 1:21, 1:43).",
+  "sync": "Labels land about a second from their words (ch3 median 0.7 s, ch5 0.3 s). The step counter and the 10⁻¹ → 10⁻¹⁸ countdown run with the narration (ch1 0:24, ch2 0:24–0:50), and 2.7 and 0.003 arrive on their words (ch2 1:05–1:12). The one late cue is the '+1 point on the benchmark' badge in ch4 (0:02–0:07), about 4.5 s after its words; nothing is cut off at a chapter's end.",
+  "sound": "Measured pace sits in the band for every chapter (136–149 wpm overall), with no slips, loudness near -17 LUFS, peaks under -1.3 dB, and no pause over 1.7 s. Numbers are spoken as words ('ten to the minus eighteen', 'square root of n'). Deductions: the ch5 opening ('It might be broken is cheap — worst case…') is hard to parse by ear, and several lines in ch1 and ch4 were time-stretched to get the pace into band.",
+  "curiosity": "'A benchmark's meaning has a half-life' and 'believe it is broken on a whisper' give a sharp, reusable model, and 'honest or gamed?' (ch5 1:21) sends the viewer to check their own leaderboards. It cites papers but shows no runnable code or worked paired test, so it leaves the viewer wanting the reference more than the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "Narration and stage say the training error is 'ten to the minus eighteen'. A 12-coefficient polynomial through 12 points has exact training error zero; 10⁻¹⁸ is floating-point rounding, which the book's own source calls rounding noise.",
+   "fix": "Say the error is effectively zero, about 10⁻¹⁸ from rounding, on screen and in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:32",
+   "severity": "major",
+   "problem": "The narration says the wiggles 'are the noise, memorized', but the twelve training points appear to sit exactly on the dashed pattern in every frame, so the scene has no noise to memorize. The wiggles are the polynomial bending to hit every point, not fitted noise.",
+   "fix": "Either add visible scatter to the twelve points so the wiggles really are fitted noise, or change the line to say the wiggles are the curve overreaching between points.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "In the settled frame the 'gap' label sits on top of 'a warning sign, not proof'. The caveat the whole line is about is half-unreadable.",
+   "fix": "Move 'gap' to the midpoint of the bracket, or put the caveat below the bar chart rather than beside the bracket.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "The narration says 'Four hundred real gradient steps… On the right, both scores, recorded live', but the curves are a drawn toy labelled 'our own example'. The 'a sketch, not data' disclosure only appears at 1:55.",
+   "fix": "Say 'an illustrative run we drew to show the shape', and move the 'a sketch, not data' note to the start of the chapter.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "major",
+   "problem": "Narration says 'four hundred real gradient steps… both scores, recorded live', but the right panel is labeled 'our own example' and the 2.7 and 0.003 values have no source line (line 2 is unsourced). A viewer is told a real run was recorded when nothing evidences one.",
+   "fix": "Either cite and describe the actual run, or label the panel as an illustrative sketch and drop 'real' and 'recorded live'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "'On the right, both scores, recorded live' presents the 1.000-at-step-100, 2.7 and 0.003 curves as a measured run, but they are illustrative sketches. The only disclaimer, '(a sketch, not data)', is on the held-out curve at 1:55.",
+   "fix": "Drop 'recorded live'. Say the right panel is an illustrative sketch and label the whole panel, not just the fresh-test curve.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "The x-axis silently rescales from 55–85 to 69–72 between about 1:18 and 1:22, so the 'piles separate' picture mixes the zoom with the effect of more questions.",
+   "fix": "Keep one axis, or mark the zoom ('zoomed 10×') and show the old scale for a beat first.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:38",
+   "severity": "major",
+   "problem": "The paired comparison is the chapter's own remedy ('test the difference… usually tighter'), but it is asserted and never computed. The stage shows only a 'not yet shown' stamp, so the viewer never learns how much tighter.",
+   "fix": "Show the paired-difference standard error for the same 100-question draws, with the 5% threshold and the resulting verdict.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "'We watched one climb from zero point one to two point seven' presents chapter 2's drawn curve as an observation. The gauntlet line at 0:14 also calls the three stations 'things this book measured', and one of them (ch2) is a sketch.",
+   "fix": "Say 'the sketch from chapter 2 shows', and change 'measured' to 'simulated or illustrated' where the source is a drawing.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'Its training error is ten to the minus eighteen' is stated as a measured value. An exact degree-11 fit has zero training error, and 10⁻¹⁸ is rounding noise, as the book's own source notes.",
+   "fix": "Say 'its training error is effectively zero: ten to the minus eighteen is rounding'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The narration says 'a hundred times worse', while the stage shows 3.74 ÷ 0.031 ≈ 120.",
+   "fix": "Say 'about 120 times worse' to match the on-screen number.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The narration says both errors are 'zero point zero three' and 'the same number, everywhere', but the stage shows 0.025 and 0.031. The '(rounded)' note only appears at 1:33.",
+   "fix": "Say 'about zero point zero three' and show the rounding note before the claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'This happens constantly at scale' goes beyond the cited passage, which says only that it is 'common practice to train large models without investigating contamination'.",
+   "fix": "Use 'it is common practice to train on web text without checking for test leaks'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The 'a pattern we invented' and 'the pattern' labels are crossed by the red polynomial for about ten seconds (0:23–0:34).",
+   "fix": "Place the labels above the curve's peak, or fade the polynomial behind the text.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "Narration says 'a hundred times worse'; the stage shows 3.74 ÷ 0.031 ≈ 120.",
+   "fix": "Say 'about 120 times worse'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "During the crossfade the 'gap' label sits on top of 'a warning sign, not proof' (frames at 104 s and 107 s).",
+   "fix": "Fade the 'gap' label out before the caption label arrives, or move the caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The wiggle spikes run down to the stage floor and stop abruptly (23 s and 29 s), so they read as cut off rather than leaving the plot.",
+   "fix": "Clip the spikes to the plot frame with a fade so they visibly leave the plot.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The narration says 'a hundred times worse', but the stage shows 3.74 ÷ 0.031 ≈ 120.",
+   "fix": "Say 'about 120 times worse', the number on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "'The same number, everywhere' is said while the stage shows train 0.025 and fresh 0.031. Only the rounded 0.03 matches.",
+   "fix": "Say 'both round to 0.03', matching the on-screen 'both ≈ 0.03 (rounded)'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The metric is called 'score' and 0.000 is 'perfect', but the narration says 'zero error' and larger numbers are worse. The direction is never stated on screen.",
+   "fix": "Label the values 'error (lower is better)' the first time they appear.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "Small angled marks sit on the benchmark curve from about 1:27 to 1:33 and read as stray '7' glyphs; nothing names them.",
+   "fix": "Label them as optimizer steps, or drop them.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'2.7' appears at 1:07, a second or two after 'two point seven' is spoken. The ch4 '10,000 questions' label at 1:13 is similarly late.",
+   "fix": "Trigger each number on the spoken word.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "'More data for the proxy → gamed less' is only text. No curve shows less gaming, so the second half of the line has nothing to see.",
+   "fix": "Draw a second, lower proxy curve for the larger-data run that tracks quality further.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Four hundred real gradient steps' uses a term a lay viewer will not know.",
+   "fix": "Say 'four hundred update steps, each nudging the model toward the proxy'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The narrator says the temperature is 'here about thirty', but the dial only reads 'T' and '÷ T'. No value appears on screen.",
+   "fix": "Show 'T ≈ 30' on the dial when it is named.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "Narration says 'every bar sags below the line', but the first green bar (50–55%) sits on the honest diagonal, and its green colour is never explained.",
+   "fix": "Say 'every bar but the first', and explain what the green bar marks.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The narration gives the temperature as 'about thirty', but the dial shows only 'T'. 'Probability squash' is jargon a listener cannot follow.",
+   "fix": "Show 'T = 30' on the dial, and define the squash step in plain words (turns scores into percentages).",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "'Averaged out, its confidence overstates the truth by twenty four points' describes expected calibration error as an average overconfidence. It equals that only because every bin sits above the diagonal.",
+   "fix": "Say 'the average gap between claim and truth is 24 points', which is what the screen shows.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The '+1 point on the benchmark' badge appears about 4.5 s after the words 'on the benchmark' (the book's own measure), at 0:07.",
+   "fix": "Bring the badge in on 'on the benchmark', or trim the phrase from line 0.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The narration says the paired comparison is 'usually tighter', but the stage only shows two separate error bars. The tighter paired bell is never computed.",
+   "fix": "Show the paired-difference bell beside the unpaired bars, with its width labelled.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "The '+1 point / on the benchmark' badge appears about a second after the words, by the frames I read. The timing report says 4.5 s, which does not match the frames.",
+   "fix": "Re-check the timing of the badge against the word; bring it in with 'on the benchmark'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The headline result switches to '93% of 240 runs' after the chapter used 2,000 runs, with no reason given for the smaller sample.",
+   "fix": "Use the 2,000-run set, or say why this run is smaller.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "A medal icon overlaps the '47%' numeral (frames at 66.9 s–69.7 s).",
+   "fix": "Place the icon beside the numeral, not on it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The x-axis re-zooms silently from 55-85 to 69-72 when the 10,000-question run starts, so a one-point gap looks like a canyon.",
+   "fix": "Keep the axis fixed, or say in the narration that the axis is zoomed about tenfold.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The 'middle two-thirds' label and its bracket sit on top of the histogram bars, and the medal icon covers the '%' of '47%' (about 0:58 to 1:08).",
+   "fix": "Move the label above the bars and place the medal beside the figure rather than on it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The formula sigma = square root of p(1-p)/n appears with no spoken gloss. Only 'noise, points' is said.",
+   "fix": "While the formula is on screen, say the spread of a score is the square root of p times one minus p over n.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'We watched one climb from zero point one to two point seven' describes the illustrative ch2 curve; the source line itself calls it 'the scene's proxy'.",
+   "fix": "Say 'in our illustrative run, the proxy climbs from 0.1 to 2.7'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "Station one says the +1 'reverses' in 48% of reruns, but chapter 4 counted 47% as 'worse or equal'. Reversals and ties are counted differently across the two.",
+   "fix": "Use 'worse or equal' in both places, or define 'reverses' to include ties.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The 'not significant' stamp appears with no test or p-value shown on screen.",
+   "fix": "Show the test's width or p-value beside the unpaired bars when the stamp appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'GLUE saturated in a year' is drawn on the time axis, but no narration line names GLUE, so the chapter's best real-world example goes unexplained.",
+   "fix": "Say it in the narration at about 1:19: 'GLUE saturated within a year of its release.'",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The tilted 'honest or gamed?' tag covers the '+1 point' card for about seven seconds (1:21–1:28), and the 'not yet shown' stamp at 1:43 sits over the card's edge.",
+   "fix": "Move the tag and the stamp off the card.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "chapter-wide",
+   "severity": "minor",
+   "problem": "The measured pace reaches 179 wpm (range 110–179), above the 170 top of the rubric band. The evidence does not identify which line it is.",
+   "fix": "Trim the fastest line by a few words, or add a pause.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'From zero point one to two point seven': the 0.1 starting benchmark score never appears in chapter 2, whose curve starts near zero with no label.",
+   "fix": "Label the starting benchmark value in ch2, or say 'from near zero'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'It might be broken is cheap — worst case, you look and it is fine' is hard to parse by ear.",
+   "fix": "Rewrite as: 'A claim that it might be broken is cheap: at worst, you look, and it is fine.'",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The 'honest or gamed?' tag covers the '+1 point' badge (frames at 81.8 s and 85.4 s).",
+   "fix": "Move the tag clear of the badge.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The gauntlet has three stations (luck, provenance, time). Calibration from ch3 is not tested, although the closing row names 'exaggerated confidence'.",
+   "fix": "Add a fourth station for calibration, or drop 'exaggerated confidence' from the closing row.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'GLUE saturated in a year' is printed on a chart axis, never spoken and never explained, and it reads as if the chart plots GLUE.",
+   "fix": "Say GLUE in the narration, define it once, and put it on a separate timeline or cite it in text.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "Calibration (chapter 3) never becomes a gauntlet station, yet 'one journey, five chapters' implies all five feed the test.",
+   "fix": "Add a fourth station for calibration ('99% said, 76% right') or say why it is left out.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The 'honest or gamed?' tag covers the +1 point card in the time station.",
+   "fix": "Move the tag clear of the station's card.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3, 1:11 to 1:36: the temperature dial turns, the S-curve softens without flipping a single yes or no, and the bars climb onto the honest diagonal while the caption reads 'same model, same answers'. It shows the chapter's point, that confidence can change while decisions do not, with no words needed.",
+ "confidence": "High on the visuals, timing and sound: I read all 33 frame pages and the 14 one-per-second sheets, and checked them against the stage and measurement lists. Medium on accuracy: I cannot tell whether the scene numbers (2.7, 0.003, 3.74, 0.239, 47%, 48%) came from real runs, or whether ch3's 'a real classifier' and 'for real' are true, so I judged them only against the sources given. I did not listen to the audio, and I did not open the grader-*.jsonl files in the folder, so this grade rests on the evidence alone.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines rest on the right passage: overfitting and interpolation (ch1 0:13), GPT-3's contamination passage (ch1 0:37), temperature scaling (ch3 1:11) and the standard error (ch4 0:26). The toy scenes are then described as measurements: ch2 0:33 says 'real gradient steps… recorded live' and ch5 1:04 says 'we watched one climb', yet both refer to a drawn curve labelled 'our own example'. ch1 0:27 also gives a training error of 10⁻¹⁸ for an exact fit, which is zero in exact arithmetic.",
+   "depth": "Each chapter names the right mechanism: interpolation and memorization (ch1), a proxy that diverges past its peak with a KL-penalty and more-data remedy (ch2 1:31), reliability bins and ECE (ch3 0:42–1:30), and sample size against standard error (ch4 1:07). It stops short where an expert would press: the 'not significant' stamp (ch5 0:40) and the paired test's 'usually tighter' (ch4 1:38) are asserted, not computed, and contamination checks (ch1 1:52) are named but never shown.",
+   "clarity": "Lines are short, speakable, and one idea per beat, and the reliability diagram and dial in ch3 (0:42–1:36) explain themselves on screen. Several terms go undefined: 'raw scores' and 'probability squash' (ch3 1:11), 'held-out' (ch2 1:55), and 'standard error' with its sigma formula (ch4 1:16). The 'GLUE saturated in a year' label (ch5 1:19) has no spoken reference.",
+   "story": "Each chapter's failure feeds the next: leaked questions, a gamed proxy, overconfidence, noise, and then ch5 runs the same numbers through three stations. Planted questions pay off: 'where did the questions come from?' (ch1 1:52) returns as station two (ch5 0:46), and 'better, or lucky?' (ch4 0:11) is answered by station one (ch5 0:26–0:43). The close, 'the honest evaluation is the one that wants to catch you' (ch5 2:02), lands.",
+   "visual": "Many frames carry the idea without their caption: the overfit curve clinging to its noise (ch1 0:30–0:37), the dial softening the cliff while the bars climb to the diagonal (ch3 1:11–1:36), and the balance tipping toward 'broken? a whisper is enough' (ch5 1:48–2:01). It is held back by an unannounced x-axis zoom from 55–85 to 69–72 at about ch4 1:18–1:22, by labels crossed by curves (ch1 0:23–0:34), and by stamps over the badge (ch5 1:21, 1:43).",
+   "sync": "Labels land about a second from their words (ch3 median 0.7 s, ch5 0.3 s). The step counter and the 10⁻¹ → 10⁻¹⁸ countdown run with the narration (ch1 0:24, ch2 0:24–0:50), and 2.7 and 0.003 arrive on their words (ch2 1:05–1:12). The one late cue is the '+1 point on the benchmark' badge in ch4 (0:02–0:07), about 4.5 s after its words; nothing is cut off at a chapter's end.",
+   "sound": "Measured pace is in band in every chapter: lines run 128–173 wpm (ch1), 131–173 (ch2), 140–167 (ch3), 130–168 (ch4) and 110–179 (ch5). There are no slips, loudness is near -17 LUFS, and pauses stay under 1.8 s. Ch5 has at least one line above 170 wpm, and hurried lines in ch1 and ch4 were time-stretched to 168 before timing, which a re-read would avoid.",
+   "curiosity": "'A benchmark's meaning has a half-life' and 'believe it is broken on a whisper' give a sharp, reusable model, and 'honest or gamed?' (ch5 1:21) sends the viewer to check their own leaderboards. It cites papers but shows no runnable code or worked paired test, so it leaves the viewer wanting the reference more than the code."
+  },
+  {
+   "accuracy": "Most numbers check out: 3.74 ÷ 0.031 ≈ 120 (ch1 1:14), 47% and 48% of reruns (ch4 0:55, ch5 0:36), calibration error 0.239 → 0.041 (ch3 1:30). Two claims fail: ch1 at 0:27 calls the training error 10⁻¹⁸, which is rounding noise where the exact answer is zero, and ch2 at 0:24 says 'four hundred real gradient steps… recorded live' for curves whose 2.7 and 0.003 come from no cited source. Ch5 at 1:01 also uses a 0.1 starting score that ch2 never shows.",
+   "depth": "The book computes what it claims: a 4.6-point standard error for 100 questions (ch4 0:26), a tenfold cut at 10,000 questions (ch4 1:18), and temperature scaling that leaves the decision unchanged (ch3 1:11–1:35). It is held back at ch4 1:38–1:45, where the paired comparison ('usually tighter') is asserted and never computed, and by the ch2 curves, which are presented as a recorded run.",
+   "clarity": "Terms arrive before they are used: 'polynomial with as many coefficients as examples' (ch1 0:13), 'proxy = a stand-in measure' (ch2 0:18), 'reliability diagram' (ch3 0:43), coin-flip sampling noise (ch4 0:15). Lapses: 'probability squash' (ch3 1:11) and 'held-out' (ch3 1:18) are used without a definition a listener can follow.",
+   "story": "A clear arc: a memorizer (ch1), a proxy that outruns quality (ch2), overconfidence (ch3), noisy gains (ch4), then a gauntlet (ch5). Planted questions pay off: 'where did the questions come from?' (ch1 1:52) returns at ch5 0:46, and 'better, or lucky?' (ch4 0:11) returns as the luck station. The gap is calibration, which is not one of the gauntlet's three stations, though the closing row names 'exaggerated confidence'.",
+   "visual": "The pictures carry the ideas: the wiggles against the dashed truth (ch1 0:23–0:36), the two curves letting go (ch2 0:51–1:05), the cliff softened by the ÷T dial (ch3 1:11–1:35), piles that separate at 10,000 questions (ch4 1:13–1:22). Last frames are clean (ch1 121.9 s, ch5 139.3 s). Deductions for overlaps: 'gap' sits on 'a warning sign, not proof' during the ch1 crossfade (1:44–1:48), a medal icon covers the 47% numeral (ch4 1:07–1:12), and the ch3 cliff runs through 'the classes really overlap' (ch3 0:31–0:41).",
+   "sync": "Motion lands on the words almost everywhere: 'a cliff' appears with its line (ch3 0:22), the step counter ticks through 'around step one hundred' (ch2 0:43), each bar builds as it is named (ch3 0:43–0:55), and 'nobody cheated' is struck through as it is spoken (ch2 1:24). The numbers match speech: 2.7 and 0.003 (ch2 1:07, 1:12), 0.239 → 0.041 (ch3 1:30). The '+1 point' badge in ch4 appears about a second after its words, though the timing report says 4.5 s, so that figure needs checking.",
+   "sound": "Measured pace sits in the band for every chapter (136–149 wpm overall), with no slips, loudness near -17 LUFS, peaks under -1.3 dB, and no pause over 1.7 s. Numbers are spoken as words ('ten to the minus eighteen', 'square root of n'). Deductions: the ch5 opening ('It might be broken is cheap — worst case…') is hard to parse by ear, and several lines in ch1 and ch4 were time-stretched to get the pace into band.",
+   "curiosity": "The chapters end on sharp, usable questions: 'is this the metric's honest era, or its gamed one?' (ch5 1:21) and 'where did the questions come from?' (ch1 1:52). The two curves letting go (ch2 0:51–1:05) makes you want the code behind the proxy. One loss: ch4 1:23 switches to 93% of 240 runs after 2,000 runs earlier, with no reason given."
+  },
+  {
+   "accuracy": "Two statements give a viewer a false picture. Ch1 0:32 says the wiggles 'are the noise, memorized', but the twelve points appear to sit on the dashed pattern in every frame, so the scene has no noise to memorize. Ch2 0:33 says both curves were 'recorded live', yet they are illustrative sketches; only the held-out curve carries '(a sketch, not data)', at 1:55. Ch5 1:09 then says 'we watched' the same 0.1 to 2.7 climb. Smaller points: 'a hundred times' for the on-screen 120 (ch1 1:16), 'the same number, everywhere' over 0.025 and 0.031 (ch1 1:31), and expected calibration error described as an average overconfidence (ch3 1:03). The ch4 arithmetic checks out: a 4.6-point standard error, 47% of runs for a one-point gap, and 0.46 at 10,000 questions.",
+   "depth": "The mechanisms are right: interpolation against memorization, the Goodhart turn, the calibration gap, and the standard-error arithmetic. It stops short of what an expert would want. The paired-difference test is named but never computed, expected calibration error is not defined, and temperature scaling is shown as one fitted number with no failure case (it does nothing about shift between training and test data). The ch5 gauntlet is a pass/fail demonstration rather than a test.",
+   "clarity": "Most terms are defined on screen before use: polynomial, proxy, reliability diagram, middle two-thirds. The gaps are GLUE (ch5 1:19), which is printed and never spoken or explained; 'score' and 'error' used interchangeably, so the direction of 0.000 'perfect' is never stated (ch1 0:50); 'gradient steps' (ch2 0:24); and the sigma formula at ch4 1:16, which has no spoken gloss.",
+   "story": "The arc holds. 'Where did the questions come from?' is planted in ch1 (1:52) and paid off in ch5 (0:46). 'Better, or lucky?' is planted in ch4 (0:11) and answered with 'not yet shown' (1:43). The Goodhart turn returns in the ch5 time station, and the closing line lands. The weak spot is calibration: ch3 never becomes a gauntlet station, yet 'one journey, five chapters' implies all five feed the test.",
+   "visual": "The frames are clean, and the diagrams carry the ideas: the reliability bars, the histograms, the gauntlet. Problems: in the settled ch1 frame at 1:44 the 'gap' label sits on 'not proof'; the pink fit curve crosses the 'a pattern we invented' label (ch1 0:23 to 0:27); the ch4 x-axis silently re-zooms from 55-85 to 69-72 at 1:13; the ch4 medal covers the '%' of '47%'; and the 'honest or gamed?' tag covers the ch5 time-station card at 1:21.",
+   "sync": "Strong. The benchmark box appears on 'Now we build a benchmark' (ch1 0:38). '3.74' lands on 'three point seven' (ch1 1:12). The bars climb as the narration says (ch3 1:26 to 1:33). The nine-point bracket arrives on 'nine points wide' (ch4 0:52). Two numbers come a second or two late: 2.7 at 1:07 in ch2 and '10,000 questions' at 1:13 in ch4. Apart from the first curve drawing in ch1 (0:00 to 0:09), nothing sits idle while the narration is silent.",
+   "sound": "Pace is 136 to 149 words a minute per chapter, with line-level ranges of 110 to 179. One ch5 line runs at 179, above the 170 ceiling, and three lines in ch1 and ch4 were time-stretched to 168 before measurement. No slips, loudness about -17 LUFS, pauses under 1.8 s. Identifiers are expanded for the ear ('plus one point', 'ten to the minus eighteen', 'square root of n'). 'GLUE' is on screen but not said.",
+   "curiosity": "Good hooks: 'Can you stop the climb before the turn?' (ch2 1:31), 'believe it is broken on a whisper' (ch5 1:48), and 'where did the questions come from?'. The book names fresh, held-out and hostile tests but does not show one, and it gives the viewer no pointer to a next step or to the methods behind the claims."
+  }
+ ]
+}

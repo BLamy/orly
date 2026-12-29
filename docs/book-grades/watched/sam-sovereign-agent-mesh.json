@@ -1,0 +1,403 @@
+{
+ "slug": "sam-sovereign-agent-mesh",
+ "title": "Sovereign Agent Mesh",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "37bc031ed74bee5e",
+ "watchedAt": "2026-12-29T08:37:24.661Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7,
+  "story": 7,
+  "visual": 7,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7
+ },
+ "mean": 7.25,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims match their quotes: ch1 0:20-0:56 (roles, labels, router addresses), ch2 0:12-0:28 (router check, authenticated set, mutual proof), and ch3 0:52-1:00 (8 at a time, 5 s each) are all right. Ch1 0:40 calls the Biscuit's fields 'policy facts' and shows 'facts: policy', but the cited code mints it with policyRoles. Ch2 0:50 says only banned peers are refused, while the source also refuses revoked peers. Ch4 0:56 says the HTTP ingress verifies the Biscuit, but the quoted line only reads the header.",
+  "depth": "The mechanisms are real and concrete: JWT verification before the peer ID is decoded (ch1 0:28-0:33), the required-role check before the token is saved (ch1 0:49-0:56), the router's mutual check of both Biscuits (ch2 0:23-0:29), and the 80% renewal fallback (ch1 1:07). It stops short of an expert's questions: why a Biscuit can be checked offline is reduced to 'a signed pass' (ch1 0:42), revocation is never explained, and the cost trade-off of the fallback is only 'costs more' (ch3 0:51).",
+  "clarity": "Terms are defined well where they first appear: 'protobuf' on stage at ch1 0:24, 'Biscuit' at ch1 0:41, 'relay' at ch2 0:30, and 'Model Context Protocol' spelled out in full in ch3 0:42. Some nouns are never explained in the narration: 'catalog' (ch3 0:33), 'stream gate' and 'local catalog' (ch4 0:41-0:47), 'the filter comes last' (ch3 0:47), and 'load: unknown' (ch3 0:08). A newcomer can follow the sequence but not every noun in it.",
+  "story": "There is a real through-line. Ch1 0:00 'nobody trusts it yet' is answered in ch2 0:02 'not a free pass', ch2 opens by naming the ch1 token, and ch1 closes on 'evidence, not just a name', which ch4 1:00 echoes as 'each step left evidence for the next'. The joins are weaker: ch3 ends on a cost figure and ch4 opens on a sidecar with no link, and the closing line restates a summary rather than a point to carry away.",
+  "visual": "One icon language (key node, Biscuit, router door, peer, call card) reads clearly at stage size, and the ch1 final frame is clean. Three weak frames: ch4 0:38 to 0:41, where the arguments chip drifts over the 'needs label' text and then vanishes without being seen at the target; ch3 0:45 to 0:52, where 'the filter comes last' is a caption and the docs-search tools disappear without a drawn filter; ch2 0:08 to 0:17, where the 'auth stream' and 'auth frame' labels run under the Biscuit card and are cut.",
+  "sync": "Labels land 0.1-0.5 s after the named word and no number appears early (measured in ch1 0:23-0:28 and ch2 0:24-0:29). Two lags show up in the frames: the rewrite in ch4 0:49-0:52 appears about 3 s after the narration names it, and the argument move in ch4 0:38 overlaps the 'needs label' text for a moment. The still share is 0% in every chapter.",
+  "sound": "Pace is in band for every chapter: 133-137 wpm overall and 121-178 wpm per line, with hurried lines time-stretched to 168. Loudness is -17.3 to -17.5 LUFS, the longest pause is 1.45 s, and there are no slips in any chapter. The script is written for the ear, and it spells out 'Model Context Protocol'. The deduction is for time-stretching most of the hurried lines, which the measurements do not check for voice quality, and for dense noun phrases such as 'the authenticated set' and 'address preparation' that are hard to catch by ear.",
+  "curiosity": "The hooks are good: 'nobody trusts it yet', 'waits for a reason to look', 'not a free pass'. But each chapter ends by stating a rule rather than leaving a question open, and no chapter asks why the design takes this route over the obvious one. A viewer would want to read the router handshake, but there is no specific open question to take to the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "The narration and the stage call the Biscuit's fields 'policy facts' and show a row 'facts: policy'. The cited code mints the token with policyRoles, so the viewer learns the wrong term for what the token carries.",
+   "fix": "Say 'policy roles' in the narration and label the row 'policy roles' with its value, so the term matches MintBiscuitToken.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "major",
+   "problem": "The enrollment and Biscuit frames (about 0:16-0:56) are mostly text cards whose labels repeat the spoken words. The picture does not show the idea of a signed login being checked before a peer is considered.",
+   "fix": "Show the check as a flow: the token passes a verifier, the peer ID is released only after it passes, and words appear only as short labels on the flow.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "The narration says only banned peers are refused at the connect door. The source says that after the secure handshake, revoked and banned peers are both refused, so a viewer would learn an incomplete rule.",
+   "fix": "Say 'Only banned or revoked peers are refused', or cite the exact gate that applies to each case.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "The closing summary says one call 'crossed identity, route, discovery, and a tool call'. call_remote_tool takes a tool name that must be 'as returned by find_remote_tools', so discovery supplies the name before the call and is not a step of the call. A viewer would learn that discovery is part of the request path.",
+   "fix": "Show discovery as a precondition (the name arrives from a lookup), then list identity, route and tool proof as the three steps of the call itself.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "The arguments chip leaves the call card at 0:38, drifts over the 'needs label (optional)' text, and by 0:41 the arguments slot is empty and the target shows only the tool name. The narration says the MCP session 'can hand structured arguments to the selected tool', but the picture never shows them arriving, so the idea is asserted rather than drawn.",
+   "fix": "Keep the chip clear of the label text, and hold it on the target until it lands inside the review_pr box, then show it there for a beat before the next line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The recap says one request 'crossed identity, route, discovery, and a tool call'. The chapter never shows a discovery step: the call names node-9 directly, and discovery has no source line.",
+   "fix": "Show the find_remote_tools step before the call, or drop 'discovery' from the recap, and add a source for the claim.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Refresh at 19.2 h' appears on stage with no explanation, so a viewer cannot tell why the Biscuit is renewed before it expires.",
+   "fix": "Narrate it: 'the node renews at 80 percent of that, about nineteen hours'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The narration says the Biscuit binds 'its policy facts', and the stage shows 'facts: policy'. The source mints the token with policyRoles. The term changes between the source and the picture, so the viewer cannot tell what the facts are.",
+   "fix": "Use the source's term, policy roles, both on stage and in the narration, or explain what a policy fact is.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Refresh at 19.2 h' is shown as the schedule. The source names DefaultRenewalFallback as 80% of the 24 h lifetime, which is a fallback for renewal, not the renewal rule. A viewer would take it as the fixed refresh time.",
+   "fix": "Label it as a fallback at 80% of the lifetime, or drop the number from the frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The protobuf frame numbers the fields 1 to 5 and calls the message 'compact'. The evidence verifies only that labels is field 5. The other numbers, and the claim that protobuf is compact, rest on a loose encoding-guide quote.",
+   "fix": "Cite the field numbers for login, peer, key and role, or remove the numbers from the stage.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "While the node is in its next-run state, the faded key icon sits on top of the word 'private' in the store, so the label is partly hidden.",
+   "fix": "Move the key above the label or set the label after the key settles.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Across the four chapters, 14 lines (6 in ch1, 5 in ch2, 3 in ch4) hurried and were time-stretched to 168 wpm before measuring. A stretch can smear the voice, and the measures do not show how it sounds.",
+   "fix": "Re-render those lines at the target pace instead of stretching them, then re-measure and listen to them.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The Biscuit drops its login and key rows with no narration or caption, so a viewer may think the token has lost its signature.",
+   "fix": "Fold those rows into a sealed or signed mark, or add a short caption saying what was removed and why.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "'refresh at 19.2 h' is shown as the refresh schedule, but the source is a default renewal fallback.",
+   "fix": "Label it 'renews by default at 19.2 h' and cite the default.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "'protobuf' is spoken before the picture defines it at 0:24, and the term is not expanded for the ear.",
+   "fix": "Define it in the narration ('a compact binary message format') or move the definition earlier.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'Only banned peers are refused' leaves out revoked peers, which the middleware and the ban handler also refuse.",
+   "fix": "Say 'only banned or revoked peers are refused'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The 'auth stream' label is covered by the Biscuit card at 0:12-0:17, so the word is cut to 'auth strea'.",
+   "fix": "Move the label above the stream, clear of the Biscuit card.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The 'direct path: failed' label is almost invisible on the dark background in the first frame, and the narration says the failed path is dropped but the picture never shows it removed.",
+   "fix": "Fade the label in before the X appears, and animate the direct line being removed as the sentence says it is dropped.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The 'auth stream' and 'auth frame' labels run under the Biscuit card and the router ring, and the 'auth stream' text is cut off by the card from 0:12 to 0:17.",
+   "fix": "Place both labels above or below the stream, clear of the card and the router.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "'Direct path: failed' is dark grey on a dark background and is almost unreadable at 0:40. The red cross that shows the failure appears only at 0:42.",
+   "fix": "Show the failure first, then set the label in a readable colour.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The line 'Only banned peers are refused' is set against an open connection. The code also refuses revoked peers on tool calls, via the revokedPeers check in the middleware, so the picture understates the refusals.",
+   "fix": "Say that banned peers are refused at connect and revoked peers are refused on calls, or name both in the frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The relay is drawn as the router's own door, but the narration never says the router is the relay, so the two terms seem to name different things.",
+   "fix": "Say 'the router is also the relay here' in the first relay line.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The 'auth stream' label is cut off behind the Biscuit card from about 0:12 to 0:17.",
+   "fix": "Move the label above the stream line, clear of the card.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "'Catalog' is used in the narration and on stage without being defined.",
+   "fix": "Add a few words: 'each candidate for its catalog, the list of tools it offers'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'The filter comes last' is shown on stage but never explained; the viewer sees tools disappear without knowing why.",
+   "fix": "Narrate the filter: 'only after the catalogs arrive does the name match pick out review_pr'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:05",
+   "severity": "minor",
+   "problem": "The arc from the node to the provider looks like a connection, but the line says the node subscribes to a key, not to a provider.",
+   "fix": "Draw the key as a topic channel the node tunes into, or label the arc 'subscribed to review_pr'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'The filter comes last' appears only as a caption. The docs-search tools fade out with no drawn filter step, so a viewer cannot see what the filter is or where it sits in the fallback.",
+   "fix": "Animate a visible gate that passes review_pr and stops the other tools, with the label on the gate itself.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "Line 2 says a local search 'creates a single highlighted interest key', but a key is never defined. A newcomer does not learn that the key is the tool's routing name.",
+   "fix": "Add a short definition in the narration, for example: a key named after the tool, so only nodes wanting that tool listen for it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'the filter comes last' is shown on screen, but no source line supports the ordering of the filter.",
+   "fix": "Cite the code that filters after the catalogue fetch, or remove the caption.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The arc from the node to one provider reads as a direct link, which is the opposite of the 'subscribes to a key' model the narration describes.",
+   "fix": "Draw the key as a shared topic the node taps into, not a line to a single provider.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'Each hop ... the HTTP ingress verifies it' cites a line that only extracts the X-Sam-Biscuit header, so the verification claim is not shown by its source.",
+   "fix": "Cite the ingress line that calls the verifier, or soften the line to say the ingress reads the Biscuit from the header.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The arguments '{ pr: 42 }' drawn over the 'needs label (optional)' text while in transit, which looks like a layout error.",
+   "fix": "Start the arguments move after the label is drawn, or move the label out of the path.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The closing frames are a list of nouns that repeats the narration, and the chapter opens with no link to the discovery in ch3, so the ending does not land a point.",
+   "fix": "End on a single claim the viewer carries away, such as the proof being checked at each hop, and open ch4 with a bridge line that names what ch3 found.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The rewrite to libp2p appears about 3 s after the narration names it, and 'local token' and 'local header stripped' are shown without being narrated.",
+   "fix": "Trigger the rewrite on the word 'rewrites', and either narrate the local header or drop the on-stage labels.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "Line 8 says each hop carries the Biscuit and 'the receiving side checks it', naming the router handshake, the MCP stream and the HTTP ingress. The router's relay check uses the authenticatedPeers set from the handshake, not a per-request check, and the ingress evidence shows only extraction of the header, not verification.",
+   "fix": "Say what each hop actually checks: the router at the handshake, the MCP service on each stream, and the ingress on each request; or cite the ingress verification call.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The closing frame is a recap list, and the final line 'each step left evidence for the next' is generic. The chapter loses the strongest callback available, the ch1 'nobody trusts it yet'.",
+   "fix": "End on a line that pays off chapter 1, for example: nothing in the mesh was trusted by default, and each hop had to earn it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'local header stripped' appears on screen but is not spoken and has no source line.",
+   "fix": "Cite the stripping code or remove the label.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The arguments text overlaps the 'needs label' text as it moves, and by 0:41 the arguments have vanished from the call without visibly landing on the target.",
+   "fix": "Animate the arguments into the target's tool slot so the hand-off is visible at the moment the narration names it.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch2 0:29 to 0:40, the relay gate. A door with a red cross and the label 'no Biscuit: stopped' closes on an unknown caller, while the relay spot is reserved for authenticated peers. The picture carries the idea, and it pays off the 'free pass' crossed out at 0:00.",
+ "confidence": "High on the stage, timing and narration-to-source comparison. I read all 22 pages and the first small-picture sheet for each chapter, plus the second sheet for chapter 1. I did not view the second small-picture sheets for chapters 2 to 4, which cover only their final seconds. Medium on sound: I judged it from the measurements, not by hearing the recording. I checked the source quotes only as they appear in the evidence, not against the repository. I did not open the grader-*.jsonl files in the watched folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 6.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims match their quotes: ch1 0:20-0:56 (roles, labels, router addresses), ch2 0:12-0:28 (router check, authenticated set, mutual proof), and ch3 0:52-1:00 (8 at a time, 5 s each) are all right. Ch1 0:40 calls the Biscuit's fields 'policy facts' and shows 'facts: policy', but the cited code mints it with policyRoles. Ch2 0:50 says only banned peers are refused, while the source also refuses revoked peers. Ch4 0:56 says the HTTP ingress verifies the Biscuit, but the quoted line only reads the header.",
+   "depth": "Concrete numbers carry it: Ed25519, a 24-hour Biscuit, 80% renewal, 30 s freshness, 10 s announcements, 8 at a time, 5 s per call. It explains what happens more often than why the design pays: ch3 0:26 states the cost rule without showing the cost of a stale or missing announcement. Edge cases are thin; a banned or expired peer gets one line in ch2 0:50, and ch1 1:07 shows 'refresh at 19.2 h' with no reason given.",
+   "clarity": "Terms are defined well where they first appear: 'protobuf' on stage at ch1 0:24, 'Biscuit' at ch1 0:41, 'relay' at ch2 0:30, and 'Model Context Protocol' spelled out in full in ch3 0:42. Some nouns are never explained in the narration: 'catalog' (ch3 0:33), 'stream gate' and 'local catalog' (ch4 0:41-0:47), 'the filter comes last' (ch3 0:47), and 'load: unknown' (ch3 0:08). A newcomer can follow the sequence but not every noun in it.",
+   "story": "There is a real through-line. Ch1 0:00 'nobody trusts it yet' is answered in ch2 0:02 'not a free pass', ch2 opens by naming the ch1 token, and ch1 closes on 'evidence, not just a name', which ch4 1:00 echoes as 'each step left evidence for the next'. The joins are weaker: ch3 ends on a cost figure and ch4 opens on a sidecar with no link, and the closing line restates a summary rather than a point to carry away.",
+   "visual": "The system is consistent and readable. The door and gate pictures in ch2 0:30-1:00 show who gets in and who is stopped, and ch3 0:52-1:00 puts one key against eight queued calls with clocks, which is the clearest frame in the book. The weakest frames are the boxed cards that repeat the narration (ch1 0:15-0:28 enrollment request; ch4 0:58-1:06 closing list), and a label collision: 'auth stream' is covered by the Biscuit card in ch2 0:12-0:17.",
+   "sync": "Labels land 0.1-0.5 s after the named word and no number appears early (measured in ch1 0:23-0:28 and ch2 0:24-0:29). Two lags show up in the frames: the rewrite in ch4 0:49-0:52 appears about 3 s after the narration names it, and the argument move in ch4 0:38 overlaps the 'needs label' text for a moment. The still share is 0% in every chapter.",
+   "sound": "Pace is in band for every chapter: 133-137 wpm overall and 121-178 wpm per line, with hurried lines time-stretched to 168. Loudness is -17.3 to -17.5 LUFS, the longest pause is 1.45 s, and there are no slips in any chapter. The script is written for the ear, and it spells out 'Model Context Protocol'. The deduction is for time-stretching most of the hurried lines, which the measurements do not check for voice quality, and for dense noun phrases such as 'the authenticated set' and 'address preparation' that are hard to catch by ear.",
+   "curiosity": "The hooks are good: 'nobody trusts it yet', 'waits for a reason to look', 'not a free pass'. But each chapter ends by stating a rule rather than leaving a question open, and no chapter asks why the design takes this route over the obvious one. A viewer would want to read the router handshake, but there is no specific open question to take to the code."
+  },
+  {
+   "accuracy": "Most lines carry a quote that says what the narration says: the Biscuit mint at ch1 0:40, authenticatedPeers at ch2 0:17, the 8-at-a-time, 5-second fan-out at ch3 0:53. Three claims overreach the evidence. Ch4 1:01 counts discovery as a step of the call, but call_remote_tool takes a name that must come from find_remote_tools. Ch4 0:56 says every hop verifies the Biscuit, but the evidence shows the handshake and the ingress header, not a per-hop check. Ch1 1:07 presents 'refresh at 19.2 h' as a schedule, while the source calls it a fallback.",
+   "depth": "Real numbers are on the stage and in the narration: Ed25519, a 24 h token, a 10 s announce, a 30 s stale window, 8 concurrent fetches with a 5 s limit. The book rarely says why, though. Ch2 0:52 states that a stranger can connect and only banned peers are refused, which is a real design trade-off, and it is never discussed. Ch3 0:51 says the fallback 'costs more' without the reason. Revocation appears only as one line. An expert would find it accurate but skimmed.",
+   "clarity": "Lines are short, speakable and mostly one idea each. 'Biscuit' and 'relay' are defined on screen, and MCP is expanded in the voice at ch3 0:40. Several terms are never defined: 'interest key' (ch3 0:14 to 0:20), 'fan out' and 'gossip' (ch3 0:33), 'address preparation' and 'circuit' (ch2 0:38). A newcomer can follow the arc but will stall on those words.",
+   "story": "The arc is clear: proof (ch1), gate (ch2), discovery (ch3), one call (ch4). The callbacks pay off. The 'free pass' crossed out at ch2 0:00 returns as 'proof checked' at ch4 1:01, and ch1's 'nobody trusts it yet' is answered by the router and tool gates. Ch2 closes on a real hook, a stranger can still connect, that leads into discovery. The weak point is the ch4 close, which is a recap list ending on a generic line.",
+   "visual": "One icon language (key node, Biscuit, router door, peer, call card) reads clearly at stage size, and the ch1 final frame is clean. Three weak frames: ch4 0:38 to 0:41, where the arguments chip drifts over the 'needs label' text and then vanishes without being seen at the target; ch3 0:45 to 0:52, where 'the filter comes last' is a caption and the docs-search tools disappear without a drawn filter; ch2 0:08 to 0:17, where the 'auth stream' and 'auth frame' labels run under the Biscuit card and are cut.",
+   "sync": "Stage labels appear a median 0.1 to 0.5 s after the spoken word, and no number appears early. The router appears at ch1 0:57 as it is named, the relay spot is reserved at ch2 0:34 as the narration says it, and the 'one interest key' appears at ch3 0:18 as the narration says it. Motion tracks the narration in all four chapters, and the played-live check stayed within 33 ms.",
+   "sound": "Overall pace is 130 to 137 wpm, and line by line 121 to 177 before correction, mostly 153 to 168. Loudness is even at about -17.4 LUFS with peaks near -1.8 dB. The longest pause is 1.45 s, and no word slipped. The script is written for the ear: short sentences, MCP spoken in full, identifiers kept off the voice. The deduction is the 14 lines that had to be time-stretched to 168 wpm before they fell in band. The stretch may be audible, and the measures do not say how it sounds.",
+   "curiosity": "The book leaves real questions open: why a stranger can connect, why the fallback costs more, what the 19.2 h refresh is for. The sources invite a code read. The mental model it leaves is good: a token opens a door, and both sides check each other. The last 20 seconds offer a recap instead of a pull forward, so the hook weakens at the end."
+  },
+  {
+   "accuracy": "Most numbers trace to the quotes: the 24-hour Biscuit lifetime (ch1 0:49), the 30 s staleness and 10 s announce interval (ch3 0:27), and eight concurrent calls with a 5 s limit (ch3 1:00). Three on-screen or spoken claims have no source line: the ch4 recap at 1:00 says the request 'crossed ... discovery' although the call names node-9 directly, 'the filter comes last' (ch3 0:47) and 'local header stripped' (ch4 0:55). The ch2 closer at 0:55 says 'only banned peers are refused', but the source says revoked and banned peers.",
+   "depth": "The mechanisms are real and concrete: JWT verification before the peer ID is decoded (ch1 0:28-0:33), the required-role check before the token is saved (ch1 0:49-0:56), the router's mutual check of both Biscuits (ch2 0:23-0:29), and the 80% renewal fallback (ch1 1:07). It stops short of an expert's questions: why a Biscuit can be checked offline is reduced to 'a signed pass' (ch1 0:42), revocation is never explained, and the cost trade-off of the fallback is only 'costs more' (ch3 0:51).",
+   "clarity": "Sentences are short and speakable, and most terms are defined before use (sidecar at ch4 0:00, MCP expanded at ch3 0:45). Three things drift. 'Relay' and 'router' are the same door in ch2 (0:31-0:44) but the narration never says so. 'Biscuit', 'proof', 'identity' and 'X-Sam-Biscuit' name one object in ch4 (0:48-1:06). 'Stream gate' (ch4 0:41) is never defined.",
+   "story": "The arc is clear. The ch1 token is 'not a free pass' (ch2 0:00), which pays off ch1's Biscuit. The ch3 provider's 'code-reviewer/review_pr' is the same tool that ch4 calls. The ch4 closer is a recap rather than a question, and its four steps include 'discovery', which the chapter never showed in the call itself.",
+   "visual": "Ch2 and ch3 carry their ideas in shapes: the door that stops a caller with no Biscuit (ch2 0:36-0:39), the '1 key' arc with 'mesh size' struck through (ch3 0:23-0:26), and the eight-at-a-time grid (ch3 0:53-1:00). The ch1 enrollment and Biscuit frames (0:16-0:56) are mostly text cards whose words repeat the narration, and the ch4 'the call' card does the same. The 'auth stream' label is clipped behind the Biscuit card at ch2 0:12-0:17.",
+   "sync": "Labels land 0.1-0.5 s after the word they show, and no number appears early. The stage-text timings match the frames, for example the token at 0:53 and the mesh config at 0:55 in ch1. The ch4 recap rows arrive about 1 s after they are named (route around 0:59-1:00). At ch4 0:38 the argument hand-off happens mid-motion, with the moving text overlapping the label beside it.",
+   "sound": "The narration runs at 130-137 words a minute overall, every line falls between 121 and 178, and there are no slips. Loudness is steady at -17.3 to -17.5 LUFS, pauses stay under 1.5 s, and no music competes with the voice. The one drawback is that 'protobuf' is spoken at ch1 0:21 before the picture defines it at 0:24. 'Ed25519' appears on screen with no spoken explanation.",
+   "curiosity": "'A signed pass any node can check' (ch1 0:42) and 'a hint, not permission' (ch3 0:30) give a viewer a usable mental model. The fast-path versus slow-path split (ch3 0:34-1:00) makes you want to read the discovery code. The closing line is a summary, so no sharp open question is left behind."
+  }
+ ]
+}

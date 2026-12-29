@@ -14,7 +14,6 @@ import {
   MadeUp,
   PURPLE,
   PURPLE_SOFT,
-  RANK,
   RED,
   AMBER,
   GREEN,
@@ -31,7 +30,6 @@ import {
   clamp01,
   glowOf,
   lerp,
-  maskRatio,
   smooth,
   stag,
 } from './cast';
@@ -40,6 +38,35 @@ const voice = voiceTrack(recording);
 const ID = 'kt-expert-shuffle-1';
 const CX = WALL.x0 + WALL_W / 2; // 566
 const RX = 1000; // right panel
+
+// Chapter 1's own made-up heat: the shared wall's hot cells stay where they are, but the layers spread their
+// heat differently, so a budget pooled across all layers lands unevenly (8, 6, 4, 3, 2 and 1 seats).
+const HEAT1: number[][] = HEAT.map((row) => row.slice());
+for (const [r, c, v] of [
+  [0, 1, 0.38], [0, 4, 0.34], [0, 8, 0.36], [0, 11, 0.32], [0, 13, 0.4],
+  [1, 6, 0.33], [1, 13, 0.36], [1, 14, 0.3],
+  [2, 1, 0.31],
+  [4, 3, 0.22],
+  [5, 12, 0.24], [5, 1, 0.2],
+] as const) HEAT1[r][c] = v;
+/** Rank of each cell in its row (0 = hottest). */
+const RANK1: number[][] = HEAT1.map((row) => {
+  const order = row.map((v, c) => ({ v, c })).sort((a, b) => b.v - a.v || a.c - b.c);
+  const rank = new Array<number>(COLS).fill(0);
+  order.forEach((o, i) => (rank[o.c] = i));
+  return rank;
+});
+/** Rank of each cell over the whole wall (0 = hottest). */
+const GRANK: number[][] = (() => {
+  const all = HEAT1.flatMap((row, r) => row.map((v, c) => ({ v, r, c }))).sort((a, b) => b.v - a.v || a.r - b.r || a.c - b.c);
+  const m = HEAT1.map((row) => row.map(() => -1));
+  all.forEach((o, i) => (m[o.r][o.c] = i));
+  return m;
+})();
+const SEATS = 24; // 6 layers x 4, one pool
+/** Seats each layer gets from the pool: the hottest 24 cells of the whole wall. */
+const POOL: number[] = GRANK.map((row) => row.filter((g) => g < SEATS).length);
+const RATIO_N = 10; // 10% of 96, about 10
 
 // --- the rain: every cell gets drops in proportion to its made-up heat -----
 const ROUTER = { x: CX, y: 92 };
@@ -57,7 +84,7 @@ const drops: Drop[] = (() => {
   const out: Drop[] = [];
   for (let r = 0; r < ROWS; r++)
     for (let c = 0; c < COLS; c++) {
-      const n = Math.max(1, Math.round(HEAT[r][c] * 22));
+      const n = Math.max(1, Math.round(HEAT1[r][c] * 22));
       for (let k = 0; k < n; k++) {
         const u = rand();
         const land = u < 0.12 ? lerp(RAIN_A + FLIGHT, RAIN_B, u / 0.12) : lerp(RAIN_B, RAIN_C, (u - 0.12) / 0.88);
@@ -66,7 +93,7 @@ const drops: Drop[] = (() => {
     }
   return out.sort((a, b) => a.land - b.land);
 })();
-const landTimes: number[][][] = HEAT.map((row) => row.map(() => [] as number[]));
+const landTimes: number[][][] = HEAT1.map((row) => row.map(() => [] as number[]));
 drops.forEach((d) => landTimes[d.r][d.c].push(d.land));
 const landedShare = (r: number, c: number, t: number): number => {
   const ts = landTimes[r][c];
@@ -102,6 +129,8 @@ function buildScene() {
   const zoneCard = tl.channel('zoneCard', 0);
   const zoneSys = tl.channel('zoneSys', 0);
   const four = tl.channel('four', 0);
+  const pool = tl.channel('pool', 0);
+  const stair = tl.channel('stair', 0);
   const placement = tl.channel('placement', 0);
   const rings = tl.channel('rings', 0);
   const counts = tl.channel('counts', 0);
@@ -170,7 +199,9 @@ function buildScene() {
   tl.tween(four, 1, { at: voice.on(4, 'four'), dur: 0.5, ease: ease.pop });
   tl.tween(flag1Op, 0, { at: voice.on(4, 'With'), dur: 0.5, ease: ease.enter });
   tl.tween(placement, 1, { at: voice.on(4, 'frequency'), dur: 0.6, ease: ease.enter });
-  tl.tween(rings, 1, { at: voice.on(4, 'lift') - 0.1, dur: 1.1, ease: ease.linear });
+  tl.tween(pool, 1, { at: voice.on(4, 'one pool') - 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(rings, 1, { at: voice.on(4, 'hottest') - 0.1, dur: 1.3, ease: ease.linear });
+  tl.tween(stair, 1, { at: voice.on(4, 'across all layers'), dur: 1.0, ease: ease.move });
   tl.tween(sort, 0, { at: voice.on(4, 'the cold') - 0.1, dur: 1.4, ease: ease.move });
   tl.tween(cut, 0, { at: voice.on(4, 'the cold') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(zoneCard, 0, { at: voice.on(4, 'the cold') - 0.1, dur: 0.5, ease: ease.enter });
@@ -217,23 +248,18 @@ function buildScene() {
 
   return {
     tl, cam, life, intro, flat, rowsIn, cellsIn, dense, denseTags, sixteen, router, madeUp, skew, skyline, pulse, money,
-    sort, cut, cutPos, flag1, flag1Op, zoneCard, zoneSys, four, placement, rings, counts, panel4, gauges, extraA, extraB,
+    sort, cut, cutPos, flag1, flag1Op, zoneCard, zoneSys, four, pool, stair, placement, rings, counts, panel4, gauges, extraA, extraB,
     latency, vram, lowerTag, oom, flag2, flag2Op, ten, ratioRings, overridden, seats, seatPulse, question, swap, fourStrat,
   };
 }
 const scene = buildScene();
 
 // ring order: frequency rings land row by row; ratio rings land hottest first
-const ratioOrder: number[][] = (() => {
-  const all = HEAT.flatMap((row, r) => row.map((v, c) => ({ v, r, c }))).filter((o) => maskRatio[o.r][o.c]);
-  const m = HEAT.map((row) => row.map(() => -1));
-  all.sort((a, b) => b.v - a.v || a.r - b.r).forEach((o, i) => (m[o.r][o.c] = i));
-  return m;
-})();
+const ratioOrder: number[][] = GRANK.map((row) => row.map((g) => (g < RATIO_N ? g : -1)));
 // the swap in line 7: a ringed cell gives its seat to a plain neighbour for a moment
 const SWAP_R = 2;
-const SWAP_FROM = RANK[SWAP_R].indexOf(3);
-const SWAP_TO = RANK[SWAP_R].indexOf(4);
+const SWAP_FROM = RANK1[SWAP_R].indexOf(POOL[SWAP_R] - 1);
+const SWAP_TO = RANK1[SWAP_R].indexOf(POOL[SWAP_R]);
 
 function Gauge({ x, label, sub, level, color, op, tag, tagColor }: {
   x: number;
@@ -297,24 +323,28 @@ export function Render({ s }: { s: SceneState }) {
   const vram = s.get(S.vram);
 
   const cellsOp = 1 - clamp01(dense * 6);
+  const stair = s.get(S.stair);
+  // the cut: one straight line for a per-layer budget, a staircase once the seats are pooled
+  const cutAt = (r: number) => lerp(cutPos, POOL[r], smooth(clamp01(stair * 1.3 - r * 0.06)));
   const look = (r: number, c: number) => {
     // cells sweep in left to right, a little later on lower rows
     const inP = clamp01(cellsIn * (COLS + 5) - c - r * 0.6);
     // heat lands with the rain, then sharpens when the skew settles
     const share = smooth(landedShare(r, c, time));
-    let b = glowOf(HEAT[r][c]) * share;
+    let b = glowOf(HEAT1[r][c]) * share;
     b = Math.pow(Math.max(b, 0), 1 + skew * 0.7);
     const breathe = 1 + 0.07 * Math.sin(life * 2 * Math.PI * 22 + r * 1.7 + c * 0.9) * skew;
     b = clamp01(b * breathe);
-    const rank = RANK[r][c];
+    const rank = RANK1[r][c];
+    const g = GRANK[r][c];
     const sortedCol = lerp(c, rank, smooth(clamp01(sort * 1.25 - r * 0.05)));
-    const below = sortedCol >= cutPos - 0.5;
+    const below = sortedCol >= cutAt(r) - 0.5;
     if (zoneSys > 0 && below) b *= 1 - 0.45 * zoneSys;
     // seats
     let ring = 0;
-    if (rank < 4) ring = Math.max(ring, smooth(rings * (ROWS + 1.5) - r));
-    if (rank >= 4 && rank < 6) ring = Math.max(ring, smooth(extraA * (ROWS + 1.5) - r));
-    if (rank >= 6 && rank < 9) ring = Math.max(ring, smooth(extraB * (ROWS + 1.5) - r));
+    if (g < SEATS) ring = Math.max(ring, smooth(rings * (ROWS + 1.5) - r));
+    if (g >= SEATS && g < SEATS + 12) ring = Math.max(ring, smooth(extraA * (ROWS + 1.5) - r));
+    if (g >= SEATS + 12 && g < SEATS + 30) ring = Math.max(ring, smooth(extraB * (ROWS + 1.5) - r));
     if (ratioOrder[r][c] >= 0) ring = Math.max(ring, smooth(ratioRings * 12 - ratioOrder[r][c]));
     if (r === SWAP_R && c === SWAP_FROM) ring *= 1 - swap;
     const mark = r === 0 && rank < 3 ? pulse : 0;
@@ -361,8 +391,9 @@ export function Render({ s }: { s: SceneState }) {
     const ty = cellY(d.r) + WALL.cell / 2;
     if (u >= 0 && u < 1) {
       const e = u * u;
+      const y0 = ROUTER.y + 34; // leave below the router's label, not across it
       const cx = (1 - e) * (1 - e) * ROUTER.x + 2 * e * (1 - e) * tx + e * e * tx;
-      const cy = (1 - e) * (1 - e) * ROUTER.y + 2 * e * (1 - e) * (ROUTER.y + 10) + e * e * ty;
+      const cy = (1 - e) * (1 - e) * y0 + 2 * e * (1 - e) * (y0 + 10) + e * e * ty;
       flying.push(
         <g key={i}>
           <circle cx={cx} cy={cy} r={11} fill={HOT} opacity={0.22} />
@@ -375,11 +406,22 @@ export function Render({ s }: { s: SceneState }) {
     }
   }
 
-  const cutX = WALL.x0 + cutPos * WALL.pitch - (WALL.pitch - WALL.cell) / 2;
+  const xOf = (pos: number) => WALL.x0 + pos * WALL.pitch - (WALL.pitch - WALL.cell) / 2;
+  const cutX = xOf(cutAt(0));
+  const gapY = (r: number) => cellY(r) - (WALL.pitch - WALL.cell) / 2; // boundary above row r
+  let stairD = `M${cutX},${WALL.y0 - 26}`;
+  let zoneD = `M${WALL.x0 - 12},${WALL.y0 - 12} L${cutX},${WALL.y0 - 12}`;
+  for (let r = 1; r < ROWS; r++) {
+    stairD += ` L${xOf(cutAt(r - 1))},${gapY(r)} L${xOf(cutAt(r))},${gapY(r)}`;
+    zoneD += ` L${xOf(cutAt(r - 1))},${gapY(r)} L${xOf(cutAt(r))},${gapY(r)}`;
+  }
+  stairD += ` L${xOf(cutAt(ROWS - 1))},${WALL.y0 + WALL_H + 22}`;
+  zoneD += ` L${xOf(cutAt(ROWS - 1))},${WALL.y0 + WALL_H + 12} L${WALL.x0 - 12},${WALL.y0 + WALL_H + 12} Z`;
   const skyBase = WALL.y0 - 10;
 
   // right panel values
   const four = s.get(S.four);
+  const pool = s.get(S.pool);
   const placement = s.get(S.placement);
   const counts = s.get(S.counts);
   const panel4 = s.get(S.panel4);
@@ -420,12 +462,9 @@ export function Render({ s }: { s: SceneState }) {
         <g opacity={intro}>{plates}</g>
         {/* card zone behind the sorted cells */}
         {zoneCard > 0.001 && cut > 0.001 && (
-          <rect
-            x={WALL.x0 - 12}
-            y={WALL.y0 - 12}
-            width={Math.max(0, cutX - WALL.x0 + 12)}
-            height={WALL_H + 24}
-            rx={16}
+          <path
+            d={zoneD}
+            strokeLinejoin="round"
             fill={PURPLE}
             fillOpacity={0.2 * zoneCard}
             stroke={PURPLE}
@@ -449,9 +488,9 @@ export function Render({ s }: { s: SceneState }) {
         {bursts}
         {/* skyline over row 1: the toy row's traffic as bars */}
         {skyline > 0.001 &&
-          HEAT[0].map((v, c) => {
+          HEAT1[0].map((v, c) => {
             const h = (v / 0.9) * 110 * smooth(clamp01(skyline * 1.6 - c * 0.04));
-            const top = RANK[0][c] < 3;
+            const top = RANK1[0][c] < 3;
             return (
               <rect
                 key={c}
@@ -475,7 +514,7 @@ export function Render({ s }: { s: SceneState }) {
         {/* the cut */}
         {cut > 0.001 && (
           <g opacity={cut}>
-            <line x1={cutX} x2={cutX} y1={WALL.y0 - 26} y2={WALL.y0 + WALL_H + 22} stroke={PURPLE_SOFT} strokeWidth={4} strokeLinecap="round" />
+            <path d={stairD} fill="none" stroke={PURPLE_SOFT} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
             <circle cx={cutX} cy={WALL.y0 - 26} r={7} fill={PURPLE_SOFT} />
           </g>
         )}
@@ -511,7 +550,7 @@ export function Render({ s }: { s: SceneState }) {
             strokeWidth={2.5}
           />
           <Txt x={CX} y={WALL.y0 - 52} size={30} anchor="middle" weight={600}>
-            drawn here: 16
+            drawn here: 16 experts × 6 layers
           </Txt>
         </g>
       )}
@@ -564,8 +603,8 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* line 4 panel */}
       <g opacity={panel4}>
-        {four > 0.001 && (
-          <g opacity={clamp01(four)}>
+        {four > 0.001 && pool < 0.999 && (
+          <g opacity={clamp01(four) * (1 - pool)}>
             <Txt x={RX + 115} y={262} size={120} anchor="middle" color={PURPLE_SOFT} weight={800}>
               4
             </Txt>
@@ -574,19 +613,29 @@ export function Render({ s }: { s: SceneState }) {
             </Txt>
           </g>
         )}
+        {pool > 0.001 && (
+          <g opacity={pool}>
+            <Txt x={RX + 115} y={262} size={120} anchor="middle" color={PURPLE_SOFT} weight={800}>
+              {SEATS}
+            </Txt>
+            <Txt x={RX + 115} y={300} size={28} anchor="middle">
+              seats, one pool
+            </Txt>
+            <Txt x={RX + 115} y={334} size={24} anchor="middle" color={MUTED}>
+              = 6 layers × 4
+            </Txt>
+          </g>
+        )}
         <g opacity={placement}>
-          <Txt x={RX + 115} y={358} size={24} anchor="middle" color={MUTED} op={placement}>
+          <Txt x={RX + 115} y={392} size={24} anchor="middle" color={MUTED} op={placement}>
             placement:
           </Txt>
-          <Txt x={RX + 115} y={392} size={30} anchor="middle" color={HOT} weight={700} op={placement}>
+          <Txt x={RX + 115} y={426} size={30} anchor="middle" color={HOT} weight={700} op={placement}>
             frequency
           </Txt>
         </g>
-        <Txt x={RX + 115} y={WALL.y0 + WALL_H + 60} size={26} anchor="middle" color={PURPLE_SOFT} weight={700} op={counts}>
-          24 on the card
-        </Txt>
-        <Txt x={RX + 115} y={WALL.y0 + WALL_H + 94} size={22} anchor="middle" color={MUTED} op={counts}>
-          72 in system memory
+        <Txt x={RX + 115} y={WALL.y0 + WALL_H + 60} size={22} anchor="middle" color={MUTED} op={counts}>
+          {96 - SEATS} stay in system memory
         </Txt>
       </g>
 
@@ -646,7 +695,7 @@ export function Render({ s }: { s: SceneState }) {
             </Txt>
           </g>
           <Txt x={RX + 115} y={270} size={28} anchor="middle">
-            seats
+            seats · 4 per layer
           </Txt>
           <Txt x={RX + 115} y={306} size={24} anchor="middle" color={MUTED}>
             how many: the budget

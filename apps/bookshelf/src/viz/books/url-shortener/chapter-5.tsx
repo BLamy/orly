@@ -59,6 +59,8 @@ const REPS = [920, 1000, 1080].map((x) => ({ x, y: 486 }));
 const STORE = { x: 800, y: 470 };
 const EDGE_X = 200;
 const PLATE = { x: 230, y: 92 };
+// example log lines (made-up), whose monthly counts are the table the job prints
+const LOG_LINES = ['dSUUsvo 2016-01-04', 'x7Rq2Lp 2016-01-09', 'dSUUsvo 2016-01-17', 'M4nv0Yt 2016-01-22'];
 
 const rnd = (k: number) => frac(Math.sin(k * 12.9898 + 78.233) * 43758.5453);
 type P = { x: number; y: number };
@@ -142,26 +144,28 @@ function buildScene() {
 
   // line 4: the write master (camera on the database)
   go(voice.at(4) - 0.1, 1040, 330, 1.45);
-  const wmeter = vis(tl, 'wmeter', voice.on(4, 'four') - 0.1, voice.end(4) + 0.3);
-  const masterLab = vis(tl, 'masterLab', voice.on(4, 'one master') - 0.1, voice.end(4) + 0.3);
+  const W_OFF = voice.at(5) + 0.4; // the write side holds until the camera moves on
+  const wmeter = vis(tl, 'wmeter', voice.on(4, 'four') - 0.1, W_OFF);
+  const masterLab = vis(tl, 'masterLab', voice.on(4, 'one master') - 0.1, W_OFF);
   const standby = run(tl, 'standby', voice.on(4, 'standby') - 0.3, 0.7, ease.pop);
-  const standbyLab = vis(tl, 'standbyLab', voice.on(4, 'standby') - 0.1, voice.end(4) + 0.3);
-  const calm = vis(tl, 'calm', voice.on(4, 'standby') + 0.4, voice.end(4) + 0.3);
-  const shelfLab = vis(tl, 'shelfLab', voice.on(4, 'escalation') - 0.1, voice.end(4) + 0.3);
+  const standbyLab = vis(tl, 'standbyLab', voice.on(4, 'standby') - 0.1, W_OFF);
+  const calm = vis(tl, 'calm', voice.on(4, 'standby') + 0.4, W_OFF);
+  const shelfLab = vis(tl, 'shelfLab', voice.on(4, 'escalation') - 0.1, W_OFF);
   const tiles = ['federation', 'sharding', 'denormalization', 'query tuning'].map((w) =>
-    vis(tl, `tile-${w}`, voice.on(4, w) - 0.1, voice.end(4) + 0.3, 0.5, 0.4),
+    vis(tl, `tile-${w}`, voice.on(4, w) - 0.1, W_OFF, 0.5, 0.4),
   );
 
   // line 5: analytics (camera on the web servers)
-  go(voice.at(5) - 0.2, 610, 490, 1.3);
-  const notRT = vis(tl, 'notRT', voice.on(5, 'realtime') - 0.2, voice.end(5) + 0.3);
-  const mr = vis(tl, 'mr', voice.on(5, 'map reduce') - 0.2, voice.end(5) + 0.3, 0.6);
-  const logs = vis(tl, 'logs', voice.on(5, 'raw') - 0.6, voice.end(5) + 0.3);
+  go(W_OFF + 0.1, 610, 490, 1.3, 1.3);
+  const MR_OFF = voice.at(6) + 0.2;
+  const notRT = vis(tl, 'notRT', voice.on(5, 'realtime') - 0.2, MR_OFF);
+  const mr = vis(tl, 'mr', voice.on(5, 'map reduce') - 0.2, MR_OFF, 0.6);
+  const logs = vis(tl, 'logs', voice.on(5, 'map reduce') - 0.2, MR_OFF);
   const chew = run(tl, 'chew', voice.on(5, 'chews') - 0.1, voice.on(5, 'monthly') - voice.on(5, 'chews') + 0.2, ease.linear);
   const counts = run(tl, 'counts', voice.on(5, 'monthly') - 0.1, 1.0, ease.linear);
 
   // line 6: the janitor (camera on the rows)
-  go(voice.at(6) - 0.2, 1060, 320, 1.45);
+  go(MR_OFF + 0.1, 1060, 320, 1.45, 1.2);
   const rows = vis(tl, 'rows', voice.on(6, 'Expired') - 0.1, voice.end(6) + 0.4, 0.6);
   const janitor = vis(tl, 'janitor', voice.on(6, 'janitor') - 0.1, voice.end(6) + 0.4);
   const sweep = run(tl, 'sweep', voice.on(6, 'periodic') - 0.1, voice.on(6, 'stale') - voice.on(6, 'periodic') + 0.2, ease.linear);
@@ -324,7 +328,7 @@ export function Render({ s }: { s: SceneState }) {
       <Camera {...cam}>
         <CastDefs uid={UID} />
         <Glow uid={UID} kind="gWhite" x={640} y={340} r={640} />
-        <g opacity={1 - 0.72 * dim}>
+        <g opacity={1 - 0.2 * dim} transform={`translate(${28 * dim}, ${136 * dim}) scale(${1 - 0.4 * dim})`}>
 
         {/* ── the load dial ── */}
         {s.get(S.dial) > 0.01 ? (
@@ -372,16 +376,16 @@ export function Render({ s }: { s: SceneState }) {
               { n: 'disk', f: clamp01(bars * 0.9) },
             ].map((b, i) => (
               <g key={b.n}>
-                <rect x={BOX.x + 30} y={BOX.y + 52 + i * 20} width={130} height={12} rx={6} fill="#1a2234" />
-                <rect x={BOX.x + 30} y={BOX.y + 52 + i * 20} width={130 * b.f} height={12} rx={6} fill={mix(TEAL, RED, clamp01(b.f * 1.4 - 0.4))} />
+                <rect x={BOX.x + 30} y={BOX.y + 46 + i * 24} width={130} height={12} rx={6} fill="#1a2234" />
+                <rect x={BOX.x + 30} y={BOX.y + 46 + i * 24} width={130 * b.f} height={12} rx={6} fill={mix(TEAL, RED, clamp01(b.f * 1.4 - 0.4))} />
               </g>
             ))}
           </g>
         ) : null}
         {/* bar names, outside the box so they stay readable */}
-        <Label x={BOX.x + 180} y={BOX.y + 58} text="memory" size={24} color={RED} weight={700} anchor="start" opacity={s.get(S.barLabs)} />
-        <Label x={BOX.x + 180} y={BOX.y + 84} text="CPU" size={24} color={RED} weight={700} anchor="start" opacity={s.get(S.barLabs)} />
-        <Label x={BOX.x + 180} y={BOX.y + 110} text="disk" size={24} color={SOFT} weight={700} anchor="start" opacity={s.get(S.barLabs)} />
+        <Label x={BOX.x + BOX.w / 2 + 14} y={BOX.y + 52} text="memory" size={24} color={RED} weight={700} anchor="start" opacity={s.get(S.barLabs)} />
+        <Label x={BOX.x + BOX.w / 2 + 14} y={BOX.y + 76} text="CPU" size={24} color={RED} weight={700} anchor="start" opacity={s.get(S.barLabs)} />
+        <Label x={BOX.x + BOX.w / 2 + 14} y={BOX.y + 100} text="disk" size={24} color={SOFT} weight={700} anchor="start" opacity={s.get(S.barLabs)} />
 
         {/* ── the loop ── */}
         {s.get(S.loop) > 0.01 && s.get(S.loopOff) < 0.999 ? (
@@ -452,7 +456,7 @@ export function Render({ s }: { s: SceneState }) {
           );
           return els;
         })()}
-        <Label x={dbX} y={dbY + 66} text={s.get(S.masterLab) > 0.01 ? 'one master' : 'database'} size={24} color={TEAL} weight={700} opacity={s.get(S.dbLab) * (s.get(S.masterLab) > 0.01 ? 1 : wide)} />
+        <Label x={dbX} y={dbY + lerp(-66, 66, lift)} text={s.get(S.masterLab) > 0.01 ? 'one master' : 'database'} size={24} color={TEAL} weight={700} opacity={s.get(S.dbLab) * (s.get(S.masterLab) > 0.01 ? 1 : wide)} />
         <Label x={REPS[1].x} y={REPS[1].y + 52} text="read replicas" size={24} color={TEAL} weight={700} opacity={s.get(S.repLab) * wide} />
 
         {/* ── the object store ── */}
@@ -482,8 +486,8 @@ export function Render({ s }: { s: SceneState }) {
           const y = 250 + i * 50;
           return (
             <g key={w} opacity={op}>
-              <rect x={x - 84} y={y - 19} width={168} height={38} rx={8} fill="#1a2030" stroke="#5f6b80" strokeWidth={1.5} strokeDasharray="5 4" />
-              <Label x={x} y={y + 1} text={w === 'query tuning' ? 'SQL tuning' : w} size={18} color={SOFT} weight={700} />
+              <rect x={x - 92} y={y - 21} width={184} height={42} rx={8} fill="#1a2030" stroke="#7a879c" strokeWidth={1.5} strokeDasharray="5 4" />
+              <Label x={x} y={y + 1} text={w === 'query tuning' ? 'SQL tuning' : w} size={20} color={SOFT} weight={700} />
             </g>
           );
         })}
@@ -493,11 +497,13 @@ export function Render({ s }: { s: SceneState }) {
         {/* ── line 5: page views, counted once a month ── */}
         {s.get(S.logs) > 0.01 ? (
           <g opacity={s.get(S.logs)}>
-            {Array.from({ length: 6 }, (_, i) => {
-              const eaten = clamp01(s.get(S.chew) * 6 - (5 - i));
-              return <rect key={i} x={360 + eaten * 120} y={560 + i * 12} width={lerp(90, 20, eaten)} height={6} rx={3} fill="#9fb0cc" opacity={1 - eaten} />;
+            <Label x={300} y={548} text="web server logs" size={18} color={SOFT} weight={600} />
+            {LOG_LINES.map((t, i) => {
+              const eaten = smooth(clamp01(s.get(S.chew) * 4.4 - i * 1.1));
+              return (
+                <Label key={t} x={lerp(220, 430, eaten)} y={lerp(578 + i * 24, 592, eaten)} text={t} size={17} family={mono} weight={600} color="#c9d4e6" anchor="start" opacity={1 - Math.sqrt(eaten)} />
+              );
             })}
-            <Label x={420} y={656} text="web server logs" size={18} color={SOFT} weight={600} />
           </g>
         ) : null}
         {s.get(S.mr) > 0.01 ? (
@@ -512,9 +518,9 @@ export function Render({ s }: { s: SceneState }) {
         {['(2016-01, dSUUsvo), 2', '(2016-01, x7Rq2Lp), 1', '(2016-01, M4nv0Yt), 1'].map((t, i) => {
           const u = clamp01(s.get(S.counts) * 3.2 - i);
           if (u <= 0.01) return null;
-          return <Label key={t} x={lerp(680, 694, u)} y={566 + i * 26} text={t} size={18} family={mono} weight={700} color={i === 0 ? GREEN_LIT : '#e2e8f0'} anchor="start" opacity={u * s.get(S.mr)} />;
+          return <Label key={t} x={lerp(680, 694, u)} y={566 + i * 28} text={t} size={20} family={mono} weight={700} color={i === 0 ? GREEN_LIT : '#e2e8f0'} anchor="start" opacity={u * s.get(S.mr)} />;
         })}
-        <Label x={800} y={648} text="an example" size={17} color={SOFT} weight={500} opacity={clamp01(s.get(S.counts) * 3) * s.get(S.mr)} />
+        <Label x={694} y={652} text="an example" size={17} color={SOFT} weight={500} anchor="start" opacity={Math.max(s.get(S.logs), clamp01(s.get(S.counts) * 3)) * s.get(S.mr)} />
 
         {/* ── line 6: the janitor ── */}
         {s.get(S.rows) > 0.01 ? (
@@ -569,9 +575,9 @@ export function Render({ s }: { s: SceneState }) {
         <Label x={STORE.x - 30} y={STORE.y + 76} text="content: object store" size={30} color={BLUE_LIT} weight={700} opacity={s.get(S.sContent) * keep} />
         <Label x={760} y={150} text="hot reads: memory and edge" size={30} color={MEM} weight={700} opacity={s.get(S.sHot) * keep} />
 
-        </g>
         <LinkPlate uid={UID} x={PLATE.x} y={PLATE.y} slot={38} opacity={s.get(S.sName)} glow={0.8 + 0.8 * s.get(S.solved)} />
         {s.get(S.solved) > 0.01 ? <Tick x={PLATE.x + 190} y={PLATE.y} s={22} draw={s.get(S.solved)} /> : null}
+        </g>
       </Camera>
 
       {/* ── line 9: the four words, on the stage itself ── */}
@@ -581,7 +587,7 @@ export function Render({ s }: { s: SceneState }) {
         { t: 'cache the reads', p: s.get(S.t2) },
         { t: 'know what breaks first', p: s.get(S.t3) },
       ].map((w, i) => (
-        <Label key={w.t} x={640} y={lerp(206, 196, smooth(w.p)) + i * 74} text={w.t} size={40} weight={800} color={i === 3 ? AMBER : '#f1f5f9'} opacity={w.p} />
+        <Label key={w.t} x={1010} y={lerp(216, 206, smooth(w.p)) + i * 70} text={w.t} size={40} weight={800} color={i === 3 ? AMBER : '#f1f5f9'} opacity={w.p} />
       ))}
     </g>
   );

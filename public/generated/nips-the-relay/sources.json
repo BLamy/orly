@@ -1,0 +1,945 @@
+{
+ "version": 1,
+ "slug": "nips-the-relay",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Front Door",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A relay is a websocket endpoint, and NIP-11 serves the relay's information document over plain HTTP at the same address.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-01, relays",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "109",
+       "quote": "Relays expose a websocket endpoint to which clients can connect"
+      },
+      {
+       "label": "NIP-11, opening paragraph",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "9",
+       "quote": "This is made available as a JSON document over HTTP, on the same URI as the relay's websocket"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "A client can send an HTTP request with an Accept header of application/nostr+json to the relay's websocket address, and the relay should answer with a JSON document.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-11, opening paragraph",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "11",
+       "quote": "When a relay receives an HTTP(s) request with an Accept header of application/nostr+json to a URI supporting WebSocket upgrades, they SHOULD return a document"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The NIP-11 relay information document is a JSON file in which the relay supplies metadata about itself to clients.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-11, title",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "4",
+       "quote": "Relay Information Document"
+      },
+      {
+       "label": "NIP-11, opening paragraph",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "9",
+       "quote": "Relays may provide server metadata to clients to inform them of capabilities"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The top half is identity: a name, a description, and an administrator public key. You can message that operator, though they needn't answer.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-11, Pubkey",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "59",
+       "quote": "this provides clients with a recommended address to send encrypted direct messages"
+      },
+      {
+       "label": "NIP-11, Pubkey",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "61",
+       "quote": "Relay operators have no obligation to respond to direct messages"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Supported nips is the menu. Each number is one protocol proposal this relay actually implements — and this particular menu happens to be the table of contents of this book.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-11, Supported NIPs",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "73",
+       "quote": "This field is an array of the integer identifiers of NIPs that are implemented in the relay"
+      },
+      {
+       "label": "supported_nips array of the nostr.wine example relay: NIP numbers 40, 42, 50",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "212",
+       "quote": "\"supported_nips\": [ 1, 2, 4, 9, 11, 40, 42, 50, 70, 77 ]"
+      },
+      {
+       "label": "supported_nips array of the nostr.land example relay: NIP number 65",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "224",
+       "quote": "\"supported_nips\": [ 1, 2, 4, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 27, 28, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 42, 44, 46, 47, 48, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 64, 65, 68, 69, 71, 72, 73, 75, 78, 84, 88, 89, 90, 92, 99 ]"
+      },
+      {
+       "label": "title of NIP-45 (the number 45): Event Counts",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "9",
+       "quote": "Event Counts"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The NIP-11 limitation object has fields for a subscription cap, a clamp on filter limits, a byte cap on messages, and flags for payment and authentication.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-11, max_subscriptions",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "123-124",
+       "quote": "total number of subscriptions that may be active on a single websocket connection to this relay"
+      },
+      {
+       "label": "NIP-11, max_limit",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "129",
+       "quote": "the relay server will clamp each filter's limit value to this number"
+      },
+      {
+       "label": "NIP-11, max_message_length",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "117",
+       "quote": "the maximum number of bytes for incoming JSON"
+      },
+      {
+       "label": "NIP-11, payment_required",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "149",
+       "quote": "this relay requires payment before a new connection may perform any action"
+      },
+      {
+       "label": "example limitation object, max_limit 5000",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "101",
+       "quote": "\"max_limit\": 5000,"
+      },
+      {
+       "label": "max_limit field description",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "129",
+       "quote": "the relay server will clamp each filter's `limit` value to this number"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "NIP-11 leaves every field optional and sets no check on the relay's answers, so the document is only what the relay says about itself.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-11, opening structure",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "29",
+       "quote": "Any field may be omitted, and clients MUST ignore any additional fields they do not understand"
+      },
+      {
+       "label": "NIP-11, opening paragraph",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "9",
+       "quote": "Relays may provide server metadata to clients to inform them of capabilities"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Prove It Is You",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "NIP-42 lets a relay limit access to DMs or paid subscriptions, and then it needs to authenticate the client.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-42, Motivation",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "16",
+       "quote": "A relay may limit access to kind: 4 DMs to only the parties involved in the chat exchange"
+      },
+      {
+       "label": "NIP-42, Motivation",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "17",
+       "quote": "A relay may limit subscriptions of any kind to paying users or users whitelisted through any other means, and require authentication"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Ask for someone else's messages and the answer comes back closed, with a prefix a machine can read: auth required. Not an error. An invitation.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-42, OK and CLOSED prefixes",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "58",
+       "quote": "for when a client has not performed AUTH and the relay requires that to fulfill the query or write the event"
+      },
+      {
+       "label": "NIP-01, CLOSED",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "180",
+       "quote": "CLOSED messages MUST be sent in response to a REQ when the relay refuses to fulfill it"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "NIP-42 has the relay send an AUTH challenge string, which is valid only for the duration of that connection.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-42, Protocol flow",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "63",
+       "quote": "The challenge is valid for the duration of the connection or until another challenge is sent by the relay"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The client answers with the strangest event in nostr: kind twenty-two thousand two hundred forty-two. It is ephemeral — not meant to be stored, never broadcast. Its only job is to be signed.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "98",
+       "quote": "events are ephemeral, which means they are not expected to be stored by relays"
+      },
+      {
+       "label": "NIP-42, Canonical authentication event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "41",
+       "quote": "The signed event is an ephemeral event not meant to be published or queried"
+      },
+      {
+       "label": "NIP-42, Canonical authentication event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "41",
+       "quote": "Relays MUST exclude kind: 22242 events from being broadcasted to any client"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "NIP-42 requires the relay tag to match the relay's URL and the challenge tag to echo the challenge the relay sent, so one proof is tied to one relay and one connection.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-42, Canonical authentication event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "41",
+       "quote": "it should have at least two tags, one for the relay URL and one for the challenge string as received from the relay"
+      },
+      {
+       "label": "NIP-42, Signed Event Verification",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "113",
+       "quote": "that the \"challenge\" tag matches the challenge sent before"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "NIP-42 requires relays to check that the AUTH event's created_at is close to the current time, for example within about ten minutes.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-42, Signed Event Verification",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "112",
+       "quote": "the event created_at is close (e.g. within 10 minutes) of the current time"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A relay checks the AUTH event against NIP-42's conditions, and once it passes, the authenticated session lasts for the duration of the connection.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-42, Signed Event Verification",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "109",
+       "quote": "To verify AUTH messages, relays must ensure"
+      },
+      {
+       "label": "NIP-42, Protocol flow",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "63",
+       "quote": "the authenticated session is valid afterwards for the duration of the connection"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "NIP-42 defines the restricted prefix for a client that has authenticated but whose key is still not allowed.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-42, OK and CLOSED prefixes",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "59",
+       "quote": "for when a client has already performed AUTH but the key used to perform it is still not allowed by the relay"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "No cookies, no passwords, no session tokens to steal. The same keypair that signs your notes signs your way through the door.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-42, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "9",
+       "quote": "This NIP defines a way for clients to authenticate to relays by signing an ephemeral event"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Ask Without Downloading",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Suppose you only want a number. How many reacted to this note? The basic protocol has one answer: subscribe, and let the relay pour every single matching event over the wire.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-45, Motivation",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "13",
+       "quote": "a client must query all kind-3 events referring to a given pubkey only to count them"
+      },
+      {
+       "label": "NIP-01, REQ",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "137",
+       "quote": "Upon receiving a REQ message, the relay SHOULD return events that match the filter"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Counting matching events by download means receiving every one of them, and NIP-45 adds the COUNT verb so a relay can return only the number.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-45, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "9",
+       "quote": "Relays may support the verb COUNT, which provides a mechanism for obtaining event counts"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "COUNT takes the same filters as a REQ, and the relay answers with a single count object.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-45, Filters and return values",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "17",
+       "quote": "This NIP defines the verb COUNT, which accepts a query id and filters as specified in"
+      },
+      {
+       "label": "NIP-45, Filters and return values",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "23",
+       "quote": "Counts are returned using a COUNT response in the form"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "For big numbers, honesty gets a field of its own: approximate, true. A relay counting ninety-three million events may be estimating, and it can say so.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-45, Filters and return values",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "24",
+       "quote": "it MAY indicate it in the response with approximate key"
+      },
+      {
+       "label": "NIP-45, Filters and return values",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "23",
+       "quote": "Relays may use probabilistic counts to reduce compute requirements"
+      },
+      {
+       "label": "Approximate-count example: the count value and its approximate flag",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "128",
+       "quote": "[\"COUNT\", <query_id>, {\"count\": 93412452, \"approximate\": true}]"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Counting across relays has a trick. Relays that support it send a small sketch of who they saw. Sketches merge into a reasonable estimate, without double-counting anyone.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-45, HyperLogLog",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "34",
+       "quote": "Relays may return an HyperLogLog value together with the count"
+      },
+      {
+       "label": "NIP-45, Client-side usage",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "106",
+       "quote": "of these, only B and C support HLL responses"
+      },
+      {
+       "label": "NIP-45, HyperLogLog",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "55",
+       "quote": "these HLL values received from different relays can be merged"
+      },
+      {
+       "label": "NIP-45, HyperLogLog",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "40",
+       "quote": "yielding a reasonable estimate of reaction counts"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "NIP-50 adds a search field to REQ filters, and relays should match it against event content.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-50, search filter field",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "50.md",
+       "lines": "17",
+       "quote": "A new search field is introduced for REQ messages from clients"
+      },
+      {
+       "label": "NIP-50, search filter field",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "50.md",
+       "lines": "26",
+       "quote": "Relays SHOULD perform matching against content event field"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "NIP-50 asks relays to order search results by match quality rather than created_at, and to apply the limit after that sort.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-50, search filter field",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "50.md",
+       "lines": "29",
+       "quote": "Results SHOULD be returned in descending order by quality of search result"
+      },
+      {
+       "label": "NIP-50, search filter field",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "50.md",
+       "lines": "30",
+       "quote": "The limit filter SHOULD be applied after sorting by matching score"
+      },
+      {
+       "label": "NIP-50, search filter field",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "50.md",
+       "lines": "30",
+       "quote": "not by the usual .created_at"
+      },
+      {
+       "label": "NIP-01, REQ limit",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "151",
+       "quote": "ordered by the created_at. Newer events should appear first"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "NIP-50 lets a search string carry key:value extensions, and relays should ignore the extensions they do not support.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-50, Extensions",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "50.md",
+       "lines": "31-32",
+       "quote": "relays SHOULD ignore extensions they don't support"
+      },
+      {
+       "label": "NIP-50, Extensions",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "50.md",
+       "lines": "50",
+       "quote": "Relay MAY support these extensions"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "One small verb and one filter word, one theme: ask the relay for the answer, not the raw material to compute it yourself.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-45, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "45.md",
+       "lines": "9",
+       "quote": "Relays may support the verb COUNT"
+      },
+      {
+       "label": "NIP-50, search filter field",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "50.md",
+       "lines": "17",
+       "quote": "A new search field is introduced for REQ messages from clients"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Asking to Forget",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "A NIP-40 event carries an expiration tag holding a unix timestamp in seconds, after which the event should be considered expired.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-40, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "40.md",
+       "lines": "9",
+       "quote": "The expiration tag enables users to specify a unix timestamp at which the message SHOULD be considered expired"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A relay that honors NIP-40 should delete an expired event and should not send it to clients, though it may keep the event stored for a while.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-40, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "40.md",
+       "lines": "9",
+       "quote": "SHOULD be deleted by relays"
+      },
+      {
+       "label": "NIP-40, Relay Behavior",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "40.md",
+       "lines": "47",
+       "quote": "Relays SHOULD NOT send expired events to clients, even if they are stored"
+      },
+      {
+       "label": "NIP-40, Relay Behavior",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "40.md",
+       "lines": "46",
+       "quote": "Relays MAY NOT delete expired messages immediately on expiration and MAY persist them indefinitely"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "NIPs are optional and clients should not send expiration events to relays that lack NIP-40, so a relay that never implemented it breaks no rule.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIPs README",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "README.md",
+       "lines": "7",
+       "quote": "Nothing forces any software to implement any NIP"
+      },
+      {
+       "label": "NIP-40, Client Behavior",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "40.md",
+       "lines": "39",
+       "quote": "Clients SHOULD NOT send expiration events to relays that do not support this NIP"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A kind 5 deletion request lists the events in e tags, should name their kinds in k tags, and may give a reason in its content.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-09, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "09.md",
+       "lines": "9",
+       "quote": "a list of one or more e or a tags, each referencing an event the author is requesting to be deleted"
+      },
+      {
+       "label": "NIP-09, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "09.md",
+       "lines": "9",
+       "quote": "Deletion requests SHOULD include a k tag for the kind of each event being requested for deletion"
+      },
+      {
+       "label": "NIP-09, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "09.md",
+       "lines": "11",
+       "quote": "The event's content field MAY contain a text note describing the reason for the deletion request"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A relay that gets it should delete events signed by the same key. Clients must check that too, since relays often can't. You can only unsay what you said.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-09, Relay Usage",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "09.md",
+       "lines": "31",
+       "quote": "Relays SHOULD delete or stop publishing any referenced events that have an identical pubkey as the deletion request"
+      },
+      {
+       "label": "NIP-09, Client Usage",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "09.md",
+       "lines": "41",
+       "quote": "A client MUST validate that each event pubkey referenced in the e tag of the deletion request is identical to the deletion request pubkey"
+      },
+      {
+       "label": "NIP-09, Client Usage",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "09.md",
+       "lines": "41",
+       "quote": "Relays can not, in general, perform this validation and should not be treated as authoritative"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Here's the twist: the relay should delete the note but should keep the deletion request indefinitely. Clients may hold copies already.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-09, deletion request events",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "09.md",
+       "lines": "33",
+       "quote": "Relays SHOULD continue to publish/share the deletion request events indefinitely, as clients may already have the event that's intended to be deleted"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "NIP-09 says deletion cannot be guaranteed, because it is impossible to delete events from all relays and clients, so a deletion request is only a request.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-09, Client Usage",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "09.md",
+       "lines": "45",
+       "quote": "their request for deletion does not guarantee deletion because it is impossible to delete events from all relays and clients"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "NIP-40 warns that expiring events can still be downloaded, and NIP-09 says deletion cannot reach every relay, so publishing is effectively permanent.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-40, Warning",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "40.md",
+       "lines": "58",
+       "quote": "The events could be downloaded by third parties as they are publicly accessible all the time on the relays"
+      },
+      {
+       "label": "NIP-09, Client Usage",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "09.md",
+       "lines": "45",
+       "quote": "it is impossible to delete events from all relays and clients"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "No Center",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "NIP-65 defines kind 10002, a replaceable event of r tags that says where a user writes and where a user reads mentions.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-65, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "65.md",
+       "lines": "9",
+       "quote": "Defines a replaceable event using kind:10002 to advertise relays where the user generally writes to and relays where the user generally reads mentions"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "A NIP-65 relay list holds r tags with an optional read or write marker, and a tag with no marker counts as both read and write.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-65, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "65.md",
+       "lines": "11",
+       "quote": "The event MUST include a list of r tags with relay URLs as value and an optional read or write marker"
+      },
+      {
+       "label": "NIP-65, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "65.md",
+       "lines": "11",
+       "quote": "If the marker is omitted, the relay is both read and write"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Alice's list has two r tags marked write and one marked read, so it names two outboxes and one inbox.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-65, opening",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "65.md",
+       "lines": "9",
+       "quote": "advertise relays where the user generally writes to and relays where the user generally reads mentions"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "NIP-65 says clients should fetch a user's events from that user's write relays.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-65, routing",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "65.md",
+       "lines": "27",
+       "quote": "When downloading events from a user, clients SHOULD use the write relays of that user"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "NIP-65 says a note that tags a user should be sent to that user's read relays.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-65, routing",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "65.md",
+       "lines": "29",
+       "quote": "When downloading events about a user, where the user was tagged (mentioned), clients SHOULD use the user's read relays"
+      },
+      {
+       "label": "NIP-65, publishing",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "65.md",
+       "lines": "34",
+       "quote": "Send the event to all read relays of each tagged user"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "And when you publish, you fan out: your own write relays get the note, and every mentioned person's read relay gets a copy. The relay list event travels to as many relays as viable, so everyone can find the doors.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-65, Discoverability",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "65.md",
+       "lines": "43",
+       "quote": "Clients SHOULD spread an author's kind:10002 event to as many relays as viable"
+      },
+      {
+       "label": "NIP-65, publishing",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "65.md",
+       "lines": "35",
+       "quote": "Send the author's kind:10002 event to all relays the event was published to"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "NIP-65 advises clients to guide users to keep the list to two to four relays per category.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-65, Size",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "65.md",
+       "lines": "39",
+       "quote": "Clients SHOULD guide users to keep kind:10002 lists small (2-4 relays of each category)"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Fold the network back into the list: no home server, and no directory everyone must use. Three tags tell clients where to go.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-65, Discoverability",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "65.md",
+       "lines": "43",
+       "quote": "serve naturally as well-known public indexers for these relay lists"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
