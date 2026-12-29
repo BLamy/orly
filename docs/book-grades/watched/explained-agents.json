@@ -1,0 +1,462 @@
+{
+ "slug": "explained-agents",
+ "title": "Agents",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "69f5bc862c78f6f0",
+ "watchedAt": "2026-12-29T16:33:26.049Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 4,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 8.5,
+  "story": 8,
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.94,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers check out: the 4-queens search makes 26 placements and 4 retreats (ch2 1:16), I re-derived both by hand; 258 steps (ch3 0:27); 35.8% formula vs 36.5% simulated and 82% at 99% per step (ch4); 42.01 km and 93.6% vs 93.3% (ch5 1:15). The weak spots are ch3 0:53, where 2,594,500 sums 490×i for i=1 to 100, which contradicts the narration's 'step a hundred re-reads ninety nine' (that rule gives 2,545,500, about 2.55 million, not 'two point six'), and ch4 1:36, where 'no better than its tools' ignores the model's own knowledge as a second source of information.",
+  "depth": "Real mechanisms are explained: backtracking on a worked 4-queens tree, re-reading cost with the caching price, compounding failure, a poisoned observation, a proxy gamed by a checker, and precision against base rate. It is held back by ch4 0:12 to 0:24: the 36% depends on each step being independent, which the screen states but the book never tests, even though its own poisoned lookup (ch4 1:08 to 1:37) is a correlated failure. Ch5 0:00 to 0:14 also asserts that believing bad news 'costs almost nothing' without arguing it.",
+  "clarity": "Terms are defined on screen before or as they are used (token, context window, observation, proxy, base rate, embedding). Lines are short and speakable, and each chapter carries one idea per beat. The ch1 'minus' that goes missing at 1:30 is the only clarity gap in the arithmetic, and the rest of the arithmetic is spoken in full.",
+  "story": "The thread is strong. 'Which rover drove farther?' is answered in ch1, reused as the poisoned input in ch4 ('42.01 km, certain'), and ch5 closes the arc by returning to the series' first line. Chapters 2 and 3 do not come back to the rover, so they read as self-contained. The ch5 close ('a machine, not a mood, deciding which is which') is a line a viewer would repeat.",
+  "visual": "Most frames carry the idea: the loop diagram, the queens tree with its retreat counter, the link chain with its counter, the scales and the critic in ch5. The weak spots are ch3 0:59 to 1:07 (the large 2,594,500 readout runs across the chart's y-axis), ch3 0:45 to 0:55 (labels sit over the bars), ch4 1:08 to 1:47 (the tool quality and answer quality bars have no scale), and ch5 1:53 (check marks with no key).",
+  "sync": "Measured lags are 0.1 to 0.8 s, and no number appears before it is spoken. The counters and charts land on their words: 'retreats' at ch2 0:48, 'full at step 258' at ch3 0:30, '0.36' at ch4 0:23, and '2,594,500' at ch3 0:57. It is held back by ch3 1:54, where 'summarize' appears on screen but is never named in the narration, and by the ch1 pill that is still on screen for the first second of ch2.",
+  "sound": "Pace is in band (136–145 wpm per chapter, 107–174 by line) at about -17 LUFS on every chapter, and numbers are spoken as words ('forty five point one six kilometers'). It is held back by one dropped word in the key arithmetic line (ch1 1:30–1:37): 'minus' is lost, so the ear hears '45.16 38.16'. 'METR' is also said unexpanded at ch4 1:47.",
+  "curiosity": "Each chapter leaves a usable model: 'the intelligence is the model; the agency is the wiring around it', 'a plan is a hypothesis, not a contract', and 'a claim weighs what it costs you if it is false'. The poisoned '42.01 km, certain' makes you ask what checks the checker. It stops short of showing an actual trace or code, so the pull to go and read the code is weak."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "A 'from memory' stamp appears under the fetched 45.16 km (frames at 69.3 s and 70 s) at the moment the narrator says 'That number was not remembered'. For about a second, the picture contradicts the point the chapter is making.",
+   "fix": "Drop the stamp, or show a struck-through 'from memory' before the fetched value appears, never on the value itself.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "The 'from memory' stamp appears under the freshly fetched 45.16 km while the narrator says 'That number was not remembered'. For about a second the picture labels the key evidence as memory, which contradicts the chapter's point.",
+   "fix": "Show the 'from memory' stamp only on the predicted answer, or swap it for 'fetched' on the lookup result before the narration reaches that line.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:30",
+   "severity": "major",
+   "problem": "'Swap the labels and this is agent planning' presents backtracking as how ReAct agents plan. ReAct has no built-in retreat; the only sourced claim is that it can 'create, maintain and adjust' plans. A viewer will leave believing agents backtrack.",
+   "fix": "Say the search is an analogy and that ReAct does not retreat on its own. Then present the repeated-steps failure at 1:43 as what happens when there is no retreat.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The on-screen total 2,594,500 sums 490×i for i = 1 to 100, so step 100 re-reads 100 steps of history. The narration says step 100 re-reads 99, which gives 2,545,500 (about 2.55 million, not 'two point six'). The '9× fewer' ratio also compares full-transcript reads with retrieval reads plus writes.",
+   "fix": "Use 490×(i−1) and say 'about 2.55 million', so the ratio becomes about 8.8×. Or state the convention, such as 'each step re-reads the transcript up to and including that step'. Compare like with like (reads only, or reads plus writes for both).",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:12",
+   "severity": "major",
+   "problem": "The headline 'about a third finish' (36%) depends on each step being independent at a fixed 95%. The screen says 'independent', but the book never says what happens when failures are correlated, although its own poisoned lookup in ch4 1:08 to 1:37 is exactly that kind of failure. A viewer takes 36% as a property of agents, not of this model.",
+   "fix": "Add a beat after the 36% chart: independence is an assumption; a shared bad tool or a poisoned observation breaks it, and then the number can move either way. Say that 36% is a clean-room figure, and tie it to the poisoned lookup.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "'A loop that believes its tools is grounded no better than its tools' is overstated. The data-processing inequality limits information that comes only through observations, but the model's own pretrained knowledge is a second channel. The book itself warns about that channel in ch1.",
+   "fix": "Say the answer is no better grounded than the observations it relies on, and add that the model's memory is a separate, unverified source of error that the loop does not check.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:03",
+   "severity": "major",
+   "problem": "The closing line says 'a model learned to predict the next token. It learned attention, training, retrieval, alignment, evaluation, inference'. That presents earlier-book topics as things the model learned (attention is an architecture) and leans on books the viewer may not have seen.",
+   "fix": "Say 'Earlier books in this series covered attention, training, retrieval, alignment, evaluation and inference. This one is about acting.'",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The stage says 'Opportunity, by 7 km so far' (1:39), because Curiosity is still driving. The narration says 'is seven kilometers' and calls the result a grounded answer, with no 'so far'.",
+   "fix": "Say 'seven kilometers so far' in the narration, to match the screen and the moving total.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The speech-to-text output reads '45.16 38.16', so the word 'minus' is missing from the one line that does the subtraction. It may be a transcription artifact, but if the voice dropped it, the key step is unclear.",
+   "fix": "Check the take. If the voice says 'minus', fix the transcription; if not, re-record the line.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The arithmetic line lost its operator in the recording: 'forty five point one six minus thirty eight point one six' came out as '45.16 38.16'. The one line where the subtraction happens is the one the ear cannot follow.",
+   "fix": "Re-record line 6 and check that 'minus' survives.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "'Opportunity, by 7 km so far' compares Opportunity's 2019 total with Curiosity's total, which is still rising. The book never says that Curiosity passes 45.16 km after another 7 km, so the 'so far' hedge carries the whole caveat.",
+   "fix": "Add one line: 'Curiosity is still driving; another 7 km and it passes Opportunity.'",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "Speech-to-text slip: 'minus' is dropped from 'forty five point one six minus thirty eight point one six', so the spoken arithmetic reads as '45.16 38.16'.",
+   "fix": "Re-record that clause with a clear 'minus', or add a short pause before 'minus' so it is not swallowed.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The 'Opportunity, by 7 km' pill from the end of ch1 is still on screen for the first second of ch2, which reads as a leftover.",
+   "fix": "Clear the stage at the start of each chapter, or fade the previous chapter's pill out before the new chapter begins.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "The ReAct paper reports that the model repetitively generates its previous thoughts and actions. 'New steps pile onto a dead branch' is the book's own analogy, presented as if it were ReAct's mechanism.",
+   "fix": "Mark the branch image as an analogy, for example 'think of it as piling steps onto a dead branch'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The previous chapter's 'Opportunity, by 7 km' pill is still visible at the top of the stage for about one second at the start of chapter 2.",
+   "fix": "Clear the stage before the chapter's first frame, or fade the pill out during the last second of chapter 1.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The '4⁴ = 256 full boards' label sits partly under the board's top edge, so part of the caption is clipped.",
+   "fix": "Move the label above the board or shrink the board so the caption is fully visible.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The voice states 'the window holds a hundred twenty eight thousand' as if it were a fact about agents. The screen says 'an example agent: made-up sizes', which the voice never says.",
+   "fix": "Say 'an example agent with a 128,000-token window' in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "Line 3 is tagged 'verified', but its quotes (pricing, and ReAct's 'the context to the agent') do not state that per-step re-reading grows quadratically. The quadratic claim is the book's own arithmetic.",
+   "fix": "Tag the line 'inferred' as line 4 is, and cite the pricing source only for the per-token cost.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "'Nine times fewer tokens' is spoken flatly, while the screen adds 'in this toy'. The ratio also uses different bases: the full transcript counts prompt reads only, while retrieval counts reads plus 400 written tokens per step. On reads alone the ratio is about ten.",
+   "fix": "Say 'in this toy' aloud, and state the ratio on one basis (for example 'about ten times on reads alone').",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The caching argument omits cache writes, which the sources list at 1.25 times the base price. It also ignores that the retrieved memories change the prompt every step, which can break the cache prefix the argument depends on.",
+   "fix": "Add one sentence on cache writes and on the changing retrieved block, or qualify 'the bill shrinks less' as assuming the transcript prefix stays cached.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:54",
+   "severity": "minor",
+   "problem": "The middle option 'summarize: a fresh window from a summary' appears on screen, but the narration never names it. The line 'production agents live somewhere on that line' leaves the middle point unexplained.",
+   "fix": "Name summarization in the narration, for example 'or summarize the old window and start a fresh one'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The large '2,594,500' readout sits across the chart's y-axis at 0:59 to 1:07. The labels 'step 10 re-reads 9' and 'tokens processed grow with n²' (0:45 to 0:55) sit over the green bars, which hurts legibility.",
+   "fix": "Move the readout clear of the axis, and place the chart labels on an unfilled band above the bars.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "'step 10 re-reads 9' and 'tokens processed grow with n²' are drawn over the green bars. Contrast is low, and the n² label is hard to read.",
+   "fix": "Put the labels above the plot or on a dark plate.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'An agent has exactly one working memory: the context window' is contradicted by the memory store the chapter introduces at 1:11.",
+   "fix": "Say 'the model can only use what is in its context window; anything else has to be fetched back into it.'",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The retrieval line is labelled 'flat tokens' on the chart and 'can miss' on the slider, but the narration says retrieval costs 'linearly', and the drawn line rises steadily.",
+   "fix": "Label it 'linear, capped per step' or 'grows with steps, not n²' so the picture and the voice describe the same curve.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:54",
+   "severity": "minor",
+   "problem": "A third option, 'summarize: a fresh window from a summary', appears on the slider while the narration covers only keep-everything and retrieve. The viewer sees a concept the book never explains.",
+   "fix": "Either narrate summarization in one sentence with the source (compaction), or remove the marker until the book covers it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "Line 7 cites the data processing inequality for 'no better than its tools'. The theorem bounds information about a source; it does not say a wrong value cannot be reported with confidence. The viewer may take the theorem as the proof.",
+   "fix": "Keep the poisoned-value example as the evidence and drop the theorem, or say plainly that it is an analogy.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Excellent, by model standards' is asserted with no source.",
+   "fix": "Cut the claim, or cite a benchmark that shows a 95% per-step rate is strong.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "'METR' is said with no expansion or pronunciation cue on first mention.",
+   "fix": "Say 'the group METR' or spell it out once.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:58",
+   "severity": "minor",
+   "problem": "The magnifier icon sits on top of 'passed' in the checker box from about 115 s to 121 s, hiding the word the narration names.",
+   "fix": "Move the magnifier to the box edge or run it beside the word, not over it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "A grey rectangle crosses the chart as the corrupted-lookup card comes in (68 s).",
+   "fix": "Fade the chart out before the card fades in, or remove the overlay.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The 36% formula assumes each step is independent, and the stage says so. The book never flags that real failures correlate, which a demanding reader would expect to see as a contested assumption.",
+   "fix": "Add one line after the formula saying that real steps often fail together, so the 36% is a baseline rather than a forecast.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "'METR' and 'MT-Bench' (ch5 1:48) are acronyms the voice must read aloud, and the script gives no pronunciation guidance, so the TTS or narrator may stumble.",
+   "fix": "Write the spoken form in the script, for example 'M-E-T-R' or 'meter', and say 'em-tee bench' for MT-Bench.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The narration says 'a few red dots slip through', but the screen at 1:20 says '210 false accepted'. That is about one accepted claim in fifteen, which is more than 'a few'.",
+   "fix": "Say what the number means: 'about one accepted claim in fifteen is still false'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:53",
+   "severity": "minor",
+   "problem": "The check marks beside 'position' and 'verbosity' have no key. They read as 'fixed' or 'verified', the opposite of the point the narration makes about biases.",
+   "fix": "Add a key to the marks, or remove them; if they mean the mitigated biases, say so in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Believing it costs almost nothing' when an agent says something is broken is asserted without argument. A false alarm can still trigger a rollback or wasted work, so the premise is stronger than the book shows.",
+   "fix": "Qualify it: 'cheap compared with shipping a false success', and say what a false alarm costs.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'A few red dots slip through' understates the stage, which shows 210 false claims among 3,148 accepted (about 6.7%). Calling the pile 'almost clean' while the on-screen count is 210 is a soft mismatch.",
+   "fix": "Say 'about one accepted claim in fifteen is still false' and keep the 210 on screen, so the voice and the number agree.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4 at 1:29–1:37. The chapter-one subtraction runs again on the corrupted 3.15 km and stamps 'Opportunity, by 42.01 km' as 'certain', with 'true answer: 7.00 km' beside it and 'input ✗ / arithmetic ✓' marked. The first book's trail turns into the failure on one card, and the picture shows the split between a correct sum and a wrong input.",
+ "confidence": "High on visual, sync and the arithmetic: I read every page and per-second sheet, traced the queens search by hand, and recomputed the token, probability and precision figures. Medium on sound: I judged it from the measured pace, the loudness figures and the slips list, not by listening. I took the quotes as given and did not open the cited papers, so source fidelity is judged only from the quoted text. I did not read the grader-*.jsonl files in the folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 8.5,
+   "depth": 7.5,
+   "clarity": 8.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 8.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The arithmetic holds when I check it: the 26 placements and 4 backtracks in ch2 0:53 to 1:31 (I re-ran the search by hand), 0.95^20 = 0.358 in ch4 0:24, 45.16 - 3.15 = 42.01 in ch4 1:28, 93.6% and 93.3% in ch5 1:22, and 2,594,500 against 289,000 tokens in ch3 1:28. The NASA and Wikipedia quotes support their lines. It is held back by ch3 0:37 (tagged verified, but the quoted sources do not state the quadratic cost), ch4 0:00 ('excellent, by model standards' has no source), and ch5 1:15 ('a few red dots slip through' against 210 false claims accepted, about 1 in 15, shown on screen at 1:20).",
+   "depth": "Real mechanisms are explained: backtracking on a worked 4-queens tree, re-reading cost with the caching price, compounding failure, a poisoned observation, a proxy gamed by a checker, and precision against base rate. It is held back by ch4 0:12 to 0:24: the 36% depends on each step being independent, which the screen states but the book never tests, even though its own poisoned lookup (ch4 1:08 to 1:37) is a correlated failure. Ch5 0:00 to 0:14 also asserts that believing bad news 'costs almost nothing' without arguing it.",
+   "clarity": "Terms are defined on screen before or as they are used (token, context window, observation, proxy, base rate, embedding). Lines are short and speakable, and each chapter carries one idea per beat. The ch1 'minus' that goes missing at 1:30 is the only clarity gap in the arithmetic, and the rest of the arithmetic is spoken in full.",
+   "story": "The thread is strong. 'Which rover drove farther?' is answered in ch1, reused as the poisoned input in ch4 ('42.01 km, certain'), and ch5 closes the arc by returning to the series' first line. Chapters 2 and 3 do not come back to the rover, so they read as self-contained. The ch5 close ('a machine, not a mood, deciding which is which') is a line a viewer would repeat.",
+   "visual": "Most frames carry the idea: the loop diagram, the queens tree with its retreat counter, the link chain with its counter, the scales and the critic in ch5. The weak spots are ch3 0:59 to 1:07 (the large 2,594,500 readout runs across the chart's y-axis), ch3 0:45 to 0:55 (labels sit over the bars), ch4 1:08 to 1:47 (the tool quality and answer quality bars have no scale), and ch5 1:53 (check marks with no key).",
+   "sync": "Measured lags are 0.1 to 0.8 s, and no number appears before it is spoken. The counters and charts land on their words: 'retreats' at ch2 0:48, 'full at step 258' at ch3 0:30, '0.36' at ch4 0:23, and '2,594,500' at ch3 0:57. It is held back by ch3 1:54, where 'summarize' appears on screen but is never named in the narration, and by the ch1 pill that is still on screen for the first second of ch2.",
+   "sound": "The chapter-level pace is 136 to 145 wpm and every line falls within 107 to 174 wpm, with consistent loudness across chapters (-17.3 to -17.4 LUFS). Speech-to-text heard every word except the 'minus' in ch1 1:30, which may be a voice slip or a transcription error. I judged this from the measurements only; I did not hear the audio.",
+   "curiosity": "Each chapter leaves a usable model: 'the intelligence is the model; the agency is the wiring around it', 'a plan is a hypothesis, not a contract', and 'a claim weighs what it costs you if it is false'. The poisoned '42.01 km, certain' makes you ask what checks the checker. It stops short of showing an actual trace or code, so the pull to go and read the code is weak."
+  },
+  {
+   "accuracy": "The numbers hold: I traced the queens search by hand and got the stated 26 placements and 4 backtracks (ch2 1:16–1:31), and the arithmetic is right (0.95²⁰ ≈ 36%, 0.99²⁰ ≈ 82%, 45.16 − 3.15 = 42.01, precision 93.6% formula vs 93.3% simulated; ch4 0:23 and 1:08, ch5 1:20). It is held back by framing the sources do not carry: 'it learned attention, training, retrieval…' (ch5 2:03) and 'Swap the labels and this is agent planning' (ch2 1:30), where ReAct has no built-in retreat; and 'no better than its tools' drawn from the data processing inequality (ch4 1:47).",
+   "depth": "Real mechanisms: quadratic re-reading with a worked 2.6 M vs 289 k token comparison (ch3 0:37–1:41), compounding odds with a 4,000-run simulation (ch4 0:24–0:50), and base-rate precision (ch5 0:43–1:19). It stays at toy level where an expert would push: the 9× saving leans on caching, but a retrieval design that swaps the recalled text every step breaks the cached prefix, and the chapter never says so (ch3 1:25–1:41). Independence is flagged (ch4 0:12) but its failure is not discussed.",
+   "clarity": "Terms appear on screen when first used ('backtracking = undo the last choice', 'precision = true claims ÷ claims accepted', 'base rate'), and most lines are short and speakable with one idea each. It loses ground at ch5 2:03, where earlier-book topics are phrased as things the model 'learned', and in the ch2 tree (about 1:00–1:30), where four rows of nodes have to be tracked at once.",
+   "story": "A clear arc: plan (ch2), memory (ch3), failure (ch4), verification (ch5). The ch1 question returns in ch4 as the poisoned answer, and the ch5 scale closes on 'cheap belief for bad news, expensive belief for good news'. It is held back by the ch2 queens detour, which connects only by analogy, and by a ch5 recap that leans on books the viewer may not have seen.",
+   "visual": "The frames are clean and consistent, and the loop, the search tree, the token bars, the chain with its checker and the scale carry their ideas rather than repeating the caption. It is held back by the 'from memory' stamp on the fetched value (ch1 1:09), labels set over the green bars (ch3 0:48–0:55), and the magnifier covering 'passed' in the checker box (ch4 1:58–2:01).",
+   "sync": "Motion lands on the words: the step counter climbs as '258' is said (ch3 0:28–0:31), the subtraction's result arrives with 'is seven' (ch1 1:37), 82% appears on 'eighty two' (ch4 0:57), and 93.3% on the spoken figure (ch5 1:20). The exceptions are the stamp at ch1 1:09 and a grey box that crosses the chart as the corrupted card arrives (ch4 1:08).",
+   "sound": "Pace is in band (136–145 wpm per chapter, 107–174 by line) at about -17 LUFS on every chapter, and numbers are spoken as words ('forty five point one six kilometers'). It is held back by one dropped word in the key arithmetic line (ch1 1:30–1:37): 'minus' is lost, so the ear hears '45.16 38.16'. 'METR' is also said unexpanded at ch4 1:47.",
+   "curiosity": "It gives sharp models a viewer will repeat: 'a plan is a hypothesis, not a contract', 'grounding cuts both ways', 'a claim weighs what it costs you if it is false'. The closing rule ends on something to test. It is held back because the lookup and calc calls are pseudo-code with no pointer to a real loop, so the viewer is not pulled toward the code."
+  },
+  {
+   "accuracy": "Most numbers check out: the 4-queens search makes 26 placements and 4 retreats (ch2 1:16), I re-derived both by hand; 258 steps (ch3 0:27); 35.8% formula vs 36.5% simulated and 82% at 99% per step (ch4); 42.01 km and 93.6% vs 93.3% (ch5 1:15). The weak spots are ch3 0:53, where 2,594,500 sums 490×i for i=1 to 100, which contradicts the narration's 'step a hundred re-reads ninety nine' (that rule gives 2,545,500, about 2.55 million, not 'two point six'), and ch4 1:36, where 'no better than its tools' ignores the model's own knowledge as a second source of information.",
+   "depth": "ReAct, backtracking, the context budget, prompt caching and judge biases are real mechanisms, and ch3 1:41 gives a genuine trade-off (quadratic recall versus retrieval that can miss). It stays at overview level in places: ch4 0:12 presents independent per-step failures as the default without saying that real failures correlate, and ch5 1:15 calls 210 false accepted claims (about 6.7% of the accepted pile) 'a few red dots'.",
+   "clarity": "Most terms are defined on screen as they arrive: token (ch3 0:12), backtracking (ch2 0:54), embedding, precision, proxy, odometry. Sentences are short and speakable. Gaps remain: 'caching' (ch3 1:25) and 'reward hack' (ch4 2:01) are used without explanation, and 'epistemic weight' (ch1 1:41) is abstract for a newcomer.",
+   "story": "The arc holds: the rover question opens ch1 and returns in ch4 as the poisoned 42.01 km; ch2's 'a plan is a hypothesis' idea feeds ch4's proxy and ch5's expensive claim; ch5 2:17 to 2:34 closes with 'a machine, not a mood, deciding which is which'. The one loose thread is ch3 1:54, where a 'summarize' option appears on the slider without any narration.",
+   "visual": "The frames carry the ideas: the search tree with retreat marks (ch2 0:39 to 1:05), the 256-board grid with 26 lit (ch2 1:19 to 1:31), the memory store (ch3 1:11 to 1:25), and the claim beside the claim-plus-trail (ch1 1:41 to 1:56). Against it: the 'from memory' stamp sits on the freshly fetched 45.16 km at ch1 1:09 while the voice says the number was not remembered; the '4⁴ = 256 full boards' label at ch2 1:22 sits partly under the board; and ch2 0:00 to 0:01 shows the previous chapter's '7 km' pill.",
+   "sync": "Cues land on the words: 'full at step 258' at ch3 0:30, the 'retreats: 1' counter at ch2 0:48, the 'reward hack' label at ch4 2:01, and the 'evidence?' tag on 'Done!' at ch4 2:05 to 2:18. Labels trail their word by 0.1 to 0.8 s, and nothing is cut off before a chapter ends. The 'the model' box appears about six seconds before the voice names it (ch1 1:57), which the rubric allows.",
+   "sound": "Pace is in band (136 to 145 wpm per chapter; lines 107 to 174), loudness is steady at about -17.4 LUFS, and the longest pause is 1.71 s. Numbers are spelled out for the ear. The slip at ch1 1:27 drops 'minus' from the key subtraction (heard as '45.16 38.16'), and the acronyms METR (ch4 1:46) and MT-Bench (ch5 1:48) have no spoken respelling.",
+   "curiosity": "It ends on a sharp question, 'who checks the critic?' (ch5 1:49), and the queens and the poisoned lookup give a mental model worth carrying into real agent work. It stops short of pointing at code or a concrete thing to try."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.31,
+   "scores": {
+    "accuracy": 6,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.88,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.81,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 4,
+   "mean": 7.94,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 8.5,
+    "story": 8,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

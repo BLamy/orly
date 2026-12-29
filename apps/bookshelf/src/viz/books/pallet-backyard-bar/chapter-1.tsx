@@ -58,7 +58,7 @@ interface Cand {
 }
 const SPEC: Cand = { len: 47, ht: 40, layout: boards(40, 5, 6), tone: '#857c70', seed: 31 };
 const A: Cand = { len: 40, ht: 32, layout: boards(32, 5, 5), tone: '#857a69', seed: 11 };
-const B: Cand = { len: 48, ht: 40, layout: boards(40, 5, 6), tone: '#8c6a45', seed: 12 };
+const B: Cand = { len: 47, ht: 40, layout: boards(40, 5, 6), tone: '#8c6a45', seed: 12 };
 const D: Cand = { len: 47, ht: 40, layout: boards(40, 8, 3.5), tone: '#94795a', seed: 14 };
 const C: Cand = { len: 47, ht: 40, layout: boards(40, 5, 6), tone: WOOD_FRONT, seed: 13 };
 const C_MARKS = palletMarks(C.seed, C.len, C.layout);
@@ -216,6 +216,10 @@ function buildScene() {
   const bright = ch('bright');
   up(bright, voice.on(5, 'excellent'), 0.8, 1, ease.move);
   const ref = ch('ref');
+  const stamp = ch('stamp');
+  up(stamp, voice.on(5, 'stamp'), 0.6, 1, ease.pop);
+  const mb = ch('mb');
+  up(mb, voice.on(5, 'skip'), 0.5);
   up(ref, voice.on(5, 'measured'), 1.1, 1, ease.draw);
   const cOut = ch('cOut');
   up(cOut, voice.end(5) + 0.4, 0.5);
@@ -284,7 +288,7 @@ function buildScene() {
   return {
     tl, cam, life, pileIn, saw0, shop, glow, which, pile, fly, drop, woodOut, saw1, sawX, r47, r40, b6, brk, specOut,
     pA, aLen, aHt, lean, strikeA, aOut, pB, bSize, crack, failed, fork, elbow, strikeB, bOut, pD, dFit, stub, stub6,
-    less, screw, strikeD, dOut, pC, one, green, ticks, bright, ref, cOut, saw2, zero, patience, pileTicks, l6Out,
+    less, screw, strikeD, dOut, pC, one, green, ticks, bright, stamp, mb, ref, cOut, saw2, zero, patience, pileTicks, l6Out,
     pileGone, sand, light, ringG, ringD, ringH, keep, l7Out, zeroSmall, mode3d, tau, alpha, h40, barBand, stool,
     seatBand, bandsOut, face, sides, top, yaw,
   };
@@ -772,7 +776,7 @@ export function Render({ s }: { s: SceneState }) {
         const lift = fork * 8;
         return (
           <g opacity={vis}>
-            <Txt x={1080} y={150} size={44} weight={800}>48 × 40 in</Txt>
+            <Txt x={1080} y={150} size={44} weight={800}>47 × 40 in</Txt>
             <Txt x={1080} y={202} size={34} color={KEEP} o={s.get(S.bSize)}>right size</Txt>
             <Txt x={1080} y={278} size={36} weight={700} color={REJECT} o={cr}>2 split boards</Txt>
             <Txt x={1080} y={330} size={32} color="#e8c6b8" o={s.get(S.failed)}>failed once already</Txt>
@@ -804,7 +808,7 @@ export function Render({ s }: { s: SceneState }) {
                 ))}
               </g>
             )}
-            <Strike x1={X(0) + 10} y1={Y(0) - 10} x2={X(48) - 10} y2={Y(40) + 10} p={s.get(S.strikeB)} />
+            <Strike x1={X(0) + 10} y1={Y(0) - 10} x2={X(47) - 10} y2={Y(40) + 10} p={s.get(S.strikeB)} />
           </g>
         );
       })()}
@@ -897,6 +901,12 @@ export function Render({ s }: { s: SceneState }) {
                 <Txt x={1080} y={218} size={40} weight={700} o={green}>47 × 40 in</Txt>
                 <Txt x={1080} y={272} size={34} o={smooth(ticks * 2)}>6 in boards</Txt>
                 <Txt x={1080} y={322} size={34} o={smooth(bright * 1.5)}>no cracks</Txt>
+                <g opacity={s.get(S.stamp)}>
+                  <rect x={1016} y={366} width={128} height={78} rx={8} fill="none" stroke={AMBER_TEXT} strokeWidth={4} />
+                  <Txt x={1080} y={416} size={52} weight={800} color={AMBER_TEXT}>HT</Txt>
+                  <Txt x={1080} y={486} size={32}>heat treated</Txt>
+                </g>
+                <Txt x={1080} y={536} size={32} color={REJECT} o={s.get(S.mb)}>MB: skip it</Txt>
               </g>
               {/* the reference ruler, now the pallet itself */}
               <Ruler x1={X(0)} y1={Y(40) - 26} x2={X(47)} y2={Y(40) - 26} p={ref} label="47 in" off={-30} o={1 - s.get(S.l7Out) * 0 - s.get(S.zeroSmall)} />

@@ -51,6 +51,19 @@
      ]
     },
     {
+     "id": "c1-5",
+     "claim": "Treated wood pallets are stamped HT for heat treatment or MB for methyl bromide fumigation. Leaving the fumigated ones for a bar people eat at is the advice of this book.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Pallet: phytosanitary compliance",
+       "url": "https://en.wikipedia.org/wiki/Pallet",
+       "quote": "Treated wood pallets must be stamped on two opposite sides, indicating either HT for heat treated or MB for methyl bromide treatment."
+      }
+     ]
+    },
+    {
      "id": "c1-8",
      "claim": "A bar-height top is 40 to 42 inches high and a bar stool's seat is 28 to 30 inches, so a 40-inch top leaves room for a stool to slide under it.",
      "caption": 8,
@@ -151,9 +164,9 @@
     },
     {
      "id": "c2-8",
-     "claim": "A wall resists loads parallel to its plane, so a wing at right angles to the front resists a push that runs along the wing.",
+     "claim": "Add two feet of pallet at right angles to it and that same push has to twist the whole shape. The sides are not just sides. They are the feet that keep the bar from falling over.",
      "caption": 8,
-     "status": "inferred",
+     "status": "verified",
      "sources": [
       {
        "label": "Shear wall",
@@ -228,9 +241,9 @@
     },
     {
      "id": "c4-3",
-     "claim": "Stain's job is the colour of the wood; the water and sun protection in exterior stains comes from added repellents and absorbers.",
+     "claim": "Stains are formulated to penetrate wood fibres or lightly coat the surface, and exterior stains may include water repellents, UV absorbers and mildewcides to slow weathering.",
      "caption": 3,
-     "status": "inferred",
+     "status": "paraphrase",
      "sources": [
       {
        "label": "Wood stain: additives in exterior stains",
@@ -259,14 +272,14 @@
     },
     {
      "id": "c4-6",
-     "claim": "Pull all the way back out. One problem is left, and it is underneath. A bar set straight on lawn sinks, rocks, and wicks water up into the wood beneath its stain.",
+     "claim": "Bare lawn is soft, uneven and damp, and wood that stays in contact with moist soil rots. That this bar would sink and rock is reasoning, not a quote.",
      "caption": 6,
-     "status": "verified",
+     "status": "inferred",
      "sources": [
       {
-       "label": "Wood stain: additives in exterior stains",
-       "url": "https://en.wikipedia.org/wiki/Wood_stain",
-       "quote": "Many exterior wood stains also include water-repellent additives, ultraviolet absorbers, and mildewcides intended to slow weathering caused by sunlight and moisture exposure"
+       "label": "Wood preservation",
+       "url": "https://en.wikipedia.org/wiki/Wood_preservation",
+       "quote": "In moist and oxygenated soil, there are few treatments that enable vulnerable wood (softwood here) to resist for long against bacterial or fungal degradation"
       }
      ]
     },

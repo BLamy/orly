@@ -2058,17 +2058,17 @@
         {
           "number": 1,
           "title": "Fixed options, changing judgments",
-          "duration": 85.124
+          "duration": 105.883
         },
         {
           "number": 2,
           "title": "Which answer, or no answer?",
-          "duration": 93.343
+          "duration": 116.586
         },
         {
           "number": 3,
           "title": "Reuse the options, decide again",
-          "duration": 85.821
+          "duration": 115.328
         }
       ],
       "createdAt": "2026-10-15T11:16:18.125Z"
@@ -2143,17 +2143,17 @@
         {
           "number": 1,
           "title": "The thousand-step ruler",
-          "duration": 52.802
+          "duration": 79.803
         },
         {
           "number": 2,
           "title": "An image becomes a sentence",
-          "duration": 56.657
+          "duration": 71.36
         },
         {
           "number": 3,
           "title": "A box must survive the parser",
-          "duration": 54.613
+          "duration": 79.759
         }
       ],
       "createdAt": "2026-10-14T11:20:20.905Z",
@@ -3698,22 +3698,22 @@
         {
           "number": 1,
           "title": "Choose the Pallet, Skip the Cut",
-          "duration": 125.436
+          "duration": 131.53
         },
         {
           "number": 2,
           "title": "Two Cuts Make a U",
-          "duration": 127.119
+          "duration": 126.971
         },
         {
           "number": 3,
           "title": "The Top That Ties It Together",
-          "duration": 111.252
+          "duration": 115.204
         },
         {
           "number": 4,
           "title": "Three Coats and a Level Patio",
-          "duration": 146.67
+          "duration": 149.036
         }
       ],
       "createdAt": "2026-08-06T20:10:15.737Z"
@@ -5558,27 +5558,27 @@
         {
           "number": 1,
           "title": "From Predictor to Actor",
-          "duration": 117.215
+          "duration": 140.955
         },
         {
           "number": 2,
           "title": "A Plan Is a Hypothesis",
-          "duration": 109.878
+          "duration": 125.152
         },
         {
           "number": 3,
           "title": "Memory Is a Budget",
-          "duration": 114.151
+          "duration": 126.621
         },
         {
           "number": 4,
           "title": "Why Agents Fail",
-          "duration": 125.11
+          "duration": 139.151
         },
         {
           "number": 5,
           "title": "The Expensive Claim",
-          "duration": 138.484
+          "duration": 154.848
         }
       ],
       "createdAt": "2026-07-17T10:43:16.937Z"
@@ -5678,27 +5678,27 @@
         {
           "number": 1,
           "title": "A Matrix as Memory",
-          "duration": 94.877
+          "duration": 114.419
         },
         {
           "number": 2,
           "title": "Write the Error, Not the Fact",
-          "duration": 83.546
+          "duration": 99.687
         },
         {
           "number": 3,
           "title": "Forgetting as a Feature",
-          "duration": 88.747
+          "duration": 95.414
         },
         {
           "number": 4,
           "title": "When Memory Must Rotate",
-          "duration": 113.453
+          "duration": 135.832
         },
         {
           "number": 5,
           "title": "The Chunked Frontier",
-          "duration": 120.511
+          "duration": 141.608
         }
       ],
       "createdAt": "2026-07-17T03:01:47.065Z"
@@ -5798,27 +5798,27 @@
         {
           "number": 1,
           "title": "One Matrix",
-          "duration": 79.505
+          "duration": 94.955
         },
         {
           "number": 2,
           "title": "Trading Messages",
-          "duration": 87.029
+          "duration": 111.156
         },
         {
           "number": 3,
           "title": "Depth That Erases",
-          "duration": 88.282
+          "duration": 111.161
         },
         {
           "number": 4,
           "title": "Label and Link",
-          "duration": 76.348
+          "duration": 92.418
         },
         {
           "number": 5,
           "title": "The Graph as a Drum",
-          "duration": 93.715
+          "duration": 115.389
         }
       ],
       "createdAt": "2026-07-17T01:48:55.336Z"
@@ -5958,22 +5958,22 @@
         {
           "number": 1,
           "title": "Low-Rank Updates",
-          "duration": 124.405
+          "duration": 127.04
         },
         {
           "number": 2,
           "title": "Distillation",
-          "duration": 107.218
+          "duration": 107.981
         },
         {
           "number": 3,
           "title": "Quantization",
-          "duration": 123.42
+          "duration": 126.879
         },
         {
           "number": 4,
           "title": "Catastrophic Forgetting",
-          "duration": 122.755
+          "duration": 124.828
         }
       ],
       "createdAt": "2026-07-17T00:54:00.310Z"
@@ -7028,27 +7028,27 @@
         {
           "number": 1,
           "title": "One Trip Through the Onion",
-          "duration": 106.996
+          "duration": 121.291
         },
         {
           "number": 2,
           "title": "use, then compose",
-          "duration": 97.292
+          "duration": 115.147
         },
         {
           "number": 3,
           "title": "The Double Pass",
-          "duration": 120.42
+          "duration": 140.797
         },
         {
           "number": 4,
           "title": "One Object, Four Handles",
-          "duration": 119.722
+          "duration": 145.139
         },
         {
           "number": 5,
           "title": "Errors Ride the Way Back Out",
-          "duration": 136.857
+          "duration": 165.616
         }
       ],
       "createdAt": "2026-07-16T06:07:49.344Z",

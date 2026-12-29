@@ -1,893 +1,868 @@
-// Fixed options, changing judgments
-//
-// Jeva: Fresh Decisions — chapter 1. Authored by Claude Fable 5.1 (claude-fable-5-1) from the
-// Astra visual plan; captions are the fixed narration contract (verbatim).
-//
-// Source pin: LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb
-//   src/jeva/_runtime/collate.py 4–9        state_question_text / option_text templates
-//   src/jeva/_runtime/model.py 38–78        encode_state_inputs / encode_option_inputs (shared backbone)
-//   src/jeva/_runtime/matrix_decision.py 108–163  project_options (k_proj, v_proj, key normalize),
-//                                               forward_from_kv (query normalize, softmax / tau_set,
-//                                               weighted message, z + alpha * message, FFN residual)
-//   src/jeva/_runtime/matrix_decision.py 247–275  prepare_option_cache (option_read = normalize(u))
-//   src/jeva/_runtime/matrix_decision.py 348–410  forward_from_cache (scores = z_read · option_read)
-//   src/jeva/inference.py 255–270            first-maximum winner, tie handling
-//   paper arXiv:2610.18773v1 §3.1–3.4, Proposition 1 (set-dependent preference) and Proposition 3
-//   (candidate symmetry); docs/runtime.md 83–85 (finite-precision caveat)
-//
-// The geometry is the paper's Proposition 1 construction, computed exactly at module scope:
-// one two-dimensional head, identity Q/K/V/O projections, zero FFN output, z0=(1,0),
-// A=(4,3)/5, B=(4,-3)/5, C±=(3,±4)/5, tau_set=3/20, gamma=-ln 2 so alpha=1/20. It is an
-// existence construction with illustrative parameters, NOT the trained 4B model's output.
-// Because the projections are the identity here, k_i = v_i = u_i; trained blocks learn W_k, W_v.
-import { CAMERA_HOME, Camera, MathLabel, STAGE_H, STAGE_W, Timeline, cameraInterp, colors, ease } from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { Axes, Vec } from '../../primitives';
-import { scaleLinear } from 'd3';
+// Jeva: Fresh Decisions, chapter 1: a round plane where the white request arrow is refined against fixed option
+// arrows; a third option tips the state up or down (seen in a magnifying lens) and reverses the winner.
+import { Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-1.voice.json';
+import {
+  CastDefs,
+  Crown,
+  DIM,
+  EncoderGate,
+  GOLD,
+  INK,
+  Label,
+  MemoryRow,
+  OPT,
+  OptionDisc,
+  Padlock,
+  REQ,
+  ReqArrow,
+  SOFT,
+  TextSlip,
+  bump,
+  cellX,
+  clamp01,
+  lerp,
+  smooth,
+  stag,
+  textWidth,
+  ui,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const UID = 'jeva-fresh-decisions-1';
 
-// ---------------------------------------------------------------------------
-// Proposition 1 arithmetic (exact, module scope)
-// ---------------------------------------------------------------------------
-
+// ── the paper's Proposition 1 construction, computed exactly ─────────────────
+// One 2-D head, identity projections, z0=(1,0), A=(4,3)/5, B=(4,-3)/5, C±=(3,±4)/5,
+// tau_set = 3/20 and alpha = 1/20. An existence construction, not a trained model's output.
 type V2 = readonly [number, number];
-
-const TAU_SET = 3 / 20; // tau_set in the construction
-const ALPHA = 1 / 20; // tau_set * sigmoid(gamma) with gamma = -ln 2
-const TAU_DEC = 0.2; // illustrative decision temperature for the q_i bars (beat 9)
-
+const TAU_SET = 3 / 20;
+const ALPHA = 1 / 20;
 const Z0: V2 = [1, 0];
-const A: V2 = [4 / 5, 3 / 5];
-const B: V2 = [4 / 5, -3 / 5];
-const C_PLUS: V2 = [3 / 5, 4 / 5];
-
-const dot = (a: V2, b: V2): number => a[0] * b[0] + a[1] * b[1];
-const norm = (a: V2): V2 => {
-  const n = Math.hypot(a[0], a[1]) || 1;
-  return [a[0] / n, a[1] / n];
-};
-const lerp2 = (a: V2, b: V2, u: number): V2 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
-
-/** One decision block with identity projections and zero FFN: the paper's single-block head. */
+const VA: V2 = [4 / 5, 3 / 5];
+const VB: V2 = [4 / 5, -3 / 5];
+const VC: V2 = [3 / 5, 4 / 5];
+const VD: V2 = [-4 / 5, -3 / 5]; // an option far from the request, for the last point
+const dot = (a: V2, b: V2) => a[0] * b[0] + a[1] * b[1];
 function refine(z0: V2, us: V2[]) {
-  const q = norm(z0); // query normalized (forward_from_kv)
-  const logits = us.map((u) => dot(q, norm(u)) / TAU_SET); // keys normalized (project_options)
+  const logits = us.map((u) => dot(z0, u) / TAU_SET);
   const mx = Math.max(...logits);
   const ex = logits.map((l) => Math.exp(l - mx));
   const sum = ex.reduce((p, c) => p + c, 0);
-  const a = ex.map((e) => e / sum); // attention over the set
-  const m: V2 = [
-    us.reduce((p, u, i) => p + a[i] * u[0], 0),
-    us.reduce((p, u, i) => p + a[i] * u[1], 0),
-  ]; // weighted message (v_i = u_i here)
+  const w = ex.map((e) => e / sum);
+  const m: V2 = [us.reduce((p, u, i) => p + w[i] * u[0], 0), us.reduce((p, u, i) => p + w[i] * u[1], 0)];
   const z1: V2 = [z0[0] + ALPHA * m[0], z0[1] + ALPHA * m[1]];
-  return { a, m, z1 };
+  return { w, m, z1 };
 }
+const AB = refine(Z0, [VA, VB]); // weights 0.5 / 0.5, message (0.8, 0), state (1.04, 0)
+const PLUS = refine(Z0, [VA, VB, VC]); // weights 0.442 / 0.442 / 0.116, state (1.0388, +0.0046)
+const W_AB = AB.w[0];
+const W_A3 = PLUS.w[0];
+const W_C3 = PLUS.w[2];
+const GAP = dot(VA, PLUS.z1) - dot(VB, PLUS.z1); // = 24·α·t/25 ≈ 0.0056
+const GAP_TXT = GAP.toFixed(4);
 
-const PLUS = refine(Z0, [A, B, C_PLUS]);
-/** w = (1 + 2 e^{4/3})^{-1} ≈ 0.11645 — weight of the third option. */
-const W = PLUS.a[2];
-/** The paper's closed form 24 α w / 25 ≈ +0.00559 (matches the direct dot-product margin). */
-const MARGIN_CLOSED = (24 * ALPHA * W) / 25;
+// ── the plane ─────────────────────────────────────────────────────────────────
+const CX = 610;
+const CY = 300;
+const RU = 205; // one unit
+const DISC_R = 245;
+const P = (v: V2): [number, number] => [CX + v[0] * RU, CY - v[1] * RU];
+const OPT_R = 20;
+const dotRand = mulberry32(9090);
+const STARS = Array.from({ length: 80 }, () => {
+  const a = dotRand() * Math.PI * 2;
+  const r = Math.sqrt(dotRand()) * (DISC_R - 14);
+  return { x: CX + Math.cos(a) * r, y: CY + Math.sin(a) * r, r: 0.8 + dotRand() * 1.3, ph: dotRand() * 6.28 };
+});
+const TICKS = Array.from({ length: 72 }, (_, i) => (i / 72) * Math.PI * 2);
 
-function softmax(xs: number[], tau: number): number[] {
-  const mx = Math.max(...xs);
-  const ex = xs.map((x) => Math.exp((x - mx) / tau));
-  const sum = ex.reduce((p, c) => p + c, 0);
-  return ex.map((e) => e / sum);
-}
+// ── the lens: the arrow's tip, magnified the same on both axes ────────────────
+const LX = 1070;
+const LY = 300;
+const LR = 150;
+const LWIN = 1.039; // world x at the lens centre
+const LS = 11000; // px per unit inside the lens
+const lensP = (x: number, y: number): [number, number] => [LX + (x - LWIN) * LS, LY - y * LS];
 
-// ---------------------------------------------------------------------------
-// Layout (stage 1280×720; y ≥ 630 is the caption band; title y38, source chip y80)
-// ---------------------------------------------------------------------------
+// ── memory rows ───────────────────────────────────────────────────────────────
+const MX = 56;
+const ROW_Y = (slot: number) => 200 + slot * 96;
+const CW = 76;
+const CH = 52;
+const CELL0 = cellX(MX, 0, CW, CH) - CW / 2; // left edge of the vector cell
+const W_SCALE = 240; // a weight of 1 is as long as the three cells
 
-const CX = 380;
-const CY = 400;
-const R = 170;
-const sv = (v: V2): V2 => [CX + v[0] * R, CY - v[1] * R];
-const AXIS_X = scaleLinear([-1.15, 1.15], [CX - 1.15 * R, CX + 1.15 * R]);
-const AXIS_Y = scaleLinear([-1.15, 1.15], [CY + 1.15 * R, CY - 1.15 * R]);
-const EQ_X = 380;
-const EQ_Y = 195;
-
-const OPT = [
-  { name: 'A', color: colors.ACCENT },
-  { name: 'B', color: colors.SECONDARY },
-  { name: 'C', color: colors.WARM },
-] as const;
-const STATE_COLOR = '#f4f7fb';
-
-// beat 1 ribbons
-const RIB_X = 730;
-const RIB_W = 400;
-const RIB_H = 44;
-const RIB_Y = [190, 244, 298, 352];
-const ENC = { x: 730, y: 412, w: 400, h: 50 };
-const RIBBONS = [
-  { text: 'Decision type: choice · Question: … · State: …', chip: 'state_question_text' },
-  { text: 'Option for choice: A', chip: 'option_text' },
-  { text: 'Option for choice: B', chip: 'option_text' },
-  { text: 'Option for choice: C', chip: 'option_text' },
+// ── the encoder lane (line 1) ─────────────────────────────────────────────────
+const GATE_X = 890;
+const CARD_X = 925;
+const CARDS = [
+  { y: 165, text: 'Request: …', color: REQ, to: P(Z0) },
+  { y: 285, text: 'Option for choice: A', color: OPT.A, to: P(VA) },
+  { y: 355, text: 'Option for choice: B', color: OPT.B, to: P(VB) },
 ];
 
-// beat 2+ memory rows
-const NAME_X = 745;
-const U_X = 765;
-const K_X = 860;
-const V_X = 955;
-const CELL = 40;
-const GAP = 3;
-const ABAR_X = 1046;
-const ABAR_W = 48;
-const QBAR_X = 1138;
-const QBAR_W = 44;
-const HEADER_Y = 185;
-const SLOT_Y = [215, 258, 301];
-const NOTE_Y = 336;
-/** row slot after the beat-8 permutation [A,B,C] → [C,A,B] */
-const PERM_SLOT = [1, 2, 0];
-
-// beat 4+ inset (equal scales) and score panel
-const IN = { x: 740, y: 350, s: 220 };
-const IN_C: V2 = [IN.x + IN.s / 2, IN.y + IN.s / 2];
-const IN_WINDOW = 0.06; // ±0.03 around x = 1.02
-const IN_X0 = 1.02;
-const IN_SCALE = IN.s / IN_WINDOW; // equal px per unit on both axes
-const iv = (v: V2): V2 => [IN_C[0] + (v[0] - IN_X0) * IN_SCALE, IN_C[1] - v[1] * IN_SCALE];
-
-const SR_X = 1010; // score ruler
-const SR = scaleLinear([0.6, 0.86], [560, 375]);
-const MB_X = 1115; // signed margin bar
-const MB_Y0 = 468;
-const MB_SCALE = 85 / 0.006;
-
-const CAM_OPEN: CameraState = { x: 560, y: 400, k: 1.06 };
-const CAM_WIDE: CameraState = { x: 640, y: 385, k: 1.0 };
-const CAM_MEM: CameraState = { x: 780, y: 370, k: 1.06 };
-const CAM_DETAIL: CameraState = { x: 700, y: 400, k: 1.08 };
-const CAM_MATH: CameraState = { x: 760, y: 400, k: 1.04 };
-
-const PIN = 'LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb';
-const SOURCES = [
-  'README.md:17-22 · paper §3',
-  '_runtime/collate.py:4-9 · _runtime/model.py:38-48',
-  '_runtime/matrix_decision.py:247-275 prepare_option_cache',
-  '_runtime/matrix_decision.py:124-159 forward_from_kv',
-  'paper §3.2 Proposition 1 · construction, not model output',
-  'paper §3.2 Proposition 1 · construction, not model output',
-  'paper §3.2 Proposition 1 · construction, not model output',
-  'paper §3.1–3.2 eq. 2 and 5',
-  '_runtime/matrix_decision.py:137-159 · paper §3.4 Prop. 3',
-  'inference.py:255-268 · docs/runtime.md:83-85 · paper B.5',
-  'README.md:17-29',
-];
-
-// ---------------------------------------------------------------------------
-// Timeline — 88 s, eleven fixed captions
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const src = tl.channel('src', 0);
+  voice.captions(tl);
+  const L = voice.on.bind(voice);
+  const life = tl.channel('life', 0);
+  tl.tween(life, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
 
-  const axesU = tl.channel('axesU', 0);
-  const z0U = tl.channel('z0U', 0);
-  const ringU = tl.channel('ringU', 0);
-  const heroU = tl.channel('heroU', 0);
-  const ribU = tl.channel('ribU', 0);
-  const encU = tl.channel('encU', 0); // ribbons → encoder → endpoints, 0..4
-  const ribDim = tl.channel('ribDim', 0);
-  const memU = tl.channel('memU', 0);
-  const kvU = tl.channel('kvU', 0);
-  const leaderU = tl.channel('leaderU', 0);
-  const fixedU = tl.channel('fixedU', 0);
-  const queryU = tl.channel('queryU', 0);
-  const attnU = tl.channel('attnU', 0);
-  const chainU = tl.channel('chainU', 0);
-  const stateU = tl.channel('stateU', 0); // z0 → z1
-  const cU = tl.channel('cU', 1); // third option present
-  const cSign = tl.channel('cSign', 1); // +1 = C+, −1 = C−
-  const ffnU = tl.channel('ffnU', 0);
-  const eqAttn = tl.channel('eqAttn', 0);
-  const eqMargin = tl.channel('eqMargin', 0);
-  const eqPerm = tl.channel('eqPerm', 0);
-  const paperU = tl.channel('paperU', 0);
-  const insetU = tl.channel('insetU', 0);
-  const scoresU = tl.channel('scoresU', 0);
-  const flipU = tl.channel('flipU', 0);
-  const panelDim = tl.channel('panelDim', 0); // inset + score panel step aside
-  const geomDim = tl.channel('geomDim', 0);
-  const indepU = tl.channel('indepU', 0);
-  const permU = tl.channel('permU', 0);
-  const probU = tl.channel('probU', 0);
-  const winU = tl.channel('winU', 0);
-  const caveatU = tl.channel('caveatU', 0);
-  const stageDim = tl.channel('stageDim', 0);
-  const closeU = tl.channel('closeU', 0);
+  const plane = tl.channel('plane', 0);
+  tl.tween(plane, 1, { at: 0, dur: 0.5, ease: ease.enter });
 
-  for (let i = 0; i < SOURCES.length; i++) tl.set(src, i, 0.5 + i * 8 - 0.1);
+  // line 0 — the request changes, the options stay
+  const sway = tl.channel('sway', 0);
+  tl.tween(sway, 1, { at: L(0, 'changing'), dur: 0.5, ease: ease.enter });
+  tl.tween(sway, 0, { at: 4.6, dur: 0.9, ease: ease.move });
+  const optIn = tl.channel('optIn', 0);
+  tl.tween(optIn, 1, { at: L(0, 'options') - 0.1, dur: 0.8, ease: ease.enter });
+  const lab0 = tl.channel('lab0', 0);
+  tl.tween(lab0, 1, { at: L(0, 'changing'), dur: 0.4, ease: ease.enter });
+  tl.tween(lab0, 0, { at: voice.at(1) + 0.05, dur: 0.4, ease: ease.move });
+  const lab0b = tl.channel('lab0b', 0);
+  tl.tween(lab0b, 1, { at: L(0, 'options'), dur: 0.4, ease: ease.enter });
+  tl.tween(lab0b, 0, { at: voice.at(1) + 0.6, dur: 0.4, ease: ease.move });
 
-  // — beat 0 · a request faces a ring of fixed options —
-  tl.caption({ at: 0.5, dur: 7.2, text: "Jeva makes a decision by changing its view of a request while keeping the available options fixed." });
-  tl.tween(axesU, 1, { at: 0.6, dur: 1.4, ease: ease.draw });
-  tl.tween(cam, CAM_OPEN, { at: 0.8, dur: 1.6, ease: ease.move });
-  tl.tween(z0U, 1, { at: 1.6, dur: 0.9, ease: ease.enter });
-  tl.tween(ringU, 1, { at: 2.6, dur: 1.0, ease: ease.enter });
-  tl.tween(heroU, 1, { at: 3.6, dur: 0.6, ease: ease.enter });
+  // line 1 — one shared encoder
+  const gate = tl.channel('gate', 0);
+  tl.tween(gate, 1, { at: L(1, 'same'), dur: 0.6, ease: ease.enter });
+  tl.tween(gate, 0, { at: voice.end(1) + 0.9, dur: 0.5, ease: ease.move });
+  const cardIn = [
+    tl.channel('card0', 0),
+    tl.channel('card1', 0),
+    tl.channel('card2', 0),
+  ];
+  const pass = [tl.channel('pass0', 0), tl.channel('pass1', 0), tl.channel('pass2', 0)];
+  const cardAt = [L(1, 'reads'), L(1, 'each'), L(1, 'separately')];
+  cardAt.forEach((t, i) => {
+    tl.tween(cardIn[i], 1, { at: t - 0.45, dur: 0.45, ease: ease.enter });
+    tl.tween(pass[i], 1, { at: t, dur: 0.9, ease: ease.move });
+    tl.tween(cardIn[i], 0, { at: voice.end(1) + 0.9, dur: 0.5, ease: ease.move });
+  });
+  const typeHi = tl.channel('typeHi', 0);
+  tl.tween(typeHi, 1, { at: L(1, 'type'), dur: 0.35, ease: ease.enter });
+  tl.tween(typeHi, 0, { at: voice.end(1) + 0.9, dur: 0.5, ease: ease.move });
+  const textHi = tl.channel('textHi', 0);
+  tl.tween(textHi, 1, { at: L(1, 'text'), dur: 0.35, ease: ease.enter });
+  tl.tween(textHi, 0, { at: voice.end(1) + 0.9, dur: 0.5, ease: ease.move });
+  const barrier = tl.channel('barrier', 0);
+  tl.tween(barrier, 1, { at: L(1, 'no current') - 0.05, dur: 0.5, ease: ease.pop });
+  tl.tween(barrier, 0, { at: voice.end(1) + 0.9, dur: 0.5, ease: ease.move });
 
-  // — beat 1 · one encoder, separate reads —
-  tl.caption({ at: 8.5, dur: 7.2, text: "The same language encoder reads the request and each option separately. An option sees its type and text, but no current request." });
-  tl.tween(cam, CAM_WIDE, { at: 8.3, dur: 1.2, ease: ease.move });
-  tl.tween(ribU, 1, { at: 8.6, dur: 0.8, ease: ease.enter });
-  tl.tween(encU, 4, { at: 9.6, dur: 5.4, ease: ease.linear });
-  tl.tween(ribDim, 1, { at: 15.3, dur: 0.6, ease: ease.move });
+  // line 2 — the option vectors become a memory
+  const memFly = tl.channel('memFly', 0);
+  tl.tween(memFly, 1, { at: L(2, 'become'), dur: 1.1, ease: ease.move });
+  const title = tl.channel('title', 0);
+  tl.tween(title, 1, { at: L(2, 'memory'), dur: 0.5, ease: ease.enter });
+  const keyIn = tl.channel('keyIn', 0);
+  tl.tween(keyIn, 1, { at: L(2, 'keys'), dur: 0.5, ease: ease.enter });
+  const valIn = tl.channel('valIn', 0);
+  tl.tween(valIn, 1, { at: L(2, 'values'), dur: 0.5, ease: ease.enter });
+  const proj = tl.channel('proj', 0);
+  tl.tween(proj, 1, { at: L(2, 'projects'), dur: 1.2, ease: ease.linear });
+  const keepLock = tl.channel('keepLock', 0);
+  tl.tween(keepLock, 1, { at: L(2, 'without'), dur: 1.6, ease: ease.linear });
+  const headers = tl.channel('headers', 1);
+  tl.tween(headers, 0, { at: voice.at(4) + 0.2, dur: 0.5, ease: ease.move });
 
-  // — beat 2 · the option memory and its projections —
-  tl.caption({ at: 16.5, dur: 7.2, text: "The resulting option vectors become a memory. Each decision block projects that memory into keys and values without rewriting the options." });
-  tl.tween(cam, CAM_MEM, { at: 16.3, dur: 1.3, ease: ease.move });
-  tl.tween(memU, 1, { at: 16.8, dur: 1.6, ease: ease.enter });
-  tl.tween(leaderU, 1, { at: 17.6, dur: 1.0, ease: ease.draw });
-  tl.tween(kvU, 1, { at: 18.8, dur: 1.2, ease: ease.enter });
-  tl.tween(fixedU, 1, { at: 20.6, dur: 0.6, ease: ease.enter });
+  // line 3 — query, weights, message, a small step
+  const query = tl.channel('query', 0);
+  tl.tween(query, 1, { at: L(3, 'supplies'), dur: 0.8, ease: ease.draw });
+  tl.tween(query, 0, { at: voice.end(3) + 0.4, dur: 0.5, ease: ease.move });
+  const wIn = tl.channel('wIn', 0);
+  tl.tween(wIn, 1, { at: L(3, 'weights'), dur: 0.8, ease: ease.enter });
+  const wLab = tl.channel('wLab', 0);
+  tl.tween(wLab, 1, { at: L(3, 'weights'), dur: 0.4, ease: ease.enter });
+  tl.tween(wLab, 0, { at: voice.at(4) + 0.4, dur: 0.4, ease: ease.move });
+  const msg = tl.channel('msg', 0);
+  tl.tween(msg, 1, { at: L(3, 'weighted'), dur: 1.0, ease: ease.move });
+  const msgVis = tl.channel('msgVis', 1);
+  tl.tween(msgVis, 0, { at: L(4, 'Two') - 0.3, dur: 0.4, ease: ease.move });
+  tl.tween(msgVis, 1, { at: L(5, 'pulls'), dur: 1.0, ease: ease.enter });
+  tl.tween(msgVis, 0, { at: L(7, 'reading'), dur: 0.5, ease: ease.move });
+  tl.tween(msgVis, 1, { at: L(8, 'weighted'), dur: 0.6, ease: ease.enter });
+  const msgLab = tl.channel('msgLab', 0);
+  tl.tween(msgLab, 1, { at: L(3, 'sum'), dur: 0.4, ease: ease.enter });
+  tl.tween(msgLab, 0, { at: voice.at(4) + 0.4, dur: 0.4, ease: ease.move });
+  const grow = tl.channel('grow', 0);
+  tl.tween(grow, 1, { at: L(3, 'nudges'), dur: 0.9, ease: ease.move });
+  const stepLab = tl.channel('stepLab', 0);
+  tl.tween(stepLab, 1, { at: L(3, 'nudges') + 0.3, dur: 0.4, ease: ease.enter });
+  tl.tween(stepLab, 0, { at: voice.at(4) + 0.4, dur: 0.4, ease: ease.move });
 
-  // — beat 3 · query, weights, weighted sum, nudge —
-  tl.caption({ at: 24.5, dur: 7.2, text: "The request supplies a query. Similarity weights the option values, and their weighted sum nudges the request state." });
-  tl.tween(cam, CAM_WIDE, { at: 24.3, dur: 1.3, ease: ease.move });
-  tl.tween(leaderU, 0, { at: 24.3, dur: 0.6, ease: ease.move });
-  tl.tween(fixedU, 0, { at: 24.3, dur: 0.5, ease: ease.move });
-  tl.tween(queryU, 1, { at: 24.8, dur: 0.6, ease: ease.enter });
-  tl.tween(eqAttn, 1, { at: 25.4, dur: 0.6, ease: ease.enter });
-  tl.tween(attnU, 1, { at: 25.6, dur: 1.0, ease: ease.enter });
-  tl.tween(chainU, 1, { at: 27.0, dur: 1.4, ease: ease.draw });
-  tl.tween(stateU, 1, { at: 28.8, dur: 1.0, ease: ease.move });
-  tl.tween(ffnU, 1, { at: 30.0, dur: 0.5, ease: ease.enter });
+  // line 4 — the paper's own example, a tie
+  const tag = tl.channel('tag', 0);
+  tl.tween(tag, 1, { at: L(4, 'paper') - 0.05, dur: 0.5, ease: ease.enter });
+  const coords = tl.channel('coords', 0);
+  tl.tween(coords, 1, { at: L(4, 'two'), dur: 0.5, ease: ease.enter });
+  tl.tween(coords, 0, { at: voice.at(5) - 0.1, dur: 0.4, ease: ease.move });
+  const projTie = tl.channel('projTie', 0);
+  tl.tween(projTie, 1, { at: L(4, 'initially'), dur: 0.7, ease: ease.draw });
+  tl.tween(projTie, 0, { at: L(5, 'pulls'), dur: 0.5, ease: ease.move });
+  const lens = tl.channel('lens', 0);
+  tl.tween(lens, 1, { at: L(4, 'initially'), dur: 0.8, ease: ease.enter });
+  const tieLab = tl.channel('tieLab', 0);
+  tl.tween(tieLab, 1, { at: L(4, 'tie'), dur: 0.4, ease: ease.enter });
+  tl.tween(tieLab, 0, { at: L(5, 'pulls'), dur: 0.4, ease: ease.move });
+  const magLab = tl.channel('magLab', 0);
+  tl.tween(magLab, 1, { at: L(4, 'initially') + 0.3, dur: 0.4, ease: ease.enter });
+  tl.tween(magLab, 0, { at: L(5, 'upper'), dur: 0.4, ease: ease.move });
 
-  // — beat 4 · the paper's exact example: reset to the tie —
-  tl.caption({ at: 32.5, dur: 7.2, text: "Here is the paper’s exact two dimensional example, not a measured model output. Two options initially tie against the same request." });
-  tl.tween(eqAttn, 0, { at: 32.5, dur: 0.5, ease: ease.move });
-  tl.tween(ffnU, 0, { at: 32.5, dur: 0.4, ease: ease.move });
-  tl.tween(heroU, 0, { at: 32.5, dur: 0.4, ease: ease.move });
-  tl.tween(paperU, 1, { at: 32.7, dur: 0.7, ease: ease.enter });
-  tl.tween(chainU, 0, { at: 32.8, dur: 0.6, ease: ease.move });
-  tl.tween(attnU, 0, { at: 32.8, dur: 0.6, ease: ease.move });
-  tl.tween(stateU, 0, { at: 32.8, dur: 0.8, ease: ease.move });
-  tl.tween(cU, 0, { at: 32.8, dur: 0.7, ease: ease.move });
-  tl.tween(queryU, 0, { at: 32.8, dur: 0.5, ease: ease.move });
-  tl.tween(cam, CAM_DETAIL, { at: 33.2, dur: 1.4, ease: ease.move });
-  tl.tween(insetU, 1, { at: 34.4, dur: 1.0, ease: ease.enter });
-  tl.tween(scoresU, 1, { at: 35.8, dur: 0.9, ease: ease.enter });
+  // line 5 — a third option above the axis
+  const cShow = tl.channel('cShow', 0);
+  tl.tween(cShow, 1, { at: L(5, 'third') + 0.1, dur: 0.6, ease: ease.enter });
+  const cRow = tl.channel('cRow', 0);
+  tl.tween(cRow, 1, { at: L(5, 'above'), dur: 0.9, ease: ease.move });
+  const cOn = tl.channel('cOn', 0);
+  tl.tween(cOn, 1, { at: L(5, 'pulls'), dur: 1.3, ease: ease.move });
+  const wNum = tl.channel('wNum', 0);
+  tl.tween(wNum, 1, { at: L(5, 'upward'), dur: 0.4, ease: ease.enter });
+  const cy = tl.channel('cy', 1);
+  const sg = tl.channel('sg', 1);
+  const crown = tl.channel('crown', 0);
+  const crownSide = tl.channel('crownSide', 1);
+  tl.tween(crown, 1, { at: L(5, 'wins') - 0.1, dur: 0.5, ease: ease.pop });
+  const winA = tl.channel('winA', 0);
+  tl.tween(winA, 1, { at: L(5, 'wins') - 0.1, dur: 0.4, ease: ease.enter });
+  const unmoved = tl.channel('unmoved', 0);
+  tl.tween(unmoved, 1, { at: L(5, 'neither'), dur: 0.5, ease: ease.enter });
+  tl.tween(unmoved, 0, { at: voice.end(5) + 1.8, dur: 0.4, ease: ease.move });
 
-  // — beat 5 · C+ pulls the state upward; A wins —
-  tl.caption({ at: 40.5, dur: 7.2, text: "A third option above the axis pulls the refined state upward. The upper option now wins, even though neither original option moved." });
-  tl.tween(cU, 1, { at: 40.6, dur: 0.7, ease: ease.enter });
-  tl.tween(attnU, 1, { at: 41.3, dur: 0.8, ease: ease.enter });
-  tl.tween(chainU, 1, { at: 41.7, dur: 1.2, ease: ease.draw });
-  tl.tween(stateU, 1, { at: 43.1, dur: 1.2, ease: ease.move });
-  tl.tween(eqMargin, 1, { at: 44.6, dur: 0.6, ease: ease.enter });
+  // line 6 — reflect only the third option
+  tl.tween(cy, -1, { at: L(6, 'reflection') - 0.05, dur: 1.0, ease: ease.move });
+  tl.tween(sg, -1, { at: L(6, 'state'), dur: 1.0, ease: ease.move });
+  const ghostUp = tl.channel('ghostUp', 0);
+  tl.tween(ghostUp, 1, { at: L(6, 'state'), dur: 0.5, ease: ease.enter });
+  tl.tween(winA, 0.6, { at: L(6, 'state'), dur: 0.5, ease: ease.move });
+  tl.tween(crownSide, -1, { at: L(6, 'wins') - 0.1, dur: 0.6, ease: ease.move });
+  const winB = tl.channel('winB', 0);
+  tl.tween(winB, 1, { at: L(6, 'wins') - 0.1, dur: 0.4, ease: ease.enter });
 
-  // — beat 6 · reflect only C; B wins —
-  tl.caption({ at: 48.5, dur: 7.2, text: "Replace only the third option with its reflection. The state moves downward, and the lower option wins instead." });
-  tl.tween(cSign, -1, { at: 48.6, dur: 1.6, ease: ease.move });
-  tl.tween(flipU, 1, { at: 50.5, dur: 0.5, ease: ease.pop });
+  // line 7 — the reversal needs the whole set
+  const liveTip = tl.channel('liveTip', 1);
+  const ghostDown = tl.channel('ghostDown', 0);
+  tl.tween(liveTip, 0, { at: L(7, 'reversal'), dur: 0.5, ease: ease.move });
+  tl.tween(ghostDown, 1, { at: L(7, 'reversal'), dur: 0.5, ease: ease.enter });
+  tl.tween(winA, 1, { at: L(7, 'reversal'), dur: 0.4, ease: ease.enter });
+  tl.tween(crown, 0, { at: L(7, 'reversal'), dur: 0.4, ease: ease.move });
+  const ring = tl.channel('ring', 0);
+  tl.tween(ring, 1, { at: L(7, 'reading'), dur: 1.0, ease: ease.draw });
+  const setLab = tl.channel('setLab', 0);
+  tl.tween(setLab, 1, { at: L(7, 'reading'), dur: 0.4, ease: ease.enter });
+  const alone = tl.channel('alone', 0);
+  tl.tween(alone, 1, { at: L(7, 'Independently'), dur: 0.7, ease: ease.draw });
+  tl.tween(cy, 1, { at: L(7, 'reverse'), dur: 1.0, ease: ease.move });
+  const end7 = voice.end(7) + 1.5;
+  for (const ch of [ring, setLab, alone]) tl.tween(ch, 0, { at: end7, dur: 0.5, ease: ease.move });
+  for (const ch of [ghostUp, ghostDown, winA, winB]) tl.tween(ch, 0, { at: voice.at(8) - 0.2, dur: 0.5, ease: ease.move });
 
-  // — beat 7 · why an independent scorer cannot —
-  tl.caption({ at: 56.5, dur: 7.2, text: "That reversal comes from reading the whole set. Independently scoring each retained option cannot reverse their relative preference this way." });
-  tl.tween(eqMargin, 0, { at: 56.4, dur: 0.5, ease: ease.move });
-  tl.tween(flipU, 0, { at: 56.4, dur: 0.5, ease: ease.move });
-  tl.tween(panelDim, 1, { at: 56.4, dur: 0.8, ease: ease.move });
-  tl.tween(geomDim, 1, { at: 56.4, dur: 0.8, ease: ease.move });
-  tl.tween(cam, CAM_MATH, { at: 56.4, dur: 1.2, ease: ease.move });
-  tl.tween(indepU, 1, { at: 57.2, dur: 0.8, ease: ease.enter });
+  // line 8 — reorder: weights travel, the state stays
+  tl.set(sg, 1, voice.at(8) - 0.3);
+  tl.set(crownSide, 1, voice.at(8) - 0.3);
+  tl.tween(liveTip, 1, { at: voice.at(8) - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(crown, 1, { at: voice.at(8) - 0.1, dur: 0.5, ease: ease.enter });
+  const order = tl.channel('order', 0);
+  tl.tween(order, 1, { at: L(8, 'reorder'), dur: 1.4, ease: ease.move });
+  const orderLab = tl.channel('orderLab', 0);
+  tl.tween(orderLab, 1, { at: L(8, 'reorder') + 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(orderLab, 0, { at: voice.end(8) + 2.0, dur: 0.4, ease: ease.move });
+  const wPulse = tl.channel('wPulse', 0);
+  tl.tween(wPulse, 1, { at: L(8, 'weights'), dur: 1.4, ease: ease.linear });
+  const sumLab = tl.channel('sumLab', 0);
+  tl.tween(sumLab, 1, { at: L(8, 'weighted'), dur: 0.4, ease: ease.enter });
+  tl.tween(sumLab, 0, { at: voice.end(8) + 2.0, dur: 0.4, ease: ease.move });
+  const tipLock = tl.channel('tipLock', 0);
+  tl.tween(tipLock, 1, { at: L(8, 'stay'), dur: 0.5, ease: ease.pop });
+  tl.tween(tipLock, 0, { at: voice.end(8) + 2.0, dur: 0.4, ease: ease.move });
+  const sameLab = tl.channel('sameLab', 0);
+  tl.tween(sameLab, 1, { at: L(8, 'stay'), dur: 0.4, ease: ease.enter });
+  tl.tween(sameLab, 0, { at: voice.end(8) + 2.0, dur: 0.4, ease: ease.move });
+  const exactLab = tl.channel('exactLab', 0);
+  tl.tween(exactLab, 1, { at: L(8, 'exact'), dur: 0.4, ease: ease.enter });
+  tl.tween(exactLab, 0, { at: voice.end(8) + 2.0, dur: 0.4, ease: ease.move });
 
-  // — beat 8 · permute rows and weights; same sum —
-  tl.caption({ at: 64.5, dur: 7.2, text: "Now reorder the same options. Their weights move with them, so the weighted sum and the refined state stay the same." });
-  tl.tween(indepU, 0, { at: 64.3, dur: 0.6, ease: ease.move });
-  tl.tween(insetU, 0, { at: 64.3, dur: 0.6, ease: ease.move });
-  tl.tween(scoresU, 0, { at: 64.3, dur: 0.6, ease: ease.move });
-  tl.tween(paperU, 0, { at: 64.3, dur: 0.6, ease: ease.move });
-  tl.tween(geomDim, 0, { at: 64.3, dur: 0.8, ease: ease.move });
-  tl.tween(cam, CAM_WIDE, { at: 64.3, dur: 1.3, ease: ease.move });
-  tl.tween(permU, 1, { at: 66.0, dur: 1.5, ease: ease.move });
-  tl.tween(eqPerm, 1, { at: 67.8, dur: 0.6, ease: ease.enter });
+  // line 9 — a capability, not a guarantee
+  const banner = tl.channel('banner', 0);
+  tl.tween(banner, 1, { at: L(9, 'capability'), dur: 0.5, ease: ease.enter });
+  tl.tween(banner, 0, { at: voice.at(10) + 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(ghostUp, 1, { at: L(9, 'Set'), dur: 0.5, ease: ease.enter });
+  tl.tween(ghostDown, 1, { at: L(9, 'Set'), dur: 0.5, ease: ease.enter });
+  tl.tween(winA, 1, { at: L(9, 'Set'), dur: 0.5, ease: ease.enter });
+  tl.tween(winB, 1, { at: L(9, 'Set'), dur: 0.5, ease: ease.enter });
+  const dIn = tl.channel('dIn', 0);
+  tl.tween(dIn, 1, { at: L(9, 'not every'), dur: 0.7, ease: ease.enter });
+  tl.tween(dIn, 0, { at: voice.at(10) + 0.1, dur: 0.6, ease: ease.move });
+  const dLab = tl.channel('dLab', 0);
+  tl.tween(dLab, 1, { at: L(9, 'little'), dur: 0.4, ease: ease.enter });
+  tl.tween(dLab, 0, { at: voice.at(10) + 0.1, dur: 0.5, ease: ease.move });
+  const stir = tl.channel('stir', 0);
+  tl.tween(stir, 1, { at: L(9, 'change#2'), dur: 1.2, ease: ease.linear });
 
-  // — beat 9 · probabilities follow identity —
-  tl.caption({ at: 72.5, dur: 7.2, text: "Probabilities follow option identity, and a unique winner survives reordering. Exact ties use input order; floating point arithmetic can perturb near ties." });
-  tl.tween(probU, 1, { at: 72.8, dur: 0.9, ease: ease.enter });
-  tl.tween(winU, 1, { at: 74.0, dur: 0.5, ease: ease.pop });
-  tl.tween(caveatU, 1, { at: 75.6, dur: 0.6, ease: ease.enter });
-
-  // — beat 10 · close —
-  tl.caption({ at: 80.5, dur: 7.2, text: "The options are reusable, but the judgment remains sensitive to the available set. Next, we must ask whether any option belongs at all." });
-  tl.tween(stageDim, 1, { at: 80.4, dur: 1.0, ease: ease.move });
-  tl.tween(cam, CAMERA_HOME, { at: 80.4, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 81.3, dur: 0.8, ease: ease.enter });
-  tl.hold(87.8, 0.2);
+  // line 10 — options reusable, judgment moves with the set
+  const memGlow = tl.channel('memGlow', 0);
+  tl.tween(memGlow, 1, { at: L(10, 'reusable'), dur: 1.6, ease: ease.linear });
+  const fixedLab = tl.channel('fixedLab', 0);
+  tl.tween(fixedLab, 1, { at: L(10, 'reusable'), dur: 0.5, ease: ease.enter });
+  const moveLab = tl.channel('moveLab', 0);
+  tl.tween(moveLab, 1, { at: L(10, 'judgment'), dur: 0.5, ease: ease.enter });
+  tl.tween(moveLab, 0, { at: L(10, 'whether') - 0.5, dur: 0.4, ease: ease.move });
+  tl.tween(cy, -1, { at: L(10, 'remains'), dur: 0.9, ease: ease.move });
+  tl.tween(sg, -1, { at: L(10, 'remains'), dur: 0.9, ease: ease.move });
+  tl.tween(crownSide, -1, { at: L(10, 'remains'), dur: 0.9, ease: ease.move });
+  tl.tween(winA, 0, { at: L(10, 'remains'), dur: 0.6, ease: ease.move });
+  // the reflected set stays to the end: the lower option is the winner of this set
+  const ask = tl.channel('ask', 0);
+  tl.tween(ask, 1, { at: L(10, 'whether'), dur: 1.3, ease: ease.move });
 
   return {
-    tl, cam, src, axesU, z0U, ringU, heroU, ribU, encU, ribDim, memU, kvU, leaderU, fixedU, queryU, attnU, chainU,
-    stateU, cU, cSign, ffnU, eqAttn, eqMargin, eqPerm, paperU, insetU, scoresU, flipU, panelDim, geomDim, indepU,
-    permU, probU, winU, caveatU, stageDim, closeU,
+    tl, life, plane, sway, optIn, lab0, lab0b, gate, cardIn, pass, typeHi, textHi, barrier,
+    memFly, title, keyIn, valIn, proj, keepLock, headers,
+    query, wIn, wLab, msg, msgVis, msgLab, grow, stepLab,
+    tag, coords, projTie, lens, tieLab, magLab,
+    cShow, cRow, cOn, wNum, cy, sg, crown, crownSide, winA, winB, unmoved, ghostUp, ghostDown, liveTip,
+    ring, setLab, alone, order, orderLab, wPulse, sumLab, tipLock, sameLab, exactLab,
+    banner, dIn, dLab, stir, memGlow, fixedLab, moveLab, ask,
   };
 }
-
 const scene = buildScene();
+type Scene = typeof scene;
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
+const qbez = (a: [number, number], c: [number, number], b: [number, number], u: number): [number, number] => {
+  const v = 1 - u;
+  return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]];
+};
+const fmtW = (w: number) => w.toFixed(3);
 
-const fmt = (v: number, d = 1): string => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
-const fmtSigned = (v: number, d: number): string => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(d);
-
-function ValueCells({ x, y, v, color, u }: { x: number; y: number; v: V2; color: string; u: number }) {
-  if (u <= 0.01) return null;
+function Plane({ s, k }: { s: SceneState; k: Scene }) {
+  const t = s.get(k.life);
+  const op = s.get(k.plane);
+  const sweepA = (t * 22) % 360;
   return (
-    <g opacity={u}>
-      {[v[0], v[1]].map((c, j) => (
-        <g key={j}>
-          <rect x={x + j * (CELL + GAP)} y={y - CELL / 2} width={CELL} height={CELL} rx={6} fill={color} opacity={0.16} />
-          <rect x={x + j * (CELL + GAP)} y={y - CELL / 2} width={CELL} height={CELL} rx={6} fill="none" stroke={color} strokeWidth={1.2} opacity={0.6} />
-          <text x={x + j * (CELL + GAP) + CELL / 2} y={y + 5} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-            {fmt(c, 1)}
-          </text>
-        </g>
+    <g opacity={op}>
+      <defs>
+        <radialGradient id={`${UID}-plane`} cx="42%" cy="38%" r="70%">
+          <stop offset="0%" stopColor="#1a2a46" />
+          <stop offset="70%" stopColor="#0f1a2e" />
+          <stop offset="100%" stopColor="#0a1222" />
+        </radialGradient>
+      </defs>
+      <circle cx={CX} cy={CY} r={DISC_R + 18} fill="#4aa3ff" fillOpacity={0.04} />
+      <circle cx={CX} cy={CY} r={DISC_R} fill={`url(#${UID}-plane)`} stroke="#7fb4ff" strokeOpacity={0.35} strokeWidth={2} />
+      {Array.from({ length: 9 }, (_, i) => {
+        const a0 = ((sweepA - i * 3.5) * Math.PI) / 180;
+        const a1 = ((sweepA - (i + 1) * 3.5) * Math.PI) / 180;
+        const r = DISC_R - 6;
+        return (
+          <path
+            key={i}
+            d={`M${CX},${CY} L${CX + Math.cos(a0) * r},${CY - Math.sin(a0) * r} A${r},${r} 0 0 0 ${CX + Math.cos(a1) * r},${CY - Math.sin(a1) * r} Z`}
+            fill="#9cc8ff"
+            fillOpacity={0.07 * (1 - i / 9)}
+          />
+        );
+      })}
+      {STARS.map((d, i) => (
+        <circle key={i} cx={d.x} cy={d.y} r={d.r} fill="#cfe2ff" fillOpacity={0.12 + 0.12 * Math.sin(t * 1.3 + d.ph)} />
       ))}
+      {[0.25, 0.5, 0.75].map((f) => (
+        <circle key={f} cx={CX} cy={CY} r={RU * f} fill="none" stroke="#7fa6d8" strokeOpacity={0.14} strokeWidth={1} />
+      ))}
+      <circle cx={CX} cy={CY} r={RU} fill="none" stroke="#a9c8f0" strokeOpacity={0.32} strokeWidth={1.5} strokeDasharray="3 6" />
+      <line x1={CX - DISC_R + 10} y1={CY} x2={CX + DISC_R - 10} y2={CY} stroke="#a9c8f0" strokeOpacity={0.22} strokeWidth={1.2} />
+      <line x1={CX} y1={CY - DISC_R + 10} x2={CX} y2={CY + DISC_R - 10} stroke="#a9c8f0" strokeOpacity={0.12} strokeWidth={1} />
+      {TICKS.map((a, i) => {
+        const r0 = DISC_R - (i % 6 === 0 ? 14 : 7);
+        return (
+          <line
+            key={i}
+            x1={CX + Math.cos(a) * r0}
+            y1={CY - Math.sin(a) * r0}
+            x2={CX + Math.cos(a) * (DISC_R - 2)}
+            y2={CY - Math.sin(a) * (DISC_R - 2)}
+            stroke="#a9c8f0"
+            strokeOpacity={i % 6 === 0 ? 0.5 : 0.25}
+            strokeWidth={i % 6 === 0 ? 2 : 1}
+          />
+        );
+      })}
     </g>
   );
 }
 
+/** a thin coloured vector from the centre to an option's disc */
+function Spoke({ v, color, opacity, width = 2.2 }: { v: V2; color: string; opacity: number; width?: number }) {
+  if (opacity <= 0.01) return null;
+  const [x, y] = P(v);
+  const L = Math.hypot(x - CX, y - CY) || 1;
+  const ex = x - ((x - CX) / L) * OPT_R;
+  const ey = y - ((y - CY) / L) * OPT_R;
+  return <line x1={CX} y1={CY} x2={ex} y2={ey} stroke={color} strokeOpacity={0.75 * opacity} strokeWidth={width} strokeLinecap="round" />;
+}
+
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const srcIdx = Math.round(s.get(scene.src));
-  const axesU = s.get(scene.axesU);
-  const z0U = s.get(scene.z0U);
-  const ringU = s.get(scene.ringU);
-  const heroU = s.get(scene.heroU);
-  const ribU = s.get(scene.ribU);
-  const encU = s.get(scene.encU);
-  const ribDim = s.get(scene.ribDim);
-  const memU = s.get(scene.memU);
-  const kvU = s.get(scene.kvU);
-  const leaderU = s.get(scene.leaderU);
-  const fixedU = s.get(scene.fixedU);
-  const queryU = s.get(scene.queryU);
-  const attnU = s.get(scene.attnU);
-  const chainU = s.get(scene.chainU);
-  const stateU = s.get(scene.stateU);
-  const cU = s.get(scene.cU);
-  const cSign = s.get(scene.cSign);
-  const ffnU = s.get(scene.ffnU);
-  const eqAttn = s.get(scene.eqAttn);
-  const eqMargin = s.get(scene.eqMargin);
-  const eqPerm = s.get(scene.eqPerm);
-  const paperU = s.get(scene.paperU);
-  const insetU = s.get(scene.insetU);
-  const scoresU = s.get(scene.scoresU);
-  const flipU = s.get(scene.flipU);
-  const panelDim = s.get(scene.panelDim);
-  const geomDim = s.get(scene.geomDim);
-  const indepU = s.get(scene.indepU);
-  const permU = s.get(scene.permU);
-  const probU = s.get(scene.probU);
-  const winU = s.get(scene.winU);
-  const caveatU = s.get(scene.caveatU);
-  const stageDim = s.get(scene.stageDim);
-  const closeU = s.get(scene.closeU);
+  const k = scene;
+  const t = s.get(k.life);
 
-  // ---- the live arithmetic for this frame (exact at every sampled C direction) ----
-  const cVec = norm([3 / 5, (4 / 5) * cSign]);
-  const cOn = cU > 0.5;
-  const us: V2[] = cOn ? [A, B, cVec] : [A, B];
-  const res = refine(Z0, us);
-  const z = lerp2(Z0, res.z1, stateU); // displayed request state
-  const scoreOf = (u: V2) => dot(z, u);
-  const sA = scoreOf(A);
-  const sB = scoreOf(B);
-  const sC = scoreOf(cVec);
-  const margin = sA - sB;
-  const weights = cOn ? res.a : [res.a[0], res.a[1], 0];
-  const q = softmax([sA, sB, sC], TAU_DEC);
-  const winner = sA >= sB ? 0 : 1; // first maximum wins exact ties
-  const moved = stateU > 0.02;
+  // ── the state ──
+  const cOn = s.get(k.cOn);
+  const sgn = s.get(k.sg);
+  const grow = s.get(k.grow);
+  const tipX = lerp(1, lerp(AB.z1[0], PLUS.z1[0], cOn), grow);
+  const tipY = PLUS.z1[1] * cOn * sgn;
+  const sway = s.get(k.sway) * 0.12 * Math.sin(t * 2.4);
+  const tipW: V2 = [tipX * Math.cos(sway), tipX * Math.sin(sway) + tipY];
+  const msgV: V2 = [lerp(AB.m[0], PLUS.m[0], cOn), PLUS.m[1] * cOn * sgn];
+  const wA = lerp(W_AB, W_A3, cOn);
+  const wC = W_C3 * cOn;
+  const cyv = s.get(k.cy);
+  const VCnow: V2 = [VC[0], VC[1] * cyv];
 
-  // weighted vectors a_i u_i and their chain starts in both orders (identity-indexed)
-  const vecs: V2[] = [A, B, cVec].map((u, i) => [weights[i] * u[0], weights[i] * u[1]]);
-  const startABC: V2[] = [[0, 0], vecs[0], [vecs[0][0] + vecs[1][0], vecs[0][1] + vecs[1][1]]];
-  const startCAB: V2[] = [vecs[2], [vecs[2][0] + vecs[0][0], vecs[2][1] + vecs[0][1]], [0, 0]];
+  // ── memory rows ──
+  const ord = s.get(k.order);
+  const memFly = s.get(k.memFly);
+  const cRow = s.get(k.cRow);
+  const rows = [
+    { letter: 'A', from: 0, to: 1, src: P(VA), fly: stag(memFly, 0, 2, 0.6), w: wA },
+    { letter: 'B', from: 1, to: 2, src: P(VB), fly: stag(memFly, 1, 2, 0.6), w: wA },
+    { letter: 'C', from: 2, to: 0, src: P(VCnow), fly: cRow, w: wC },
+  ];
+  const keyIn = s.get(k.keyIn);
+  const valIn = s.get(k.valIn);
+  const proj = s.get(k.proj);
+  const keepLock = s.get(k.keepLock);
+  const wIn = s.get(k.wIn);
+  const wNum = s.get(k.wNum);
+  const wPulse = bump(s.get(k.wPulse));
+  const memGlow = bump(s.get(k.memGlow));
+  const flipFlash = bump((1 - cyv) / 2) + bump((cyv + 1) / 2) * 0; // flash while C flips
+  const msg = s.get(k.msg);
+  const msgVis = s.get(k.msgVis);
 
-  const stageOp = 1 - stageDim;
-  const geomOp = 1 - 0.85 * geomDim;
-  const o = sv([0, 0]);
-  const zTip = sv(z);
-  const chip = `${PIN} · ${SOURCES[Math.max(0, Math.min(SOURCES.length - 1, srcIdx))]}`;
-  const chipW = chip.length * 9 + 24;
+  // ── lens ──
+  const lens = s.get(k.lens);
+  const liveTip = s.get(k.liveTip);
+  const tipL = lensP(tipX, tipY);
+  const ghostUpL = lensP(PLUS.z1[0], PLUS.z1[1]);
+  const ghostDnL = lensP(PLUS.z1[0], -PLUS.z1[1]);
+  const lensK = 0.35 + 0.65 * smooth(lens);
+  const tipP = P(tipW);
 
-  // option endpoints + solidity (beat 1 landings)
-  const flight = (i: number) => clamp01((encU - i * 0.9) / 1.3);
-  const solid = (i: number) => (encU <= 0 ? 0 : clamp01((flight(i + 1) - 0.92) / 0.08));
-  const optVec = (i: number): V2 => (i === 0 ? A : i === 1 ? B : cVec);
-  const optOp = (i: number) => (i === 2 ? cU : 1);
+  const crownV = s.get(k.crown);
+  const cs = s.get(k.crownSide);
+  const crownA = crownV * smooth((cs + 0.4) / 0.8);
+  const crownB = crownV * smooth((-cs + 0.4) / 0.8);
+  const outward = (v: V2, extra: number): [number, number] => [CX + v[0] * (RU + extra), CY - v[1] * (RU + extra)];
+
+  const ringU = s.get(k.ring);
+  const aliveP = s.get(k.alone);
+  const projTie = s.get(k.projTie);
+  const footP = P([0.8, 0]);
+
+  const ask = s.get(k.ask);
+  const dIn = s.get(k.dIn);
+
+  const stirV = bump(s.get(k.stir)) * 0.6;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={stageOp}>
-          {/* ================= the compass ================= */}
-          <g opacity={geomOp}>
-            <Axes x={AXIS_X} y={AXIS_Y} reveal={axesU} grid={false} xTicks={4} yTicks={4} fontSize={13} opacity={0.9} />
-            {axesU > 0.3 && (
-              <circle cx={o[0]} cy={o[1]} r={R} fill="none" stroke={colors.GRID} strokeWidth={1.5} strokeDasharray="4 6" opacity={clamp01((axesU - 0.3) / 0.7)} />
-            )}
+    <g>
+      <CastDefs uid={UID} />
+      <defs>
+        <clipPath id={`${UID}-lensclip`}>
+          <circle cx={LX} cy={LY} r={LR - 2} />
+        </clipPath>
+        <linearGradient id={`${UID}-lensbg`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#10243f" />
+          <stop offset="50%" stopColor="#0b1424" />
+          <stop offset="100%" stopColor="#0f2a22" />
+        </linearGradient>
+      </defs>
 
-            {/* hollow ring of options (beat 0) → solid dots (beat 1) */}
-            {[0, 1, 2].map((i) => {
-              const p = sv(optVec(i));
-              const sol = solid(i);
-              const op = optOp(i);
-              if (op <= 0.01) return null;
-              const hollow = ringU * (1 - sol);
+      <Plane s={s} k={k} />
+
+      {/* ring: the whole set read together */}
+      {ringU > 0.01
+        ? (() => {
+            const angs = [VA, VB, VCnow].map((v) => Math.atan2(v[1], v[0]));
+            const a0 = Math.min(...angs) - 0.2;
+            const a1 = Math.max(...angs) + 0.2;
+            const r = RU;
+            const span = (a1 - a0) * ringU;
+            const e = a0 + span;
+            return (
+              <g opacity={ringU}>
+                <path
+                  d={`M${CX + Math.cos(a0) * r},${CY - Math.sin(a0) * r} A${r},${r} 0 0 0 ${CX + Math.cos(e) * r},${CY - Math.sin(e) * r}`}
+                  fill="none"
+                  stroke={REQ}
+                  strokeOpacity={0.16}
+                  strokeWidth={58}
+                  strokeLinecap="round"
+                />
+                <path
+                  d={`M${CX + Math.cos(a0) * r},${CY - Math.sin(a0) * r} A${r},${r} 0 0 0 ${CX + Math.cos(e) * r},${CY - Math.sin(e) * r}`}
+                  fill="none"
+                  stroke={REQ}
+                  strokeOpacity={0.8}
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                />
+              </g>
+            );
+          })()
+        : null}
+
+      {/* option vectors and discs */}
+      <Spoke v={VA} color={OPT.A} opacity={stag(s.get(k.optIn), 0, 2, 0.5)} />
+      <Spoke v={VB} color={OPT.B} opacity={stag(s.get(k.optIn), 1, 2, 0.5)} />
+      <Spoke v={VCnow} color={OPT.C} opacity={s.get(k.cShow)} />
+      <Spoke v={VD} color={OPT.D} opacity={dIn * 0.7} width={1} />
+
+      {/* the dotted drops from A and B onto the request axis: their scores */}
+      {Math.max(projTie, aliveP) > 0.01
+        ? (() => {
+            const u = Math.max(projTie, aliveP);
+            const [ax, ay] = P(VA);
+            const [bx, by] = P(VB);
+            return (
+              <g opacity={Math.min(1, u * 2)}>
+                <line x1={ax} y1={ay + OPT_R} x2={ax} y2={lerp(ay + OPT_R, footP[1], u)} stroke={OPT.A} strokeWidth={2.5} strokeDasharray="3 6" strokeLinecap="round" />
+                <line x1={bx} y1={by - OPT_R} x2={bx} y2={lerp(by - OPT_R, footP[1], u)} stroke={OPT.B} strokeWidth={2.5} strokeDasharray="3 6" strokeLinecap="round" />
+                <circle cx={footP[0]} cy={footP[1]} r={7 * clamp01(u * 1.5 - 0.5)} fill={SOFT} />
+              </g>
+            );
+          })()
+        : null}
+
+      {/* message: the weighted sum of the values */}
+      {msg > 0.01 && msgVis > 0.01
+        ? (() => {
+            const [ax, ay] = P(VA);
+            const [bx, by] = P(VB);
+            const [mx, my] = P(msgV);
+            const u = smooth(msg);
+            const len = clamp01(msg * 1.4 - 0.4);
+            const hx = lerp(CX, mx, len);
+            const hy = lerp(CY, my, len);
+            return (
+              <g opacity={msgVis}>
+                {msg < 0.999
+                  ? [
+                      [ax, ay],
+                      [bx, by],
+                    ].map(([x, y], i) => (
+                      <circle key={i} cx={lerp(x, mx, u)} cy={lerp(y, my, u)} r={7} fill={GOLD} fillOpacity={1 - len} />
+                    ))
+                  : null}
+                {len > 0.02 ? <ReqArrow x1={CX} y1={CY} x2={hx} y2={hy} width={7} color={GOLD} head={20} opacity={0.9} glow={bump(s.get(k.wPulse))} /> : null}
+              </g>
+            );
+          })()
+        : null}
+
+      {/* the request state */}
+      <ReqArrow x1={CX} y1={CY} x2={tipP[0]} y2={tipP[1]} width={4.5} glow={s.get(k.sway) + grow * 0.3} opacity={smooth(s.get(k.plane) * 1.4)} head={18} />
+      <circle cx={CX} cy={CY} r={6} fill={REQ} opacity={s.get(k.plane)} />
+
+      {/* the small step at the tip */}
+      {s.get(k.stepLab) > 0.01 ? (
+        <g opacity={s.get(k.stepLab)}>
+          <line x1={P(Z0)[0]} y1={CY - 16} x2={P(Z0)[0]} y2={CY + 16} stroke={REQ} strokeOpacity={0.6} strokeWidth={2} />
+          <Label x={P(Z0)[0] + 34} y={CY + 9} text="a small step" size={28} color={INK} anchor="start" />
+        </g>
+      ) : null}
+
+      {/* the lens callout */}
+      {lens > 0.01 ? (
+        <g opacity={smooth(lens)}>
+          <circle cx={tipP[0]} cy={tipP[1]} r={13} fill="none" stroke={SOFT} strokeOpacity={0.8} strokeWidth={1.6} />
+          <line x1={tipP[0] + 9} y1={tipP[1] - 9} x2={LX + Math.cos((140 * Math.PI) / 180) * LR * lensK} y2={LY - Math.sin((140 * Math.PI) / 180) * LR * lensK} stroke={SOFT} strokeOpacity={0.35} strokeWidth={1.4} />
+          <line x1={tipP[0] + 9} y1={tipP[1] + 9} x2={LX + Math.cos((220 * Math.PI) / 180) * LR * lensK} y2={LY - Math.sin((220 * Math.PI) / 180) * LR * lensK} stroke={SOFT} strokeOpacity={0.35} strokeWidth={1.4} />
+        </g>
+      ) : null}
+
+      {/* A and B, then C, then D */}
+      {(['A', 'B'] as const).map((L, i) => {
+        const u = stag(s.get(k.optIn), i, 2, 0.5);
+        if (u <= 0.01) return null;
+        const v = L === 'A' ? VA : VB;
+        const [x, y] = P(v);
+        const drop = (1 - smooth(u)) * -26;
+        const pass1 = s.get(k.pass[i + 1]);
+        const land = pass1 > 0.85 && pass1 < 1 ? bump((pass1 - 0.85) / 0.15) : 0;
+        return (
+          <g key={L}>
+            <OptionDisc uid={UID} x={x} y={y + drop} r={OPT_R} letter={L} opacity={smooth(u)} lock={clamp01(u * 2 - 1)} glow={land + memGlow * 0.6 + keepLock * 0} />
+            {s.get(k.unmoved) > 0.01 ? (
+              <circle cx={x} cy={y} r={OPT_R + 9} fill="none" stroke={OPT[L]} strokeWidth={2} strokeDasharray="5 5" opacity={s.get(k.unmoved)} />
+            ) : null}
+          </g>
+        );
+      })}
+      {s.get(k.cShow) > 0.01 ? (
+        <OptionDisc uid={UID} x={P(VCnow)[0]} y={P(VCnow)[1]} r={OPT_R * (0.55 + 0.45 * Math.abs(cyv))} letter="C" opacity={s.get(k.cShow)} lock={1} glow={flipFlash * 0.8} />
+      ) : null}
+      {dIn > 0.01 ? <OptionDisc uid={UID} x={P(VD)[0]} y={P(VD)[1]} r={OPT_R} letter="D" opacity={dIn * 0.75} /> : null}
+
+      {/* crowns */}
+      <Crown x={outward(VA, 44)[0]} y={outward(VA, 44)[1]} opacity={crownA} />
+      <Crown x={outward(VB, 44)[0]} y={outward(VB, 44)[1]} opacity={crownB} />
+
+      {/* line 0 labels */}
+      <Label x={P(Z0)[0] + 34} y={CY + 10} text="request: changes" size={30} color={INK} anchor="start" opacity={s.get(k.lab0)} />
+      <Label x={P(VA)[0] + 34} y={P(VA)[1] + 10} text="options: fixed" size={30} color={OPT.A} anchor="start" opacity={s.get(k.lab0b)} />
+
+      {/* line 4 coordinates */}
+      {s.get(k.coords) > 0.01 ? (
+        <g opacity={s.get(k.coords)}>
+          <Label x={P(VA)[0] + 32} y={P(VA)[1] + 10} text="(4, 3)/5" size={28} color={OPT.A} anchor="start" />
+          <Label x={P(VB)[0] + 32} y={P(VB)[1] + 10} text="(4, −3)/5" size={28} color={OPT.B} anchor="start" />
+          <Label x={P(Z0)[0] + 4} y={CY + 44} text="(1, 0)" size={28} color={INK} anchor="middle" />
+        </g>
+      ) : null}
+      {/* C's coordinates, true only while C sits at one of its two places */}
+      <Label x={P(VC)[0] - 30} y={P(VC)[1] + 8} text="(3, 4)/5" size={28} color={OPT.C} anchor="end" opacity={s.get(k.cShow) * smooth((cyv - 0.85) / 0.15) * (1 - s.get(k.ask))} />
+      <Label x={P(VC)[0] - 30} y={CY + VC[1] * RU + 12} text="(3, −4)/5" size={28} color={OPT.C} anchor="end" opacity={s.get(k.cShow) * smooth((-cyv - 0.85) / 0.15) * (1 - s.get(k.ask))} />
+
+      {/* the tie, and scored alone */}
+      <Label x={CX - 26} y={CY - 22} text="A 0.8 = B 0.8" size={30} color={INK} anchor="end" weight={700} opacity={s.get(k.tieLab)} />
+      {aliveP > 0.01 ? (
+        <g opacity={clamp01(aliveP * 2)}>
+          <Label x={CX - 26} y={CY - 60} text="scored alone:" size={28} color={SOFT} anchor="end" />
+          <Label x={CX - 26} y={CY - 22} text="A 0.8 = B 0.8" size={30} color={INK} anchor="end" weight={700} />
+        </g>
+      ) : null}
+
+      <Label x={CX - 26} y={CY + 46} text="message" size={30} color={GOLD} anchor="end" weight={700} opacity={s.get(k.msgLab)} />
+      <Label x={CX - 26} y={CY + 46} text="same sum" size={30} color={GOLD} anchor="end" weight={700} opacity={s.get(k.sumLab)} />
+      <Label x={P(VB)[0] + 34} y={P(VB)[1] + 48} text="never moved" size={26} color={SOFT} anchor="start" opacity={s.get(k.unmoved)} />
+
+      {/* D: an option far from the request gets almost no attention */}
+      {s.get(k.dLab) > 0.01 ? (
+        <>
+          <Label x={P(VD)[0] + 30} y={P(VD)[1] + 60} text="D is our own addition:" size={26} color={OPT.D} anchor="start" opacity={s.get(k.dLab)} />
+          <Label x={P(VD)[0] + 30} y={P(VD)[1] + 94} text="attention 0.00001 → tiny push" size={26} color={OPT.D} anchor="start" opacity={s.get(k.dLab)} />
+        </>
+      ) : null}
+
+      {/* the question */}
+      {ask > 0.01 ? (
+        <g opacity={smooth(ask)}>
+          <text x={470} y={290 - 40 * smooth(ask)} textAnchor="middle" fontSize={190} fontWeight={700} fontFamily={ui} fill={INK} fillOpacity={0.88}>
+            ?
+          </text>
+        </g>
+      ) : null}
+
+      {/* ── memory ── */}
+      <Label x={MX} y={150} text="memory" size={30} color={INK} anchor="start" weight={700} opacity={s.get(k.title) * (1 - s.get(k.orderLab)) * (1 - s.get(k.fixedLab))} />
+      <Label x={MX} y={150} text="memory · new order" size={30} color={INK} anchor="start" weight={700} opacity={s.get(k.orderLab)} />
+      <Label x={MX} y={150} text="memory · fixed" size={30} color={INK} anchor="start" weight={700} opacity={s.get(k.fixedLab)} />
+      {(() => {
+        const h = s.get(k.headers);
+        const v0 = stag(memFly, 0, 2, 0.6);
+        return (
+          <g>
+            <Label x={cellX(MX, 0, CW, CH)} y={186} text="vector" size={22} color={DIM} opacity={h * v0} />
+            <Label x={cellX(MX, 1, CW, CH)} y={186} text="key" size={22} color={DIM} opacity={h * keyIn} />
+            <Label x={cellX(MX, 2, CW, CH)} y={186} text="value" size={22} color={DIM} opacity={h * valIn} />
+          </g>
+        );
+      })()}
+      {rows.map((r) => {
+        if (r.fly <= 0.01) return null;
+        const slot = lerp(r.from, r.to, smooth(ord));
+        const arcX = r.letter === 'C' ? bump(ord) * 26 : -bump(ord) * 6;
+        const y = ROW_Y(slot);
+        const landed = clamp01((r.fly - 0.75) / 0.25);
+        const isC = r.letter === 'C';
+        const cells = isC ? [landed, landed, landed] : [landed, keyIn, valIn];
+        const projF = isC ? 0 : bump(proj);
+        const vflash = isC ? 0 : bump(keepLock) * 0.7;
+        const valFlash = isC ? 0 : bump(clamp01((msg - 0) / 0.6));
+        const fl = [vflash + (isC ? flipFlash : 0), projF + (isC ? flipFlash : 0), projF + valFlash + (isC ? flipFlash : 0)];
+        // the copy flying from the plane into its row
+        const [sx, sy] = r.src;
+        const dx = MX + CH * 0.42;
+        const dy = y + CH / 2;
+        const fp = qbez([sx, sy], [(sx + dx) / 2, Math.min(sy, dy) - 120], [dx, dy], smooth(clamp01(r.fly / 0.8)));
+        const barY = y + CH + 10;
+        const bw = W_SCALE * r.w * smooth(wIn);
+        const glowRow = memGlow * (isC ? 0.5 : 1);
+        return (
+          <g key={r.letter}>
+            {r.fly < 0.999 ? <OptionDisc uid={UID} x={fp[0]} y={fp[1]} r={OPT_R} letter={r.letter} opacity={1 - landed} /> : null}
+            <MemoryRow
+              uid={UID}
+              x={MX + arcX}
+              y={y}
+              letter={r.letter}
+              cellW={CW}
+              cellH={CH}
+              cells={cells}
+              opacity={landed}
+              lock={1}
+              glow={glowRow}
+              flash={fl}
+              flashColor={isC ? OPT.C : '#ffffff'}
+              marks={isC && cyv < 0 ? 'C2' : r.letter}
+            />
+            {bw > 0.5 ? (
+              <g opacity={landed}>
+                <rect x={CELL0 + arcX} y={barY} width={bw} height={10} rx={5} fill={OPT[r.letter]} fillOpacity={0.9} />
+                {wPulse > 0.01 ? <rect x={CELL0 + arcX - 3} y={barY - 3} width={bw + 6} height={16} rx={8} fill="none" stroke="#ffffff" strokeOpacity={wPulse} strokeWidth={2} /> : null}
+                <Label x={CELL0 + arcX + bw + 10} y={barY + 10} text={isC ? `${fmtW(r.w)} attention` : fmtW(r.w)} size={22} color={OPT[r.letter]} anchor="start" opacity={wNum} />
+              </g>
+            ) : null}
+          </g>
+        );
+      })}
+      <Label x={CELL0 + W_SCALE * W_AB + 10} y={ROW_Y(0) + CH + 20} text="attention" size={22} color={SOFT} anchor="start" opacity={s.get(k.wLab)} />
+
+      {/* the query: the request reads every key */}
+      {s.get(k.query) > 0.01
+        ? (['A', 'B'] as const).map((L, i) => {
+            const qu = s.get(k.query);
+            const end: [number, number] = [cellX(MX, 1, CW, CH), ROW_Y(i)];
+            const ctrl: [number, number] = [(CX + end[0]) / 2 + 40, Math.min(CY, end[1]) - 40 + i * 40];
+            const N = 24;
+            const pts = Array.from({ length: N + 1 }, (_, j) => qbez([CX, CY], ctrl, end, (j / N) * smooth(qu)));
+            const d = pts.map((p, j) => `${j ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+            return (
+              <g key={L} opacity={qu > 0.99 ? 1 : Math.min(1, qu * 3)}>
+                <path d={d} fill="none" stroke={REQ} strokeOpacity={0.55} strokeWidth={2} />
+                {qu > 0.99
+                  ? [0, 0.33, 0.66].map((o) => {
+                      const p = qbez([CX, CY], ctrl, end, (t * 0.6 + o) % 1);
+                      return <circle key={o} cx={p[0]} cy={p[1]} r={3.5} fill={REQ} />;
+                    })
+                  : null}
+              </g>
+            );
+          })
+        : null}
+      <Label x={470} y={262} text="query" size={28} color={INK} opacity={s.get(k.query)} />
+
+      {/* ── line 1: the shared encoder ── */}
+      <EncoderGate uid={UID} x={GATE_X} y={140} h={290} glow={Math.max(...k.pass.map((p) => bump(s.get(p))))} opacity={s.get(k.gate)} />
+      <Label x={GATE_X + 10} y={118} text="same encoder" size={28} color={INK} opacity={s.get(k.gate)} />
+      {CARDS.map((c, i) => {
+        const u = s.get(k.cardIn[i]);
+        if (u <= 0.01) return null;
+        const pu = s.get(k.pass[i]);
+        const slide = (1 - smooth(u)) * 60;
+        // the encoded result flies from the gate to its place on the plane
+        const fp = qbez([GATE_X, c.y], [(GATE_X + c.to[0]) / 2 + 20, Math.min(c.y, c.to[1]) - 30], c.to, smooth(pu));
+        return (
+          <g key={i}>
+            <TextSlip x={CARD_X + slide} y={c.y} text={c.text} color={c.color} opacity={u * (i === 0 ? 1 : 1)} size={24} w={300} />
+            {pu > 0.01 && pu < 0.999 ? (
+              <g>
+                <circle cx={fp[0]} cy={fp[1]} r={14} fill={c.color} fillOpacity={0.25} />
+                <circle cx={fp[0]} cy={fp[1]} r={6} fill={c.color} />
+              </g>
+            ) : null}
+          </g>
+        );
+      })}
+      {/* type and text: the only things an option reads */}
+      {(() => {
+        const base = CARD_X + 14;
+        const pre = textWidth('Option for ', 24);
+        const typeW = textWidth('choice', 24);
+        const pre2 = textWidth('Option for choice: ', 24);
+        const aW = textWidth('A', 24);
+        const th = s.get(k.typeHi);
+        const xh = s.get(k.textHi);
+        return (
+          <g>
+            {th > 0.01 ? <rect x={base + pre - 2} y={285 + 16} width={typeW + 4} height={4} rx={2} fill={OPT.A} opacity={th} /> : null}
+            {xh > 0.01 ? <rect x={base + pre2 - 2} y={285 + 16} width={aW + 4} height={4} rx={2} fill={OPT.A} opacity={xh} /> : null}
+            <Label x={base + pre + typeW / 2} y={285 - 32} text="type" size={22} color={OPT.A} opacity={th} />
+            <Label x={base + pre2 + aW / 2 + 16} y={285 - 32} text="text" size={22} color={OPT.A} opacity={xh} />
+          </g>
+        );
+      })()}
+      {s.get(k.barrier) > 0.01
+        ? (() => {
+            const u = s.get(k.barrier);
+            const by = lerp(140, 214, Math.min(1.08, u));
+            return (
+              <g opacity={clamp01(u * 2)}>
+                <line x1={CARD_X - 10} y1={by} x2={1238} y2={by} stroke="#ff5d6c" strokeWidth={5} strokeLinecap="round" />
+                <g transform={`translate(${1196},${by})`}>
+                  <circle r={17} fill="#1a0c12" stroke="#ff5d6c" strokeWidth={3} />
+                  <path d="M-7,-7 L7,7 M7,-7 L-7,7" stroke="#ff5d6c" strokeWidth={3.5} strokeLinecap="round" />
+                </g>
+                <Label x={1080} y={438} text="an option never" size={30} color={INK} />
+                <Label x={1080} y={474} text="sees the request" size={30} color={INK} />
+              </g>
+            );
+          })()
+        : null}
+
+      {/* ── the lens ── */}
+      {lens > 0.01 ? (
+        <g opacity={smooth(lens)} transform={`translate(${LX},${LY}) scale(${lensK}) translate(${-LX},${-LY})`}>
+          <circle cx={LX} cy={LY} r={LR + 14} fill="#9fd0ff" fillOpacity={0.05} />
+          <g clipPath={`url(#${UID}-lensclip)`}>
+            <rect x={LX - LR} y={LY - LR} width={LR * 2} height={LR * 2} fill={`url(#${UID}-lensbg)`} />
+            <rect x={LX - LR} y={LY - LR} width={LR * 2} height={LR} fill={OPT.A} fillOpacity={0.07} />
+            <rect x={LX - LR} y={LY} width={LR * 2} height={LR} fill={OPT.B} fillOpacity={0.07} />
+            {Array.from({ length: 13 }, (_, i) => {
+              const off = (i - 6) * 0.0025 * LS;
               return (
-                <g key={i} opacity={op}>
-                  {hollow > 0.01 && <circle cx={p[0]} cy={p[1]} r={9} fill="none" stroke={OPT[i].color} strokeWidth={2} opacity={hollow * 0.55} />}
-                  {sol > 0.01 && (
-                    <>
-                      <Vec x1={o[0]} y1={o[1]} x2={p[0]} y2={p[1]} grow={sol} color={OPT[i].color} width={2.6} opacity={0.9} />
-                      <circle cx={p[0]} cy={p[1]} r={7} fill={OPT[i].color} opacity={sol} />
-                    </>
-                  )}
-                  <text x={p[0] + (i === 2 ? -4 : 20)} y={p[1] + (i === 1 ? 26 : i === 2 ? lerp(30, -16, (cSign + 1) / 2) : -12)} textAnchor="middle" fill={OPT[i].color} fontSize={24} fontWeight={650} opacity={Math.max(hollow, sol)}>
-                    {OPT[i].name}
-                    {i === 2 && paperU > 0.5 ? (cSign > 0 ? '₊' : '₋') : ''}
-                  </text>
+                <g key={i}>
+                  <line x1={LX + off} y1={LY - LR} x2={LX + off} y2={LY + LR} stroke="#9fb8d8" strokeOpacity={0.08} />
+                  <line x1={LX - LR} y1={LY + off} x2={LX + LR} y2={LY + off} stroke="#9fb8d8" strokeOpacity={0.08} />
                 </g>
               );
             })}
-
-            {/* weighted message chain m = Σ a_i v_i, drawn from the origin (identity-indexed, order lerps) */}
-            {chainU > 0.01 &&
-              [0, 1, 2].map((i) => {
-                const st = lerp2(startABC[i], startCAB[i], permU);
-                const en: V2 = [st[0] + vecs[i][0], st[1] + vecs[i][1]];
-                const p0 = sv(st);
-                const p1 = sv(en);
-                const order = permU < 0.5 ? i : PERM_SLOT[i];
-                const g = clamp01(chainU * 3 - order);
-                return <Vec key={i} x1={p0[0]} y1={p0[1]} x2={p1[0]} y2={p1[1]} grow={g} color={OPT[i].color} width={2.2} head={8} opacity={0.85} />;
-              })}
-            {chainU > 0.6 && (
-              <g opacity={clamp01((chainU - 0.6) / 0.4)}>
-                {(() => {
-                  const m = sv(res.m);
-                  return (
-                    <>
-                      <circle cx={m[0]} cy={m[1]} r={5} fill={colors.TEXT} />
-                      <text x={m[0]} y={m[1] + (res.m[1] >= 0 ? -14 : 26)} textAnchor="middle" fill={colors.TEXT} fontSize={18} fontStyle="italic">
-                        m = Σ aᵢ vᵢ
-                      </text>
-                    </>
-                  );
-                })()}
+            <line x1={LX - LR} y1={LY} x2={LX + LR} y2={LY} stroke="#cfe0f5" strokeOpacity={0.5} strokeWidth={1.5} strokeDasharray="8 6" />
+            {/* ghost tips */}
+            {[
+              { p: ghostUpL, u: s.get(k.ghostUp), c: OPT.A },
+              { p: ghostDnL, u: s.get(k.ghostDown), c: OPT.B },
+            ].map((gT, i) =>
+              gT.u > 0.01 ? (
+                <g key={i} opacity={gT.u}>
+                  <line x1={LX - LR} y1={gT.p[1]} x2={gT.p[0] - 14} y2={gT.p[1]} stroke={REQ} strokeOpacity={0.35} strokeWidth={3} strokeDasharray="6 6" />
+                  <circle cx={gT.p[0]} cy={gT.p[1]} r={13} fill="none" stroke={gT.c} strokeWidth={2.5} strokeDasharray="4 4" />
+                  <circle cx={gT.p[0]} cy={gT.p[1]} r={4} fill={gT.c} />
+                </g>
+              ) : null,
+            )}
+            {/* the live state: the arrow comes in from the far-away centre, nearly level */}
+            {liveTip > 0.01 ? (
+              <g opacity={liveTip}>
+                <ReqArrow x1={LX - LR - 10} y1={tipL[1] + stirV} x2={tipL[0]} y2={tipL[1] + stirV} width={6} head={24} glow={0.6} />
+                <circle cx={tipL[0]} cy={tipL[1] + stirV} r={20} fill={REQ} fillOpacity={0.08 + 0.05 * Math.sin(t * 3)} />
               </g>
-            )}
-
-            {/* the request state: z0 ghost + the live arrow */}
-            {moved && <Vec x1={o[0]} y1={o[1]} x2={sv(Z0)[0]} y2={sv(Z0)[1]} color={STATE_COLOR} width={2} head={9} opacity={0.3} />}
-            <Vec x1={o[0]} y1={o[1]} x2={zTip[0]} y2={zTip[1]} grow={z0U} color={STATE_COLOR} width={3.4} head={12} />
-            {z0U > 0.6 && (
-              <text x={zTip[0] + 14} y={zTip[1] + 30} fill={STATE_COLOR} fontSize={22} fontStyle="italic" opacity={clamp01((z0U - 0.6) / 0.4)}>
-                {moved ? 'z₁' : 'z₀'}
-                <tspan fontSize={15} fontStyle="normal" fill={colors.MUTED}>
-                  {' '}
-                  request state
-                </tspan>
-              </text>
-            )}
-            {queryU > 0.01 && (
-              <text x={zTip[0] + 14} y={zTip[1] + 52} fill={colors.MUTED} fontSize={15} fontFamily={MONO} opacity={queryU}>
-                q = normalize(q_proj · z₀)
-              </text>
-            )}
-
-            {/* hero labels (beat 0) */}
-            {heroU > 0.01 && (
-              <g opacity={heroU}>
-                <text x={300} y={268} textAnchor="middle" fill={colors.MUTED} fontSize={18}>
-                  option memory
-                </text>
-                <text x={300} y={290} textAnchor="middle" fill={colors.MUTED} fontSize={15} fontFamily={MONO}>
-                  u_i · fixed this decision
-                </text>
-              </g>
-            )}
-            {paperU > 0.01 && (
-              <g opacity={paperU}>
-                <rect x={140} y={250} width={320} height={64} rx={9} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.2} />
-                <text x={300} y={269} textAnchor="middle" fill={colors.WARM} fontSize={15} fontWeight={600}>
-                  paper construction · illustrative parameters
-                </text>
-                <text x={300} y={288} textAnchor="middle" fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                  z₀=(1,0) · A,B=(4,±3)/5 · C±=(3,±4)/5
-                </text>
-                <text x={300} y={305} textAnchor="middle" fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                  τ=3/20 · α=1/20 · identity projections
-                </text>
-              </g>
-            )}
-            {ffnU > 0.01 && (
-              <text x={300} y={540} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily={MONO} opacity={ffnU}>
-                + depth_scale · ffn(norm(z)) in the full block
-              </text>
-            )}
+            ) : null}
+            {s.get(k.tipLock) > 0.01 ? <Padlock x={tipL[0] - 6} y={tipL[1] - 34} s={1.5} shut={s.get(k.tipLock)} opacity={clamp01(s.get(k.tipLock) * 2)} /> : null}
           </g>
-
-          {/* ================= equation strip (one at a time) ================= */}
-          <MathLabel
-            tex={'z_1 = z_0 + \\alpha \\sum_i a_i v_i,\\qquad a_i = \\mathrm{softmax}_i\\!\\left(q\\cdot k_i/\\tau_{\\mathrm{set}}\\right)'}
-            x={EQ_X}
-            y={EQ_Y}
-            fontSize={24}
-            opacity={eqAttn}
-            boxWidth={640}
-          />
-          <MathLabel
-            tex={`s_A - s_B = ${cSign > 0 ? '+' : '-'}\\,\\frac{24\\,\\alpha\\, w}{25} = ${fmtSigned(MARGIN_CLOSED * Math.sign(cSign || 1), 5)}`}
-            x={EQ_X}
-            y={EQ_Y}
-            fontSize={24}
-            opacity={eqMargin * (1 - geomDim)}
-            boxWidth={640}
-          />
-          <MathLabel
-            tex={'\\sum_i a_i v_i = \\sum_i a_{\\pi(i)} v_{\\pi(i)} \\;\\Rightarrow\\; z_1 \\text{ unchanged}'}
-            x={EQ_X}
-            y={EQ_Y}
-            fontSize={24}
-            opacity={eqPerm}
-            boxWidth={640}
-          />
-
-          {/* ================= beat 1: ribbons → shared encoder → endpoints ================= */}
-          {ribU > 0.01 && ribDim < 0.99 && (
-            <g opacity={ribU * (1 - ribDim)}>
-              <rect x={ENC.x} y={ENC.y} width={ENC.w} height={ENC.h} rx={10} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-              <text x={ENC.x + ENC.w / 2} y={ENC.y + 21} textAnchor="middle" fill={colors.TEXT} fontSize={17} fontWeight={600}>
-                shared encoder E_θ
-              </text>
-              <text x={ENC.x + ENC.w / 2} y={ENC.y + 40} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                backbone.encode → context_proj | option_proj
-              </text>
-              {RIBBONS.map((r, i) => {
-                const u = flight(i);
-                const slide = clamp01(u / 0.45);
-                const fly = clamp01((u - 0.45) / 0.55);
-                const y = lerp(RIB_Y[i], ENC.y + ENC.h / 2, ease.move(slide));
-                const ribOp = 1 - clamp01((slide - 0.7) / 0.3);
-                const target = i === 0 ? sv(Z0) : sv(optVec(i - 1));
-                const from: V2 = [ENC.x, ENC.y + ENC.h / 2];
-                const px = lerp(from[0], target[0], ease.move(fly));
-                const py = lerp(from[1], target[1], ease.move(fly));
-                const dotColor = i === 0 ? STATE_COLOR : OPT[i - 1].color;
-                return (
-                  <g key={i}>
-                    {ribOp > 0.01 && (
-                      <g opacity={ribOp}>
-                        <rect x={RIB_X} y={y - RIB_H / 2} width={RIB_W} height={RIB_H} rx={8} fill={colors.PANEL} stroke={dotColor} strokeWidth={1.4} />
-                        <text x={RIB_X + 12} y={y - 2} fill={colors.TEXT} fontSize={13.5} fontFamily={MONO}>
-                          {r.text}
-                        </text>
-                        <text x={RIB_X + 12} y={y + 15} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                          {r.chip}
-                        </text>
-                      </g>
-                    )}
-                    {fly > 0.01 && fly < 0.99 && <circle cx={px} cy={py} r={7} fill={dotColor} />}
-                  </g>
-                );
-              })}
-              <text x={ENC.x + ENC.w / 2} y={ENC.y + ENC.h + 24} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontStyle="italic">
-                an option's text never contains the current request
-              </text>
-            </g>
-          )}
-
-          {/* ================= beats 2–3, 8–9: the memory rows ================= */}
-          {memU > 0.01 && (
-            <g opacity={1 - 0.85 * geomDim}>
-              <g opacity={clamp01(memU * 2)}>
-                <text x={U_X + CELL + GAP / 2} y={HEADER_Y} textAnchor="middle" fill={colors.MUTED} fontSize={16} fontStyle="italic">
-                  uᵢ
-                </text>
-                <text x={K_X + CELL + GAP / 2} y={HEADER_Y} textAnchor="middle" fill={colors.MUTED} fontSize={16} fontStyle="italic" opacity={kvU}>
-                  kᵢ
-                </text>
-                <text x={V_X + CELL + GAP / 2} y={HEADER_Y} textAnchor="middle" fill={colors.MUTED} fontSize={16} fontStyle="italic" opacity={kvU}>
-                  vᵢ
-                </text>
-                <text x={ABAR_X + ABAR_W / 2} y={HEADER_Y} textAnchor="middle" fill={colors.MUTED} fontSize={16} fontStyle="italic" opacity={attnU}>
-                  aᵢ
-                </text>
-                <text x={QBAR_X + QBAR_W / 2} y={HEADER_Y} textAnchor="middle" fill={colors.MUTED} fontSize={16} fontStyle="italic" opacity={probU}>
-                  qᵢ
-                </text>
-              </g>
-              {[0, 1, 2].map((i) => {
-                const rowU = clamp01(memU * 3 - i);
-                const op = rowU * optOp(i);
-                if (op <= 0.01) return null;
-                const y = lerp(SLOT_Y[i], SLOT_Y[PERM_SLOT[i]], ease.move(permU));
-                const u = optVec(i);
-                const uN = norm(u);
-                const aW = weights[i] * ABAR_W * 1.6;
-                const qW = q[i] * QBAR_W * 1.4;
-                return (
-                  <g key={i} opacity={op}>
-                    <text x={NAME_X} y={y + 7} textAnchor="middle" fill={OPT[i].color} fontSize={22} fontWeight={650}>
-                      {OPT[i].name}
-                    </text>
-                    <ValueCells x={U_X} y={y} v={u} color={OPT[i].color} u={1} />
-                    <ValueCells x={K_X} y={y} v={uN} color={OPT[i].color} u={kvU} />
-                    <ValueCells x={V_X} y={y} v={u} color={OPT[i].color} u={kvU} />
-                    {attnU > 0.01 && (
-                      <g opacity={attnU}>
-                        <rect x={ABAR_X} y={y - 9} width={Math.max(0.001, aW * attnU)} height={18} rx={4} fill={OPT[i].color} opacity={0.75} />
-                        <text x={ABAR_X + aW * attnU + 4} y={y + 5} fill={colors.TEXT} fontSize={12.5} fontFamily={MONO}>
-                          {weights[i].toFixed(3)}
-                        </text>
-                      </g>
-                    )}
-                    {probU > 0.01 && (
-                      <g opacity={probU}>
-                        <rect x={QBAR_X} y={y - 9} width={Math.max(0.001, qW * probU)} height={18} rx={4} fill={OPT[i].color} opacity={0.75} />
-                        <text x={QBAR_X + qW * probU + 4} y={y + 5} fill={colors.TEXT} fontSize={12.5} fontFamily={MONO}>
-                          {q[i].toFixed(3)}
-                        </text>
-                        {winU > 0.01 && i === winner && (
-                          <g opacity={winU}>
-                            <rect x={QBAR_X - 6} y={y - 15} width={QBAR_W + 60} height={30} rx={8} fill="none" stroke={colors.POSITIVE} strokeWidth={2} />
-                          </g>
-                        )}
-                      </g>
-                    )}
-                    {/* leader to the compass endpoint */}
-                    {leaderU > 0.01 && (
-                      <line x1={U_X - 24} y1={y} x2={sv(u)[0] + 10} y2={sv(u)[1]} stroke={OPT[i].color} strokeWidth={1} strokeDasharray="3 6" opacity={leaderU * 0.5} />
-                    )}
-                  </g>
-                );
-              })}
-              {kvU > 0.01 && permU < 0.99 && insetU < 0.99 && (
-                <g opacity={kvU * (1 - permU) * (1 - insetU)}>
-                  <text x={U_X} y={NOTE_Y} fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-                    kᵢ = normalize(k_proj uᵢ) · vᵢ = v_proj uᵢ
-                  </text>
-                  <text x={U_X} y={NOTE_Y + 18} fill={colors.WARM} fontSize={13.5} fontFamily={MONO}>
-                    identity W_k, W_v in this construction → kᵢ = vᵢ = uᵢ
-                  </text>
-                  <text x={U_X} y={NOTE_Y + 36} fill={colors.MUTED} fontSize={13.5} fontFamily={MONO}>
-                    trained blocks learn W_k, W_v
-                  </text>
-                </g>
-              )}
-              {fixedU > 0.01 && (
-                <g opacity={fixedU}>
-                  <rect x={NAME_X - 22} y={HEADER_Y - 36} width={300} height={24} rx={6} fill={colors.PANEL} stroke={colors.GRID} />
-                  <text x={NAME_X - 10} y={HEADER_Y - 19} fill={colors.TEXT} fontSize={14}>
-                    fixed during this decision · weights stay trainable
-                  </text>
-                </g>
-              )}
-              {eqPerm > 0.01 && (
-                <text x={NAME_X - 10} y={NOTE_Y + 4} fill={colors.POSITIVE} fontSize={15} fontFamily={MONO} opacity={eqPerm}>
-                  rows [A,B,C₋] → [C₋,A,B] · state unchanged
-                </text>
-              )}
-              {caveatU > 0.01 && (
-                <g opacity={caveatU}>
-                  <text x={NAME_X - 10} y={NOTE_Y + 34} fill={colors.MUTED} fontSize={14.5}>
-                    unique winner survives reordering · exact tie → first index
-                  </text>
-                  <text x={NAME_X - 10} y={NOTE_Y + 54} fill={colors.MUTED} fontSize={14.5}>
-                    finite precision may perturb near ties
-                  </text>
-                  <text x={NAME_X - 10} y={NOTE_Y + 74} fill={colors.MUTED} fontSize={13.5} fontFamily={MONO}>
-                    best = max(range(len(q)), key=q.__getitem__)
-                  </text>
-                  <text x={NAME_X - 10} y={NOTE_Y + 94} fill={colors.WARM} fontSize={13} fontFamily={MONO}>
-                    qᵢ = softmax(sᵢ/τ_dec) · τ_dec = 0.20 illustrative
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* ================= beats 4–6: inset (equal scales) + score panel ================= */}
-          {insetU > 0.01 && (
-            <g opacity={insetU * (1 - 0.85 * panelDim)}>
-              {/* dashed leader from the compass state to the inset */}
-              <line x1={zTip[0] + 8} y1={zTip[1]} x2={IN.x} y2={IN_C[1]} stroke={colors.MUTED} strokeWidth={1.2} strokeDasharray="4 6" opacity={0.6} />
-              <rect x={IN.x} y={IN.y} width={IN.s} height={IN.s} rx={10} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-              <text x={IN_C[0]} y={IN.y + 20} textAnchor="middle" fill={colors.MUTED} fontSize={15}>
-                state detail · equal scales · ±0.03
-              </text>
-              {/* axis through y = 0 with ticks at 1.00, 1.02, 1.04 */}
-              <line x1={IN.x + 8} y1={IN_C[1]} x2={IN.x + IN.s - 8} y2={IN_C[1]} stroke={colors.GRID} strokeWidth={1.5} />
-              {[1.0, 1.02, 1.04].map((xv) => (
-                <g key={xv}>
-                  <line x1={iv([xv, 0])[0]} y1={IN_C[1] - 4} x2={iv([xv, 0])[0]} y2={IN_C[1] + 4} stroke={colors.MUTED} strokeWidth={1.2} />
-                  <text x={iv([xv, 0])[0]} y={IN.y + IN.s - 12} textAnchor="middle" fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                    {xv.toFixed(2)}
-                  </text>
-                </g>
-              ))}
-              {[0.02, -0.02].map((yv) => (
-                <g key={yv}>
-                  <line x1={IN.x + 8} y1={iv([IN_X0, yv])[1]} x2={IN.x + 16} y2={iv([IN_X0, yv])[1]} stroke={colors.MUTED} strokeWidth={1.2} />
-                  <text x={IN.x + 20} y={iv([IN_X0, yv])[1] + 4} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                    {fmtSigned(yv, 2)}
-                  </text>
-                </g>
-              ))}
-              {/* z0 hollow marker, live state arrow */}
-              <circle cx={iv(Z0)[0]} cy={iv(Z0)[1]} r={6} fill="none" stroke={STATE_COLOR} strokeWidth={2} />
-              <text x={iv(Z0)[0]} y={iv(Z0)[1] - 12} textAnchor="middle" fill={STATE_COLOR} fontSize={16} fontStyle="italic">
-                z₀
-              </text>
-              {moved && (
-                <>
-                  <Vec x1={iv(Z0)[0]} y1={iv(Z0)[1]} x2={iv(z)[0]} y2={iv(z)[1]} color={STATE_COLOR} width={3} head={10} />
-                  <circle cx={iv(z)[0]} cy={iv(z)[1]} r={5} fill={STATE_COLOR} />
-                  <text x={iv(z)[0] + 2} y={iv(z)[1] + (z[1] >= 0 ? -14 : 24)} textAnchor="middle" fill={STATE_COLOR} fontSize={16} fontStyle="italic">
-                    z₁
-                  </text>
-                  <text x={IN.x + 14} y={IN.y + IN.s - 54} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                    α·m = ({fmtSigned(z[0] - 1, 4)}, {fmtSigned(z[1], 4)})
-                  </text>
-                </>
-              )}
-            </g>
-          )}
-          {scoresU > 0.01 && (
-            <g opacity={scoresU * (1 - 0.85 * panelDim)}>
-              {/* score ruler */}
-              <text x={SR_X} y={IN.y + 18} textAnchor="middle" fill={colors.MUTED} fontSize={15}>
-                sᵢ = z·uᵢ
-              </text>
-              <line x1={SR_X} y1={SR(0.6)} x2={SR_X} y2={SR(0.86)} stroke={colors.MUTED} strokeWidth={1.5} />
-              {[0.6, 0.7, 0.8].map((v) => (
-                <g key={v}>
-                  <line x1={SR_X - 5} y1={SR(v)} x2={SR_X + 5} y2={SR(v)} stroke={colors.MUTED} strokeWidth={1.2} />
-                  <text x={SR_X - 10} y={SR(v) + 4} textAnchor="end" fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                    {v.toFixed(1)}
-                  </text>
-                </g>
-              ))}
-              {[
-                { v: sA, c: OPT[0].color, n: 'A', dx: 22 },
-                { v: sB, c: OPT[1].color, n: 'B', dx: 22 },
-                { v: sC, c: OPT[2].color, n: 'C', dx: 22 },
-              ].map((m, i) => {
-                const op = i === 2 ? cU : 1;
-                if (op <= 0.01) return null;
-                const y = SR(Math.max(0.6, Math.min(0.86, m.v)));
-                const hollow = !moved && i < 2;
-                const isWin = moved && i === winner;
-                // the A/B labels stack by rank so near-ties never overprint
-                const abTop = i < 2 ? (i === 0 ? sA >= sB : sB > sA) : false;
-                return (
-                  <g key={i} opacity={op}>
-                    <circle cx={SR_X} cy={y} r={isWin ? 7 : 6} fill={hollow ? 'none' : m.c} stroke={m.c} strokeWidth={2} />
-                    <text x={SR_X + m.dx} y={y + (i === 2 ? 5 : abTop ? -3 : 13)} fill={m.c} fontSize={13} fontFamily={MONO}>
-                      {m.n} {m.v.toFixed(4)}
-                    </text>
-                  </g>
-                );
-              })}
-              {!moved && (
-                <text x={SR_X + 22} y={SR(0.8) + 30} fill={colors.MUTED} fontSize={13} fontStyle="italic">
-                  tie: z₀·A = z₀·B = 0.8
-                </text>
-              )}
-              {/* signed margin bar */}
-              <text x={MB_X} y={IN.y + 18} textAnchor="middle" fill={colors.MUTED} fontSize={15}>
-                s_A − s_B
-              </text>
-              <line x1={MB_X - 22} y1={MB_Y0} x2={MB_X + 22} y2={MB_Y0} stroke={colors.MUTED} strokeWidth={1.5} />
-              <text x={MB_X + 28} y={MB_Y0 + 4} fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-                0
-              </text>
-              {Math.abs(margin) > 1e-7 && (
-                <rect
-                  x={MB_X - 12}
-                  y={margin > 0 ? MB_Y0 - margin * MB_SCALE : MB_Y0}
-                  width={24}
-                  height={Math.abs(margin) * MB_SCALE}
-                  rx={4}
-                  fill={margin > 0 ? OPT[0].color : OPT[1].color}
-                  opacity={0.85}
-                />
-              )}
-              <text x={MB_X} y={IN.y + IN.s + 12} textAnchor="middle" fill={colors.TEXT} fontSize={15} fontFamily={MONO}>
-                {fmtSigned(margin, 5)}
-              </text>
-              <text x={MB_X + 28} y={MB_Y0 - 62} fill={OPT[0].color} fontSize={12.5} fontFamily={MONO}>
-                ↑ A
-              </text>
-              <text x={MB_X + 28} y={MB_Y0 + 70} fill={OPT[1].color} fontSize={12.5} fontFamily={MONO}>
-                ↓ B
-              </text>
-              {flipU > 0.01 && (
-                <g opacity={flipU}>
-                  <rect x={IN.x} y={IN.y - 34} width={430} height={26} rx={7} fill={colors.PANEL} stroke={colors.NEGATIVE} strokeWidth={1.2} />
-                  <text x={IN.x + 215} y={IN.y - 16} textAnchor="middle" fill={colors.NEGATIVE} fontSize={15} fontWeight={600}>
-                    C changes → winner flips · A and B never moved
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* ================= beat 7: set-aware vs set-independent (opaque panel) ================= */}
-          {indepU > 0.01 && (
-            <g opacity={indepU}>
-              <rect x={730} y={345} width={440} height={238} rx={12} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-              <text x={950} y={374} textAnchor="middle" fill={colors.TEXT} fontSize={20} fontWeight={650}>
-                why an independent scorer cannot do this
-              </text>
-              <MathLabel tex={'\\text{Jeva: } s_i = z_1(\\mathcal{O})\\cdot u_i'} x={950} y={414} fontSize={23} boxWidth={420} />
-              <text x={950} y={440} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontStyle="italic">
-                the refined state read the whole set
-              </text>
-              <MathLabel tex={'\\text{eq. 2: } \\log\\frac{p_A}{p_B} = g(x,A) - g(x,B)'} x={950} y={488} fontSize={23} boxWidth={420} />
-              <text x={950} y={524} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontStyle="italic">
-                the shared denominator cancels: a retained pair keeps its order
-              </text>
-              <text x={950} y={556} textAnchor="middle" fill={colors.MUTED} fontSize={13.5}>
-                (adding options still rescales each independent pᵢ — it cannot reverse A vs B)
-              </text>
-            </g>
-          )}
+          <circle cx={LX} cy={LY} r={LR} fill="none" stroke="#cfe6ff" strokeOpacity={0.75} strokeWidth={3} />
+          <path d={`M${LX - LR * 0.75},${LY - LR * 0.55} A${LR * 0.93},${LR * 0.93} 0 0 1 ${LX - LR * 0.1},${LY - LR * 0.92}`} fill="none" stroke="#ffffff" strokeOpacity={0.25} strokeWidth={5} strokeLinecap="round" />
+          <Label x={LX + 92} y={LY - 14} text="tie" size={28} color={INK} opacity={s.get(k.tieLab)} />
         </g>
+      ) : null}
+      <Label x={LX} y={LY + LR + 40} text="the tip, magnified" size={26} color={DIM} opacity={s.get(k.magLab)} />
+      <Label x={LX} y={LY - LR - 22} text={`A’s score leads by ${GAP_TXT}`} size={30} color={OPT.A} weight={700} opacity={s.get(k.winA) * (1 - s.get(k.sameLab))} />
+      <Label x={LX} y={LY + LR + 42} text={`B’s score leads by ${GAP_TXT}`} size={30} color={OPT.B} weight={700} opacity={s.get(k.winB) * (1 - s.get(k.magLab))} />
+      <Label x={LX} y={LY - LR - 22} text="same state" size={30} color={INK} weight={700} opacity={s.get(k.sameLab)} />
+      <Label x={LX} y={LY + LR + 42} text="in exact arithmetic" size={28} color={SOFT} opacity={s.get(k.exactLab)} />
 
-        {/* ================= closing panel ================= */}
-        {closeU > 0.01 && (
-          <g opacity={closeU}>
-            <rect x={250} y={250} width={780} height={230} rx={16} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-            <text x={640} y={312} textAnchor="middle" fill={colors.TEXT} fontSize={30} fontWeight={650}>
-              Fixed option memory.
-            </text>
-            <text x={640} y={352} textAnchor="middle" fill={colors.TEXT} fontSize={30} fontWeight={650}>
-              Set-aware judgment.
-            </text>
-            <Vec x1={430} y1={424} x2={560} y2={424} color={STATE_COLOR} width={2.6} head={10} opacity={0.6} />
-            <text x={600} y={433} fill={colors.NEGATIVE} fontSize={26} fontWeight={650} textAnchor="middle">
-              ?
-            </text>
-            <text x={700} y={432} fill={colors.NEGATIVE} fontSize={22} fontFamily={MONO} textAnchor="middle">
-              null
-            </text>
-            <text x={840} y={432} fill={colors.MUTED} fontSize={16} fontStyle="italic" textAnchor="middle">
-              does any option belong?
-            </text>
-          </g>
-        )}
-      </Camera>
-
-      {/* ================= screen-space header: title + source chip ================= */}
-      <text x={640} y={38} textAnchor="middle" fill={colors.TEXT} fontSize={26} fontWeight={650} opacity={1 - 0.6 * stageDim}>
-        Fixed options, changing judgments
-      </text>
-      <g opacity={1 - 0.6 * stageDim}>
-        <rect x={640 - chipW / 2} y={66} width={chipW} height={26} rx={7} fill={colors.PANEL} stroke={colors.GRID} />
-        <text x={640} y={84} textAnchor="middle" fill={colors.MUTED} fontSize={15} fontFamily={MONO}>
-          {chip}
-        </text>
-      </g>
-    </>
+      {/* ── top banners ── */}
+      <Label x={MX} y={74} text="the paper's example, not model output" size={24} color={DIM} anchor="start" opacity={s.get(k.tag) * (1 - s.get(k.dLab))} />
+      {/* what a key and a value are for, in the row C fills later */}
+      <Label x={MX} y={424} text="key: matched with the request" size={20} color={SOFT} anchor="start" opacity={s.get(k.keyIn) * (1 - s.get(k.cShow))} />
+      <Label x={MX} y={454} text="value: what the option adds" size={20} color={SOFT} anchor="start" opacity={s.get(k.valIn) * (1 - s.get(k.cShow))} />
+      <Label x={1238} y={74} text="read as a set" size={32} color={INK} anchor="end" weight={700} opacity={s.get(k.setLab)} />
+      <Label x={1238} y={74} text="a capability, not a guarantee" size={32} color={INK} anchor="end" weight={700} opacity={s.get(k.banner)} />
+      <Label x={1238} y={74} text="judgment moves with the set" size={32} color={INK} anchor="end" weight={700} opacity={s.get(k.moveLab)} />
+      <Label x={1238} y={74} text="does any option belong at all?" size={32} color={INK} anchor="end" weight={700} opacity={smooth(ask)} />
+    </g>
   );
 }
 

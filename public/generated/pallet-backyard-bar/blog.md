@@ -8,7 +8,7 @@ Most builds start at a lumberyard. This one starts at a salvage pile, and that c
 
 So the honest first step is to write down what the front of the bar actually needs before you go looking: roughly forty-seven inches long, forty inches tall, wide six-inch cross boards, and nothing broken.
 
-{% viz scene="books/pallet-backyard-bar/chapter-1" section="chapter-1" cue="0" from="0.000" to="125.436" title="Choose the Pallet, Skip the Cut" %}
+{% viz scene="books/pallet-backyard-bar/chapter-1" section="chapter-1" cue="0" from="0.000" to="131.530" title="Choose the Pallet, Skip the Cut" %}
 {% endviz %}
 
 Each requirement rejects something real. Forty inches of height is not decoration — it is the clearance a bar stool needs. Six-inch cross boards mean a face that reads as solid rather than as slats, and, just as importantly, wide targets to drive a screw into later. Split boards mean a pallet that already failed once under load.
@@ -19,7 +19,7 @@ The payoff for that patience is the quiet claim in the original article — that
 
 Seen from above, the whole carcass is three pallets and one shape. The front is the one already chosen. The sides come from two more, picked to match its height exactly, and left as they are they would make a bar nearly four feet deep.
 
-{% viz scene="books/pallet-backyard-bar/chapter-2" section="chapter-2" cue="0" from="0.000" to="127.119" title="Two Cuts Make a U" %}
+{% viz scene="books/pallet-backyard-bar/chapter-2" section="chapter-2" cue="0" from="0.000" to="126.971" title="Two Cuts Make a U" %}
 {% endviz %}
 
 Two feet is the number the article settles on, and it is the only cutting the frame requires: one cut per side pallet, both to the same line. Then comes the detail that separates a build that looks finished from one that looks salvaged — each side is turned so its raw cut end faces forward, where the overhanging top will run out over it and hide it. The finished end stays visible at the back.
@@ -32,7 +32,7 @@ The bar top for the front is not built. It is an existing wooden shelf, sixty-fi
 
 Forty-seven inches of front pallet, plus six more for each side pallet standing behind it, plus three inches of overhang past each end. Forty-seven plus twelve plus six is sixty-five. The dimension is not arbitrary; it is the sum of everything underneath it.
 
-{% viz scene="books/pallet-backyard-bar/chapter-3" section="chapter-3" cue="0" from="0.000" to="111.252" title="The Top That Ties It Together" %}
+{% viz scene="books/pallet-backyard-bar/chapter-3" section="chapter-3" cue="0" from="0.000" to="115.204" title="The Top That Ties It Together" %}
 {% endviz %}
 
 Toward the customer it hangs over by eight inches, and that overhang is what makes it a bar rather than a shelf: room for elbows above and knees below when a stool pulls in. The side tops are the only lumber bought for the entire project — one board, cut in half, giving two pieces of seventeen and a half by nine and a half, one per wing.
@@ -45,7 +45,7 @@ And then the part that surprises people. Screws at two joints let the wings swin
 
 Everything left is about weather, and it is decided at the surface of the wood. Stain goes on with a brush, and the first coat mostly vanishes — dry, thirsty pallet wood drinks it in. The second and third have less bare wood left to soak into, so more stays near the surface and the colour finally evens out. Three coats is the number the article lands on.
 
-{% viz scene="books/pallet-backyard-bar/chapter-4" section="chapter-4" cue="0" from="0.000" to="146.670" title="Three Coats and a Level Patio" %}
+{% viz scene="books/pallet-backyard-bar/chapter-4" section="chapter-4" cue="0" from="0.000" to="149.036" title="Three Coats and a Level Patio" %}
 {% endviz %}
 
 But stain is colour, not armour. It lives in the grain, and so does anything else that lands on the wood — which is why the bar top alone gets a coat of Varathane. That cures as a film sitting on top of the wood rather than inside it, and a film is what makes a surface washable.

@@ -1,885 +1,856 @@
-// Reuse the options, decide again
-//
-// Jeva: Fresh Decisions — chapter 3. Authored by Claude Fable 5.1 (claude-fable-5-1) from the
-// Astra visual plan; captions are the fixed narration contract (verbatim).
-//
-// Source pin: LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb
-//   src/jeva/inference.py 129–142            _encode_options: bounded batches (option_chunk_size,
-//                                               option_batch_tokens) — every candidate is encoded
-//   src/jeva/inference.py 207–270            per request: state is always encoded; set_key =
-//                                               tuple(tuple(input_ids)); _sets.get → on miss, hybrid
-//                                               _options.get per key, encode only the missing,
-//                                               compile_option_memory, _options.put,
-//                                               assemble_option_memory, _sets.put; then
-//                                               decide_from_option_cache(c, option_cache)
-//   src/jeva/_runtime/matrix_decision.py 13–42   MatrixOptionKVCache / FactorizedOptionMemory
-//                                               (option_read, layer_keys, layer_values)
-//   src/jeva/_runtime/matrix_decision.py 247–346 prepare_option_cache, compile_option_memory,
-//                                               assemble_option_memory
-//   src/jeva/_runtime/cache.py 12–30         BoundedCache: get → move_to_end; put → evict
-//                                               popitem(last=False) while over max_entries/max_bytes
-//   docs/runtime.md 61–85                     batching bound ≠ chunking; cache bytes ≠ total GPU
-//                                               memory; changed weights/tokenizer invalidate reuse
-//   paper arXiv:2610.18773v1 §3.4, Appendix B.5–B.6
-//
-// The A/B/C/D option identities and the request tuples ABC → ABC → BCD → DAB are an ILLUSTRATIVE
-// cache trace: the hit/miss/encode counts are what the inference code deterministically does for
-// that sequence, with no evictions. Nothing here is a benchmark, a timing, or a token count.
-// The deployed paper configuration uses one decision block (decision_depth = 1); the per-layer
-// k_l / v_l notation is the generic shape of a configurable stack.
-import type { ReactNode } from 'react';
-import { CAMERA_HOME, Camera, STAGE_H, STAGE_W, Timeline, cameraInterp, colors, ease, mulberry32 } from '../../core';
-import type { CameraState, SceneState } from '../../core';
+// Jeva: Fresh Decisions, chapter 3: one option bank of memory rows (vector · key · value) is filled through the
+// encoder, found again by the set cache and the option cache, cleared, bounded, stretched, and reused —
+// while every request is still encoded and decided fresh.
+import { Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { ChannelRef, SceneState } from '../../core';
+import recording from './chapter-3.voice.json';
+import {
+  CastDefs,
+  DIM,
+  EncoderGate,
+  INK,
+  Label,
+  MemoryRow,
+  OPT,
+  OptionDisc,
+  REQ,
+  ReqArrow,
+  SOFT,
+  THRESH,
+  TextSlip,
+  bump,
+  cellX,
+  clamp01,
+  lerp,
+  smooth,
+  stag,
+  textWidth,
+  ui,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const UID = 'jeva-fresh-decisions-3';
+const GREEN = '#3ce08f';
 
-// ---------------------------------------------------------------------------
-// The illustrative trace (deterministic consequence of inference.py 217–249)
-// ---------------------------------------------------------------------------
+// ── layout ──
+const GATE_X = 330;
+const GATE_Y = 84;
+const GATE_H = 360;
+const BX = 420; // memory rows start
+const FRAME = { x: 400, y: 144, w: 404, h: 346 };
+const ROW0 = 170;
+const PITCH = 76;
+const CW = 96;
+const CH = 58;
+const rowY = (slot: number, pitch = PITCH) => ROW0 + slot * pitch;
+const discX = BX + CH * 0.42;
+const SLIP_X = 54;
+const STRIP_Y = 100;
+const stripX = (i: number) => 960 + i * 70;
+const SHELF_X = 900;
+const chipY = (i: number) => 240 + i * 56;
+const LETTERS = ['A', 'B', 'C', 'D'] as const;
+type Letter = (typeof LETTERS)[number];
 
-const OPTS = [
-  { name: 'A', color: colors.ACCENT, text: 'Option for choice: A' },
-  { name: 'B', color: colors.SECONDARY, text: 'Option for choice: B' },
-  { name: 'C', color: colors.WARM, text: 'Option for choice: C' },
-  { name: 'D', color: colors.POSITIVE, text: 'Option for choice: D' },
-] as const;
-const STATE_COLOR = '#f4f7fb';
+// dust for the cleared bank
+const dustRand = mulberry32(3131);
+const DUST = LETTERS.map(() =>
+  Array.from({ length: 22 }, () => ({ x: dustRand() * 360, y: dustRand() * CH, vx: (dustRand() - 0.3) * 120, vy: 40 + dustRand() * 160, r: 1.2 + dustRand() * 2.2 })),
+);
+// extra option rows for "more options"
+const EXTRA = 5;
 
-/** request tuples as option indices */
-const REQ: number[][] = [
-  [0, 1, 2],
-  [0, 1, 2],
-  [1, 2, 3],
-  [3, 0, 1],
-];
-/** options the hybrid path must encode for each request (missing from _options) */
-const ENCODES: number[][] = [[0, 1, 2], [], [3], []];
-const SET_HIT = [false, true, false, false];
-const TRACE = [
-  { tuple: '(A,B,C)', sets: 'MISS', hits: '0/3', enc: '3' },
-  { tuple: '(A,B,C)', sets: 'HIT', hits: '— bypassed', enc: '0' },
-  { tuple: '(B,C,D)', sets: 'MISS', hits: '2/3', enc: '1' },
-  { tuple: '(D,A,B)', sets: 'MISS', hits: '3/3', enc: '0' },
-];
-/** tuple chips that exist in _sets after request r (0-based) */
-const SET_CHIPS = ['(A,B,C)', '(B,C,D)', '(D,A,B)'];
-const SETS_AFTER = [1, 1, 2, 3];
-/** illustrative fresh readouts per request (NOT model output) — different every time */
-const READOUTS = [
-  [0.52, 0.31, 0.17],
-  [0.21, 0.64, 0.15],
-  [0.33, 0.27, 0.4],
-  [0.58, 0.12, 0.3],
-];
-
-/** abstract cell shades per option / block / cell — seeded, never random at runtime */
-const rand = mulberry32(2610);
-const SHADES: number[][][] = OPTS.map(() => [0, 1, 2].map(() => [0, 1, 2].map(() => 0.25 + 0.7 * rand())));
-/** abstract token ids for the key strip (beat 6) */
-const TOKEN_IDS: number[][] = OPTS.map(() => [0, 1, 2, 3, 4, 5].map(() => 100 + Math.floor(rand() * 9000)));
-
-// ---------------------------------------------------------------------------
-// Layout (stage 1280×720; y ≥ 630 is the caption band; title y38, source chip y80)
-// ---------------------------------------------------------------------------
-
-const TILE_W = 292;
-const TILE_H = 44;
-const CELL = 24;
-const CGAP = 2;
-const BLOCK_X = [40, 126, 212]; // u, k, v offsets inside a tile
-const BANK = { x: 120, y: 170, w: 330, h: 262 };
-const bankSlotY = (i: number) => 226 + i * 52;
-const tileX = BANK.x + 19;
-const ENC = { x: 500, y: 190, w: 200, h: 56 };
-const SETS = { x: 500, y: 280, w: 200, h: 134 };
-const setChipY = (i: number) => 320 + i * 32;
-const MAT = { x: 740, y: 170, w: 420, h: 244 };
-const matRowY = (i: number) => 252 + i * 52;
-const matTileX = MAT.x + 64;
-const LANE = { x0: 770, x1: 1110, y: 470 };
-const READ = { x: 770, base: 532, w: 44, gap: 24, hmax: 40 };
-const TABLE = { x: 120, y: 444 };
-const TCOL = [130, 196, 290, 374, 500];
-const tableRowY = (i: number) => 504 + i * 22;
-
-const CAM_HOME3: CameraState = { x: 640, y: 385, k: 1.0 };
-const CAM_TILE: CameraState = { x: 270, y: 240, k: 1.9 };
-const CAM_LEFT: CameraState = { x: 520, y: 320, k: 1.12 };
-const CAM_RIGHT: CameraState = { x: 640, y: 390, k: 1.04 };
-
-const PIN = 'LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb';
-const SOURCES = [
-  'inference.py:207-249 · fresh state, reusable options',
-  'inference.py:224-241 · _runtime/matrix_decision.py:277-307',
-  'inference.py:217-248 · _runtime/matrix_decision.py:13-42',
-  'inference.py:217-249 · _sets hit, state still encoded',
-  'inference.py:226-241 · hybrid: encode only the missing',
-  'inference.py:226-241 · assemble_option_memory',
-  'inference.py:217-218 · docs/runtime.md:70-72 · paper B.5',
-  '_runtime/cache.py:12-30 · BoundedCache LRU',
-  'inference.py:129-142 · docs/runtime.md:61-72 · paper B.6',
-  'inference.py:207-249 · paper §3.4',
-];
-
-// ---------------------------------------------------------------------------
-// Timeline — 80 s, ten fixed captions
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const src = tl.channel('src', 0);
+  voice.captions(tl);
+  const L = voice.on.bind(voice);
+  const life = tl.channel('life', 0);
+  tl.tween(life, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
 
-  const frameU = tl.channel('frameU', 0); // bank / encoder / sets / matrix frames
-  const heroU = tl.channel('heroU', 0); // beat 0: two different request states
-  const reqIdx = tl.channel('reqIdx', -1); // current request (step)
-  const encP = tl.channel('encP', 0); // strips → encoder → bank tile, 0..n
-  const gatherP = tl.channel('gatherP', 0); // bank tiles → matrix rows, 0..3 (hit: 0..1)
-  const hitU = tl.channel('hitU', 0); // _sets hit glow
-  const setsN = tl.channel('setsN', 0); // tuple chips stored
-  const stateP = tl.channel('stateP', 0); // fresh state across the lane
-  const pulseU = tl.channel('pulseU', 0); // decision pulse + readout
-  const tableN = tl.channel('tableN', 0); // trace rows shown
-  const zoomU = tl.channel('zoomU', 0); // beat 2 tile anatomy labels
-  const zoomDim = tl.channel('zoomDim', 0); // everything but the bank steps aside before the push-in
-  const twoU = tl.channel('twoU', 0); // beat 2 atomic-vs-tuple labels
-  const keyU = tl.channel('keyU', 0); // beat 6 cache-identity panel
-  const sweepU = tl.channel('sweepU', 0); // beat 6 invalidation sweep
-  const tableDim = tl.channel('tableDim', 0);
-  const rightDim = tl.channel('rightDim', 0); // matrix + lane step aside for the key panel
-  const lruU = tl.channel('lruU', 0); // beat 7 panel
-  const lruP = tl.channel('lruP', 0); // 0 → 1 access A → 2 insert D (evict B)
-  const scaleU = tl.channel('scaleU', 0); // beat 8 panel
-  const growP = tl.channel('growP', 3); // rows K
-  const replayP = tl.channel('replayP', 0); // beat 9: four stations, 0..4
-  const stageDim = tl.channel('stageDim', 0);
-  const closeU = tl.channel('closeU', 0);
+  const frame = tl.channel('frame', 0);
+  tl.tween(frame, 1, { at: 0, dur: 0.9, ease: ease.draw });
+  const gate = tl.channel('gate', 0);
+  tl.tween(gate, 1, { at: 0.2, dur: 0.6, ease: ease.enter });
 
-  for (let i = 0; i < SOURCES.length; i++) tl.set(src, i, 0.5 + i * 8 - 0.1);
+  // per-letter state
+  const vis = {} as Record<Letter, ChannelRef<number>>;
+  const slot = {} as Record<Letter, ChannelRef<number>>;
+  const green = {} as Record<Letter, ChannelRef<number>>;
+  LETTERS.forEach((Lt, i) => {
+    vis[Lt] = tl.channel(`vis${Lt}`, 0);
+    slot[Lt] = tl.channel(`slot${Lt}`, i);
+    green[Lt] = tl.channel(`green${Lt}`, 0);
+  });
+  const ghostSlots = tl.channel('ghostSlots', 0); // empty slots A, B, C
+  const pre = tl.channel('pre', 1); // the full bank of line 0
+  (['A', 'B', 'C'] as Letter[]).forEach((Lt, i) => {
+    tl.tween(vis[Lt], 1, { at: 0.3 + i * 0.12, dur: 0.6, ease: ease.enter });
+    tl.tween(vis[Lt], 0, { at: L(1, 'empty') + i * 0.1, dur: 0.5, ease: ease.move });
+  });
+  tl.set(pre, 0, L(1, 'empty') + 0.7);
+  tl.tween(ghostSlots, 1, { at: L(1, 'empty'), dur: 0.5, ease: ease.enter });
 
-  // — beat 0 · same options, different questions —
-  tl.caption({ at: 0.5, dur: 7.2, text: "The next request may ask a different question about the same options. Jeva can reuse their computation while making a fresh decision." });
-  tl.tween(frameU, 1, { at: 0.6, dur: 1.4, ease: ease.draw });
-  tl.tween(cam, CAM_HOME3, { at: 0.6, dur: 1.4, ease: ease.move });
-  tl.tween(heroU, 1, { at: 2.4, dur: 1.0, ease: ease.enter });
+  // line 0 — different questions, same options
+  const cards0 = tl.channel('cards0', 0);
+  tl.tween(cards0, 1, { at: L(0, 'different') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(cards0, 0, { at: voice.at(1) + 0.05, dur: 0.4, ease: ease.move });
+  const sameLab = tl.channel('sameLab', 0);
+  tl.tween(sameLab, 1, { at: L(0, 'same options'), dur: 0.5, ease: ease.enter });
+  tl.tween(sameLab, 0, { at: voice.at(1) + 1.0, dur: 0.5, ease: ease.move });
+  const freshLab = tl.channel('freshLab', 0);
+  tl.tween(freshLab, 1, { at: L(0, 'fresh'), dur: 0.5, ease: ease.enter });
+  tl.tween(freshLab, 0, { at: voice.at(1) + 1.2, dur: 0.5, ease: ease.move });
+  const freshPulse = tl.channel('freshPulse', 0);
+  tl.tween(freshPulse, 1, { at: L(0, 'fresh'), dur: 1.2, ease: ease.linear });
 
-  // — beat 1 · request 1 (A,B,C): empty bank, encode all three —
-  tl.caption({ at: 8.5, dur: 7.2, text: "Start with an empty bank and three options. All three pass through the encoder, then their normalized vectors and layer projections are stored." });
-  tl.tween(heroU, 0, { at: 8.3, dur: 0.5, ease: ease.move });
-  tl.set(reqIdx, 0, 8.4);
-  tl.tween(encP, 3, { at: 8.8, dur: 3.9, ease: ease.linear });
-  tl.tween(gatherP, 3, { at: 12.8, dur: 1.8, ease: ease.linear });
-  tl.tween(stateP, 1, { at: 13.2, dur: 1.6, ease: ease.move });
-  tl.set(setsN, 1, 14.6);
-  tl.tween(pulseU, 1, { at: 14.9, dur: 0.6, ease: ease.pop });
-  tl.set(tableN, 1, 15.2);
+  // line 1 — an empty bank, three options through the encoder
+  const title = tl.channel('title', 0);
+  tl.tween(title, 1, { at: L(1, 'empty'), dur: 0.5, ease: ease.enter });
+  const emptyLab = tl.channel('emptyLab', 0);
+  tl.tween(emptyLab, 1, { at: L(1, 'empty'), dur: 0.4, ease: ease.enter });
+  tl.tween(emptyLab, 0, { at: L(1, 'All') + 0.6, dur: 0.4, ease: ease.move });
+  const slips = tl.channel('slips', 0);
+  tl.tween(slips, 1, { at: L(1, 'three') - 0.1, dur: 0.7, ease: ease.enter });
+  const pass = tl.channel('pass', 0);
+  tl.tween(pass, 1, { at: L(1, 'All'), dur: 2.2, ease: ease.linear });
+  const vecIn = tl.channel('vecIn', 0);
+  tl.tween(vecIn, 1, { at: L(1, 'vectors') - 0.1, dur: 0.6, ease: ease.enter });
+  const kvIn = tl.channel('kvIn', 0);
+  tl.tween(kvIn, 1, { at: L(1, 'layer'), dur: 0.7, ease: ease.enter });
+  const lockIn = tl.channel('lockIn', 0);
+  tl.tween(lockIn, 1, { at: L(1, 'stored'), dur: 0.4, ease: ease.pop });
+  const headers = tl.channel('headers', 0);
+  tl.tween(headers, 1, { at: L(1, 'vectors') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(headers, 0, { at: voice.at(3) + 0.4, dur: 0.4, ease: ease.move });
+  const count = tl.channel('count', 0); // the counter's value
+  const countVis = tl.channel('countVis', 0);
+  tl.tween(countVis, 1, { at: L(1, 'All'), dur: 0.4, ease: ease.enter });
+  [0, 1, 2].forEach((i) => tl.set(count, i + 1, L(1, 'All') + 0.45 + i * 0.7));
+  const ghostOff = L(1, 'All') + 0.6;
+  tl.tween(ghostSlots, 0, { at: ghostOff + 1.4, dur: 0.6, ease: ease.move });
+  ['A', 'B', 'C'].forEach((Lt, i) => tl.tween(vis[Lt as Letter], 1, { at: L(1, 'All') + 0.55 + i * 0.7, dur: 0.6, ease: ease.enter }));
 
-  // — beat 2 · inside a tile; atomic bank vs tuple snapshot —
-  tl.caption({ at: 16.5, dur: 7.2, text: "One cache keeps the assembled option tuple. The other keeps each option’s vector, keys, and values, ready for a different combination." });
-  tl.tween(zoomDim, 1, { at: 15.9, dur: 0.4, ease: ease.move });
-  tl.tween(cam, CAM_TILE, { at: 16.3, dur: 1.5, ease: ease.move });
-  tl.tween(zoomU, 1, { at: 17.6, dur: 0.7, ease: ease.enter });
-  tl.tween(cam, CAM_HOME3, { at: 20.4, dur: 1.4, ease: ease.move });
-  tl.tween(zoomU, 0, { at: 20.4, dur: 0.6, ease: ease.move });
-  tl.tween(zoomDim, 0, { at: 21.5, dur: 0.5, ease: ease.move });
-  tl.tween(twoU, 1, { at: 21.6, dur: 0.7, ease: ease.enter });
+  // line 2 — two caches
+  const shelf = tl.channel('shelf', 0);
+  tl.tween(shelf, 1, { at: L(2, 'One cache'), dur: 0.6, ease: ease.enter });
+  const chip0 = tl.channel('chip0', 0);
+  tl.tween(chip0, 1, { at: L(2, 'assembled'), dur: 0.5, ease: ease.pop });
+  const chipOrder = tl.channel('chipOrder', 0);
+  tl.tween(chipOrder, 1, { at: L(2, 'options in order'), dur: 1.0, ease: ease.linear });
+  const listLab = tl.channel('listLab', 0);
+  tl.tween(listLab, 1, { at: L(2, 'in order'), dur: 0.4, ease: ease.enter });
+  tl.tween(listLab, 0, { at: voice.at(3), dur: 0.4, ease: ease.move });
+  const cacheName = tl.channel('cacheName', 0);
+  tl.tween(cacheName, 1, { at: L(2, 'other'), dur: 0.5, ease: ease.move });
+  const fV = tl.channel('fV', 0);
+  tl.tween(fV, 1, { at: L(2, 'vector'), dur: 0.9, ease: ease.linear });
+  const fK = tl.channel('fK', 0);
+  tl.tween(fK, 1, { at: L(2, 'keys'), dur: 0.9, ease: ease.linear });
+  const fVal = tl.channel('fVal', 0);
+  tl.tween(fVal, 1, { at: L(2, 'values'), dur: 0.9, ease: ease.linear });
+  const hybrid = tl.channel('hybrid', 0);
+  tl.tween(hybrid, 1, { at: L(2, 'Together'), dur: 0.8, ease: ease.draw });
+  tl.tween(hybrid, 0, { at: voice.at(3) + 1.2, dur: 0.5, ease: ease.move });
 
-  // — beat 3 · request 2 (A,B,C): set hit —
-  tl.caption({ at: 24.5, dur: 7.2, text: "A new request with the same ordered tuple hits the set cache. The request still gets encoded, and the decision still runs." });
-  tl.tween(twoU, 0, { at: 24.3, dur: 0.5, ease: ease.move });
-  tl.set(reqIdx, 1, 24.4);
-  tl.set(encP, 0, 24.4);
-  tl.set(gatherP, 0, 24.4);
-  tl.set(stateP, 0, 24.4);
-  tl.set(pulseU, 0, 24.4);
-  tl.tween(hitU, 1, { at: 25.0, dur: 0.6, ease: ease.pop });
-  tl.tween(gatherP, 1, { at: 25.8, dur: 1.2, ease: ease.move });
-  tl.tween(stateP, 1, { at: 26.4, dur: 1.6, ease: ease.move });
-  tl.tween(pulseU, 1, { at: 28.1, dur: 0.6, ease: ease.pop });
-  tl.set(tableN, 2, 28.5);
+  // line 3 — the same list hits the set cache; the request is still encoded and decided
+  const card2 = tl.channel('card2', 0);
+  tl.tween(card2, 1, { at: L(3, 'A new') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(card2, 0, { at: L(4, 'replace') - 0.2, dur: 0.4, ease: ease.move });
+  const hit = tl.channel('hit', 0);
+  tl.tween(hit, 1, { at: L(3, 'hits'), dur: 0.4, ease: ease.pop });
+  tl.tween(hit, 0, { at: L(4, 'replace'), dur: 0.4, ease: ease.move });
+  tl.set(count, 0, L(3, 'hits') + 0.2);
+  const strip2 = tl.channel('strip2', 0);
+  tl.tween(strip2, 1, { at: L(3, 'hits') + 0.3, dur: 0.9, ease: ease.move });
+  tl.tween(strip2, 0, { at: L(4, 'replace'), dur: 0.4, ease: ease.move });
+  const reqIn = tl.channel('reqIn', 0); // the request card dips into the encoder
+  tl.tween(reqIn, 1, { at: L(3, 'request#2'), dur: 0.7, ease: ease.move });
+  tl.set(reqIn, 0, L(4, 'replace'));
+  const arrow = tl.channel('arrow', 0);
+  tl.tween(arrow, 1, { at: L(3, 'request#2') + 0.4, dur: 0.9, ease: ease.draw });
+  tl.tween(arrow, 0, { at: L(4, 'replace'), dur: 0.4, ease: ease.move });
+  const encLab = tl.channel('encLab', 0);
+  tl.tween(encLab, 1, { at: L(3, 'encoded'), dur: 0.4, ease: ease.enter });
+  tl.tween(encLab, 0, { at: L(4, 'replace'), dur: 0.4, ease: ease.move });
+  const decide = tl.channel('decide', 0);
+  tl.tween(decide, 1, { at: L(3, 'decision'), dur: 1.0, ease: ease.linear });
+  const badge = tl.channel('badge', 0);
+  tl.tween(badge, 1, { at: L(3, 'decision') + 0.5, dur: 0.5, ease: ease.pop });
+  tl.tween(badge, 0, { at: L(4, 'replace'), dur: 0.4, ease: ease.move });
 
-  // — beat 4 · request 3 (B,C,D): miss; reuse B, C; encode D —
-  tl.caption({ at: 32.5, dur: 7.2, text: "Now replace one option. The whole tuple misses, but hybrid caching finds the two retained options and encodes only the newcomer." });
-  tl.tween(hitU, 0, { at: 32.3, dur: 0.4, ease: ease.move });
-  tl.set(reqIdx, 2, 32.4);
-  tl.set(encP, 0, 32.4);
-  tl.set(gatherP, 0, 32.4);
-  tl.set(stateP, 0, 32.4);
-  tl.set(pulseU, 0, 32.4);
-  tl.tween(encP, 1, { at: 33.0, dur: 1.5, ease: ease.linear });
-  tl.tween(gatherP, 3, { at: 34.7, dur: 1.8, ease: ease.linear });
-  tl.tween(stateP, 1, { at: 35.6, dur: 1.6, ease: ease.move });
-  tl.set(setsN, 2, 36.6);
-  tl.tween(pulseU, 1, { at: 37.3, dur: 0.6, ease: ease.pop });
-  tl.set(tableN, 3, 37.8);
+  // line 4 — replace one option: miss, find two, encode one
+  const card3 = tl.channel('card3', 0);
+  tl.tween(card3, 1, { at: L(4, 'replace'), dur: 0.5, ease: ease.enter });
+  tl.tween(card3, 0, { at: L(5, 'third') - 0.1, dur: 0.4, ease: ease.move });
+  const miss3 = tl.channel('miss3', 0);
+  tl.tween(miss3, 1, { at: L(4, 'misses') - 0.1, dur: 0.4, ease: ease.pop });
+  const chip1 = tl.channel('chip1', 0);
+  tl.tween(chip1, 1, { at: L(4, 'misses') - 0.1, dur: 0.4, ease: ease.enter });
+  for (const Lt of ['B', 'C'] as Letter[]) {
+    tl.tween(green[Lt], 1, { at: L(4, 'finds'), dur: 0.4, ease: ease.enter });
+    tl.tween(green[Lt], 0, { at: L(5, 'third'), dur: 0.4, ease: ease.move });
+  }
+  const dSlot = tl.channel('dSlot', 0);
+  tl.tween(dSlot, 1, { at: L(4, 'finds'), dur: 0.4, ease: ease.enter });
+  tl.set(dSlot, 0, L(4, 'encodes') + 1.2);
+  const slipD = tl.channel('slipD', 0);
+  tl.tween(slipD, 1, { at: L(4, 'encodes') - 0.6, dur: 0.4, ease: ease.enter });
+  const passD = tl.channel('passD', 0);
+  tl.tween(passD, 1, { at: L(4, 'encodes'), dur: 1.0, ease: ease.move });
+  tl.tween(vis.D, 1, { at: L(4, 'encodes') + 0.7, dur: 0.4, ease: ease.enter });
+  tl.set(count, 1, L(4, 'encodes') + 0.4);
+  const found3 = tl.channel('found3', 0);
+  tl.tween(found3, 1, { at: L(4, 'newcomer'), dur: 0.4, ease: ease.enter });
+  tl.tween(found3, 0, { at: L(5, 'third') + 0.8, dur: 0.4, ease: ease.move });
+  const strip3 = tl.channel('strip3', 0);
+  tl.tween(strip3, 1, { at: L(4, 'newcomer') + 0.2, dur: 0.8, ease: ease.move });
+  tl.tween(strip3, 0, { at: L(5, 'third'), dur: 0.4, ease: ease.move });
+  tl.tween(miss3, 0, { at: L(4, 'newcomer') + 0.4, dur: 0.4, ease: ease.move });
 
-  // — beat 5 · request 4 (D,A,B): new tuple, no encoding at all —
-  tl.caption({ at: 40.5, dur: 7.2, text: "A third combination uses three options already in the bank. Its tuple is new, yet all three option memories can be assembled without encoding them again." });
-  tl.set(reqIdx, 3, 40.4);
-  tl.set(encP, 0, 40.4);
-  tl.set(gatherP, 0, 40.4);
-  tl.set(stateP, 0, 40.4);
-  tl.set(pulseU, 0, 40.4);
-  tl.tween(gatherP, 3, { at: 40.8, dur: 1.6, ease: ease.linear });
-  tl.tween(stateP, 1, { at: 42.2, dur: 1.6, ease: ease.move });
-  tl.set(tableN, 4, 42.5);
-  tl.set(setsN, 3, 42.6);
-  tl.tween(pulseU, 1, { at: 43.9, dur: 0.6, ease: ease.pop });
+  // line 5 — a new list made only of stored options
+  const card4 = tl.channel('card4', 0);
+  tl.tween(card4, 1, { at: L(5, 'third'), dur: 0.5, ease: ease.enter });
+  tl.tween(card4, 0, { at: voice.at(6) - 0.1, dur: 0.4, ease: ease.move });
+  for (const Lt of ['A', 'B', 'D'] as Letter[]) {
+    tl.tween(green[Lt], 1, { at: L(5, 'three') - 0.05, dur: 0.4, ease: ease.enter });
+    tl.tween(green[Lt], 0, { at: voice.at(6) - 0.1, dur: 0.4, ease: ease.move });
+  }
+  tl.set(count, 0, L(5, 'three'));
+  const miss4 = tl.channel('miss4', 0);
+  tl.tween(miss4, 1, { at: L(5, 'new') - 0.1, dur: 0.4, ease: ease.pop });
+  tl.tween(miss4, 0, { at: L(5, 'assembled'), dur: 0.4, ease: ease.move });
+  const three = tl.channel('three', 0);
+  tl.tween(three, 1, { at: L(5, 'all three'), dur: 0.4, ease: ease.enter });
+  tl.tween(three, 0, { at: voice.at(6) - 0.1, dur: 0.4, ease: ease.move });
+  const strip4 = tl.channel('strip4', 0);
+  tl.tween(strip4, 1, { at: L(5, 'assembled'), dur: 1.0, ease: ease.move });
+  tl.tween(strip4, 0, { at: voice.at(6) - 0.1, dur: 0.4, ease: ease.move });
+  const chip2 = tl.channel('chip2', 0);
+  tl.tween(chip2, 1, { at: L(5, 'again') - 0.2, dur: 0.4, ease: ease.enter });
 
-  // — beat 6 · cache identity and invalidation —
-  tl.caption({ at: 48.5, dur: 7.2, text: "Cache identity follows tokenized, typed option text. Changing the weights or encoding policy invalidates the equivalence, so old memory must be cleared." });
-  tl.tween(tableDim, 1, { at: 47.6, dur: 0.6, ease: ease.move });
-  tl.tween(rightDim, 1, { at: 47.6, dur: 0.6, ease: ease.move });
-  tl.tween(cam, CAM_LEFT, { at: 48.3, dur: 1.4, ease: ease.move });
-  tl.tween(keyU, 1, { at: 49.0, dur: 0.8, ease: ease.enter });
-  tl.tween(sweepU, 1, { at: 52.8, dur: 1.6, ease: ease.move });
+  // line 6 — identity is the typed tokens; new weights clear everything
+  const tok = tl.channel('tok', 0);
+  tl.tween(tok, 1, { at: L(6, 'identity') - 0.2, dur: 0.5, ease: ease.enter });
+  const tokSplit = tl.channel('tokSplit', 0);
+  tl.tween(tokSplit, 1, { at: L(6, 'tokenized'), dur: 0.7, ease: ease.move });
+  const tokType = tl.channel('tokType', 0);
+  tl.tween(tokType, 1, { at: L(6, 'typed'), dur: 0.4, ease: ease.enter });
+  const tokKey = tl.channel('tokKey', 0);
+  tl.tween(tokKey, 1, { at: L(6, 'text'), dur: 0.9, ease: ease.move });
+  tl.tween(tok, 0, { at: L(6, 'Changing') + 0.6, dur: 0.4, ease: ease.move });
+  const keyLab = tl.channel('keyLab', 0);
+  tl.tween(keyLab, 1, { at: L(6, 'text') + 0.3, dur: 0.4, ease: ease.enter });
+  tl.tween(keyLab, 0, { at: L(6, 'Changing') + 0.6, dur: 0.4, ease: ease.move });
+  const sweep = tl.channel('sweep', 0);
+  tl.tween(sweep, 1, { at: L(6, 'Changing'), dur: 2.4, ease: ease.linear });
+  const dust = tl.channel('dust', 0);
+  tl.tween(dust, 1, { at: L(6, 'invalidates') - 0.3, dur: 1.6, ease: ease.linear });
+  const clearLab = tl.channel('clearLab', 0);
+  tl.tween(clearLab, 1, { at: L(6, 'old'), dur: 0.5, ease: ease.enter });
+  tl.tween(clearLab, 0, { at: voice.at(7) + 1.4, dur: 0.4, ease: ease.move });
+  const chipsGone = tl.channel('chipsGone', 0);
+  tl.tween(chipsGone, 1, { at: L(6, 'invalidates') - 0.3, dur: 0.8, ease: ease.move });
+  for (const Lt of LETTERS) tl.set(vis[Lt], 0, L(6, 'invalidates') + 0.6);
+  tl.set(dust, 0, L(6, 'invalidates') + 1.4);
 
-  // — beat 7 · bounded LRU (isolated example) —
-  tl.caption({ at: 56.5, dur: 7.2, text: "The bank is bounded by entries and tensor bytes, with least recently used eviction. A miss pays the option encoding cost again." });
-  tl.tween(cam, CAM_HOME3, { at: 56.3, dur: 1.3, ease: ease.move });
-  tl.tween(keyU, 0, { at: 56.3, dur: 0.5, ease: ease.move });
-  tl.tween(lruU, 1, { at: 56.9, dur: 0.7, ease: ease.enter });
-  tl.tween(lruP, 1, { at: 58.4, dur: 1.2, ease: ease.move });
-  tl.tween(lruP, 2, { at: 60.6, dur: 1.4, ease: ease.move });
+  // line 7 — a bounded bank, least recently used out first (an example of three slots)
+  const lru = tl.channel('lru', 0);
+  tl.tween(lru, 1, { at: L(7, 'bank') - 0.1, dur: 0.6, ease: ease.enter });
+  const t7 = L(7, 'bank') + 0.1;
+  ['A', 'B', 'C'].forEach((Lt, i) => {
+    tl.set(slot[Lt as Letter], i, t7 - 0.2);
+    tl.tween(vis[Lt as Letter], 1, { at: t7 + i * 0.15, dur: 0.5, ease: ease.enter });
+  });
+  tl.set(slot.D, 3, t7 - 0.2);
+  const limit = tl.channel('limit', 0);
+  tl.tween(limit, 1, { at: L(7, 'bounded'), dur: 0.6, ease: ease.draw });
+  const touch = tl.channel('touch', 0);
+  tl.tween(touch, 1, { at: L(7, 'Use an') - 0.1, dur: 0.8, ease: ease.linear });
+  const useLab = tl.channel('useLab', 0);
+  tl.tween(useLab, 1, { at: L(7, 'Use an') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(useLab, 0, { at: L(7, 'space') - 0.4, dur: 0.4, ease: ease.move });
+  const arcA = tl.channel('arcA', 0);
+  tl.tween(arcA, 1, { at: L(7, 'moves') - 0.1, dur: 1.0, ease: ease.linear });
+  tl.tween(slot.A, 2, { at: L(7, 'moves') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(slot.B, 0, { at: L(7, 'moves') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(slot.C, 1, { at: L(7, 'moves') - 0.1, dur: 1.0, ease: ease.move });
+  const tEvict = L(7, 'evicted') - 0.3;
+  tl.tween(vis.D, 1, { at: L(7, 'space') - 0.1, dur: 0.5, ease: ease.enter });
+  for (const [Lt, to] of [['B', -1], ['C', 0], ['A', 1], ['D', 2]] as [Letter, number][]) tl.tween(slot[Lt], to, { at: tEvict, dur: 0.9, ease: ease.move });
+  tl.tween(vis.B, 0, { at: tEvict + 0.3, dur: 0.6, ease: ease.move });
+  const oldLab = tl.channel('oldLab', 0);
+  tl.tween(oldLab, 1, { at: L(7, 'least') - 0.1, dur: 0.4, ease: ease.enter });
+  const tMiss = L(7, 'miss');
+  const slipB = tl.channel('slipB', 0);
+  tl.tween(slipB, 1, { at: tMiss - 0.4, dur: 0.4, ease: ease.enter });
+  const passB = tl.channel('passB', 0);
+  tl.tween(passB, 1, { at: tMiss + 0.2, dur: 1.0, ease: ease.move });
+  const missLab = tl.channel('missLab', 0);
+  tl.tween(missLab, 1, { at: tMiss, dur: 0.4, ease: ease.enter });
+  tl.set(count, 1, L(7, 'encoding') );
+  tl.set(slot.B, 3, tMiss + 0.9);
+  tl.tween(vis.B, 1, { at: tMiss + 0.95, dur: 0.4, ease: ease.enter });
+  for (const [Lt, to] of [['C', -1], ['A', 0], ['D', 1], ['B', 2]] as [Letter, number][]) tl.tween(slot[Lt], to, { at: tMiss + 1.0, dur: 0.9, ease: ease.move });
+  tl.tween(vis.C, 0, { at: tMiss + 1.2, dur: 0.6, ease: ease.move });
+  const end7 = voice.at(8) + 0.4;
+  for (const ch of [lru, limit, oldLab, missLab]) tl.tween(ch, 0, { at: end7, dur: 0.5, ease: ease.move });
 
-  // — beat 8 · more options: linear work, bounded batches —
-  tl.caption({ at: 64.5, dur: 7.2, text: "More options still require more gathering, attention, and scoring. Bounded encoding batches keep all candidates, but do not remove individual text limits." });
-  tl.tween(lruU, 0, { at: 64.3, dur: 0.5, ease: ease.move });
-  tl.tween(cam, CAM_RIGHT, { at: 64.3, dur: 1.3, ease: ease.move });
-  tl.tween(scaleU, 1, { at: 64.9, dur: 0.7, ease: ease.enter });
-  tl.tween(growP, 8, { at: 66.0, dur: 2.4, ease: ease.linear });
+  // line 8 — more options, more work; batches keep everyone; text limits remain
+  const more = tl.channel('more', 0);
+  tl.tween(more, 1, { at: L(8, 'More'), dur: 1.4, ease: ease.move });
+  const workLab = tl.channel('workLab', 0);
+  tl.tween(workLab, 1, { at: L(8, 'gathering'), dur: 0.4, ease: ease.enter });
+  tl.tween(workLab, 0, { at: L(8, 'Bounded') + 1.2, dur: 0.4, ease: ease.move });
+  const pulses = tl.channel('pulses', 0);
+  tl.tween(pulses, 1, { at: L(8, 'gathering'), dur: 0.4, ease: ease.enter });
+  tl.tween(pulses, 0, { at: L(8, 'Bounded') + 1.2, dur: 0.4, ease: ease.move });
+  const batch = tl.channel('batch', 0);
+  tl.tween(batch, 1, { at: L(8, 'Bounded'), dur: 3.0, ease: ease.linear });
+  const batchLab = tl.channel('batchLab', 0);
+  tl.tween(batchLab, 1, { at: L(8, 'keep'), dur: 0.4, ease: ease.enter });
+  const tall = tl.channel('tall', 0);
+  tl.tween(tall, 1, { at: L(8, 'remove') - 0.2, dur: 0.8, ease: ease.move });
+  const textLab = tl.channel('textLab', 0);
+  tl.tween(textLab, 1, { at: L(8, 'individual'), dur: 0.4, ease: ease.enter });
+  const end8 = voice.at(9) + 0.6;
+  for (const ch of [batch, batchLab, tall, textLab]) tl.tween(ch, 0, { at: end8, dur: 0.5, ease: ease.move });
+  tl.tween(more, 0, { at: voice.at(9), dur: 1.0, ease: ease.move });
 
-  // — beat 9 · retrace the four reusable pieces, then close —
-  tl.caption({ at: 72.5, dur: 7.2, text: "Follow the reusable pieces: encode each option, retain its memory, assemble a set, and refine a fresh request. Shared memory never means a cached answer." });
-  tl.tween(scaleU, 0, { at: 72.3, dur: 0.5, ease: ease.move });
-  tl.tween(cam, CAM_HOME3, { at: 72.3, dur: 1.2, ease: ease.move });
-  tl.tween(rightDim, 0, { at: 72.3, dur: 0.6, ease: ease.move });
-  tl.tween(replayP, 4, { at: 72.8, dur: 4.0, ease: ease.linear });
-  tl.tween(stageDim, 1, { at: 77.1, dur: 0.8, ease: ease.move });
-  tl.tween(closeU, 1, { at: 77.7, dur: 0.7, ease: ease.enter });
-  tl.hold(79.8, 0.2);
+  // line 9 — encode, keep, assemble, refine; memory reused, answer fresh
+  const t9 = voice.at(9);
+  for (const [Lt, to] of [['A', 0], ['B', 1], ['C', 2], ['D', 3]] as [Letter, number][]) tl.tween(slot[Lt], to, { at: t9, dur: 1.0, ease: ease.move });
+  tl.tween(vis.C, 1, { at: t9, dur: 0.6, ease: ease.enter });
+  tl.set(count, 0, t9);
+  const st1 = tl.channel('st1', 0);
+  tl.tween(st1, 1, { at: L(9, 'encode'), dur: 0.4, ease: ease.enter });
+  const st1p = tl.channel('st1p', 0);
+  tl.tween(st1p, 1, { at: L(9, 'encode'), dur: 1.0, ease: ease.linear });
+  const st2 = tl.channel('st2', 0);
+  tl.tween(st2, 1, { at: L(9, 'retain'), dur: 0.4, ease: ease.enter });
+  const st2p = tl.channel('st2p', 0);
+  tl.tween(st2p, 1, { at: L(9, 'retain'), dur: 1.2, ease: ease.linear });
+  const st3 = tl.channel('st3', 0);
+  tl.tween(st3, 1, { at: L(9, 'assemble'), dur: 0.9, ease: ease.move });
+  const st4 = tl.channel('st4', 0);
+  tl.tween(st4, 1, { at: L(9, 'refine'), dur: 0.9, ease: ease.draw });
+  const st4p = tl.channel('st4p', 0);
+  tl.tween(st4p, 1, { at: L(9, 'fresh') + 0.2, dur: 1.0, ease: ease.linear });
+  const reused = tl.channel('reused', 0);
+  tl.tween(reused, 1, { at: L(9, 'Shared'), dur: 0.5, ease: ease.pop });
+  const fresh = tl.channel('fresh', 0);
+  tl.tween(fresh, 1, { at: L(9, 'never'), dur: 0.5, ease: ease.pop });
+  const crossed = tl.channel('crossed', 0);
+  tl.tween(crossed, 1, { at: L(9, 'cached'), dur: 0.5, ease: ease.enter });
 
   return {
-    tl, cam, src, frameU, heroU, reqIdx, encP, gatherP, hitU, setsN, stateP, pulseU, tableN, zoomU, twoU, keyU, sweepU,
-    tableDim, rightDim, zoomDim, lruU, lruP, scaleU, growP, replayP, stageDim, closeU,
+    tl, life, frame, gate, vis, slot, green, ghostSlots, pre, cards0, sameLab, freshLab, freshPulse,
+    title, emptyLab, slips, pass, vecIn, kvIn, lockIn, headers, count, countVis,
+    shelf, chip0, chipOrder, listLab, cacheName, fV, fK, fVal, hybrid,
+    card2, hit, strip2, reqIn, arrow, encLab, decide, badge,
+    card3, miss3, chip1, dSlot, slipD, passD, found3, strip3,
+    card4, miss4, three, strip4, chip2,
+    tok, tokSplit, tokType, tokKey, keyLab, sweep, dust, clearLab, chipsGone,
+    lru, limit, touch, arcA, oldLab, useLab, slipB, passB, missLab,
+    more, workLab, pulses, batch, batchLab, tall, textLab,
+    st1, st1p, st2, st2p, st3, st4, st4p, reused, fresh, crossed,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render helpers
-// ---------------------------------------------------------------------------
-
-function Tile({ x, y, opt, opacity = 1, scale = 1, outline }: { x: number; y: number; opt: number; opacity?: number; scale?: number; outline?: string }) {
+function Chip({ x, y, letters, opacity = 1, lit = [1, 1, 1], ring, ringOp = 0 }: { x: number; y: number; letters: string[]; opacity?: number; lit?: number[]; ring?: string; ringOp?: number }) {
   if (opacity <= 0.01) return null;
-  const o = OPTS[opt];
+  const w = 200;
   return (
-    <g opacity={opacity} transform={`translate(${x}, ${y}) scale(${scale})`}>
-      <rect x={0} y={-TILE_H / 2} width={TILE_W} height={TILE_H} rx={8} fill={colors.PANEL} stroke={outline ?? colors.GRID} strokeWidth={outline ? 2 : 1.2} />
-      <rect x={5} y={-TILE_H / 2 + 5} width={30} height={TILE_H - 10} rx={6} fill={o.color} opacity={0.9} />
-      <text x={20} y={7} textAnchor="middle" fill="#08101f" fontSize={20} fontWeight={700}>
-        {o.name}
+    <g opacity={opacity}>
+      <rect x={x} y={y} width={w} height={44} rx={22} fill="#111a2c" stroke="#7d8ba6" strokeWidth={2} />
+      {ring && ringOp > 0.01 ? <rect x={x - 4} y={y - 4} width={w + 8} height={52} rx={26} fill={ring} fillOpacity={0.15 * ringOp} stroke={ring} strokeWidth={3} strokeOpacity={ringOp} /> : null}
+      <text x={x + w / 2} y={y + 31} fontSize={28} fontWeight={800} fontFamily={ui} fill={SOFT} textAnchor="middle" letterSpacing={3}>
+        (
+        {letters.map((Lt, i) => (
+          <tspan key={i} fill={OPT[Lt]} fillOpacity={0.35 + 0.65 * (lit[i] ?? 1)}>
+            {Lt}
+            <tspan fill={SOFT} fillOpacity={1}>{i < letters.length - 1 ? ', ' : ''}</tspan>
+          </tspan>
+        ))}
+        )
       </text>
-      {BLOCK_X.map((bx, b) =>
-        [0, 1, 2].map((c) => (
-          <rect
-            key={`${b}-${c}`}
-            x={bx + c * (CELL + CGAP)}
-            y={-CELL / 2}
-            width={CELL}
-            height={CELL}
-            rx={4}
-            fill={b === 0 ? o.color : colors.heat(SHADES[opt][b][c])}
-            opacity={b === 0 ? 0.35 + 0.6 * SHADES[opt][b][c] : 1}
-          />
-        )),
-      )}
     </g>
   );
 }
 
-function Frame({ x, y, w, h, u, title, color = colors.GRID, titleOp = 1 }: { x: number; y: number; w: number; h: number; u: number; title: string; color?: string; titleOp?: number }) {
-  if (u <= 0.01) return null;
+function Badge({ x, y, text, color, opacity }: { x: number; y: number; text: string; color: string; opacity: number }) {
+  if (opacity <= 0.01) return null;
+  const w = textWidth(text, 24, 800) + 26;
   return (
-    <g opacity={u}>
-      <rect x={x} y={y} width={w} height={h} rx={12} fill="none" stroke={color} strokeWidth={1.5} strokeDasharray={`${(w + h) * 2 * u} 9999`} />
-      <text x={x + 12} y={y + 20} fill={colors.MUTED} fontSize={15} fontFamily={MONO} opacity={titleOp}>
-        {title}
+    <g opacity={clamp01(opacity * 1.5)} transform={`translate(${x},${y}) scale(${0.7 + 0.3 * smooth(opacity)})`}>
+      <rect x={0} y={-18} width={w} height={36} rx={18} fill={color} />
+      <text x={w / 2} y={8} textAnchor="middle" fontSize={24} fontWeight={800} fontFamily={ui} fill="#06101f">
+        {text}
       </text>
+    </g>
+  );
+}
+
+const qbez = (a: [number, number], c: [number, number], b: [number, number], u: number): [number, number] => {
+  const v = 1 - u;
+  return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]];
+};
+
+/** a slip that slides into the gate; then its encoded copy flies to a row */
+function Pass({ text, color, y, u, to, appear }: { text: string; color: string; y: number; u: number; to: [number, number]; appear: number }) {
+  if (appear <= 0.01) return null;
+  const sw = textWidth(text, 24, 600) + 28;
+  const slide = smooth(clamp01(u / 0.5));
+  const sx = lerp(SLIP_X, GATE_X - 22 - sw * 0.15, slide);
+  const into = clamp01((u - 0.35) / 0.2);
+  const fly = clamp01((u - 0.5) / 0.5);
+  const fp = qbez([GATE_X + 24, y], [(GATE_X + to[0]) / 2, Math.min(y, to[1]) - 40], to, smooth(fly));
+  return (
+    <g>
+      {into < 0.99 ? <TextSlip x={sx} y={y} text={text} color={color} opacity={appear * (1 - into)} size={24} /> : null}
+      {fly > 0.01 && fly < 0.99 ? (
+        <g>
+          <circle cx={fp[0]} cy={fp[1]} r={16} fill={color} fillOpacity={0.25} />
+          <circle cx={fp[0]} cy={fp[1]} r={7} fill={color} />
+        </g>
+      ) : null}
     </g>
   );
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const srcIdx = Math.round(s.get(scene.src));
-  const frameU = s.get(scene.frameU);
-  const heroU = s.get(scene.heroU);
-  const reqIdx = Math.round(s.get(scene.reqIdx));
-  const encP = s.get(scene.encP);
-  const gatherP = s.get(scene.gatherP);
-  const hitU = s.get(scene.hitU);
-  const setsN = Math.round(s.get(scene.setsN));
-  const stateP = s.get(scene.stateP);
-  const pulseU = s.get(scene.pulseU);
-  const tableN = Math.round(s.get(scene.tableN));
-  const zoomU = s.get(scene.zoomU);
-  const twoU = s.get(scene.twoU);
-  const keyU = s.get(scene.keyU);
-  const sweepU = s.get(scene.sweepU);
-  const tableDim = s.get(scene.tableDim);
-  const rightDim = s.get(scene.rightDim);
-  const zoomDim = s.get(scene.zoomDim);
-  const rightOp = (1 - 0.9 * rightDim) * (1 - 0.9 * zoomDim);
-  const lruU = s.get(scene.lruU);
-  const lruP = s.get(scene.lruP);
-  const scaleU = s.get(scene.scaleU);
-  const growP = s.get(scene.growP);
-  const replayP = s.get(scene.replayP);
-  const stageDim = s.get(scene.stageDim);
-  const closeU = s.get(scene.closeU);
+  const k = scene;
+  const t = s.get(k.life);
+  const more = s.get(k.more);
+  const pitch = lerp(PITCH, 40, more);
+  const ch = lerp(CH, 32, more);
+  const dr = Math.max(ch * 0.42, lerp(CH * 0.42, 19, more));
+  const cw = lerp(CW, 70, more);
+  const rowYs = (sl: number) => ROW0 + sl * pitch;
+  const discAt = (Lt: Letter): [number, number] => [BX + dr, rowYs(s.get(k.slot[Lt])) + ch / 2];
 
-  const stageOp = 1 - stageDim;
-  const chip = `${PIN} · ${SOURCES[Math.max(0, Math.min(SOURCES.length - 1, srcIdx))]}`;
-  const chipW = chip.length * 9 + 24;
+  const pass = s.get(k.pass);
+  const gateGlow = Math.max(
+    ...[0, 1, 2].map((i) => bump(clamp01((stag(pass, i, 3, 0.4) - 0.3) / 0.4))),
+    bump(clamp01((s.get(k.passD) - 0.3) / 0.4)),
+    bump(clamp01((s.get(k.passB) - 0.3) / 0.4)),
+    bump(s.get(k.reqIn)),
+    bump(s.get(k.st1p)),
+    s.get(k.batch) > 0.01 && s.get(k.batch) < 0.99 ? 0.7 : 0,
+  );
 
-  const req = reqIdx >= 0 ? REQ[reqIdx] : [];
-  const encodes = reqIdx >= 0 ? ENCODES[reqIdx] : [];
-  const hit = reqIdx >= 0 && SET_HIT[reqIdx];
-  const replay = replayP > 0.01;
+  const sweep = s.get(k.sweep);
+  const sweepX = lerp(FRAME.x - 40, 1240, sweep);
+  const dust = s.get(k.dust);
+  const lru = s.get(k.lru);
 
-  // which options sit in the bank right now (landed), honoring the beat-6 sweep and the beat-9 replay
-  const bankOp = (opt: number): number => {
-    let landed = 0;
-    if (reqIdx >= 0) {
-      const firstReq = ENCODES.findIndex((e) => e.includes(opt));
-      if (firstReq >= 0 && firstReq < reqIdx) landed = 1;
-      else if (firstReq === reqIdx) {
-        const j = ENCODES[reqIdx].indexOf(opt);
-        landed = clamp01((encP - j - 0.96) / 0.04);
-      }
-    }
-    let op = landed * (1 - sweepU);
-    if (replay && opt < 3) op = Math.max(op, clamp01((replayP - 1.15 - opt * 0.2) / 0.3));
-    return op;
-  };
-  // bank slot for an option: in first-encoded order (A,B,C,D)
-  const bankSlot = (opt: number) => opt;
+  const countN = Math.round(s.get(k.count));
+  const strips: { letters: Letter[]; u: number }[] = [
+    { letters: ['A', 'B', 'C'], u: s.get(k.strip2) },
+    { letters: ['B', 'C', 'D'], u: s.get(k.strip3) },
+    { letters: ['D', 'A', 'B'], u: s.get(k.strip4) },
+    { letters: ['D', 'A', 'B'], u: s.get(k.st3) },
+  ];
 
-  // encoder strips in flight for the current request
-  const strips = encodes.map((opt, j) => {
-    const u = clamp01(encP - j);
-    const slide = clamp01(u / 0.4); // strip slides into the encoder
-    const pulse = clamp01((u - 0.4) / 0.2); // encoder lights
-    const fly = clamp01((u - 0.6) / 0.4); // tile flies to its bank slot
-    return { opt, u, slide, pulse, fly };
-  });
-  const encGlow = Math.max(0, ...strips.map((st) => (st.u > 0 && st.u < 1 ? Math.sin(Math.PI * st.pulse) : 0)), replay ? clamp01(Math.sin(Math.PI * clamp01(replayP - 0.3))) : 0);
-
-  // matrix rows: per row, flight progress from the bank slot (miss) or snapshot drop (hit)
-  const rowU = (i: number) => (hit ? clamp01(gatherP) : clamp01(gatherP - i));
-  const matRowOp = replay ? clamp01((replayP - 2.15) / 0.5) : 1;
-
-  // the fresh state along the lane
-  const laneP = replay ? clamp01((replayP - 3.1) / 0.7) : stateP;
-  const lanePulse = replay ? clamp01((replayP - 3.75) / 0.25) : pulseU;
-  const stateX = lerp(LANE.x0, LANE.x1, ease.move(laneP));
-  const readout = reqIdx >= 0 ? READOUTS[reqIdx] : READOUTS[0];
-  const laneOn = reqIdx >= 0 || replay;
-
-  // beat 9 station lighting
-  const station = (k: number) => (replay ? clamp01((replayP - k) * 2) * (1 - 0.55 * clamp01((replayP - k - 1.2) / 0.3)) : 0);
-
-  // beat 7 LRU geometry (illustrative capacity 3)
-  const LRU = { x: 300, y: 180, w: 680, h: 240 };
-  const lruSlotX = (i: number) => LRU.x + 70 + i * 190;
-  const a1 = clamp01(lruP); // access A → A moves from slot 0 to slot 2 (most recent)
-  const a2 = clamp01(lruP - 1); // insert D → B evicted, remaining shift left
+  const cards = [
+    { u: s.get(k.card2), text: 'Request 2: (A,B,C)' },
+    { u: s.get(k.card3), text: 'Request 3: (B,C,D)' },
+    { u: s.get(k.card4), text: 'Request 4: (D,A,B)' },
+  ];
+  const reqIn = s.get(k.reqIn);
+  const shelfOp = s.get(k.shelf) * (1 - s.get(k.chipsGone));
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={stageOp}>
-          {/* ================= frames ================= */}
-          <Frame x={BANK.x} y={BANK.y} w={BANK.w} h={BANK.h} u={frameU} title="_options · atomic option bank" color={station(1) > 0 ? colors.POSITIVE : colors.GRID} titleOp={1 - zoomU} />
-          <g opacity={rightOp}>
-            <Frame x={ENC.x} y={ENC.y} w={ENC.w} h={ENC.h} u={frameU} title="encoder" color={station(0) > 0 ? colors.POSITIVE : colors.GRID} />
-            <Frame x={SETS.x} y={SETS.y} w={SETS.w} h={SETS.h} u={frameU} title="_sets · tuple snapshots" />
-            <Frame x={MAT.x} y={MAT.y} w={MAT.w} h={MAT.h} u={frameU} title="assemble_option_memory" color={station(2) > 0 ? colors.POSITIVE : colors.GRID} />
+    <g>
+      <CastDefs uid={UID} />
+
+      {/* ── the bank's frame ── */}
+      {(() => {
+        const u = smooth(s.get(k.frame));
+        const per = 2 * (FRAME.w + FRAME.h);
+        const fh = FRAME.h + (more > 0.01 ? 0 : 0);
+        return (
+          <g>
+            <rect x={FRAME.x - 10} y={FRAME.y - 10} width={FRAME.w + 20} height={fh + 20} rx={26} fill="#4aa3ff" fillOpacity={0.03 * u} />
+            <rect x={FRAME.x} y={FRAME.y} width={FRAME.w} height={fh} rx={18} fill="#0d1526" fillOpacity={0.85 * u} stroke="#8fb3e6" strokeOpacity={0.55} strokeWidth={2} strokeDasharray={`${per * u} ${per}`} />
+            {[0, 1, 2, 3].map((i) => (
+              <line key={i} x1={FRAME.x + 12} x2={FRAME.x + FRAME.w - 12} y1={rowYs(i) + ch + 9} y2={rowYs(i) + ch + 9} stroke="#8fb3e6" strokeOpacity={0.12 * u * (1 - more)} />
+            ))}
           </g>
-          {frameU > 0.5 && (
-            <g opacity={clamp01(frameU * 2 - 1) * rightOp}>
-              <text x={ENC.x + ENC.w / 2} y={ENC.y + 42} textAnchor="middle" fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                backbone.encode → option_proj
-              </text>
-              <rect x={ENC.x + 2} y={ENC.y + 2} width={ENC.w - 4} height={ENC.h - 4} rx={11} fill={colors.WARM} opacity={0.25 * encGlow} />
-              {/* empty bank slots */}
-              {[0, 1, 2, 3].map((i) => (
-                <rect key={i} x={tileX} y={bankSlotY(i) - TILE_H / 2} width={TILE_W} height={TILE_H} rx={8} fill="none" stroke={colors.GRID} strokeDasharray="4 5" opacity={0.6 * (1 - bankOp(i))} />
-              ))}
-              {[0, 1, 2].map((i) => (
-                <rect key={i} x={matTileX} y={matRowY(i) - TILE_H / 2} width={TILE_W} height={TILE_H} rx={8} fill="none" stroke={colors.GRID} strokeDasharray="4 5" opacity={0.5} />
-              ))}
-              <text x={BANK.x + 12} y={BANK.y + BANK.h - 10} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO} opacity={1 - zoomDim}>
-                compile_option_memory → FactorizedOptionMemory
-              </text>
-              <text x={MAT.x + 12} y={MAT.y + MAT.h - 10} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                MatrixOptionKVCache · rows in request order
-              </text>
-            </g>
-          )}
+        );
+      })()}
+      <Label x={FRAME.x + 8} y={FRAME.y - 12} text="option bank" size={28} color={INK} anchor="start" weight={700} opacity={s.get(k.title) * (1 - s.get(k.cacheName)) * (1 - lru)} />
+      <Label x={FRAME.x + 8} y={FRAME.y - 12} text="option cache" size={28} color={INK} anchor="start" weight={700} opacity={s.get(k.cacheName) * (1 - lru) * (1 - s.get(k.st2))} />
+      <Label x={FRAME.x + 8} y={FRAME.y - 12} text="refilled · limit: entries + bytes (example: 3)" size={26} color={INK} anchor="start" weight={700} opacity={lru} />
+      <Label x={FRAME.x + 8} y={FRAME.y - 12} text="2 · keep: option cache" size={28} color={INK} anchor="start" weight={700} opacity={s.get(k.st2)} />
+      <Label x={(FRAME.x + FRAME.w / 2)} y={330} text="empty" size={30} color={DIM} opacity={s.get(k.emptyLab)} />
 
-          {/* ================= bank tiles ================= */}
-          {[0, 1, 2, 3].map((opt) => {
-            const op = bankOp(opt);
-            const zoom = opt === 0 ? zoomU : 0;
+      {/* cell names */}
+      {s.get(k.headers) > 0.01
+        ? ['vector', 'key', 'value'].map((n, i) => <Label key={n} x={cellX(BX, i, CW, CH, 8)} y={ROW0 - 8} text={n} size={22} color={DIM} opacity={s.get(k.headers)} />)
+        : null}
+
+      {/* empty slots, before anything is stored */}
+      {s.get(k.ghostSlots) > 0.01
+        ? ['A', 'B', 'C'].map((Lt, i) => (
+            <g key={Lt} opacity={s.get(k.ghostSlots) * (1 - s.get(k.vis[Lt as Letter]))}>
+              <circle cx={discX} cy={rowY(i) + CH / 2} r={CH * 0.42} fill="none" stroke={OPT[Lt]} strokeWidth={2} strokeDasharray="5 4" />
+              <text x={discX} y={rowY(i) + CH / 2 + 9} textAnchor="middle" fontSize={26} fontWeight={800} fontFamily={ui} fill={OPT[Lt]} fillOpacity={0.7}>
+                {Lt}
+              </text>
+              <rect x={BX + CH * 0.84 + 10} y={rowY(i)} width={3 * CW + 16} height={CH} rx={8} fill="none" stroke="#8fb3e6" strokeOpacity={0.3} strokeDasharray="6 6" />
+            </g>
+          ))
+        : null}
+      {/* D's empty slot, before D is encoded */}
+      {s.get(k.dSlot) > 0.01 && s.get(k.vis.D) < 0.99 ? (
+        <g opacity={s.get(k.dSlot) * (1 - s.get(k.vis.D))}>
+          <circle cx={discX} cy={rowY(3) + CH / 2} r={CH * 0.42} fill="none" stroke={THRESH} strokeWidth={2.5} strokeDasharray="5 4" />
+          <text x={discX} y={rowY(3) + CH / 2 + 9} textAnchor="middle" fontSize={26} fontWeight={800} fontFamily={ui} fill={OPT.D}>
+            D
+          </text>
+          <rect x={BX + CH * 0.84 + 10} y={rowY(3)} width={3 * CW + 16} height={CH} rx={8} fill="none" stroke={THRESH} strokeOpacity={0.6} strokeDasharray="6 6" />
+          <Label x={BX + CH * 0.84 + 10 + (3 * CW + 16) / 2} y={rowY(3) + CH / 2 + 10} text="not stored" size={24} color={THRESH} />
+        </g>
+      ) : null}
+
+      {/* ── the memory rows ── */}
+      {LETTERS.map((Lt, li) => {
+        const v = s.get(k.vis[Lt]);
+        const dying = dust > 0.01 && dust < 0.999;
+        if (v <= 0.01 && !dying) return null;
+        const sl = s.get(k.slot[Lt]);
+        const y = rowYs(sl);
+        const isFirst3 = Lt !== 'D';
+        const firstFill = isFirst3 && s.get(k.lockIn) < 0.99 && s.get(k.pre) < 0.5;
+        const cells = firstFill ? [Math.max(s.get(k.vecIn), 0.0), s.get(k.kvIn), s.get(k.kvIn)] : [1, 1, 1];
+        const showDisc = v;
+        const g = s.get(k.green[Lt]);
+        const fl = [bump(s.get(k.fV)), bump(s.get(k.fK)), bump(s.get(k.fVal))];
+        const touchA = Lt === 'A' ? bump(s.get(k.touch)) : 0;
+        const arc = Lt === 'A' ? bump(s.get(k.arcA)) * 30 : 0;
+        const swept = sweepX > FRAME.x + 30 && dying;
+        const pulseOn = s.get(k.pulses);
+        if (dying || (sweep > 0.01 && sweep < 0.99 && swept)) {
+          // crumbling into dust
+          const du = smooth(dust);
+          return (
+            <g key={Lt} opacity={1 - du}>
+              {DUST[li].map((d, j) => (
+                <circle key={j} cx={BX + d.x + d.vx * du} cy={y + d.y + d.vy * du} r={d.r} fill={OPT[Lt]} fillOpacity={0.8} />
+              ))}
+              <MemoryRow uid={UID} x={BX} y={y} letter={Lt} cellW={cw} cellH={ch} gap={8} discR={dr} opacity={clamp01(1 - du * 3) * v} lock={1} />
+            </g>
+          );
+        }
+        const lockOp = firstFill ? s.get(k.lockIn) : 1;
+        const stGlow = bump(s.get(k.st2p));
+        return (
+          <g key={Lt} opacity={sl < 0 ? clamp01(1 + sl) * v : v}>
+            {firstFill && cells[0] < 0.01 ? (
+              <OptionDisc uid={UID} x={BX + dr} y={y + ch / 2} r={dr} letter={Lt} opacity={showDisc} />
+            ) : (
+              <MemoryRow
+                uid={UID}
+                x={BX + arc}
+                y={y}
+                letter={Lt}
+                cellW={cw}
+                cellH={ch}
+                gap={8}
+                discR={dr}
+                cells={cells}
+                lock={lockOp}
+                glow={g + touchA + stGlow}
+                flash={[Math.max(fl[0], g * 0.6, touchA), Math.max(fl[1], g * 0.6, touchA), Math.max(fl[2], g * 0.6, touchA)]}
+                flashColor={g > 0.01 ? GREEN : '#ffffff'}
+              />
+            )}
+            {g > 0.01 ? (
+              <path d={`M${BX + 3 * cw + dr * 2 + 40},${y + ch / 2} l8,9 l16,-18`} fill="none" stroke={GREEN} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" opacity={g} />
+            ) : null}
+            {pulseOn > 0.01
+              ? [0, 1, 2].map((j) => {
+                  const px = BX + dr * 2 + 10 + ((t * 0.7 + j / 3 + li * 0.13) % 1) * (3 * cw + 16);
+                  return <circle key={j} cx={px} cy={y + ch / 2} r={4} fill={REQ} fillOpacity={0.9 * pulseOn} />;
+                })
+              : null}
+          </g>
+        );
+      })}
+      {/* more options: extra rows below */}
+      {more > 0.01
+        ? Array.from({ length: EXTRA }, (_, i) => {
+            const u = stag(more, i, EXTRA, 2);
+            if (u <= 0.01) return null;
+            const y = rowYs(3 + i);
+            const pulseOn = s.get(k.pulses);
+            const batchU = s.get(k.batch);
+            const lit = batchU > 0.01 ? bump(clamp01((batchU * 4 - Math.floor((i + 3) / 3)) )) : 0;
             return (
-              <g key={opt}>
-                <Tile x={tileX} y={bankSlotY(bankSlot(opt))} opt={opt} opacity={op} />
-                {zoom > 0.01 && (
-                  <g opacity={zoom * op}>
-                    <text x={tileX + BLOCK_X[0] + 38} y={bankSlotY(0) - 26} textAnchor="middle" fill={OPTS[0].color} fontSize={8.5} fontFamily={MONO}>
-                      u (normalized)
-                    </text>
-                    <text x={tileX + BLOCK_X[1] + 38} y={bankSlotY(0) - 26} textAnchor="middle" fill={colors.TEXT} fontSize={8.5} fontFamily={MONO}>
-                      kℓ (normalized)
-                    </text>
-                    <text x={tileX + BLOCK_X[2] + 38} y={bankSlotY(0) - 26} textAnchor="middle" fill={colors.TEXT} fontSize={8.5} fontFamily={MONO}>
-                      vℓ
-                    </text>
-                    {['u = normalize(option_proj h)', 'kℓ = normalize(k_proj u)', 'vℓ = v_proj u', 'per block ℓ of the stack', 'deployed: decision_depth = 1', 'stack depth configurable', 'no request, no other', 'candidate inside this entry'].map((line, li) => (
-                      <text key={li} x={BANK.x - 8} y={bankSlotY(0) - 44 + li * 13} textAnchor="end" fill={li < 6 ? colors.MUTED : colors.WARM} fontSize={9} fontFamily={li < 6 ? MONO : undefined} fontStyle={li < 6 ? undefined : 'italic'}>
-                        {line}
-                      </text>
-                    ))}
-                  </g>
-                )}
+              <g key={i} opacity={smooth(u)}>
+                <circle cx={BX + dr} cy={y + ch / 2} r={dr} fill="#56637a" />
+                {[0, 1, 2].map((c) => (
+                  <rect key={c} x={BX + dr * 2 + 10 + c * (cw + 8)} y={y} width={cw} height={ch} rx={6} fill="#26324a" stroke="#7a89a6" strokeWidth={1.4} />
+                ))}
+                {lit > 0.01 ? <rect x={BX + dr * 2 + 10} y={y} width={3 * cw + 16} height={ch} rx={6} fill="#ffffff" fillOpacity={0.3 * lit} /> : null}
+                {pulseOn > 0.01
+                  ? [0, 1, 2].map((j) => {
+                      const px = BX + dr * 2 + 10 + ((t * 0.7 + j / 3 + (i + 4) * 0.13) % 1) * (3 * cw + 16);
+                      return <circle key={j} cx={px} cy={y + ch / 2} r={3.5} fill={REQ} fillOpacity={0.9 * pulseOn} />;
+                    })
+                  : null}
               </g>
             );
-          })}
-          {/* invalidation sweep */}
-          {sweepU > 0.01 && sweepU < 0.99 && (
-            <g>
-              <line x1={BANK.x} y1={BANK.y + 30 + (BANK.h - 30) * sweepU} x2={BANK.x + BANK.w} y2={BANK.y + 30 + (BANK.h - 30) * sweepU} stroke={colors.NEGATIVE} strokeWidth={2.5} />
-            </g>
-          )}
-          {sweepU > 0.2 && keyU > 0.01 && !replay && (
-            <text x={BANK.x + BANK.w / 2} y={BANK.y + BANK.h / 2 + 6} textAnchor="middle" fill={colors.NEGATIVE} fontSize={15} fontFamily={MONO} opacity={clamp01((sweepU - 0.2) / 0.5) * keyU}>
-              weights changed → BoundedCache.clear()
-            </text>
-          )}
+          })
+        : null}
+      {/* the first three rows also light with their batch */}
+      {s.get(k.batch) > 0.01 && s.get(k.batch) < 0.999
+        ? (['A', 'D', 'B'] as Letter[]).map((Lt) => {
+            const sl = s.get(k.slot[Lt]);
+            const lit = bump(clamp01(s.get(k.batch) * 4));
+            return lit > 0.01 ? <rect key={Lt} x={BX + dr * 2 + 10} y={rowYs(sl)} width={3 * cw + 16} height={ch} rx={6} fill="#ffffff" fillOpacity={0.3 * lit} /> : null;
+          })
+        : null}
 
-          {/* ================= strips → encoder → bank (movers) ================= */}
-          {strips.map((st) => {
-            if (st.u <= 0 || st.u >= 1) return null;
-            const o = OPTS[st.opt];
-            const sx = ENC.x + 10;
-            const sy = lerp(ENC.y - 44, ENC.y + 14, ease.move(st.slide));
-            const stripOp = st.pulse > 0 ? 1 - st.pulse : 1;
-            const tx = lerp(ENC.x - 160, tileX, ease.move(st.fly));
-            const ty = bankSlotY(bankSlot(st.opt)); // fly along its own row so no other tile is crossed
+      {/* the sweep that clears everything */}
+      {sweep > 0.01 && sweep < 0.99 ? (
+        <g>
+          <rect x={sweepX - 60} y={FRAME.y - 30} width={60} height={FRAME.h + 60} fill={THRESH} fillOpacity={0.12} />
+          <line x1={sweepX} y1={FRAME.y - 30} x2={sweepX} y2={FRAME.y + FRAME.h + 30} stroke={THRESH} strokeWidth={4} />
+        </g>
+      ) : null}
+      {s.get(k.clearLab) > 0.01 ? (
+        <g opacity={s.get(k.clearLab) * (1 - lru)}>
+          <Label x={FRAME.x + FRAME.w / 2} y={300} text="new weights or settings" size={30} color={INK} weight={700} />
+          <Label x={FRAME.x + FRAME.w / 2} y={342} text="→ clear the bank" size={30} color={THRESH} weight={700} />
+        </g>
+      ) : null}
+
+      {/* the limit line under three rows; oldest and newest */}
+      {s.get(k.limit) > 0.01 ? (
+        <g opacity={s.get(k.limit)}>
+          <line x1={FRAME.x} y1={rowY(3) - 9} x2={lerp(FRAME.x, FRAME.x + FRAME.w, smooth(s.get(k.limit)))} y2={rowY(3) - 9} stroke={THRESH} strokeWidth={3} strokeDasharray="9 6" />
+          <Label x={FRAME.x + FRAME.w + 16} y={rowY(3) - 1} text="limit" size={26} color={THRESH} anchor="start" weight={700} />
+          <Label x={FRAME.x + FRAME.w + 16} y={rowY(0) + CH / 2 + 9} text="used longest ago" size={26} color={DIM} anchor="start" opacity={1 - s.get(k.oldLab)} />
+          <Label x={FRAME.x + FRAME.w + 16} y={rowY(2) + CH / 2 + 9} text="used last" size={26} color={DIM} anchor="start" />
+        </g>
+      ) : null}
+      <Label x={FRAME.x + FRAME.w + 16} y={rowY(0) + CH / 2 + 9} text="least recently used: out first" size={26} color={INK} anchor="start" weight={700} opacity={s.get(k.oldLab)} />
+      <Label x={FRAME.x + FRAME.w + 16} y={rowY(1) + CH / 2 + 9} text="A is used, moves down" size={26} color={OPT.A} anchor="start" weight={700} opacity={s.get(k.useLab)} />
+
+      {/* more options → more work */}
+      <Label x={FRAME.x + FRAME.w + 20} y={250} text="more options → more work" size={28} color={INK} anchor="start" weight={700} opacity={s.get(k.workLab)} />
+      <Label x={FRAME.x + FRAME.w + 20} y={286} text="grows in step with K" size={26} color={SOFT} anchor="start" opacity={s.get(k.workLab)} />
+      <Label x={FRAME.x + FRAME.w + 20} y={250} text="batches keep every candidate" size={28} color={INK} anchor="start" weight={700} opacity={s.get(k.batchLab)} />
+
+      {/* ── the encoder ── */}
+      <EncoderGate uid={UID} x={GATE_X} y={GATE_Y} h={GATE_H} w={44} glow={gateGlow} opacity={s.get(k.gate)} />
+      <Label x={GATE_X} y={GATE_Y - 18} text={s.get(k.st1) > 0.5 ? '1 · encode' : 'encoder'} size={28} color={INK} weight={700} opacity={s.get(k.gate)} />
+      <Label x={GATE_X - 58 * lru} y={GATE_Y + GATE_H + 40} text={`option encodes: ${countN}`} size={26} color={countN > 0 ? INK : DIM} weight={700} opacity={s.get(k.countVis) * (1 - s.get(k.chipsGone) * (1 - lru)) * (1 - lru * (1 - s.get(k.missLab))) * (1 - more)} />
+
+      {/* slips */}
+      {['A', 'B', 'C'].map((Lt, i) => (
+        <Pass key={Lt} text={`Option for choice: ${Lt}`} color={OPT[Lt]} y={230 + i * 70} u={stag(pass, i, 3, 0.4)} to={[discX, rowY(i) + CH / 2]} appear={s.get(k.slips)} />
+      ))}
+      <Pass text="Option for choice: D" color={OPT.D} y={370} u={s.get(k.passD)} to={[discX, rowY(3) + CH / 2]} appear={s.get(k.slipD)} />
+      <Pass text="Option for choice: B" color={OPT.B} y={370} u={s.get(k.passB)} to={[discX, rowY(3) + CH / 2]} appear={s.get(k.slipB)} />
+      <Label x={170} y={300} text="a miss =" size={28} color={INK} weight={700} opacity={s.get(k.missLab)} />
+      <Label x={170} y={334} text="encode again" size={28} color={INK} weight={700} opacity={s.get(k.missLab)} />
+
+      {/* batches: every candidate goes through, a few at a time */}
+      {s.get(k.batch) > 0.01
+        ? Array.from({ length: 10 }, (_, i) => {
+            const b = Math.floor(i / 3);
+            const u = clamp01(s.get(k.batch) * 4 - b);
+            const y = 200 + (i % 3) * 34 + (b === 3 ? 0 : 0);
+            const x = lerp(70 + (b === 3 ? 0 : 0), GATE_X - 30, smooth(u));
+            const op = (1 - clamp01((u - 0.8) / 0.2)) * clamp01(s.get(k.batch) * 20);
+            if (op <= 0.01) return null;
+            return <rect key={i} x={x - 90 + b * 0} y={y + b * 0} width={150} height={26} rx={6} fill="#111a2c" stroke="#9fb0cc" strokeWidth={1.6} opacity={op} />;
+          })
+        : null}
+      {/* one text too long for the encoder */}
+      {s.get(k.tall) > 0.01
+        ? (() => {
+            const u = smooth(s.get(k.tall));
+            const x = lerp(60, GATE_X - 140, u);
             return (
-              <g key={st.opt}>
-                {stripOp > 0.01 && st.fly <= 0 && (
-                  <g opacity={stripOp}>
-                    <rect x={sx} y={sy} width={180} height={28} rx={7} fill={colors.PANEL} stroke={o.color} strokeWidth={1.4} />
-                    <text x={sx + 10} y={sy + 19} fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-                      {o.text}
-                    </text>
-                  </g>
-                )}
-                {st.fly > 0 && <Tile x={tx} y={ty} opt={st.opt} opacity={clamp01(st.fly * 3)} scale={lerp(0.5, 1, ease.move(st.fly))} />}
+              <g opacity={clamp01(s.get(k.tall) * 3)}>
+                <line x1={GATE_X - 40} y1={GATE_Y + 6} x2={GATE_X - 40} y2={GATE_Y + GATE_H - 6} stroke={THRESH} strokeWidth={5} />
+                <rect x={x} y={GATE_Y - 4} width={96} height={GATE_H + 8} rx={8} fill="#111a2c" stroke={SOFT} strokeWidth={2} />
+                {Array.from({ length: 16 }, (_, j) => (
+                  <line key={j} x1={x + 12} x2={x + 84 - (j % 3) * 14} y1={GATE_Y + 14 + j * 22} y2={GATE_Y + 14 + j * 22} stroke={SOFT} strokeOpacity={0.5} strokeWidth={3} strokeLinecap="round" />
+                ))}
               </g>
             );
-          })}
+          })()
+        : null}
+      <Label x={200} y={GATE_Y + GATE_H + 40} text="each text: a length limit" size={26} color={THRESH} weight={700} opacity={s.get(k.textLab)} />
 
-          {/* ================= _sets chips ================= */}
-          <g opacity={rightOp}>
-          {SET_CHIPS.map((label, i) => {
-            const on = i < setsN;
-            if (!on) return null;
-            const glow = i === 0 && hitU > 0.01 ? hitU : 0;
+      {/* ── line 0: two made-up questions over the same options ── */}
+      {s.get(k.cards0) > 0.01
+        ? [
+            { x: 520, text: 'Which plan?' },
+            { x: 720, text: 'Which tool?' },
+          ].map((c, i) => {
+            const u = s.get(k.cards0);
+            const fp = bump(s.get(k.freshPulse));
             return (
-              <g key={i}>
-                <rect x={SETS.x + 14} y={setChipY(i) - 12} width={172} height={24} rx={6} fill={colors.PANEL} stroke={glow > 0 ? colors.POSITIVE : colors.GRID} strokeWidth={glow > 0 ? 2 : 1.2} />
-                <rect x={SETS.x + 14} y={setChipY(i) - 12} width={172} height={24} rx={6} fill={colors.POSITIVE} opacity={0.3 * glow} />
-                <text x={SETS.x + 100} y={setChipY(i) + 5} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                  {label}
-                </text>
+              <g key={i} opacity={u}>
+                <TextSlip x={c.x} y={70} text={c.text} color={REQ} size={26} anchor="middle" />
+                <ReqArrow x1={c.x} y1={96} x2={lerp(c.x, 600, 0.5)} y2={FRAME.y + 6} width={4} head={14} glow={fp} opacity={smooth(u)} />
               </g>
             );
-          })}
-          {hitU > 0.01 && (
-            <g opacity={hitU}>
-              <line x1={SETS.x + 186} y1={setChipY(0)} x2={MAT.x} y2={matRowY(0) - 30} stroke={colors.POSITIVE} strokeWidth={2} strokeDasharray="5 5" />
-              <text x={SETS.x + SETS.w / 2} y={SETS.y + SETS.h + 18} textAnchor="middle" fill={colors.POSITIVE} fontSize={13.5} fontFamily={MONO}>
-                _sets.get(set_key) → hit
-              </text>
-              <text x={BANK.x + BANK.w / 2} y={BANK.y + BANK.h + 14} textAnchor="middle" fill={colors.MUTED} fontSize={13.5} fontFamily={MONO}>
-                atomic lookup bypassed
-              </text>
-            </g>
-          )}
+          })
+        : null}
+      <Label x={860} y={76} text="made-up questions" size={24} color={DIM} anchor="start" opacity={s.get(k.cards0)} />
+      <Label x={830} y={290} text="same options" size={30} color={INK} anchor="start" weight={700} opacity={s.get(k.sameLab)} />
+      <Label x={830} y={340} text="fresh decision" size={30} color={REQ} anchor="start" weight={700} opacity={s.get(k.freshLab)} />
 
-          {/* ================= matrix: header + rows (movers from the bank) ================= */}
-          {(reqIdx >= 0 || replay) && (
-            <g>
-              <text x={MAT.x + 12} y={MAT.y + 44} fill={colors.TEXT} fontSize={16} fontFamily={MONO} opacity={replay ? matRowOp : 1}>
-                set_key = {replay ? '(A,B,C)' : TRACE[reqIdx].tuple}
-                <tspan fill={colors.MUTED}> · request {replay ? 'n' : reqIdx + 1}</tspan>
-              </text>
-              {!replay && (
-                <g>
-                  <rect x={MAT.x + 300} y={MAT.y + 30} width={108} height={22} rx={6} fill={hit ? colors.POSITIVE : colors.NEGATIVE} opacity={0.85} />
-                  <text x={MAT.x + 354} y={MAT.y + 46} textAnchor="middle" fill="#08101f" fontSize={13.5} fontWeight={700} fontFamily={MONO}>
-                    _sets {hit ? 'HIT' : 'MISS'}
-                  </text>
-                </g>
-              )}
-              {(replay ? [0, 1, 2] : req).map((opt, i) => {
-                const u = replay ? matRowOp : rowU(i);
-                if (u <= 0.01) return null;
-                if (hit && !replay) {
-                  // snapshot: the whole tuple drops in from the _sets chip
-                  const ty = lerp(matRowY(i) - 24, matRowY(i), ease.move(u));
-                  return <Tile key={i} x={matTileX} y={ty} opt={opt} opacity={u} outline={colors.POSITIVE} />;
-                }
-                const fromX = tileX;
-                const fromY = bankSlotY(bankSlot(opt));
-                const x = replay ? matTileX : lerp(fromX, matTileX, ease.move(u));
-                const y = replay ? matRowY(i) : lerp(fromY, matRowY(i), ease.move(u));
-                return <Tile key={i} x={x} y={y} opt={opt} opacity={replay ? u : 0.35 + 0.65 * u} />;
-              })}
-              {[0, 1, 2].map((i) => (
-                <text key={i} x={MAT.x + 24} y={matRowY(i) + 6} fill={colors.MUTED} fontSize={14} fontFamily={MONO} opacity={replay ? matRowOp : rowU(i)}>
-                  k={i}
-                </text>
-              ))}
-              {!replay && !hit && gatherP >= 2.95 && (
-                <text x={MAT.x + 12} y={MAT.y + MAT.h + 18} fill={colors.TEXT} fontSize={13.5} fontFamily={MONO}>
-                  _options hits {TRACE[reqIdx].hits} · encoded {TRACE[reqIdx].enc} · _sets.put(set_key)
-                </text>
-              )}
-            </g>
-          )}
+      {/* ── the set cache ── */}
+      {shelfOp > 0.01 ? (
+        <g opacity={shelfOp}>
+          <Label x={SHELF_X} y={214} text="set cache" size={28} color={INK} anchor="start" weight={700} />
+          <rect x={SHELF_X - 12} y={226} width={240} height={190} rx={16} fill="none" stroke="#8fb3e6" strokeOpacity={0.3} strokeWidth={1.5} />
+        </g>
+      ) : null}
+      {(() => {
+        const co = s.get(k.chipOrder);
+        const lit = [0, 1, 2].map((i) => (co > 0.01 && co < 0.999 ? (stag(co, i, 3, 0.2) > 0 ? 1 : 0) : 1));
+        const gone = 1 - s.get(k.chipsGone);
+        return (
+          <g>
+            <Chip x={SHELF_X} y={chipY(0)} letters={['A', 'B', 'C']} opacity={s.get(k.chip0) * gone} lit={lit} ring={GREEN} ringOp={s.get(k.hit)} />
+            <Chip x={SHELF_X} y={chipY(1)} letters={['B', 'C', 'D']} opacity={s.get(k.chip1) * gone} ring={THRESH} ringOp={s.get(k.miss3)} />
+            <Chip x={SHELF_X} y={chipY(2)} letters={['D', 'A', 'B']} opacity={Math.max(s.get(k.chip2), s.get(k.miss4)) * gone} ring={THRESH} ringOp={s.get(k.miss4)} />
+          </g>
+        );
+      })()}
+      <Label x={SHELF_X + 100} y={chipY(0) + 76} text="the list, in order" size={24} color={SOFT} opacity={s.get(k.listLab)} />
+      <Badge x={SHELF_X + 210} y={chipY(0) + 22} text="HIT" color={GREEN} opacity={s.get(k.hit)} />
+      <Badge x={SHELF_X + 210} y={chipY(1) + 22} text="MISS" color={THRESH} opacity={s.get(k.miss3)} />
+      <Badge x={SHELF_X + 210} y={chipY(2) + 22} text="MISS" color={THRESH} opacity={s.get(k.miss4)} />
+      <Label x={1060} y={458} text="2 found · 1 new" size={28} color={INK} weight={700} opacity={s.get(k.found3)} />
+      <Label x={1060} y={458} text="3 of 3 found" size={28} color={INK} weight={700} opacity={s.get(k.three)} />
 
-          {/* ================= request lane: fresh state, decision pulse, fresh readout ================= */}
-          {laneOn && (
-            <g>
-              <text x={LANE.x0} y={LANE.y - 14} fill={colors.MUTED} fontSize={13.5} fontFamily={MONO}>
-                state x{replay ? 'ₙ' : ['₁', '₂', '₃', '₄'][reqIdx]} · encode_state_inputs → decide_from_option_cache
-              </text>
-              <line x1={LANE.x0} y1={LANE.y} x2={LANE.x1} y2={LANE.y} stroke={station(3) > 0 ? colors.POSITIVE : colors.GRID} strokeWidth={2} />
-              {laneP > 0.001 && (
-                <g>
-                  <circle cx={stateX} cy={LANE.y} r={9} fill={STATE_COLOR} />
-                  <text x={stateX} y={LANE.y + 26} textAnchor="middle" fill={lanePulse > 0.01 ? colors.POSITIVE : STATE_COLOR} fontSize={13} fontStyle="italic">
-                    {lanePulse > 0.01 ? 'decision' : 'fresh state'}
-                  </text>
-                </g>
-              )}
-              {lanePulse > 0.01 && (
-                <g>
-                  <circle cx={LANE.x1} cy={LANE.y} r={9 + 26 * lanePulse} fill="none" stroke={colors.POSITIVE} strokeWidth={2.5} opacity={1 - lanePulse * 0.8} />
-                  {readout.map((v, i) => (
-                    <g key={i} opacity={lanePulse}>
-                      <rect x={READ.x + i * (READ.w + READ.gap)} y={READ.base - v * READ.hmax * lanePulse} width={READ.w} height={v * READ.hmax * lanePulse} rx={4} fill={OPTS[replay ? i : req[i]].color} opacity={0.8} />
-                      <text x={READ.x + i * (READ.w + READ.gap) + READ.w / 2} y={READ.base + 16} textAnchor="middle" fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                        {OPTS[replay ? i : req[i]].name} {v.toFixed(2)}
+      {/* the hybrid bracket */}
+      {s.get(k.hybrid) > 0.01
+        ? (() => {
+            const u = smooth(s.get(k.hybrid));
+            const x0 = FRAME.x;
+            const x1 = SHELF_X + 230;
+            const xm = lerp(x0, x1, 0.5);
+            return (
+              <g opacity={Math.min(1, s.get(k.hybrid) * 2)}>
+                <path d={`M${x0},${110} v-14 H${lerp(x0, x1, u)}${u > 0.99 ? ` v14` : ''}`} fill="none" stroke={INK} strokeWidth={2.5} />
+                <Label x={xm} y={80} text="together: the hybrid cache" size={30} color={INK} weight={700} />
+              </g>
+            );
+          })()
+        : null}
+
+      {/* ── requests ── */}
+      {cards.map((c, i) => {
+        if (c.u <= 0.01) return null;
+        const dip = i === 0 ? smooth(reqIn) : 0;
+        return (
+          <g key={i} opacity={c.u * (1 - dip)}>
+            <TextSlip x={lerp(60, GATE_X - 280, dip) + (1 - smooth(c.u)) * -30} y={lerp(100, 110, dip)} text={c.text} color={REQ} size={24} />
+          </g>
+        );
+      })}
+      {/* the fresh request state, from the encoder to the assembled set */}
+      {(() => {
+        const a = Math.max(s.get(k.arrow), s.get(k.st4));
+        if (a <= 0.01) return null;
+        const x1 = lerp(GATE_X + 28, stripX(0) - 40, smooth(a));
+        const pu = Math.max(s.get(k.decide), s.get(k.st4p));
+        return (
+          <g>
+            <ReqArrow x1={GATE_X + 28} y1={STRIP_Y} x2={x1} y2={STRIP_Y} width={5} head={18} glow={0.6} />
+            {pu > 0.01 && pu < 0.99 ? <circle cx={lerp(GATE_X + 40, stripX(2) + 30, pu)} cy={STRIP_Y} r={10} fill={REQ} fillOpacity={0.9} /> : null}
+          </g>
+        );
+      })()}
+      <Label x={640} y={78} text="request encoded again" size={26} color={INK} weight={700} opacity={s.get(k.encLab)} />
+      <Label x={640} y={78} text="4 · refine a fresh request" size={26} color={INK} weight={700} opacity={s.get(k.st4)} />
+
+      {/* the assembled set */}
+      {strips.map((st, si) => {
+        if (st.u <= 0.01) return null;
+        const pu = Math.max(s.get(k.decide), s.get(k.st4p));
+        return (
+          <g key={si}>
+            {st.letters.map((Lt, i) => {
+              const u = stag(st.u, i, 3, 0.8);
+              const from: [number, number] = si === 0 ? [SHELF_X + 46 + i * 52, chipY(0) + 22] : discAt(Lt);
+              const p = qbez(from, [(from[0] + stripX(i)) / 2, Math.min(from[1], STRIP_Y) - 50], [stripX(i), STRIP_Y], smooth(u));
+              const lit = pu > 0.01 ? bump(clamp01((pu - i * 0.22) / 0.4)) : 0;
+              return u > 0.01 ? <OptionDisc key={i} uid={UID} x={p[0]} y={p[1]} r={22} letter={Lt} lock={1} glow={lit} /> : null;
+            })}
+          </g>
+        );
+      })}
+      <Label x={stripX(1)} y={STRIP_Y - 38} text="assembled" size={24} color={DIM} opacity={Math.max(s.get(k.strip2), s.get(k.strip3), s.get(k.strip4)) * (1 - s.get(k.st3))} />
+      <Label x={stripX(1)} y={STRIP_Y - 38} text="3 · assemble a set" size={26} color={INK} weight={700} opacity={s.get(k.st3)} />
+      <Badge x={stripX(0) - 40} y={STRIP_Y + 56} text="decision runs again" color={REQ} opacity={s.get(k.badge)} />
+
+      {/* ── identity: the typed tokens ── */}
+      {s.get(k.tok) > 0.01
+        ? (() => {
+            const toks = ['Option', 'for', 'choice', ':', 'A'];
+            const split = smooth(s.get(k.tokSplit));
+            const fly = smooth(s.get(k.tokKey));
+            const widths = toks.map((w) => textWidth(w, 28, 700) + 18);
+            const gapW = 6 + 14 * split;
+            const total = widths.reduce((a, b) => a + b, 0) + gapW * (toks.length - 1);
+            let x = 640 - total / 2;
+            const [dx, dy] = discAt('A');
+            return (
+              <g opacity={s.get(k.tok)}>
+                {toks.map((w, i) => {
+                  const bx = x;
+                  x += widths[i] + gapW;
+                  const cx = lerp(bx + widths[i] / 2, dx, fly);
+                  const cy = lerp(70, dy, fly);
+                  const sc = lerp(1, 0.2, fly);
+                  const isType = i === 2;
+                  const isOpt = i === 4;
+                  const col = isType ? '#ffd27a' : isOpt ? OPT.A : SOFT;
+                  return (
+                    <g key={i} transform={`translate(${cx},${cy}) scale(${sc})`} opacity={1 - clamp01((fly - 0.8) / 0.2)}>
+                      <rect x={-widths[i] / 2} y={-22} width={widths[i]} height={44} rx={8} fill="#111a2c" stroke={col} strokeWidth={2} strokeOpacity={split} />
+                      <text x={0} y={10} textAnchor="middle" fontSize={28} fontWeight={700} fontFamily={ui} fill={col}>
+                        {w}
                       </text>
                     </g>
-                  ))}
-                  <text x={READ.x + 3 * (READ.w + READ.gap) + 6} y={READ.base - 2} fill={colors.MUTED} fontSize={12.5} fontStyle="italic" opacity={lanePulse}>
-                    illustrative q · a new decision each time
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
-          </g>
-
-          {/* ================= beat 0 hero: two different requests, same options ================= */}
-          {heroU > 0.01 && (
-            <g opacity={heroU}>
-              <circle cx={790} cy={462} r={9} fill={STATE_COLOR} />
-              <text x={808} y={467} fill={colors.TEXT} fontSize={15}>
-                x₁ · “which team?”
-              </text>
-              <circle cx={790} cy={498} r={9} fill={STATE_COLOR} opacity={0.6} />
-              <text x={808} y={503} fill={colors.TEXT} fontSize={15}>
-                x₂ · “is it urgent?”
-              </text>
-              <text x={808} y={530} fill={colors.MUTED} fontSize={13.5} fontStyle="italic">
-                fresh every request
-              </text>
-              <text x={BANK.x + BANK.w / 2} y={BANK.y + BANK.h / 2 + 6} textAnchor="middle" fill={colors.MUTED} fontSize={15} fontStyle="italic">
-                the same option texts, reusable
-              </text>
-            </g>
-          )}
-          {twoU > 0.01 && (
-            <g opacity={twoU}>
-              <text x={BANK.x + BANK.w / 2} y={BANK.y + BANK.h + 14} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-                per option · ready for any combination
-              </text>
-              <text x={SETS.x + SETS.w / 2} y={SETS.y + SETS.h + 18} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-                per ordered tuple
-              </text>
-            </g>
-          )}
-
-          {/* ================= trace table ================= */}
-          {tableN > 0 && (
-            <g opacity={(1 - 0.9 * tableDim) * (1 - 0.9 * zoomDim)}>
-              <text x={TABLE.x} y={TABLE.y + 16} fill={colors.MUTED} fontSize={13.5} fontFamily={MONO}>
-                illustrative cache trace · no timings, no token counts
-              </text>
-              {['req', 'tuple', '_sets', '_options hits', 'encoded'].map((h, c) => (
-                <text key={c} x={TCOL[c]} y={TABLE.y + 38} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO} opacity={0.85}>
-                  {h}
-                </text>
-              ))}
-              {TRACE.slice(0, tableN).map((r, i) => (
-                <g key={i}>
-                  <text x={TCOL[0]} y={tableRowY(i)} fill={colors.TEXT} fontSize={13.5} fontFamily={MONO}>
-                    {i + 1}
-                  </text>
-                  <text x={TCOL[1]} y={tableRowY(i)} fill={colors.TEXT} fontSize={13.5} fontFamily={MONO}>
-                    {r.tuple}
-                  </text>
-                  <text x={TCOL[2]} y={tableRowY(i)} fill={r.sets === 'HIT' ? colors.POSITIVE : colors.NEGATIVE} fontSize={13.5} fontFamily={MONO}>
-                    {r.sets}
-                  </text>
-                  <text x={TCOL[3]} y={tableRowY(i)} fill={colors.TEXT} fontSize={13.5} fontFamily={MONO}>
-                    {r.hits}
-                  </text>
-                  <text x={TCOL[4]} y={tableRowY(i)} fill={colors.TEXT} fontSize={13.5} fontFamily={MONO}>
-                    {r.enc}
-                  </text>
-                </g>
-              ))}
-            </g>
-          )}
-
-          {/* ================= beat 6: cache identity panel (opaque) ================= */}
-          {keyU > 0.01 && (
-            <g opacity={keyU}>
-              <rect x={480} y={170} width={520} height={250} rx={12} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-              <text x={500} y={198} fill={colors.TEXT} fontSize={18} fontWeight={650}>
-                cache identity · key = tuple(input_ids)
-              </text>
-              <text x={500} y={224} fill={colors.MUTED} fontSize={13.5} fontFamily={MONO}>
-                option_text(“A”, “choice”) → “Option for choice: A”
-              </text>
-              {TOKEN_IDS[0].map((id, i) => (
-                <g key={i}>
-                  <rect x={500 + i * 60} y={238} width={54} height={28} rx={5} fill={colors.PANEL} stroke={OPTS[0].color} strokeWidth={1.2} />
-                  <text x={527 + i * 60} y={257} textAnchor="middle" fill={colors.TEXT} fontSize={12.5} fontFamily={MONO}>
-                    {id}
-                  </text>
-                </g>
-              ))}
-              <text x={500 + 6 * 60 + 4} y={257} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                …
-              </text>
-              <text x={500} y={290} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                set_key = (tuple(ids_A), tuple(ids_B), tuple(ids_C)) · ordered
-              </text>
-              <rect x={500} y={306} width={480} height={48} rx={8} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.2} />
-              <text x={512} y={326} fill={colors.WARM} fontSize={13.5} fontWeight={600}>
-                equivalence boundary
-              </text>
-              <text x={512} y={344} fill={colors.TEXT} fontSize={12.5} fontFamily={MONO}>
-                fixed weights + tokenizer + templates + length/numeric policy
-              </text>
-              <text x={500} y={380} fill={colors.MUTED} fontSize={13}>
-                a change outside that boundary makes old entries wrong, not stale:
-              </text>
-              <text x={500} y={400} fill={colors.MUTED} fontSize={13}>
-                clearing is the caller's job; the runtime does not detect it for you
-              </text>
-            </g>
-          )}
-
-          {/* ================= beat 7: bounded LRU (opaque focus panel) ================= */}
-          {lruU > 0.01 && (
-            <g opacity={lruU}>
-              <rect x={LRU.x} y={LRU.y} width={LRU.w} height={LRU.h} rx={12} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-              <text x={LRU.x + 20} y={LRU.y + 30} fill={colors.TEXT} fontSize={18} fontWeight={650}>
-                BoundedCache · illustrative capacity 3
-              </text>
-              <text x={LRU.x + 20} y={LRU.y + 52} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                entries ≤ max_entries · bytes ≤ max_bytes · OrderedDict, oldest first
-              </text>
-              {/* three slots, least recent on the left */}
-              {[0, 1, 2].map((i) => (
-                <rect key={i} x={lruSlotX(i) - 60} y={LRU.y + 90} width={160} height={44} rx={8} fill="none" stroke={colors.GRID} strokeDasharray="4 5" />
-              ))}
-              <text x={lruSlotX(0) + 20} y={LRU.y + 80} textAnchor="middle" fill={colors.MUTED} fontSize={12.5}>
-                least recent
-              </text>
-              <text x={lruSlotX(2) + 20} y={LRU.y + 80} textAnchor="middle" fill={colors.MUTED} fontSize={12.5}>
-                most recent
-              </text>
-              {(() => {
-                // phase 1: [A,B,C] → access A → [B,C,A]; phase 2: put D → evict B → [C,A,D]
-                const posA = lerp(lerp(0, 2, a1), 1, a2);
-                const posB = lerp(lerp(1, 0, a1), -0.3, a2);
-                const posC = lerp(lerp(2, 1, a1), 0, a2);
-                const posD = 2;
-                const chipAt = (p: number, opt: number, op: number) => (
-                  <g key={opt} opacity={op}>
-                    <rect x={lruSlotX(p) - 52} y={LRU.y + 96} width={144} height={32} rx={7} fill={OPTS[opt].color} opacity={0.85} />
-                    <text x={lruSlotX(p) + 20} y={LRU.y + 118} textAnchor="middle" fill="#08101f" fontSize={16} fontWeight={700}>
-                      {OPTS[opt].name} memory
-                    </text>
-                  </g>
-                );
-                return (
-                  <>
-                    {chipAt(posA, 0, 1)}
-                    {chipAt(posB, 1, 1 - a2)}
-                    {chipAt(posC, 2, 1)}
-                    {a2 > 0.01 && chipAt(posD, 3, a2)}
-                  </>
-                );
-              })()}
-              <text x={LRU.x + 20} y={LRU.y + 168} fill={a1 > 0.1 && a2 < 0.1 ? colors.TEXT : colors.MUTED} fontSize={14} fontFamily={MONO}>
-                get(key_A) → hit · move_to_end(key_A)
-              </text>
-              <text x={LRU.x + 20} y={LRU.y + 192} fill={a2 > 0.1 ? colors.TEXT : colors.MUTED} fontSize={14} fontFamily={MONO}>
-                put(key_D) → over capacity → popitem(last=False) evicts B
-              </text>
-              <text x={LRU.x + 20} y={LRU.y + 222} fill={colors.NEGATIVE} fontSize={13.5} opacity={clamp01(a2 * 2)}>
-                the next request naming B misses → B is encoded again (the option encoding cost returns)
-              </text>
-            </g>
-          )}
-
-          {/* ================= beat 8: linear scaling, bounded batches (opaque panel) ================= */}
-          {scaleU > 0.01 && (
-            <g opacity={scaleU}>
-              <rect x={300} y={176} width={860} height={420} rx={12} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-              <text x={320} y={204} fill={colors.TEXT} fontSize={18} fontWeight={650}>
-                K candidates → K rows · all of them reach the head
-              </text>
-              {(() => {
-                const K = 8;
-                const rowH = 30;
-                const y0 = 228;
-                const shown = growP;
-                const out = [] as ReactNode[];
-                for (let i = 0; i < K; i++) {
-                  const u = clamp01(shown - i);
-                  if (u <= 0.01) continue;
-                  const y = y0 + i * (rowH + 6);
-                  const opt = i % 4;
-                  out.push(
-                    <g key={i} opacity={u}>
-                      <rect x={420} y={y} width={300} height={rowH} rx={6} fill={colors.PANEL} stroke={OPTS[opt].color} strokeWidth={1.2} />
-                      <text x={432} y={y + 20} fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-                        option {i + 1} · u, kℓ, vℓ
-                      </text>
-                    </g>,
                   );
-                }
-                return out;
-              })()}
-              {/* encoder chunk brackets */}
-              {[0, 1].map((c) => {
-                const rowsIn = clamp01((growP - c * 4) / 4);
-                if (rowsIn <= 0.01) return null;
-                const y0 = 228 + c * 4 * 36;
-                const h = Math.max(4, Math.min(4, Math.ceil(rowsIn * 4)) * 36 - 6);
-                return (
-                  <g key={c} opacity={rowsIn}>
-                    <path d={`M 410 ${y0} h -10 v ${h} h 10`} fill="none" stroke={colors.WARM} strokeWidth={2} />
-                    <text x={392} y={y0 + h / 2 + 4} textAnchor="end" fill={colors.WARM} fontSize={12.5} fontFamily={MONO}>
-                      batch {c + 1}
-                    </text>
-                  </g>
-                );
-              })}
-              <text x={320} y={540} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                _encode_options: ≤ option_chunk_size rows and ≤ option_batch_tokens padded tokens per batch
-              </text>
-              <text x={320} y={560} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                max_option_length still bounds each single text · cache max_bytes ≠ all device memory
-              </text>
-              {/* head-work rail ∝ K */}
-              <text x={760} y={240} fill={colors.TEXT} fontSize={14}>
-                head work per request ∝ K
-              </text>
-              <text x={760} y={258} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                gather + attention + scoring · O(L(d² + Kd + df))
-              </text>
-              <rect x={760} y={270} width={360} height={18} rx={5} fill={colors.PANEL} stroke={colors.GRID} />
-              <rect x={760} y={270} width={(360 * Math.max(0, growP)) / 8} height={18} rx={5} fill={colors.ACCENT} opacity={0.8} />
-              <text x={760} y={308} fill={colors.MUTED} fontSize={12.5} fontFamily={MONO}>
-                K = {Math.round(growP)} · no K×K interaction matrix is stored
-              </text>
-              <text x={760} y={350} fill={colors.TEXT} fontSize={14}>
-                no fixed label vocabulary
-              </text>
-              <text x={760} y={370} fill={colors.MUTED} fontSize={12.5}>
-                a new option costs encoding and projection, not new output parameters
-              </text>
-              <text x={760} y={410} fill={colors.TEXT} fontSize={14}>
-                no joint token window
-              </text>
-              <text x={760} y={430} fill={colors.MUTED} fontSize={12.5}>
-                each text has its own encoder length budget
-              </text>
-            </g>
-          )}
-
-          {/* ================= beat 9: station labels ================= */}
-          {replay &&
-            [
-              { k: 0, x: ENC.x + ENC.w / 2, y: ENC.y - 14, t: '1 · encode each option' },
-              { k: 1, x: BANK.x + BANK.w / 2, y: BANK.y - 14, t: '2 · retain u / K / V' },
-              { k: 2, x: MAT.x + MAT.w / 2, y: MAT.y - 14, t: '3 · assemble a set' },
-              { k: 3, x: (LANE.x0 + LANE.x1) / 2, y: READ.base + 40, t: '4 · refine a fresh request' },
-            ].map((st) => (
-              <text key={st.k} x={st.x} y={st.y} textAnchor="middle" fill={colors.POSITIVE} fontSize={16} fontWeight={650} opacity={station(st.k)}>
-                {st.t}
-              </text>
-            ))}
+                })}
+              </g>
+            );
+          })()
+        : null}
+      {s.get(k.tokType) > 0.01 && s.get(k.tokKey) < 0.3 ? (
+        <g opacity={s.get(k.tokType) * (1 - s.get(k.tokKey) * 3)}>
+          <Label x={640 - 4} y={124} text="type" size={22} color="#ffd27a" />
+          <Label x={640 + 112} y={124} text="option" size={22} color={OPT.A} />
         </g>
+      ) : null}
+      <Label x={866} y={78} text="key = the option's tokens" size={26} color={INK} anchor="start" weight={700} opacity={s.get(k.keyLab)} />
 
-        {/* ================= closing panel ================= */}
-        {closeU > 0.01 && (
-          <g opacity={closeU}>
-            <rect x={250} y={250} width={780} height={230} rx={16} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-            <text x={640} y={322} textAnchor="middle" fill={colors.TEXT} fontSize={32} fontWeight={650}>
-              Reuse memory.
-            </text>
-            <text x={640} y={366} textAnchor="middle" fill={colors.TEXT} fontSize={32} fontWeight={650}>
-              Recompute judgment.
-            </text>
-            <text x={640} y={420} textAnchor="middle" fill={colors.MUTED} fontSize={17}>
-              shared option memory is never a cached answer
-            </text>
+      {/* ── closing: memory reused, answer fresh ── */}
+      <Badge x={FRAME.x + FRAME.w - 190} y={FRAME.y + FRAME.h + 2} text="memory: reused" color={OPT.A} opacity={s.get(k.reused)} />
+      {s.get(k.fresh) > 0.01 ? (
+        <g>
+          <Badge x={stripX(0) - 40} y={STRIP_Y + 56} text="answer: computed fresh" color={REQ} opacity={s.get(k.fresh)} />
+          <g opacity={s.get(k.crossed)}>
+            <Label x={stripX(1)} y={STRIP_Y + 122} text="cached answer" size={28} color={DIM} weight={700} />
+            <line x1={stripX(1) - 100} y1={STRIP_Y + 112} x2={lerp(stripX(1) - 100, stripX(1) + 100, smooth(s.get(k.crossed)))} y2={STRIP_Y + 112} stroke={THRESH} strokeWidth={4} />
           </g>
-        )}
-      </Camera>
-
-      {/* ================= screen-space header: title + source chip ================= */}
-      <text x={640} y={38} textAnchor="middle" fill={colors.TEXT} fontSize={26} fontWeight={650} opacity={1 - 0.6 * stageDim}>
-        Reuse the options, decide again
-      </text>
-      <g opacity={1 - 0.6 * stageDim}>
-        <rect x={640 - chipW / 2} y={66} width={chipW} height={26} rx={7} fill={colors.PANEL} stroke={colors.GRID} />
-        <text x={640} y={84} textAnchor="middle" fill={colors.MUTED} fontSize={15} fontFamily={MONO}>
-          {chip}
-        </text>
-      </g>
-    </>
+        </g>
+      ) : null}
+    </g>
   );
 }
 

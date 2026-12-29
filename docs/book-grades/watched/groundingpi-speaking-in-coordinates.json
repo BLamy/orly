@@ -1,0 +1,438 @@
+{
+ "slug": "groundingpi-speaking-in-coordinates",
+ "title": "Speaking in Coordinates",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "5b3a40f155097433",
+ "watchedAt": "2026-12-29T16:32:25.256Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 5,
+ "scores": {
+  "accuracy": 8.5,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 7,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every claim traces to a quoted line of code or paper, and I found no statement a viewer would learn is false. The ch3 arithmetic checks out (200÷999×599 = 119.92, 650÷999×599 = 389.74). Two points weaken it: ch1 0:36–0:49 gives 73.68 vs 71.21 and 'a quarter of the speed' without naming the benchmark or what 'speed' measures, and ch3 0:50–0:54 draws the box in blue where the cited visualize code draws red.",
+  "depth": "The mechanisms are real: the 2×2 merge, the two-layer projector, the 8-sample reinforcement step, the parser's checks, and the IoU definition shown on screen. The trade-offs stay thin: why 1000 bins, why merge 2×2, and what the paper's Avg measures are never explained. At ch1 1:01–1:13 the only number for the tiny-box limit is an invented 20-step box, not a figure from the paper.",
+  "clarity": "The narration is short and speakable, and the stage defines token, embedding, projector and IoU on screen. 'Atomic tokens', 'Avg score' and 'reinforcement' are never explained for the ear. At ch2 0:56–1:04 the stage says 'place · coverage · format' where the narration says 'localization, target coverage, structured output quality', and 'place' is never defined.",
+  "story": "The three chapters run in order: what a location is, how an image becomes a sentence, then how an answer is checked. The 'right object' question at ch3 0:56 is a real thread. The tiny-box gap planted at ch1 1:01 is never picked up again, and the book ends on the mechanics ('tokens → parser → box') rather than on the idea.",
+  "visual": "The diagrams carry the idea: the ruler, the token row, the box corners, and the IoU check. Labels say honestly 'made-up', 'not real counts' and 'a sketch'. What holds it back is small: a hole in the token row at ch1 0:33, an unlabelled <500> chip at ch3 0:40, an unexplained blank cell in the merged grid at ch2 0:17–0:24, and a ch1 picture that fills under half the stage.",
+  "sync": "Motion lands on the words: the markers appear on 'wrapped in' (ch1 0:50), the corners on 'top-left' (ch1 0:27), 'rejected' on 'without the normal stop signal' (ch3 0:37), and the scaling sums as they are spoken. The lags are small: ch3 'nothing to draw' stays on the picture until 0:28, into line 4, and ch2 opens on chapter 1's last frame for a moment.",
+  "sound": "Pace is 132, 123 and 136 wpm across the three chapters, inside the band, and every word was heard as written. Peaks sit at -1.7 to -1.8 dB and the voice never fell behind the picture. Held back by a ch1 line measured at 177 wpm, by ch2 and ch3 lines that were time-stretched to 168 to fit (so the sound itself was altered), and by loudness near -17 LUFS, which is on the quiet side.",
+  "curiosity": "'Passing these checks proves the answer is well formed and complete, not that the right object was found' poses a sharp question, and the wrong-car example makes it concrete. The on-screen citations to the parser and the visualizer tell a viewer where to look."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "The 73.68 vs 71.21 'paper's Avg score' and 'a quarter of the speed' are given with no benchmark named and no unit for speed, so a viewer cannot judge either number.",
+   "fix": "Name the benchmark and what 'speed' measures, taken from Section 5.3 and the appendix; if the cited text does not say, say so on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "The only number for the tiny-box limit is an invented 20-step box. The paper's own figure from the VisDrone section would carry more weight.",
+   "fix": "Replace the invented example with the paper's own number, or keep it and state that the paper gives no size for the failure.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "The 73.68 and 71.21 bars are labelled 'as tokens' and 'as typed digits' and tagged verified. The quoted sentence says only that quantized coordinates improve Avg from 71.21 to 73.68. Calling 71.21 the typed-digit baseline is an inference the source doesn't state.",
+   "fix": "Cite the paper's own name for the baseline and the table or figure it comes from, or say 'the paper's text-digit baseline' with that citation.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "Narration line 5 is one sentence carrying three claims: atomic tokens, the 73.68 versus 71.21 scores, and the quarter speed. The caption stays on screen for about 21 s, and the listener has to hold two scores across a semicolon.",
+   "fix": "Split it into three lines: 'Each coordinate is one token.' / 'As tokens, the paper's average is 73.68; as typed digits, 71.21.' / 'Typed digits also run at a quarter of the speed.' Give each its own beat on the chart.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "IoU, the chapter's last concept, appears only as the text 'overlap (IoU) = shared area / the area both boxes cover'. No frame shows the shared area or the combined area, so the formula cannot be read as a picture.",
+   "fix": "Draw the two boxes with the intersection shaded and the union outlined, then show the ratio beside them using the wrong-box example. Keep the numbers labelled as an example.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The four-coordinate row has a gap where <500> lifts out (about 0:32–0:36), while the narration says each coordinate takes one place.",
+   "fix": "Keep the row whole and animate a copy of the chip instead of removing it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The 'one vocabulary: words and coordinates' caption sits on the bottom border of the picture from about 0:09 to 0:13.",
+   "fix": "Move the caption down a few pixels.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The zoomed ruler's ticks don't count as steps. By eye the '20 steps wide' box spans far fewer ticks than 20, so the 1-step scale can't be checked on screen.",
+   "fix": "Draw one tick per step across the zoomed span, or label every fifth tick.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "Narration says 'The phrase and its coordinates travel together' at about 0:46-0:47, but the phrase chip ('the red car') and its markers do not appear until about 0:50. The 47.9 s frame shows only the coordinates.",
+   "fix": "Bring the phrase chip in on the word 'phrase', or shorten the lead-in so the chip arrives with the word.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "not given",
+   "severity": "minor",
+   "problem": "The measure reports one line at 177 wpm, above the 170 ceiling, and does not say which line or that it was slowed, unlike the lines in ch2 and ch3.",
+   "fix": "Find the line that reaches 177 wpm and either shorten it (splitting it also fixes the density issue above) or re-time it so it sits at 170 or below.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "'Grounding model' is used from the first chapter onward, but the term is never defined on screen or in the narration. A newcomer cannot tell what grounding means.",
+   "fix": "Add a one-line definition early on, such as 'grounding = pointing at the thing a phrase names', before line 1 uses the term.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The merged grid has an empty cell from about 0:17 to 0:24 that is never explained.",
+   "fix": "Label the empty cell or show it moving into the merged group.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The stage labels the scores 'place · coverage · format' while the narration says 'localization, target coverage, structured output quality'; 'place' is never defined.",
+   "fix": "Use the narration's terms on the stage, or define 'place' once on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapter opens for a moment on chapter 1's final frame (the box and token row) before its own opening appears. Confidence is medium: this is seen only in the one-second sheet.",
+   "fix": "Start chapter 2 from a blank or faded frame, as chapter 1 does.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "Several lines were hurried and time-stretched to 168 wpm before measuring (ch2 and ch3, three lines each), and one ch1 line runs at 177 wpm, above the 170 band. Loudness is about -17 LUFS.",
+   "fix": "Shorten the fast lines so they need no stretching, and raise the level to about -16 LUFS.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The bar legend reads 'place · coverage · format', but the voice says 'localization, target coverage, and structured output'. 'Place' is never defined.",
+   "fix": "Use 'localization' on the legend, or define 'place' once as localization.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The narration says 8 answers 'per image and query'. The quoted paper line says G=8 responses per image.",
+   "fix": "Drop 'and query' unless a source for per-query sampling is cited.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The projector grid has an empty cell among the 2×2 groups in the frame at 0:17, and nothing explains it.",
+   "fix": "Fill the cell, or animate the group leaving with a short label.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The voice says 'those learned weights' at 1:03, but the weights box doesn't appear until 1:05.",
+   "fix": "Bring the weights box in on the first word of the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "During the projector reflow the grid caption 'an example 10 x 6 grid, not real counts' sits on the bottom row of tiles, and the tiles are shifting into gapped 2 x 2 groups at the same time, which is hard to read.",
+   "fix": "Move the caption below the grid's full bounds, and keep the grid still while the groups form, or fade the caption while the reflow runs.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The stage labels the reinforcement scores 'place · coverage · format', but the narration says 'localization, target coverage, and structured output quality'. 'Place' is never defined, so the two do not match.",
+   "fix": "Use the narration's words on screen, or define 'place' once as localization, so the labels and the spoken terms agree.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "not given",
+   "severity": "minor",
+   "problem": "The measure says three lines were hurried and then time-stretched to 168 wpm before timing. Chapter 3 has the same issue, so the voice sounds rushed on some lines.",
+   "fix": "Re-record those lines at a natural pace with shorter sentences, rather than stretching the audio after the fact.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The recovered box is drawn in blue, but the cited visualize code (client.py:114) draws it red.",
+   "fix": "Draw the box red to match the code, or cite the blue as the book's own styling.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The 'nothing to draw' label from line 3 stays over the picture until about 0:28, into line 4.",
+   "fix": "End the label at 0:27 when line 4 starts.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "An unlabelled <500> chip floats beside the example picture for about two seconds and is not used in the calculation.",
+   "fix": "Remove the chip, or tie it to the worked example.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The book ends on the mechanics ('tokens → parser → box'). The 'right object' question from 0:56 is never returned to, and the tiny-box gap from ch1 1:01 is never picked up.",
+   "fix": "Close on the right-object question or the tiny-box gap, so the book ends on the idea it raised.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'overlap (IoU) = shared area ÷ the area both boxes cover' can be read as the overlap itself, which would make the ratio 1. The narration says 'the area they cover together'.",
+   "fix": "Write 'the area the two boxes cover together' on screen to match the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The scaling sums don't say which result is x and which is y. The 999 and 599 divisors appear without labels.",
+   "fix": "Label each row x or y, for example 'x: 100 ÷ 999 × 999 = 100'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The closing line restates the chapter 2 pipeline and ends on a summary, not on the open question raised at 0:58.",
+   "fix": "End on the 'right object not checked' question, or on what the overlap score does with it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The source says visualize draws the recovered box as a red outline (client.py:114). The stage draws it blue, so a viewer who checks the code will see a different result.",
+   "fix": "Draw the box in red to match the code, or add a note that the colour is the book's choice.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The worked example converts <100>, <200> and <650> but never <500> (x2), so the rule 'divide by 999, then multiply by the size minus one' is shown for three of the four coordinates.",
+   "fix": "Add the fourth line, '500 / 999 x 999 = 500', so all four coordinates of the box are converted.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The closing line repeats the ch2 embeddings beat ('the image becomes visual embeddings') rather than landing the chapter's sharpest point, that a well-formed box can still be the wrong one. The book ends on a recap.",
+   "fix": "End on the idea from line 8 instead: 'A box that parses can still be the wrong box.' Hold the wrong-box frame as the final picture.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 0:59: a well-formed red box sits on the blue car under 'an example of a wrong box', with 'right object? not checked here' beside it. In one frame it shows what the checks prove and what they cannot, which is the book's sharpest idea.",
+ "confidence": "High on visual, sync and accuracy: I read all 18 frame pages and all six second-sheets, and checked the arithmetic and the quoted lines against the narration. Medium on the chapter 2 opening carry-over, which I saw only in the one-second sheet. I could not judge the voice itself, only its measurements, and I could not check the paper or the code beyond the quotes provided. I did not open grader-1 to grader-3 .jsonl or evidence.json.",
+ "each": [
+  {
+   "accuracy": 8.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every claim traces to a quoted line of code or paper, and I found no statement a viewer would learn is false. The ch3 arithmetic checks out (200÷999×599 = 119.92, 650÷999×599 = 389.74). Two points weaken it: ch1 0:36–0:49 gives 73.68 vs 71.21 and 'a quarter of the speed' without naming the benchmark or what 'speed' measures, and ch3 0:50–0:54 draws the box in blue where the cited visualize code draws red.",
+   "depth": "The mechanisms are real: the 2×2 merge, the two-layer projector, the 8-sample reinforcement step, the parser's checks, and the IoU definition shown on screen. The trade-offs stay thin: why 1000 bins, why merge 2×2, and what the paper's Avg measures are never explained. At ch1 1:01–1:13 the only number for the tiny-box limit is an invented 20-step box, not a figure from the paper.",
+   "clarity": "The narration is short and speakable, and the stage defines token, embedding, projector and IoU on screen. 'Atomic tokens', 'Avg score' and 'reinforcement' are never explained for the ear. At ch2 0:56–1:04 the stage says 'place · coverage · format' where the narration says 'localization, target coverage, structured output quality', and 'place' is never defined.",
+   "story": "The three chapters run in order: what a location is, how an image becomes a sentence, then how an answer is checked. The 'right object' question at ch3 0:56 is a real thread. The tiny-box gap planted at ch1 1:01 is never picked up again, and the book ends on the mechanics ('tokens → parser → box') rather than on the idea.",
+   "visual": "The diagrams carry the idea: the ruler, the token row, the box corners, and the IoU check. Labels say honestly 'made-up', 'not real counts' and 'a sketch'. What holds it back is small: a hole in the token row at ch1 0:33, an unlabelled <500> chip at ch3 0:40, an unexplained blank cell in the merged grid at ch2 0:17–0:24, and a ch1 picture that fills under half the stage.",
+   "sync": "Motion lands on the words: the markers appear on 'wrapped in' (ch1 0:50), the corners on 'top-left' (ch1 0:27), 'rejected' on 'without the normal stop signal' (ch3 0:37), and the scaling sums as they are spoken. The lags are small: ch3 'nothing to draw' stays on the picture until 0:28, into line 4, and ch2 opens on chapter 1's last frame for a moment.",
+   "sound": "Pace is 132, 123 and 136 wpm across the three chapters, inside the band, and every word was heard as written. Peaks sit at -1.7 to -1.8 dB and the voice never fell behind the picture. Held back by a ch1 line measured at 177 wpm, by ch2 and ch3 lines that were time-stretched to 168 to fit (so the sound itself was altered), and by loudness near -17 LUFS, which is on the quiet side.",
+   "curiosity": "'Passing these checks proves the answer is well formed and complete, not that the right object was found' poses a sharp question, and the wrong-car example makes it concrete. The on-screen citations to the parser and the visualizer tell a viewer where to look."
+  },
+  {
+   "accuracy": "Most claims trace to a quoted line or code line that says what the narration says. The on-screen box arithmetic checks out (200 ÷ 999 × 599 = 119.92; 650 ÷ 999 × 599 = 389.74). The weak point is ch1 0:30–0:46: the 73.68 'as tokens' and 71.21 'as typed digits' pair is tagged verified, but the quoted sentence says only that quantized coordinates improve Avg from 71.21 to 73.68. That 71.21 is the typed-digit baseline is an inference the source doesn't state. Ch2 0:55 also says 8 answers 'per image and query', where the quote says per image.",
+   "depth": "The mechanisms are concrete: the 0–999 grid, the four-number box with x1 < x2 and y1 < y2, the scale-back formula, the parser's stop check, and IoU defined correctly as overlap over union. Trade-offs and limits are thin. Ch1 0:30 never says why 1000 bins, and what the 73.68 vs 71.21 comparison covers is left out. Ch1 1:00–1:13 says tiny-box precision is 'still a clear gap' without sizing it. An expert would want one number on how often that happens.",
+   "clarity": "Terms are introduced on screen before use (atomic token, signpost marker, projector, decoder, IoU), and most lines are short enough to follow by ear. Two labels drift from the narration: ch2 0:55 uses 'place · coverage · format' where the voice says localization, and ch3 1:02 says 'the area both boxes cover', which can be read as the overlap rather than the union. The ch3 scaling sums at 0:44–0:51 don't say which result is x and which is y.",
+   "story": "One red car runs through all three chapters: it is found in ch1, read by the decoder in ch2, and checked and drawn in ch3. The planted question, that a well-formed box can be on the wrong object, is raised in ch3 at 0:58 and only partly answered by the overlap score. The ending restates the pipeline instead of closing on that open question, so the last line is forgettable.",
+   "visual": "Frames are clean and legible at 22 px captions. A real box is drawn on the real picture (ch3 0:52, with the coordinates checked to the pixel), and the wrong-box example at 0:59 is strong. Weaker frames are token rows and formula panels that repeat the narration. The zoomed ruler in ch1 1:01–1:13 doesn't read as 20 steps, and the projector grid in ch2 at 0:17 has an empty cell that nothing explains.",
+   "sync": "Motion lands on the words almost everywhere: the crosshair at 0:01, the ruler at 0:14, the box steps at 0:25–0:31, the parse checks at 0:08–0:13, the 'rejected' stamp at 0:37. The 73.68 and 71.21 bars appear as their numbers are spoken (0:39, 0:41). The one clear lag is ch2 1:03, where the voice says 'those learned weights' before the weights box appears at 1:05. Every chapter has 0% of its time still.",
+   "sound": "The recording is clean: every word heard, no slips, -17.4 LUFS, peak -1.7 dB, pauses up to 1.5 s. Chapter pace averages 132, 123 and 136 wpm, and most lines sit at 150–165. One ch1 line reads at 177 wpm, past the 170 band. Six lines in ch2 and ch3 were time-stretched to 168 to bring their pace down, which can colour the voice. The script is written for the ear, with numbers spoken and identifiers expanded, though ch1 0:30 packs two numbers and a comparison into one sentence.",
+   "curiosity": "The check 'well formed · complete · right object? not checked here' (ch3 0:58) makes a viewer ask what the score measures, and the IoU line gives them a formula to test. The tiny-box gap in ch1 leaves a real question open too. The sources are there, but nothing on screen invites a viewer to open them."
+  },
+  {
+   "accuracy": "Every number on the stage matches its spoken line and source: 73.68 and 71.21 (ch1, 0:31-0:52), the 0.25 speed, and the 999/599 scale (ch3, 0:39-0:51). I recomputed the worked values 119.92 and 389.74 and they are correct, and the IoU definition at ch3 1:02 is right. It is held back by the box being drawn blue where the cited code draws red (ch3, 0:49), and by the 1000 x 600 example converting three of the four coordinates (ch3, 0:44-0:51).",
+   "depth": "Ch1 gives the 1000-position grid, the two- and four-number arities, and the one-step-is-a-thousandth scale with the 25% tiny-box example. Ch2 gives the 2 x 2 merge, the two learned layers, the masked scatter, and eight sampled answers per picture. The reinforcement stage is shown only as schematic bars (ch2, 0:57-1:04), IoU is defined but never connected to what a good score looks like, and the cause of the token-versus-digit speed gap is not explained.",
+   "clarity": "Terms are defined on screen as they arrive: embedding = a list of numbers, projector = bridge to language, token = one piece the model writes, and the chips make the idea concrete. It is held back by ch1 0:31, where one spoken line carries atomic tokens, two scores, and a speed claim, and by 'grounding' never being defined anywhere. In ch2 0:55 the stage says 'place' where the narration says 'localization'.",
+   "story": "The red car runs through all three chapters, from the phrase chip in ch1 to the drawn box in ch3, and ch1's 'an object and a place' is paid off at ch3 0:58 with 'right object? not checked here'. The close at ch3 1:09 recaps the embeddings beat instead of ending on the chapter's sharpest point, that a well-formed box can still be the wrong one, so the last line is forgettable.",
+   "visual": "Frames are legible and uncluttered, the chip row is a consistent motif, and the settled last frames (ch1 79.7 s, ch3 79.6 s) show the box cleanly on the car. It is held back by IoU at ch3 1:02-1:09 appearing only as a formula with no picture of shared and combined area, and by the ch2 14.9 projector reflow where the grid caption runs into the bottom row of tiles.",
+   "sync": "Motion lands on the words: '1000 steps' at 0:14, <300> and <425> at 0:22-0:23, the None chip at 0:22, the out-of-range 1000 at 0:27, and the box drawn as 'onto' is spoken at 0:52. The one late case is the phrase chip in ch1, which appears about 3 s after 'phrase' is said (frame at 47.9 s has no phrase, frame at 50.1 s has it). Nothing sits still for long, and no number arrives early.",
+   "sound": "Pace is in band for most lines (ch2 117-168 wpm, ch3 145-168 wpm), there are no slips, and the level is even at about -17 LUFS. It is held back by one ch1 line measured at 177 wpm with no note that it was slowed, by three hurried lines in both ch2 and ch3 that had to be time-stretched, and by long sentences such as ch1 0:31 that the ear has to hold together.",
+   "curiosity": "The 25% tiny-box demo and the card 'well formed, complete, right object? not checked here' leave a sharp open question about how the right object is checked. The sources point straight at protocol.py and client.py, so a viewer will want to open the code."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 8,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 7,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 8,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 4,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 8,
+    "depth": 7,
+    "clarity": 7,
+    "story": 7,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 5,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 8.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 7,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

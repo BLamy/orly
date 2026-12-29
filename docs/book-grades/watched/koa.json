@@ -1,0 +1,406 @@
+{
+ "slug": "koa",
+ "title": "Koa.js",
+ "gradedAt": "2026-12-29",
+ "fingerprint": "46d9a7133b1a8d2c",
+ "watchedAt": "2026-12-29T16:28:15.411Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 4,
+ "scores": {
+  "accuracy": 8.5,
+  "depth": 8,
+  "clarity": 8,
+  "story": 8.5,
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8.5
+ },
+ "mean": 8.25,
+ "pass": false,
+ "notes": {
+  "accuracy": "Every line carries a source and the quotes back the claims. I recounted the 47 delegated names (29 to the request, 18 to the response) from the quoted constants and they match, and the 404 to 200 and 418 'boom' paths follow onerror. The slips are small: ch3 at 1:56 presents its own paraphrase as 'the phrase Koa's own readme uses', and ch4 at 0:49 'one hop' is not pinned to a source line.",
+  "depth": "The mechanisms are real and checkable: the compose index guard (ch2 1:13), dispatch resolving at the floor (ch3 1:02), header scrubbing and expose (ch5 1:00 and 1:27), and the headerSent edge (ch5 2:13). Trade-offs are thin. The shared-prototype hazard (ch4 2:00) is the only one, and it is stated but not explored.",
+  "clarity": "Terms are introduced before use (dispatch, prototype, delegation, fold) and most lines are speakable. It is held back by the dispatch dial (ch2 1:03 to 1:22), which reads like a clock, and by 'expose' (ch5 1:27), which is used but never defined for a newcomer.",
+  "story": "The arc holds across five chapters. Ch1's 'prettiest control flow' (0:00) returns as 'someone, somewhere, always catches' (ch5 2:42). Ch3's 'what order?' is answered at 1:43. Ch3's 'errors: chapter 5' (2:17) and ch4's 'watch the onion save us' (2:14) are both paid off in ch5. Each chapter ends on a hand-off to the next.",
+  "visual": "The frames carry the idea without the caption: the timed and not-timed brackets (ch1 1:53) and the in-and-out tape (ch3 1:34). It is held back by the dispatch dial in ch2, the stale 'two' label on the logger ring in ch3 (1:44), the label overlap during the fold in ch2 (1:47), and the arc that runs through 'app' in ch4 (0:46).",
+  "sync": "Labels land within about half a second of their words: 404 at 0:48 (ch1), 200 at 'two hundred' at 1:18 (ch1), and 418 at 0:07 (ch5). Two lags stand out: ch1's 'await next' is on screen 4.6 s before its word (1:00), and the ch5 body clears about 2 s after 'Discarded' (1:29). Nothing sits still long enough to hurt the chapters.",
+  "sound": "No slips, every word heard as written, and loudness steady at -17.3 to -17.4 LUFS. Overall pace is 136 to 150 wpm and lines usually run 145 to 168, but a few reach 175 to 180 (ch1, ch4). Thirteen lines in ch1 to ch3 were time-stretched to 168 to fit. The script is written for the ear: numbers are spelled ('four oh four') and identifiers are spoken ('ctx throw').",
+  "curiosity": "'What order?' (ch3 0:08) and 'put one user's name in it, and the next request can read it' (ch4 2:00) make a viewer want to check the answer, and the sources invite reading the code. The closing line of chapter 5 is one a viewer would repeat."
+ },
+ "issues": [
+  {
+   "chapter": 5,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "Expose is explained, but the contrast is never shown. A plain thrown Error gets status 500 and the text 'Internal Server Error', because onerror uses err.message only when err.expose is set (context.ts:52-53). A viewer could easily assume every thrown error reaches the client.",
+   "fix": "Add a short beat after 1:39 that throws a plain Error and shows the client getting 500 and Internal Server Error, citing context.ts:52-53.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "The narration says the earlier body is 'Discarded', but 'something else' stays in the ctx.response box until about 1:39, when the 'the client reads' box replaces it. The removal is never shown.",
+   "fix": "When the line says 'Discarded', sweep or fade the 'something else' body out of ctx.response, then bring in the 'boom' box.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The narration says the logger is added 'to those eight lines', but the code panel never shows app.use(logger) added there. The logger appears only as a four-line box from 1:00.",
+   "fix": "Show the app.use(logger) line being added to the eight-line panel at 0:55.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The four-line logger box is lit all at once, so 'await next();' is on screen about 4.6 s before the voice says it.",
+   "fix": "Highlight each line of the box when the narration names it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'the readme's logger, which we add to those eight lines' is said, but the code panel never adds the logger. It stays the eight-line hello app, and a separate four-line snippet appears at 1:00.",
+   "fix": "Animate the logger's lines into the eight-line panel, or say 'next to those eight lines'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The narration says the readme's logger is 'added to those eight lines', but the 8-line code panel never gains the logger lines; the logger appears only as a ring and a side panel.",
+   "fix": "Insert the logger's lines into the Hello Koa panel while the narration says 'which we add to those eight lines'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "It says callback always hooks up a default error listener; the source adds one only when the app has no 'error' listener.",
+   "fix": "Add 'if you have not added one of your own'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "13 of 59 lines (6 in ch1, 3 in ch2, 4 in ch3) had to be slowed to fit their slots, so the voice a viewer hears may be time-stretched.",
+   "fix": "Shorten those lines or give their slots more time so the voice is not stretched.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The dispatch index is a needle on a dial that reads like a clock. Only the small 'index = n' text says it is an index.",
+   "fix": "Draw the index as a numbered tick or pointer on the rings, with the number beside it.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "During the fold, ring labels and index numerals overlap ('l0gger', 'a1th', '2ello') for about a second.",
+   "fix": "Fade the numerals out before the rings collapse.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "'That's the entire method' leaves out use()'s debug log call, which the cited source shows.",
+   "fix": "Say 'apart from a debug log, that's the whole method'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The 'next = dispatch(i + 1)' label runs across the orange and blue ring edges and is hard to read.",
+   "fix": "Put the label in a box that sits clear of the rings.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "'That's the entire method' overstates it: the source's use() also calls debug(), which only logs.",
+   "fix": "Say 'apart from a debug log, that's the whole method', or drop 'entire'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "During the fold, the 0/1/2 index numerals sit on top of the names ('l0gger', 'he2llo') for about a second before the rings settle.",
+   "fix": "Hold the index numerals until the rings settle, or fade them in after 'one fold' is said.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The rejected app.use('hello') is followed by a registered 'hello' in the example list, so a newcomer sees the same name both rejected and accepted.",
+   "fix": "Use a different name for the rejected string, such as 'oops'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The inner ring is still labelled 'two' from the test example while the narration talks about the readme's logger, so the labels disagree.",
+   "fix": "Relabel the core, or drop it, when the logger section starts.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:56",
+   "severity": "minor",
+   "problem": "The narration calls 'Downstream for actions, upstream to filter and manipulate the response' the phrase Koa's own readme uses. The readme says 'perform actions downstream then filter and manipulate the response upstream' (Readme.md:11), so this is a paraphrase presented as a quote.",
+   "fix": "Quote the readme's words exactly, or say 'the readme's idea' instead of 'phrase'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The question is framed as having a 'surprising answer', but no tempting wrong order is shown. The tape reads 1-2-3-4, which many viewers will predict.",
+   "fix": "Put a plausible wrong order (for example 1-2-4-3) on the tape first, then let the test overturn it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The arc from request to response passes through the 'app' label, so it reads as request to app rather than a link between request and response.",
+   "fix": "Draw the app pointer as its own arrow, and give the request to response link its own line.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:24",
+   "severity": "minor",
+   "problem": "A red zigzag crosses the stage while 'we break something' is narrated. It has no label and reads as a rendering glitch.",
+   "fix": "Label it, or show the thrown error travelling into the onion, so the break is visible.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "From 1:22 to 1:40 the context box holds six delegated names with wires running through it, plus a caption that repeats the narration ('47 forwarded names: 29 → request, 18 → response').",
+   "fix": "Split the request-bound and response-bound names into two columns and drop the repeated caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The narration says the request and response wrappers point to each other. The cited lines quote request.response = response and request.ctx = response.ctx = context, but no response.request line is quoted.",
+   "fix": "Add the response.request line to the sources, or narrate only that the request points to the response.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:14",
+   "severity": "minor",
+   "problem": "'One request, four handles' counts the raw pair as one handle, though the chapter opened on two raw objects.",
+   "fix": "Say 'four handles, the raw pair counting as one', or count five.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "The narration says 'put one user's name in it', but the stage shows msg = 'hello', the value from the test, so the warning and the picture use different values.",
+   "fix": "Show a user name in the msg box, or say 'a value' in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The handler's 'something else' body stays on screen about 2 s after 'Discarded' is spoken, and clears around 1:32.",
+   "fix": "Clear the body on the word 'Discarded'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:27",
+   "severity": "minor",
+   "problem": "'A response still unfinished is then destroyed' appears only as a caption. Nothing shows the response closing.",
+   "fix": "Animate the response closing for a beat, so the destroy step is seen as well as read.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'The first thing onerror does is tell the app.' The cited code checks headerSent (context.ts:45) before it emits the error event (context.ts:46), and chapter 5 line 11 gives that order.",
+   "fix": "Say that onerror checks whether headers already went out, then tells the app; or drop 'first'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The narration says Koa itself sets Content-Length and that it is excepted from the error's headers. Content-Length never appears on the stage.",
+   "fix": "Show Koa setting Content-Length on the response, or drop it from the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:27",
+   "severity": "minor",
+   "problem": "'A response still unfinished is then destroyed' appears only as a label. Nothing on the stage visibly closes.",
+   "fix": "Show the connection being cut, so the destroy step can be seen.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:27",
+   "severity": "minor",
+   "problem": "'unfinished response → destroyed' is a label over frames that look the same as before; nothing is torn down on screen.",
+   "fix": "Animate the response being cut off (the socket line breaks, the box shatters) as the words 'is then destroyed' are said.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3, 1:22 to 1:40: the tape fills 1, 2, 3, 4 while the parked brackets show the rest waiting, then the 'in first, out last' bracket appears under it. The surprise question from 0:00 is answered visibly, and the nested unwinding becomes something a viewer can count.",
+ "confidence": "High on the visual, sync and source checks: I read all 42 frame pages and the 16 per-second sheets, and checked the 47-name count against the quoted constants. I could not judge the audio itself, only the measured numbers, so I cannot say whether the time-stretch in 13 lines is audible or how 'Koa' is pronounced. I took the quote matches as the program reported them and did not open the cited files.",
+ "each": [
+  {
+   "accuracy": 8.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 8.5,
+   "clarity": 8.5,
+   "story": 9,
+   "visual": 8.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Every line carries a source and the quotes back the claims. I recounted the 47 delegated names (29 to the request, 18 to the response) from the quoted constants and they match, and the 404 to 200 and 418 'boom' paths follow onerror. The slips are small: ch3 at 1:56 presents its own paraphrase as 'the phrase Koa's own readme uses', and ch4 at 0:49 'one hop' is not pinned to a source line.",
+   "depth": "The mechanisms are real: dispatch's index guard (ch2 1:13), the await pause and turnaround (ch3 0:38 to 1:14), and the headerSent edge case (ch5 2:14). It is held back at ch5 1:27: expose is explained, but the plain-Error case that shows what expose changes is never drawn. No chapter weighs a trade-off, and the shared app.context pitfall (ch4 2:00) gets one sentence.",
+   "clarity": "Terms are introduced before use (dispatch, prototype, delegation, fold) and most lines are speakable. It is held back by the dispatch dial (ch2 1:03 to 1:22), which reads like a clock, and by 'expose' (ch5 1:27), which is used but never defined for a newcomer.",
+   "story": "The arc holds across five chapters. Ch1's 'prettiest control flow' (0:00) returns as 'someone, somewhere, always catches' (ch5 2:42). Ch3's 'what order?' is answered at 1:43. Ch3's 'errors: chapter 5' (2:17) and ch4's 'watch the onion save us' (2:14) are both paid off in ch5. Each chapter ends on a hand-off to the next.",
+   "visual": "The frames carry the idea without the caption: the timed and not-timed brackets (ch1 1:53) and the in-and-out tape (ch3 1:34). It is held back by the dispatch dial in ch2, the stale 'two' label on the logger ring in ch3 (1:44), the label overlap during the fold in ch2 (1:47), and the arc that runs through 'app' in ch4 (0:46).",
+   "sync": "Labels land within about half a second of their words: 404 at 0:48 (ch1), 200 at 'two hundred' at 1:18 (ch1), and 418 at 0:07 (ch5). Two lags stand out: ch1's 'await next' is on screen 4.6 s before its word (1:00), and the ch5 body clears about 2 s after 'Discarded' (1:29). Nothing sits still long enough to hurt the chapters.",
+   "sound": "No slips, every word heard as written, and loudness steady at -17.3 to -17.4 LUFS. Overall pace is 136 to 150 wpm and lines usually run 145 to 168, but a few reach 175 to 180 (ch1, ch4). Thirteen lines in ch1 to ch3 were time-stretched to 168 to fit. The script is written for the ear: numbers are spelled ('four oh four') and identifiers are spoken ('ctx throw').",
+   "curiosity": "'What order?' (ch3 0:08) and 'put one user's name in it, and the next request can read it' (ch4 2:00) make a viewer want to check the answer, and the sources invite reading the code. The closing line of chapter 5 is one a viewer would repeat."
+  },
+  {
+   "accuracy": "Nearly every claim is traced to a quote that supports it, and the 47 delegated names (29 to the request, 18 to the response, ch4 1:22) match the constants. Three gaps: ch5 0:47 says onerror's first act is emitting the event, but the cited code checks headerSent before emitting; ch4 0:38 says the request and response point to each other, but only one direction is quoted; ch2 0:11 calls use() 'the entire method' while the source also has a debug log call.",
+   "depth": "The mechanisms are real and checkable: the compose index guard (ch2 1:13), dispatch resolving at the floor (ch3 1:02), header scrubbing and expose (ch5 1:00 and 1:27), and the headerSent edge (ch5 2:13). Trade-offs are thin. The shared-prototype hazard (ch4 2:00) is the only one, and it is stated but not explored.",
+   "clarity": "Terms are defined before use (middleware, next, dispatch, ctx, state), and most beats carry one idea. The dense spots are ch2 0:54 to 1:22, where dispatch, index and next come in a row, and ch4 1:21 to 2:00, where delegation stacks three stage labels.",
+   "story": "The arc holds. Ch1's promise that the prettiest control flow hides in eight lines is paid off by the ch5 recap. Ch3's 'errors: chapter 5' arrow is paid off in ch5, and ch4 ends on 'we break something' while ch5 opens on the break. The closing line 'someone, somewhere, always catches' is memorable. It stops short of 9 because the ch3 question is set up weakly.",
+   "visual": "One onion metaphor is used throughout, and the tape, the ring dive and the switchboard each carry their idea without caption help. It is held at 8 by the crowded delegation pills at ch4 1:22 to 1:40, the unlabelled red zigzag at ch4 2:24, and the ch2 1:06 label that runs across the ring edges.",
+   "sync": "Labels land 0.2 to 0.6 s after their word and no number appears early. Motion arrives with the words: dispatch(2) at ch3 1:02, app.emit('error') at ch5 0:50. The soft spot is ch5 2:27, where 'unfinished response, destroyed' is a label only and nothing visibly closes.",
+   "sound": "The recording is steady. Whole chapters run 136 to 150 wpm, line by line 124 to 180, with loudness of -17.3 to -17.4 LUFS, no slips in five chapters, and pauses up to 1.6 s. Identifiers are spoken as words ('ctx throw', 'await next'). It is held at 8.5 because ch5 is the slowest chapter, at about 145 wpm typical.",
+   "curiosity": "The ch4 2:00 hazard (put one user's name on app.context and the next request can read it) is a sharp real-world question. The ch3 'what order' and the ch5 'someone, somewhere' line make you want to open the test. It stops short of 9 because the ch3 answer is predictable."
+  },
+  {
+   "accuracy": "Almost every claim carries a quote that supports it: the 404 default (ch1 0:45), the 47 delegated names as 29 + 18 (ch4 1:22), the index guard that rejects a repeated next (ch2 1:14 to 1:22), and the rule that a caught error is not rethrown (ch5 2:04). It is held back by small overstatements: ch2 0:11 says 'That's the entire method' but the source's use() also calls debug(), and ch1 0:23 says callback always adds an error listener when it adds one only if the app has none. The 'user's name' example at ch4 2:00 never appears on the stage.",
+   "depth": "It goes past the overview: the index guard in dispatch (ch2 1:14), await parking the rest of a function (ch3 0:38), the header clean-up, expose and headerSent rules in onerror (ch5 1:00 to 2:13), and the dev-only warning for a missing await (ch3 1:50). The numbers are right. It stays a guided tour, though: the compose body, the composeDev path, and the default error page's output are never shown, so an expert gets the shape more than the mechanism.",
+   "clarity": "A newcomer can follow it. The rings give middleware a picture (ch1 0:27), and 'promise: a result still on its way' (ch1 1:25) and 'prototype: the shared template' (ch4 0:20) define terms beside their use. The tape makes ordering concrete in ch3. It is held back by 'middleware' being used at ch1 0:23 before anything names it, and by long, dash-stuffed sentences such as ch4 0:00 and ch1 0:33.",
+   "story": "The strongest dimension. Ch1 opens with a hook ('one of the prettiest control flows', 0:00) that ch3 answers with the 1-2-3-4 tape. The 'must be earned' 404 (ch1 0:48 to 0:55) returns as the 418 in ch5. Each chapter hands on: ch3 points to 'errors: chapter 5' (2:17), and ch4 ends on 'watch the onion save us' (2:14). The close, 'someone, somewhere, always catches' (ch5 2:42), lands the arc.",
+   "visual": "The picture carries the ideas: nested rings for middleware, a tape for ordering, a switchboard for delegation, and the stacked rings for errors. The frames are legible, the last frames are clean, and one metaphor runs through all five chapters. The weakest frames are transitional or crowded: the fold at ch2 1:47 puts index numerals over the names, and the ch4 1:21 delegation pills crowd the stage. In ch5 the discard and the destroy are shown only as labels.",
+   "sync": "Most labels land 0.2 to 0.6 s after their word, and motion follows the voice. Nothing sits still for long. Two named actions never happen on screen: at ch5 1:27 the narration says the body is 'Discarded' while 'something else' stays in the response box until about 1:39, and at ch5 2:27 'unfinished response → destroyed' appears over frames that do not change. The ch1 1:00 'await next();' panel also stands 4.6 s before it is said.",
+   "sound": "Pace is even at 136 to 168 wpm over the chapters, loudness is -17.4 LUFS with peaks at -1.6 to -1.8 dB, pauses stay under 1.6 s, and there are no slips. The script is written for the ear ('four oh four', 'two hundred', 'ctx throw'). It is held back by time-stretching: 13 of 59 lines (6 in ch1, 3 in ch2, 4 in ch3) were slowed to fit their slots, and a listener may hear that.",
+   "curiosity": "The ch3 question ('what order do the four numbers appear in?') is a sharp, answerable hook, and the ch5 close leaves a clear mental model to test on a real app. The source links let a viewer check each claim in the code. It stops short of 9 because nothing is left open for the viewer to chase after the last line."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.94,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 8.19,
+   "scores": {
+    "accuracy": 8.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 8.13,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 8.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 4,
+   "mean": 8.25,
+   "scores": {
+    "accuracy": 8.5,
+    "depth": 8,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

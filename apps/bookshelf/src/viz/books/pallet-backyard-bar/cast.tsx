@@ -403,6 +403,8 @@ export interface Face {
   n: V3;
   draw: (w: number, h: number) => ReactNode;
   opacity?: number;
+  /** inches toward the viewer when faces are sorted: a board lying on an open pallet covers its hollow */
+  near?: number;
 }
 export type FaceName = 'front' | 'back' | 'top' | 'bottom' | 'left' | 'right';
 export interface BoxSpec {
@@ -417,6 +419,8 @@ export interface BoxSpec {
   draw: Partial<Record<FaceName, (w: number, h: number) => ReactNode>>;
   fill?: string;
   opacity?: number;
+  /** sorts the top face this many inches nearer */
+  topNear?: number;
 }
 export function boxFaces(b: BoxSpec): Face[] {
   const ax = b.ax ?? [1, 0, 0];
@@ -445,6 +449,7 @@ export function boxFaces(b: BoxSpec): Face[] {
     n,
     draw: b.draw[name] ?? plain,
     opacity: b.opacity,
+    near: name === 'top' ? b.topNear : undefined,
   }));
 }
 const LIGHT: V3 = (() => {
@@ -458,7 +463,7 @@ export function Solids({ view, faces }: { view: View; faces: Face[] }) {
     .map((f) => {
       const nd = rot(view, f.n)[2];
       const c = add(f.o, add(mul(f.u, f.w / 2), mul(f.v, f.h / 2)));
-      return { f, nd, depth: rot(view, c)[2] };
+      return { f, nd, depth: rot(view, c)[2] + (f.near ?? 0) };
     })
     .filter((x) => x.nd > 0.02 && (x.f.opacity ?? 1) > 0.002)
     .sort((a, b) => a.depth - b.depth);
@@ -879,6 +884,7 @@ export function shelfFaces(dy = 0, opacity = 1, glass = 0): Face[] {
     o: [SHELF.x0, 40 + dy, SHELF.z0],
     size: [SHELF.w, SHELF.t, SHELF.d],
     opacity,
+    topNear: 16,
     draw: { top: plank, bottom: plank, front: edge, back: edge, left: edge, right: edge },
   });
 }

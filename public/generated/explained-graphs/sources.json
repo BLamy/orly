@@ -1,0 +1,652 @@
+{
+ "version": 1,
+ "slug": "explained-graphs",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Matrix",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Graphs describe data such as molecules, friendships, road maps and the web, where what matters is which things are linked.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Newman, The structure and function of complex networks, introduction",
+       "url": "https://arxiv.org/abs/cond-mat/0303516",
+       "quote": "Examples include the Internet, the World Wide Web, social"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "A graph is a set of objects, its vertices, with some pairs of them joined by edges.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Graph (discrete mathematics)",
+       "url": "https://en.wikipedia.org/wiki/Graph_(discrete_mathematics)",
+       "quote": "a graph is a structure consisting of a set of objects where some pairs of the objects are in some sense"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "In the adjacency matrix of a simple graph, entries are 0 or 1 and the matrix records which node pairs are joined, so row i, column j is 1 exactly when i and j share an edge.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Adjacency matrix",
+       "url": "https://en.wikipedia.org/wiki/Adjacency_matrix",
+       "quote": "the adjacency matrix is a (0,1)-matrix with zeros on its diagonal"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "An undirected edge appears as two mirror-image cells in the adjacency matrix, one above and one below the diagonal.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Adjacency matrix, undirected graphs",
+       "url": "https://en.wikipedia.org/wiki/Adjacency_matrix",
+       "quote": "If the graph is undirected (i.e. all of its edges are bidirectional), the adjacency matrix is symmetric"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A node's degree is the sum of its row in the adjacency matrix; in this graph node 5 has four neighbours and node 9 has two.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Adjacency matrix, undirected graphs",
+       "url": "https://en.wikipedia.org/wiki/Adjacency_matrix",
+       "quote": "This allows the degree of a vertex to be easily found by taking the sum of the values in either its respective row or column in the adjacency matrix"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Order the rows by community and the matrix confesses its structure: two dense blocks on the diagonal, and one lonely pair of mirrored cells joining them, the bridge again.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Adjacency matrix, undirected graphs",
+       "url": "https://en.wikipedia.org/wiki/Adjacency_matrix",
+       "quote": "If the graph is undirected (i.e. all of its edges are bidirectional), the adjacency matrix is symmetric"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Most networks keep a roughly constant mean degree as they grow, so they are sparse; 10 nodes allow 10 times 9 over 2, which is 45 edges, and this graph has 15.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Newman, mean degree of networks",
+       "url": "https://arxiv.org/abs/cond-mat/0303516",
+       "quote": "rather than remaining constant as it does in most networks"
+      },
+      {
+       "label": "Adjacency matrix, sparse graphs",
+       "url": "https://en.wikipedia.org/wiki/Adjacency_matrix",
+       "quote": "adjacency lists require less storage space, because they do not waste any space representing edges that are not present"
+      },
+      {
+       "label": "Graph (discrete mathematics): maximum number of edges; n = 10 gives 45",
+       "url": "https://en.wikipedia.org/wiki/Graph_(discrete_mathematics)",
+       "quote": "the maximum number of edges is\n- n ( n − 1)/2 (or"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The graph network conditions on the adjacency matrix of the graph.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Kipf and Welling, GCN",
+       "url": "https://arxiv.org/abs/1609.02907",
+       "quote": "on the adjacency matrix of the graph will allow the model to distribute gradient information"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Trading Messages",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Methods that feed graphs to standard networks need a node ordering first, because a graph has no natural order of its nodes.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Kipf and Welling, related work",
+       "url": "https://arxiv.org/abs/1609.02907",
+       "quote": "which requires the definition of a node ordering in a pre-processing step"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "In message passing, each node keeps a hidden state and updates it from messages sent by its neighbours over a number of steps.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Gilmer et al., message passing neural networks",
+       "url": "https://arxiv.org/abs/1704.01212",
+       "quote": "The message passing phase runs for … time steps"
+      },
+      {
+       "label": "Gilmer et al., message passing neural networks",
+       "url": "https://arxiv.org/abs/1704.01212",
+       "quote": "hidden states … at each node in the graph are updated based on messages"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Each neighbor sends its current feature along the edge. The node collects the three messages, adds its own, and takes the average. That is the averaging step; the learned weights come later.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Li, Han and Wu, Laplacian smoothing",
+       "url": "https://arxiv.org/abs/1801.07606",
+       "quote": "computes the new features of a vertex as the weighted average of itself and its neighbors"
+      },
+      {
+       "label": "Kipf and Welling, GCN layer",
+       "url": "https://arxiv.org/abs/1609.02907",
+       "quote": "denotes a differentiable, non-linear activation function"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Node 4 averages itself and its neighbours 0, 3 and 5: three red votes and one blue vote give 3/4 red and 1/4 blue.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Li, Han and Wu, Laplacian smoothing",
+       "url": "https://arxiv.org/abs/1801.07606",
+       "quote": "computes the new features of a vertex as the weighted average of itself and its neighbors"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Every node is updated from the previous state of the whole graph at once, with the same rule.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Gilmer et al., message passing neural networks",
+       "url": "https://arxiv.org/abs/1704.01212",
+       "quote": "hidden states … at each node in the graph are updated based on messages"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "After one layer, only the bridge and its neighbor across it feel the other community. Every node has learned exactly its one-hop neighborhood.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Kipf and Welling, context size of a layer",
+       "url": "https://arxiv.org/abs/1609.02907",
+       "quote": "the effective context size for each node increases by the size of its"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "After k layers, a node's features depend on the nodes within k hops, so two layers reach two hops; here the tint reaches nodes 0, 3, 6, 7 and 9 as well as 4 and 5.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Kipf and Welling, successive layers",
+       "url": "https://arxiv.org/abs/1609.02907",
+       "quote": "where k is the number of successive filtering operations or convolutional layers in the neural network model"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Practical graph networks learn a weight matrix per layer, and attention lets each neighbour count for a different amount.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Kipf and Welling, GCN layer",
+       "url": "https://arxiv.org/abs/1609.02907",
+       "quote": "is a layer-specific weight matrix"
+      },
+      {
+       "label": "Veličković et al., Graph Attention Networks",
+       "url": "https://arxiv.org/abs/1710.10903",
+       "quote": "assigning different importances to nodes of a same neighborhood"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "A message-passing network cannot separate some graphs that the standard isomorphism test also cannot separate, so its view of each node's place has limits.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Xu et al., How Powerful are Graph Neural Networks?",
+       "url": "https://arxiv.org/abs/1810.00826",
+       "quote": "We show that GNNs are at most as powerful as the WL test in distinguishing graph structures"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Depth That Erases",
+   "claims": [
+    {
+     "id": "c3-2",
+     "claim": "Apply one message-passing layer, the same average as last chapter: every feature becomes the mean of itself and its neighbors. Watch: both clusters tighten and drift toward each other.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Kipf and Welling, self-connections",
+       "url": "https://arxiv.org/abs/1609.02907",
+       "quote": "equal importance of self-connections vs. edges to neighboring nodes"
+      },
+      {
+       "label": "Li, Han and Wu, Laplacian smoothing",
+       "url": "https://arxiv.org/abs/1801.07606",
+       "quote": "computes the new features of a vertex as the weighted average of itself and its neighbors"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "In this example's own run (each node averaged with its neighbours, made-up starting values) the spread inside the communities after four layers is 0.30 of what it was at the start. Spread is the root-mean-square distance of the nodes from their community's centre, with the two bridge nodes left out.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Li et al. 2018, on repeated averaging",
+       "url": "https://arxiv.org/abs/1801.07606",
+       "quote": "the features of vertices within each connected component of the graph will converge to the same values"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "By eight layers, the distance between the two communities is down to six tenths. By sixteen, it is about a third — the graph is dissolving into one gray dot.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Oono and Suzuki, convergence rate",
+       "url": "https://arxiv.org/abs/1905.10947",
+       "quote": "it exponentially converges to a unique equilibrium"
+      },
+      {
+       "label": "Random walks lecture notes, stationary distribution",
+       "url": "https://khoury.northeastern.edu/home/rraj/Courses/7880/S12/Lectures/lec7_RandomWalks2.pdf#page=1",
+       "quote": "It is easy to verify that the stationary distribution is given by"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Over-smoothing can be measured: a metric of how alike node representations are falls as more GNN layers are stacked.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Chen et al., MAD metric",
+       "url": "https://arxiv.org/abs/1909.03211",
+       "quote": "We observe that the MAD values of various GNNs become smaller as the number of GNN layers increases"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Repeated neighbour averaging makes the features of every node in a connected component converge to one value.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Li, Han and Wu, convergence within a component",
+       "url": "https://arxiv.org/abs/1801.07606",
+       "quote": "the features of vertices within each connected component of the graph will converge to the same values"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Repeated averaging makes each connected group converge to one value, so past a few layers depth erases the differences. Keeping the input features at every layer is one fix.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Li, Han and Wu, convergence within a component",
+       "url": "https://arxiv.org/abs/1801.07606",
+       "quote": "the features of vertices within each connected component of the graph will converge to the same values"
+      },
+      {
+       "label": "Chen et al., GCNII",
+       "url": "https://arxiv.org/abs/2007.02133",
+       "quote": "a deep GCN model that resolves the over-smoothing problem"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "So in the graph convolution paper’s tests, two or three layers did best. A later paper found that plain residual connections only slow the blur; keeping the input features at every layer does more.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Chen et al., GCNII, residual connections",
+       "url": "https://arxiv.org/abs/2007.02133",
+       "quote": "adding residual connections in the GCN models merely slows down the over-smoothing"
+      },
+      {
+       "label": "Chen et al., GCNII, initial residual",
+       "url": "https://arxiv.org/abs/2007.02133",
+       "quote": "such residual connection only partially relieves the over-smoothing problem"
+      },
+      {
+       "label": "Kipf and Welling, depth of the model",
+       "url": "https://arxiv.org/abs/1609.02907",
+       "quote": "For the datasets considered here, best results are obtained with a 2- or 3-layer model"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Repeated averaging can mix features from different clusters until they are indistinguishable.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Li, Han and Wu, over-smoothing",
+       "url": "https://arxiv.org/abs/1801.07606",
+       "quote": "repeatedly applying Laplacian smoothing may mix the features of vertices from different clusters and make them indistinguishable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Label and Link",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Link prediction asks which absent edges are likely to appear, and node labelling is the other standard task on a graph.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Liben-Nowell and Kleinberg, link prediction",
+       "url": "https://www.cs.cornell.edu/home/kleinber/link-pred.pdf#page=1",
+       "quote": "can we infer which new interactions among its members"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Labels are often expensive to get, so most data is unlabelled.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Zhu, Ghahramani and Lafferty, introduction",
+       "url": "https://www.aaai.org/Papers/ICML/2003/ICML03-118.pdf#page=1",
+       "quote": "Labeled examples are often, however, very time consuming and expensive to obtain"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Each unlabelled node is repeatedly set to the average of its neighbours' values, with the labelled nodes held fixed.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Zhu, Ghahramani and Lafferty, harmonic property",
+       "url": "https://www.aaai.org/Papers/ICML/2003/ICML03-118.pdf#page=2",
+       "quote": "The harmonic property means that the value of … at each unlabeled data point is the average of … at neighboring"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Solving the harmonic equations gives nodes 0 to 4 values above one half (node 4 at 5/7) and nodes 5 to 9 values below one half, so every node is on the correct side.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Zhu, Ghahramani and Lafferty, harmonic property",
+       "url": "https://www.aaai.org/Papers/ICML/2003/ICML03-118.pdf#page=2",
+       "quote": "The harmonic property means that the value of … at each unlabeled data point is the average of … at neighboring"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Look closely at the bridge node: it settles at about seventy one percent red. It has evidence on both sides, so its answer is split, and the model admits it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Zhu, Ghahramani and Lafferty, harmonic property",
+       "url": "https://www.aaai.org/Papers/ICML/2003/ICML03-118.pdf#page=2",
+       "quote": "is the average of … at neighboring"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The common-neighbour score of two nodes is the number of neighbours they have in common.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Liben-Nowell and Kleinberg, common neighbors",
+       "url": "https://www.cs.cornell.edu/home/kleinber/link-pred.pdf#page=5",
+       "quote": "the number of neighbors that x and y have in common"
+      },
+      {
+       "label": "Graph (discrete mathematics): maximum number of edges; n = 10 gives 45",
+       "url": "https://en.wikipedia.org/wiki/Graph_(discrete_mathematics)",
+       "quote": "the maximum number of edges is\n- n ( n − 1)/2 (or"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The absent pairs 0-3 and 5-8 share three neighbours each (1, 2, 4 and 6, 7, 9), the highest score of the 30 absent pairs; the others score two or less.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Liben-Nowell and Kleinberg, common neighbors",
+       "url": "https://www.cs.cornell.edu/home/kleinber/link-pred.pdf#page=5",
+       "quote": "the number of neighbors that x and y have in common"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "No pair straddling the bridge shares more than one neighbour: the largest such count is one, for 0 or 3 with 5 and for 4 with 6, 7 or 9.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Liben-Nowell and Kleinberg, common neighbors",
+       "url": "https://www.cs.cornell.edu/home/kleinber/link-pred.pdf#page=5",
+       "quote": "the number of neighbors that x and y have in common"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Friend suggestions, protein interactions, fraud rings: both tasks spread evidence along edges, and some real systems learn how much each neighbor counts.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Liben-Nowell and Kleinberg, common neighbors",
+       "url": "https://www.cs.cornell.edu/home/kleinber/link-pred.pdf#page=5",
+       "quote": "The most direct implementation of this idea for link prediction is to define"
+      },
+      {
+       "label": "Veličković et al., Graph Attention Networks",
+       "url": "https://arxiv.org/abs/1710.10903",
+       "quote": "assigning different importances to nodes of a same neighborhood"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Graph as a Drum",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "The unnormalized graph Laplacian is L = D - W: degrees on the diagonal and minus the edge weights off it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "von Luxburg, A Tutorial on Spectral Clustering, section 3.1",
+       "url": "https://arxiv.org/abs/0711.0189",
+       "quote": "The unnormalized graph Laplacian matrix is defined as … l=d-w."
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "A vibration mode, or eigenvector, assigns a height to every node; the matrix only stretches it. The laziest mode lifts the whole graph evenly — zero disagreement, zero energy. It tells us nothing.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "von Luxburg, Proposition 2",
+       "url": "https://arxiv.org/abs/0711.0189",
+       "quote": "In a graph consisting of only one connected component we thus only have the constant one vector"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The second mode is the interesting one. We found it by power iteration on the flipped matrix, flat mode removed: one community swings up, the other swings down — the graph’s cheapest disagreement.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "von Luxburg, relaxation of the cut",
+       "url": "https://arxiv.org/abs/0711.0189",
+       "quote": "we can approximate a minimizer of … by the second eigenvector of"
+      },
+      {
+       "label": "Power iteration",
+       "url": "https://en.wikipedia.org/wiki/Power_iteration",
+       "quote": "converges to an eigenvector associated with the dominant eigenvalue"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Solving the eigen-equations with the community symmetry gives a second eigenvector negative on nodes 0 to 4 and positive on nodes 5 to 9; the sign split is the partition.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "von Luxburg, thresholding the second eigenvector",
+       "url": "https://arxiv.org/abs/0711.0189",
+       "quote": "if we threshold the second eigenvector at 0, then the part below 0 corresponds to clusters 1 and 2"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "In the unit-length eigenvector, nodes 4 and 5 sit at about -0.16 and 0.22, while every other node is at least 0.32 in size.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "von Luxburg, second smallest eigenvalue",
+       "url": "https://arxiv.org/abs/0711.0189",
+       "quote": "the eigenvector corresponding to the second smallest eigenvalue of"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The mode’s pitch matters too. The stretch, or eigenvalue, is zero point two four — the algebraic connectivity. Cut the bridge and it would fall to exactly zero.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Algebraic connectivity",
+       "url": "https://en.wikipedia.org/wiki/Algebraic_connectivity",
+       "quote": "with the inequality being strict if and only if"
+      },
+      {
+       "label": "Algebraic connectivity",
+       "url": "https://en.wikipedia.org/wiki/Algebraic_connectivity",
+       "quote": "is the second-smallest eigenvalue (counting multiple eigenvalues separately)"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The Fiedler vector, the second eigenvector, can be used to partition a graph, which is the basis of spectral clustering.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Algebraic connectivity, Fiedler vector",
+       "url": "https://en.wikipedia.org/wiki/Algebraic_connectivity",
+       "quote": "The Fiedler vector can be used to partition a graph"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Repeatedly multiplying a starting vector by a matrix settles it onto an eigenvector of the dominant eigenvalue.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Power iteration: repeated multiplication converges to an eigenvector",
+       "url": "https://en.wikipedia.org/wiki/Power_iteration",
+       "quote": "a subsequence ( b k ) converges to an eigenvector associated with the dominant eigenvalue"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

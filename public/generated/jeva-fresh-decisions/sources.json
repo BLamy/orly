@@ -1,526 +1,783 @@
 {
-  "version": 1,
-  "slug": "jeva-fresh-decisions",
-  "chapters": [
+ "version": 1,
+ "slug": "jeva-fresh-decisions",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Fixed options, changing judgments",
+   "claims": [
     {
-      "number": 1,
-      "title": "Fixed options, changing judgments",
-      "claims": [
-        {
-          "id": "c1-beat-1",
-          "claim": "Jeva makes a decision by changing its view of a request while keeping the available options fixed.",
-          "caption": 0,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Independent encoding and mutable state",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "README.md",
-              "lines": "17-22"
-            }
-          ]
-        },
-        {
-          "id": "c1-beat-2",
-          "claim": "The same language encoder reads the request and each option separately. An option sees its type and text, but no current request.",
-          "caption": 1,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Typed input templates",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/collate.py",
-              "lines": "4-9"
-            },
-            {
-              "label": "Separate state and option encoding",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/model.py",
-              "lines": "38-48"
-            }
-          ]
-        },
-        {
-          "id": "c1-beat-3",
-          "claim": "The resulting option vectors become a memory. Each decision block projects that memory into keys and values without rewriting the options.",
-          "caption": 2,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Prepared normalized option memory",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "247-275"
-            }
-          ]
-        },
-        {
-          "id": "c1-beat-4",
-          "claim": "The request supplies a query. Similarity weights the option values, and their weighted sum nudges the request state.",
-          "caption": 3,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Weighted value aggregation and state residual updates",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "124-159"
-            }
-          ]
-        },
-        {
-          "id": "c1-beat-5",
-          "claim": "Here is the paper\u2019s exact two dimensional example, not a measured model output. Two options initially tie against the same request.",
-          "caption": 4,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Jeva paper v1, Section 3.2, Proposition 1",
-              "url": "https://arxiv.org/html/2610.18773v1"
-            }
-          ]
-        },
-        {
-          "id": "c1-beat-6",
-          "claim": "A third option above the axis pulls the refined state upward. The upper option now wins, even though neither original option moved.",
-          "caption": 5,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Jeva paper v1, Section 3.2, Proposition 1",
-              "url": "https://arxiv.org/html/2610.18773v1"
-            }
-          ]
-        },
-        {
-          "id": "c1-beat-7",
-          "claim": "Replace only the third option with its reflection. The state moves downward, and the lower option wins instead.",
-          "caption": 6,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Jeva paper v1, Section 3.2, Proposition 1",
-              "url": "https://arxiv.org/html/2610.18773v1"
-            }
-          ]
-        },
-        {
-          "id": "c1-beat-8",
-          "claim": "That reversal comes from reading the whole set. Independently scoring each retained option cannot reverse their relative preference this way.",
-          "caption": 7,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Jeva paper v1, Sections 3.1 and 3.2, equations 2 and 5",
-              "url": "https://arxiv.org/html/2610.18773v1"
-            }
-          ]
-        },
-        {
-          "id": "c1-beat-9",
-          "claim": "Now reorder the same options. Their weights move with them, so the weighted sum and the refined state stay the same.",
-          "caption": 8,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Permutation-equivariant attention and invariant weighted sum",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "137-159"
-            },
-            {
-              "label": "Jeva paper v1, Section 3.4, Proposition 3",
-              "url": "https://arxiv.org/html/2610.18773v1"
-            }
-          ]
-        },
-        {
-          "id": "c1-beat-10",
-          "claim": "Probabilities follow option identity, and a unique winner survives reordering. Exact ties use input order; floating point arithmetic can perturb near ties.",
-          "caption": 9,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "First maximum and open-set tie handling",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "255-268"
-            },
-            {
-              "label": "Finite precision caveat",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "docs/runtime.md",
-              "lines": "83-85"
-            },
-            {
-              "label": "Jeva paper v1, Appendix B.5",
-              "url": "https://arxiv.org/html/2610.18773v1"
-            }
-          ]
-        },
-        {
-          "id": "c1-beat-11",
-          "claim": "The options are reusable, but the judgment remains sensitive to the available set. Next, we must ask whether any option belongs at all.",
-          "caption": 10,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Set dependence and null awareness",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "README.md",
-              "lines": "17-29"
-            }
-          ]
-        }
-      ]
+     "id": "c1-0",
+     "claim": "The request state is refined against option memory that stays fixed during the decision; the options themselves are not changed.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, opening paragraph",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "A compact decision module refines only the request state against immutable option memory"
+      }
+     ]
     },
     {
-      "number": 2,
-      "title": "Which answer, or no answer?",
-      "claims": [
-        {
-          "id": "c2-beat-1",
-          "claim": "A favorite among poor options can still be a poor answer. Jeva separates competition between candidates from coverage of the request.",
-          "caption": 0,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Competition and coverage are separate",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "391-404"
-            }
-          ]
-        },
-        {
-          "id": "c2-beat-2",
-          "claim": "Competition turns score differences into relative probabilities. In this illustrative example, the first option gets about seventy three percent.",
-          "caption": 1,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Conditional score softmax",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "391-397"
-            }
-          ]
-        },
-        {
-          "id": "c2-beat-3",
-          "claim": "Lower both scores by the same amount. Their relative probabilities do not move, although their absolute support has fallen.",
-          "caption": 2,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Common shift preserves softmax but changes coverage",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "391-404"
-            }
-          ]
-        },
-        {
-          "id": "c2-beat-4",
-          "claim": "Coverage looks at the strongest final score against a learned threshold. A sigmoid converts that margin into an estimate of answer availability.",
-          "caption": 3,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Maximum-score sigmoid coverage",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "399-403"
-            }
-          ]
-        },
-        {
-          "id": "c2-beat-5",
-          "claim": "With the lower scores, coverage falls from about eighty eight percent to twenty one percent. The relative preference still stays the same.",
-          "caption": 4,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Illustrative arithmetic follows the coverage formula",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "399-404"
-            }
-          ]
-        },
-        {
-          "id": "c2-beat-6",
-          "claim": "For an open choice, coverage scales every candidate probability. The remaining probability belongs to null: no acceptable candidate is present.",
-          "caption": 5,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Joint null and candidate distribution",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "399-410"
-            }
-          ]
-        },
-        {
-          "id": "c2-beat-7",
-          "claim": "Adding a weaker candidate leaves coverage unchanged when final scores are held fixed. Competition still redistributes probability among the candidates.",
-          "caption": 6,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Fixed-score behavior",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "391-404"
-            },
-            {
-              "label": "Jeva paper v1, Section 3.3, Proposition 2",
-              "url": "https://arxiv.org/html/2610.18773v1"
-            }
-          ]
-        },
-        {
-          "id": "c2-beat-8",
-          "claim": "That fixed score condition matters. In a full request, adding an option can change the refined state and therefore change the scores.",
-          "caption": 7,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Set-dependent state precedes final scores",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "366-388"
-            }
-          ]
-        },
-        {
-          "id": "c2-beat-9",
-          "claim": "A closed choice selects from the conditional probabilities. An open choice compares candidates and null, with null winning an exact tie.",
-          "caption": 8,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Closed and open choice plus null tie",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "250-270"
-            }
-          ]
-        },
-        {
-          "id": "c2-beat-10",
-          "claim": "The Boolean interface returns the true candidate\u2019s probability. The score interface averages numeric rubric values using the conditional probabilities.",
-          "caption": 9,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Typed interfaces",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "163-180"
-            },
-            {
-              "label": "Noul and Score outputs",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "265-270"
-            }
-          ]
-        },
-        {
-          "id": "c2-beat-11",
-          "claim": "These are different readings of the same decision. Relative preference answers which option; coverage asks whether the set contains an answer.",
-          "caption": 10,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Two separate probability calculations",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "391-410"
-            }
-          ]
-        }
-      ]
+     "id": "c1-1",
+     "claim": "The backbone is shared, and an option's encoding is built from its decision type and text only, so the request never enters it: encode_option_inputs takes option rows alone.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3, opening paragraph",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "independently encodes the request and each option with a shared backbone"
+      },
+      {
+       "label": "option_text",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/collate.py",
+       "lines": "9",
+       "quote": "Option for {decision_type}: {option}"
+      },
+      {
+       "label": "encode_option_inputs",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/model.py",
+       "lines": "42",
+       "quote": "def encode_option_inputs(self, inputs, option_chunk_size=None):"
+      }
+     ]
     },
     {
-      "number": 3,
-      "title": "Reuse the options, decide again",
-      "claims": [
-        {
-          "id": "c3-beat-1",
-          "claim": "The next request may ask a different question about the same options. Jeva can reuse their computation while making a fresh decision.",
-          "caption": 0,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Fresh state and decision surrounding option-cache lookup",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "207-249"
-            }
-          ]
-        },
-        {
-          "id": "c3-beat-2",
-          "claim": "Start with an empty bank and three options. All three pass through the encoder, then their normalized vectors and layer projections are stored.",
-          "caption": 1,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Cold hybrid option bank",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "224-241"
-            },
-            {
-              "label": "Atomic option memories",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "277-307"
-            }
-          ]
-        },
-        {
-          "id": "c3-beat-3",
-          "claim": "One cache keeps the assembled option tuple. The other keeps each option\u2019s vector, keys, and values, ready for a different combination.",
-          "caption": 2,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Set and option caches",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "217-248"
-            },
-            {
-              "label": "Memory data structures",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/matrix_decision.py",
-              "lines": "13-42"
-            }
-          ]
-        },
-        {
-          "id": "c3-beat-4",
-          "claim": "A new request with the same ordered tuple hits the set cache. The request still gets encoded, and the decision still runs.",
-          "caption": 3,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Complete tuple hit with fresh state and decision",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "217-249"
-            }
-          ]
-        },
-        {
-          "id": "c3-beat-5",
-          "claim": "Now replace one option. The whole tuple misses, but hybrid caching finds the two retained options and encodes only the newcomer.",
-          "caption": 4,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Partial option reuse on new tuple",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "224-241"
-            }
-          ]
-        },
-        {
-          "id": "c3-beat-6",
-          "claim": "A third combination uses three options already in the bank. Its tuple is new, yet all three option memories can be assembled without encoding them again.",
-          "caption": 5,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "New tuple assembled from existing options",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "224-241"
-            }
-          ]
-        },
-        {
-          "id": "c3-beat-7",
-          "claim": "Cache identity follows tokenized, typed option text. Changing the weights or encoding policy invalidates the equivalence, so old memory must be cleared.",
-          "caption": 6,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Token ID cache keys",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "211-218"
-            },
-            {
-              "label": "Invalidation requirement",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "docs/runtime.md",
-              "lines": "68-71"
-            },
-            {
-              "label": "Jeva paper v1, Appendix B.5, cache identity",
-              "url": "https://arxiv.org/html/2610.18773v1"
-            }
-          ]
-        },
-        {
-          "id": "c3-beat-8",
-          "claim": "The bank is bounded by entries and tensor bytes, with least recently used eviction. A miss pays the option encoding cost again.",
-          "caption": 7,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Least recently used eviction and entry/byte caps",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/_runtime/cache.py",
-              "lines": "12-30"
-            }
-          ]
-        },
-        {
-          "id": "c3-beat-9",
-          "claim": "More options still require more gathering, attention, and scoring. Bounded encoding batches keep all candidates, but do not remove individual text limits.",
-          "caption": 8,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Bounded option encoding",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "129-142"
-            },
-            {
-              "label": "Text length and memory limits",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "docs/runtime.md",
-              "lines": "61-71"
-            },
-            {
-              "label": "Jeva paper v1, Sections 3.4 and B.6",
-              "url": "https://arxiv.org/html/2610.18773v1"
-            }
-          ]
-        },
-        {
-          "id": "c3-beat-10",
-          "claim": "Follow the reusable pieces: encode each option, retain its memory, assemble a set, and refine a fresh request. Shared memory never means a cached answer.",
-          "caption": 9,
-          "status": "verified",
-          "sources": [
-            {
-              "label": "Reuse pipeline retains fresh per-request computation",
-              "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
-              "path": "src/jeva/inference.py",
-              "lines": "220-249"
-            }
-          ]
-        }
-      ]
+     "id": "c1-2",
+     "claim": "The option vectors are kept as a memory, and each decision block projects that memory into keys and values without changing it.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, before Eq. (8)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "An atomic option memory stores both its semantic vector and projected views"
+      },
+      {
+       "label": "project_options",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/matrix_decision.py",
+       "lines": "113",
+       "quote": "keys = self.k_proj(u).reshape("
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The request supplies a query. Attention weights each option's value by how similar it is, and that weighted sum nudges the request state.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "forward_from_kv, attention",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/matrix_decision.py",
+       "lines": "143",
+       "quote": "attention = F.softmax(set_logits, dim=-1)"
+      },
+      {
+       "label": "forward_from_kv, residual update",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/matrix_decision.py",
+       "lines": "154",
+       "quote": "z = z + self.alpha().to(dtype=z.dtype) * message"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Proposition 1 is an existence construction, not a model output; with z0=(1,0) both A and B score 0.8 against the request, so they tie.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix B.1, opening",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "Proposition 1 is an existence statement in decision representation space."
+      },
+      {
+       "label": "Proposition 1 (proof), setup",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "$z_{0}=(1,0)$ , $A=(4,3)/5$ , $B=(4,-3)/5$"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "With C+ = (3,4)/5 in the set, the refined state is z+ = (1+α(4−t)/5, +4αt/5) with α = 1/20 and t ≈ 0.116, so s_A − s_B = +24αt/25 > 0 and A wins; neither A nor B moved.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix A.2, proof of Proposition 1",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "$z_{\\pm}=(1+\\alpha(4-t)/5,\\,\\pm 4\\alpha t/5)$"
+      },
+      {
+       "label": "Appendix A.2, Eq. (15)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "s_{A}(\\mathcal{O}_{\\pm})-s_{B}(\\mathcal{O}_{\\pm})=\\pm\\frac{24\\alpha t}{25}"
+      },
+      {
+       "label": "Appendix A.2, after the proof",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "without updating either candidate"
+      },
+      {
+       "label": "Appendix A.2, proof of Proposition 1",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "With $\\tau=3/20$ and $\\gamma=-\\log 2$ , the residual scale is $\\alpha=1/20$ ; the third option receives weight $w=(1+2e^{4/3})^{-1}$"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Reflecting C gives z- with a negative second component, so s_A − s_B = −24αt/25 < 0 and B wins.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix A.2, proof of Proposition 1",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "$z_{\\pm}=(1+\\alpha(4-t)/5,\\,\\pm 4\\alpha t/5)$"
+      },
+      {
+       "label": "Appendix A.2, Eq. (15)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "s_{A}(\\mathcal{O}_{\\pm})-s_{B}(\\mathcal{O}_{\\pm})=\\pm\\frac{24\\alpha t}{25}"
+      },
+      {
+       "label": "Appendix A.2, proof of Proposition 1",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "With $\\tau=3/20$ and $\\gamma=-\\log 2$ , the residual scale is $\\alpha=1/20$ ; the third option receives weight $w=(1+2e^{4/3})^{-1}$"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "No independent scorer with set-independent tie-breaking can pick A in one set and B in the other, because a shared denominator cancels from p_A/p_B; the reversal needs the whole set.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Proposition 1",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "No independent scorer in Eq. ( 2 ) with set-independent tie-breaking can realize both choices."
+      },
+      {
+       "label": "Section 3.1 paragraph on independent scoring",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "cannot reverse the preference between two retained options"
+      },
+      {
+       "label": "Appendix A.2, proof of Proposition 1",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "Let $z_{0}=(1,0)$ , $A=(4,3)/5$ , $B=(4,-3)/5$ , and $C_{\\pm}=(3,\\pm 4)/5$ ."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "With fixed weights and exact arithmetic, reordering the options leaves the weighted sum and refined state unchanged; floating-point kernels can differ slightly.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, Proposition 3",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "With fixed weights and deterministic exact-arithmetic evaluation"
+      },
+      {
+       "label": "Reproducible comparisons",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "docs/runtime.md",
+       "lines": "83",
+       "quote": "The semantic symmetry is exact in real arithmetic."
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The construction shows a capability, not a guarantee: set changes can move a preference, but not every change reverses one, and an option that gets little attention has a bounded effect.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.2, after the proof",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "The proposition identifies a representational capability, not a guarantee that every set change should reverse a preference."
+      },
+      {
+       "label": "Appendix A.2, after the proof",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "Conversely, low total attention on added alternatives gives an explicit bound on their influence"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "Option memory is reusable, while the decision depends on which options are in the set and can change with them.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3, Figure 4 discussion",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "Set refinement may still change scores"
+      },
+      {
+       "label": "Section 3, opening paragraph",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "immutable option memory"
+      }
+     ]
     }
-  ]
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Which answer, or no answer?",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Relative preference alone cannot show whether any candidate is acceptable, so coverage of the request is estimated separately from competition between candidates.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3, before Eq. (6)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "relative preference alone cannot establish whether any candidate is acceptable"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "With τ_dec = 0.20 and scores 0.8 and 0.6, q_A = e^1/(e^1+1) ≈ 0.731, about seventy three percent.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "forward_from_kv, competition",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/matrix_decision.py",
+       "lines": "392",
+       "quote": "decision_logits = (scores / tau_dec)"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "Here $\\tau_{\\mathrm{dec}}=0.20$ , $\\tau_{\\mathrm{cov}}=0.15$ , and $b_{\\mathrm{cov}}=0.50$"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A common score shift leaves the conditional probabilities q unchanged, while the strongest score, and so coverage, can still change.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, before Eq. (6)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "A common score shift leaves $q$ unchanged"
+      },
+      {
+       "label": "forward_from_kv, coverage",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/matrix_decision.py",
+       "lines": "401",
+       "quote": "coverage_logit = (max_score - self.coverage_bias.float()) / tau_cov"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "(a) A score shift preserves $q$ but changes $\\rho$ . (b) Adding $s_{C}=0.4$ at fixed scores preserves $\\rho$ but redistributes $p$ . Here $\\tau_{\\mathrm{dec}}=0.20$ , $\\tau_{\\mathrm{cov}}=0.15$ , and $b_{\\mathrm{cov}}=0.50$ ."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Coverage is a sigmoid of the strongest final score minus a learned threshold, over a learned temperature, and it estimates that at least one acceptable candidate is present.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, before Eq. (6)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "that at least one acceptable candidate is present"
+      },
+      {
+       "label": "Section 3.3, after Eq. (6)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "is a learned coverage threshold"
+      },
+      {
+       "label": "forward_from_kv, coverage",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/matrix_decision.py",
+       "lines": "401",
+       "quote": "coverage_logit = (max_score - self.coverage_bias.float()) / tau_cov"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "Here $\\tau_{\\mathrm{dec}}=0.20$ , $\\tau_{\\mathrm{cov}}=0.15$ , and $b_{\\mathrm{cov}}=0.50$"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "With τ_cov = 0.15, b_cov = 0.50 (the Figure 4 values) and strongest scores 0.8, then 0.3: ρ = σ(2.00) ≈ 0.881 and σ(−1.33) ≈ 0.209, about 88 and 21 percent.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "forward_from_kv, coverage",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/matrix_decision.py",
+       "lines": "401",
+       "quote": "coverage_logit = (max_score - self.coverage_bias.float()) / tau_cov"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "(a) A score shift preserves $q$ but changes $\\rho$ . (b) Adding $s_{C}=0.4$ at fixed scores preserves $\\rho$ but redistributes $p$ . Here $\\tau_{\\mathrm{dec}}=0.20$ , $\\tau_{\\mathrm{cov}}=0.15$ , and $b_{\\mathrm{cov}}=0.50$ ."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "In an open choice each candidate's probability is ρ times its conditional probability, and the rest, 1 − ρ, is null: the probability that no acceptable candidate is present.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, Eq. (6)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "p_{\\bot}=1-\\rho,\\qquad p_{i}=\\rho q_{i}"
+      },
+      {
+       "label": "Section 3.3, before Eq. (6)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "that at least one acceptable candidate is present"
+      },
+      {
+       "label": "forward_from_kv, p_candidates",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/matrix_decision.py",
+       "lines": "404",
+       "quote": "p_candidates = coverage.unsqueeze(-1) * q"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "(a) A score shift preserves $q$ but changes $\\rho$ . (b) Adding $s_{C}=0.4$ at fixed scores preserves $\\rho$ but redistributes $p$ . Here $\\tau_{\\mathrm{dec}}=0.20$ , $\\tau_{\\mathrm{cov}}=0.15$ , and $b_{\\mathrm{cov}}=0.50$ ."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "At fixed final scores, adding a candidate below the existing maximum leaves coverage unchanged, while competition still redistributes probability among the candidates.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Proposition 2",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "adding options below the existing maximum leaves"
+      },
+      {
+       "label": "Appendix A.3, after Proposition 2 proof",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "competition still redistributes probability across options"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "(a) A score shift preserves $q$ but changes $\\rho$ . (b) Adding $s_{C}=0.4$ at fixed scores preserves $\\rho$ but redistributes $p$ . Here $\\tau_{\\mathrm{dec}}=0.20$ , $\\tau_{\\mathrm{cov}}=0.15$ , and $b_{\\mathrm{cov}}=0.50$ ."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Set refinement can change the final scores when an option is added, so the fixed-score condition does not hold in a full request.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, after Proposition 2",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "Set refinement may still change scores"
+      },
+      {
+       "label": "Appendix A.3, after the proof",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "Set refinement can still change the scores"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Now the two kinds of choice. A closed choice must pick from the list, using the conditional probabilities. An open choice also allows null, which wins when it is at least as likely as the best option.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Typed interfaces, Choice",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "A closed-set request selects from"
+      },
+      {
+       "label": "_predict, choice",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "268",
+       "quote": "None if allow_null and p_null >= probabilities[best]"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "(a) A score shift preserves $q$ but changes $\\rho$ . (b) Adding $s_{C}=0.4$ at fixed scores preserves $\\rho$ but redistributes $p$ . Here $\\tau_{\\mathrm{dec}}=0.20$ , $\\tau_{\\mathrm{cov}}=0.15$ , and $b_{\\mathrm{cov}}=0.50$ ."
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Noul returns the conditional probability of the positive Boolean candidate, and Score returns the sum of conditional probabilities times rubric values.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Typed interfaces, Noul",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "It represents the probability of the affirmative candidate"
+      },
+      {
+       "label": "_predict, noul",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "269",
+       "quote": "noul=q[positive_index]"
+      },
+      {
+       "label": "_predict, score",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "270",
+       "quote": "score=sum(p * float(v) for p, v in zip(q, values, strict=True))"
+      },
+      {
+       "label": "Appendix C.6, Score",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "With numerical values $(v_{1},v_{2},v_{3})=(0,1,2)$ , the output is the expectation $\\sum_{i}q_{i}v_{i}=q_{2}+2q_{3}$ ."
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "Relative preference alone cannot say whether an answer is acceptable; coverage is a separate estimate of whether any candidate is present.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3, before Eq. (6)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "relative preference alone cannot establish whether any candidate is acceptable"
+      },
+      {
+       "label": "Section 3.3, before Eq. (6)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "that at least one acceptable candidate is present"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "(a) A score shift preserves $q$ but changes $\\rho$ . (b) Adding $s_{C}=0.4$ at fixed scores preserves $\\rho$ but redistributes $p$ . Here $\\tau_{\\mathrm{dec}}=0.20$ , $\\tau_{\\mathrm{cov}}=0.15$ , and $b_{\\mathrm{cov}}=0.50$ ."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Reuse the options, decide again",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Every request gets its own coverage and its own null. But the next one may ask a different question about the same options, so Jeva can reuse their computation while making a fresh decision.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.4, exact reuse",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "The result concerns reuse of computation"
+      },
+      {
+       "label": "Reproducible comparisons",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "docs/runtime.md",
+       "lines": "80",
+       "quote": "Keep full-request response caching distinct from option-memory reuse."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each option's normalized vector and its per-block keys and values are computed once and stored as its memory.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, before Eq. (8)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "An atomic option memory stores both its semantic vector and projected views"
+      },
+      {
+       "label": "prepare_option_cache",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/matrix_decision.py",
+       "lines": "259",
+       "quote": "option_read = F.normalize(u, dim=-1)"
+      },
+      {
+       "label": "prepare_option_cache",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/matrix_decision.py",
+       "lines": "260",
+       "quote": "layer_kv = [block.project_options(option_read) for block in self.blocks]"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "One cache keeps each assembled tuple, the options in order. The other keeps each option's vector, keys, and values, ready for a new combination. Together they are the hybrid cache.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, after Eq. (8)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "the hybrid cache additionally reuses individual options across newly assembled sets"
+      },
+      {
+       "label": "_predict, set cache",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "248",
+       "quote": "self._sets.put(set_key, option_cache)"
+      },
+      {
+       "label": "_predict, option cache",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "240",
+       "quote": "self._options.put(key, memory)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A request with the same ordered tuple hits the set cache; its state is still encoded and the decision still runs.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, after Eq. (8)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "State encoding and decision refinement still execute for every request"
+      },
+      {
+       "label": "_predict, state encoding",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "221",
+       "quote": "c = self.model.encode_state_inputs(self._batch(state_rows))"
+      },
+      {
+       "label": "_predict, decision",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "249",
+       "quote": "out = self.model.decide_from_option_cache(c, option_cache)"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "After a set miss, the options already cached (B and C) are reused and only the missing option (D) is encoded.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "_predict, hybrid lookup",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "231",
+       "quote": "missing[key] = index"
+      },
+      {
+       "label": "_predict, encode missing only",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "236",
+       "quote": "u = self._encode_options([rows[i] for i in indices])"
+      },
+      {
+       "label": "Section 3.4, after Eq. (8)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "the hybrid cache additionally reuses individual options across newly assembled sets"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A new tuple made only of cached options is assembled from stored memories in request order, and nothing is encoded.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "_predict, assemble",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "241",
+       "quote": "option_cache = self.model.assemble_option_memory([resolved[key] for key in keys])"
+      },
+      {
+       "label": "Section 3.4, after Eq. (8)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "Requests gather these entries in their current candidate order"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Cache keys are the tokenized option texts, typed by decision type; changing the weights or tokenizer settings makes reuse invalid, so the caller must clear the caches.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "_predict, cache key",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "217",
+       "quote": "keys = [tuple(row[\"input_ids\"]) for row in rows]"
+      },
+      {
+       "label": "option_text",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/collate.py",
+       "lines": "9",
+       "quote": "Option for {decision_type}: {option}"
+      },
+      {
+       "label": "Appendix B.5, cache identity",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "Changes to model weights or encoder settings require cache invalidation"
+      },
+      {
+       "label": "_predict guard",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "204",
+       "quote": "clear caches after training before reuse"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The bank is bounded by entries and tensor bytes. Use an option and it moves to the safe end. When space runs out, the least recently used one is evicted. A miss pays the option encoding cost again.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BoundedCache.get",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/cache.py",
+       "lines": "17",
+       "quote": "self.entries.move_to_end(key)"
+      },
+      {
+       "label": "BoundedCache.put",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/cache.py",
+       "lines": "28",
+       "quote": "while len(self.entries) > self.max_entries or self.nbytes > self.max_bytes:"
+      },
+      {
+       "label": "BoundedCache.put",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/_runtime/cache.py",
+       "lines": "29",
+       "quote": "popitem(last=False)"
+      },
+      {
+       "label": "_predict, encode missing only",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "src/jeva/inference.py",
+       "lines": "236",
+       "quote": "u = self._encode_options([rows[i] for i in indices])"
+      },
+      {
+       "label": "GPU memory and batching",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "docs/runtime.md",
+       "lines": "68",
+       "quote": "Both caches have entry and tensor-byte caps."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Batch limits bound the rows and padded tokens per encoding batch but do not truncate a single text; decision cost grows linearly with the number of options.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GPU memory and batching",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "docs/runtime.md",
+       "lines": "62",
+       "quote": "that budget is a batching bound, not a chunking or truncation rule"
+      },
+      {
+       "label": "Section 3.4, after Proposition 3",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "$O(L(d^{2}+Kd+df))$ , linear in $K$"
+      },
+      {
+       "label": "Section 3.4, after Proposition 3",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "this does not remove individual-text length limits"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Only candidate computations are cached, never previous answers; each request is still encoded and decided afresh.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, reuse paragraph (Figure 9)",
+       "url": "https://arxiv.org/abs/2610.18773",
+       "quote": "Only candidate computations are cached, never previous answers."
+      },
+      {
+       "label": "Reproducible comparisons",
+       "repo": "LiQiiiii/Jeva@f231c9ac31ba72f2ca4ca8aac662b279f3438fdb",
+       "path": "docs/runtime.md",
+       "lines": "80",
+       "quote": "Keep full-request response caching distinct from option-memory reuse."
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }

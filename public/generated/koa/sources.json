@@ -1,0 +1,1458 @@
+{
+ "version": 1,
+ "slug": "koa",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Trip Through the Onion",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Hello Koa is new Koa(), one app.use function, and app.listen(3000); without its comment it is eight lines.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Readme, Hello Koa",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "Readme.md",
+       "lines": "35",
+       "quote": "const app = new Koa();"
+      },
+      {
+       "label": "Readme, Hello Koa",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "Readme.md",
+       "lines": "42",
+       "quote": "app.listen(3000);"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "listen() creates a Node HTTP server whose request listener is this.callback(), and listen calls callback once.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "listen",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "91",
+       "quote": "const server = createServer(this.callback())"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "callback() composes this.middleware into one function and adds the default 'error' listener when the app has none.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "callback",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "112",
+       "quote": "const fn = this.compose(this.middleware)"
+      },
+      {
+       "label": "callback",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "114",
+       "quote": "if (!this.listenerCount(ERROR_EVENT)) this.on(ERROR_EVENT, this.onerror)"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Then a request actually arrives. Node hands over two raw objects, the incoming message and the server response — and Koa immediately wraps them in a single context.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "http, event 'request'",
+       "url": "https://nodejs.org/api/http.html",
+       "quote": "Emitted each time there is a request"
+      },
+      {
+       "label": "http, event 'request'",
+       "url": "https://nodejs.org/api/http.html",
+       "quote": "request <http.IncomingMessage>"
+      },
+      {
+       "label": "callback, handleRequest",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "117",
+       "quote": "const ctx = this.createContext(req, res)"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "handleRequest sets the status to 404 before any middleware runs, and the docs say 404 is the default when no body is set.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleRequest",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "138",
+       "quote": "res.statusCode = STATUS.notFound"
+      },
+      {
+       "label": "STATUS",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/constants.ts",
+       "lines": "26",
+       "quote": "notFound: 404"
+      },
+      {
+       "label": "Response, status",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/api/response.md",
+       "lines": "143",
+       "quote": "The default status is 404 when no body is set"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Now the descent. The context dives into the outermost ring: the readme's logger, which we add to those eight lines. It notes the time, then calls await next, which passes the request one layer deeper.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Readme, logger middleware",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "Readme.md",
+       "lines": "95",
+       "quote": "const start = Date.now();"
+      },
+      {
+       "label": "composeSlim",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "10",
+       "quote": "const result = dispatch(0)"
+      },
+      {
+       "label": "dispatch(i)",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "22",
+       "quote": "const value = fn ? fn(ctx, dispatch.bind(null, i + 1)) : undefined"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "At the core sits the hello middleware. It sets the body to a friendly string, and setting a body flips the status from four oh four to two hundred, unless you have already set one yourself.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Response, body",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/api/response.md",
+       "lines": "144-145",
+       "quote": "sets the status to 200 unless you already set one"
+      },
+      {
+       "label": "setBodyHeaders",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/response.ts",
+       "lines": "296",
+       "quote": "if (!response._explicitStatus) response.status = STATUS.ok"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "When there is no next middleware, dispatch takes the undefined branch and returns Promise.resolve(undefined), so the innermost promise resolves.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "dispatch(i)",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "22",
+       "quote": "const value = fn ? fn(ctx, dispatch.bind(null, i + 1)) : undefined"
+      },
+      {
+       "label": "dispatch(i)",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "23",
+       "quote": "const pending = Promise.resolve(value)"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "On the way back out, the logger's second half runs. It reads the clock it started earlier and prints the method, the URL, and the elapsed milliseconds.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Readme, logger middleware",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "Readme.md",
+       "lines": "97",
+       "quote": "const ms = Date.now() - start;"
+      },
+      {
+       "label": "Readme, logger middleware",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "Readme.md",
+       "lines": "98",
+       "quote": "${ctx.method} ${ctx.url} - ${ms}ms"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "handleRequest calls respond(ctx) only in the then after the middleware promise resolves, and respond writes a string body with res.end.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleRequest",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "144",
+       "quote": "fnMiddleware(ctx).then(handleResponse).catch"
+      },
+      {
+       "label": "handleRequest",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "139",
+       "quote": "const handleResponse = () => respond(ctx)"
+      },
+      {
+       "label": "respondBody",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "286",
+       "quote": "return res.end(body)"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "No. The timer stops when the chain resolves, and the body is written after that, so a slow stream is not in the number.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleRequest",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "144",
+       "quote": "fnMiddleware(ctx).then(handleResponse).catch"
+      },
+      {
+       "label": "respondBody",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "291",
+       "quote": "return Stream.pipeline(stream, res, err => {"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "use, then compose",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "use() pushes each function onto this.middleware, and callback() folds that array into one function with compose.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "use",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "107",
+       "quote": "this.middleware.push(fn)"
+      },
+      {
+       "label": "callback",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "112",
+       "quote": "const fn = this.compose(this.middleware)"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "use() checks that its argument is a function and then pushes it onto this.middleware; its debug call only logs.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "use",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "105",
+       "quote": "if (typeof fn !== 'function') { throw new TypeError(INVALID_MIDDLEWARE) }"
+      },
+      {
+       "label": "use",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "107",
+       "quote": "this.middleware.push(fn)"
+      },
+      {
+       "label": "use",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "106",
+       "quote": "debug(DEBUG_USE, fn._name || fn.name || UNNAMED_MIDDLEWARE)"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "For anything that is not a function, use() throws a TypeError with the message 'middleware must be a function!' before anything is pushed.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "use",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "105",
+       "quote": "throw new TypeError(INVALID_MIDDLEWARE)"
+      },
+      {
+       "label": "INVALID_MIDDLEWARE",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/constants.ts",
+       "lines": "98",
+       "quote": "INVALID_MIDDLEWARE = 'middleware must be a function!'"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Each use() call appends one function in call order, so three calls leave three functions in registration order, and dispatch(0) runs index 0 first.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "use",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "107",
+       "quote": "this.middleware.push(fn)"
+      },
+      {
+       "label": "composeSlim",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "10",
+       "quote": "const result = dispatch(0)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "listen() calls callback() once, callback() passes this.middleware to compose, and compose returns one function built on dispatch.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "listen",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "91",
+       "quote": "const server = createServer(this.callback())"
+      },
+      {
+       "label": "callback",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "112",
+       "quote": "const fn = this.compose(this.middleware)"
+      },
+      {
+       "label": "compose",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "index.ts",
+       "lines": "47",
+       "quote": "const run = development ? composeDev(funcs) : composeSlim(funcs)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "dispatch(i) is a recursive function that calls middleware[i] with ctx and a next bound to i + 1.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "13",
+       "quote": "function dispatch(i: number): Promise<unknown> {"
+      },
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "22",
+       "quote": "const value = fn ? fn(ctx, dispatch.bind(null, i + 1)) : undefined"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Each middleware is called as fn(ctx, dispatch.bind(null, i + 1)), so next is dispatch bound to the following index.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "22",
+       "quote": "const value = fn ? fn(ctx, dispatch.bind(null, i + 1)) : undefined"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "compose keeps the last index in index, and a call to dispatch with an index it has already entered rejects with the error 'next() called multiple times'.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "9",
+       "quote": "let index = -1"
+      },
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "14",
+       "quote": "const repeated = i <= index"
+      },
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "16",
+       "quote": "Promise.reject(new Error('next() called multiple times'))"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "When i equals middleware.length, fn is next, which is undefined when no outer next was passed, so dispatch returns Promise.resolve(undefined).",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "21",
+       "quote": "const fn = i === middleware.length ? next : middleware[i]"
+      },
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "23",
+       "quote": "const pending = Promise.resolve(value)"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "So the app folds its middleware once, when callback runs. Every request after that reuses the same folded function, starting at dispatch zero.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "callback",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "112",
+       "quote": "const fn = this.compose(this.middleware)"
+      },
+      {
+       "label": "callback",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "119",
+       "quote": "return this.handleRequest(ctx, fn)"
+      },
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "10",
+       "quote": "const result = dispatch(0)"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "Each middleware's code runs in two halves, before and after its await next(), as the readme's logger does.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Readme, logger middleware",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "Readme.md",
+       "lines": "95",
+       "quote": "const start = Date.now();"
+      },
+      {
+       "label": "Readme, logger middleware",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "Readme.md",
+       "lines": "97",
+       "quote": "const ms = Date.now() - start;"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Double Pass",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "Koa's own test suite runs this program, written there with then instead of await. Middleware one pushes one, waits for next, then pushes four. Middleware two pushes two, waits, then pushes three.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "should work with default compose",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/application/compose.test.ts",
+       "lines": "22",
+       "quote": "return next().then(() => {"
+      },
+      {
+       "label": "should work with default compose",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/application/compose.test.ts",
+       "lines": "31",
+       "quote": "assert.deepStrictEqual(calls, [1, 2, 3, 4])"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Await doesn't just call the next function. It pauses this one mid sentence and parks the rest of it. Everything after the await stands still while the promise it waits for is pending.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "await, MDN",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await",
+       "quote": "Using await pauses the execution of its surrounding async function until the promise is settled"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Calling next() runs dispatch(i + 1) synchronously, which calls the next middleware up to its first await, so the second middleware runs its first half right away.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "22",
+       "quote": "const value = fn ? fn(ctx, dispatch.bind(null, i + 1)) : undefined"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "With two middleware, dispatch(2) has i equal to middleware.length, so it returns Promise.resolve(undefined) with no function to call.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "21",
+       "quote": "const fn = i === middleware.length ? next : middleware[i]"
+      },
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "23",
+       "quote": "const pending = Promise.resolve(value)"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "When the awaited promise settles, the await expression resumes, and the test records push 3 before push 4.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "await, MDN",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await",
+       "quote": "When execution resumes, the value of the await expression becomes that of the fulfilled promise"
+      },
+      {
+       "label": "should work with default compose",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/application/compose.test.ts",
+       "lines": "23",
+       "quote": "calls.push(3)"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Then middleware one wakes and finishes: push four. The tape reads one, two, three, four. The middleware that went in first comes out last, like nested function calls unwinding.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "should work with default compose",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/application/compose.test.ts",
+       "lines": "16",
+       "quote": "calls.push(4)"
+      },
+      {
+       "label": "should work with default compose",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/application/compose.test.ts",
+       "lines": "31",
+       "quote": "assert.deepStrictEqual(calls, [1, 2, 3, 4])"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The readme's logger reads Date.now() before next(), awaits next(), then computes ms = Date.now() - start.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Readme, logger middleware",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "Readme.md",
+       "lines": "95",
+       "quote": "const start = Date.now();"
+      },
+      {
+       "label": "Readme, logger middleware",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "Readme.md",
+       "lines": "97",
+       "quote": "const ms = Date.now() - start;"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Koa only warns about it in development. Without that await, the response can be sent before the rest of the chain has run.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "composeDev",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "53",
+       "quote": "You are probably missing an await or return"
+      },
+      {
+       "label": "compose",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "index.ts",
+       "lines": "47",
+       "quote": "const run = development ? composeDev(funcs) : composeSlim(funcs)"
+      },
+      {
+       "label": "handleRequest",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "144",
+       "quote": "fnMiddleware(ctx).then(handleResponse).catch"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "The readme says middleware performs actions downstream and then filters and manipulates the response upstream.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Readme, intro",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "Readme.md",
+       "lines": "11",
+       "quote": "perform actions downstream then filter and manipulate the response upstream"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "The outermost middleware's second half runs last, and the default error handler is a try-catch at the very beginning of the chain.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Default Error Handler",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/error-handling.md",
+       "lines": "21",
+       "quote": "The default error handler is essentially a"
+      },
+      {
+       "label": "Default Error Handler",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/error-handling.md",
+       "lines": "22",
+       "quote": "the very beginning of the middleware chain"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "One Object, Four Handles",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Node emits 'request' with an IncomingMessage and a ServerResponse for each request, and Koa creates a new context for each one.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "http, event 'request'",
+       "url": "https://nodejs.org/api/http.html",
+       "quote": "Emitted each time there is a request"
+      },
+      {
+       "label": "http, event 'request'",
+       "url": "https://nodejs.org/api/http.html",
+       "quote": "response <http.ServerResponse>"
+      },
+      {
+       "label": "handleRequest, createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "117",
+       "quote": "const ctx = this.createContext(req, res)"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The factory is called create context. It stamps three new objects per request, each created off a prototype, a shared template the app has held since boot: a context, a request, and a response.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "160",
+       "quote": "const context = createObject(this.context)"
+      },
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "161",
+       "quote": "const request = createObject(this.request)"
+      },
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "163",
+       "quote": "const response = createObject(this.response)"
+      },
+      {
+       "label": "constructor",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "72",
+       "quote": "this.context = createObject(context)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "createObject is Object.create, so each per-request object starts empty and reads missing properties from its prototype; nothing is copied.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "createObject",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/utils.ts",
+       "lines": "12",
+       "quote": "} = Object.create"
+      },
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "160",
+       "quote": "const context = createObject(this.context)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "createContext gives the context the app and both raw objects, and gives the request and response pointers to each other and to the context.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "165",
+       "quote": "context.app = request.app = response.app = this"
+      },
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "166",
+       "quote": "context.req = request.req = response.req = req"
+      },
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "169",
+       "quote": "request.response = response"
+      },
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "168",
+       "quote": "request.ctx = response.ctx = context"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "By the time your middleware sees it, the context, request and response reach each other in one hop. Each reaches the raw pair too, but the raw pair has no way back. You hold one handle: ctx.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "166",
+       "quote": "context.req = request.req = response.req = req"
+      },
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "168",
+       "quote": "request.ctx = response.ctx = context"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "ctx.state is a fresh empty object for each request, which the docs recommend for passing data through middleware, and ctx.originalUrl copies req.url before anything rewrites it.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "172",
+       "quote": "context.state = {} as State"
+      },
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "171",
+       "quote": "context.originalUrl = request.originalUrl = req.url"
+      },
+      {
+       "label": "ctx.state",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/api/context.md",
+       "lines": "55",
+       "quote": "The recommended namespace for passing information through middleware and to your frontend views"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "But ctx has a second trick: delegation. Most of what you touch on it doesn't live there at all. Forty seven names are forwarded: twenty nine to the request, eighteen to the response.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "applyDelegates",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "79",
+       "quote": "applyDelegates(REQUEST_DELEGATES)"
+      },
+      {
+       "label": "applyDelegates",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "78",
+       "quote": "applyDelegates(RESPONSE_DELEGATES)"
+      },
+      {
+       "label": "Context, delegation",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/api/context.md",
+       "lines": "22",
+       "quote": "Many of the context's accessors and methods simply delegate to their"
+      },
+      {
+       "label": "constants.ts, RESPONSE_DELEGATES: 9 + 7 + 2 = 18",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/constants.ts",
+       "lines": "124-126",
+       "quote": "methods: ['attachment', 'redirect', 'remove', 'vary', 'has', 'set', 'append', 'flushHeaders', 'back'],\n  accessors: ['status', 'message', 'body', 'length', 'type', 'lastModified', 'etag'],\n  getters: ['headerSent', 'writable']"
+      },
+      {
+       "label": "constants.ts, REQUEST_DELEGATES: 6 + 9 + 14 = 29",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/constants.ts",
+       "lines": "131-136",
+       "quote": "methods: ['acceptsLanguages', 'acceptsEncodings', 'acceptsCharsets', 'accepts', 'get', 'is'],\n  accessors: ['querystring', 'idempotent', 'socket', 'search', 'method', 'query', 'path', 'url', 'accept'],\n  getters: [\n    'origin', 'href', 'subdomains', 'protocol', 'host', 'hostname', 'URL',\n    'header', 'headers', 'secure', 'stale', 'fresh', 'ips', 'ip'\n  ]"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "path, query and method are request accessors, so ctx.path, ctx.query and ctx.method forward to ctx.request.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "REQUEST_DELEGATES",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/constants.ts",
+       "lines": "132",
+       "quote": "accessors: ['querystring', 'idempotent', 'socket', 'search', 'method', 'query', 'path', 'url', 'accept']"
+      },
+      {
+       "label": "REQUEST_DELEGATES",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/constants.ts",
+       "lines": "130",
+       "quote": "target: 'request'"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "body, status and set are response members, so ctx.body, ctx.status and ctx.set forward to ctx.response.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "RESPONSE_DELEGATES",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/constants.ts",
+       "lines": "125",
+       "quote": "accessors: ['status', 'message', 'body', 'length', 'type', 'lastModified', 'etag']"
+      },
+      {
+       "label": "RESPONSE_DELEGATES",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/constants.ts",
+       "lines": "124",
+       "quote": "methods: ['attachment', 'redirect', 'remove', 'vary', 'has', 'set', 'append', 'flushHeaders', 'back']"
+      },
+      {
+       "label": "RESPONSE_DELEGATES",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/constants.ts",
+       "lines": "123",
+       "quote": "target: 'response'"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "ctx.body is delegated to response.body, whose setter sets the status to 200 unless a status was already set.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "RESPONSE_DELEGATES",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/constants.ts",
+       "lines": "125",
+       "quote": "accessors: ['status', 'message', 'body', 'length', 'type', 'lastModified', 'etag']"
+      },
+      {
+       "label": "body setter",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/response.ts",
+       "lines": "79",
+       "quote": "set body (val: unknown) {"
+      },
+      {
+       "label": "setBodyHeaders",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/response.ts",
+       "lines": "296",
+       "quote": "if (!response._explicitStatus) response.status = STATUS.ok"
+      },
+      {
+       "label": "Response, body",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/api/response.md",
+       "lines": "144-145",
+       "quote": "sets the status to 200 unless you already set one"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "Each request gets its own fresh web. But decorate app.context once and every context inherits it, and an object stored there is shared: put one user's name in it, and the next request can read it.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "160",
+       "quote": "const context = createObject(this.context)"
+      },
+      {
+       "label": "should merge properties",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/application/context.test.ts",
+       "lines": "10",
+       "quote": "app1.context.msg = 'hello'"
+      },
+      {
+       "label": "should merge properties",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/application/context.test.ts",
+       "lines": "13",
+       "quote": "it('should merge properties', () => {"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "One request, four handles: the context, its two wrappers, and the raw pair underneath. Next, we break something — and watch the onion save us.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "163",
+       "quote": "const response = createObject(this.response)"
+      },
+      {
+       "label": "createContext",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "166",
+       "quote": "context.req = request.req = response.req = req"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Errors Ride the Way Back Out",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Koa's onerror test sets ctx.body to 'something else', then calls ctx.throw(418, 'boom').",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "onerror test",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/context/onerror.test.ts",
+       "lines": "34",
+       "quote": "ctx.body = 'something else'"
+      },
+      {
+       "label": "onerror test",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/context/onerror.test.ts",
+       "lines": "36",
+       "quote": "ctx.throw(418, 'boom')"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "composeSlim turns a synchronous throw into Promise.reject(err), and an await throws a rejected value, so a rejection climbs up through each paused await.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "composeSlim, dispatch",
+       "repo": "koajs/compose@6a262b259f72c0b51a83a9f432f6f4ebb86ccae7",
+       "path": "dispatch.ts",
+       "lines": "26",
+       "quote": "const rejected = Promise.reject(err)"
+      },
+      {
+       "label": "await, MDN",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await",
+       "quote": "If the promise is rejected, the await expression throws the rejected value"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Async middleware can try-catch next, and an error that is caught and not thrown again is not passed to the app's error listener.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Try-Catch",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/error-handling.md",
+       "lines": "5",
+       "quote": "Using async functions means that you can try-catch"
+      },
+      {
+       "label": "The Error Event",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/error-handling.md",
+       "lines": "58",
+       "quote": "and not thrown again, it will not be passed to the error"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "At the very rim sits a net. For each request, Koa chains a then for success — and a catch that routes every escaped error into ctx onerror.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleRequest",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "144",
+       "quote": "fnMiddleware(ctx).then(handleResponse).catch"
+      },
+      {
+       "label": "handleRequest",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "146",
+       "quote": "const handled: unknown = ctx.onerror(reason ?? normalizeError(reason))"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The first thing onerror does is tell the app. It emits an error event. Your listener hears every error that escapes the stack; the default logger skips 404s and exposed errors, like this one.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "onerror",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "46",
+       "quote": "this.app.emit(ERROR_EVENT, err, this)"
+      },
+      {
+       "label": "default onerror",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "179",
+       "quote": "if (err.status === STATUS.notFound || err.expose) return"
+      },
+      {
+       "label": "The Error Event",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/error-handling.md",
+       "lines": "56",
+       "quote": "Error listeners receive all errors that make their"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "onerror removes every header already set on the response, using getHeaderNames and removeHeader, and the tests check that Vary and X-CSRF-Token are gone.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "setErrorHeaders",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "93",
+       "quote": "res.getHeaderNames().forEach(name => res.removeHeader(name))"
+      },
+      {
+       "label": "onerror test",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/context/onerror.test.ts",
+       "lines": "50",
+       "quote": "ctx.set('Vary', 'Accept-Encoding')"
+      },
+      {
+       "label": "onerror test",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/context/onerror.test.ts",
+       "lines": "63",
+       "quote": "hasOwnProperty.call(res.headers, 'vary'), false"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The error's own headers are applied too, except content type and content length, which Koa makes itself. The type becomes plain text and the status is the error's own: four eighteen.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "setErrorHeaders",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "98",
+       "quote": "const headers = err.headers || {}"
+      },
+      {
+       "label": "setErrorHeaders",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "104",
+       "quote": "ctx.type = BODY_TYPE.text"
+      },
+      {
+       "label": "onerror",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "52",
+       "quote": "const status = knownStatus ? code : STATUS.internalServerError"
+      },
+      {
+       "label": "onerror test",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/context/onerror.test.ts",
+       "lines": "76",
+       "quote": "status: 418,"
+      },
+      {
+       "label": "Default Error Handler",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/error-handling.md",
+       "lines": "31",
+       "quote": "applies err.headers except for Content-Type and Content-Length"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "onerror replaces the body with err.message when err.expose is set, which ctx.throw sets, and the test expects 418 with the body boom.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "onerror",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "53",
+       "quote": "const msg = err.expose ? err.message : statuses.message[status]"
+      },
+      {
+       "label": "onerror",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "59",
+       "quote": "else this.res.end(msg)"
+      },
+      {
+       "label": "ctx.throw",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/api/context.md",
+       "lines": "116",
+       "quote": "Note that these are user-level errors and are flagged with"
+      },
+      {
+       "label": "ctx.throw",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/api/context.md",
+       "lines": "117",
+       "quote": "meaning the messages are appropriate for"
+      },
+      {
+       "label": "onerror test",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "tests/unit/context/onerror.test.ts",
+       "lines": "23",
+       "quote": ".expect(418, 'boom')"
+      },
+      {
+       "label": "onerror",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "52",
+       "quote": "const status = knownStatus ? code : STATUS.internalServerError"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "That's scenario one: the default handler, a try catch around the whole onion. Scenario two: catch it yourself and shape the reply.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Default Error Handler",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/error-handling.md",
+       "lines": "25",
+       "quote": "However, the default error handler is good enough for"
+      },
+      {
+       "label": "Default Error Handler",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/error-handling.md",
+       "lines": "22",
+       "quote": "the very beginning of the middleware chain"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "The docs' own pattern is a try/catch around await next at the start of the chain that sets ctx.status and ctx.body.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Default Error Handler",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/error-handling.md",
+       "lines": "44",
+       "quote": "ctx.status = err.statusCode || err.status || 500;"
+      },
+      {
+       "label": "Default Error Handler",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/error-handling.md",
+       "lines": "22",
+       "quote": "the very beginning of the middleware chain"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "An error that is caught and not rethrown never reaches the app's error listener, according to the docs.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The Error Event",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "docs/error-handling.md",
+       "lines": "58",
+       "quote": "and not thrown again, it will not be passed to the error"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "One edge case: if headers already left the socket, there is nothing left to rewrite. Onerror marks the error as header sent, emits the event, and backs off. A response still unfinished is then destroyed.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "onerror",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "45",
+       "quote": "if (headerSent) err.headerSent = true"
+      },
+      {
+       "label": "onerror",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/context.ts",
+       "lines": "47",
+       "quote": "if (headerSent) return"
+      },
+      {
+       "label": "handleRequest",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "148",
+       "quote": "const unfinished = headersSent && !res.writableEnded && ctx.respond !== false"
+      }
+     ]
+    },
+    {
+     "id": "c5-12",
+     "claim": "handleRequest's catch means every rejection reaches ctx.onerror, and a chain that resolves goes on to respond(ctx).",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleRequest",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "144",
+       "quote": "fnMiddleware(ctx).then(handleResponse).catch"
+      },
+      {
+       "label": "handleRequest",
+       "repo": "koajs/koa@9b54e65a98baee24d52a6c3b59b672b0b5f28504",
+       "path": "src/application.ts",
+       "lines": "139",
+       "quote": "const handleResponse = () => respond(ctx)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

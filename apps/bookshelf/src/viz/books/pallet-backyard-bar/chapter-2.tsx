@@ -66,9 +66,9 @@ function buildScene() {
   const go = (v: View, at: number, dur: number) => tl.tween(view, v, { at, dur, ease: ease.move });
 
   // line 0: look straight down
-  go(VA, voice.on(0, 'straight') - 0.1, 1.8);
+  go(VA, voice.on(0, 'bar from above') - 0.1, 1.8);
   const above = ch('above');
-  up(above, voice.on(0, 'down'), 0.6);
+  up(above, voice.on(0, 'above'), 0.6);
   up(above, voice.end(0) + 0.3, 0.5, 0);
   const r47a = ch('r47a');
   up(r47a, voice.on(0, 'long bar'), 0.9, 1, ease.draw);
@@ -783,7 +783,7 @@ export function Render({ s }: { s: SceneState }) {
             <Txt x={1060} y={130} size={34} o={ang}>wings at right angles</Txt>
             <Txt x={1060} y={180} size={34} color={AMBER_TEXT} o={tw}>the push has to</Txt>
             <Txt x={1060} y={220} size={34} color={AMBER_TEXT} o={tw}>twist the whole U</Txt>
-            <Txt x={1060} y={290} size={36} weight={700} color={KEEP} o={greenW}>they keep it upright</Txt>
+            <Txt x={1060} y={290} size={36} weight={700} color={KEEP} o={greenW}>they are its feet</Txt>
           </g>
         );
       })()}

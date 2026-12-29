@@ -96,17 +96,22 @@
     },
     {
      "id": "c1-8",
-     "claim": "A single 48GB GPU can fine-tune a 65B model while the pretrained weights stay frozen and only small adapters are trained.",
+     "claim": "QLoRA fine-tunes a 65B model on one 48 GB GPU: the pretrained weights stay frozen in 4 bits, and only low-rank adapters are trained.",
      "caption": 8,
-     "status": "paraphrase",
+     "status": "verified",
      "sources": [
       {
-       "label": "Abstract",
+       "label": "QLoRA, abstract",
        "url": "https://arxiv.org/abs/2305.14314",
        "quote": "finetune a 65B parameter model on a single 48GB GPU"
       },
       {
-       "label": "Abstract",
+       "label": "QLoRA, abstract",
+       "url": "https://arxiv.org/abs/2305.14314",
+       "quote": "QLoRA backpropagates gradients through a frozen, 4-bit quantized pretrained language model into Low Rank Adapters (LoRA)."
+      },
+      {
+       "label": "LoRA, abstract",
        "url": "https://arxiv.org/abs/2106.09685",
        "quote": "which freezes the pre-trained model weights and injects trainable rank decomposition matrices"
       }
@@ -114,7 +119,7 @@
     },
     {
      "id": "c1-9",
-     "claim": "Low rank adaptation is a bet about geometry: the change a task needs lives in a thin slice of weight space. On this matrix: seven percent error for half the storage. At scale, four tenths of a percent.",
+     "claim": "Low rank adaptation is a bet about geometry: a task needs only a thin slice of weight space. On this matrix: seven percent error for half the storage. At scale, rank eight stores four tenths of a percent.",
      "caption": 9,
      "status": "verified",
      "sources": [
@@ -138,7 +143,7 @@
    "claims": [
     {
      "id": "c2-0",
-     "claim": "A big model looks at a photo of a dog and answers with a distribution. At normal temperature the answer looks like certainty: dog, seventy seven percent, everything else crumbs.",
+     "claim": "What can a fine-tune aim at? A bigger model's answers. Shown a photo of a dog, it gives a distribution. At normal temperature that looks like certainty: dog, seventy seven percent, everything else crumbs.",
      "caption": 0,
      "status": "verified",
      "sources": [
@@ -174,9 +179,9 @@
     },
     {
      "id": "c2-2",
-     "claim": "The relative probabilities a teacher gives to wrong answers show how it generalizes: which classes resemble the photo and which do not.",
+     "claim": "This is the dark knowledge. The teacher is not just saying dog. It is saying how much this dog resembles a wolf, and how little it resembles a toaster.",
      "caption": 2,
-     "status": "paraphrase",
+     "status": "verified",
      "sources": [
       {
        "label": "Introduction",
@@ -213,7 +218,7 @@
     },
     {
      "id": "c2-6",
-     "claim": "Soft targets carry more information per case than hard labels. In the paper's MNIST run, a small net trained on labels alone made 146 errors and one trained on soft targets made 74.",
+     "claim": "One number per example versus a full distribution per example. On handwritten digits, the paper's smaller net made 146 test errors on labels alone, and 74 when it also had to match the teacher's soft targets.",
      "caption": 6,
      "status": "verified",
      "sources": [
@@ -231,6 +236,11 @@
        "label": "Section 3, MNIST",
        "url": "https://arxiv.org/abs/1503.02531",
        "quote": "it achieved 74 test errors"
+      },
+      {
+       "label": "Distilling the Knowledge in a Neural Network",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "smaller net with two hidden layers of 800 rectified"
       }
      ]
     },
@@ -259,6 +269,19 @@
    "title": "Quantization",
    "claims": [
     {
+     "id": "c3-1",
+     "claim": "Quantization shrinks the model by allowing fewer positions. Eight bits buys you two hundred fifty six codes, and this scheme uses two hundred fifty five of them — a fine comb laid over the line.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, quantization scheme",
+       "url": "https://arxiv.org/abs/1712.05877",
+       "quote": "$n=2^{8}=256$ for 8 bit quantization"
+      }
+     ]
+    },
+    {
      "id": "c3-2",
      "claim": "Each weight is rounded to the nearest allowed value, so the error per weight is at most half a step.",
      "caption": 2,
@@ -268,6 +291,19 @@
        "label": "Section 2, quantization scheme",
        "url": "https://arxiv.org/abs/1712.05877",
        "quote": "$\\lfloor\\cdot\\rceil$ denotes rounding to the nearest integer"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Now get greedy. Four bits: sixteen codes for the whole line, and this symmetric version uses fifteen. The comb loses most of its teeth, the snaps get long, and the same weights land far from home.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, quantization scheme",
+       "url": "https://arxiv.org/abs/1712.05877",
+       "quote": "$n=2^{8}=256$ for 8 bit quantization"
       }
      ]
     },
@@ -286,7 +322,7 @@
     },
     {
      "id": "c3-7",
-     "claim": "Block-wise quantization isolates outliers, and keeping outliers in higher precision preserves them. The 0.0032 to 0.0108 rise is a ratio of 3.4, so one outlier more than triples the others' error.",
+     "claim": "One number more than triples the error of the other two hundred fifty five, from zero point zero zero three to zero point zero one one. So serious schemes quantize block by block, or carry outliers in sixteen bits.",
      "caption": 7,
      "status": "verified",
      "sources": [
@@ -309,7 +345,7 @@
     },
     {
      "id": "c3-8",
-     "claim": "Quantization is a bargain: four times smaller than thirty two bit, about twice as fast on large matrix multiplications, paid in rounding noise you can measure. The craft is where the comb is fine.",
+     "claim": "Quantization is a bargain: four times smaller than thirty two bit, about twice as fast as sixteen bit on large matrix multiplications, paid in rounding noise you can measure. The craft is where the comb is fine.",
      "caption": 8,
      "status": "verified",
      "sources": [
@@ -377,9 +413,9 @@
     },
     {
      "id": "c4-5",
-     "claim": "Catastrophic forgetting when training on a new task is widely believed to be a serious problem for neural networks. Calling it the central hazard is the book's judgment.",
+     "claim": "This is catastrophic forgetting, a well known hazard of fine-tuning. In this toy run, nothing protected the units that drew the old wave, so training reused them to draw the new one.",
      "caption": 5,
-     "status": "paraphrase",
+     "status": "verified",
      "sources": [
       {
        "label": "Abstract",
@@ -413,24 +449,19 @@
     },
     {
      "id": "c4-7",
-     "claim": "In Rolnick et al.'s runs, a 75-25 new-to-replay mix scores almost as well as 50-50 (30.28 against 31.40 on the first column) and far better than sequential training with no replay (17.99). A quarter replay share keeps most of the benefit.",
+     "claim": "The losses come from this book's own small run: with one old example for every three new ones, task A ends at 0.009 and task B at 0.006. Rolnick et al. tried the same mix on agents: their table gives a mean score of 30.28 with a quarter of replay and 17.99 without it.",
      "caption": 7,
-     "status": "inferred",
+     "status": "paraphrase",
      "sources": [
       {
-       "label": "Table, CLEAR mixture ratios",
+       "label": "Experience Replay for Continual Learning, a quarter replay",
        "url": "https://arxiv.org/abs/1811.11682",
-       "quote": "| CLEAR, 75-25 new-replay | 30.28 | 7.83 | 17.86 |"
+       "quote": "CLEAR, 75-25 new-replay | 30.28"
       },
       {
-       "label": "Table, CLEAR mixture ratios",
+       "label": "Experience Replay for Continual Learning, no replay",
        "url": "https://arxiv.org/abs/1811.11682",
-       "quote": "| CLEAR (50-50 new-replay) | 31.40 | 8.00 | 18.13 |"
-      },
-      {
-       "label": "Table, sequential baseline",
-       "url": "https://arxiv.org/abs/1811.11682",
-       "quote": "| Sequential (no CLEAR) | 17.99 | 5.01 | 10.87 |"
+       "quote": "Sequential (no CLEAR) | 17.99"
       }
      ]
     },

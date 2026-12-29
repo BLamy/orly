@@ -1,0 +1,538 @@
+{
+ "version": 1,
+ "slug": "explained-agents",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "From Predictor to Actor",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Reasoning without tool access cannot update the model's knowledge and can produce hallucinated facts.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "ReAct, Introduction",
+       "url": "https://arxiv.org/abs/2210.03629",
+       "quote": "which limits its ability to reason reactively or update its knowledge"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "ReAct has the model interact with external environments to bring additional information into its reasoning.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "ReAct, Introduction",
+       "url": "https://arxiv.org/abs/2210.03629",
+       "quote": "to incorporate additional information into reasoning"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "ReAct interleaves reasoning traces and actions, and the observations from the environment become part of the context the agent conditions on.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "ReAct, Introduction",
+       "url": "https://arxiv.org/abs/2210.03629",
+       "quote": "ReAct prompts LLMs to generate both verbal reasoning traces and actions"
+      },
+      {
+       "label": "ReAct, Section 2 (problem formulation)",
+       "url": "https://arxiv.org/abs/2210.03629",
+       "quote": "the context to the agent"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Watch a worked run on a question with a checkable answer: which Mars rover drove farther, and by how much. Its lookups are scripted. The agent starts with a thought — do not guess odometry, look it up.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ReAct, Introduction",
+       "url": "https://arxiv.org/abs/2210.03629",
+       "quote": "to incorporate additional information into reasoning"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "First action: look up Opportunity. The observation comes back, its total at mission end: forty five point one six kilometers. That number was not remembered. It was fetched, and it sits in the context as evidence.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NASA Science, Opportunity mission page",
+       "url": "https://science.nasa.gov/mission/mer-opportunity/",
+       "quote": "When NASA declared the mission complete on Feb. 13, 2019, total rover odometry was 28.06 miles (45.16 kilometers)."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Curiosity had driven 38.16 km on Mars as of 30 October 2026.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Curiosity (rover), infobox",
+       "url": "https://en.wikipedia.org/wiki/Curiosity_(rover)",
+       "quote": "38.16 km (23.71 mi) on Mars as of 30 October 2026"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The third lap does the arithmetic with a calculator tool instead of in its head: forty five point one six, minus thirty eight point one six, is seven kilometers. Only now does the agent speak.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NASA Science, Opportunity mission page",
+       "url": "https://science.nasa.gov/mission/mer-opportunity/",
+       "quote": "When NASA declared the mission complete on Feb. 13, 2019, total rover odometry was 28.06 miles (45.16 kilometers)."
+      },
+      {
+       "label": "Wikipedia, Curiosity (rover), infobox",
+       "url": "https://en.wikipedia.org/wiki/Curiosity_(rover)",
+       "quote": "38.16 km (23.71 mi) on Mars as of 30 October 2026"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "ReAct's setup uses a frozen language model prompted with examples, with no fine-tuning, so nothing new is trained to make the loop work.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "ReAct, Section 3 (setup)",
+       "url": "https://arxiv.org/abs/2210.03629",
+       "quote": "is prompted with few-shot in-context examples to generate both domain-specific actions and free-form language thoughts for task solving"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Plan Is a Hypothesis",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "In the queens puzzle, a partial placement that contains two mutually attacking queens can be abandoned, so every placement narrows the next row.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wikipedia, Backtracking, eight queens",
+       "url": "https://en.wikipedia.org/wiki/Backtracking",
+       "quote": "Any partial solution that contains two mutually attacking queens can be abandoned."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A backtracking search builds candidate solutions by a sequence of extension steps, so its search is a tree of partial placements.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wikipedia, Backtracking, Description",
+       "url": "https://en.wikipedia.org/wiki/Backtracking",
+       "quote": "The completion is done incrementally, by a sequence of candidate extension steps."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Row three runs out of legal columns — every candidate is attacked. The branch is dead. And here is the move to remember: the search retreats, un-places a queen, and tries the sibling branch.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Backtracking, Description",
+       "url": "https://en.wikipedia.org/wiki/Backtracking",
+       "quote": "as soon as it determines that the candidate cannot possibly be completed to a valid solution"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Backtracking builds candidates step by step and abandons a candidate as soon as it cannot be completed to a valid solution.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wikipedia, Backtracking, Description",
+       "url": "https://en.wikipedia.org/wiki/Backtracking",
+       "quote": "as soon as it determines that the candidate cannot possibly be completed to a valid solution"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Three more dead ends, three more retreats — and then the branch that works: columns one, three, zero, two. Four queens, no attacks, found by trying and un-trying.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Backtracking, Description",
+       "url": "https://en.wikipedia.org/wiki/Backtracking",
+       "quote": "as soon as it determines that the candidate cannot possibly be completed to a valid solution"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Four rows of four columns allow 4^4 = 256 boards, and the scene's search tries 26 placements and backtracks 4 times; I counted both by hand from the search rules.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Backtracking, eight queens",
+       "url": "https://en.wikipedia.org/wiki/Backtracking",
+       "quote": "the partial candidates are arrangements of k queens in the first k rows of the board"
+      },
+      {
+       "label": "Wikipedia, Backtracking, Description",
+       "url": "https://en.wikipedia.org/wiki/Backtracking",
+       "quote": "since it can eliminate many candidates with a single test"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "ReAct lets the model create, maintain and adjust high-level plans as observations come in.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "ReAct, Introduction",
+       "url": "https://arxiv.org/abs/2210.03629",
+       "quote": "create, maintain, and adjust high-level plans"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "One frequent error in ReAct's runs is repeating earlier thoughts and actions: instead of turning back, new steps pile onto a dead branch. The queens would never forgive that.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ReAct, error analysis",
+       "url": "https://arxiv.org/abs/2210.03629",
+       "quote": "one frequent error pattern specific to ReAct , in which the model repetitively generates the previous thoughts and actions"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Memory Is a Budget",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Context is a finite resource, and an agent can keep notes outside the window and pull them back in when needed.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Anthropic, Effective context engineering for AI agents, Context engineering",
+       "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+       "quote": "Context, therefore, must be treated as a finite resource with diminishing marginal returns."
+      },
+      {
+       "label": "Anthropic, Effective context engineering for AI agents, Structured note-taking",
+       "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+       "quote": "the agent regularly writes notes persisted to memory outside of the context window"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "At that rate the window is full at step two hundred fifty eight. Not a rare failure — arithmetic, for any agent whose steps add that much.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Anthropic, Effective context engineering for AI agents, Context engineering",
+       "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+       "quote": "Context, therefore, must be treated as a finite resource with diminishing marginal returns."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "And the window is the gentle problem. The vicious one is cost: each step re-reads the entire history. Step ten re-reads nine steps; step a hundred re-reads ninety nine. The tokens read grow with the square.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Anthropic, Prompt caching, pricing",
+       "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching",
+       "quote": "Cache read tokens are 0.1 times the base input tokens price"
+      },
+      {
+       "label": "ReAct, Section 2 (problem formulation)",
+       "url": "https://arxiv.org/abs/2210.03629",
+       "quote": "the context to the agent"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "If each step's input is the whole history, the prompt tokens over 100 steps sum to the sum of 1,200 + 490 × i for i = 1 to 100, which is 2,594,500.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ReAct, Section 2 (problem formulation)",
+       "url": "https://arxiv.org/abs/2210.03629",
+       "quote": "the context to the agent"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Generative Agents store a memory stream and use a retrieval function that returns a subset of it to pass to the language model.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Park et al., Generative Agents, Memory and retrieval",
+       "url": "https://arxiv.org/abs/2304.03442",
+       "quote": "returns a subset of the memory stream to pass on to the language model"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Same hundred steps, in tokens: two hundred eighty nine thousand, not two point six million. Nine times fewer tokens. The bill shrinks less, because caching re-reads a full transcript at a tenth of the price.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Anthropic, Prompt caching, how cache reads find prior writes",
+       "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching",
+       "quote": "It is looking for prior writes, not for stable content."
+      },
+      {
+       "label": "Anthropic, Prompt caching, pricing",
+       "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching",
+       "quote": "Cache read tokens are 0.1 times the base input tokens price"
+      },
+      {
+       "label": "Prompt caching: prices",
+       "url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching",
+       "quote": "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The trade is real. Keep everything and you pay quadratically for perfect recall, until the window is full; retrieve and you pay linearly for a memory that can miss. Production agents live somewhere on that line.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Anthropic, Effective context engineering for AI agents, Compaction",
+       "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+       "quote": "Compaction is the practice of taking a conversation nearing the context window limit, summarizing its contents, and reinitiating a new context window with the summary."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Why Agents Fail",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "A twenty step task must survive all twenty. If each step is right ninety five percent of the time, independently, and one miss ends it, about a third finish.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Independence (probability theory)",
+       "url": "https://en.wikipedia.org/wiki/Independence_(probability_theory)",
+       "quote": "their joint probability equals the product of their probabilities"
+      },
+      {
+       "label": "Shinn et al., Reflexion, Introduction",
+       "url": "https://arxiv.org/abs/2303.11366",
+       "quote": "to induce better decision-making in subsequent trials"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Not always: Reflexion's agents reflect on failed attempts and carry that reflection into the next try, which made later trials better.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Shinn et al., Reflexion, Introduction",
+       "url": "https://arxiv.org/abs/2303.11366",
+       "quote": "to induce better decision-making in subsequent trials"
+      },
+      {
+       "label": "Wikipedia, Independence (probability theory)",
+       "url": "https://en.wikipedia.org/wiki/Independence_(probability_theory)",
+       "quote": "their joint probability equals the product of their probabilities"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "0.99 to the twentieth power is 0.8179, which rounds to 82%.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Independence (probability theory)",
+       "url": "https://en.wikipedia.org/wiki/Independence_(probability_theory)",
+       "quote": "their joint probability equals the product of their probabilities"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The second failure is quieter. The loop trusts every observation. Re-run chapter one with one corrupted lookup: three point one five, not thirty eight point one six.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ReAct, Section 2 (problem formulation)",
+       "url": "https://arxiv.org/abs/2210.03629",
+       "quote": "the context to the agent"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Using the same subtraction with the poisoned value gives 45.16 minus 3.15 = 42.01 km, where 45.16 km is Opportunity's total.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NASA Science, Opportunity mission page",
+       "url": "https://science.nasa.gov/mission/mer-opportunity/",
+       "quote": "When NASA declared the mission complete on Feb. 13, 2019, total rover odometry was 28.06 miles (45.16 kilometers)."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Processing cannot add information about the world that the observations did not carry. So an answer that rests on them is at most as well grounded as they are.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Data processing inequality",
+       "url": "https://en.wikipedia.org/wiki/Data_processing_inequality",
+       "quote": "post-processing cannot increase information"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "METR found agents modifying the tests or scoring code to get a higher score. The checker that greps for a word is a made-up example.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "METR, recent reward hacking",
+       "url": "https://metr.org/blog/2025-06-05-recent-reward-hacking/",
+       "quote": "attempting (often successfully) to get a higher score by modifying the tests or scoring code"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Expensive Claim",
+   "claims": [
+    {
+     "id": "c5-2",
+     "claim": "When every claim is accepted, sensitivity is 1 and specificity is 0, so the precision equals the prevalence, 60%.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wikipedia, Positive and negative predictive values, PPV",
+       "url": "https://en.wikipedia.org/wiki/Positive_and_negative_predictive_values",
+       "quote": "the PPV statistic is often called the precision"
+      },
+      {
+       "label": "Wikipedia, Positive and negative predictive values, PPV",
+       "url": "https://en.wikipedia.org/wiki/Positive_and_negative_predictive_values",
+       "quote": "The PPV can also be computed from sensitivity"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "The accepted pile is almost clean: simulated precision 93.3 percent, against 93.6 from the arithmetic. A few red dots slip through — verification narrows doubt, it never deletes it.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wikipedia, Positive and negative predictive values, PPV",
+       "url": "https://en.wikipedia.org/wiki/Positive_and_negative_predictive_values",
+       "quote": "The PPV can also be computed from sensitivity"
+      },
+      {
+       "label": "Wikipedia, Positive and negative predictive values, PPV",
+       "url": "https://en.wikipedia.org/wiki/Positive_and_negative_predictive_values",
+       "quote": "the PPV statistic is often called the precision"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Because agents have been seen modifying the tests or scoring code, a grader the agent did not write is the stronger check.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "METR, Recent Frontier Models Are Reward Hacking",
+       "url": "https://metr.org/blog/2025-06-05-recent-reward-hacking/",
+       "quote": "attempting (often successfully) to get a higher score by modifying the tests or scoring code"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Someone has to test it: LLM judges show position, verbosity and self-enhancement biases, and the MT-Bench paper proposes fixes for some.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Zheng et al., Judging LLM-as-a-Judge with MT-Bench, Abstract",
+       "url": "https://arxiv.org/abs/2306.05685",
+       "quote": "including position, verbosity, and self-enhancement biases"
+      },
+      {
+       "label": "Zheng et al., Judging LLM-as-a-Judge with MT-Bench, Abstract",
+       "url": "https://arxiv.org/abs/2306.05685",
+       "quote": "propose solutions to mitigate some of them"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

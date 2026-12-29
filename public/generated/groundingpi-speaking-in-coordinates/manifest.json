@@ -5,68 +5,6 @@
   "subtitle": "How GroundingPI turns images and phrases into structured visual primitives",
   "animal": "animal.webp",
   "accent": "#1f6fb2",
-  "chapters": [
-    {
-      "number": 1,
-      "title": "The thousand-step ruler",
-      "blurb": "Turn an image location into atomic coordinate tokens shared by points, boxes, and semantic labels.",
-      "scene": "books/groundingpi-speaking-in-coordinates/chapter-1",
-      "audio": "audio/chapter-1.mp3",
-      "cues": [
-        0,
-        3.738,
-        9.009,
-        15.07,
-        19.064,
-        23.87,
-        29.269,
-        34.156,
-        40.6,
-        47.52
-      ],
-      "duration": 52.802
-    },
-    {
-      "number": 2,
-      "title": "An image becomes a sentence",
-      "blurb": "Watch visual patches merge into language embeddings, then follow the learned decoder as it emits structured geometry.",
-      "scene": "books/groundingpi-speaking-in-coordinates/chapter-2",
-      "audio": "audio/chapter-2.mp3",
-      "cues": [
-        0,
-        4.551,
-        8.603,
-        12.202,
-        17.787,
-        23.673,
-        31.255,
-        36.711,
-        43.608,
-        50.968
-      ],
-      "duration": 56.657
-    },
-    {
-      "number": 3,
-      "title": "A box must survive the parser",
-      "blurb": "Inspect strict response validation, reject incomplete answers, and map accepted grid coordinates back onto the image.",
-      "scene": "books/groundingpi-speaking-in-coordinates/chapter-3",
-      "audio": "audio/chapter-3.mp3",
-      "cues": [
-        0,
-        5.782,
-        11.366,
-        17.659,
-        23.116,
-        28.085,
-        33.135,
-        37.744,
-        41.668,
-        48.193
-      ],
-      "duration": 54.613
-    }
-  ],
   "paper": {
     "title": "GroundingPI: A Grounding Foundation Model towards Physical Intelligence with Visual Primitives",
     "authors": [
@@ -131,5 +69,105 @@
     ],
     "pipeline": "scene-native",
     "illustrativeGeometry": true
-  }
+  },
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
+  "chapters": [
+    {
+      "number": 1,
+      "title": "The thousand-step ruler",
+      "blurb": "Turn an image location into atomic coordinate tokens shared by points, boxes, and semantic labels.",
+      "scene": "books/groundingpi-speaking-in-coordinates/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        6.115,
+        12.559,
+        19.37,
+        24.648,
+        30.375,
+        46.689,
+        52.899,
+        60.326,
+        72.754
+      ],
+      "duration": 79.803
+    },
+    {
+      "number": 2,
+      "title": "An image becomes a sentence",
+      "blurb": "Watch visual patches merge into language embeddings, then follow the learned decoder as it emits structured geometry.",
+      "scene": "books/groundingpi-speaking-in-coordinates/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        6.483,
+        12.066,
+        17.188,
+        23.776,
+        31.534,
+        40.323,
+        47.269,
+        55.252,
+        63.83
+      ],
+      "duration": 71.36
+    },
+    {
+      "number": 3,
+      "title": "A box must survive the parser",
+      "blurb": "Inspect strict response validation, reject incomplete answers, and map accepted grid coordinates back onto the image.",
+      "scene": "books/groundingpi-speaking-in-coordinates/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        7.045,
+        13.725,
+        21.11,
+        27.094,
+        32.481,
+        39.124,
+        49.062,
+        54.203,
+        69.001
+      ],
+      "duration": 79.759
+    }
+  ]
 }

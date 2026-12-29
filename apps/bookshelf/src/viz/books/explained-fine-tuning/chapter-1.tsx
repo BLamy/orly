@@ -318,6 +318,7 @@ function buildScene() {
   tl.tween(pct, 1, { at: voice.on(7, 'four#2'), dur: 0.6, ease: ease.enter });
 
   // 8 · one graphics card; freeze the mountain, learn only the nudge
+  tl.tween(pct, 0, { at: voice.at(8) - 0.2, dur: 0.5, ease: ease.move }); // that share is this layer's, not the big model's
   tl.tween(gpu, 1, { at: voice.on(8, 'one'), dur: 0.6, ease: ease.enter });
   tl.tween(lock, 1, { at: voice.on(8, 'freeze'), dur: 0.5, ease: ease.pop });
   tl.tween(glow, 1, { at: voice.on(8, 'learn'), dur: 0.5, ease: ease.enter });
@@ -325,11 +326,13 @@ function buildScene() {
 
   // 9 · a thin slice; this matrix and at scale
   tl.tween(scaleOut, 0, { at: voice.at(9) + 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(lock, 0, { at: voice.at(9) + 0.1, dur: 0.5, ease: ease.move });
   tl.tween(glow, 0.35, { at: voice.at(9) + 0.1, dur: 0.6, ease: ease.move });
   tl.tween(glow, 1.6, { at: voice.on(9, 'thin'), dur: 0.7, ease: ease.enter });
   tl.tween(glow, 1, { at: voice.after(9, 'space') + 0.2, dur: 0.6, ease: ease.move });
   tl.tween(thisM, 1, { at: voice.on(9, 'On this'), dur: 0.5, ease: ease.enter });
   tl.tween(atScale, 1, { at: voice.on(9, 'At scale'), dur: 0.6, ease: ease.move });
+  tl.tween(pct, 1, { at: voice.on(9, 'At scale'), dur: 0.6, ease: ease.enter });
 
   return {
     tl, life, lay, layOld, pairIn, nudge, minus, oldOut, color, name, tag, brk, count, countOut, lens, lensOn, copy,
@@ -500,6 +503,7 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={SQ.x + SQ.size / 2} y={SQ.y + SQ.size * 0.5 + 12} text="4096 × 4096" size={38} weight={700} opacity={sqName * (1 - lock)} />
           
           <Label x={SQ.x + SQ.size / 2} y={SQ.y + SQ.size * 0.72} text="frozen weights" size={32} color={WEIGHT} opacity={lock} />
+          <Label x={SQ.x + SQ.size / 2} y={SQ.y + SQ.size * 0.72 + 38} text="4 bits a number" size={28} color={WEIGHT} opacity={lock} />
           <Label x={SQ.x + SQ.size - 4} y={SQ.y - 20} text="trained: the nudge" size={28} anchor="end" color={NUDGE_HI} opacity={nudgeName} />
           {/* the speck that was our 16 × 16 */}
           {zoom > 0.92 && (
@@ -585,6 +589,7 @@ export function Render({ s }: { s: SceneState }) {
             <Label x={g0.x - 26} y={g0.y + gw / 2 - 6} text="a made-up" size={26} anchor="end" color={DIM} opacity={op * inMid} />
             <Label x={g0.x - 26} y={g0.y + gw / 2 + 26} text="example" size={26} anchor="end" color={DIM} opacity={op * inMid} />
             <Label x={g0.x + gw / 2} y={g0.y + gw + 34} text="a made-up example" size={24} color={DIM} opacity={op * (1 - inMid)} />
+            <Label x={g0.x + gw / 2} y={g0.y + gw + 34} text="blue: above zero · red: below" size={24} color={DIM} opacity={op * inMid} />
           </g>
         );
       })()}
@@ -624,6 +629,7 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={L_COPY.x + 176} y={L_COPY.y - 22} text="SVD" size={34} weight={700} opacity={svdName} />
       <Label x={L_COPY.x + 176} y={L_COPY.y - 52} text="split into directions" size={26} color={DIM} opacity={svdName} />
       <Label x={L_COPY.x} y={L_COPY.y - 22} text="16 directions, strongest first" size={30} anchor="start" opacity={dirName} />
+      <Label x={L_COPY.x + BAR_LEN * (S[1] / S[0]) + 20} y={L_COPY.y + 218} text="(this example was built that way)" size={24} anchor="start" color={DIM} opacity={bet} />
       {bet > 0.01 && (
         <g opacity={bet}>
           <path d={`M ${L_COPY.x + BAR_LEN * (S[1] / S[0]) + 30} ${L_COPY.y + 22 * 1.5 + 8} q 40 0 40 60`} fill="none" stroke={NUDGE_HI} strokeWidth={2.5} />
@@ -673,6 +679,7 @@ export function Render({ s }: { s: SceneState }) {
             </g>
           )}
           <Label x={RX} y={196} text="missed" size={28} anchor="start" color={ERROR_HI} opacity={nums[0]} />
+          <Label x={RX} y={156} text="missed = |update − BA| ÷ |update|" size={22} anchor="start" color={DIM} opacity={nums[0]} />
           {[0, 1, 2].map((k) => {
             const on = rowsOn[k];
             if (on < 0.01) return null;
@@ -699,7 +706,7 @@ export function Render({ s }: { s: SceneState }) {
         return (
           <g>
             <Label x={1220} y={y} text="0.4%" size={sz} weight={800} anchor="end" color={NUDGE_HI} opacity={pct} />
-            <Label x={1220} y={y + 40} text="of the numbers" size={28} anchor="end" color={INK} opacity={pct} />
+            <Label x={1220} y={y + 40} text="of a 4096-wide layer" size={28} anchor="end" color={INK} opacity={pct} />
             <Label x={1220} y={y - sz * 0.86} text="at scale" size={28} anchor="end" color={DIM} opacity={atScale} />
           </g>
         );
@@ -708,6 +715,7 @@ export function Render({ s }: { s: SceneState }) {
         <g opacity={gpu * scaleOut}>
           <GpuCard x={730} y={300} w={210} spin={life * 4} />
           <Label x={730} y={380} text="one 48 GB GPU" size={28} color={INK} />
+          <Label x={730} y={416} text="QLoRA tunes a 65B model" size={24} color={DIM} />
         </g>
       )}
       {thisM > 0.01 && (

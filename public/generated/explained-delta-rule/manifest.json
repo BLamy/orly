@@ -5,6 +5,44 @@
   "subtitle": "Fast weights, error-correcting writes, decay, phase — and the chunk algebra that makes it trainable",
   "animal": "animal.webp",
   "accent": "#6a3f9e",
+  "renewed": {
+    "on": "2026-12-29",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,16 +52,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        9.439,
-        21.699,
-        32.81,
-        43.746,
-        52.407,
-        65.446,
-        77.555,
-        87.051
+        12.087,
+        25.847,
+        37.748,
+        49.696,
+        59.512,
+        73.984,
+        87.6,
+        101.536
       ],
-      "duration": 94.877
+      "duration": 114.419
     },
     {
       "number": 2,
@@ -33,16 +71,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        9.253,
-        16.811,
-        26.424,
-        37.175,
-        47.101,
-        53.905,
-        66.026,
-        76.824
+        11.343,
+        20.55,
+        32.6,
+        44.775,
+        55.696,
+        64.165,
+        77.972,
+        90.73
       ],
-      "duration": 83.546
+      "duration": 99.687
     },
     {
       "number": 3,
@@ -52,15 +90,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        9.416,
-        20.271,
-        28.085,
-        39.184,
-        51.386,
-        63.553,
-        76.011
+        10.637,
+        22.711,
+        31.607,
+        44.339,
+        57.789,
+        70.517,
+        84.235
       ],
-      "duration": 88.747
+      "duration": 95.414
     },
     {
       "number": 4,
@@ -70,16 +108,16 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        13.34,
-        27.446,
-        38.232,
-        47.995,
-        57.91,
-        71.018,
-        88.178,
-        105.407
+        15.252,
+        31.044,
+        44.347,
+        55.123,
+        65.865,
+        83.03,
+        101.759,
+        119.256
       ],
-      "duration": 113.453
+      "duration": 135.832
     },
     {
       "number": 5,
@@ -89,17 +127,17 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        11.32,
-        24.172,
-        34.319,
-        47.217,
-        57.539,
-        67.768,
-        79.981,
-        90.871,
-        107.787
+        13.113,
+        30.24,
+        43.693,
+        58.248,
+        69.753,
+        81.372,
+        96.793,
+        111.509,
+        125.179
       ],
-      "duration": 120.511
+      "duration": 141.608
     }
   ]
 }

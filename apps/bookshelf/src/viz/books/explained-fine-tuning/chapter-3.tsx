@@ -180,8 +180,8 @@ function buildScene() {
   tl.tween(gauge, [0, 0], { at: l5, dur: 0.4, ease: ease.move });
   tl.tween(longName, 0, { at: l5, dur: 0.4, ease: ease.move });
   tl.tween(sub4, 0, { at: l5, dur: 0.4, ease: ease.move });
-  tl.tween(hists, [1, 0], { at: voice.on(5, 'int8'), dur: 0.8, ease: ease.move });
-  tl.tween(hists, [1, 1], { at: voice.on(5, 'int4'), dur: 0.9, ease: ease.move });
+  tl.tween(hists, [1, 0], { at: voice.on(5, 'eight'), dur: 0.8, ease: ease.move });
+  tl.tween(hists, [1, 1], { at: voice.on(5, 'four'), dur: 0.9, ease: ease.move });
   tl.tween(wider, 1, { at: voice.on(5, 'nineteen'), dur: 0.5, ease: ease.enter });
   tl.tween(noise, 1, { at: voice.on(5, 'Every'), dur: 2.6, ease: ease.linear });
 
@@ -206,7 +206,7 @@ function buildScene() {
   tl.tween(triple, [0.5, 0], { at: voice.on(7, 'error'), dur: 0.5, ease: ease.enter });
   tl.tween(triple, [1, 0], { at: voice.on(7, 'zero'), dur: 0.5, ease: ease.enter });
   tl.tween(triple, [1, 1], { at: voice.on(7, 'to'), dur: 0.9, ease: ease.move });
-  tl.tween(spacing, 0, { at: voice.on(7, 'That'), dur: 0.4, ease: ease.move });
+  tl.tween(spacing, 0, { at: voice.on(7, 'So serious'), dur: 0.4, ease: ease.move });
   tl.tween(blocks, 1, { at: voice.on(7, 'block'), dur: 1.2, ease: ease.move });
   tl.tween(lane16, 1, { at: voice.on(7, 'carry'), dur: 1.0, ease: ease.move });
   tl.tween(vmax, 1.6, { at: voice.on(7, 'carry') + 0.3, dur: 1.2, ease: ease.move });
@@ -441,7 +441,7 @@ export function Render({ s }: { s: SceneState }) {
       )}
       {spacing > 0.01 && (
         <g opacity={spacing}>
-          <Label x={640} y={190} text="tooth spacing 0.012 → 0.039" size={36} weight={700} color={INK} />
+          <Label x={640} y={190} text="8 bits: tooth spacing 0.012 → 0.039" size={36} weight={700} color={INK} />
         </g>
       )}
 
@@ -453,6 +453,7 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={X0 + lerp(0.0032, Q8_OUT_RMSE, smooth(triple[1])) * 30000 + 16} y={148} text={triple[1] > 0.5 ? '0.003 → 0.011' : '0.003'} size={34} weight={700} anchor="start" color={triple[1] > 0.5 ? ERROR_HI : NUDGE_HI} opacity={span(triple[0], 0.5, 1)} />
         </g>
       )}
+      <Label x={X0} y={188} text="with the 5.0 set aside: 0.003 again" size={26} weight={700} anchor="start" color={NUDGE_HI} opacity={smooth(lane16) * clamp(triple[0] * 2)} />
       <Label x={X0} y={236} text="block by block: each its own comb" size={28} anchor="start" color={INK} opacity={bl * (1 - smooth(bytes))} />
       {lane16 > 0.01 && (
         <g opacity={smooth(lane16)}>
@@ -478,7 +479,8 @@ export function Render({ s }: { s: SceneState }) {
       {faster > 0.01 && (
         <g opacity={faster}>
           <Stopwatch x={694} y={110} life={life} />
-          <Label x={730} y={124} text="about 2× faster" size={36} weight={700} anchor="start" color={INK} />
+          <Label x={730} y={112} text="about 2× faster" size={34} weight={700} anchor="start" color={INK} />
+          <Label x={730} y={142} text="than 16-bit" size={24} weight={600} anchor="start" color={DIM} />
         </g>
       )}
       {paid > 0.01 && (
@@ -536,7 +538,7 @@ function Hists({ h, wider, noise, life }: { h: number[]; wider: number; noise: n
         return <rect key={`8${b}`} x={cx - half + b * bw + 1} y={base - hh} width={bw - 2} height={hh} rx={2} fill={NUDGE_HI} />;
       })}
       <Label x={cx + 40} y={base - 112} text="int8 error 0.003" size={30} weight={700} anchor="start" color={NUDGE_HI} opacity={h[0]} />
-      <Label x={xOfE(0.1)} y={base - 44 - 6 * jitter * Math.sin(life * 20)} text="int4 error 0.062" size={30} weight={700} color={ERROR_HI} opacity={h[1]} />
+      <Label x={xOfE(0.1)} y={base - 56 - 6 * jitter * Math.sin(life * 20)} text="int4 error 0.062" size={30} weight={700} color={ERROR_HI} opacity={h[1]} />
       {wider > 0.01 && (
         <g opacity={wider}>
           <Label x={xOfE(-0.07)} y={base - 70} text="19× wider" size={40} weight={800} color={ERROR_HI} />
